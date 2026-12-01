@@ -178,6 +178,15 @@ async function contaDe(env, aparelho) {
     } catch (e) {}
     try { conta.copa = await premiosDe(env, aparelho, p.codigo); } catch (e) {}   // 10/11: troféu, medalhas e participações
     try { const c = await campeaoAte(env, aparelho); if (c) conta.campeaoAte = c; } catch (e) {}   // mesa do campeão
+    // 01/12 (dono): a carta de agradecimento de quem entrou na promoção dos planos (o último pedido pago no preço da promoção)
+    try {
+      const pd = await env.DB.prepare("SELECT id, produto, valor, pago_em FROM pedidos WHERE aparelho = ? AND status = 'pago' ORDER BY pago_em DESC LIMIT 1").bind(aparelho).first();
+      const pr = pd && PRODUTOS[pd.produto];
+      if (pr && pr.promo && Number(pd.valor) < pr.valor - 0.001) {
+        const a = pr.recorrente ? await env.DB.prepare('SELECT promo, pagos, status FROM assinaturas WHERE pedido = ?').bind(pd.id).first() : null;
+        conta.promo = { produto: pd.produto, valor: Number(pd.valor), normal: pr.valor, vezes: a && a.promo != null ? a.promo : pr.promo.vezes, ciclo: pr.recorrente || null, dias: pr.dias || null, pago: pd.pago_em, ativa: !!(a && a.status === 'ativa') };
+      }
+    } catch (e) {}
   }
   return conta;
 }

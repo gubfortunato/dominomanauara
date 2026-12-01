@@ -76,7 +76,7 @@ async function hall(env, agora) {
   HALL.em = agora; HALL.chave = chave; HALL.dados = dados;
   return dados;
 }
-const publico = (x, ap, codigo) => x ? { k: x.k || null, nome: x.nome, av: x.av || null, foto: x.foto || null, pontos: x.pontos || 0, quando: x.quando, desde: x.desde || null,
+const publico = (x, ap, codigo, fem) => x ? { k: x.k || null, f: !!(fem && fem.has(x.ap)) || undefined, nome: x.nome, av: x.av || null, foto: x.foto || null, pontos: x.pontos || 0, quando: x.quando, desde: x.desde || null,
   eu: !!ap && (x.ap === ap || (!!codigo && !!x.codigo && x.codigo === codigo)) } : null;
 // os do momento: o Rei e o Campeão do Mês são os mesmos da coroa e da pedra Dourada (ranking.js); a Copa, a última apurada
 // (a mesa do campeão vale até o fim da seguinte); o sábado, o do último torneio
@@ -102,9 +102,13 @@ export async function rota(req, env, origin, hh, url) {
   const ap = idOk(url.searchParams.get('aparelho')) ? url.searchParams.get('aparelho') : null, agora = agoraDe(env);
   let codigo = null; if (ap) { try { const p = await env.DB.prepare('SELECT codigo FROM planos WHERE aparelho = ?').bind(ap).first(); codigo = (p && p.codigo) || null; } catch (e) {} }
   const { out, h } = await atuais(env, agora);
-  const at = {}; for (const k of Object.keys(out)) at[k] = publico(out[k], ap, codigo);
-  const hl = {}; for (const k of ['semana', 'mes', 'copa', 'sabado']) hl[k] = h[k].slice(0, 30).map(x => publico(x, ap, codigo));
-  hl.maiores = (h.maiores || []).map(m => ({ k: m.k, nome: m.nome, av: m.av || null, foto: m.foto || null, semana: m.semana, mes: m.mes, copa: m.copa, sabado: m.sabado, total: m.total,
+  // 01/12 (dono): quem marcou Feminino no perfil sai como Rainha da Calçada, Campeã do Mês...
+  const fem = new Set();
+  try { const aps = [...new Set([...Object.values(out).filter(Boolean).map(x => x.ap), ...['semana', 'mes', 'copa', 'sabado'].flatMap(k => h[k].slice(0, 30).map(x => x.ap)), ...(h.maiores || []).map(m => m.ap)].filter(Boolean))].slice(0, 90);
+    if (aps.length) { const { results } = await env.DB.prepare(`SELECT aparelho FROM perfil_sexo WHERE sx = 'f' AND aparelho IN (${aps.map(() => '?').join(', ')})`).bind(...aps).all(); for (const r of results || []) fem.add(r.aparelho); } } catch (e) {}
+  const at = {}; for (const k of Object.keys(out)) at[k] = publico(out[k], ap, codigo, fem);
+  const hl = {}; for (const k of ['semana', 'mes', 'copa', 'sabado']) hl[k] = h[k].slice(0, 30).map(x => publico(x, ap, codigo, fem));
+  hl.maiores = (h.maiores || []).map(m => ({ k: m.k, f: fem.has(m.ap) || undefined, nome: m.nome, av: m.av || null, foto: m.foto || null, semana: m.semana, mes: m.mes, copa: m.copa, sabado: m.sabado, total: m.total,
     eu: !!ap && (m.ap === ap || (!!codigo && !!m.codigo && m.codigo === codigo)) }));
   const meus = { semana: 0, mes: 0, copa: 0, sabado: 0 };
   if (ap) for (const k of Object.keys(meus)) meus[k] = h[k].filter(x => x.ap === ap || (k === 'copa' && codigo && x.codigo === codigo)).length;
