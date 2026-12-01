@@ -2,7 +2,7 @@
 // Caixa de mensagens "Fale com a gente", lembretes para jogar (Web Push), painel do dono e mesa online por convite.
 import { enviarPush } from './webpush.js';
 import { Mesa, chavePessoa, outraMesaDe, liberarEm } from './mesa.js';
-import { pagar, pedido, plano, trazerPlano, irmaoVer, irmaoTrazer, webhook, donoPagamentos, donoDevolver, manterChaveAsaas, donoCortesia, donoPresenteBuscar, donoPresentear, donoPresenteTirar, guardarProgresso, verProgresso, donoApoiadores, cancelarAssinatura, precos, reajustesPendentes } from './pagamentos.js';
+import { pagar, pedido, plano, trazerPlano, irmaoVer, irmaoTrazer, webhook, donoPagamentos, donoDevolver, donoAssinaturas, auditarAssinaturas, manterChaveAsaas, donoCortesia, donoPresenteBuscar, donoPresentear, donoPresenteTirar, guardarProgresso, verProgresso, donoApoiadores, cancelarAssinatura, precos, reajustesPendentes } from './pagamentos.js';
 import { atuais, imagem, contar, donoLista, donoImagem, donoSalvar, donoApagar } from './patrocinadores.js';
 import * as fotos from './fotos.js';
 import * as turmas from './turmas.js';
@@ -692,7 +692,7 @@ export default {
       const pd = url.pathname.match(/^\/pedido\/([0-9a-f]{20})$/);
       if (pd && req.method === 'GET') return await pedido(env, origin, H, pd[1]);
       if (url.pathname === '/plano' && req.method === 'GET') return await plano(env, origin, H, url);
-      if (url.pathname === '/precos' && req.method === 'GET') return precos(env, origin, H);   // 28/10: preços de agora (promoção)
+      if (url.pathname === '/precos' && req.method === 'GET') return await precos(env, origin, H, url);   // 28/10: preços de agora (promoção)
       if (url.pathname === '/plano/trazer' && req.method === 'POST') return await trazerPlano(req, env, origin, H);
       if (url.pathname === '/plano/irmao' && req.method === 'GET') return await irmaoVer(req, env, origin, H, url);   // 01/12
       if (url.pathname === '/plano/irmao' && req.method === 'POST') return await irmaoTrazer(req, env, origin, H);
@@ -701,6 +701,7 @@ export default {
       if (url.pathname === '/progresso' && req.method === 'GET') return await verProgresso(env, origin, H, url);
       if (url.pathname === '/asaas/webhook' && req.method === 'POST') return await webhook(req, env, origin, H);
       if (url.pathname === '/dono/pagamentos' && req.method === 'GET') return await donoPagamentos(req, env, origin, H);
+      if (url.pathname === '/dono/assinaturas' && req.method === 'GET') return await donoAssinaturas(req, env, origin, H);   // 01/12: controle das assinaturas
       if (url.pathname === '/dono/apoiadores' && req.method === 'GET') return await donoApoiadores(req, env, origin, H);   // 3.41
       if (url.pathname === '/dono/presente/buscar' && req.method === 'GET') return await donoPresenteBuscar(req, env, origin, H, url);   // 17/11: presentes do dono
       if (url.pathname === '/dono/presente' && req.method === 'POST') return await donoPresentear(req, env, origin, H);
@@ -810,6 +811,7 @@ export default {
     ctx.waitUntil(limparNumeros(env));   // 03/11: acessos por hora guardados por 60 dias
     if (hora === 13) ctx.waitUntil(relatorioDiario(env).catch(() => {}));   // 13/11: 9h em Manaus: o relatório de ontem no celular do dono
     ctx.waitUntil(alertas(env).catch(() => {}));   // 13/11: pagamentos parados ou movimento baixo
+    ctx.waitUntil(auditarAssinaturas(env).catch(() => {}));   // 01/12 (dono): cada assinatura conferida no Asaas uma vez por dia (6 por rodada)
     if (hora >= 12 && hora < 18) { ctx.waitUntil((async () => { try { await lembreteDaData(env, EVENTO_POR_RODADA.manha); } catch (e) {} try { await reajustesPendentes(env); } catch (e) {} })()); return; }
     ctx.waitUntil((async () => { try { await reajustesPendentes(env); } catch (e) {} try { await lembretesPlano(env); } catch (e) {} try { await lembreteDaData(env, EVENTO_POR_RODADA.tarde); } catch (e) {} try { await fotos.moderarPendentes(env); } catch (e) {} try { await turmas.fecharDesafio(env); } catch (e) {} try { await manterChaveAsaas(env); } catch (e) {} try { await vivo.limparVivo(env); } catch (e) {} try { await limparVistos(env); } catch (e) {} try { await presenca.limparPresenca(env); } catch (e) {} await lembretesDoDia(env);  try { await rk.limparRanking(env); } catch (e) {} })());
   }
