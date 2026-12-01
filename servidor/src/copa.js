@@ -190,8 +190,8 @@ export const TEXTOS = {
   // 17/11 (pedido do dono): Happy Hour da sexta (só para quem não é sócio) e Segunda é de Lei (para todos)
   hh12: { titulo: 'Hoje tem Happy Hour na Calçada! 🎉', texto: 'Das 17h às 20h, você joga sem limite: mesa rápida, mesa com os amigos e offline. E às 20h começa a Sexta da Calçada. Bora?', url: '/' },
   hh17: { titulo: 'Começou o Happy Hour! 🎉', texto: 'Até as 20h, você joga sem limite: mesa rápida, mesa com os amigos e offline. Chama a turma e bora pra mesa!', url: '/' },
-  segunda12: { titulo: 'Hoje é Segunda é de Lei! 🏆', texto: 'Das 19h às 22h, cada vitória online entra no Placar da Segunda, ao vivo na Calçada. Chama a turma e bora pra mesa!', url: '/' },
-  segunda19: { titulo: 'Começou a Segunda é de Lei! 🏆', texto: 'Até as 22h, cada vitória online conta no Placar da Segunda. Bora pra mesa?', url: '/' },
+  segunda12: { titulo: 'Hoje é Segunda é de Lei! 🏆', texto: 'Das 19h às 23h, cada vitória online entra no Placar da Segunda, ao vivo na Calçada. Chama a turma e bora pra mesa!', url: '/' },
+  segunda19: { titulo: 'Começou a Segunda é de Lei! 🏆', texto: 'Até as 23h, cada vitória online conta no Placar da Segunda. Bora pra mesa?', url: '/' },
   // 01/12 (pedido do dono): Intervalo da Facul (para todos), ao meio-dia e às 20h, quando começa
   intervalo12: { titulo: 'Hoje tem Intervalo da Facul! 📚', texto: 'Das 20h às 22h, a mesa rápida vai até 100 pontos e cada vitória online entra no Placar do Intervalo. Chama a turma da facul!', url: '/' },
   intervalo20: { titulo: 'Bateu o sinal! Começou o Intervalo da Facul 📚', texto: 'Até as 22h, partida rápida até 100 pontos, e cada vitória conta no Placar do Intervalo. Bora pra mesa?', url: '/' },
