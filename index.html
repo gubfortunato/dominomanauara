@@ -1824,8 +1824,15 @@ html.natal .caixa-btn .natal-sino{display:block;width:25px;height:auto;margin-to
 /* 01/12, 2ª folha (dono: "use o Natal de NY como inspiração"): a tela de entrada com a guirlanda no alto, neve acumulada na
    mesa e no botão, a árvore e os presentes ao lado da mesa; neve acumulada no cartão do sócio e no de Natal; um enfeite em cada aba */
 html.natal #scrWho{position:relative}
-.natal-guirlanda{position:absolute;left:0;right:0;top:calc(env(safe-area-inset-top,0px) - 6px);height:clamp(44px,13vw,60px);background:var(--guirlanda) center top/auto 100% repeat-x;pointer-events:none;filter:drop-shadow(0 4px 6px rgba(0,0,0,.22));z-index:1}
+.natal-guirlanda{position:absolute;left:0;right:0;top:-8px;height:clamp(44px,13vw,60px);background:var(--guirlanda) center top/auto 100% repeat-x;pointer-events:none;filter:drop-shadow(0 4px 6px rgba(0,0,0,.22));z-index:1}
 html.natal #scrWho .entry-head{margin-top:34px}
+/* 01/12 (dono: "a neve aparece primeiro que a mesa, tem que aparecer juntos"): a neve fica numa caixa do tamanho da mesa
+   e entra com ela (o mesmo giro, na mesma hora); a árvore e os presentes chegam junto */
+.natal-mesa-box{position:absolute;inset:0;pointer-events:none;z-index:1}
+.entra-pre .natal-mesa-box,.entra-pre .natal-arvore,.entra-pre .natal-presentes{opacity:0}
+.entra .natal-mesa-box{animation:entMesa .9s cubic-bezier(.16,1,.3,1) .28s both}
+.entra .natal-arvore,.entra .natal-presentes{animation:natalChega .9s cubic-bezier(.16,1,.3,1) .28s both}
+@keyframes natalChega{from{opacity:0;transform:translateY(12px) scale(.9)}to{opacity:1;transform:none}}
 .natal-neve-mesa{position:absolute;left:8%;width:84%;top:calc(7% - 19px);height:auto;pointer-events:none;z-index:1;filter:drop-shadow(0 3px 3px rgba(0,0,0,.18))}
 .natal-arvore{position:absolute;right:-40px;bottom:-10px;height:46%;width:auto;pointer-events:none;z-index:1;filter:drop-shadow(0 6px 8px rgba(0,0,0,.3))}
 .natal-presentes{position:absolute;left:-46px;bottom:-8px;width:27%;height:auto;pointer-events:none;z-index:1;filter:drop-shadow(0 6px 8px rgba(0,0,0,.3))}
@@ -5143,6 +5150,7 @@ const TURMA = 'a turma do bairro';
 // ---- Versões ----
 // A cada publicação: acrescente a nova versão no topo. O build usa este número e o celular de todo mundo se atualiza sozinho.
 const NOVIDADES = [
+  { v: '3.62.3', data: '01/12/2026', itens: ['Natal: ajustes na tela de entrada e a neve caindo mais devagar.'] },
   { v: '3.62.2', data: '01/12/2026', itens: ['Natal na Calçada: até o dia 25, o app fica em clima de Natal. Gorro no D do Dominó Manauara, neve caindo nas telas, coroa na abertura, guirlanda, árvore e presentes na tela de entrada, pisca-pisca na barra de baixo, enfeites nas abas e falas de Natal na mesa: Feliz Natal, maninho!, Boas festas, turma!, 🎄 e 🎅.'] },
   { v: '3.62.1', data: '01/12/2026', itens: ['Intervalo da Facul: ajuste no desenho do quadro branco.'] },
   { v: '3.62.0', data: '01/12/2026', itens: ['Nova: Intervalo da Facul! Toda terça, das 20h às 22h, a Calçada e a mesa viram uma sala de aula da facul. A mesa rápida vai até 100 pontos (a partida do intervalo, que vale para o ranking e o Desafio como as de 200), quem não é sócio tem 10 partidas nela, sem gastar as do dia, e cada vitória online entra no Placar do Intervalo. Aviso no celular ao meio-dia e às 20h.', 'Calçada: nas noites de evento, o botão Abrir uma mesa e jogar agora ficou claro, fácil de ver.', 'Placar da Segunda: o resultado fica até terça às 20h, quando começa o Intervalo da Facul.'] },
@@ -18774,7 +18782,7 @@ $('#back').addEventListener('click', e => {
 let rz; window.addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { if (screen === 'game' && G) renderBoard(); }, 80); });
 
 // ---- Começo ----
-const APP_BUILD = '3.62.2-0c98c616';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
+const APP_BUILD = '3.62.3-7df939cd';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') saveGame(); });
 window.addEventListener('pagehide', saveGame);
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
@@ -20526,7 +20534,8 @@ function natalNeve() {
   const fl = ['floco4', 'floco5', 'floco6', 'floco7'].map(k => `url(${NATAL_ART[k].uri})`);   // 01/12: os da 2ª folha
   let h = '';
   for (let i = 0; i < 24; i++) {   // 01/12 (dono: "quase não dá pra ver"): flocos maiores
-    const s = 17 + (i * 37 % 14), t = 12 + (i * 53 % 11), d = -((i * 29 % 23) * .8), x = (i % 2 ? 1 : -1) * (12 + i * 7 % 22), o = .8 + (i * 13 % 20) / 100;
+    const s = 17 + (i * 37 % 14), t = 26 + (i * 53 % 15), d = -((i * 29 % 23) * 1.7),   // 01/12 (dono: "caindo muito rápido"): mais devagar
+      x = (i % 2 ? 1 : -1) * (12 + i * 7 % 22), o = .8 + (i * 13 % 20) / 100;
     h += `<i style="--l:${i * 61 % 100}%;--s:${s}px;--t:${t}s;--d:${d.toFixed(1)}s;--x:${x}px;--o:${o.toFixed(2)};--f:${fl[i % 4]}"></i>`;
   }
   document.body.insertAdjacentHTML('afterbegin', `<div id="neve" aria-hidden="true">${h}</div>`);
@@ -20549,8 +20558,8 @@ function natalEnfeites() {
   // a tela de entrada: guirlanda no alto, neve só na mesa (dono), a árvore e os presentes ao lado da mesa
   const who = $('#scrWho'), rt = $('#roundTable');
   if (who && on && !who.querySelector('.natal-guirlanda')) who.insertAdjacentHTML('afterbegin', '<div class="natal-guirlanda" aria-hidden="true"></div>');
-  if (rt && on && !rt.querySelector('.natal-neve-mesa')) rt.insertAdjacentHTML('beforeend', `<img class="natal-neve-mesa" src="${NATAL_ART.neve_mesa.uri}" alt="" aria-hidden="true"><img class="natal-arvore" src="${NATAL_ART.arvore.uri}" alt="" aria-hidden="true"><img class="natal-presentes" src="${NATAL_ART.presentes.uri}" alt="" aria-hidden="true">`);
-  if (!on) document.querySelectorAll('.natal-guirlanda,.natal-neve-mesa,.natal-arvore,.natal-presentes,.natal-aba,.natal-neve-topo').forEach(x => x.remove());
+  if (rt && on && !rt.querySelector('.natal-neve-mesa')) rt.insertAdjacentHTML('beforeend', `<div class="natal-mesa-box" aria-hidden="true"><img class="natal-neve-mesa" src="${NATAL_ART.neve_mesa.uri}" alt=""></div><img class="natal-arvore" src="${NATAL_ART.arvore.uri}" alt="" aria-hidden="true"><img class="natal-presentes" src="${NATAL_ART.presentes.uri}" alt="" aria-hidden="true">`);
+  if (!on) document.querySelectorAll('.natal-guirlanda,.natal-mesa-box,.natal-neve-mesa,.natal-arvore,.natal-presentes,.natal-aba,.natal-neve-topo').forEach(x => x.remove());
   // um enfeite em cada aba: o chocolate quente na Calçada, o quebra-nozes no Ranking e as bengalas no Mais
   for (const [scr, k] of [['#scrCalcada', 'caneca'], ['#scrRanking', 'quebranozes'], ['#scrMais', 'bengalas']]) {
     const cab = document.querySelector(scr + ' .aba-cab');
