@@ -4838,7 +4838,8 @@ function botChoose(st, p, rnd, W) {
 // B = { xb, yt, yb }: até onde as pedras podem ir, em unidades, a partir do centro. fora: alguma pedra não coube.
 let mesaBordas = null, escalaMao = 1;
 let mesaMemo = null, mesaMemoUso = null;   // 01/12: onde cada pedra da mão foi posta (por mão, mesa, tamanho e escala)
-const MESA_UNID = 11.5;   // unidades na largura da mesa em pé (24/11, o dono: "aumente um pouquinho" e "ainda estão muito pequenas": era 14, depois 12,5)
+const MESA_UNID = 12;   // unidades na largura da mesa em pé (24/11, o dono: "aumente um pouquinho" e "ainda estão muito pequenas": era 14, depois 12,5, depois 11,5;
+                        // 01/12: 12, para a fileira que vira rente à borda caber com lugar para a carroça atravessada)
 const mesmasBordas = (a, b) => !!a && !!b && Math.abs(a.xb - b.xb) < 1e-9 && Math.abs(a.yt - b.yt) < 1e-9 && Math.abs(a.yb - b.yb) < 1e-9;
 function layoutBorda(T, B) {
   const memo = mesaMemoUso && mesmasBordas(mesaMemoUso.B, B) ? mesaMemoUso : null;
@@ -4850,7 +4851,10 @@ function layoutBorda(T, B) {
   res.main[center] = { x: 0, y: 0, o: pin ? 'v' : 'h', v1: c.a, v2: c.b };
   const hw = pin ? 0.5 : 1;
   // o que fica guardado: o corredor de cada ponta e o primeiro lugar de cada bucho
-  const reserva = [{ r: [hw, B.xb + 1, -1, 1], arm: 'R' }, { r: [-B.xb - 1, -hw, -1, 1], arm: 'L' }];
+  // 01/12 (o dono: "pode usar mais as laterais e em cima e embaixo"): o corredor vai até 2,5 pedras antes da borda; ali a
+  // ponta comprida pode subir ou descer a lateral inteira (a outra ponta, se crescer depois, vira um pouco antes)
+  const corrX = Math.max(hw, B.xb - 2.5);
+  const reserva = [{ r: [hw, corrX, -1, 1], arm: 'R' }, { r: [-corrX, -hw, -1, 1], arm: 'L' }];
   if (pin) reserva.push({ r: [-1, 1, -3, -1], arm: 'U' }, { r: [-1, 1, 1, 3], arm: 'D' });
   const cruza = (a, b, f) => a[0] < b[1] + f && b[0] < a[1] + f && a[2] < b[3] + f && b[2] < a[3] + f;
   // 25/11 (o dono: "a carroça deve ficar centralizada na outra pedra"): as pedras comuns ficam meia pedra longe da borda; a
@@ -4904,6 +4908,8 @@ function layoutBorda(T, B) {
       b.st = m.st; b.feito++;
     }
   }
+  const postas = new Set([tkey([c.a, c.b])]);   // as pedras já postas (a carroça que já saiu não precisa de lugar guardado)
+  for (const b of BR) for (let i = 0; i < b.feito; i++) postas.add(b.tiles[i].key);
   // 2) as novas procuram o caminho: reta; se não der, vira sempre para o mesmo lado (por fora, depois por dentro); por último, para o outro
   for (const b of BR) {
     let { hx, hy, d, dbl } = b.st;
@@ -4911,11 +4917,18 @@ function layoutBorda(T, B) {
       const t = b.tiles[i];
       // 24/11 a carroça que não cabia atravessada ia deitada na linha; 25/11 (jogadora: "induzindo ao erro ao contar pontos"):
       // não deita mais. Com a meia pedra de folga na borda, ela cabe atravessada e centrada; se nem assim couber, a ponta vira
-      const op = [reta(hx, hy, d, t), vira(hx, hy, d, GIRA[d], t, dbl), vira(hx, hy, d, GIRA[d], t, dbl, true),
+      // 01/12 (o dono: "a carroça nunca deve ficar assim em nenhum jogo, ela deve se encaixar no meio"): a carroça só entra
+      // atravessada e centrada na ponta (não vira mais a esquina deitada). Se não couber, a mesa se afasta.
+      const car = t.near === t.far;
+      const op = car ? [reta(hx, hy, d, t)] : [reta(hx, hy, d, t), vira(hx, hy, d, GIRA[d], t, dbl), vira(hx, hy, d, GIRA[d], t, dbl, true),
         vira(hx, hy, d, VOLTA[d], t, dbl), vira(hx, hy, d, VOLTA[d], t, dbl, true)].filter(Boolean);
-      let ok = op.find(o => dentro(o.r, b.arm, !!o.dbl, i) && !bate(o.r, b.arm, i));
+      const valida = o => dentro(o.r, b.arm, !!o.dbl, i) && !bate(o.r, b.arm, i);
+      // a carroça do número que fica exposto ainda não saiu: prefere o caminho que deixa lugar para ela entrar atravessada
+      const pend = !car && !postas.has(tkey([t.far, t.far]));
+      const cabeCar = o => { const cc = reta(o.hx, o.hy, o.d, { near: t.far, far: t.far }); return dentro(cc.r, b.arm, true, i + 1) && !rects.some(q => cruza(cc.r, q.r, folga)); };
+      let ok = (pend && op.find(o => valida(o) && cabeCar(o))) || op.find(valida);
       if (!ok) { ok = op[0]; res.fora = true; }
-      rects.push({ r: ok.r, arm: b.arm, i }); b.out(t, ok.pos);
+      rects.push({ r: ok.r, arm: b.arm, i }); b.out(t, ok.pos); postas.add(t.key);
       hx = ok.hx; hy = ok.hy; d = ok.d; dbl = ok.dbl || null;
       res.slots[b.arm].push({ key: t.key, r: ok.r, pos: ok.pos, st: { hx, hy, d, dbl } });
     }
@@ -5211,6 +5224,7 @@ const TURMA = 'a turma do bairro';
 // ---- Versões ----
 // A cada publicação: acrescente a nova versão no topo. O build usa este número e o celular de todo mundo se atualiza sozinho.
 const NOVIDADES = [
+  { v: '3.62.6', data: '01/12/2026', itens: ['Mesa no celular: a carroça entra sempre atravessada, no meio da ponta, como na mesa de verdade.', 'As pedras chegam mais perto das bordas, nas laterais, em cima e embaixo, e a ponta comprida pode subir ou descer a lateral inteira.'] },
   { v: '3.62.5', data: '01/12/2026', itens: ['Mais fluidez, principalmente no Android: o pisca-pisca e a neve do Natal ficaram bem mais leves, e os pontinhos que pulsam (ao vivo, chamada, convite) também.', 'Em aparelho mais simples, ou quando a tela fica lenta, o app entra sozinho no modo leve: menos coisa se mexendo o tempo todo e 10 flocos de neve em vez de 24.'] },
   { v: '3.62.4', data: '01/12/2026', itens: ['Mesa no celular: as pontas agora usam a mesa inteira. Cada uma segue rente à borda até encontrar outra pedra, sem fechar em caracol num canto com metade da mesa vazia. As pedras ficam grandes a mão inteira na maioria das mãos.', 'Quem entra para assistir no meio da mão (ou passa de uma mesa para outra no Desafio ao vivo) vê as pedras no tamanho certo; antes, ficavam pequenas como na mesa anterior.'] },
   { v: '3.62.3', data: '01/12/2026', itens: ['Natal: ajustes na tela de entrada e a neve caindo mais devagar.'] },
@@ -18282,7 +18296,7 @@ function renderBoard() {
     const querZonas = !!(drag && drag.moved && !drag.soArrumar) || !!pedraEscolhida();
     for (let k = escalaMao; ; k *= 1.12) {
       const wu = W / u * k, hu = hUtil / u * k;
-      mesaBordas = { xb: wu / 2 - 0.3, yt: hu / 2 - 0.3, yb: hu / 2 - 0.3 };
+      mesaBordas = { xb: wu / 2, yt: hu / 2, yb: hu / 2 };   // 01/12: a carroça atravessada vai até a borda; as comuns ficam a meia pedra (era 0,3 a mais)
       mesaMemoUso = mesaMemo.slots && mesaMemo.k === k ? mesaMemo : null;   // afastou: arruma a mão de novo nessa escala
       const l = layoutBorda(G, mesaBordas);
       mesaMemoUso = { B: mesaBordas, slots: l.slots };   // as pontas para soltar a pedra partem desta mesa
@@ -18851,7 +18865,7 @@ $('#back').addEventListener('click', e => {
 let rz; window.addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { if (screen === 'game' && G) renderBoard(); }, 80); });
 
 // ---- Começo ----
-const APP_BUILD = '3.62.5-69adad04';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
+const APP_BUILD = '3.62.6-4f187c83';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') saveGame(); });
 window.addEventListener('pagehide', saveGame);
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
