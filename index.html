@@ -4788,33 +4788,46 @@ function botChoose(st, p, rnd, W) {
 // Sem carroça no centro, as duas pontas usam a largura toda.
 // 24/11 (o dono: "abrir as pontas, o bucho caso alguém jogue, e aproveitar toda a mesa nas laterais, em cima e embaixo";
 // "as pedras no mesmo tamanho o jogo todo, sem ficarem muito pequenas"). Na mesa em pé, como numa mesa de verdade: cada
-// ponta sai reta do meio até perto da borda, vira e segue rente à borda, sempre girando para o mesmo lado (cata-vento): a
-// ponta direita vai até a borda direita e desce, a esquerda vai até a borda esquerda e sobe, o bucho de cima sobe e vira
-// para a direita, o de baixo desce e vira para a esquerda. Cada ponta tem a sua parte da mesa, então uma pedra nunca muda
-// de lugar no meio da mão por causa de outra ponta; se a parte dela acabar, ela fecha em caracol para dentro.
+// ponta sai reta do meio até perto da borda, vira e segue rente à borda, sempre girando para o mesmo lado (cata-vento).
+// 01/12 (o dono, com 6 prints: "as pedras continuam ficando menores em algum momento do jogo" e "a forma que as pedras estão
+// se desenhando na mesa, muito ruim"): antes cada ponta tinha um quarto fixo da mesa (o quarto ao lado ficava guardado para o
+// bucho, mesmo sem ninguém jogar nele); a ponta comprida fechava em caracol no canto dela com metade da mesa vazia e, sem
+// caber, a mesa toda se afastava. Agora as pontas dividem a mesa inteira: cada uma segue rente à borda até encontrar outra
+// pedra ou o corredor de outra ponta (a fileira do meio, do centro até a borda) e só então vira para dentro. Ficam guardados
+// só esses corredores e o primeiro lugar de cada bucho (logo acima e logo abaixo da carroça). A mesa lembra onde cada pedra
+// foi posta na mão (mesaMemo): a pedra que já está na mesa não sai do lugar; só a nova procura o caminho. Simulação de 500
+// mãos (celular em pé, 342×400): pedras no tamanho cheio a mão inteira em 74% das mãos (antes 33%); afastou 2 vezes ou mais
+// em 7% (antes 44%); nenhuma pedra por cima da outra; nenhuma pedra mudou de lugar sem a mesa se afastar.
 // B = { xb, yt, yb }: até onde as pedras podem ir, em unidades, a partir do centro. fora: alguma pedra não coube.
 let mesaBordas = null, escalaMao = 1;
+let mesaMemo = null, mesaMemoUso = null;   // 01/12: onde cada pedra da mão foi posta (por mão, mesa, tamanho e escala)
 const MESA_UNID = 11.5;   // unidades na largura da mesa em pé (24/11, o dono: "aumente um pouquinho" e "ainda estão muito pequenas": era 14, depois 12,5)
+const mesmasBordas = (a, b) => !!a && !!b && Math.abs(a.xb - b.xb) < 1e-9 && Math.abs(a.yt - b.yt) < 1e-9 && Math.abs(a.yb - b.yb) < 1e-9;
 function layoutBorda(T, B) {
+  const memo = mesaMemoUso && mesmasBordas(mesaMemoUso.B, B) ? mesaMemoUso : null;
   const chain = T.chain, center = T.center, bu = T.bucho || {};
-  const res = { main: new Array(chain.length), U: [], D: [], fora: false };
+  const res = { main: new Array(chain.length), U: [], D: [], fora: false, slots: { R: [], L: [], U: [], D: [] } };
   if (!chain.length) return res;
   const c = chain[center], pin = c.a === c.b, eps = 1e-6, folga = 0.2;
   const rects = [{ r: pin ? [-0.5, 0.5, -1, 1] : [-1, 1, -0.5, 0.5], arm: 'C', i: 0 }];
   res.main[center] = { x: 0, y: 0, o: pin ? 'v' : 'h', v1: c.a, v2: c.b };
-  // a parte de cada ponta (retângulos [x0, x1, y0, y1]); entre partes vizinhas fica meia unidade livre
-  const parte = (X, YT, YB) => pin ? {
-    R: [[0.5, X, -1, 1], [1.5, X, -1, YB]], D: [[-1, 1, 1, YB], [-X, 1, 1.5, YB]],
-    L: [[-X, -0.5, -1, 1], [-X, -1.5, -YT, 1]], U: [[-1, 1, -YT, -1], [-1, X, -YT, -1.5]]
-  } : { R: [[1, X, -1, 1.5], [-X, X, 1.5, YB]], L: [[-X, -1, -1.5, 1], [-X, X, -YT, -1.5]] };
+  const hw = pin ? 0.5 : 1;
+  // o que fica guardado: o corredor de cada ponta e o primeiro lugar de cada bucho
+  const reserva = [{ r: [hw, B.xb + 1, -1, 1], arm: 'R' }, { r: [-B.xb - 1, -hw, -1, 1], arm: 'L' }];
+  if (pin) reserva.push({ r: [-1, 1, -3, -1], arm: 'U' }, { r: [-1, 1, 1, 3], arm: 'D' });
+  const cruza = (a, b, f) => a[0] < b[1] + f && b[0] < a[1] + f && a[2] < b[3] + f && b[2] < a[3] + f;
   // 25/11 (o dono: "a carroça deve ficar centralizada na outra pedra"): as pedras comuns ficam meia pedra longe da borda; a
-  // carroça atravessada (centrada na pedra anterior) pode usar essa meia pedra, então cabe mesmo com a fileira correndo rente à borda
-  const terr = parte(B.xb - 0.5, B.yt - 0.5, B.yb - 0.5), terrCar = parte(B.xb, B.yt, B.yb);
-  const dentro = (r, arm, car) => (car ? terrCar : terr)[arm].some(t => r[0] >= t[0] - eps && r[1] <= t[1] + eps && r[2] >= t[2] - eps && r[3] <= t[3] + eps);
+  // carroça atravessada (centrada na pedra anterior) pode usar essa meia pedra
+  const dentro = (r, arm, car, i) => {
+    const m = car ? 0 : 0.5;
+    if (r[0] < -B.xb + m - eps || r[1] > B.xb - m + eps || r[2] < -B.yt + m - eps || r[3] > B.yb - m + eps) return false;
+    const f = i === 0 ? -eps : folga;
+    return !reserva.some(z => z.arm !== arm && cruza(r, z.r, f));
+  };
   const bate = (r, arm, i) => rects.some(q => {
     if (q.arm === arm && q.i === i - 1) return false;          // a anterior do mesmo braço: encostada de propósito
     if (i === 0 && (q.arm === 'C' || q.i === 0)) return false;  // a primeira de cada ponta encosta no centro (e nas outras primeiras)
-    return r[0] < q.r[1] + folga && q.r[0] < r[1] + folga && r[2] < q.r[3] + folga && q.r[2] < r[3] + folga;
+    return cruza(r, q.r, folga);
   });
   const DV = { E: [1, 0], S: [0, 1], W: [-1, 0], N: [0, -1] }, GIRA = { E: 'S', S: 'W', W: 'N', N: 'E' }, VOLTA = { E: 'N', N: 'W', W: 'S', S: 'E' };
   const reta = (hx, hy, d, t, emLinha) => {
@@ -4835,29 +4848,40 @@ function layoutBorda(T, B) {
     return { r: ex ? [cx - 1, cx + 1, cy - 0.5, cy + 0.5] : [cx - 0.5, cx + 0.5, cy - 1, cy + 1], pos: { x: cx, y: cy, o: ex ? 'h' : 'v', v1: ida ? t.near : t.far, v2: ida ? t.far : t.near },
       hx: cx + ex, hy: cy + ey, d: d2 };
   };
-  const poe = (arm, tiles, hx, hy, d, out) => {
-    let dbl = null;
-    tiles.forEach((t, i) => {
+  const right = [], left = [];
+  for (let i = center + 1; i < chain.length; i++) right.push({ idx: i, near: chain[i].a, far: chain[i].b, key: tkey([chain[i].a, chain[i].b]) });
+  for (let i = center - 1; i >= 0; i--) left.push({ idx: i, near: chain[i].b, far: chain[i].a, key: tkey([chain[i].a, chain[i].b]) });
+  const asArm = arr => (arr || []).map(t => ({ near: t.n, far: t.f, key: tkey([t.n, t.f]) }));
+  const BR = [
+    { arm: 'R', tiles: right, x: hw, y: 0, d: 'E', out: (t, p) => { res.main[t.idx] = p; } },
+    { arm: 'L', tiles: left, x: -hw, y: 0, d: 'W', out: (t, p) => { res.main[t.idx] = p; } }];
+  if (pin) BR.push({ arm: 'U', tiles: asArm(bu.U), x: 0, y: -1, d: 'N', out: (t, p) => res.U.push(p) },
+    { arm: 'D', tiles: asArm(bu.D), x: 0, y: 1, d: 'S', out: (t, p) => res.D.push(p) });
+  // 1) as pedras que já estavam na mesa ficam onde estão
+  for (const b of BR) {
+    b.feito = 0; b.st = { hx: b.x, hy: b.y, d: b.d, dbl: null };
+    const ms = (memo && memo.slots && memo.slots[b.arm]) || [];
+    while (b.feito < b.tiles.length && b.feito < ms.length && ms[b.feito].key === b.tiles[b.feito].key) {
+      const m = ms[b.feito];
+      rects.push({ r: m.r, arm: b.arm, i: b.feito }); b.out(b.tiles[b.feito], m.pos); res.slots[b.arm].push(m);
+      b.st = m.st; b.feito++;
+    }
+  }
+  // 2) as novas procuram o caminho: reta; se não der, vira sempre para o mesmo lado (por fora, depois por dentro); por último, para o outro
+  for (const b of BR) {
+    let { hx, hy, d, dbl } = b.st;
+    for (let i = b.feito; i < b.tiles.length; i++) {
+      const t = b.tiles[i];
       // 24/11 a carroça que não cabia atravessada ia deitada na linha; 25/11 (jogadora: "induzindo ao erro ao contar pontos"):
       // não deita mais. Com a meia pedra de folga na borda, ela cabe atravessada e centrada; se nem assim couber, a ponta vira
       const op = [reta(hx, hy, d, t), vira(hx, hy, d, GIRA[d], t, dbl), vira(hx, hy, d, GIRA[d], t, dbl, true),
         vira(hx, hy, d, VOLTA[d], t, dbl), vira(hx, hy, d, VOLTA[d], t, dbl, true)].filter(Boolean);
-      let ok = op.find(o => dentro(o.r, arm, !!o.dbl) && !bate(o.r, arm, i));
+      let ok = op.find(o => dentro(o.r, b.arm, !!o.dbl, i) && !bate(o.r, b.arm, i));
       if (!ok) { ok = op[0]; res.fora = true; }
-      rects.push({ r: ok.r, arm, i }); out(t, ok.pos);
+      rects.push({ r: ok.r, arm: b.arm, i }); b.out(t, ok.pos);
       hx = ok.hx; hy = ok.hy; d = ok.d; dbl = ok.dbl || null;
-    });
-  };
-  const right = [], left = [];
-  for (let i = center + 1; i < chain.length; i++) right.push({ idx: i, near: chain[i].a, far: chain[i].b });
-  for (let i = center - 1; i >= 0; i--) left.push({ idx: i, near: chain[i].b, far: chain[i].a });
-  const hw = pin ? 0.5 : 1;
-  poe('R', right, hw, 0, 'E', (t, p) => { res.main[t.idx] = p; });
-  poe('L', left, -hw, 0, 'W', (t, p) => { res.main[t.idx] = p; });
-  if (pin) {
-    const asArm = arr => (arr || []).map(t => ({ near: t.n, far: t.f }));
-    poe('U', asArm(bu.U), 0, -1, 'N', (t, p) => res.U.push(p));
-    poe('D', asArm(bu.D), 0, 1, 'S', (t, p) => res.D.push(p));
+      res.slots[b.arm].push({ key: t.key, r: ok.r, pos: ok.pos, st: { hx, hy, d, dbl } });
+    }
   }
   return res;
 }
@@ -5150,6 +5174,7 @@ const TURMA = 'a turma do bairro';
 // ---- Versões ----
 // A cada publicação: acrescente a nova versão no topo. O build usa este número e o celular de todo mundo se atualiza sozinho.
 const NOVIDADES = [
+  { v: '3.62.4', data: '01/12/2026', itens: ['Mesa no celular: as pontas agora usam a mesa inteira. Cada uma segue rente à borda até encontrar outra pedra, sem fechar em caracol num canto com metade da mesa vazia. As pedras ficam grandes a mão inteira na maioria das mãos.', 'Quem entra para assistir no meio da mão (ou passa de uma mesa para outra no Desafio ao vivo) vê as pedras no tamanho certo; antes, ficavam pequenas como na mesa anterior.'] },
   { v: '3.62.3', data: '01/12/2026', itens: ['Natal: ajustes na tela de entrada e a neve caindo mais devagar.'] },
   { v: '3.62.2', data: '01/12/2026', itens: ['Natal na Calçada: até o dia 25, o app fica em clima de Natal. Gorro no D do Dominó Manauara, neve caindo nas telas, coroa na abertura, guirlanda, árvore e presentes na tela de entrada, pisca-pisca na barra de baixo, enfeites nas abas e falas de Natal na mesa: Feliz Natal, maninho!, Boas festas, turma!, 🎄 e 🎅.'] },
   { v: '3.62.1', data: '01/12/2026', itens: ['Intervalo da Facul: ajuste no desenho do quadro branco.'] },
@@ -18211,15 +18236,21 @@ function renderBoard() {
     // antiga ou maiores, espalhadas até a borda; se não couber, a mesa se afasta como sempre)
     const u = Math.max(18, Math.min(34, W / MESA_UNID, hUtil / (aMesa < 1.05 ? 15 : aMesa < 1.2 ? 13 : 12)));
     const nT = G.chain.length + ((G.bucho && G.bucho.U) || []).length + ((G.bucho && G.bucho.D) || []).length;
-    if (nT <= 1) escalaMao = 1;   // mão nova
+    // 01/12 (o dono: "as pedras continuam ficando menores"): a escala e a memória da mesa valem para esta mão, nesta mesa e neste
+    // tamanho de tela. Antes a escala só voltava ao normal quando a tela via a mesa vazia: quem entrava para assistir no meio da
+    // mão (ou passava de uma mesa para outra no Desafio ao vivo) herdava as pedras pequenas da mesa anterior.
+    const c0 = G.chain[G.center], sigMao = [mode, ON.cod || '', G.partida, G.handNo, c0 ? tkey([c0.a, c0.b]) : '', W, H].join('|');
+    if (nT <= 1 || !mesaMemo || mesaMemo.sig !== sigMao) { escalaMao = 1; mesaMemo = { sig: sigMao, k: 0, B: null, slots: null }; }
     const querZonas = !!(drag && drag.moved && !drag.soArrumar) || !!pedraEscolhida();
     for (let k = escalaMao; ; k *= 1.12) {
       const wu = W / u * k, hu = hUtil / u * k;
       mesaBordas = { xb: wu / 2 - 0.3, yt: hu / 2 - 0.3, yb: hu / 2 - 0.3 };
+      mesaMemoUso = mesaMemo.slots && mesaMemo.k === k ? mesaMemo : null;   // afastou: arruma a mão de novo nessa escala
       const l = layoutBorda(G, mesaBordas);
+      mesaMemoUso = { B: mesaBordas, slots: l.slots };   // as pontas para soltar a pedra partem desta mesa
       const cabe = !l.fora && (!querZonas || dropZones().every(z => naBorda(z.pos, mesaBordas)));
-      if (cabe) { escalaMao = k; vbFixo = { x: -wu / 2, y: -hu / 2, w: wu, h: H / u * k, a, Xmax }; break; }
-      if (k > 2.6) { mesaBordas = null; break; }   // garantia: se nem assim couber, usa a mesa de antes (nunca uma pedra por cima da outra)
+      if (cabe) { escalaMao = k; mesaMemo = { sig: sigMao, k, B: mesaBordas, slots: l.slots }; vbFixo = { x: -wu / 2, y: -hu / 2, w: wu, h: H / u * k, a, Xmax }; break; }
+      if (k > 2.6) { mesaBordas = null; mesaMemoUso = null; break; }   // garantia: se nem assim couber, usa a mesa de antes (nunca uma pedra por cima da outra)
     }
   }   // 3.25: fileiras longas e retas, viram só perto da borda (3.40.1: no celular em pé, 2 pedras de cada lado antes de virar, em vez de 3: a mesa fica mais estreita e as pedras maiores)
   mesaA = a; Xmax = xmaxMelhor(W, H, a, Xmax);   // a mesma largura a mão inteira (a mesa não se rearruma no meio)
@@ -18782,7 +18813,7 @@ $('#back').addEventListener('click', e => {
 let rz; window.addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { if (screen === 'game' && G) renderBoard(); }, 80); });
 
 // ---- Começo ----
-const APP_BUILD = '3.62.3-7df939cd';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
+const APP_BUILD = '3.62.4-6b4af0ac';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') saveGame(); });
 window.addEventListener('pagehide', saveGame);
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
