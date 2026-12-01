@@ -16,12 +16,13 @@ import { PAPO, limparPapo, tamanho, papoRuim } from './papo.js';
 import { anotarCodigoErrado } from './codigos.js';
 import { campeaoAte } from './copa.js';   // 10/11: o campeão da Copa dos Sócios (troféu na mesa e a mesa do campeão)
 import { VOZ, transcrever } from './voz.js';
-import { limitesValem, limitesAgora, diaBR, usoDoDia, somarUso, podeJogar, LIMITE, aparelhoDesde, limiteHerdado, limiteDoIrmao, anotarLimite, mesasDoDia, bonusConfig, natalNoAr, reveillonNoAr } from './planos.js';
+import { limitesValem, limitesAgora, diaBR, usoDoDia, somarUso, podeJogar, LIMITE, tipoRapida, limiteRapida, aparelhoDesde, limiteHerdado, limiteDoIrmao, anotarLimite, mesasDoDia, bonusConfig, natalNoAr, reveillonNoAr } from './planos.js';
 import { limitePessoa, nomeComum, anotarSocioRede } from './pessoa.js';
 import { nomeChave } from './planos.js';
 import { quartaValendo, contarQuarta, anotarConvite, anotarQuarta } from './quarta.js';
 import { pesosRobo } from './robo.js';   // 13/11: robô treinado toda noite
 import { segundaValendo, anotarSegunda } from './segunda.js';
+import { intervaloValendo, anotarIntervalo, INTERVALO_ALVO } from './intervalo.js';   // 01/12: Intervalo da Facul
 import { sabadoValendo, anotarSabado, campeaoDoSabado } from './sabado.js';   // 17/11: Sábado dos Torneios   // 17/11: Segunda é de Lei
 import { sextaValendo, anotarSexta } from './sexta.js';   // 13/11: Placar da Sexta   // 12/11: Quarta dos Amigos
 // 3.38.2: na Calçada, apelido que o filtro passou a barrar (de quem entrou antes) aparece como "Jogador"
@@ -607,14 +608,14 @@ export class Mesa {
       quem.uso = await usoDoDia(this.env, quem.id);
       const antes = m.cad.concat(m.fila || []).find(c => c && c.id === quem.id);
       if (antes && antes.uso && antes.uso.dia === quem.uso.dia)
-        quem.uso = { dia: quem.uso.dia, partidas: Math.max(quem.uso.partidas || 0, antes.uso.partidas || 0), publicas: Math.max(quem.uso.publicas || 0, antes.uso.publicas || 0), desafios: Math.max(quem.uso.desafios || 0, antes.uso.desafios || 0) };
+        quem.uso = { dia: quem.uso.dia, partidas: Math.max(quem.uso.partidas || 0, antes.uso.partidas || 0), publicas: Math.max(quem.uso.publicas || 0, antes.uso.publicas || 0), desafios: Math.max(quem.uso.desafios || 0, antes.uso.desafios || 0), intervalo: Math.max(quem.uso.intervalo || 0, antes.uso.intervalo || 0) };
       const livre = this.socioArg() === 'livre';   // 12/11: Quarta dos Amigos, mesa de sócio: sem limite (nenhuma conta de limite)
       if (!jaEstava && !podeJogar(quem, this.env, !!m.publica, this.socioArg(), this.mesaDesafio())) return this.recusar(ws, m.publica ? 'limite-rapida' : this.mesaDesafio() ? 'limite-desafio' : 'limite');
       // aparelho novo na mesma rede de quem acabou de bater o limite (apagou os dados do app ou trocou de navegador)
-      const tipo = m.publica ? 'publicas' : 'partidas';
+      const tipo = m.publica ? tipoRapida(this.env) : 'partidas';   // 01/12: no Intervalo da Facul, o contador à parte
       // 12/11 (pessoa.js): o limite grátis é por pessoa. As partidas dos outros aparelhos dela hoje entram na conta da cadeira.
       if (!jaEstava && !this.mesaDesafio() && !livre) {
-        const lim = m.publica ? LIMITE.publicas : this.mesaDeSocio() ? LIMITE.partidasSocio : LIMITE.partidas;
+        const lim = m.publica ? limiteRapida(this.env) : this.mesaDeSocio() ? LIMITE.partidasSocio : LIMITE.partidas;
         const lp = await limitePessoa(this.env, { rede: att.rede, tipo, aparelho: quem.id, nome: quem.nome, proprio: quem.uso[tipo] || 0, limite: lim });
         if (lp.barrar) return this.recusar(ws, m.publica ? 'limite-rapida' : 'limite', { pessoa: true, parecido: lp.via === 'parecido' || undefined });
         if (lp.outros) { quem.uso = Object.assign({}, quem.uso, { [tipo]: (quem.uso[tipo] || 0) + lp.outros }); quem.outros = lp.outros; }
@@ -794,7 +795,7 @@ export class Mesa {
     if (!c || c.apoiador || !c.uso || c.uso.dia !== diaBR()) return null;
     if (c.conta === 'desafios') return { n: c.uso.desafios || 0, de: LIMITE.desafios, desafio: true };   // 04/11
     if (!m.publica && this.socioArg() === 'livre') return { quarta: true };   // 12/11: Quarta dos Amigos na mesa do sócio
-    return m.publica ? { n: c.uso.publicas || 0, de: LIMITE.publicas } : { n: c.uso.partidas || 0, de: this.mesaDeSocio() ? LIMITE.partidasSocio : LIMITE.partidas };
+    return m.publica ? { n: c.uso[tipoRapida(this.env)] || 0, de: limiteRapida(this.env) } : { n: c.uso.partidas || 0, de: this.mesaDeSocio() ? LIMITE.partidasSocio : LIMITE.partidas };
   }
   // 04/11 (dono): mesa de desafio entre Turmas (criada pelo botão Desafiar, com o Desafio das Confrarias aberto)
   mesaDesafio() { const m = this.m; return !!m && !m.publica && !!m.vs && edicao(this.env).aberto; }
@@ -841,8 +842,9 @@ export class Mesa {
     const dia = diaBR();
     for (const c of m.cad) {
       if (!c || c.bot || c.saiu || !c.id || c.apoiador) continue;
-      c.uso = c.uso && c.uso.dia === dia ? Object.assign({}, c.uso, { publicas: (c.uso.publicas || 0) + 1 }) : { dia, partidas: 0, publicas: 1 };
-      try { await somarUso(this.env, c.id, 'publicas', dia); if (c.uso.publicas >= LIMITE.publicas) await anotarLimite(this.env, c.rede, 'publicas', c.id, c.nome); } catch (e) {}
+      const campo = G.intervalo ? 'intervalo' : 'publicas', lim = G.intervalo ? LIMITE.intervalo : LIMITE.publicas;   // 01/12: a partida do intervalo conta à parte
+      c.uso = c.uso && c.uso.dia === dia ? Object.assign({}, c.uso, { [campo]: (c.uso[campo] || 0) + 1 }) : { dia, partidas: 0, publicas: 0, [campo]: 1 };
+      try { await somarUso(this.env, c.id, campo, dia); if (c.uso[campo] >= lim) await anotarLimite(this.env, c.rede, campo, c.id, c.nome); } catch (e) {}
     }
   }
   // Tira da mesa (e da fila, no fim da partida) quem já jogou a partida de hoje (mesa rápida: a de hoje): recebe o
@@ -893,7 +895,10 @@ export class Mesa {
     m.ultimo = Date.now();
     await this.salvar(); this.espalhar();
   }
-  formatoNoJogo(G) { const m = this.m; if (m.publica || this.mesaDesafio()) return G; if (m.alvo) G.alvo = m.alvo; if (m.vence) G.vence = m.vence; return G; }
+  // 01/12 (pedido do dono): Intervalo da Facul. Na terça, das 20h às 22h, a mesa rápida vai até 100 pontos (a partida do
+  // intervalo, que conta como as de 200). Vale para cada partida que começa; fora do horário, volta para 200.
+  formatoIntervalo(G) { if (!G) return G; if (intervaloValendo(this.env)) { G.alvo = INTERVALO_ALVO; G.intervalo = true; } else if (G.intervalo) { delete G.alvo; delete G.intervalo; } return G; }
+  formatoNoJogo(G) { const m = this.m; if (m.publica && !this.mesaDesafio()) return this.formatoIntervalo(G); if (m.publica || this.mesaDesafio()) return G; if (m.alvo) G.alvo = m.alvo; if (m.vence) G.vence = m.vence; return G; }
   // Pedir ponto: não muda a vez (nem o relógio de quem está jogando)
   async pontoPedido(p) {
     const m = this.m, G = m.G;
@@ -1111,6 +1116,7 @@ export class Mesa {
     }
     this.sentarChegando(r && r.matchWinner != null);   // 25/11: quem chegou no meio da mão senta agora, com pedras novas
     nextHand(G);
+    if (r && r.matchWinner != null && m.publica && !this.mesaDesafio()) this.formatoIntervalo(G);   // 01/12: partida nova na mesa rápida: até 100 no Intervalo da Facul
     if (r && r.matchWinner != null && !m.publica) { this.puxarDaFila(); this.contarPartidas(); }
     this.novaMaoRobo(r && r.matchWinner != null);
     await this.depoisDaAcao(null, this.tempoDistribuir());
@@ -1644,11 +1650,12 @@ export class Mesa {
     const m = this.m, G = m.G, r = G && G.result;
     if (!G || G.phase !== 'handEnd' || !r || r.matchWinner == null || r.ranking) return;
     r.ranking = true;
-    if ((G.alvo || 200) < 200) return;   // 18/11: partida até 100 ou 150 não conta (ranking, placares da semana, abandono)
+    if ((G.alvo || 200) < 200 && !G.intervalo) return;   // 18/11: partida até 100 ou 150 não conta (ranking, placares da semana, abandono). 01/12: a partida do intervalo conta
     const quem = quemContaNoRanking(m, r.matchWinner);
     if (quem.length) { try { await somarRanking(this.env, quem); } catch (e) {} }
     if (quem.length && sextaValendo(this.env)) { try { await anotarSexta(this.env, m, quem); } catch (e) {} }   // 13/11: Placar da Sexta
     if (quem.length && segundaValendo(this.env)) { try { await anotarSegunda(this.env, m, quem); } catch (e) {} }   // 17/11: Placar da Segunda
+    if (quem.length && intervaloValendo(this.env)) { try { await anotarIntervalo(this.env, m, quem); } catch (e) {} }   // 01/12: Placar do Intervalo
     if (quem.length && sabadoValendo(this.env)) { try { await anotarSabado(this.env, m, quem); } catch (e) {} }   // 17/11: Sábado dos Torneios
     if (quem.length && !m.publica && quartaValendo(this.env)) { try { await anotarQuarta(this.env, m, quem); } catch (e) {} }   // 13/11: Duplas da Quarta
     if (quem.length >= 2 && !m.publica) { try { await anotarDuelo(this.env, m.codigo, quem); } catch (e) {} }   // 25/11: o placar do Duelo entre sócios
@@ -1715,7 +1722,7 @@ export class Mesa {
     const m = this.m, G = m.G, r = G && G.result;
     if (!r || r.matchWinner == null || r.desafio) return;
     r.desafio = true;
-    if ((G.alvo || 200) < 200) return;   // 18/11: partida curta não vale ponto no Desafio
+    if ((G.alvo || 200) < 200 && !G.intervalo) return;   // 18/11: partida curta não vale ponto no Desafio (01/12: a do intervalo vale)
     // 24/11 (o dono: "não daria vantagem em dobro?"): como no ranking, pontua só quem jogou a partida inteira, sem a turma
     // do bairro no lugar (quem sai e deixa o robô jogando não leva ponto para a Confraria). Do lado que perdeu, conta quem
     // estava na mesa no começo da partida: sair no meio não tira o ponto de quem ganhou.
