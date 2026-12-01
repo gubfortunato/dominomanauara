@@ -70,6 +70,7 @@ const TEMAS = ['madeira', 'garantido', 'caprichoso', 'encontro', 'feltro', 'pont
   'tucuma', 'arena', 'mercado', 'vitoria', 'calcadao', 'centro', 'relogio', 'teatro', 'palacio', 'chamine',   // 11/11: a Anavilhanas saiu (pedido do dono)
   'arara', 'boto', 'beiradao', 'barco', 'skylinenoite',   // 28/10: Manaus Skyline
   'roxoacai', 'floresta', 'pordosol',   // 03/11: Cor de Açaí, Floresta e Sol de setembro
+  'solimoes',   // 01/12: Rio Solimões (cor lisa)
   'araraazul', 'tucano', 'peixeboi',   // 04/11: Arara-Azul, Tucano e Peixe-boi
   'pianoblack',   // 10/11: Black Piano (a Branca saiu no mesmo dia, pedido do dono); 17/11: a Amazonas saiu (vai ser refeita)
   'metropole',   // 11/11: Metrópole da Amazônia
