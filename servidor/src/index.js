@@ -2,7 +2,7 @@
 // Caixa de mensagens "Fale com a gente", lembretes para jogar (Web Push), painel do dono e mesa online por convite.
 import { enviarPush } from './webpush.js';
 import { Mesa, chavePessoa, outraMesaDe, liberarEm } from './mesa.js';
-import { pagar, pedido, plano, trazerPlano, webhook, donoPagamentos, donoDevolver, manterChaveAsaas, donoCortesia, donoPresenteBuscar, donoPresentear, donoPresenteTirar, guardarProgresso, verProgresso, donoApoiadores, cancelarAssinatura, precos, reajustesPendentes } from './pagamentos.js';
+import { pagar, pedido, plano, trazerPlano, irmaoVer, irmaoTrazer, webhook, donoPagamentos, donoDevolver, manterChaveAsaas, donoCortesia, donoPresenteBuscar, donoPresentear, donoPresenteTirar, guardarProgresso, verProgresso, donoApoiadores, cancelarAssinatura, precos, reajustesPendentes } from './pagamentos.js';
 import { atuais, imagem, contar, donoLista, donoImagem, donoSalvar, donoApagar } from './patrocinadores.js';
 import * as fotos from './fotos.js';
 import * as turmas from './turmas.js';
@@ -694,6 +694,8 @@ export default {
       if (url.pathname === '/plano' && req.method === 'GET') return await plano(env, origin, H, url);
       if (url.pathname === '/precos' && req.method === 'GET') return precos(env, origin, H);   // 28/10: preços de agora (promoção)
       if (url.pathname === '/plano/trazer' && req.method === 'POST') return await trazerPlano(req, env, origin, H);
+      if (url.pathname === '/plano/irmao' && req.method === 'GET') return await irmaoVer(req, env, origin, H, url);   // 01/12
+      if (url.pathname === '/plano/irmao' && req.method === 'POST') return await irmaoTrazer(req, env, origin, H);
       if (url.pathname === '/plano/cancelar' && req.method === 'POST') return await cancelarAssinatura(req, env, origin, H);   // 28/10: cancelar a renovação do mensal
       if (url.pathname === '/progresso' && req.method === 'POST') return await guardarProgresso(req, env, origin, H);   // 3.39
       if (url.pathname === '/progresso' && req.method === 'GET') return await verProgresso(env, origin, H, url);

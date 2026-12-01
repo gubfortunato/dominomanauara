@@ -3,7 +3,8 @@
 // e um código para levar plano e doações para outro celular.
 // O Asaas avisa o pagamento pelo webhook (CHECKOUT_PAID); só então o plano liga. O jogo nunca vê CPF nem cartão:
 // quem paga preenche tudo na página do Asaas. Aqui fica só o código do aparelho, o produto, o valor e as datas.
-import { promoValendo, promoAte } from './planos.js';
+import { promoValendo, promoAte, salRede, nomeChave } from './planos.js';
+import { parecidos } from './pessoa.js';   // 01/12
 import { motivoBloqueio, liberarQuemPagou } from './bloqueio.js';   // 11/11
 import { casaAoLigar, casaDe, premiosDe, campeaoAte } from './copa.js';
 import { enviarPush } from './webpush.js';   // 17/11: aviso do presente do dono   // 10/11: tempo de casa e Copa dos Sócios
@@ -313,7 +314,14 @@ export async function trazerPlano(req, env, origin, h) {
   await env.DB.prepare("INSERT INTO tentativas (marca, tipo, criado_em) VALUES (?, 'trazer', ?)").bind(marca, Date.now()).run();
   const p = await env.DB.prepare('SELECT aparelho, ate, desde FROM planos WHERE codigo = ?').bind(codigo).first();
   if (!p) return h.json({ erro: 'codigo' }, 404, origin);
-  if (p.aparelho !== b.aparelho) {
+  if (p.aparelho !== b.aparelho) await levarPlano(env, p, b.aparelho);
+  const conta = await contaDe(env, b.aparelho), prog = await progressoDe(env, b.aparelho);
+  return h.json(Object.assign(conta, prog ? { progresso: prog } : {}), 200, origin);
+}
+// leva o plano (e o que vem com ele) do aparelho p.aparelho para o aparelho "para"
+async function levarPlano(env, p, para) {
+  const b = { aparelho: para }, codigo = p.codigo;
+  {
     const aqui = await planoDe(env, b.aparelho);
     const ate = Math.max(p.ate, (aqui && aqui.ate) || 0);
     await env.DB.prepare('DELETE FROM planos WHERE aparelho = ?').bind(b.aparelho).run();
@@ -341,6 +349,59 @@ export async function trazerPlano(req, env, origin, h) {
       await env.DB.prepare('UPDATE progresso SET aparelho = ? WHERE aparelho = ?').bind(b.aparelho, p.aparelho).run();
     }
   }
+}
+
+// ---------- 01/12 (dono): o plano que ficou em outro aparelho da mesma pessoa ----------
+// Ex.: pagou no navegador como "Raymar Pedrosa" e joga no app instalado como "Raymar" (para o jogo, outro aparelho). Acha um
+// plano valendo em outro aparelho com o apelido igual ou parecido (um começa com o outro) que já esteve na mesma internet:
+// os dois ligados pela regra da pessoa (nos últimos 7 dias), os dois na mesma internet num dos últimos dias, ou a internet de
+// agora igual à do dia do pagamento. Só um plano: se forem dois ou mais, não traz (pode ser outra pessoa).
+async function sha256hex(t) { const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t)); return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join(''); }
+async function um(env, sql, ...v) { try { return await env.DB.prepare(sql).bind(...v).first(); } catch (e) { return null; } }
+async function planoIrmao(req, env, aparelho, nome) {
+  if (!idOk(aparelho)) return null;
+  const aqui = await planoDe(env, aparelho); if (aqui && aqui.ate > Date.now()) return null;
+  const ks = new Set([nomeChave(nome)]);
+  for (const t of ['jogadores_nome', 'presenca']) { const r = await um(env, `SELECT nome FROM ${t} WHERE aparelho = ?`, aparelho); if (r && r.nome) ks.add(nomeChave(r.nome)); }
+  const meus = [...ks].filter(k => k.length >= 4); if (!meus.length) return null;
+  const parece = k => !!k && k.length >= 4 && meus.some(m => m === k || parecidos(m, k));
+  let ativos = [];
+  try { ativos = (await env.DB.prepare('SELECT p.aparelho, p.ate, (SELECT nome FROM jogadores_nome WHERE aparelho = p.aparelho) AS n1, (SELECT nome FROM presenca WHERE aparelho = p.aparelho) AS n2 FROM planos p WHERE p.ate > ? AND p.aparelho <> ?').bind(Date.now(), aparelho).all()).results || []; } catch (e) { return null; }
+  const cand = ativos.filter(p => parece(nomeChave(p.n1)) || parece(nomeChave(p.n2)));
+  if (!cand.length || cand.length > 8) return null;
+  const ip = req.headers.get('cf-connecting-ip') || '';
+  const certos = [];
+  for (const p of cand) {
+    const [a, b] = [aparelho, p.aparelho].sort();
+    let mesma = !!(await um(env, 'SELECT 1 AS x FROM vinculos WHERE a = ? AND b = ? AND em > ?', a, b, Date.now() - 7 * DIA));
+    if (!mesma) mesma = !!(await um(env, "SELECT 1 AS x FROM pessoa_dia d1 JOIN pessoa_dia d2 ON d2.dia = d1.dia AND d2.marca = d1.marca WHERE d1.aparelho = ? AND d2.aparelho = ? AND d1.marca <> '' LIMIT 1", aparelho, p.aparelho));
+    if (!mesma && ip) {
+      let peds = [];
+      try { peds = (await env.DB.prepare("SELECT marca, criado_em FROM pedidos WHERE aparelho = ? AND status = 'pago' AND marca IS NOT NULL ORDER BY criado_em DESC LIMIT 4").bind(p.aparelho).all()).results || []; } catch (e) {}
+      for (const x of peds) { const dia = new Date(x.criado_em).toISOString().slice(0, 10); if ((await sha256hex(ip + '|' + dia + '|' + salRede(env, dia))).slice(0, 24) === x.marca) { mesma = true; break; } }
+    }
+    if (mesma) certos.push(p);
+  }
+  return certos.length === 1 ? certos[0] : null;
+}
+// GET /plano/irmao?aparelho=&nome= -> { achou, ate } (nada do outro aparelho: nem apelido, nem código)
+export async function irmaoVer(req, env, origin, h, url) {
+  const p = await planoIrmao(req, env, url.searchParams.get('aparelho'), String(url.searchParams.get('nome') || '').slice(0, 40)).catch(() => null);
+  return h.json(p ? { achou: true, ate: p.ate } : { achou: false }, 200, origin);
+}
+// POST /plano/irmao {aparelho, nome} -> traz o plano achado para este aparelho (o mesmo do código: o plano vale em um por vez)
+export async function irmaoTrazer(req, env, origin, h) {
+  let b; try { b = await req.json(); } catch (e) { return h.json({ erro: 'formato' }, 400, origin); }
+  if (!idOk(b.aparelho)) return h.json({ erro: 'dados' }, 400, origin);
+  const marca = await h.marcaDoDia(req, env);
+  const t = await env.DB.prepare("SELECT COUNT(*) AS n FROM tentativas WHERE marca = ? AND tipo = 'irmao' AND criado_em > ?").bind(marca, Date.now() - 3600000).first();
+  if (t && t.n >= TROCAS_POR_HORA) return h.json({ erro: 'muitas' }, 429, origin);
+  await env.DB.prepare("INSERT INTO tentativas (marca, tipo, criado_em) VALUES (?, 'irmao', ?)").bind(marca, Date.now()).run();
+  const p = await planoIrmao(req, env, b.aparelho, String(b.nome || '').slice(0, 40));
+  if (!p) return h.json({ erro: 'nao-achou' }, 404, origin);
+  const pl = await env.DB.prepare('SELECT aparelho, ate, desde, codigo FROM planos WHERE aparelho = ?').bind(p.aparelho).first();
+  if (!pl || !(pl.ate > Date.now())) return h.json({ erro: 'nao-achou' }, 404, origin);
+  await levarPlano(env, pl, b.aparelho);
   const conta = await contaDe(env, b.aparelho), prog = await progressoDe(env, b.aparelho);
   return h.json(Object.assign(conta, prog ? { progresso: prog } : {}), 200, origin);
 }
