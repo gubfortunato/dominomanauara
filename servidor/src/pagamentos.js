@@ -321,7 +321,7 @@ export async function trazerPlano(req, env, origin, h) {
   const t = await env.DB.prepare("SELECT COUNT(*) AS n FROM tentativas WHERE marca = ? AND tipo = 'trazer' AND criado_em > ?").bind(marca, Date.now() - 3600000).first();
   if (t && t.n >= TROCAS_POR_HORA) return h.json({ erro: 'muitas' }, 429, origin);
   await env.DB.prepare("INSERT INTO tentativas (marca, tipo, criado_em) VALUES (?, 'trazer', ?)").bind(marca, Date.now()).run();
-  const p = await env.DB.prepare('SELECT aparelho, ate, desde FROM planos WHERE codigo = ?').bind(codigo).first();
+  const p = await env.DB.prepare('SELECT aparelho, ate, desde, codigo FROM planos WHERE codigo = ?').bind(codigo).first();   // 01/12: o código vai junto (sem ele, trazer pelo código dava erro desde a 3.62.8)
   if (!p) return h.json({ erro: 'codigo' }, 404, origin);
   if (p.aparelho !== b.aparelho) await levarPlano(env, p, b.aparelho);
   const conta = await contaDe(env, b.aparelho), prog = await progressoDe(env, b.aparelho);
