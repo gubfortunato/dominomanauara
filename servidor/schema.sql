@@ -387,3 +387,11 @@ CREATE TABLE IF NOT EXISTS duelo_placar (a TEXT NOT NULL, b TEXT NOT NULL, va IN
 -- na mesma internet no mesmo dia: dividem o limite grátis do dia em qualquer internet. Só os dois códigos (a < b) e quando.
 CREATE TABLE IF NOT EXISTS vinculos (a TEXT NOT NULL, b TEXT NOT NULL, em INTEGER NOT NULL, PRIMARY KEY (a, b));
 CREATE INDEX IF NOT EXISTS vinculos_b ON vinculos (b);
+
+-- 01/12 (pedido do dono): Placar do Intervalo (Intervalo da Facul, terça das 20h às 22h): por dia e aparelho, as partidas,
+-- vitórias e galos das partidas online inteiras. Apagado depois de 13 meses (como os outros placares).
+CREATE TABLE IF NOT EXISTS intervalo_placar (dia TEXT NOT NULL, aparelho TEXT NOT NULL, nome TEXT, partidas INTEGER NOT NULL DEFAULT 0, vitorias INTEGER NOT NULL DEFAULT 0, galos INTEGER NOT NULL DEFAULT 0, em INTEGER, PRIMARY KEY (dia, aparelho));
+CREATE INDEX IF NOT EXISTS intervalo_placar_dia ON intervalo_placar (dia, vitorias);
+-- 01/12 (pedido do dono): as partidas da mesa rápida no Intervalo da Facul (terça, 20h às 22h), contadas à parte das do dia
+-- (quem não é sócio tem 10 ali). Só o código do aparelho e quantas; apagado depois de 7 dias.
+CREATE TABLE IF NOT EXISTS intervalo_uso (dia TEXT NOT NULL, aparelho TEXT NOT NULL, n INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (dia, aparelho));

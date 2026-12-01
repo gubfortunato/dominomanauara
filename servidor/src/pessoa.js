@@ -22,7 +22,7 @@ const DIA = 86400000;
 export const VINCULO_DIAS = 7;   // 26/11
 export const VIGIA_DIAS = 7, VIGIA_PERDAO_DIAS = 30, BLOQUEIO_TENTATIVAS = 2, NOMES_COMUNS_MAX = 12;
 export const MOTIVO_AUTO = 'burla do limite grátis (vários aparelhos, automático)';
-const TIPOS = { publicas: 'limites', partidas: 'limites', offline: 'offline_uso' };
+const TIPOS = { publicas: 'limites', partidas: 'limites', offline: 'offline_uso', intervalo: 'intervalo_uso' };   // 01/12: Intervalo da Facul
 const idOk = v => /^[a-z0-9-]{8,40}$/i.test(String(v || ''));
 
 // nomes e palavras que muita gente usa como apelido: ficam fora das regras (dois "Carlos" diferentes nunca dividem limite)
@@ -111,7 +111,7 @@ async function anotarPessoa(env, rede, aparelho, n) {
 async function usoDe(env, tipo, aps, dia) {
   if (!aps.length) return 0;
   const q = aps.map(() => '?').join(',');
-  const sql = tipo === 'offline' ? `SELECT COALESCE(SUM(n), 0) AS s FROM offline_uso WHERE dia = ? AND aparelho IN (${q})`
+  const sql = tipo === 'offline' || tipo === 'intervalo' ? `SELECT COALESCE(SUM(n), 0) AS s FROM ${tipo === 'offline' ? 'offline_uso' : 'intervalo_uso'} WHERE dia = ? AND aparelho IN (${q})`
     : `SELECT COALESCE(SUM(${tipo}), 0) AS s FROM limites WHERE dia = ? AND aparelho IN (${q})`;
   const r = await env.DB.prepare(sql).bind(dia, ...aps).first();
   return (r && r.s) || 0;

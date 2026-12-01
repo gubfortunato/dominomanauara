@@ -16,13 +16,14 @@ import { avisosDicas } from './dicas.js';   // 25/11: a dica da semana (sexta de
 import * as duelos from './duelos.js';   // 25/11: Duelo entre sócios
 import { bloqueado, bloqueioPorBurla, donoJogadores, donoBloquear, donoDesbloquear, limparVistos, apelidoBarrado, donoApelido, exigeApp, appAberto, anotarRitmo, donoRobos, pegaPeloApelido, donoApelidos } from './bloqueio.js';
 import { donoPapo, donoPapoApagar } from './papo.js';
-import { limitesValem, limitesAgora, happyHour, temPlano, usoDoDia, somarUso, LIMITE, marcaRede, aparelhoDesde, limiteHerdado, limiteDoIrmao, donoBurlas, bonusConfig, salRede } from './planos.js';
+import { limitesValem, limitesAgora, happyHour, temPlano, usoDoDia, somarUso, LIMITE, tipoRapida, limiteRapida, marcaRede, aparelhoDesde, limiteHerdado, limiteDoIrmao, donoBurlas, bonusConfig, salRede } from './planos.js';
 import { limitePessoa, donoVigiaTirar, donoVigiaVoltar, vigiados } from './pessoa.js';
 import { donoQuarta, quartaPlacar } from './quarta.js';   // 12/11: Quarta dos Amigos (13/11: e as Duplas da Quarta)
 import { anotarSuporte, suporteDoAparelho, suporteLido, donoResponder, juntarSuporte } from './suporte.js';   // 12/11: conversa com o suporte
 import { relatorioDiario, donoRelatorio, alertas, sugerirResposta } from './gestor.js';
 import { donoRobo, donoRoboVoltar } from './robo.js';   // 13/11: robô que treina toda noite
 import { segundaPlacar } from './segunda.js';
+import { intervaloPlacar } from './intervalo.js';   // 01/12: Intervalo da Facul
 import { sabadoPlacar, avisosSabado, temaDoSabado } from './sabado.js';   // 17/11: Sábado dos Torneios   // 17/11: Placar da Segunda (Segunda é de Lei)
 import { sextaPlacar } from './sexta.js';   // 13/11: Placar da Sexta   // 13/11: relatório do dia, alertas e rascunho de resposta
 import { travaCodigo, anotarCodigoErrado, limparCodigos } from './codigos.js';
@@ -209,11 +210,12 @@ async function mesaRapida(req, env, origin) {
     } }
   if (limitesAgora(env) && !(await temPlano(env, b && b.id))) {   // 17/11: fora do Happy Hour
     const uso = await usoDoDia(env, b && b.id);
-    if (uso.publicas >= LIMITE.publicas) return json({ erro: 'limite-rapida', limite: LIMITE.publicas }, 403, origin);
-    { const lp = await limitePessoa(env, { rede, tipo: 'publicas', aparelho: b && b.id, nome: b && b.nome, proprio: uso.publicas || 0, limite: LIMITE.publicas });   // 12/11: por pessoa
-      if (lp.barrar) return json({ erro: 'limite-rapida', limite: LIMITE.publicas, pessoa: true, parecido: lp.via === 'parecido' || undefined }, 403, origin); }
-    if (!uso.publicas && await limiteHerdado(env, rede, 'publicas', b && b.id, b && b.nome)) return json({ erro: 'limite-rapida', limite: LIMITE.publicas }, 403, origin);   // 10/11: rede ou apelido
-    if (await limiteDoIrmao(env, 'publicas', b && b.id, b && b.nome)) return json({ erro: 'limite-rapida', limite: LIMITE.publicas }, 403, origin);   // 10/11 (desligado): outro aparelho com o mesmo apelido
+    const tr = tipoRapida(env), lr = limiteRapida(env);   // 01/12: no Intervalo da Facul, as 10 partidas à parte
+    if ((uso[tr] || 0) >= lr) return json({ erro: 'limite-rapida', limite: lr }, 403, origin);
+    { const lp = await limitePessoa(env, { rede, tipo: tr, aparelho: b && b.id, nome: b && b.nome, proprio: uso[tr] || 0, limite: lr });   // 12/11: por pessoa
+      if (lp.barrar) return json({ erro: 'limite-rapida', limite: lr, pessoa: true, parecido: lp.via === 'parecido' || undefined }, 403, origin); }
+    if (!uso[tr] && await limiteHerdado(env, rede, tr, b && b.id, b && b.nome)) return json({ erro: 'limite-rapida', limite: lr }, 403, origin);   // 10/11: rede ou apelido
+    if (await limiteDoIrmao(env, tr, b && b.id, b && b.nome)) return json({ erro: 'limite-rapida', limite: lr }, 403, origin);   // 10/11 (desligado): outro aparelho com o mesmo apelido
   } else if (b && b.id) await aparelhoDesde(env, b.id);
   const res = await env.MESA.get(env.MESA.idFromName('fila')).fetch('https://mesa/fila', { method: 'POST',
     body: JSON.stringify({ id: b.id, nome: b.nome, av: b.av, bairro: b.bairro, nv: b.nv, agora: b && b.agora ? 1 : undefined }) });   // 25/11: jogar agora
@@ -392,7 +394,7 @@ function msgSumido(env, agora) {
   let sab = 'Fim de semana na calçada: a turma tá toda lá.';
   try { if (!copaAgora(agora).ativa) sab = `Hoje tem o ${temaDoSabado(dia).nome}, até as 22h.`; } catch (e) {}
   const semEvento = desafio ? 'Hoje às 21h tem a Hora do Desafio das Turmas.' : 'A turma do bairro tá te esperando.';
-  const ev = ['Hoje tem Domingão da Calçada, até as 22h.', 'Hoje é Segunda é de Lei, das 19h às 22h.', semEvento, 'Hoje é Quarta dos Amigos, das 20h às 23h.',
+  const ev = ['Hoje tem Domingão da Calçada, até as 22h.', 'Hoje é Segunda é de Lei, das 19h às 22h.', 'Hoje tem Intervalo da Facul, das 20h às 22h.', 'Hoje é Quarta dos Amigos, das 20h às 23h.',
     semEvento, 'Hoje tem Sexta da Calçada, das 20h às 23h.', sab][dow];
   return { titulo: 'Sentimos sua falta na calçada!', texto: `${ev} Bora uma partida?`, url: '/' };
 }
@@ -403,7 +405,7 @@ const MSG_ABANDONOU = { titulo: 'A calçada tá com saudade', texto: 'Faz um mê
 async function faxinaPrivacidade(env) {
   const agora = Date.now(), DIA = 86400000, corte = new Date(agora - 400 * DIA - 4 * 3600000).toISOString().slice(0, 10);
   const q = async (sql, ...v) => { try { await env.DB.prepare(sql).bind(...v).run(); } catch (e) {} };
-  for (const t of ['sexta_placar', 'segunda_placar', 'sabado_placar', 'sabado_campeao', 'quarta_duplas', 'quarta_jog']) await q(`DELETE FROM ${t} WHERE dia < ?`, corte);
+  for (const t of ['sexta_placar', 'segunda_placar', 'intervalo_placar', 'sabado_placar', 'sabado_campeao', 'quarta_duplas', 'quarta_jog']) await q(`DELETE FROM ${t} WHERE dia < ?`, corte);
   await q('DELETE FROM convites WHERE em < ?', agora - 365 * DIA);
   await q('DELETE FROM suporte_sugestao WHERE em < ?', agora - 365 * DIA);
   await q('DELETE FROM suporte WHERE em < ?', agora - 365 * DIA);
@@ -664,6 +666,7 @@ export default {
       if (url.pathname === '/saude/ia' && req.method === 'GET') return await fotos.saudeIA(env, origin, H);
       if (url.pathname === '/sexta/placar' && req.method === 'GET') return await sextaPlacar(env, url, H, origin);   // 13/11
       if (url.pathname === '/segunda/placar' && req.method === 'GET') return await segundaPlacar(env, url, H, origin);   // 17/11
+      if (url.pathname === '/intervalo/placar' && req.method === 'GET') return await intervaloPlacar(env, url, H, origin);   // 01/12: Intervalo da Facul
       if (url.pathname === '/sabado/placar' && req.method === 'GET') return await sabadoPlacar(env, url, H, origin);   // 17/11: Sábado dos Torneios
       if (url.pathname === '/quarta/placar' && req.method === 'GET') return await quartaPlacar(env, url, H, origin);   // 13/11: Duplas da Quarta
       if (url.pathname === '/suporte' && req.method === 'GET') return await suporteDoAparelho(req, env, origin, H, url);   // 12/11: conversa com o suporte
@@ -792,7 +795,8 @@ export default {
     const dow = new Date((evento && evento.scheduledTime) || Date.now()).getUTCDay();
     // 13/11: quinta 0h UTC (quarta 20h em Manaus) e quarta 16h-19h UTC (12h-15h em Manaus): avisos da Quarta dos Amigos
     // 17/11: segunda 16h-19h UTC (12h-15h em Manaus): aviso da Segunda é de Lei
-    if ((dow === 6 && hora === 0) || (dow === 5 && hora >= 16 && hora <= 19) || (dow === 4 && hora === 0) || (dow === 3 && hora >= 16 && hora <= 19) || (dow === 1 && hora >= 16 && hora <= 19)) { ctx.waitUntil(rotinaEventos(env)); return; }
+    // 01/12: terça 16h-19h UTC (12h-15h em Manaus) e quarta 0h UTC (terça 20h em Manaus): avisos do Intervalo da Facul
+    if ((dow === 6 && hora === 0) || (dow === 5 && hora >= 16 && hora <= 19) || (dow === 4 && hora === 0) || (dow === 3 && hora >= 16 && hora <= 19) || (dow === 1 && hora >= 16 && hora <= 19) || (dow === 2 && hora >= 16 && hora <= 19) || (dow === 3 && hora === 0)) { ctx.waitUntil(rotinaEventos(env)); return; }
     ctx.waitUntil(rotinaEventos(env));   // 10/11: Copa (apuração e avisos), Sexta da Calçada e tempo de casa
     ctx.waitUntil(limparNumeros(env));   // 03/11: acessos por hora guardados por 60 dias
     if (hora === 13) ctx.waitUntil(relatorioDiario(env).catch(() => {}));   // 13/11: 9h em Manaus: o relatório de ontem no celular do dono
