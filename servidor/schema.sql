@@ -395,3 +395,6 @@ CREATE INDEX IF NOT EXISTS intervalo_placar_dia ON intervalo_placar (dia, vitori
 -- 01/12 (pedido do dono): as partidas da mesa rápida no Intervalo da Facul (terça, 20h às 22h), contadas à parte das do dia
 -- (quem não é sócio tem 10 ali). Só o código do aparelho e quantas; apagado depois de 7 dias.
 CREATE TABLE IF NOT EXISTS intervalo_uso (dia TEXT NOT NULL, aparelho TEXT NOT NULL, n INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (dia, aparelho));
+-- 01/12 (pedido do dono): o sexo marcado no perfil (m, f ou n = prefiro não dizer), só para os títulos no feminino (Rainha
+-- da Calçada, Campeã do Mês). Só o código do aparelho e a letra; menor de 18 não manda.
+CREATE TABLE IF NOT EXISTS perfil_sexo (aparelho TEXT PRIMARY KEY, sx TEXT NOT NULL, em INTEGER NOT NULL);

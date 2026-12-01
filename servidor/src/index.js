@@ -218,7 +218,7 @@ async function mesaRapida(req, env, origin) {
     if (await limiteDoIrmao(env, tr, b && b.id, b && b.nome)) return json({ erro: 'limite-rapida', limite: lr }, 403, origin);   // 10/11 (desligado): outro aparelho com o mesmo apelido
   } else if (b && b.id) await aparelhoDesde(env, b.id);
   const res = await env.MESA.get(env.MESA.idFromName('fila')).fetch('https://mesa/fila', { method: 'POST',
-    body: JSON.stringify({ id: b.id, nome: b.nome, av: b.av, bairro: b.bairro, nv: b.nv, agora: b && b.agora ? 1 : undefined }) });   // 25/11: jogar agora
+    body: JSON.stringify({ id: b.id, nome: b.nome, av: b.av, bairro: b.bairro, nv: b.nv, agora: b && b.agora ? 1 : undefined, nova: b && b.nova ? 1 : undefined }) });   // 25/11: jogar agora; 01/12: mesa nova
   const j = await res.json().catch(() => ({}));
   if (res.status === 201) { try { await env.DB.prepare('INSERT INTO mesas_criadas (marca, criado_em) VALUES (?, ?)').bind(marca, Date.now()).run(); } catch (e) {} }
   return json(j, res.status === 201 ? 200 : res.status, origin);
@@ -744,6 +744,13 @@ export default {
       // Ranking da calçada (3.29)
       if (url.pathname === '/ranking' && req.method === 'GET') return await rk.ranking(req, env, origin, H, url);
       if (url.pathname === '/campeoes' && req.method === 'GET') return await campeoes.rota(req, env, origin, H, url);   // 24/11: Hall da Fama
+      if (url.pathname === '/perfil/sexo' && req.method === 'POST') {   // 01/12: só a letra, para os títulos no feminino
+        let b; try { b = await req.json(); } catch (e) { return json({ erro: 'formato' }, 400, origin); }
+        const id = String((b && b.id) || ''), sx = String((b && b.sx) || '');
+        if (!/^[a-z0-9-]{8,40}$/i.test(id) || !['m', 'f', 'n'].includes(sx)) return json({ erro: 'dados' }, 400, origin);
+        await env.DB.prepare('INSERT INTO perfil_sexo (aparelho, sx, em) VALUES (?, ?, ?) ON CONFLICT (aparelho) DO UPDATE SET sx = excluded.sx, em = excluded.em').bind(id, sx, Date.now()).run();
+        return json({ ok: true }, 200, origin);
+      }
       if (url.pathname === '/ranking/campeao' && req.method === 'GET') return await rk.campeaoRota(req, env, origin, H, url);   // 13/11: Campeão do Mês
       if (url.pathname === '/ranking/fora' && req.method === 'POST') return await rk.sairDoRanking(req, env, origin, H);
       if (url.pathname === '/copa' && req.method === 'GET') return await copaInfo(req, env, origin, H, url);   // 10/11: Copa dos Sócios
