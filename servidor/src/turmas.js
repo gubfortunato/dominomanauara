@@ -151,7 +151,15 @@ async function hojeEOntem(env, e, rk) {
   return { hoje, posOntem };
 }
 // 10/11: o craque da Turma (quem mais trouxe pontos nesta edição; conta desde 10/11) e o confronto com a Turma rival
-async function craquesERival(env, e, t) {
+async function craquesERival(env, e, t, ap) {
+  // 02/12 (ideia do Luiz, aprovada pelo dono): os pontos de todos da Turma nesta edição (quem não pontuou, com 0). Para o app vai
+  // só o apelido, os pontos e qual linha é a de quem pediu (o código do aparelho não sai do servidor)
+  let todos = [];
+  try {
+    const { results: tm } = await env.DB.prepare(`SELECT m.nome AS nome, m.aparelho AS ap, COALESCE(d.pontos, 0) AS pontos FROM turma_membros m
+      LEFT JOIN desafio_membros d ON d.aparelho = m.aparelho AND d.turma = m.turma AND d.edicao = ? WHERE m.turma = ? ORDER BY pontos DESC, d.ultimo ASC, m.entrou ASC LIMIT 60`).bind(e.ano, t.codigo).all();
+    todos = (tm || []).map(r => ({ nome: nomeOfensivo(r.nome) ? 'Jogador' : r.nome, pontos: r.pontos || 0, eu: !!ap && r.ap === ap || undefined }));
+  } catch (er) {}
   const { results: cr } = await env.DB.prepare(`SELECT m.nome AS nome, d.pontos FROM desafio_membros d JOIN turma_membros m ON m.aparelho = d.aparelho AND m.turma = d.turma
     WHERE d.edicao = ? AND d.turma = ? AND d.pontos > 0 ORDER BY d.pontos DESC, d.ultimo ASC LIMIT 3`).bind(e.ano, t.codigo).all();
   const { results: jg } = await env.DB.prepare(`SELECT CASE WHEN vencedora = ? THEN perdedora ELSE vencedora END AS outra, SUM(CASE WHEN vencedora = ? THEN n ELSE 0 END) AS ganhou,
@@ -159,7 +167,7 @@ async function craquesERival(env, e, t) {
     .bind(t.codigo, t.codigo, t.codigo, e.ano, t.codigo, t.codigo).all();
   let rival = null;
   if (jg && jg[0]) { const o = await env.DB.prepare('SELECT nome FROM turmas WHERE codigo = ?').bind(jg[0].outra).first(); if (o) rival = { nome: nomeSeguro(o.nome), ganhou: jg[0].ganhou || 0, perdeu: jg[0].perdeu || 0 }; }
-  return { craques: (cr || []).map(r => ({ nome: nomeOfensivo(r.nome) ? 'Jogador' : r.nome, pontos: r.pontos })), rival };
+  return { craques: (cr || []).map(r => ({ nome: nomeOfensivo(r.nome) ? 'Jogador' : r.nome, pontos: r.pontos })), rival, todos };
 }
 async function resumo(env, ap) {
   try { await fecharDesafio(env); } catch (e) {}
@@ -186,7 +194,7 @@ async function resumo(env, ap) {
       const agoraMs = Date.now();
       turma = { codigo: t.codigo, nome: nomeSeguro(t.nome), titulos: t.titulos, taca: t.titulos >= 3, membros: (results || []).map(r => r.nome), membrosOn: (results || []).map(r => r.aparelho === ap || (r.visto || 0) > agoraMs - JANELA_PRESENCA), pontos: (p && p.pontos) || 0, pos: i >= 0 ? i + 1 : null, campea: !!campea && campea.codigo === t.codigo };
       if (i >= 0) { const l = linha(rk[i], i); turma.hoje = l.hoje; turma.mov = l.mov; turma.acima = i > 0 ? { nome: nomeSeguro(rk[i - 1].nome), falta: rk[i - 1].pontos - rk[i].pontos } : null; }
-      try { Object.assign(turma, await craquesERival(env, e, t)); } catch (er) {}
+      try { Object.assign(turma, await craquesERival(env, e, t, ap)); } catch (er) {}
       try {   // 24/11: o escudo e quem pode escolher
         const es = await env.DB.prepare('SELECT cor, simbolo FROM turma_escudo WHERE turma = ?').bind(t.codigo).first();
         const r = await responsavel(env, t);
