@@ -1627,6 +1627,7 @@ html.recarregando body{opacity:0;transition:opacity .25s ease-in}
 .dc-total{margin:8px 0 0;font-size:13px;color:var(--muted);text-align:center;font-weight:700}
 .dc-craques{list-style:none;margin:0;padding:0;display:grid;gap:4px}
 .dc-craques li{display:grid;grid-template-columns:28px minmax(0,1fr) auto;align-items:center;gap:8px;padding:8px 10px;border-radius:12px;background:var(--bg-2);border:1px solid var(--line)}
+.dc-craques li.eu{border-color:var(--nos);background:color-mix(in srgb,var(--nos) 12%,var(--bg-2))}.dc-craques .dc-pos{font-style:normal;font-size:14px;font-weight:800;color:var(--muted)}
 .dc-craques span{font-size:19px;text-align:center}.dc-craques b{font-size:16.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.dc-craques small{font-weight:800;color:var(--muted);font-size:14px}
 .dc-rival{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:8px;padding:12px 10px;border-radius:16px;background:var(--bg-2);border:1.5px solid var(--line)}
 .dc-rv-t{display:grid;justify-items:center;gap:4px;min-width:0;text-align:center}
@@ -5329,6 +5330,7 @@ const TURMA = 'a turma do bairro';
 // ---- Versões ----
 // A cada publicação: acrescente a nova versão no topo. O build usa este número e o celular de todo mundo se atualiza sozinho.
 const NOVIDADES = [
+  { v: '3.62.14', data: '02/12/2026', itens: ['Turma: agora aparecem os pontos de todo mundo da Turma no Desafio, não só os 3 Craques. A sua linha vem em destaque.', '5 reações novas, ideias de jogador: "Sorte!", "Tô jogando contra 3!", "Só joga na minha pedra!", "Capricha!" e "Isso é que é dominó!".'] },
   { v: '3.62.13', data: '02/12/2026', itens: ['Noites de Sábado: sábado, das 22h às 4h, a Calçada leva o nome da noite.'] },
   { v: '3.62.12', data: '02/12/2026', itens: ['Revanche: no fim da partida online, toque em Revanche e jogue de novo com a mesma turma. Quem não tocar em 30 segundos sai da mesa e alguém da turma do bairro senta no lugar. A tela mostra quem já confirmou.', 'Perfil reorganizado: o seu cartão no alto (avatar, apelido, nível e o selo de sócio) e duas abas, "Meu jogo" (carteira, conquistas, estante e números) e "Meus dados" (nome, idade, sexo, bairro e avatar).', 'Termos de uso atualizados com a Revanche.'] },
   { v: '3.62.11', data: '01/12/2026', itens: ['Quem entrou na promoção pagando 1 mês por R$ 9,90 (no Pix ou no cartão) continua pagando R$ 9,90 no "1 mês" até completar 3 meses nesse preço, como o plano prometia.', 'Assinaturas conferidas no Asaas todo dia, para cobrar sempre o que foi combinado.', 'Termos de uso e Privacidade atualizados. A tabela do Sócio da Calçada mostra a Mesa Básica, a pedra do seu jeito e o Intervalo da Facul.', 'Dicas da semana novas: Natal no Largo, Intervalo da Facul, Mesa Básica, Segunda é de Lei, pedra do seu jeito e mais.'] },
@@ -8440,7 +8442,8 @@ const REACOES = ['Boa, parceiro!', 'Vô mermo!', 'Leseira baré!', 'Bate logo!',
   'Aprende, que a aula é de graça!', 'Passou, coitadinho!', 'Sou profissional!', 'Jogador dodói!', 'Roubou minha batida!', 'Tirou meu galo!',
   'Não sabe contar pedra!', 'Tinha a pedra e não fez!', '🫏', '😢', '🥲', '😩',
   'Quem é o CEO dessa empresa?', 'No have to do, my friend!',   // 25/11 (dono)
-  'Feliz Natal, maninho!', 'Boas festas, turma!', '🎄', '🎅'];   // 01/12 (dono: clima de Natal): só aparecem de 1º a 25/12
+  'Feliz Natal, maninho!', 'Boas festas, turma!', '🎄', '🎅',   // 01/12 (dono: clima de Natal): só aparecem de 1º a 25/12
+  'Sorte!', 'Tô jogando contra 3!', 'Só joga na minha pedra!', 'Capricha!', 'Isso é que é dominó!'];   // 02/12 (ideias do Luiz no "Fale com a gente", aprovadas pelo dono)
 const NATAL_FALAS = new Set(['Feliz Natal, maninho!', 'Boas festas, turma!', '🎄', '🎅']);
 const falaDaEpoca = t => !NATAL_FALAS.has(t) || natalNoAr();
 // 24/11: o 🫏 é novo (2022) e não existe em celular mais antigo: lá aparece o 🐴. Compara o desenho com o de um caractere que
@@ -13006,7 +13009,9 @@ function rankingHTML(d, minha) {
 function craquesRivalHTML(t, d) {
   if (!t || d.antes) return '';
   let h = '';
-  if (t.craques && t.craques.length) h += `<p class="tm-k">Craques da Turma</p><ol class="dc-craques">${t.craques.map((c, i) => `<li><span>${['🥇', '🥈', '🥉'][i]}</span><b>${esc(c.nome)}</b><small>${pts(c.pontos)}</small></li>`).join('')}</ol>`;
+  // 02/12 (ideia do Luiz, aprovada pelo dono): os pontos de todos da Turma (os 3 primeiros com medalha; a sua linha em destaque)
+  if (t.todos && t.todos.length) h += `<p class="tm-k">Pontos da Turma</p><ol class="dc-craques dc-todos">${t.todos.map((c, i) => `<li${c.eu ? ' class="eu"' : ''}><span>${c.pontos > 0 && i < 3 ? ['🥇', '🥈', '🥉'][i] : `<i class="dc-pos">${i + 1}º</i>`}</span><b>${esc(c.nome)}${c.eu ? ' (você)' : ''}</b><small>${pts(c.pontos)}</small></li>`).join('')}</ol>`;
+  else if (t.craques && t.craques.length) h += `<p class="tm-k">Craques da Turma</p><ol class="dc-craques">${t.craques.map((c, i) => `<li><span>${['🥇', '🥈', '🥉'][i]}</span><b>${esc(c.nome)}</b><small>${pts(c.pontos)}</small></li>`).join('')}</ol>`;
   if (t.rival) {
     const g = t.rival.ganhou, p = t.rival.perdeu, ld = g > p ? 'Vocês estão na frente.' : g < p ? 'Eles estão na frente: hora da revanche!' : 'Empatado: o próximo desempata.';
     h += `<p class="tm-k">Rival</p><div class="dc-rival"><span class="dc-rv-t">${brasao(t.nome, 40)}<b>${esc(nomeTurma(t.nome))}</b></span><span class="dc-rv-pl"><b>${g}</b><i>×</i><b>${p}</b></span><span class="dc-rv-t">${brasao(t.rival.nome, 40)}<b>${esc(nomeTurma(t.rival.nome))}</b></span></div><p class="note dc-rv-n">Vitórias que valeram ponto, uma contra a outra. ${ld}</p>`;
@@ -19381,7 +19386,7 @@ $('#back').addEventListener('click', e => {
 let rz; window.addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { if (screen === 'game' && G) renderBoard(); }, 80); });
 
 // ---- Começo ----
-const APP_BUILD = '3.62.13-5fbbbe1c';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
+const APP_BUILD = '3.62.14-cd8e2e7b';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') saveGame(); });
 window.addEventListener('pagehide', saveGame);
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
