@@ -5,7 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <script>/* 01/12: modo leve no Android fraco (até 2 GB de memória ou até 4 núcleos) ou se a tela já se mostrou lenta neste aparelho */
 (function () { try { var n = navigator, m = n.deviceMemory, c = n.hardwareConcurrency, an = /Android/i.test(n.userAgent), v = JSON.parse(localStorage.getItem('dmz-leve') || 'null');
-  if ((an && ((m && m <= 2) || (c && c <= 4))) || (v && v.ate > Date.now())) document.documentElement.classList.add('leve'); } catch (e) {} })();
+  if (an && (((m && m <= 2) || (c && c <= 4)) || (v && v.ate > Date.now()))) document.documentElement.classList.add('leve');   // 02/12: só no Android
+  if (!an && v) localStorage.removeItem('dmz-leve'); } catch (e) {} })();
 </script>
 <title>Dominó Manauara</title>
 <meta name="description" content="Dominó em duplas com bucho, garagem, passe e galo, do jeito de Manaus, no celular e até sem internet.">
@@ -3850,9 +3851,10 @@ body.papo-aberto{overflow:hidden}
 @keyframes aroPulsa{0%,100%{opacity:0}50%{opacity:1}}
 @media (prefers-reduced-motion:reduce){.dc-live::after,.dn-dot::after,.ch-ponto::after,.tc-vivo i::after,.dc-vivo-k i::after,.vivo-ponto::after,.aba-vivo.pulsa::after,.sala-convite.pulsa::after,.papo-vez::after,.cf-face::after,.seat .av::after{animation:none}}
 /* 01/12: modo leve (Android fraco, ou a tela não passa de ~40 quadros por segundo): menos coisa se mexendo o tempo todo e sem
-   desfoque de fundo. A neve continua (10 flocos em vez de 24) e o pisca-pisca fica aceso, parado. */
-html.leve .abas .pisca::after{animation:none;opacity:.7}
-html.leve .natal-bolas span,html.leve #apBanner .bn-anel i,html.leve #apBanner .bn-luz i,html.leve .friend .fp,html.leve .friend .fi,html.leve .caixa-btn.tem .caixa-n{animation:none}
+   desfoque de fundo. A neve continua (10 flocos em vez de 24).
+   02/12 (dono: "esses piscas devem piscar"; "o brilho circulando esse card parou"): o pisca-pisca e o brilho do cartão do
+   sócio continuam se mexendo também aqui (só brilho e giro, sem custo de desenho). */
+html.leve .natal-bolas span,html.leve .friend .fp,html.leve .friend .fi,html.leve .caixa-btn.tem .caixa-n{animation:none}
 html.leve .sc-mesa,html.leve .mesa-titulo,html.leve .papo-caixa{-webkit-backdrop-filter:none;backdrop-filter:none}
 html.leve .papo-caixa{background:var(--bg-2)}
 /* barra de abas: fundo opaco, sem desfoque (o desfoque custava a cada quadro de rolagem e quase não aparecia) */
@@ -5330,6 +5332,7 @@ const TURMA = 'a turma do bairro';
 // ---- Versões ----
 // A cada publicação: acrescente a nova versão no topo. O build usa este número e o celular de todo mundo se atualiza sozinho.
 const NOVIDADES = [
+  { v: '3.62.22', data: '02/12/2026', itens: ['No iPhone, o pisca-pisca de Natal voltou a piscar e o brilho do cartão do sócio voltou a girar (o iPhone em Economia de Bateria era tratado como celular lento).'] },
   { v: '3.62.21', data: '02/12/2026', itens: ['Galo de verdade: o som do galo agora é o canto de um galo de verdade (pedido de vários jogadores no "Fale com a gente").'] },
   { v: '3.62.20', data: '02/12/2026', itens: ['Escudo da Turma de cara nova: 7 símbolos novos (Galo, Onça, Vitória-régia, Sol, Lua, Guaraná e Açaizeiro), a Coroa redesenhada e 6 cores novas para o sócio que criou a Turma escolher.'] },
   { v: '3.62.19', data: '02/12/2026', itens: ['Privacidade atualizada: agora contamos quantas vezes cada reação é usada nas mesas online (sem saber quem mandou), para deixar a lista de frases com a cara da turma.'] },
@@ -19473,7 +19476,7 @@ $('#back').addEventListener('click', e => {
 let rz; window.addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { if (screen === 'game' && G) renderBoard(); }, 80); });
 
 // ---- Começo ----
-const APP_BUILD = '3.62.21-24970e1e';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
+const APP_BUILD = '3.62.22-1a89d0ea';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') saveGame(); });
 window.addEventListener('pagehide', saveGame);
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
@@ -21334,6 +21337,7 @@ function ligarLeve() {
   try { const n = $('#neve'); if (n) { n.remove(); natalNeve(); } } catch (e) {}
 }
 function medirFluidez() {
+  if (!/Android/i.test(navigator.userAgent)) return;   // 02/12: o iPhone em Economia de Bateria fica em 30 quadros e não é lento
   if (document.documentElement.classList.contains('leve') || document.hidden) return;
   const t = []; let ant = 0;
   const f = ts => {
