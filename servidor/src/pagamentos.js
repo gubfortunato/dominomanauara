@@ -4,7 +4,7 @@
 // O Asaas avisa o pagamento pelo webhook (CHECKOUT_PAID); só então o plano liga. O jogo nunca vê CPF nem cartão:
 // quem paga preenche tudo na página do Asaas. Aqui fica só o código do aparelho, o produto, o valor e as datas.
 import { promoValendo, promoAte, salRede, nomeChave } from './planos.js';
-import { parecidos } from './pessoa.js';   // 01/12
+import { parecidos, avisarDono } from './pessoa.js';   // 01/12
 import { motivoBloqueio, liberarQuemPagou } from './bloqueio.js';   // 11/11
 import { casaAoLigar, casaDe, premiosDe, campeaoAte } from './copa.js';
 import { enviarPush } from './webpush.js';   // 17/11: aviso do presente do dono   // 10/11: tempo de casa e Copa dos Sócios
@@ -58,9 +58,21 @@ export const A_VENDA = ['apm', 'ap3', 'ap12', 'ap1', 'ap3u', 'ap12u', 'aps', 'ap
 export const emPromo = (prod, env, agora) => !!(prod && prod.promo && promoValendo(env, agora));
 export const precoDe = (prod, env, agora) => emPromo(prod, env, agora) ? prod.promo.valor : prod.valor;
 // GET /precos -> os preços de agora (o app mostra estes; sem internet, usa os dele)
-export function precos(env, origin, h) {
+// 01/12 (dono): quem entrou na promoção paga o "1 mês" a R$ 9,90 até completar 3 meses nesse preço (contando o mensal no cartão)
+export const PROMO_MESES = 3;
+export async function promoPessoal(env, aparelho) {
+  const pr = PRODUTOS.ap1; if (!idOk(aparelho) || !pr || !pr.promo || emPromo(pr, env)) return null;
+  try {
+    const r = await env.DB.prepare("SELECT COUNT(*) AS n, MIN(criado_em) AS desde FROM pedidos WHERE aparelho = ? AND status = 'pago' AND produto IN ('ap1', 'apm') AND ABS(valor - ?) < 0.005").bind(aparelho, pr.promo.valor).first();
+    if (!r || !r.n || !(r.desde < promoAte(env)) || r.n >= PROMO_MESES) return null;
+    return { valor: pr.promo.valor, usados: r.n, de: PROMO_MESES };
+  } catch (e) { return null; }
+}
+export async function precos(env, origin, h, url) {
   const itens = {};
   for (const k of A_VENDA) { const p = PRODUTOS[k], pr = emPromo(p, env); itens[k] = { valor: precoDe(p, env), normal: p.valor, vezes: pr ? p.promo.vezes : 0, ciclo: p.recorrente || null }; }
+  const pp = url ? await promoPessoal(env, url.searchParams.get('aparelho')) : null;   // 01/12: o preço da promoção de quem entrou nela
+  if (pp && itens.ap1) itens.ap1 = Object.assign({}, itens.ap1, { valor: pp.valor, pessoal: { usados: pp.usados, de: pp.de } });
   return h.json({ promoAte: promoAte(env), promo: promoValendo(env), itens, agora: Date.now() }, 200, origin);
 }
 // Valor livre: de R$ 30 a R$ 500; cada R$ 5 vale 1 mês (R$ 60 = 12 meses = 1 ano)
@@ -210,7 +222,9 @@ export async function pagar(req, env, origin, h) {
   if (prod.dias && !idOk(b.aparelho)) return h.json({ erro: 'aparelho' }, 400, origin);
   // 11/11: bloqueado por apelido ou foto ofensiva não paga (pagaria e continuaria sem a mesa online); quem burlou o limite paga
   { const bq = idOk(b.aparelho) ? await motivoBloqueio(env, b.aparelho) : null; if (bq && !bq.burla) return h.json({ erro: 'bloqueado' }, 403, origin); }
-  const agora = Date.now(), promo = emPromo(prod, env, agora), valor = precoDe(prod, env, agora);   // 28/10: promoção de lançamento
+  const agora = Date.now(), promo = emPromo(prod, env, agora);
+  let valor = precoDe(prod, env, agora);   // 28/10: promoção de lançamento
+  if (b.produto === 'ap1') { const pp = await promoPessoal(env, b.aparelho); if (pp) valor = pp.valor; }   // 01/12: quem entrou na promoção, até completar 3 meses
   const marca = await h.marcaDoDia(req, env);
   const r = await env.DB.prepare('SELECT COUNT(*) AS n FROM pedidos WHERE marca = ? AND criado_em > ?').bind(marca, Date.now() - 3600000).first();
   if (r && r.n >= PEDIDOS_POR_HORA) return h.json({ erro: 'muitos' }, 429, origin);
@@ -558,6 +572,99 @@ export async function reajustar(env, pedidoId, forcar) {
   const det = r.j && r.j.errors && r.j.errors[0] ? r.j.errors[0].description : 'código ' + r.status;
   await env.DB.prepare('UPDATE assinaturas SET reajuste_erro = ? WHERE pedido = ?').bind(String(det).slice(0, 160), a.pedido).run();
   return false;
+}
+// ---------- 01/12 (dono: "controle rígido dos sócios da promoção, para não cobrarmos indevidamente ou de forma errada") ----------
+// Cada assinatura do jogo é conferida no Asaas uma vez por dia (só leitura; a única coisa que ele refaz é o cancelamento que o
+// próprio sócio pediu, se o Asaas ainda estiver ativo): o valor de cada cobrança paga, das que vão vencer e da próxima, contra
+// o prometido (o preço da promoção nos N primeiros ciclos de quem entrou nela; depois, o normal). Fica guardado para o painel
+// da Área do dono e, quando aparece algo fora do prometido, o dono recebe um aviso no celular (cada situação uma vez).
+const AUD_POR_VEZ = 6;
+const brlS = v => 'R$ ' + Number(v || 0).toFixed(2).replace('.', ',');
+const diaS = d => /^\d{4}-\d{2}-\d{2}/.test(String(d || '')) ? `${d.slice(8, 10)}/${d.slice(5, 7)}/${d.slice(0, 4)}` : '-';
+const esperadoDe = (a, prod, i) => a.promo > 0 && i < a.promo && a.valor ? Number(a.valor) : prod.valor;
+async function auditarUma(env, a) {
+  const prod = PRODUTOS[a.produto]; if (!prod) return null;
+  const out = { alertas: [], asaas: null, valorAsaas: null, proxima: null, proximaValor: null, esperadoProx: null, pagas: 0, aVencer: [] };
+  if (!a.assinatura) { if (a.status === 'ativa') out.alertas.push({ k: 'sem-id', t: 'sem o número da assinatura do Asaas (não dá para conferir nem cancelar daqui)' }); return out; }
+  const s = await asaas(env, '/subscriptions/' + encodeURIComponent(a.assinatura));
+  if (s.status !== 200 || !s.j || !s.j.id) { out.alertas.push({ k: 'nao-achou', t: 'assinatura não achada no Asaas' }); return out; }
+  const pg = await asaas(env, '/subscriptions/' + encodeURIComponent(a.assinatura) + '/payments?limit=50');
+  const lista = (pg.j && pg.j.data) || [], porDia = (x, y) => String(x.dueDate).localeCompare(String(y.dueDate));
+  const pagas = lista.filter(p => ['CONFIRMED', 'RECEIVED', 'RECEIVED_IN_CASH'].includes(p.status)).sort(porDia);
+  const pend = lista.filter(p => ['PENDING', 'OVERDUE', 'AWAITING_RISK_ANALYSIS'].includes(p.status)).sort(porDia);
+  const ativa = s.j.status === 'ACTIVE' && !s.j.deleted;
+  out.asaas = s.j.deleted ? 'APAGADA' : String(s.j.status || ''); out.valorAsaas = Number(s.j.value); out.pagas = pagas.length;
+  pagas.forEach((p, i) => { const e = esperadoDe(a, prod, i); if (Math.abs(Number(p.value) - e) > .005) out.alertas.push({ k: Number(p.value) > e ? 'cobrou-a-mais' : 'cobrou-a-menos', t: `${i + 1}ª cobrança paga: ${brlS(p.value)} (o prometido: ${brlS(e)})` }); });
+  if (ativa) {
+    pend.forEach((p, k) => { const e = esperadoDe(a, prod, pagas.length + k); out.aVencer.push({ d: p.dueDate, v: Number(p.value), e });
+      if (Math.abs(Number(p.value) - e) > .005) out.alertas.push({ k: Number(p.value) > e ? 'vai-cobrar-a-mais' : 'vai-cobrar-a-menos', t: `cobrança de ${diaS(p.dueDate)}: ${brlS(p.value)} (o certo: ${brlS(e)})` }); });
+    const eProx = esperadoDe(a, prod, pagas.length + pend.length);
+    out.proxima = s.j.nextDueDate || null; out.proximaValor = Number(s.j.value); out.esperadoProx = eProx;
+    // a próxima que o Asaas ainda vai gerar: a mais, sempre; a menos, só depois da promoção (o valor muda quando a última da promoção é paga)
+    if (Math.abs(Number(s.j.value) - eProx) > .005 && (Number(s.j.value) > eProx || !(a.promo > 0) || a.pagos >= a.promo)) out.alertas.push({ k: Number(s.j.value) > eProx ? 'vai-cobrar-a-mais' : 'vai-cobrar-a-menos', t: `cobrança de ${diaS(s.j.nextDueDate)}: ${brlS(s.j.value)} (o certo: ${brlS(eProx)})${a.reajuste_erro ? ' · o Asaas não deixou mudar: ' + a.reajuste_erro : ''}` });
+    if (a.status === 'cancelada') {
+      // o sócio pediu para cancelar e o Asaas continua ativo: cancela de novo
+      let ok = false; try { const r = await asaas(env, '/subscriptions/' + encodeURIComponent(a.assinatura), 'DELETE'); ok = r.status === 200 || !!(r.j && r.j.deleted); } catch (e) {}
+      out.alertas.push({ k: ok ? 'recancelada' : 'cancelada-ativa', t: ok ? 'estava cancelada no jogo e ainda ativa no Asaas: cancelada de novo agora' : 'cancelada no jogo, mas ATIVA no Asaas (não deu para cancelar de novo)' });
+    } else if (a.status !== 'ativa') out.alertas.push({ k: 'cancelada-ativa', t: `no jogo está "${a.status}", mas ATIVA no Asaas` });
+  } else if (a.status === 'ativa') out.alertas.push({ k: 'parada-no-asaas', t: `ativa no jogo, mas ${out.asaas} no Asaas (não vai renovar)` });
+  return out;
+}
+export async function auditarAssinaturas(env, quantas) {
+  if (!env.ASAAS_API_KEY) return 0;
+  const agora = Date.now(), lim = quantas || AUD_POR_VEZ;
+  const { results } = await env.DB.prepare(`SELECT a.* FROM assinaturas a LEFT JOIN assinaturas_auditoria u ON u.pedido = a.pedido
+      WHERE a.aparelho NOT LIKE 'teste-%' AND (a.status = 'ativa' OR (a.status = 'cancelada' AND COALESCE(a.cancelada_em, 0) > ?) OR (a.status = 'desistiu' AND a.assinatura IS NOT NULL AND a.criado_em > ?))
+      AND (u.em IS NULL OR u.em < ?) ORDER BY COALESCE(u.em, 0) LIMIT ?`).bind(agora - 45 * DIA, agora - 45 * DIA, quantas ? agora - 60000 : agora - 20 * 3600000, lim).all();
+  let n = 0;
+  for (const a of results || []) {
+    let o = null; try { o = await auditarUma(env, a); } catch (e) {}
+    if (!o) continue;
+    await env.DB.prepare(`INSERT INTO assinaturas_auditoria (pedido, em, alertas, asaas, valor_asaas, proxima, proxima_valor, esperado_prox, pagas, a_vencer) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+      ON CONFLICT (pedido) DO UPDATE SET em = excluded.em, alertas = excluded.alertas, asaas = excluded.asaas, valor_asaas = excluded.valor_asaas, proxima = excluded.proxima,
+      proxima_valor = excluded.proxima_valor, esperado_prox = excluded.esperado_prox, pagas = excluded.pagas, a_vencer = excluded.a_vencer`)
+      .bind(a.pedido, Date.now(), JSON.stringify(o.alertas), o.asaas, o.valorAsaas, o.proxima, o.proximaValor, o.esperadoProx, o.pagas, JSON.stringify(o.aVencer)).run();
+    n++;
+  }
+  // o aviso no celular do dono: o resumo dos alertas de agora (cada combinação nova uma vez)
+  try {
+    const { results: al } = await env.DB.prepare("SELECT u.alertas FROM assinaturas_auditoria u JOIN assinaturas a ON a.pedido = u.pedido WHERE u.alertas <> '[]' AND a.aparelho NOT LIKE 'teste-%'").all();
+    const tipos = {};
+    for (const x of al || []) { try { for (const y of JSON.parse(x.alertas)) tipos[y.k] = (tipos[y.k] || 0) + 1; } catch (e) {} }
+    const dup = await env.DB.prepare("SELECT COUNT(*) AS n FROM (SELECT aparelho FROM assinaturas WHERE status = 'ativa' AND aparelho NOT LIKE 'teste-%' GROUP BY aparelho HAVING COUNT(*) > 1)").first();
+    if (dup && dup.n) tipos.duplicada = dup.n;
+    const ks = Object.keys(tipos).sort();
+    if (ks.length) {
+      const NOME = { 'cobrou-a-mais': 'cobrada a mais', 'vai-cobrar-a-mais': 'vai cobrar a mais', 'cancelada-ativa': 'cancelada no jogo e ativa no Asaas', duplicada: 'sócio com 2 assinaturas ativas',
+        'cobrou-a-menos': 'cobrada a menos', 'vai-cobrar-a-menos': 'vai cobrar a menos (fica no preço da promoção)', 'parada-no-asaas': 'parada no Asaas', 'sem-id': 'sem o número do Asaas', 'nao-achou': 'não achada no Asaas', recancelada: 'cancelada de novo' };
+      const grave = ks.some(k => ['cobrou-a-mais', 'vai-cobrar-a-mais', 'cancelada-ativa', 'duplicada'].includes(k));
+      await avisarDono(env, 'assin:' + ks.map(k => k + tipos[k]).join(','), grave ? '🚨 Assinaturas: risco de cobrar errado' : '⚠️ Assinaturas fora do prometido',
+        ks.map(k => `${tipos[k]} ${NOME[k] || k}`).join(' · ') + '. Veja na Área do dono › Assinaturas.', '/?abrir=dono');
+    }
+  } catch (e) {}
+  return n;
+}
+// GET /dono/assinaturas (?conferir=1: confere agora até 12) -> cada assinatura com a última conferência no Asaas
+export async function donoAssinaturas(req, env, origin, h) {
+  if (!(await h.ehDono(req, env))) return h.json({ erro: 'nao-autorizado' }, 401, origin);
+  const url = new URL(req.url);
+  if (url.searchParams.get('conferir')) { try { await auditarAssinaturas(env, 12); } catch (e) {} }
+  const { results } = await env.DB.prepare(`SELECT a.pedido, a.aparelho, a.produto, a.status, a.valor, a.promo, a.pagos, a.criado_em, a.pago_em, a.cancelada_em, a.reajustada, a.reajuste_erro,
+      (SELECT nome FROM jogadores_nome WHERE aparelho = a.aparelho) AS nome, (SELECT ate FROM planos WHERE aparelho = a.aparelho) AS ate,
+      u.em AS conferida, u.alertas, u.asaas, u.valor_asaas, u.proxima, u.proxima_valor, u.esperado_prox, u.pagas AS pagas_asaas, u.a_vencer
+      FROM assinaturas a LEFT JOIN assinaturas_auditoria u ON u.pedido = a.pedido
+      WHERE a.aparelho NOT LIKE 'teste-%' AND (a.status IN ('ativa', 'cancelada') OR a.assinatura IS NOT NULL) ORDER BY (a.status = 'ativa') DESC, a.criado_em DESC LIMIT 200`).all();
+  const nAtivas = {}; for (const r of results || []) if (r.status === 'ativa') nAtivas[r.aparelho] = (nAtivas[r.aparelho] || 0) + 1;
+  const lista = (results || []).map(r => {
+    let alertas = []; try { alertas = JSON.parse(r.alertas || '[]'); } catch (e) {}
+    if (r.status === 'ativa' && nAtivas[r.aparelho] > 1) alertas.push({ k: 'duplicada', t: 'este sócio tem mais de uma assinatura ativa' });
+    let aVencer = []; try { aVencer = JSON.parse(r.a_vencer || '[]'); } catch (e) {}
+    const prod = PRODUTOS[r.produto] || {};
+    return { produto: r.produto, nome: r.nome || null, status: r.status, valor: r.valor, normal: prod.valor || null, promo: r.promo, pagos: r.pagos, criada: r.criado_em, paga: r.pago_em,
+      cancelada: r.cancelada_em, ate: r.ate, reajustada: r.reajustada, reajusteErro: r.reajuste_erro, conferida: r.conferida, asaas: r.asaas, valorAsaas: r.valor_asaas,
+      proxima: r.proxima, proximaValor: r.proxima_valor, esperadoProx: r.esperado_prox, pagasAsaas: r.pagas_asaas, aVencer, alertas };
+  });
+  return h.json({ lista, ligado: !!env.ASAAS_API_KEY }, 200, origin);
 }
 // Na rotina: as assinaturas que já passaram da promoção e ainda não mudaram de valor (poucas por vez)
 export async function reajustesPendentes(env) {

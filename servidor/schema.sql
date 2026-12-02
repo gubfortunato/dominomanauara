@@ -398,3 +398,7 @@ CREATE TABLE IF NOT EXISTS intervalo_uso (dia TEXT NOT NULL, aparelho TEXT NOT N
 -- 01/12 (pedido do dono): o sexo marcado no perfil (m, f ou n = prefiro não dizer), só para os títulos no feminino (Rainha
 -- da Calçada, Campeã do Mês). Só o código do aparelho e a letra; menor de 18 não manda.
 CREATE TABLE IF NOT EXISTS perfil_sexo (aparelho TEXT PRIMARY KEY, sx TEXT NOT NULL, em INTEGER NOT NULL);
+-- 01/12 (pedido do dono: controle rígido das assinaturas): a última conferência de cada assinatura no Asaas (situação, valor
+-- da próxima cobrança, as que vão vencer e os alertas quando algo sai do prometido). Sem dados de cartão nem de pessoa.
+CREATE TABLE IF NOT EXISTS assinaturas_auditoria (pedido TEXT PRIMARY KEY, em INTEGER NOT NULL, alertas TEXT NOT NULL DEFAULT '[]', asaas TEXT,
+  valor_asaas REAL, proxima TEXT, proxima_valor REAL, esperado_prox REAL, pagas INTEGER, a_vencer TEXT);
