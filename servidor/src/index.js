@@ -9,6 +9,7 @@ import * as turmas from './turmas.js';
 import * as offline from './offline.js';
 import * as vivo from './vivo.js';
 import * as presenca from './presenca.js';
+import { anotarFunil } from './funil.js';   // 02/12: o caminho de entrada, sem saber quem
 import { donoNumeros, limparNumeros, donoCrescimento, donoRitmo } from './numeros.js';
 import * as rk from './ranking.js';
 import * as campeoes from './campeoes.js';   // 24/11: Galeria dos Campeões e Hall da Fama
@@ -742,6 +743,7 @@ export default {
       if (pa && req.method === 'POST') return await donoApagar(req, env, origin, HP, Number(pa[1]));
       // "Hoje no Dominó Manauara": números do dia
       if (url.pathname === '/presenca' && req.method === 'POST') return await presenca.avisar(req, env, origin, H);
+      if (url.pathname === '/funil' && req.method === 'POST') return await anotarFunil(req, env, origin, H);   // 02/12
       // Ranking da calçada (3.29)
       if (url.pathname === '/ranking' && req.method === 'GET') return await rk.ranking(req, env, origin, H, url);
       if (url.pathname === '/campeoes' && req.method === 'GET') return await campeoes.rota(req, env, origin, H, url);   // 24/11: Hall da Fama

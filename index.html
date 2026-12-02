@@ -3954,7 +3954,7 @@ html.leve .papo-caixa{background:var(--bg-2)}
       <button type="button" class="primary" id="enterBtn">Começar</button>
     </div>
     <div class="train go" id="train" role="button" tabindex="0" aria-label="Derrubar as pedras de novo"></div>
-    <p class="entry-frase">O dominó das calçadas, agora em qualquer lugar.</p>
+    <p class="entry-frase">O dominó da calçada de Manaus, agora para todo o Brasil.</p>
   </section>
 
   <section class="screen panel inst" id="scrInstalar" hidden>
@@ -5332,6 +5332,7 @@ const TURMA = 'a turma do bairro';
 // ---- Versões ----
 // A cada publicação: acrescente a nova versão no topo. O build usa este número e o celular de todo mundo se atualiza sozinho.
 const NOVIDADES = [
+  { v: '3.62.23', data: '02/12/2026', itens: ['Tela de entrada com a frase nova: "O dominó da calçada de Manaus, agora para todo o Brasil."', 'Privacidade atualizada: para melhorar a entrada no jogo, contamos (sem saber quem) quantos aparelhos novos passam por cada etapa, do primeiro toque à primeira partida.'] },
   { v: '3.62.22', data: '02/12/2026', itens: ['No iPhone, o pisca-pisca de Natal voltou a piscar e o brilho do cartão do sócio voltou a girar (o iPhone em Economia de Bateria era tratado como celular lento).'] },
   { v: '3.62.21', data: '02/12/2026', itens: ['Galo de verdade: o som do galo agora é o canto de um galo de verdade (pedido de vários jogadores no "Fale com a gente").'] },
   { v: '3.62.20', data: '02/12/2026', itens: ['Escudo da Turma de cara nova: 7 símbolos novos (Galo, Onça, Vitória-régia, Sol, Lua, Guaraná e Açaizeiro), a Coroa redesenhada e 6 cores novas para o sócio que criou a Turma escolher.'] },
@@ -19476,7 +19477,7 @@ $('#back').addEventListener('click', e => {
 let rz; window.addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { if (screen === 'game' && G) renderBoard(); }, 80); });
 
 // ---- Começo ----
-const APP_BUILD = '3.62.22-1a89d0ea';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
+const APP_BUILD = '3.62.23-d7d4c8dd';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') saveGame(); });
 window.addEventListener('pagehide', saveGame);
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
@@ -21785,6 +21786,49 @@ rnkAtualizar = function () {
   try { campBuscar().then(() => { try { desenharCampNovo(); rnkCartoes(); } catch (e) {} }); } catch (e) {}
   return r;
 };
+// ===== 02/12 (dono, seguindo a ordem da análise: 1º, descobrir onde os novos param antes da primeira mão) =====
+// O caminho de entrada, contado sem saber quem: cada aparelho novo manda cada passo uma vez só, com o jeito de abrir
+// (navegador, app instalado ou dentro de outro app). Quem já tinha perfil ou já jogou não entra. O servidor guarda só a conta.
+const FUNIL_KEY = 'dmz-funil';
+let FUNIL = null;
+function funilFeito() { if (!FUNIL) { try { FUNIL = JSON.parse(store.get(FUNIL_KEY) || '{}') || {}; } catch (e) { FUNIL = {}; } } return FUNIL; }
+function funilModo() { try { if (dentroDeApp()) return 'dentro'; return isStandalone() ? 'app' : 'navegador'; } catch (e) { return 'navegador'; } }
+function funil(passo) {
+  try {
+    if (!CONFIG.api || semContar()) return;
+    const f = funilFeito();
+    if (f[passo] || (passo !== 'entrada' && !f.entrada)) return;   // só quem começou do zero neste aparelho
+    if (passo === 'entrada' && (profile || loadHist().maos > 0)) return;
+    f[passo] = 1; store.set(FUNIL_KEY, JSON.stringify(f));
+    const corpo = JSON.stringify({ passo, modo: funilModo() });
+    if (navigator.sendBeacon && navigator.sendBeacon(CONFIG.api + '/funil', new Blob([corpo], { type: 'text/plain' }))) return;
+    fetch(CONFIG.api + '/funil', { method: 'POST', headers: { 'content-type': 'text/plain' }, body: corpo, keepalive: true }).catch(() => {});
+  } catch (e) {}
+}
+setTimeout(() => { try { if (screen === 'who' && !profile) funil('entrada'); } catch (e) {} }, 800);
+$('#enterBtn').addEventListener('click', () => { try { if (!profile) funil('comecar'); } catch (e) {} });
+$('#saveProfile').addEventListener('click', () => { setTimeout(() => { try { if (profile) funil('perfil'); } catch (e) {} }, 0); });
+document.addEventListener('click', e => {
+  try {
+    const b = e.target.closest && e.target.closest('#bvAprender, #bvJa, #bvPular, #aprPartida'); if (!b) return;
+    funil({ bvAprender: 'bv-aprender', bvJa: 'bv-ja', bvPular: 'bv-pulou', aprPartida: 'treino' }[b.id]);
+  } catch (e2) {}
+}, true);
+const comecarLicaoFunil = comecarLicao;
+comecarLicao = function () { try { funil('licao'); } catch (e) {} return comecarLicaoFunil.apply(this, arguments); };
+const renderFunil = render;
+render = function () {
+  const r = renderFunil.apply(this, arguments);
+  try {
+    const f = funilFeito();
+    if (f.entrada && !f['partida-fim'] && screen === 'game' && G && !(TREINO && TREINO.on) && (mode === 'off' || mode === 'on')) {
+      if (G.phase === 'play') funil('mao');
+      if (G.phase === 'handEnd' && G.result) { funil('mao-fim'); if (G.result.matchWinner != null) funil('partida-fim'); }
+    }
+  } catch (e) {}
+  return r;
+};
+
 window.__iniciou = true;   // 14/11: o script principal chegou ao fim (a tela de abertura confere)
 </script>
 <script>
