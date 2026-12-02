@@ -5330,6 +5330,7 @@ const TURMA = 'a turma do bairro';
 // ---- Versões ----
 // A cada publicação: acrescente a nova versão no topo. O build usa este número e o celular de todo mundo se atualiza sozinho.
 const NOVIDADES = [
+  { v: '3.62.15', data: '02/12/2026', itens: ['A carta de agradecimento aos sócios da promoção agora fica também em Mais, até 31/12, para ler de novo quando quiser.'] },
   { v: '3.62.14', data: '02/12/2026', itens: ['Turma: agora aparecem os pontos de todo mundo da Turma no Desafio, não só os 3 Craques. A sua linha vem em destaque.', '5 reações novas, ideias de jogador: "Sorte!", "Tô jogando contra 3!", "Só joga na minha pedra!", "Capricha!" e "Isso é que é dominó!".'] },
   { v: '3.62.13', data: '02/12/2026', itens: ['Noites de Sábado: sábado, das 22h às 4h, a Calçada leva o nome da noite.'] },
   { v: '3.62.12', data: '02/12/2026', itens: ['Revanche: no fim da partida online, toque em Revanche e jogue de novo com a mesma turma. Quem não tocar em 30 segundos sai da mesa e alguém da turma do bairro senta no lugar. A tela mostra quem já confirmou.', 'Perfil reorganizado: o seu cartão no alto (avatar, apelido, nível e o selo de sócio) e duas abas, "Meu jogo" (carteira, conquistas, estante e números) e "Meus dados" (nome, idade, sexo, bairro e avatar).', 'Termos de uso atualizados com a Revanche.'] },
@@ -15046,6 +15047,7 @@ const MAIS_IC = {
   insta: '<svg viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="17" height="17" rx="5" fill="none" stroke="currentColor" stroke-width="1.9"/><circle cx="12" cy="12" r="3.9" fill="none" stroke="currentColor" stroke-width="1.9"/><circle cx="17" cy="7" r="1.2" fill="currentColor"/></svg>',
   instalar: '<svg viewBox="0 0 24 24"><rect x="6.5" y="2.5" width="11" height="19" rx="2.6" fill="none" stroke="currentColor" stroke-width="1.9"/><path d="M12 7v7.5m-3-3 3 3 3-3" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>',
   anuncie: '<svg viewBox="0 0 24 24"><path d="M4 10v4h3l7 4.5v-13L7 10z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/><path d="M17.5 9.2a4 4 0 0 1 0 5.6" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>',
+  carta: '<svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12.5" rx="2.6" fill="none" stroke="currentColor" stroke-width="1.9"/><path d="M3.8 7.2l8.2 6.2 8.2-6.2" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"/></svg>',   // 02/12: a carta da promoção
   chamar: '<svg viewBox="0 0 24 24"><circle cx="9" cy="8.5" r="3.4" fill="none" stroke="currentColor" stroke-width="1.9"/><path d="M3 19.5c.6-3.4 3-5.3 6-5.3s5.4 1.9 6 5.3M17.5 8v6M14.5 11h6" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>'
 };
 const abaDe = tela => (MENU_ABAS.find(a => a.telas.includes(tela)) || {}).id || null;
@@ -15141,6 +15143,7 @@ function renderMais() {
     typeof gaMostraNoMais === 'function' && gaMostraNoMais() && { k: 'estat', ic: 'estat', t: 'Estatísticas do Google', s: gaLigado() ? 'Ligadas · toque para desligar' : 'Desligadas · toque para ligar' },   // 11/11
     // 10/11 (pedido do dono: sócios não achavam o código): o código fica aqui, à vista
     temPlano() && { k: 'carteira', ic: 'carteira', t: 'Sua carteira de sócio', s: (() => { const d = carteiraDados() || {}; return (d.numero ? `Sócio nº ${String(d.numero).padStart(4, '0')} · ` : '') + 'mostre e compartilhe'; })() },   // 10/11
+    cartaNoMais() && { k: 'cartapromo', ic: 'carta', t: 'Carta aos sócios da promoção', s: 'Um obrigado do time e o seu plano · até 31/12' },   // 02/12 (dono)
     temPlano() && { k: 'codigo', ic: 'codigo', t: 'Seu código de sócio', s: (() => { const p = planoLocal() || {}, d = carteiraDados() || {}; return (p.codigo ? codigoBonito(p.codigo) : 'Toque para ver') + (d.numero ? ` · Sócio nº ${d.numero}` : ''); })(), destaque: true },
     vis('footApoio') && { k: 'apoio', ic: 'apoio', t: 'Sócio da Calçada', s: temPlano() ? `Seu plano vale até ${dataBR((planoLocal() || {}).ate)}` : 'Mesas com os amigos sem limite e mais' },
     !temPlano() && pagamentosAtivos() && { k: 'trazer', ic: 'codigo', t: 'Já sou sócio em outro aparelho', s: 'Use o seu código para trazer o plano para cá' },
@@ -15195,6 +15198,7 @@ function abasMaisClique(k) {
   else if (k === 'apoio') clica('footApoio');
   else if (k === 'codigo') abrirCodigoSocio();
   else if (k === 'carteira') abrirCarteira();
+  else if (k === 'cartapromo') cartaPromo(cartaPromoDados() && temPlano() ? true : 'admin');   // 02/12
   else if (k === 'trazer') abrirTrazerPlano();
   else if (k === 'fale') abrirAjuda();   // 12/11: Ajuda (respostas prontas) e a conversa com o suporte
   else if (k === 'chamar') clica('shareApp');
@@ -16427,10 +16431,11 @@ function convitePlano(motivo) {
 const PROMO_KEY = 'dmz-plano-promo';
 function cartaPromo(forcar) {
   let pr = null; try { pr = JSON.parse(store.get(PROMO_KEY) || 'null'); } catch (e) {}
-  if (!pr || !pr.pago || !temPlano() || (typeof menorDeIdade === 'function' && menorDeIdade())) return false;
+  if ((!pr || !pr.pago) && forcar === 'admin' && souAdmin()) pr = { produto: 'ap1', valor: 9.9, normal: 12.9, vezes: 1, pago: Date.now(), exemplo: true };   // 02/12: o administrador vê um exemplo
+  if (!pr || !pr.pago || (!temPlano() && !pr.exemplo) || (typeof menorDeIdade === 'function' && menorDeIdade())) return false;
   const k = 'dmz-carta-promo-' + pr.pago;
   if (!forcar && (store.get(k) || Date.now() - pr.pago < 12 * 3600000 || sheetKind || screen !== 'home')) return false;
-  store.set(k, String(Date.now()));
+  if (!pr.exemplo) store.set(k, String(Date.now()));
   const p = planoLocal() || {}, nome = profile && profile.name ? esc(profile.name) : '';
   const ciclo = { MONTHLY: ['mês', 'meses', 'por mês'], QUARTERLY: ['trimestre', 'trimestres', 'por trimestre'], YEARLY: ['ano', 'anos', 'por ano'] }[pr.ciclo] || null;
   const nomePlano = (typeof NOME_PRODUTO !== 'undefined' && NOME_PRODUTO[pr.produto]) || 'Sócio da Calçada';
@@ -16447,11 +16452,18 @@ function cartaPromo(forcar) {
       <p><b>${esc(nomePlano)}</b> · preço da promoção: <b>${brl(pr.valor)}</b> <small>(o normal é ${brl(pr.normal)})</small></p>
       <p>${renova}</p>
       ${p.ate ? `<p>Sócio até <b>${esc(dataBR(p.ate))}</b>.</p>` : ''}</div>
+    ${pr.exemplo ? '<p class="note">Exemplo (você vê como administrador): é assim que a carta aparece para quem pagou o "1 mês" na promoção.</p>' : ''}
     <button type="button" class="primary" id="cpOk" style="width:100%;margin-top:14px">Bora pra mesa!</button>`);
   track('carta-promo-' + pr.produto);
   try { confete(['#f0b45e', '#e5a650', '#ffd27a', '#f6eedf', '#86c98f'], 2500); } catch (e) {}
   $('#cpOk').addEventListener('click', closeSheet);
   return true;
+}
+// 02/12 (dono: "seria interessante ela ficar no menu Mais até 31/12"): a carta também fica em Mais, para reler quando quiser
+function cartaPromoDados() { try { const pr = JSON.parse(store.get(PROMO_KEY) || 'null'); return pr && pr.pago ? pr : null; } catch (e) { return null; } }
+function cartaNoMais() {
+  if (manausDe(Date.now()).toISOString().slice(0, 10) > '2026-12-31' || (typeof menorDeIdade === 'function' && menorDeIdade())) return false;
+  return (!!cartaPromoDados() && temPlano()) || souAdmin();
 }
 const guardarContaPromo = guardarConta;
 guardarConta = function (j) {
@@ -19386,7 +19398,7 @@ $('#back').addEventListener('click', e => {
 let rz; window.addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { if (screen === 'game' && G) renderBoard(); }, 80); });
 
 // ---- Começo ----
-const APP_BUILD = '3.62.14-cd8e2e7b';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
+const APP_BUILD = '3.62.15-1bc99240';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') saveGame(); });
 window.addEventListener('pagehide', saveGame);
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
