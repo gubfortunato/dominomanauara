@@ -40,6 +40,8 @@ for ap in sorted(aps):
     ped = q(f"SELECT produto, status, pago_em FROM pedidos WHERE aparelho = '{a}' ORDER BY criado_em DESC LIMIT 3")
     sx = (q(f"SELECT sx FROM perfil_sexo WHERE aparelho = '{a}'") or [{}])[0]
     su = (q(f"SELECT COUNT(*) AS n FROM suporte WHERE aparelho = '{a}'") or [{}])[0]
+    fi = (q(f"SELECT veredito, categoria, em, tentou_em FROM fotos_ia WHERE aparelho = '{a}'") or [{}])[0]
+    L.append(f"   foto_ia: {fi.get('veredito') or 'NENHUM'} {fi.get('categoria') or ''} {dt(fi.get('em'))} tentou {dt(fi.get('tentou_em'))}")
     if pl.get('codigo'): codigos.setdefault(pl['codigo'], []).append(h(ap))
     L.append(f"-- {h(ap)} | aparelho desde {dt(de.get('desde'))} | visto {dt(pr.get('visto_em'))} {pr.get('tela') or ''}/{pr.get('modo') or ''} nv {pr.get('nv')} | detalhe {str(pr.get('detalhe') or '')[:60]}")
     L.append(f"   plano: {('ATIVO até ' if int(pl.get('ate') or 0) > A else 'vencido ') + dt(pl.get('ate')) + ' | código ' + sh(str(pl['codigo']))[:6] if pl.get('ate') else 'NENHUM'}")
