@@ -16,13 +16,14 @@ import { PAPO, limparPapo, tamanho, papoRuim } from './papo.js';
 import { anotarCodigoErrado } from './codigos.js';
 import { campeaoAte } from './copa.js';   // 10/11: o campeão da Copa dos Sócios (troféu na mesa e a mesa do campeão)
 import { VOZ, transcrever } from './voz.js';
-import { limitesValem, limitesAgora, diaBR, usoDoDia, somarUso, podeJogar, LIMITE, tipoRapida, limiteRapida, aparelhoDesde, limiteHerdado, limiteDoIrmao, anotarLimite, mesasDoDia, bonusConfig, natalNoAr, reveillonNoAr } from './planos.js';
+import { limitesValem, limitesAgora, diaBR, usoDoDia, somarUso, podeJogar, LIMITE, tipoRapida, limiteRapida, usoNoite, aparelhoDesde, limiteHerdado, limiteDoIrmao, anotarLimite, mesasDoDia, bonusConfig, natalNoAr, reveillonNoAr } from './planos.js';
 import { limitePessoa, nomeComum, anotarSocioRede } from './pessoa.js';
 import { nomeChave } from './planos.js';
 import { quartaValendo, contarQuarta, anotarConvite, anotarQuarta } from './quarta.js';
 import { pesosRobo } from './robo.js';   // 13/11: robô treinado toda noite
 import { segundaValendo, anotarSegunda } from './segunda.js';
 import { intervaloValendo, anotarIntervalo, INTERVALO_ALVO } from './intervalo.js';   // 01/12: Intervalo da Facul
+import { noiteValendo, anotarNoite } from './noite.js';   // 02/12: Noites de Sábado
 import { sabadoValendo, anotarSabado, campeaoDoSabado } from './sabado.js';   // 17/11: Sábado dos Torneios   // 17/11: Segunda é de Lei
 import { sextaValendo, anotarSexta } from './sexta.js';   // 13/11: Placar da Sexta   // 12/11: Quarta dos Amigos
 // 3.38.2: na Calçada, apelido que o filtro passou a barrar (de quem entrou antes) aparece como "Jogador"
@@ -595,6 +596,7 @@ export class Mesa {
     if (!quem) return this.enviar(ws, { t: 'erro', cod: 'dados' });
     if (att.trava && !this.jaNaMesa(quem.id)) return this.recusar(ws, 'muitos-codigos');   // 10/11: rede travada não entra em mesa nova
     att.apelido = !!msg.apelido;   // 3.38.2: este app entende o aviso 'apelido' (escolher outro apelido)
+    att.rev = !!msg.rev;   // 02/12: este app entende o aviso 'revanche' (saiu da mesa por não tocar em Revanche)
     if (await bloqueado(this.env, quem.id)) return this.recusar(ws, 'bloqueado', (await bloqueioPorBurla(this.env, quem.id)) ? { burla: true } : null);   // 26/11
     if (await pegaPeloApelido(this.env, quem.id, quem.nome)) return this.recusar(ws, 'bloqueado');   // 11/11: voltou com outro aparelho
     // 3.41: o administrador pediu outro apelido e a pessoa voltou com o mesmo (app antigo: 'nao-existe', volta ao início)
@@ -610,7 +612,7 @@ export class Mesa {
       quem.uso = await usoDoDia(this.env, quem.id);
       const antes = m.cad.concat(m.fila || []).find(c => c && c.id === quem.id);
       if (antes && antes.uso && antes.uso.dia === quem.uso.dia)
-        quem.uso = { dia: quem.uso.dia, partidas: Math.max(quem.uso.partidas || 0, antes.uso.partidas || 0), publicas: Math.max(quem.uso.publicas || 0, antes.uso.publicas || 0), desafios: Math.max(quem.uso.desafios || 0, antes.uso.desafios || 0), intervalo: Math.max(quem.uso.intervalo || 0, antes.uso.intervalo || 0) };
+        quem.uso = { dia: quem.uso.dia, partidas: Math.max(quem.uso.partidas || 0, antes.uso.partidas || 0), publicas: Math.max(quem.uso.publicas || 0, antes.uso.publicas || 0), desafios: Math.max(quem.uso.desafios || 0, antes.uso.desafios || 0), intervalo: Math.max(quem.uso.intervalo || 0, antes.uso.intervalo || 0), noite: Math.max(quem.uso.noite || 0, antes.uso.noite || 0) };
       const livre = this.socioArg() === 'livre';   // 12/11: Quarta dos Amigos, mesa de sócio: sem limite (nenhuma conta de limite)
       if (!jaEstava && !podeJogar(quem, this.env, !!m.publica, this.socioArg(), this.mesaDesafio())) return this.recusar(ws, m.publica ? 'limite-rapida' : this.mesaDesafio() ? 'limite-desafio' : 'limite');
       // aparelho novo na mesma rede de quem acabou de bater o limite (apagou os dados do app ou trocou de navegador)
@@ -845,9 +847,13 @@ export class Mesa {
     const dia = diaBR();
     for (const c of m.cad) {
       if (!c || c.bot || c.saiu || !c.id || c.apoiador) continue;
-      const campo = G.intervalo ? 'intervalo' : 'publicas', lim = G.intervalo ? LIMITE.intervalo : LIMITE.publicas;   // 01/12: a partida do intervalo conta à parte
+      const campo = G.intervalo ? 'intervalo' : G.noite ? 'noite' : 'publicas', lim = LIMITE[campo];   // 01/12: a partida do intervalo conta à parte (02/12: e a da noite de sábado)
       c.uso = c.uso && c.uso.dia === dia ? Object.assign({}, c.uso, { [campo]: (c.uso[campo] || 0) + 1 }) : { dia, partidas: 0, publicas: 0, [campo]: 1 };
-      try { await somarUso(this.env, c.id, campo, dia); if (c.uso[campo] >= lim) await anotarLimite(this.env, c.rede, campo, c.id, c.nome); } catch (e) {}
+      try {
+        await somarUso(this.env, c.id, campo, dia);
+        if (campo === 'noite') c.uso.noite = Math.max(c.uso.noite || 0, await usoNoite(this.env, c.id));   // 02/12: a noite passa da meia-noite (o dia vira, a conta não)
+        if (c.uso[campo] >= lim) await anotarLimite(this.env, c.rede, campo, c.id, c.nome);
+      } catch (e) {}
     }
   }
   // Tira da mesa (e da fila, no fim da partida) quem já jogou a partida de hoje (mesa rápida: a de hoje): recebe o
@@ -900,7 +906,9 @@ export class Mesa {
   }
   // 01/12 (pedido do dono): Intervalo da Facul. Na terça, das 20h às 22h, a mesa rápida vai até 100 pontos (a partida do
   // intervalo, que conta como as de 200). Vale para cada partida que começa; fora do horário, volta para 200.
-  formatoIntervalo(G) { if (!G) return G; if (intervaloValendo(this.env)) { G.alvo = INTERVALO_ALVO; G.intervalo = true; } else if (G.intervalo) { delete G.alvo; delete G.intervalo; } return G; }
+  formatoIntervalo(G) { if (!G) return G; if (intervaloValendo(this.env)) { G.alvo = INTERVALO_ALVO; G.intervalo = true; } else if (G.intervalo) { delete G.alvo; delete G.intervalo; }
+    if (noiteValendo(this.env)) G.noite = true; else if (G.noite) delete G.noite;   // 02/12: a partida da noite de sábado (conta à parte)
+    return G; }
   formatoNoJogo(G) { const m = this.m; if (m.publica && !this.mesaDesafio()) return this.formatoIntervalo(G); if (m.publica || this.mesaDesafio()) return G; if (m.alvo) G.alvo = m.alvo; if (m.vence) G.vence = m.vence; return G; }
   // Pedir ponto: não muda a vez (nem o relógio de quem está jogando)
   async pontoPedido(p) {
@@ -1093,14 +1101,53 @@ export class Mesa {
     if (!this.todosProntos() && Date.now() < m.turnoDesde + this.limiteLeitura() - 50) { this.agendar(); await this.salvar(); this.espalhar(); return; }
     return this.avancar();
   }
+  // 02/12 (dono: "botão revanche"): no fim da partida, quem tocou em Revanche (ou Próxima partida) fica; quem não tocou até o
+  // tempo acabar sai da mesa e um robô da turma do bairro senta no lugar (na mesa com os amigos, a fila entra depois). O lugar
+  // que o robô guardava para quem caiu no meio da partida também fica livre. Devolve 'nada', 'tirou' ou 'vazia'.
+  tirarSemRevanche(ok) {
+    const m = this.m;
+    let tirou = false;
+    for (let p = 0; p < 4; p++) {
+      const c = m.cad[p]; if (!c) continue;
+      if (c.bot) { if (c.lugarDe) { delete c.lugarDe; tirou = true; } continue; }
+      if (!c.id || ok.includes(p)) continue;
+      for (const ws of this.ctx.getWebSockets()) {
+        const a = ws.deserializeAttachment() || {};
+        if (a.id !== c.id) continue;
+        this.enviar(ws, { t: 'erro', cod: a.rev ? 'revanche' : 'nao-existe' });
+        a.id = null; ws.serializeAttachment(a); try { ws.close(4000, 'revanche'); } catch (e) {}
+      }
+      const usados = m.cad.filter(Boolean).map(x => x.nome.toLowerCase());
+      const livres = BOT_NAMES.filter(n => !usados.includes(n.toLowerCase()));
+      const robo = livres[Math.floor(Math.random() * livres.length)] || 'Juca';
+      m.cad[p] = { id: null, nome: robo, av: null, nv: nivelRobo(), bot: true, saiu: false };
+      if (m.G) m.G.names[p] = robo;
+      tirou = true;
+    }
+    if (!tirou) return 'nada';
+    const humanos = m.cad.filter(x => x && !x.bot);
+    if (!humanos.length) return 'vazia';
+    if (!humanos.some(x => x.id === m.dono)) m.dono = humanos[0].id;
+    return 'tirou';
+  }
+  // quem já tocou e quem falta, pelo nome (só no fim da partida)
+  revancheVista() {
+    const m = this.m, G = m.G, r = G && G.result;
+    if (!G || G.phase !== 'handEnd' || !r || r.matchWinner == null) return null;
+    const ok = m.prontosSeq === m.seq ? (m.prontos || []) : [], sim = [], nao = [];
+    m.cad.forEach((c, p) => { if (c && !c.bot && c.id) (ok.includes(p) ? sim : nao).push(c.nome); });
+    return { sim, nao };
+  }
   async avancar() {
     const m = this.m, G = m.G;
     if (m.fase !== 'jogo' || !G || G.phase !== 'handEnd') return;
+    const revOk = m.prontosSeq === m.seq ? (m.prontos || []).slice() : [];   // 02/12: quem tocou em Revanche (antes de apagar)
     delete m.proximaPedida; delete m.prontos; delete m.prontosSeq;
     this.ctx.waitUntil(this.tirarBloqueados().catch(() => {}));   // 11/11: quem foi bloqueado com a partida rolando sai agora
     const r = G.result;
     // 3.38.2: sem esperar nada aqui (dois 'proxima' ao mesmo tempo não podem passar juntos); só apaga se não sobrou ninguém
     if (r && r.matchWinner != null && this.tirarApelidosRuins() === 'vazia') { await this.apagar(); return; }
+    if (r && r.matchWinner != null && this.tirarSemRevanche(revOk) === 'vazia' && (m.publica || !(m.fila || []).some(c => this.conectadoId(c.id)))) { await this.apagar(); return; }   // 02/12: Revanche
     if (r && r.matchWinner != null && !m.temaDono) { m.tema = sortearTema(m.tema, this.temasDoDono()); m.temaSorteado = true; }   // 28/10: partida nova, mesa sorteada
     // planos (28/10): na mesa rápida, quem fechou a partida de hoje sai (03/11: era 5); a cadeira fica com a turma do bairro
     if (r && r.matchWinner != null && m.publica && this.tirarSemPartida(false)) {
@@ -1659,6 +1706,7 @@ export class Mesa {
     if (quem.length && sextaValendo(this.env)) { try { await anotarSexta(this.env, m, quem); } catch (e) {} }   // 13/11: Placar da Sexta
     if (quem.length && segundaValendo(this.env)) { try { await anotarSegunda(this.env, m, quem); } catch (e) {} }   // 17/11: Placar da Segunda
     if (quem.length && intervaloValendo(this.env)) { try { await anotarIntervalo(this.env, m, quem); } catch (e) {} }   // 01/12: Placar do Intervalo
+    if (quem.length && noiteValendo(this.env)) { try { await anotarNoite(this.env, m, quem); } catch (e) {} }   // 02/12: Placar da Noite
     if (quem.length && sabadoValendo(this.env)) { try { await anotarSabado(this.env, m, quem); } catch (e) {} }   // 17/11: Sábado dos Torneios
     if (quem.length && !m.publica && quartaValendo(this.env)) { try { await anotarQuarta(this.env, m, quem); } catch (e) {} }   // 13/11: Duplas da Quarta
     if (quem.length >= 2 && !m.publica) { try { await anotarDuelo(this.env, m.codigo, quem); } catch (e) {} }   // 25/11: o placar do Duelo entre sócios
@@ -1777,6 +1825,7 @@ export class Mesa {
       leituraMs: G && G.phase === 'handEnd' ? Math.max(0, Math.round(m.turnoDesde + this.limiteLeitura() - Date.now())) : 0,   // 18/11: quanto falta para seguir sozinha
       prontos: G && G.phase === 'handEnd' ? this.prontosAgora().length : 0, precisam: G && G.phase === 'handEnd' ? this.precisamPronto().length : 0,   // 18/11
       euPronto: minha >= 0 && G && G.phase === 'handEnd' && m.prontosSeq === m.seq && (m.prontos || []).includes(minha),
+      rev: this.revancheVista(),   // 02/12: no fim da partida, quem já tocou em Revanche e quem falta
       vezMs: G && G.phase === 'play' && m.cad[G.turn] && !m.cad[G.turn].bot ? this.limiteVez(G.turn) : null,   // 18/11: limite da vez de quem joga
       naFila, espera, esperaFim: espera >= 0 && this.fechadaConfronto(), fila: (m.fila || []).map(c => ({ nome: c.nome, av: c.av, foto: c.menor ? null : c.foto || null, on: this.conectadoId(c.id) })), fica: m.fica || null, troca: m.troca || null,
       tema: m.tema || null, temaSorteado: !!m.temaSorteado, daSocio: this.mesaDeSocio(), quarta: !m.publica && this.socioArg() === 'livre', meuUso: this.meuUso(id), vs: this.mesaDesafio() ? m.vs : null, torneio: !!m.torneio, alvo: m.alvo || 200, vence: m.vence || 2, desafio: m.desafio || null, turnoDesde: m.turnoDesde || null, porTempo: !!m.porTempo, publica: !!m.publica, papo: m.publica ? null : { aberto: this.papoAberto(), escreve: this.podeEscrever(id), voz: this.podeVoz(id), vozLigada: !!this.env.AI }, minGente: m.publica ? 1 : this.minAmigos(), iniciaEm: m.fase === 'espera' && m.iniciaEm ? m.iniciaEm : null,

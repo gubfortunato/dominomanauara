@@ -22,14 +22,26 @@ export const natalNoAr = (agora) => { if (natalTeste) return true; const d = new
 export const reveillonNoAr = (agora) => { const d = new Date((agora || Date.now()) - 4 * 3600000).toISOString().slice(5, 10); return d >= '12-26' || d <= '01-01'; };
 // 24/11 (dono: "volte as 5 partidas grátis para quem não tem o plano" e "o bônus de 2, ok"): mesa rápida de novo com 5 por
 // dia e mesas com os amigos com 2
-export const LIMITE = { mesas: 1, get partidas() { return 2; }, partidasSocio: 3, get publicas() { return 5; }, desafios: 2, get intervalo() { return 2 * this.publicas; } };
+export const LIMITE = { mesas: 1, get partidas() { return 2; }, partidasSocio: 3, get publicas() { return 5; }, desafios: 2, get intervalo() { return 2 * this.publicas; }, get noite() { return 2 * this.publicas; } };
 // 01/12 (pedido do dono): no Intervalo da Facul (terça, das 20h às 22h), a partida da mesa rápida vai até 100 e quem não é
 // sócio tem o dobro de partidas nela (10), contadas à parte: não gastam as do dia e as já usadas no dia não tiram nada delas
 // (dono: "quero as dobradas independente das que foram usadas ao longo do dia"). INTERVALO_TESTE = '1' liga agora (teste local).
 export function intervaloHora(t) { const d = new Date((t || Date.now()) - 4 * 3600000), h = d.getUTCHours(); return d.getUTCDay() === 2 && h >= 20 && h < 22; }
 export const noIntervalo = env => (env && env.INTERVALO_TESTE === '1') || intervaloHora(Number(env && env.COPA_AGORA) || Date.now());
-export const tipoRapida = env => noIntervalo(env) ? 'intervalo' : 'publicas';   // o contador da mesa rápida agora
-export const limiteRapida = env => noIntervalo(env) ? LIMITE.intervalo : LIMITE.publicas;
+// 02/12 (pedido do dono): Noites de Sábado, das 22h de sábado às 4h de domingo (Manaus). Quem não é sócio tem 10 partidas na
+// mesa rápida nessa noite, contadas à parte (como no Intervalo), pela noite inteira: a chave é o dia do sábado, então não zera
+// à meia-noite. NOITE_TESTE = '1' liga agora (teste local).
+export function noiteHora(t) { const d = new Date((t || Date.now()) - 4 * 3600000), w = d.getUTCDay(), h = d.getUTCHours(); return (w === 6 && h >= 22) || (w === 0 && h < 4); }
+export const naNoite = env => (env && env.NOITE_TESTE === '1') || noiteHora(Number(env && env.COPA_AGORA) || Date.now());
+export const noiteDia = t => new Date((t || Date.now()) - 10 * 3600000).toISOString().slice(0, 10);   // o sábado da noite
+const noiteDiaEnv = env => noiteDia(Number(env && env.COPA_AGORA) || Date.now());
+export const tipoRapida = env => noIntervalo(env) ? 'intervalo' : naNoite(env) ? 'noite' : 'publicas';   // o contador da mesa rápida agora
+export const limiteRapida = env => noIntervalo(env) ? LIMITE.intervalo : naNoite(env) ? LIMITE.noite : LIMITE.publicas;
+// as partidas da mesa rápida desta noite (de todos os aparelhos da lista), para a cadeira não perder a conta na virada do dia
+export async function usoNoite(env, aps) {
+  const l = [].concat(aps || []).filter(Boolean); if (!l.length) return 0;
+  try { const r = await env.DB.prepare(`SELECT COALESCE(SUM(n), 0) AS s FROM noite_uso WHERE dia = ? AND aparelho IN (${l.map(() => '?').join(',')})`).bind(noiteDiaEnv(env), ...l).first(); return (r && r.s) || 0; } catch (e) { return 0; }
+}
 // as 2 mesas a mais de cada dia (a ordem é a mesma no app: index.html, MESAS_RODIZIO)
 export const MESAS_RODIZIO = ['teatro', 'tucano', 'encontro', 'boto', 'peixeboi', 'mercado', 'araraazul', 'pontanegra', 'arena', 'vitoria', 'arara', 'centro', 'floresta', 'ponte',
   'calcadao', 'acairoxo', 'amazonas', 'relogio', 'skylinenoite', 'acai', 'palacio', 'beiradao', 'rionegro', 'tucuma', 'chamine', 'barco', 'roxoacai', 'pordosol', 'feltro'];
@@ -78,7 +90,8 @@ export async function usoDoDia(env, aparelho) {
     try { const d = await env.DB.prepare('SELECT n FROM desafio_uso WHERE dia = ? AND aparelho = ?').bind(dia, aparelho).first(); desafios = (d && d.n) || 0; } catch (e) {}
     let intervalo = 0;   // 01/12: as partidas do Intervalo da Facul (à parte)
     try { const d = await env.DB.prepare('SELECT n FROM intervalo_uso WHERE dia = ? AND aparelho = ?').bind(dia, aparelho).first(); intervalo = (d && d.n) || 0; } catch (e) {}
-    return { dia, mesas: (r && r.mesas) || 0, partidas: (r && r.partidas) || 0, publicas: (r && r.publicas) || 0, desafios, intervalo };
+    const noite = await usoNoite(env, aparelho);   // 02/12: as partidas das Noites de Sábado (à parte, pela noite inteira)
+    return { dia, mesas: (r && r.mesas) || 0, partidas: (r && r.partidas) || 0, publicas: (r && r.publicas) || 0, desafios, intervalo, noite };
   } catch (e) { return { dia, mesas: 0, partidas: 0, publicas: 0, desafios: 0, falhou: true }; }
 }
 const CAMPOS = ['mesas', 'partidas', 'publicas'];
@@ -91,6 +104,13 @@ export async function somarUso(env, aparelho, campo, dia) {
     try {
       await env.DB.prepare('INSERT INTO intervalo_uso (dia, aparelho, n) VALUES (?, ?, 1) ON CONFLICT (dia, aparelho) DO UPDATE SET n = n + 1').bind(dia || diaBR(), aparelho).run();
       if (Math.random() < .05) await env.DB.prepare('DELETE FROM intervalo_uso WHERE dia < ?').bind(diaBR(Date.now() - 7 * DIA)).run();
+    } catch (e) {}
+    return;
+  }
+  if (aparelho && campo === 'noite') {   // 02/12: Noites de Sábado (à parte das partidas do dia; a chave é o sábado)
+    try {
+      await env.DB.prepare('INSERT INTO noite_uso (dia, aparelho, n) VALUES (?, ?, 1) ON CONFLICT (dia, aparelho) DO UPDATE SET n = n + 1').bind(noiteDiaEnv(env), aparelho).run();
+      if (Math.random() < .05) await env.DB.prepare('DELETE FROM noite_uso WHERE dia < ?').bind(diaBR(Date.now() - 7 * DIA)).run();
     } catch (e) {}
     return;
   }

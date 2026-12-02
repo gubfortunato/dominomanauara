@@ -402,3 +402,11 @@ CREATE TABLE IF NOT EXISTS perfil_sexo (aparelho TEXT PRIMARY KEY, sx TEXT NOT N
 -- da próxima cobrança, as que vão vencer e os alertas quando algo sai do prometido). Sem dados de cartão nem de pessoa.
 CREATE TABLE IF NOT EXISTS assinaturas_auditoria (pedido TEXT PRIMARY KEY, em INTEGER NOT NULL, alertas TEXT NOT NULL DEFAULT '[]', asaas TEXT,
   valor_asaas REAL, proxima TEXT, proxima_valor REAL, esperado_prox REAL, pagas INTEGER, a_vencer TEXT);
+
+-- 02/12 (pedido do dono): Placar da Noite (Noites de Sábado, sábado das 22h às 4h): por noite (o dia do sábado) e aparelho, as
+-- partidas, vitórias e galos das partidas online inteiras. Apagado depois de 13 meses (como os outros placares).
+CREATE TABLE IF NOT EXISTS noite_placar (dia TEXT NOT NULL, aparelho TEXT NOT NULL, nome TEXT, partidas INTEGER NOT NULL DEFAULT 0, vitorias INTEGER NOT NULL DEFAULT 0, galos INTEGER NOT NULL DEFAULT 0, em INTEGER, PRIMARY KEY (dia, aparelho));
+CREATE INDEX IF NOT EXISTS noite_placar_dia ON noite_placar (dia, vitorias);
+-- 02/12: as partidas da mesa rápida nas Noites de Sábado, contadas à parte das do dia, pela noite inteira (dia = o sábado).
+-- Só o código do aparelho e quantas; apagado depois de 7 dias.
+CREATE TABLE IF NOT EXISTS noite_uso (dia TEXT NOT NULL, aparelho TEXT NOT NULL, n INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (dia, aparelho));
