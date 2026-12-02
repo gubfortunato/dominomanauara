@@ -14,7 +14,7 @@
 // o apelido de sócio só fica livre na internet em que um aparelho de sócio com ele jogou hoje; e apelido comum, na mesma
 // internet, com aparelho novo (menos de 24 h), entra na regra 1. A vigia (regra 2) continua só para apelido não livre.
 // O servidor guarda só o apelido limpo, o código do aparelho e o resumo da rede do dia (que muda todo dia), por 2 dias.
-import { diaBR, nomeChave, CHAVE_SQL, aparelhoDesde, anotarBurla } from './planos.js';
+import { diaBR, nomeChave, CHAVE_SQL, aparelhoDesde, anotarBurla, usoNoite } from './planos.js';
 import { termoLimpo, termosMudaram } from './bloqueio.js';
 import { enviarPush } from './webpush.js';
 
@@ -22,7 +22,7 @@ const DIA = 86400000;
 export const VINCULO_DIAS = 7;   // 26/11
 export const VIGIA_DIAS = 7, VIGIA_PERDAO_DIAS = 30, BLOQUEIO_TENTATIVAS = 2, NOMES_COMUNS_MAX = 12;
 export const MOTIVO_AUTO = 'burla do limite grátis (vários aparelhos, automático)';
-const TIPOS = { publicas: 'limites', partidas: 'limites', offline: 'offline_uso', intervalo: 'intervalo_uso' };   // 01/12: Intervalo da Facul
+const TIPOS = { publicas: 'limites', partidas: 'limites', offline: 'offline_uso', intervalo: 'intervalo_uso', noite: 'noite_uso' };   // 02/12: Noites de Sábado   // 01/12: Intervalo da Facul
 const idOk = v => /^[a-z0-9-]{8,40}$/i.test(String(v || ''));
 
 // nomes e palavras que muita gente usa como apelido: ficam fora das regras (dois "Carlos" diferentes nunca dividem limite)
@@ -110,6 +110,7 @@ async function anotarPessoa(env, rede, aparelho, n) {
 }
 async function usoDe(env, tipo, aps, dia) {
   if (!aps.length) return 0;
+  if (tipo === 'noite') return await usoNoite(env, aps);   // 02/12: a conta é da noite inteira (o sábado), não do dia
   const q = aps.map(() => '?').join(',');
   const sql = tipo === 'offline' || tipo === 'intervalo' ? `SELECT COALESCE(SUM(n), 0) AS s FROM ${tipo === 'offline' ? 'offline_uso' : 'intervalo_uso'} WHERE dia = ? AND aparelho IN (${q})`
     : `SELECT COALESCE(SUM(${tipo}), 0) AS s FROM limites WHERE dia = ? AND aparelho IN (${q})`;

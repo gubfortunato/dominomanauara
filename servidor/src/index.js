@@ -24,6 +24,7 @@ import { relatorioDiario, donoRelatorio, alertas, sugerirResposta } from './gest
 import { donoRobo, donoRoboVoltar } from './robo.js';   // 13/11: robô que treina toda noite
 import { segundaPlacar } from './segunda.js';
 import { intervaloPlacar } from './intervalo.js';   // 01/12: Intervalo da Facul
+import { noitePlacar } from './noite.js';   // 02/12: Noites de Sábado
 import { sabadoPlacar, avisosSabado, temaDoSabado } from './sabado.js';   // 17/11: Sábado dos Torneios   // 17/11: Placar da Segunda (Segunda é de Lei)
 import { sextaPlacar } from './sexta.js';   // 13/11: Placar da Sexta   // 13/11: relatório do dia, alertas e rascunho de resposta
 import { travaCodigo, anotarCodigoErrado, limparCodigos } from './codigos.js';
@@ -392,7 +393,7 @@ function msgSumido(env, agora) {
   const d = new Date(agora - 4 * 3600000), dow = d.getUTCDay(), dia = d.toISOString().slice(0, 10);
   let desafio = false; try { desafio = turmas.edicao(env).aberto; } catch (e) {}
   let sab = 'Fim de semana na calçada: a turma tá toda lá.';
-  try { if (!copaAgora(agora).ativa) sab = `Hoje tem o ${temaDoSabado(dia).nome}, até as 22h.`; } catch (e) {}
+  try { if (!copaAgora(agora).ativa) sab = `Hoje tem o ${temaDoSabado(dia).nome}, até as 22h, e das 22h às 4h tem Noites de Sábado.`; } catch (e) {}
   const semEvento = desafio ? 'Hoje às 21h tem a Hora do Desafio das Turmas.' : 'A turma do bairro tá te esperando.';
   const ev = ['Hoje tem Domingão da Calçada, até as 22h.', 'Hoje é Segunda é de Lei, das 19h às 22h.', 'Hoje tem Intervalo da Facul, das 20h às 22h.', 'Hoje é Quarta dos Amigos, das 20h às 23h.',
     semEvento, 'Hoje tem Sexta da Calçada, das 20h às 23h.', sab][dow];
@@ -405,7 +406,7 @@ const MSG_ABANDONOU = { titulo: 'A calçada tá com saudade', texto: 'Faz um mê
 async function faxinaPrivacidade(env) {
   const agora = Date.now(), DIA = 86400000, corte = new Date(agora - 400 * DIA - 4 * 3600000).toISOString().slice(0, 10);
   const q = async (sql, ...v) => { try { await env.DB.prepare(sql).bind(...v).run(); } catch (e) {} };
-  for (const t of ['sexta_placar', 'segunda_placar', 'intervalo_placar', 'sabado_placar', 'sabado_campeao', 'quarta_duplas', 'quarta_jog']) await q(`DELETE FROM ${t} WHERE dia < ?`, corte);
+  for (const t of ['sexta_placar', 'segunda_placar', 'intervalo_placar', 'noite_placar', 'sabado_placar', 'sabado_campeao', 'quarta_duplas', 'quarta_jog']) await q(`DELETE FROM ${t} WHERE dia < ?`, corte);
   await q('DELETE FROM convites WHERE em < ?', agora - 365 * DIA);
   await q('DELETE FROM suporte_sugestao WHERE em < ?', agora - 365 * DIA);
   await q('DELETE FROM suporte WHERE em < ?', agora - 365 * DIA);
@@ -667,6 +668,7 @@ export default {
       if (url.pathname === '/sexta/placar' && req.method === 'GET') return await sextaPlacar(env, url, H, origin);   // 13/11
       if (url.pathname === '/segunda/placar' && req.method === 'GET') return await segundaPlacar(env, url, H, origin);   // 17/11
       if (url.pathname === '/intervalo/placar' && req.method === 'GET') return await intervaloPlacar(env, url, H, origin);   // 01/12: Intervalo da Facul
+      if (url.pathname === '/noite/placar' && req.method === 'GET') return await noitePlacar(env, url, H, origin);   // 02/12: Noites de Sábado
       if (url.pathname === '/sabado/placar' && req.method === 'GET') return await sabadoPlacar(env, url, H, origin);   // 17/11: Sábado dos Torneios
       if (url.pathname === '/quarta/placar' && req.method === 'GET') return await quartaPlacar(env, url, H, origin);   // 13/11: Duplas da Quarta
       if (url.pathname === '/suporte' && req.method === 'GET') return await suporteDoAparelho(req, env, origin, H, url);   // 12/11: conversa com o suporte
@@ -806,7 +808,10 @@ export default {
     // 13/11: quinta 0h UTC (quarta 20h em Manaus) e quarta 16h-19h UTC (12h-15h em Manaus): avisos da Quarta dos Amigos
     // 17/11: segunda 16h-19h UTC (12h-15h em Manaus): aviso da Segunda é de Lei
     // 01/12: terça 16h-19h UTC (12h-15h em Manaus) e quarta 0h UTC (terça 20h em Manaus): avisos do Intervalo da Facul
-    if ((dow === 6 && hora === 0) || (dow === 5 && hora >= 16 && hora <= 19) || (dow === 4 && hora === 0) || (dow === 3 && hora >= 16 && hora <= 19) || (dow === 1 && hora >= 16 && hora <= 19) || (dow === 2 && hora >= 16 && hora <= 19) || (dow === 3 && hora === 0)) { ctx.waitUntil(rotinaEventos(env)); return; }
+    // 02/12: sábado 16h-19h UTC (12h-15h em Manaus) e domingo 2h UTC (sábado 22h em Manaus): avisos das Noites de Sábado. O cron
+    // "0 0,2 * * WED,THU,SAT,SUN" também roda às 2h de quarta, quinta e sábado e às 0h de domingo: essas rodadas não fazem nada
+    if ((hora === 2 && dow !== 0) || (hora === 0 && dow === 0)) return;
+    if ((dow === 6 && hora === 0) || (dow === 5 && hora >= 16 && hora <= 19) || (dow === 4 && hora === 0) || (dow === 3 && hora >= 16 && hora <= 19) || (dow === 1 && hora >= 16 && hora <= 19) || (dow === 2 && hora >= 16 && hora <= 19) || (dow === 3 && hora === 0) || (dow === 6 && hora >= 16 && hora <= 19) || (dow === 0 && hora === 2)) { ctx.waitUntil(rotinaEventos(env)); return; }
     ctx.waitUntil(rotinaEventos(env));   // 10/11: Copa (apuração e avisos), Sexta da Calçada e tempo de casa
     ctx.waitUntil(limparNumeros(env));   // 03/11: acessos por hora guardados por 60 dias
     if (hora === 13) ctx.waitUntil(relatorioDiario(env).catch(() => {}));   // 13/11: 9h em Manaus: o relatório de ontem no celular do dono
