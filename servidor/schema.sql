@@ -402,3 +402,6 @@ CREATE TABLE IF NOT EXISTS perfil_sexo (aparelho TEXT PRIMARY KEY, sx TEXT NOT N
 -- da próxima cobrança, as que vão vencer e os alertas quando algo sai do prometido). Sem dados de cartão nem de pessoa.
 CREATE TABLE IF NOT EXISTS assinaturas_auditoria (pedido TEXT PRIMARY KEY, em INTEGER NOT NULL, alertas TEXT NOT NULL DEFAULT '[]', asaas TEXT,
   valor_asaas REAL, proxima TEXT, proxima_valor REAL, esperado_prox REAL, pagas INTEGER, a_vencer TEXT);
+-- 02/12 (dono: "avalie as frases de reação mais usadas e menos usadas"): quantas vezes cada frase pronta (o número dela) foi mandada
+-- por pessoas nas mesas online, por dia. Sem quem mandou e sem a mesa. 90 dias.
+CREATE TABLE IF NOT EXISTS reacao_uso (dia TEXT NOT NULL, k INTEGER NOT NULL, n INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (dia, k));
