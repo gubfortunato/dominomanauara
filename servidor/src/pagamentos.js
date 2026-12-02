@@ -372,6 +372,56 @@ async function levarPlano(env, p, para) {
       await env.DB.prepare('UPDATE progresso SET aparelho = ? WHERE aparelho = ?').bind(b.aparelho, p.aparelho).run();
     }
   }
+  if (p.aparelho !== b.aparelho) await levarIdentidade(env, p.aparelho, b.aparelho);
+}
+// 02/12 (dono: "Quando o usuário troca de aparelho pra jogar, os dados não seguem juntos"): o resto que é da pessoa vai junto com
+// o plano. O que o aparelho novo já tinha no mesmo período (ranking, Calçada, placares, Desafio) é somado. Cada parte por conta
+// própria: se uma falhar, o plano e as outras seguem.
+async function levarIdentidade(env, de, para) {
+  const run = async (sql, ...v) => { try { await env.DB.prepare(sql).bind(...v).run(); } catch (e) {} };
+  const tem = async (sql, ...v) => { try { return !!(await env.DB.prepare(sql).bind(...v).first()); } catch (e) { return false; } };
+  // a Turma: quem leva a Turma do aparelho antigo deixa a do novo (se tinha)
+  if (await tem('SELECT 1 FROM turma_membros WHERE aparelho = ?', de)) {
+    await run('DELETE FROM turma_membros WHERE aparelho = ?', para);
+    await run('UPDATE turma_membros SET aparelho = ? WHERE aparelho = ?', para, de);
+  }
+  await run('UPDATE turmas SET criador = ? WHERE criador = ?', para, de);
+  await run('UPDATE OR IGNORE turma_fora SET aparelho = ? WHERE aparelho = ?', para, de);
+  await run("UPDATE turma_pedidos SET aparelho = ? WHERE aparelho = ? AND estado = 'aberto'", para, de);
+  // os pontos do Desafio e a marca de Turma campeã
+  await run(`INSERT INTO desafio_membros (edicao, turma, aparelho, pontos, ultimo) SELECT edicao, turma, ?, pontos, ultimo FROM desafio_membros WHERE aparelho = ?
+    ON CONFLICT (edicao, turma, aparelho) DO UPDATE SET pontos = pontos + excluded.pontos, ultimo = MAX(COALESCE(ultimo, 0), COALESCE(excluded.ultimo, 0))`, para, de);
+  await run('DELETE FROM desafio_membros WHERE aparelho = ?', de);
+  await run('INSERT OR IGNORE INTO desafio_campeas_membros (edicao, aparelho) SELECT edicao, ? FROM desafio_campeas_membros WHERE aparelho = ?', para, de);
+  await run('DELETE FROM desafio_campeas_membros WHERE aparelho = ?', de);
+  // o ranking e a Calçada, somados por período (o apelido que fica é o do aparelho novo, se ele já estava lá)
+  await run(`INSERT INTO ranking (periodo, aparelho, nome, av, nv, ganhas, jogadas, atualizado) SELECT periodo, ?, nome, av, nv, ganhas, jogadas, atualizado FROM ranking WHERE aparelho = ?
+    ON CONFLICT (periodo, aparelho) DO UPDATE SET ganhas = ganhas + excluded.ganhas, jogadas = jogadas + excluded.jogadas, atualizado = MAX(atualizado, excluded.atualizado)`, para, de);
+  await run('DELETE FROM ranking WHERE aparelho = ?', de);
+  await run(`INSERT INTO calcada (periodo, aparelho, nome, av, nv, pontos, ganhas, jogadas, ganhas_gente, jogadas_gente, atualizado)
+    SELECT periodo, ?, nome, av, nv, pontos, ganhas, jogadas, ganhas_gente, jogadas_gente, atualizado FROM calcada WHERE aparelho = ?
+    ON CONFLICT (periodo, aparelho) DO UPDATE SET pontos = pontos + excluded.pontos, ganhas = ganhas + excluded.ganhas, jogadas = jogadas + excluded.jogadas,
+      ganhas_gente = ganhas_gente + excluded.ganhas_gente, jogadas_gente = jogadas_gente + excluded.jogadas_gente, atualizado = MAX(atualizado, excluded.atualizado)`, para, de);
+  await run('DELETE FROM calcada WHERE aparelho = ?', de);
+  // os placares das noites de evento
+  for (const t of ['sexta_placar', 'segunda_placar', 'intervalo_placar']) {
+    await run(`INSERT INTO ${t} (dia, aparelho, nome, partidas, vitorias, galos, em) SELECT dia, ?, nome, partidas, vitorias, galos, em FROM ${t} WHERE aparelho = ?
+      ON CONFLICT (dia, aparelho) DO UPDATE SET partidas = partidas + excluded.partidas, vitorias = vitorias + excluded.vitorias, galos = galos + excluded.galos, em = MAX(COALESCE(em, 0), COALESCE(excluded.em, 0))`, para, de);
+    await run(`DELETE FROM ${t} WHERE aparelho = ?`, de);
+  }
+  await run(`INSERT INTO sabado_placar (dia, aparelho, nome, partidas, vitorias, galos, carrocas, pontos, em) SELECT dia, ?, nome, partidas, vitorias, galos, carrocas, pontos, em FROM sabado_placar WHERE aparelho = ?
+    ON CONFLICT (dia, aparelho) DO UPDATE SET partidas = partidas + excluded.partidas, vitorias = vitorias + excluded.vitorias, galos = galos + excluded.galos, carrocas = carrocas + excluded.carrocas,
+      pontos = pontos + excluded.pontos, em = MAX(COALESCE(em, 0), COALESCE(excluded.em, 0))`, para, de);
+  await run('DELETE FROM sabado_placar WHERE aparelho = ?', de);
+  // os títulos (Rei da Calçada, Campeão do Mês, Campeão do Sábado, Copa): o selo e a foto da Galeria acompanham a pessoa
+  await run('UPDATE campeoes SET aparelho = ? WHERE aparelho = ?', para, de);
+  await run('UPDATE sabado_campeao SET aparelho = ? WHERE aparelho = ?', para, de);
+  await run('UPDATE sabado_campeao SET lider = ? WHERE lider = ?', para, de);
+  await run('UPDATE OR IGNORE copa_premios SET aparelho = ? WHERE aparelho = ?', para, de);
+  // o sexo do perfil (para os títulos no feminino), a marca de fora do ranking e as conversas com o suporte
+  await run('INSERT OR IGNORE INTO perfil_sexo (aparelho, sx, em) SELECT ?, sx, em FROM perfil_sexo WHERE aparelho = ?', para, de);
+  await run('INSERT OR IGNORE INTO ranking_fora (aparelho, em) SELECT ?, em FROM ranking_fora WHERE aparelho = ?', para, de);
+  await run('UPDATE suporte SET aparelho = ? WHERE aparelho = ?', para, de);
 }
 
 // ---------- 01/12 (dono): o plano que ficou em outro aparelho da mesma pessoa ----------

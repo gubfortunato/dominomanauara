@@ -5330,6 +5330,7 @@ const TURMA = 'a turma do bairro';
 // ---- Versões ----
 // A cada publicação: acrescente a nova versão no topo. O build usa este número e o celular de todo mundo se atualiza sozinho.
 const NOVIDADES = [
+  { v: '3.62.16', data: '02/12/2026', itens: ['Trocou de aparelho? Ao levar o plano com o código de sócio (Mais › Já sou sócio em outro aparelho), agora vai tudo junto: além do plano, da foto e do progresso, a sua Turma e os pontos do Desafio, o ranking e a Calçada (somados com o que o aparelho novo já tinha), os placares dos eventos, os títulos e o prêmio da Copa, e as conversas com o suporte.', 'A sua foto na mesa online volta sozinha se ela sumir do servidor (com a foto ligada no perfil).'] },
   { v: '3.62.15', data: '02/12/2026', itens: ['A carta de agradecimento aos sócios da promoção agora fica também em Mais, até 31/12, para ler de novo quando quiser.'] },
   { v: '3.62.14', data: '02/12/2026', itens: ['Turma: agora aparecem os pontos de todo mundo da Turma no Desafio, não só os 3 Craques. A sua linha vem em destaque.', '5 reações novas, ideias de jogador: "Sorte!", "Tô jogando contra 3!", "Só joga na minha pedra!", "Capricha!" e "Isso é que é dominó!".'] },
   { v: '3.62.13', data: '02/12/2026', itens: ['Noites de Sábado: sábado, das 22h às 4h, a Calçada leva o nome da noite.'] },
@@ -11180,6 +11181,18 @@ async function fotoConferir() {
     if (r.ok) { const j = await r.json(); if (fotoOnlineLigada()) { fotoStatus = j.status; fotoMotivo = j.motivo || null; } fotoLibSrv = !!j.liberada; if (screen === 'profile') { if (!fotoMexeu && typeof draft !== 'undefined' && draft) draft.fotoOnline = fotoOnlineQuer(); renderFotoOnline(); } }
   } catch (e) {}
 }
+// 02/12 (dono: o sócio trocou de aparelho e "a foto desapareceu"): com a foto ligada e a foto no aparelho, se o servidor não
+// tiver mais nenhuma (apagada, ou o plano veio de outro aparelho sem ela), o app manda de novo sozinho (no máximo a cada 6 h)
+async function fotoCurar() {
+  if (!CONFIG.api || !photo || !profile || profile.idade === 'menor' || !fotoOnlineQuer() || !fotoPode()) return;
+  if (Date.now() - Number(store.get('dmz-foto-curada') || 0) < 6 * 3600000) return;
+  try {
+    const r = await fetch(CONFIG.api + '/foto/status?aparelho=' + encodeURIComponent(meuId())); if (!r.ok) return;
+    const j = await r.json(); if (j.status) return;
+    store.set('dmz-foto-curada', String(Date.now())); track('foto-reenviada'); fotoEnviar();
+  } catch (e) {}
+}
+setTimeout(() => { try { fotoCurar(); } catch (e) {} }, 15000);
 async function fotoEnviar() {
   try {
     const r = await fetch(CONFIG.api + '/foto', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ aparelho: meuId(), dados: photo }) });
@@ -19398,7 +19411,7 @@ $('#back').addEventListener('click', e => {
 let rz; window.addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { if (screen === 'game' && G) renderBoard(); }, 80); });
 
 // ---- Começo ----
-const APP_BUILD = '3.62.15-1bc99240';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
+const APP_BUILD = '3.62.16-2419ffcc';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') saveGame(); });
 window.addEventListener('pagehide', saveGame);
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
