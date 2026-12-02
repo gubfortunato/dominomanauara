@@ -1352,11 +1352,28 @@ export class Mesa {
     const h = (this.reacoes[p] || []).filter(t => agora - t < 60000);
     if ((h.length && agora - h[h.length - 1] < REACAO.intervalo) || h.length >= REACAO.porMinuto) return;
     h.push(agora); this.reacoes[p] = h;
+    this.contarReacao(k);   // 02/12: só a conta da frase
     for (const ws of this.ctx.getWebSockets()) {
       const a = ws.deserializeAttachment() || {};
       if (a.id || a.assiste) this.enviar(ws, { t: 'reacao', p, k });
     }
     if (!this.m.publica) this.guardarPapo(this.m.cad[p], p, { k }, true);   // 3.42: a frase do "Reagir" também fica no papo
+  }
+
+  // 02/12 (dono: "avalie as frases de reação mais usadas e menos usadas"): quantas vezes cada frase pronta foi mandada por pessoas
+  // (os robôs não passam por aqui). Fica na mesa e vai para o banco no fim da partida, a cada 20 frases ou quando a mesa fecha.
+  // Sem quem mandou e sem a mesa
+  contarReacao(k) { const m = this.m; if (!m || !Number.isInteger(k) || k < 0 || k > REACAO.maior) return; m.rx = m.rx || {}; m.rx[k] = (m.rx[k] || 0) + 1; }
+  async gravarReacoes() {
+    const m = this.m, rx = m && m.rx; if (!rx) return; delete m.rx;
+    const ks = Object.keys(rx).map(Number).filter(k => Number.isInteger(k) && k >= 0 && k <= REACAO.maior && rx[k] > 0);
+    if (!ks.length) return;
+    const agora = Date.now(), dia = diaBR(agora);
+    try {
+      const st = this.env.DB.prepare('INSERT INTO reacao_uso (dia, k, n) VALUES (?, ?, ?) ON CONFLICT (dia, k) DO UPDATE SET n = n + excluded.n');
+      await this.env.DB.batch(ks.map(k => st.bind(dia, k, Math.min(rx[k], 500))));
+      if (Math.random() < .02) await this.env.DB.prepare('DELETE FROM reacao_uso WHERE dia < ?').bind(diaBR(agora - 90 * 86400000)).run();
+    } catch (e) {}
   }
 
   // ---------- Papo da mesa (3.42) ----------
@@ -1483,6 +1500,7 @@ export class Mesa {
     if (Number.isInteger(msg.k)) {
       if (msg.k < 0 || msg.k > REACAO.maior) return;
       h.push(agora); this.papoRitmo[att.id] = h;
+      this.contarReacao(msg.k);   // 02/12: só a conta da frase
       // no jogo, a frase sai também como reação (o balão em cima da cadeira, inclusive no app antigo)
       const reacao = m.fase === 'jogo' && p >= 0;
       if (reacao) for (const w of this.ctx.getWebSockets()) { const a = w.deserializeAttachment() || {}; if (a.id || a.assiste) this.enviar(w, { t: 'reacao', p, k: msg.k }); }
@@ -1642,6 +1660,7 @@ export class Mesa {
     if (!m.publica && m.G && m.G.phase === 'handEnd' && m.G.result && m.G.result.matchWinner != null) await this.conferirSocios();   // 10/11
     // 3.41: ritmo vai para o banco no fim da partida, ou ao fim da mão para quem já tem 15 jogadas medidas (menos escrita)
     if (m.G && m.G.phase === 'handEnd' && m.ritmo) { const fimPartida = !!(m.G.result && m.G.result.matchWinner != null); for (const id of Object.keys(m.ritmo)) { const x = m.ritmo[id]; if (fimPartida || x.n >= (Number(this.env.RITMO_LOTE) || 15)) { delete m.ritmo[id]; try { await anotarRitmo(this.env, id, x); } catch (e) {} } } }
+    if (m.G && m.G.phase === 'handEnd' && m.rx && ((m.G.result && m.G.result.matchWinner != null) || Object.values(m.rx).reduce((a, b) => a + b, 0) >= 20)) await this.gravarReacoes();   // 02/12
     if (await this.encerrarSeVazia()) return;
     m.seq++; m.porRobo = porRobo; m.porTempo = porRobo != null && this.conectado(porRobo); m.ultimo = Date.now(); m.turnoDesde = m.ultimo + (extra || 0);   // 3.41: os 20 s contam depois de distribuir as pedras
     this.agendar(extra);
@@ -1841,6 +1860,7 @@ export class Mesa {
   }
   async salvar() { if (this.m) { await this.ctx.storage.put('m', this.m); await this.contarAFila(); } }   // 28/10: e conta à fila, se mudou
   async apagar() {
+    await this.gravarReacoes();   // 02/12: a conta das frases desta mesa
     await this.contarAFila(true);   // 28/10: sai do quadro da fila
     for (const ws of this.ctx.getWebSockets()) { this.enviar(ws, { t: 'erro', cod: 'encerrada' }); try { ws.close(4001, 'encerrada'); } catch (e) {} }
     this.m = null;
