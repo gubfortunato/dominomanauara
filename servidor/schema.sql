@@ -405,3 +405,6 @@ CREATE TABLE IF NOT EXISTS assinaturas_auditoria (pedido TEXT PRIMARY KEY, em IN
 -- 02/12 (dono: "avalie as frases de reação mais usadas e menos usadas"): quantas vezes cada frase pronta (o número dela) foi mandada
 -- por pessoas nas mesas online, por dia. Sem quem mandou e sem a mesa. 90 dias.
 CREATE TABLE IF NOT EXISTS reacao_uso (dia TEXT NOT NULL, k INTEGER NOT NULL, n INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (dia, k));
+-- 02/12 (dono: descobrir onde os novos param antes da primeira mão): o caminho de entrada, contado sem saber quem (por dia,
+-- passo e jeito de abrir: navegador, app instalado ou dentro de outro app). Sem código do aparelho. 120 dias.
+CREATE TABLE IF NOT EXISTS funil_uso (dia TEXT NOT NULL, passo TEXT NOT NULL, modo TEXT NOT NULL, n INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (dia, passo, modo));
