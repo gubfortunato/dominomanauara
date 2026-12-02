@@ -196,11 +196,6 @@ export const TEXTOS = {
   intervalo12: { titulo: 'Hoje tem Intervalo da Facul! 📚', texto: 'Das 20h às 22h, a mesa rápida vai até 100 pontos e cada vitória online entra no Placar do Intervalo. Chama a turma da facul!', url: '/' },
   intervalo20: { titulo: 'Bateu o sinal! Começou o Intervalo da Facul 📚', texto: 'Até as 22h, partida rápida até 100 pontos, e cada vitória conta no Placar do Intervalo. Bora pra mesa?', url: '/' },
   intervalo12Todos: { titulo: 'Hoje tem Intervalo da Facul! 📚', texto: 'Das 20h às 22h, a mesa rápida vai até 100 pontos e você tem 10 partidas nela, sem gastar as do dia. Chama a turma da facul!', url: '/' },
-  // 02/12 (pedido do dono): Noites de Sábado, ao meio-dia e às 22h, quando começa
-  noite12Socio: { titulo: '🪩 Hoje tem Noites de Sábado!', texto: 'Das 22h às 4h, a calçada vira balada: o sócio ganha moral em dobro e cada vitória online entra no Placar da Noite. Chama a turma!', url: '/' },
-  noite12Todos: { titulo: '🪩 Hoje tem Noites de Sábado!', texto: 'Das 22h às 4h, a calçada vira balada: 10 partidas na mesa rápida, sem gastar as do dia, e cada vitória entra no Placar da Noite. Chama a turma!', url: '/' },
-  noite22Socio: { titulo: 'Começou a balada na calçada! 🪩', texto: 'Noites de Sábado até as 4h: moral em dobro para você e Placar da Noite valendo. Bora pra mesa?', url: '/?abrir=calcada' },
-  noite22Todos: { titulo: 'Começou a balada na calçada! 🪩', texto: 'Noites de Sábado até as 4h: 10 partidas na mesa rápida, sem gastar as do dia, e Placar da Noite valendo. Bora?', url: '/?abrir=calcada' },
   intervalo20Todos: { titulo: 'Bateu o sinal! Começou o Intervalo da Facul 📚', texto: 'Até as 22h, partida rápida até 100 pontos e 10 partidas na mesa rápida, sem gastar as do dia. Bora pra mesa?', url: '/' },
   sexta20: { titulo: 'Começou a Sexta da Calçada!', texto: 'Até as 23h, sócio ganha moral em dobro: o nível sobe duas vezes mais rápido. Bora pra mesa?', url: '/' },
   // 14/11 (pedido do dono): Domingão da Calçada, às 10h (um texto para o sócio e outro para quem não é)
@@ -242,12 +237,6 @@ export async function avisosAgendados(env, agora) {
     const k = t.h === 20 ? '20' : '12';
     out.push({ chave: `iv:${t.dia}:${k}:socio`, msg: k === '20' ? TEXTOS.intervalo20 : TEXTOS.intervalo12, para: 'socios', caixa: false });
     out.push({ chave: `iv:${t.dia}:${k}:todos`, msg: k === '20' ? TEXTOS.intervalo20Todos : TEXTOS.intervalo12Todos, para: 'naoSocios', caixa: false });
-  }
-  // 02/12 (pedido do dono): Noites de Sábado, às 12h (o que não sair nessa rodada sai até as 15h) e às 22h, quando começa
-  if (t.sem === 6 && ((t.h >= 12 && t.h <= 15) || t.h === 22)) {
-    const k = t.h === 22 ? '22' : '12';
-    out.push({ chave: `ns:${t.dia}:${k}:socio`, msg: k === '22' ? TEXTOS.noite22Socio : TEXTOS.noite12Socio, para: 'socios', caixa: false });
-    out.push({ chave: `ns:${t.dia}:${k}:todos`, msg: k === '22' ? TEXTOS.noite22Todos : TEXTOS.noite12Todos, para: 'naoSocios', caixa: false });
   }
   // 12/11: quarta. 13/11 (pedido do dono, como a Sexta): às 12h (o que não sair nessa rodada sai até as 15h) e às 20h, quando começa
   if (t.sem === 3 && ((t.h >= 12 && t.h <= 15) || t.h === 20)) {
