@@ -1674,7 +1674,7 @@ a.tm-zap.secondary{color:var(--ink)}
 .tm-escudo b{display:block;font-size:15.5px}.tm-escudo small{display:block;font-size:13.5px;line-height:1.35;color:var(--muted)}
 .tm-escudo .secondary{min-height:40px;padding:0 14px;border-radius:12px}
 .esc-prev{display:grid;place-items:center;margin:6px 0 4px;filter:drop-shadow(0 6px 14px rgba(0,0,0,.25))}
-.esc-cores{display:grid;grid-template-columns:repeat(6,1fr);gap:10px}
+.esc-cores{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;margin-bottom:12px}   /* 02/12: 3 fileiras de cores, um respiro antes do Símbolo */
 .esc-cores button{aspect-ratio:1;border-radius:50%;border:3px solid var(--c2);background:var(--c1);cursor:pointer;padding:0}
 .esc-cores button[aria-pressed="true"]{outline:3px solid var(--glow);outline-offset:3px}
 .esc-simb{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
@@ -5330,6 +5330,7 @@ const TURMA = 'a turma do bairro';
 // ---- Versões ----
 // A cada publicação: acrescente a nova versão no topo. O build usa este número e o celular de todo mundo se atualiza sozinho.
 const NOVIDADES = [
+  { v: '3.62.20', data: '02/12/2026', itens: ['Escudo da Turma de cara nova: 7 símbolos novos (Galo, Onça, Vitória-régia, Sol, Lua, Guaraná e Açaizeiro), a Coroa redesenhada e 6 cores novas para o sócio que criou a Turma escolher.'] },
   { v: '3.62.19', data: '02/12/2026', itens: ['Privacidade atualizada: agora contamos quantas vezes cada reação é usada nas mesas online (sem saber quem mandou), para deixar a lista de frases com a cara da turma.'] },
   { v: '3.62.18', data: '02/12/2026', itens: ['Mesa cheia: antes de afastar a mesa, o jogo tenta rearrumar as pedras no mesmo tamanho. Nas mãos com bucho e várias carroças, as pedras não encolhem mais à toa.'] },
   { v: '3.62.17', data: '02/12/2026', itens: ['O pódio da Copa e o "Temos campeão!" agora ficam na tela Ranking, logo abaixo da Galeria dos Campeões.'] },
@@ -12853,14 +12854,60 @@ const pts = n => `${n} ${n === 1 ? 'ponto' : 'pontos'}`;
 // subiu ou caiu desde ontem, barra de pontos, a sua Turma sempre à vista, a contagem para o fim e a reta final em dobro.
 const BRASAO_CORES = [['#b3261e', '#f7d27d'], ['#1f5fa8', '#ffe2a0'], ['#1e7a4a', '#fff1d6'], ['#6b3fa0', '#f7d27d'], ['#c4561b', '#fff1d6'], ['#0f6e7a', '#ffe2a0'], ['#8a1c4a', '#fff1d6'], ['#4a5a12', '#f7d27d'], ['#2b2b2b', '#f3c063']];
 // 24/11 (ideia de jogador, aprovada pelo dono): o escudo escolhido por quem criou a Turma (sócio): a cor e o símbolo
-const ESCUDO_CORES = BRASAO_CORES.concat([['#0b3d91', '#f3c063'], ['#d4a017', '#3a2400'], ['#c2185b', '#fff1d6']]);
+const ESCUDO_CORES = BRASAO_CORES.concat([['#0b3d91', '#f3c063'], ['#d4a017', '#3a2400'], ['#c2185b', '#fff1d6'],
+  // 02/12 (dono): mais 6 cores (sempre no fim: os números antigos não mudam)
+  ['#4a2c17', '#ffd9a0'], ['#3d1a4f', '#e9c8ff'], ['#0d4d2b', '#f7d27d'], ['#2f86c9', '#ffffff'], ['#f5ecd9', '#7a2e12'], ['#1b1b1b', '#4fd1c5']]);
+// 02/12 (dono): os desenhos novos são feitos num quadro de 100 x 100 e encaixados no meio do escudo
+const escG = (x, k) => `<g transform="translate(${20 - 9.6 * (k || 1.15)} ${22.8 - 9.6 * (k || 1.15)}) scale(${0.192 * (k || 1.15)})">${x}</g>`;
+const escRot = (d, n, a0, c, cx, cy) => Array.from({ length: n }, (_, i) => `<path d="${d}" transform="rotate(${a0 + i * 360 / n} ${cx} ${cy})" fill="${c}"/>`).join('');
+// 02/12 (dono): a Coroa redesenhada; o Peixe saiu da escolha (nenhuma Turma usava; se vier, aparecem as iniciais); 7 novos
 const ESCUDO_SIMB = {
   ini: { nome: 'Iniciais' },
   estrela: { nome: 'Estrela', svg: c => `<polygon points="20,13 22.5,19.6 29.5,19.9 24,24.3 25.9,31.1 20,27.2 14.1,31.1 16,24.3 10.5,19.9 17.5,19.6" fill="${c}"/>` },
-  coroa: { nome: 'Coroa', svg: c => `<path d="M11.2 28.4 12.4 16.8l4.6 4.8L20 14.6l3 7 4.6-4.8 1.2 11.6z" fill="${c}"/><rect x="11.2" y="29.8" width="17.6" height="2.8" rx="1" fill="${c}"/>` },
+  coroa: { nome: 'Coroa', svg: (c, f) => escG(
+    `<path d="M20 70 15 34 27 53 33 25 42 50 50 16 58 50 67 25 73 53 85 34 80 70z" fill="${c}"/>` +
+    [[15, 34], [33, 25], [50, 16], [67, 25], [85, 34]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="4.6" fill="${c}"/>`).join('') +
+    `<rect x="17" y="68" width="66" height="14" rx="3" fill="${c}"/><path d="M19 68.5h62" stroke="${f}" stroke-width="2.2"/>` +
+    `<circle cx="33" cy="75" r="3.2" fill="${f}"/><circle cx="50" cy="75" r="3.6" fill="${f}"/><circle cx="67" cy="75" r="3.2" fill="${f}"/>` +
+    `<path d="M50 34 53 42 50 50 47 42z" fill="${f}" opacity=".55"/>`) },
   raio: { nome: 'Raio', svg: c => `<path d="M22.8 11.8 13.4 24.6h6.2l-2.4 8.8 9.6-13h-6.2z" fill="${c}"/>` },
-  peixe: { nome: 'Peixe', svg: (c, f) => `<path d="M10.6 23c2.4-4.6 6.4-6.6 10.4-6.6 3.4 0 5.6 2.2 7 4.6l3.8-3.2v10.4L28 25c-1.4 2.4-3.6 4.6-7 4.6-4 0-8-2-10.4-6.6z" fill="${c}"/><circle cx="15.2" cy="22.2" r="1.3" fill="${f}"/>` },
-  pedra: { nome: 'Pedra', svg: (c, f) => `<rect x="14.4" y="12.6" width="11.2" height="20.4" rx="2.4" fill="${c}"/><path d="M15.6 22.8h8.8" stroke="${f}" stroke-width="1.2"/><circle cx="17.4" cy="16" r="1.35" fill="${f}"/><circle cx="22.6" cy="19.6" r="1.35" fill="${f}"/><circle cx="20" cy="27.9" r="1.35" fill="${f}"/>` }
+  pedra: { nome: 'Pedra', svg: (c, f) => `<rect x="14.4" y="12.6" width="11.2" height="20.4" rx="2.4" fill="${c}"/><path d="M15.6 22.8h8.8" stroke="${f}" stroke-width="1.2"/><circle cx="17.4" cy="16" r="1.35" fill="${f}"/><circle cx="22.6" cy="19.6" r="1.35" fill="${f}"/><circle cx="20" cy="27.9" r="1.35" fill="${f}"/>` },
+  galo: { nome: 'Galo', svg: (c, f) => escG(
+    `<path d="M44 46C36 14 16 8 5 30C18 20 30 30 38 58zM40 56C30 34 16 30 7 46C20 40 28 46 34 64zM38 64C28 52 18 54 11 64C22 60 28 64 34 70z" fill="${c}"/>` +
+    `<ellipse cx="51" cy="62" rx="20" ry="15.5" transform="rotate(-12 51 62)" fill="${c}"/><circle cx="64" cy="56" r="13" fill="${c}"/>` +
+    `<path d="M57 50 63 30h16l-3 26z" fill="${c}"/><circle cx="73" cy="28" r="9" fill="${c}"/>` +
+    `<circle cx="65.5" cy="19" r="5" fill="${c}"/><circle cx="72" cy="15" r="5.6" fill="${c}"/><circle cx="78.8" cy="17.4" r="5" fill="${c}"/>` +
+    `<path d="M81 24.5 93 29 81 33.5z" fill="${c}"/><ellipse cx="80" cy="38.5" rx="3.6" ry="5.8" fill="${c}"/><circle cx="75.5" cy="26" r="2.3" fill="${f}"/>` +
+    `<path d="M48 76 46 92M58 76l2 16M40 93h10M56 93h10" stroke="${c}" stroke-width="4.4" stroke-linecap="round"/>`) },
+  onca: { nome: 'Onça', svg: (c, f) => escG(
+    `<path d="M50 50C61 50 73 61 73 73C73 82 67 87 60 85C56 84 54 81 50 81S44 84 40 85C33 87 27 82 27 73C27 61 39 50 50 50z" fill="${c}"/>` +
+    `<ellipse cx="23" cy="44" rx="7.2" ry="9.4" transform="rotate(-28 23 44)" fill="${c}"/><ellipse cx="39.5" cy="27.5" rx="7.8" ry="10.4" transform="rotate(-9 39.5 27.5)" fill="${c}"/>` +
+    `<ellipse cx="60.5" cy="27.5" rx="7.8" ry="10.4" transform="rotate(9 60.5 27.5)" fill="${c}"/><ellipse cx="77" cy="44" rx="7.2" ry="9.4" transform="rotate(28 77 44)" fill="${c}"/>`) },
+  vitoria: { nome: 'Vitória-régia', svg: (c, f) => escG(
+    `<ellipse cx="50" cy="74" rx="47" ry="19" fill="${c}"/><ellipse cx="50" cy="72.5" rx="40.5" ry="14" fill="${f}" opacity=".32"/>` +
+    `<path d="M50 72.5 72 60.5 76 63z" fill="${f}" opacity=".32"/>` +
+    [-62, -31, 31, 62].map(a => `<path d="M50 70C42 59 42 43 50 30C58 43 58 59 50 70z" transform="rotate(${a} 50 70)" fill="${c}" stroke="${f}" stroke-width="2"/>`).join('') +
+    [-20, 20].map(a => `<path d="M50 70C42 58 42 40 50 26C58 40 58 58 50 70z" transform="rotate(${a} 50 70)" fill="${c}" stroke="${f}" stroke-width="2"/>`).join('') +
+    `<path d="M50 70C42 58 42 40 50 26C58 40 58 58 50 70z" fill="${c}" stroke="${f}" stroke-width="2"/>`) },
+  sol: { nome: 'Sol', svg: (c, f) => escG(
+    `<circle cx="50" cy="52" r="17" fill="${c}"/>` + escRot('M44.6 30 50 8 55.4 30z', 8, 0, c, 50, 52) + escRot('M45.6 31 50 16 54.4 31z', 8, 22.5, c, 50, 52) +
+    `<circle cx="50" cy="52" r="11.5" fill="none" stroke="${f}" stroke-width="2.2" opacity=".6"/>`) },
+  lua: { nome: 'Lua', svg: (c, f) => escG(
+    `<path d="M78.27 64.55A33 33 0 1 1 46.34 21.01A27 27 0 0 0 78.27 64.55z" fill="${c}"/>` +
+    `<circle cx="34" cy="62" r="3.2" fill="${f}" opacity=".22"/><circle cx="27" cy="47" r="2.2" fill="${f}" opacity=".22"/><circle cx="39" cy="77" r="2.4" fill="${f}" opacity=".22"/>` +
+    `<path d="M76 17Q76 25 84 25Q76 25 76 33Q76 25 68 25Q76 25 76 17zM87 38Q87 43 92 43Q87 43 87 48Q87 43 82 43Q87 43 87 38zM64 6Q64 10 68 10Q64 10 64 14Q64 10 60 10Q64 10 64 6z" fill="${c}"/>`) },
+  guarana: { nome: 'Guaraná', svg: (c, f) => escG(
+    `<path d="M50 27C42 17 30 13 17 17C25 25 38 28.5 50 27zM50 27C58 17 70 13 83 17C75 25 62 28.5 50 27z" fill="${c}"/><path d="M21 18.5C31 21 41 24 50 27M79 18.5C69 21 59 24 50 27" fill="none" stroke="${f}" stroke-width="1.4" opacity=".7"/>` +
+    `<path d="M50 27V40M50 33 35 41.5M50 33 65 41.5" stroke="${c}" stroke-width="3" stroke-linecap="round"/>` +
+    [[33.5, 54, -8], [66.5, 54, 8], [50, 77, 0]].map(([x, y, r]) => `<g transform="rotate(${r} ${x} ${y})"><path d="M${x} ${y - 15}C${x + 9} ${y - 15} ${x + 15} ${y - 8} ${x + 15} ${y}C${x + 15} ${y + 9} ${x + 8} ${y + 15} ${x} ${y + 17}C${x - 8} ${y + 15} ${x - 15} ${y + 9} ${x - 15} ${y}C${x - 15} ${y - 8} ${x - 9} ${y - 15} ${x} ${y - 15}z" fill="${c}"/>` +
+      `<circle cx="${x}" cy="${y + .5}" r="10.4" fill="${f}"/><circle cx="${x}" cy="${y + .5}" r="8.6" fill="${c}"/><circle cx="${x + .6}" cy="${y + 1}" r="5.4" fill="${f}"/><circle cx="${x + 2.4}" cy="${y - 1}" r="1.6" fill="${c}"/></g>`).join('')) },
+  acai: { nome: 'Açaizeiro', svg: (c, f) => escG(
+    `<path d="M28 97C29 84 30.5 72 32.5 58H35C34 72 33 84 32.5 97z" fill="${c}"/>` +
+    `<path d="M34 55C27 47 18 45 8 48C18 49 26 52 34 57.5zM34 55.5C27 57 20 63 16 72C22 65 28 60 34.5 58zM34 55C38 45 46 41 55 42C47 44 40 49 35 57zM34.5 56C41 57 46 62 48 70C44 63 39 60 34 58.5z" fill="${c}"/>` +
+    `<path d="M48 97C50.5 78 53 58 55 36H58.5C57 58 55.5 78 54 97z" fill="${c}"/>` +
+    `<path d="M57 32C46 18 32 13 15 17C31 18 44 24 57 35zM57 33.5C42 30 27 36 15 52C29 41 43 37 57 36zM57.5 32C66 16 80 11.5 95 15C82 16.5 69 24 58.5 35zM58 33.5C72 30 87 36 96 52C85 41 72 37 58 36zM56.5 32C54 20 56.5 9 65 2.5C60.5 13 59 22 58.5 32.5zM56.5 34.5C48 40 43 48 41 58C46.5 49 51 43 57.5 37zM59 34.5C67 40 72 48 74 58C69 49 64 43 58 37z" fill="${c}"/>` +
+    `<path d="M59 37C62 41 64 45 65 50" fill="none" stroke="${c}" stroke-width="1.8" stroke-linecap="round"/>` +
+    [[61, 42.5], [64.5, 43], [60, 46.5], [63.5, 47], [67, 47.5], [61.5, 50.5], [65, 51], [68.5, 51.5], [63, 54.5], [66.5, 55], [65, 58.5]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="2.3" fill="${c}"/>`).join('')) }
 };
 const escNorm = n => String(n || '').replace(/^turma\s+/i, '').trim().toLowerCase();
 function escudosGuardar(o) {
@@ -19425,7 +19472,7 @@ $('#back').addEventListener('click', e => {
 let rz; window.addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { if (screen === 'game' && G) renderBoard(); }, 80); });
 
 // ---- Começo ----
-const APP_BUILD = '3.62.19-bb31e05b';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
+const APP_BUILD = '3.62.20-b045bef7';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') saveGame(); });
 window.addEventListener('pagehide', saveGame);
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {

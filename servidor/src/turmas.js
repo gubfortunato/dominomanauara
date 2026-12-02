@@ -10,7 +10,7 @@ import { temPlano } from './planos.js';
 import { JANELA_PRESENCA } from './presenca.js';
 // 24/11 (ideia de jogador, aprovada pelo dono): o escudo da Turma. Quem criou (ou, se saiu, quem está há mais tempo)
 // escolhe a cor e o símbolo, se for sócio. Os escudos escolhidos vão para todo mundo (são poucos), pelo nome da Turma
-export const ESCUDO = { cores: 12, simbolos: ['ini', 'estrela', 'coroa', 'raio', 'peixe', 'pedra'] };
+export const ESCUDO = { cores: 18, simbolos: ['ini', 'estrela', 'coroa', 'raio', 'peixe', 'pedra', 'galo', 'onca', 'vitoria', 'sol', 'lua', 'guarana', 'acai'] };   // 02/12: +6 cores e +7 símbolos (o peixe só para o app antigo, que ainda mostra)
 async function escudos(env) {
   try {
     const { results } = await env.DB.prepare('SELECT t.nome, e.cor, e.simbolo FROM turma_escudo e JOIN turmas t ON t.codigo = e.turma LIMIT 500').all();
