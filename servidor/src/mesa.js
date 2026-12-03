@@ -28,11 +28,20 @@ import { sextaValendo, anotarSexta } from './sexta.js';   // 13/11: Placar da Se
 // 3.38.2: na Calçada, apelido que o filtro passou a barrar (de quem entrou antes) aparece como "Jogador"
 const nomeVisivel = c => !c.bot && nomeOfensivo(c.nome) ? 'Jogador' : c.nome;
 
+// 03/12 (dono: "acho que está rápido demais"; no servidor, gente leva ~7 s por jogada e o robô levava sempre 3 s): o robô
+// pensa como gente. Com uma jogada só, ~2,5 s; com escolha, 3,5 a 5 s; nas duas últimas pedras, um pouco mais. Média perto
+// de 4 s. O jogo offline usa a mesma conta.
+function pensaRobo(G, p) {
+  const n = legalMoves(G, p).length;
+  let ms = n <= 1 ? 2200 + Math.random() * 600 : 3500 + Math.random() * 1500;
+  if (((G.hands && G.hands[p]) || []).length <= 2) ms += 600;
+  return ms;
+}
 const TEMPO = {
   jogada: 3000,      // robô: espera antes de jogar (igual ao jogo offline). 24/11 (sugestão de jogador, aprovada pelo dono): era 4,5 s
   torneio: 20000,    // modo torneio: tempo de cada jogada; passou, o robô joga pela pessoa
   vez: 20000,        // 3.41 (pedido do dono): toda jogada online tem 20 s, com o relógio à vista; passou, o robô joga pela pessoa
-  passe: 2200,       // robô: espera antes de passar (24/11: era 3 s)
+  passe: 2500,       // robô: espera antes de passar (24/11: era 3 s; 03/12: 2,5 s, com o robô pensando como gente)
   semPedra: 2600,    // pessoa sem pedra que encaixe: passa sozinha
   distribuir: 4300,  // tempo da animação de embaralhar e distribuir no celular
   reembaralhar: 3600,   // 24/11: mão com 5 carroças: o aviso (1,7 s) e a segunda volta do embaralhar, à vista de todos
@@ -1231,7 +1240,7 @@ export class Mesa {
     if (!m.cad.some((x, k) => k !== p && x && !x.bot && x.id && this.conectado(k))) return;
     const id = c.id;
     if (!this.substituir(p, 'tempo')) return;
-    s[p] = 0;
+    s[p] = 0; this.contarTempo('troca');   // 03/12
     for (const ws of this.ctx.getWebSockets()) {
       const a = ws.deserializeAttachment() || {};
       if (a.id === id) { this.enviar(ws, { t: 'tempo', n: TEMPO_SEGUIDOS }); try { ws.close(4005, 'tempo'); } catch (e) {} }
@@ -1581,7 +1590,7 @@ export class Mesa {
     if (m.fase === 'jogo' && G && G.phase === 'play') {
       const p = G.turn, c = m.cad[p], tem = legalMoves(G, p).length > 0, agora = Date.now();
       let espera;
-      if (c.bot) espera = tem ? this.T.jogada : this.T.passe;
+      if (c.bot) espera = tem ? this.roboEspera(G, p) : this.T.passe;   // 03/12: o robô pensa como gente (pensaRobo)
       else if (!tem) espera = this.T.semPedra;
       else espera = Math.max(0, m.turnoDesde + this.limiteVez(p) - agora);   // 3.41: 20 s; 18/11: 10 s para quem está sem conexão
       m.proximo = m.turnoEm = agora + espera + (extra || 0);
@@ -1598,6 +1607,25 @@ export class Mesa {
     }
     const quando = m.proximo ? Math.min(m.proximo, m.ultimo + VIDA) : m.ultimo + VIDA;
     this.ctx.storage.setAlarm(quando);
+  }
+  // 03/12: o tempo do robô é sorteado uma vez por vez (a mesa pode reagendar no meio da vez sem sortear de novo)
+  roboEspera(G, p) {
+    const m = this.m, k = m.turnoDesde + '|' + p;
+    if (!m.pensa || m.pensa.k !== k) m.pensa = { k, ms: Math.round(pensaRobo(G, p) * this.T.jogada / TEMPO.jogada) };
+    return m.pensa.ms;
+  }
+  // 03/12 (dono: reavaliar os 20 s): quantas vezes o tempo acabou e o robô jogou por alguém, por dia, sem quem nem a mesa.
+  // esgotou: estava conectado; sem_conexao: caiu (10 s); troca: 3 vezes seguidas e o robô assumiu a cadeira
+  contarTempo(k) { const m = this.m; if (!m) return; m.tz = m.tz || {}; m.tz[k] = (m.tz[k] || 0) + 1; }
+  async gravarTempos() {
+    const m = this.m, tz = m && m.tz; if (!tz) return; delete m.tz;
+    const ks = ['esgotou', 'sem_conexao', 'troca'].filter(k => tz[k] > 0); if (!ks.length) return;
+    const agora = Date.now(), dia = diaBR(agora);
+    try {
+      const st = this.env.DB.prepare('INSERT INTO tempo_uso (dia, k, n) VALUES (?, ?, ?) ON CONFLICT (dia, k) DO UPDATE SET n = n + excluded.n');
+      await this.env.DB.batch(ks.map(k => st.bind(dia, k, Math.min(tz[k], 500))));
+      if (Math.random() < .02) await this.env.DB.prepare('DELETE FROM tempo_uso WHERE dia < ?').bind(diaBR(agora - 120 * 86400000)).run();
+    } catch (e) {}
   }
   async alarm() {
     const m = this.m;
@@ -1641,6 +1669,7 @@ export class Mesa {
       // 03/11 (pedido do dono): quem está conectado e só passou do tempo perde a experiência daquela mão, mas a partida
       // continua valendo (ranking e bônus), até TEMPO_TOLERADO vezes na partida. Quem caiu ou saiu: como antes.
       let soMao = false;
+      this.contarTempo(this.conectado(p) ? 'esgotou' : 'sem_conexao');   // 03/12
       if (this.conectado(p)) {
         const t = m.tempos || (m.tempos = [0, 0, 0, 0]);
         t[p] = (t[p] || 0) + 1;
@@ -1681,6 +1710,7 @@ export class Mesa {
     // 3.41: ritmo vai para o banco no fim da partida, ou ao fim da mão para quem já tem 15 jogadas medidas (menos escrita)
     if (m.G && m.G.phase === 'handEnd' && m.ritmo) { const fimPartida = !!(m.G.result && m.G.result.matchWinner != null); for (const id of Object.keys(m.ritmo)) { const x = m.ritmo[id]; if (fimPartida || x.n >= (Number(this.env.RITMO_LOTE) || 15)) { delete m.ritmo[id]; try { await anotarRitmo(this.env, id, x); } catch (e) {} } } }
     if (m.G && m.G.phase === 'handEnd' && m.rx && ((m.G.result && m.G.result.matchWinner != null) || Object.values(m.rx).reduce((a, b) => a + b, 0) >= 20)) await this.gravarReacoes();   // 02/12
+    if (m.G && m.G.phase === 'handEnd' && m.tz && ((m.G.result && m.G.result.matchWinner != null) || Object.values(m.tz).reduce((a, b) => a + b, 0) >= 10)) await this.gravarTempos();   // 03/12
     if (await this.encerrarSeVazia()) return;
     m.seq++; m.porRobo = porRobo; m.porTempo = porRobo != null && this.conectado(porRobo); m.ultimo = Date.now(); m.turnoDesde = m.ultimo + (extra || 0);   // 3.41: os 20 s contam depois de distribuir as pedras
     this.agendar(extra);
@@ -1881,6 +1911,7 @@ export class Mesa {
   async salvar() { if (this.m) { await this.ctx.storage.put('m', this.m); await this.contarAFila(); } }   // 28/10: e conta à fila, se mudou
   async apagar() {
     await this.gravarReacoes();   // 02/12: a conta das frases desta mesa
+    await this.gravarTempos();   // 03/12: as vezes que o tempo acabou
     await this.contarAFila(true);   // 28/10: sai do quadro da fila
     for (const ws of this.ctx.getWebSockets()) { this.enviar(ws, { t: 'erro', cod: 'encerrada' }); try { ws.close(4001, 'encerrada'); } catch (e) {} }
     this.m = null;

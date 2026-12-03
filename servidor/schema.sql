@@ -408,3 +408,6 @@ CREATE TABLE IF NOT EXISTS reacao_uso (dia TEXT NOT NULL, k INTEGER NOT NULL, n 
 -- 02/12 (dono: descobrir onde os novos param antes da primeira mão): o caminho de entrada, contado sem saber quem (por dia,
 -- passo e jeito de abrir: navegador, app instalado ou dentro de outro app). Sem código do aparelho. 120 dias.
 CREATE TABLE IF NOT EXISTS funil_uso (dia TEXT NOT NULL, passo TEXT NOT NULL, modo TEXT NOT NULL, n INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (dia, passo, modo));
+-- 03/12 (dono: reavaliar os 20 s da vez): quantas vezes o tempo acabou e o robô jogou por alguém, por dia (esgotou: conectado;
+-- sem_conexao: caiu; troca: 3 seguidas e o robô assumiu a cadeira). Sem quem e sem a mesa. 120 dias.
+CREATE TABLE IF NOT EXISTS tempo_uso (dia TEXT NOT NULL, k TEXT NOT NULL, n INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (dia, k));

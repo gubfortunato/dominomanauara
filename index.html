@@ -5419,7 +5419,16 @@ const PIPS = { 0: [], 1: [[.5, .5]], 2: [[.27, .27], [.73, .73]], 3: [[.27, .27]
   6: [[.28, .22], [.28, .5], [.28, .78], [.72, .22], [.72, .5], [.72, .78]] };
 const f2 = n => Math.round(n * 1000) / 1000;
 // Ritmo fixo dos robôs: 4,5 s por jogada, para dar tempo de contar as pedras.
-const SPEEDS = { normal: { play: 3000, pass: 2200, mine: 1500, end: 2200 } };   // 24/11 (sugestão de jogador, aprovada pelo dono): a turma do bairro joga mais rápido (era 4,5 s e 3 s)
+// 03/12 (dono: "acho que está rápido demais"; no servidor, gente leva ~7 s por jogada e o robô levava sempre 3 s): a turma
+// do bairro pensa como gente. Com uma jogada só, ~2,5 s; com escolha, 3,5 a 5 s; nas duas últimas pedras, um pouco mais.
+// Média perto de 4 s. A mesa online usa a mesma conta (servidor/src/mesa.js)
+function pensaRobo(st, p) {
+  const n = legalMoves(st, p).length;
+  let ms = n <= 1 ? 2200 + Math.random() * 600 : 3500 + Math.random() * 1500;
+  if (((st.hands && st.hands[p]) || []).length <= 2) ms += 600;
+  return ms;
+}
+const SPEEDS = { normal: { play: 3000, pass: 2500, mine: 1500, end: 2200 } };   // 24/11 (sugestão de jogador, aprovada pelo dono): a turma do bairro joga mais rápido (era 4,5 s e 3 s)
 const POS = ['Sul', 'Oeste', 'Norte', 'Leste'];
 
 // ===== Dominó Manauara =====
@@ -5479,6 +5488,7 @@ const TURMA = 'a turma do bairro';
 // ---- Versões ----
 // A cada publicação: acrescente a nova versão no topo. O build usa este número e o celular de todo mundo se atualiza sozinho.
 const NOVIDADES = [
+  { v: '3.62.33', data: '03/12/2026', itens: ['A turma do bairro agora pensa como gente: joga rápido quando só tem uma pedra que serve e pensa um pouco mais quando tem escolha, na mesa online e no offline.'] },
   { v: '3.62.32', data: '03/12/2026', itens: ['Os botões de ser Sócio da Calçada ganharam uma cor só deles, com a ★: no tema claro, escuros com letra dourada; no escuro, dourados. O plano Mais em conta e o ranking dos sócios também.'] },
   { v: '3.62.31', data: '03/12/2026', itens: ['Correção: na mesa com os amigos, o aviso da sua vez (como "Comece com a carroça de sena") ficava cortado ao lado do microfone e do Papo de mesa. Agora, na sua vez, o Papo de mesa fica só com o balão e o aviso aparece inteiro.'] },
   { v: '3.62.30', data: '03/12/2026', itens: ['Jogo mais leve: a mesa só desenha de novo a pedra que mudou, e as telas gastam menos o celular, principalmente no Android.'] },
@@ -19458,7 +19468,7 @@ function proceed() {
   // modo torneio: se a sua dupla tem ponto para pedir, o próximo espera um pouco mais (dá tempo de pedir)
   const dar = G.torneio && G.pedido && G.pedido.team === 0 ? 3200 : 0;
   if (!moves.length) { schedule(() => { applyPass(G, p); announce(); proceed(); }, Math.max(sp.pass, dar)); return; }
-  schedule(() => { applyMove(G, p, jogadaRobo(G, p)); if (G.pedido) pedirPonto(G, p, true); announce(); proceed(); }, Math.max(sp.play, dar));
+  schedule(() => { applyMove(G, p, jogadaRobo(G, p)); if (G.pedido) pedirPonto(G, p, true); announce(); proceed(); }, Math.max(pensaRobo(G, p), dar));   // 03/12: pensa como gente
 }
 function humanPlay(mv) { clearTimeout(timer); applyMove(G, 0, mv); announce(); proceed(); }
 
@@ -19752,7 +19762,7 @@ $('#back').addEventListener('click', e => {
 let rz; window.addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { if (screen === 'game' && G) renderBoard(); }, 80); });
 
 // ---- Começo ----
-const APP_BUILD = '3.62.32-3d3d3005';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
+const APP_BUILD = '3.62.33-e33e8ba4';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') saveGame(); });
 window.addEventListener('pagehide', saveGame);
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
