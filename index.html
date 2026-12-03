@@ -4687,6 +4687,34 @@ html.leve .papo-caixa{background:var(--bg-2)}
 <div class="toast" id="toast" role="status" hidden></div>
 
 <script>
+// ===== 03/12 (dono: "deixe o jogo e as telas mais fluidas no iOS e principalmente no Android, sem mexer nos efeitos") =====
+// Escrever na tela o mesmo texto, ou o mesmo "escondido", que já está lá não faz mais nada. Antes, cada escrita igual fazia
+// o celular recalcular o estilo da tela (o relógio da vez fazia isso 4 vezes por segundo, em todas as telas, e o "ao vivo"
+// da Calçada a cada 2 s). Texto puro em innerHTML (sem nenhum elemento dentro) também: não há botão nem escuta a perder.
+(function () {
+  try {
+    const dT = Object.getOwnPropertyDescriptor(Node.prototype, 'textContent');
+    if (dT && dT.get && dT.set) Object.defineProperty(Node.prototype, 'textContent', { configurable: true, enumerable: dT.enumerable, get: dT.get, set(v) {
+      if (this.nodeType === 1) {
+        const s = v == null ? '' : String(v), f = this.firstChild;
+        if (f ? (f === this.lastChild && f.nodeType === 3 && f.data === s) : s === '') return;
+      }
+      dT.set.call(this, v);
+    } });
+    const dH = Object.getOwnPropertyDescriptor(HTMLElement.prototype, 'hidden');
+    if (dH && dH.get && dH.set) Object.defineProperty(HTMLElement.prototype, 'hidden', { configurable: true, enumerable: dH.enumerable, get: dH.get, set(v) {
+      if (v !== 'until-found' && this.getAttribute('hidden') === (v ? '' : null)) return;
+      dH.set.call(this, v);
+    } });
+    const dI = Object.getOwnPropertyDescriptor(Element.prototype, 'innerHTML');
+    if (dI && dI.get && dI.set) Object.defineProperty(Element.prototype, 'innerHTML', { configurable: true, enumerable: dI.enumerable, get: dI.get, set(v) {
+      if (typeof v === 'string' && !this.firstElementChild && v.length < 4000 && v.indexOf('<') < 0 && dI.get.call(this) === v) return;
+      dI.set.call(this, v);
+    } });
+  } catch (e) {}
+})();
+</script>
+<script>
 // ===== ENGINE START =====
 const TEAM = p => p % 2;            // time 0 = cadeiras 0 e 2, time 1 = cadeiras 1 e 3
 const TARGET = 200;
@@ -5430,6 +5458,7 @@ const TURMA = 'a turma do bairro';
 // ---- Versões ----
 // A cada publicação: acrescente a nova versão no topo. O build usa este número e o celular de todo mundo se atualiza sozinho.
 const NOVIDADES = [
+  { v: '3.62.30', data: '03/12/2026', itens: ['Jogo mais leve: a mesa só desenha de novo a pedra que mudou, e as telas gastam menos o celular, principalmente no Android.'] },
   { v: '3.62.29', data: '03/12/2026', itens: ['Tela de entrada: "O dominó das calçadas de Manaus, agora para todo o Brasil."', 'O efeito dos cartões ao rolar a tela ficou mais visível e chegou também ao Perfil, ao Mais, à tela do sócio, ao Personalizar e à Ajuda.'] },
   { v: '3.62.28', data: '03/12/2026', itens: ['Início, Calçada e Ranking: os cartões aparecem com um movimento suave conforme você rola a tela.'] },
   { v: '3.62.27', data: '03/12/2026', itens: ['Quarta dos Amigos: os riscos de giz dos dois lados ficam iguais, no mesmo lugar e do mesmo tamanho.', 'Perfil: ganhou um enfeite de Natal, como as outras abas.'] },
@@ -7863,12 +7892,16 @@ zArea.addEventListener('pointerup', zFim);
 zArea.addEventListener('pointercancel', zFim);
 window.addEventListener('resize', () => { if (!$('#zoom').hidden) zoomAplicar(); });
 // A mesa ampliada acompanha as jogadas; fecha sozinha quando chega a sua vez de jogar ou a mão acaba.
-new MutationObserver(() => {
+// 03/12: a mesa agora só troca o que mudou; renderBoard chama o zoom a cada desenho (antes vinha só daqui)
+function zoomSegue() {
   $('#lupa').hidden = !G || !G.chain.length;
   if ($('#zoom').hidden) return;
   if (!G || screen !== 'game' || G.phase !== 'play' || (G.turn === 0 && legalMoves(G, 0).length)) { zoomFechar(); return; }
   zoomDesenhar();
-}).observe($('#board'), { childList: true });
+}
+let zoomPend = false;
+function zoomSegueLogo() { if (zoomPend) return; zoomPend = true; Promise.resolve().then(() => { zoomPend = false; try { zoomSegue(); } catch (e) {} }); }
+new MutationObserver(zoomSegueLogo).observe($('#board'), { childList: true });
 
 // ---- Opção: adversários nas laterais da mesa (fica guardada neste aparelho) ----
 // Opção retirada na 1.5.1 (as pedras da mesa ficavam pequenas demais): os adversários voltam sempre para cima.
@@ -18890,7 +18923,9 @@ function render() {
     const p = (base() + pos) % 4, n = dealing ? dealtCount[p] : G.hands[p].length, el = $(`.seat[data-pos="${pos}"]`);
     el.classList.toggle('nos', TEAM(p) === L);
     el.classList.toggle('turn', !dealing && G.phase === 'play' && G.turn === p);
-    el.querySelector('.av').innerHTML = seatFace(p) || esc(G.names[p][0]);
+    // 03/12: o mesmo rosto não é desenhado de novo a cada jogada (o relógio da vez, quando tem, continua dentro dele)
+    const av = el.querySelector('.av'), avh = seatFace(p) || esc(G.names[p][0]);
+    if (av.__h !== avh || !av.__f || av.firstChild !== av.__f) { av.innerHTML = avh; av.__h = avh; av.__f = av.firstChild; }
     el.querySelector('.sn').textContent = G.names[p];
     const cnt = n === 1 ? '1 pedra' : `${n} pedras`;
     el.querySelector('.sc').textContent = !dealing && G.phase === 'play' && G.turn === p ? `jogando · ${n}` : cnt;
@@ -18898,7 +18933,10 @@ function render() {
   }
   const s = tableSum(G), ends = $('#ends');
   ends.hidden = !G.chain.length; ends.textContent = `Pontas ${s}`; ends.classList.toggle('hit', s > 0 && s % 5 === 0);
-  $('#meName').innerHTML = `${faceImg(myFaceURI())}Você <small>· parceiro de ${esc(G.names[(seatMe + 2) % 4])}</small>`;
+  // 03/12: só escreve de novo quando muda (o nome, o rosto ou o nível) ou quando outra parte do jogo mexeu nele
+  const me = $('#meName'), mh = `${faceImg(myFaceURI())}Você <small>· parceiro de ${esc(G.names[(seatMe + 2) % 4])}</small>`;
+  let mk = mh; try { mk += '|' + meuNivel(); } catch (e) {}
+  if (me.__k !== mk || me.__depois == null || me.innerHTML !== me.__depois) { me.innerHTML = mh; me.__k = mk; me.__depois = null; }
   renderPrompt(); renderHand(); renderBoard();
 }
 function myTurnNow() { return !!G && !dealing && seatMe != null && G.phase === 'play' && G.turn === seatMe; }
@@ -18977,14 +19015,14 @@ function maoSuave() {
 function renderHand() {
   const hand = $('#hand');
   if (seatMe == null) {
-    hand.innerHTML = G.hands[0].map(() => `<span class="ht costas"><svg viewBox="-0.04 -0.04 1.08 2.08">${backSVG}</svg></span>`).join('');
+    trocarFilhos(hand, pecasPorDesenho(G.hands[0].map(() => `<span class="ht costas"><svg viewBox="-0.04 -0.04 1.08 2.08">${backSVG}</svg></span>`)));   // 03/12
     return;
   }
-  hand.innerHTML = ordemVista().map(i => {   // 17/11: na ordem que a pessoa arrumou
+  trocarFilhos(hand, pecasPorDesenho(ordemVista().map(i => {   // 17/11: na ordem que a pessoa arrumou (03/12: só troca o que mudou)
     const t = G.hands[seatMe][i];
     const cls = ['ht', drag && drag.moved && drag.i === i ? 'lift' : ''].join(' ');
     return `<button type="button" class="${cls}" data-i="${i}" aria-label="Pedra ${t[0]} e ${t[1]}"><svg viewBox="-0.04 -0.04 1.08 2.08">${tileSVG({ x: .5, y: 1, o: 'v', v1: t[0], v2: t[1] }, '', false)}</svg></button>`;
-  }).join('');
+  })));
 }
 // 11/11 (pedido do dono): ao sair do app no meio da partida online, a mão some (a marca d'água saiu no mesmo dia, pedido do dono)
 function maoFora(sim) {
@@ -19020,6 +19058,40 @@ function pedrasSobrepostas(lay) {
   }
   return false;
 }
+// 03/12 (dono: "deixe o jogo mais fluido, principalmente no Android"): a mesa e a sua mão não são mais desenhadas do zero a
+// cada jogada. Cada peça tem uma chave; a que tem o mesmo desenho de antes fica como está (sem recalcular nada), só entra a
+// nova e só sai a que saiu. Peça que o jogo mexeu depois de desenhada (a pedra voando, a que tremeu, a ponta marcada) é
+// desenhada de novo, como antes. O resultado na tela é o mesmo de antes, peça por peça.
+function trocarFilhos(cont, pecas, svg) {
+  let mo = cont.__mo;
+  const marcar = rs => { for (const r of rs) { let n = r.target; if (n === cont) continue; while (n && n.parentNode !== cont) n = n.parentNode; if (n) n.__sujo = 1; } };
+  if (!mo && window.MutationObserver) { mo = cont.__mo = new MutationObserver(marcar); mo.observe(cont, { subtree: true, attributes: true, childList: true, characterData: true }); }
+  if (mo) marcar(mo.takeRecords());
+  const velhos = new Map();
+  for (const n of Array.from(cont.childNodes)) {
+    if (n.__mk != null && !n.__sujo && !velhos.has(n.__mk)) velhos.set(n.__mk, n); else cont.removeChild(n);
+  }
+  const lista = pecas.map(([k, h]) => { const v = velhos.get(k); if (v && v.__mh === h) { velhos.delete(k); return v; } return null; });
+  const faltam = []; lista.forEach((v, i) => { if (!v) faltam.push(i); });
+  if (faltam.length) {
+    const tmp = svg ? document.createElementNS('http://www.w3.org/2000/svg', 'svg') : document.createElement('div');
+    tmp.innerHTML = faltam.map(i => pecas[i][1]).join('');
+    const novos = Array.from(tmp.childNodes);
+    if (novos.length !== faltam.length || novos.some(n => n.nodeType !== 1)) {   // algum pedaço não virou um elemento só: tudo como antes
+      for (const n of Array.from(cont.childNodes)) cont.removeChild(n);
+      cont.innerHTML = pecas.map(p => p[1]).join('');
+      if (mo) mo.takeRecords();
+      return;
+    }
+    faltam.forEach((i, j) => { const n = novos[j]; n.__mk = pecas[i][0]; n.__mh = pecas[i][1]; lista[i] = n; });
+  }
+  for (const n of velhos.values()) cont.removeChild(n);
+  let cur = cont.firstChild;
+  for (const n of lista) { if (n === cur) cur = cur.nextSibling; else cont.insertBefore(n, cur); }
+  if (mo) mo.takeRecords();
+}
+// a chave de cada peça da mão é o próprio desenho (pedras de costas iguais: 1ª, 2ª, …)
+function pecasPorDesenho(hs) { const c = {}; return hs.map(h => { c[h] = (c[h] || 0) + 1; return [h + '#' + c[h], h]; }); }
 function renderBoard() {
   const wrap = $('#boardWrap'), svg = $('#board');
   const W = wrap.clientWidth || 320, H = wrap.clientHeight || 300, a = W / H;
@@ -19130,14 +19202,14 @@ function renderBoard() {
     }
   }
   porVistaMesa(svg, vb);
-  let html = '';
+  const pecas = [];   // 03/12: [chave, desenho] de cada peça da mesa (veja trocarFilhos)
   if (!G.chain.length && !showZones && !dealing) {
     const ev = (G.events || []).find(e => e.type === 'start');
-    html += `<text x="0" y=".15" class="emptymsg">${esc(G.phase === 'play' && ev ? describe(ev) : 'Mesa vazia')}</text>`;
+    pecas.push(['m', `<text x="0" y=".15" class="emptymsg">${esc(G.phase === 'play' && ev ? describe(ev) : 'Mesa vazia')}</text>`]);
   }
   const tcls = k => ['tk' + k, k === G.lastKey ? 'last' : '', flying && flying.key === k ? 'incoming' : (k === freshKey && !pendingFly ? 'fresh' : ''), mode === 'on' && OURO.has(k) ? 'ouro' : ''].join(' ');
-  G.chain.forEach((c, i) => { html += tileSVG(pos[i], tcls(tkey([c.a, c.b]))); });
-  bTiles.forEach(b => { html += tileSVG(b.pos, tcls(b.key)); });
+  G.chain.forEach((c, i) => { const k = tkey([c.a, c.b]); pecas.push(['t' + k, tileSVG(pos[i], tcls(k))]); });
+  bTiles.forEach(b => { pecas.push(['t' + b.key, tileSVG(b.pos, tcls(b.key))]); });
   freshKey = null;
   if (showZones) zones.forEach(z => {
     const p = z.pos, w = p.o === 'h' ? 2 : 1, h = p.o === 'h' ? 1 : 2;
@@ -19145,16 +19217,17 @@ function renderBoard() {
     // (0,45 de pedra para cada lado, sem chegar na ponta vizinha: elas ficam a 2 pedras ou mais) e, na ponta em pé, a palavra
     // fica de pé também (antes saía para fora da ponta)
     const ZT = .45, pe = p.o !== 'h' && z.side !== 'C';
-    html += `<g class="zone${drag && drag.side === z.side ? ' over' : ''}${drag ? '' : ' toque'}" data-side="${z.side}">
+    pecas.push(['z' + z.side, `<g class="zone${drag && drag.side === z.side ? ' over' : ''}${drag ? '' : ' toque'}" data-side="${z.side}">
       <rect class="z-hit" x="${f2(p.x - w / 2 - ZT)}" y="${f2(p.y - h / 2 - ZT)}" width="${f2(w + 2 * ZT)}" height="${f2(h + 2 * ZT)}" rx=".3"/>
       <rect class="z-body" x="${f2(p.x - w / 2 + .04)}" y="${f2(p.y - h / 2 + .04)}" width="${f2(w - .08)}" height="${f2(h - .08)}" rx=".13"/>
-      <text class="z-tx" x="${f2(p.x)}" y="${f2(pe ? p.y : p.y + .15)}"${pe ? ` dominant-baseline="central" transform="rotate(-90 ${f2(p.x)} ${f2(p.y)})"` : ''}>${z.side === 'C' ? (drag ? 'solte aqui' : 'toque aqui') : z.side === 'U' || z.side === 'D' ? 'bucho' : 'ponta'}</text></g>`;
+      <text class="z-tx" x="${f2(p.x)}" y="${f2(pe ? p.y : p.y + .15)}"${pe ? ` dominant-baseline="central" transform="rotate(-90 ${f2(p.x)} ${f2(p.y)})"` : ''}>${z.side === 'C' ? (drag ? 'solte aqui' : 'toque aqui') : z.side === 'U' || z.side === 'D' ? 'bucho' : 'ponta'}</text></g>`]);
   });
   if (showZones) zonasNao.forEach(z => {
     const p = z.pos, w = p.o === 'h' ? 2 : 1, h = p.o === 'h' ? 1 : 2;
-    html += `<g class="zone nao" data-side="${z.side}" aria-hidden="true"><rect class="z-body" x="${f2(p.x - w / 2 + .04)}" y="${f2(p.y - h / 2 + .04)}" width="${f2(w - .08)}" height="${f2(h - .08)}" rx=".13"/></g>`;
+    pecas.push(['n' + z.side, `<g class="zone nao" data-side="${z.side}" aria-hidden="true"><rect class="z-body" x="${f2(p.x - w / 2 + .04)}" y="${f2(p.y - h / 2 + .04)}" width="${f2(w - .08)}" height="${f2(h - .08)}" rx=".13"/></g>`]);
   });
-  svg.innerHTML = html;
+  trocarFilhos(svg, pecas, true);
+  try { zoomSegueLogo(); } catch (e) {}   // 03/12: o zoom acompanha cada desenho da mesa, como antes
   try { deslizarPedras(svg, pos, bTiles); } catch (e) {}
   if (showZones && drag) drag.zones = $$('#board .zone').map(g => ({ side: g.dataset.side, el: g.querySelector('.z-body'), g, ok: !g.classList.contains('nao') }));
   if (pendingFly) { const pf = pendingFly; pendingFly = null; flyIn(pf); }
@@ -19644,7 +19717,7 @@ $('#back').addEventListener('click', e => {
 let rz; window.addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { if (screen === 'game' && G) renderBoard(); }, 80); });
 
 // ---- Começo ----
-const APP_BUILD = '3.62.29-1692693c';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
+const APP_BUILD = '3.62.30-762f360b';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') saveGame(); });
 window.addEventListener('pagehide', saveGame);
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
@@ -22370,6 +22443,11 @@ function rvMostrar(el, i) {
 })();
 const showRv = show;
 show = function (name) { const r = showRv.apply(this, arguments); try { rvMarcar(); } catch (e) {} return r; };
+
+// 03/12 (desempenho): o seu nome embaixo da mesa só é escrito de novo quando muda (veja render). Fica por último: guarda
+// como ele ficou depois de todas as partes do desenho
+const renderFimLeve = render;
+render = function () { const r = renderFimLeve.apply(this, arguments); try { const me = $('#meName'); if (me && me.__k != null) me.__depois = me.innerHTML; } catch (e) {} return r; };
 
 window.__iniciou = true;   // 14/11: o script principal chegou ao fim (a tela de abertura confere)
 </script>
