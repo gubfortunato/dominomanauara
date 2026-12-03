@@ -389,6 +389,10 @@ async function mandarPara(lista, msgDe, env) {
 // falta" com o evento do dia, uma vez. Abandonou (30 a 90 dias): um último lembrete, uma vez. Depois disso, nada até a
 // pessoa voltar; quando volta, as fases recomeçam. Nunca fala do Happy Hour (o aviso pode chegar num sócio).
 const VOLTA = { esfriando: 2, sumido: 7, abandonou: 30, desiste: 90 };
+// 03/12 (dono: "Publique", com a correção): os avisos de evento iam todo dia para todo mundo, e o "sentimos sua falta"
+// esperava um dia sem aviso, que nunca chegava (saiu 1 vez, em 24/11); quem sumiu recebia ~35 avisos de evento. Agora os
+// avisos para todos, sócios e não sócios saem só para quem abriu o app nos últimos 7 dias (pelo código do aparelho).
+const ativoSQL = (col, agora) => `EXISTS (SELECT 1 FROM avisos_id i2 JOIN jogadores j2 ON j2.aparelho = i2.aparelho WHERE i2.endpoint = ${col} AND j2.ultimo >= ${Math.floor(agora - VOLTA.sumido * DIA)})`;
 function msgSumido(env, agora) {
   const d = new Date(agora - 4 * 3600000), dow = d.getUTCDay(), dia = d.toISOString().slice(0, 10);
   let desafio = false; try { desafio = turmas.edicao(env).aberto; } catch (e) {}
@@ -430,7 +434,7 @@ async function lembretesDoDia(env) {
   const agora = Date.now(), LIM = 15;
   try { await env.DB.prepare('DELETE FROM avisos_volta WHERE id NOT IN (SELECT id FROM avisos)').run(); } catch (e) {}
   // quando a pessoa sumiu: o mais recente entre a última partida (avisada pelo app) e a última vez que abriu o app
-  const sumiu = 'MAX(COALESCE(a.ultimo_jogo, a.criado_em), COALESCE((SELECT j.ultimo FROM jogadores j WHERE j.aparelho = a.aparelho), 0))';
+  const sumiu = 'MAX(COALESCE(a.ultimo_jogo, a.criado_em), COALESCE((SELECT MAX(j.ultimo) FROM avisos_id i JOIN jogadores j ON j.aparelho = i.aparelho WHERE i.endpoint = a.endpoint), 0))';   // 03/12: pelo avisos_id
   const fase = async (min, max, f, n) => {
     if (n <= 0) return [];
     try {
@@ -498,9 +502,9 @@ async function lembreteDaData(env, limite, agora) {
     ok += r.ok; falhas += r.falhas; limite -= (results || []).length;
   }
   const { results } = ev.tipo === 'rei'
-    ? await env.DB.prepare('SELECT id, endpoint, p256dh, auth FROM avisos WHERE COALESCE(ultimo_envio, 0) < ? AND endpoint NOT IN (SELECT endpoint FROM avisos_id WHERE aparelho = ?) ORDER BY RANDOM() LIMIT ?')
+    ? await env.DB.prepare(`SELECT id, endpoint, p256dh, auth FROM avisos WHERE COALESCE(ultimo_envio, 0) < ? AND endpoint NOT IN (SELECT endpoint FROM avisos_id WHERE aparelho = ?) AND ${ativoSQL('avisos.endpoint', agora)} ORDER BY RANDOM() LIMIT ?`)
       .bind(inicio, ev.rei.aparelho, Math.max(0, limite)).all()
-    : await env.DB.prepare('SELECT id, endpoint, p256dh, auth FROM avisos WHERE COALESCE(ultimo_envio, 0) < ? ORDER BY RANDOM() LIMIT ?').bind(inicio, Math.max(0, limite)).all();
+    : await env.DB.prepare(`SELECT id, endpoint, p256dh, auth FROM avisos WHERE COALESCE(ultimo_envio, 0) < ? AND ${ativoSQL('avisos.endpoint', agora)} ORDER BY RANDOM() LIMIT ?`).bind(inicio, Math.max(0, limite)).all();
   const caixa = await guardarNaCaixa(env, 'ev:' + diaManaus(agora) + ':' + ev.tipo, ev.msg);   // 3.41: também na caixa do app
   const r = await mandarPara(results || [], () => Object.assign({ id: caixa }, ev.msg), env);
   return { tipo: ev.tipo, ok: ok + r.ok, falhas: falhas + r.falhas };
@@ -553,15 +557,15 @@ async function avisosDeEvento(env, agora) {
       let sql, binds;
       if (ev.para === 'todos') {
         const menos = ev.menos || [];
-        sql = `SELECT a.id, a.endpoint, a.p256dh, a.auth FROM avisos a WHERE ${naoFoi}`
+        sql = `SELECT a.id, a.endpoint, a.p256dh, a.auth FROM avisos a WHERE ${naoFoi} AND ${ativoSQL('a.endpoint', agora)}`
           + (menos.length ? ` AND a.endpoint NOT IN (SELECT endpoint FROM avisos_id WHERE aparelho IN (${menos.map(() => '?').join(',')}))` : '') + ' ORDER BY a.id LIMIT ?';
         binds = [ev.chave, ...menos, sobra];
       } else if (ev.para === 'socios') {
         sql = `SELECT DISTINCT a.id, a.endpoint, a.p256dh, a.auth FROM avisos a JOIN avisos_id i ON i.endpoint = a.endpoint JOIN planos p ON p.aparelho = i.aparelho
-          WHERE p.ate > ? AND ${naoFoi} ORDER BY a.id LIMIT ?`;
+          WHERE p.ate > ? AND ${naoFoi} AND ${ativoSQL('a.endpoint', agora)} ORDER BY a.id LIMIT ?`;
         binds = [agora, ev.chave, sobra];
       } else if (ev.para === 'naoSocios') {   // 12/11: quem não tem plano valendo (Quarta dos Amigos)
-        sql = `SELECT a.id, a.endpoint, a.p256dh, a.auth FROM avisos a WHERE ${naoFoi}
+        sql = `SELECT a.id, a.endpoint, a.p256dh, a.auth FROM avisos a WHERE ${naoFoi} AND ${ativoSQL('a.endpoint', agora)}
           AND NOT EXISTS (SELECT 1 FROM avisos_id i JOIN planos p ON p.aparelho = i.aparelho WHERE i.endpoint = a.endpoint AND p.ate > ?) ORDER BY a.id LIMIT ?`;
         binds = [ev.chave, agora, sobra];
       } else if (ev.para === 'turmas') {   // 10/11: quem está numa Turma (Desafio das Confrarias)
