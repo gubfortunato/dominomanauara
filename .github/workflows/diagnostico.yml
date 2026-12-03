@@ -27,33 +27,33 @@ jobs:
           sed -e "s/__D1_ID__/$id/" -e "s/__VERSAO__/diag/" wrangler.template.toml > wrangler.toml
           AGORA=$(($(date +%s) * 1000))
           p() { echo "== $1" >> $OUT; wrangler d1 execute dominomanauara --remote --json --command "$2" 2>/dev/null | jq -c '.[0].results' >> $OUT 2>/dev/null; }
-          # 24/11, 21h30: só leitura (pagou no Pix e o app diz sem plano)
-          python3 "$GITHUB_WORKSPACE/.github/diag/checkout2.py" $OUT 2>> /tmp/err.txt || echo "falhou: $(tail -c 300 /tmp/err.txt)" >> $OUT
+          # 02/12, 22h: só leitura (retenção: de onde vêm os sumidos; só contagens)
+          python3 "$GITHUB_WORKSPACE/.github/diag/retencao.py" $OUT 2>> /tmp/err.txt || echo "falhou: $(tail -c 300 /tmp/err.txt)" >> $OUT
           rm -f wrangler.toml
           cat > /tmp/cert.pem <<'CERT'
           -----BEGIN CERTIFICATE-----
-          MIID/zCCAmegAwIBAgIUQME67vF2YCFx4qbuKp7jtL5uF+AwDQYJKoZIhvcNAQEL
-          BQAwDzENMAsGA1UEAwwEZGlhZzAeFw0yNjExMTAxMTIxNDNaFw0yNjEyMTAxMTIx
-          NDNaMA8xDTALBgNVBAMMBGRpYWcwggGiMA0GCSqGSIb3DQEBAQUAA4IBjwAwggGK
-          AoIBgQCh+a3g8dvenYXkbxbqSEWpc2kIa8M3/sWAEildJeaX+xKJKJEDjkHliJNk
-          RLokpedKL8Gm34Q/liKO3cGNZ603gkCzfwoI44FFfhUf5WZtw3vy9WA3T8y+t/Ac
-          I+GdzEIL4HCKT7zKB+JAU2DtdLBFTlgJVAuGC0Aw3sfST7VriMYgNpdFRQ63175P
-          5zcvwic3Gi7Wz3v3i0Sje3/j/LDtUR3UakrGw6wNOUTzoNd9WjYxJJ7My1DBSMyq
-          /GpeOfKzqf15fzS42kDgnPpqxh//Q/01yKZ6IU8Ff2l4HLzUpjl44ysIMc4Xn2S3
-          PCRDsbOt37OK1N6OkBM1NjqH/eQTpwllSr6uuvP9XMIMNdEgZtG/DfluHqp941zJ
-          xPgMWTTrqfMQ18Nzd0c33CWAZMb7thoGnQuDOqPaBsTENPGXP0xHN+NsgxKVRl/Q
-          Lp7qhvGm4tJDjhBywtB0jU5NDLpvtZgnpa0NdlHIZb/vgVOBh1pnGl6NP8DALyF/
-          Qp7JhJECAwEAAaNTMFEwHQYDVR0OBBYEFNF4rl7COtkaQ708ieHQ7XqW33gIMB8G
-          A1UdIwQYMBaAFNF4rl7COtkaQ708ieHQ7XqW33gIMA8GA1UdEwEB/wQFMAMBAf8w
-          DQYJKoZIhvcNAQELBQADggGBAHQa3vjU6BeYLY6b0WP2Vxv/Q83jnLpmkeiobgeE
-          /qo8pzZ8jhEo8A3H/khiOZiK7VCcIyqcIFG2vC+3Yhw+tGKeEaGZAfo/29o3hLxD
-          5KF+lFSxtkj8ILgj3i51EQ/7YXOLUFsJ2tf0e+zE2Xr4FVVKqQ4dGe1Csdg4XuBh
-          oruwNMFqJj6aPT4EXV5TkJLdUD3wjgnlyKNmxcZFzrqkCwhPqKpAIwwZHA5FWgAi
-          ywkWWi+sVJW4M+I07nuFYyskSnHyOnLlViAe2WZQdc5oFjVaB/ZSIbvHIa4tCUvP
-          tzlALSBZsL2qKclCFJOZrax6IPrakcw6l7qbzVl8ZoHSaqALt6p84eJqbQChv7gu
-          wdqKNd6+UINb25CPaNLU+7Ap9tab5W4JlRvaqkMClhq1eiJsxH8FSPGy73thUoAz
-          C7NzFY8XbuNHH+E2mO8lIjNg5TRfZtAYkCmo3kc1ygD65DvdVJSQ9eyBjRxiZE2K
-          33QifeITDlCjzyrfhrGqS8FUfw==
+          MIID/zCCAmegAwIBAgIUKQ+c48KLMm5LoJNJqrtaiarld4kwDQYJKoZIhvcNAQEL
+          BQAwDzENMAsGA1UEAwwEZGlhZzAeFw0yNjEyMDMwMTU1MTNaFw0yNzAzMDMwMTU1
+          MTNaMA8xDTALBgNVBAMMBGRpYWcwggGiMA0GCSqGSIb3DQEBAQUAA4IBjwAwggGK
+          AoIBgQCtuKEE0KU0Q3idK6V2D/kJMGKDhQf4Z7FBJkSg8szmp45K6tQ37BiYSK1d
+          FsSjgTBiTyNwV+ZKNeu5hfi6ky9HRHsi3x8BqYfGw3S3RFmVBtvhuEFuXO2IduBz
+          mkT0IYjXvpGBFBXFbDDn2wpDgbY4cA2/RK0MIzYArgRTm4Dz14aqL1R6MDAYk2CC
+          QV/Mxs5i7wa3vsKL7+cg6nwXUErfgHEY3+fmN2vjVfdqQCIleKnE8uWM3bmy2vr3
+          pt96nIgRWk07UY9WJz4ld6Ne0mSYSX7iYldYG4bzTO2qGeQU/4TKKXuQVmUtm77o
+          dLKlKCmtFqhAazNvSRzoItyAUtmHIL/Y7BMo4+zDJPNxL+wBaJhEQZFRhft+9TTF
+          g4x2maUFlPaongD7snt/1EmvABKrL6XyXTkH/2+LXBzT0s2qBvNPi35sn5NN2p/O
+          70TJoduMcWH7TWNu/tprEf12OmEBG3TQZQwnu3+POBNNL1sPss5PMgus5eGcjdna
+          rwgvTAkCAwEAAaNTMFEwHQYDVR0OBBYEFIcDWngUYxCMHhJ8W/hcT0sSbIWWMB8G
+          A1UdIwQYMBaAFIcDWngUYxCMHhJ8W/hcT0sSbIWWMA8GA1UdEwEB/wQFMAMBAf8w
+          DQYJKoZIhvcNAQELBQADggGBAAxv5QJJtLTPmbbYloFM45RqBQwRJXrKS6NVxtH+
+          6dv+cdZXgoLk23e954uqnwS2JeKn0T2FPanZUHomcqtZnYMT8KIGxYfXBjSnMdHm
+          ZkUSfAI2sGnZeBT9G/vmcnA5GCea/VDe7s4FfM3G+dSdVjSkzBKyiraOUaJiI5Dq
+          hU4uJFRXOv1Dy1j9a/WERxmnoRZE0HOn3OJO5G2H/YiIPtqtDEMAhp++vJNcxcPd
+          abDbpDm1YHC/zBnNJFMu2IIOy0ljdXqIOcuT+Ry1yqHf714JYua/HCh/T1sMlW1O
+          Q2qRVAynWgA2ij78/qZst/PWB8beffM+sG7fYDXzNg3/760l1/BXi8/Jm4X5E9G9
+          OBXSn+bG1tNp/O+N+I4VOmfN2cI5LWPZs40k1DRd/FDyEVXulCO86WfHDT0HfpEX
+          XXPy94JiXetRxS2gy17p+JxspBMgue2POIOAip897RTscUK5x7Uv2MLi26d4NSga
+          D3LNLyZTz6qIQAkmGVYi1RtMkg==
           -----END CERTIFICATE-----
           CERT
           sed -i 's/^ *//' /tmp/cert.pem
