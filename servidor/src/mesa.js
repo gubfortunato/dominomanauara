@@ -278,9 +278,16 @@ export class Mesa {
       return w == null ? null : w;
     };
     // 01/12 (dono): "abrir uma mesa nova" (na Calçada, mesmo com vaga nas outras): não procura, abre
-    for (const so of b.nova ? [] : ['espera', 'jogo']) {
-      for (const turma of minha ? [true, false] : [false]) {
-        for (const x of l.slice()) {
+    // 03/12 (dono: "muitas mesas abertas e muitos lugares nas mesas"): primeiro a mesa com mais gente (antes, da mais nova
+    // para a mais antiga, e cada um acabava sozinho com a turma do bairro). Empate: a que espera gente antes da que já joga, e a mais nova
+    const gente = x => { const e = q.get(x.codigo), j = e && agora - e.t < QUADRO.validade ? e.resumo : null; return j ? (j.humanos || 0) : 0; };
+    const fases = b.nova ? [] : ['espera', 'jogo'], cands = [];
+    for (const x of l) for (const so of fases) cands.push({ x, so });
+    cands.sort((a, c) => gente(c.x) - gente(a.x) || fases.indexOf(a.so) - fases.indexOf(c.so));
+    for (const turma of minha ? [true, false] : [false]) {
+      for (const { x, so } of cands) {
+        {
+          if (!l.some(y => y.codigo === x.codigo)) continue;   // acabou ou não serve mais (410)
           if (naoServe(x, so)) continue;
           const lado = turma ? ladoContra(x) : null;
           if (turma && lado == null) continue;

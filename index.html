@@ -2803,8 +2803,9 @@ body.com-abas #profileBack{display:none}
 .calc-abrir .ca-tx{color:inherit;opacity:.88;font-weight:600}
 .calc-abrir .ca-go{color:inherit;font-size:17.5px}
 /* 01/12: com vaga nas mesas da lista, o "Abrir uma mesa nova" fica discreto (o Entrar de cada mesa vem primeiro) */
-.calc-abrir.com-vaga,body.calc-noite .calc-abrir.com-vaga,body.calc-noite.calc-intervalo .calc-abrir.com-vaga{background:transparent;color:var(--fg);border:1.5px dashed color-mix(in srgb,var(--fg) 30%,transparent);box-shadow:none;min-height:52px}
-.calc-abrir.com-vaga .ca-go{font-size:16px}.calc-abrir.com-vaga .ca-tx{font-weight:500;opacity:.8}
+/* 03/12 (dono: "muitas mesas abertas"): com vaga, o botão é "Entrar numa mesa com gente" (cheio, como o de abrir); abrir uma mesa nova
+   fica no link pequeno embaixo */
+.calc-nova{display:block;margin:8px auto 0;align-self:center;font-size:14px;color:var(--muted);border-style:dashed}
 
 /* Aviso no início: mesas jogando agora */
 .calc-aviso{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:12px;width:100%;padding:12px 16px;border-radius:16px;border:1.5px solid var(--line);background:var(--bg-2);color:var(--fg);font:inherit;text-align:left;cursor:pointer}
@@ -4237,6 +4238,7 @@ html.leve .papo-caixa{background:var(--bg-2)}
     </header>
     <div id="calcCorpo"></div>
     <button type="button" class="calc-abrir" id="calcAbrir"><span class="ca-tx" id="calcAbrirTx">Nenhuma mesa com lugar vago agora.</span><span class="ca-go"><span aria-hidden="true">▶</span> Abrir uma mesa e jogar agora</span></button>
+    <button type="button" class="linkbtn calc-nova" id="calcNova" hidden>ou abrir uma mesa nova</button>
     <p class="aba-nota" id="calcNota">Na mesa com os amigos, só entra quem tem o número da mesa.</p>
     <div class="aba-patro" id="calcPatro"></div>
   </section>
@@ -5505,6 +5507,7 @@ const TURMA = 'a turma do bairro';
 // ---- Versões ----
 // A cada publicação: acrescente a nova versão no topo. O build usa este número e o celular de todo mundo se atualiza sozinho.
 const NOVIDADES = [
+  { v: '3.62.37', data: '03/12/2026', itens: ['Mesa rápida: quem toca em Jogar agora vai primeiro para a mesa com mais gente. Na Calçada, com mesa com lugar vago, o botão é Entrar numa mesa com gente; abrir uma mesa nova continua no link embaixo.'] },
   { v: '3.62.36', data: '03/12/2026', itens: ['Correção: no resultado da mão, as pedras que sobraram na mão de cada um sumiam (as caixas Nós e Eles ficavam vazias). Agora aparecem de novo.'] },
   { v: '3.62.35', data: '03/12/2026', itens: ['Saiu da mesa online (ou da fila, ou a mesa acabou)? Agora o app leva você para a Calçada, onde estão as mesas jogando agora e o ranking.'] },
   { v: '3.62.34', data: '03/12/2026', itens: ['Para quem é Sócio da Calçada: o plano aparece onde ele vale, na cor do sócio. "Sócio: sem limite" nos cartões de jogar, a linha de onde começa o ranking dos sócios, as mesas e pedras no Personalizar e o topo do Perfil com a cara da carteira de sócio.'] },
@@ -15443,8 +15446,9 @@ function abasVivo() {
     const temVaga = ms.some(v => v.publica !== false && v.livres > 0 && !v.fechada);   // 25/11: mesa com confronto rolando não conta
     ab.hidden = false;   // 01/12 (dono): sempre dá para abrir uma mesa nova; com vaga nas outras, mais discreto
     ab.classList.toggle('com-vaga', temVaga);
-    const go = ab.querySelector('.ca-go'); if (go) go.innerHTML = temVaga ? '<span aria-hidden="true">+</span> Abrir uma mesa nova' : '<span aria-hidden="true">▶</span> Abrir uma mesa e jogar agora';
-    const tx = $('#calcAbrirTx'); if (tx) { tx.hidden = !ms.length; tx.textContent = temVaga ? 'Quer uma mesa só sua? A turma do bairro completa.' : 'Nenhuma mesa com lugar vago agora.'; }   // lista vazia: o cartão já diz que não tem ninguém
+    const go = ab.querySelector('.ca-go'); if (go) go.innerHTML = temVaga ? '<span aria-hidden="true">▶</span> Entrar numa mesa com gente' : '<span aria-hidden="true">▶</span> Abrir uma mesa e jogar agora';   // 03/12 (dono): com vaga, junta com quem já está jogando
+    const nv = $('#calcNova'); if (nv) nv.hidden = !temVaga;
+    const tx = $('#calcAbrirTx'); if (tx) { tx.hidden = !ms.length; tx.textContent = temVaga ? 'Tem gente jogando com lugar vago.' : 'Nenhuma mesa com lugar vago agora.'; }   // lista vazia: o cartão já diz que não tem ninguém
     ab.classList.toggle('so-acao', !ms.length);
   }
   const vagas = ms.filter(v => v.publica !== false && v.livres > 0 && !v.fechada);
@@ -15560,8 +15564,13 @@ function abasMaisClique(k) {
   const av = $('#calcAviso'); if (av) av.addEventListener('click', () => { track('calcada-aviso'); irAba('calcada'); });
   $('#calcAbrir').addEventListener('click', () => {
     if (!profile || profile.idade === 'menor') { toast('A mesa rápida é para maiores de 18. Jogue com os amigos pelo número da mesa.'); return; }
-    const nova = $('#calcAbrir').classList.contains('com-vaga');
-    track(nova ? 'calcada-abrir-nova' : 'calcada-abrir'); mesaRapida(true, nova);   // 25/11: abre e joga já; 01/12: com vaga nas outras, abre uma nova
+    // 03/12 (dono: "muitas mesas abertas"): com vaga, procura a mesa com mais gente (se estiver no meio da mão, assiste e entra na
+    // próxima); sem vaga, abre e joga já (25/11). Abrir uma mesa nova mesmo com vaga: o link embaixo (01/12)
+    if ($('#calcAbrir').classList.contains('com-vaga')) { track('calcada-juntar'); mesaRapida(); } else { track('calcada-abrir'); mesaRapida(true); }
+  });
+  $('#calcNova').addEventListener('click', () => {
+    if (!profile || profile.idade === 'menor') { toast('A mesa rápida é para maiores de 18. Jogue com os amigos pelo número da mesa.'); return; }
+    track('calcada-abrir-nova'); mesaRapida(true, true);
   });
   // a cada desenho da lista de mesas, atualiza o aviso e a bolinha
   const vivoDesenhaAbas = vivoDesenha;
@@ -19790,7 +19799,7 @@ $('#back').addEventListener('click', e => {
 let rz; window.addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { if (screen === 'game' && G) renderBoard(); }, 80); });
 
 // ---- Começo ----
-const APP_BUILD = '3.62.36-dbcc861a';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
+const APP_BUILD = '3.62.37-735ac1d9';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') saveGame(); });
 window.addEventListener('pagehide', saveGame);
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
