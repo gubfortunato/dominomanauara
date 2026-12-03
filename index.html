@@ -3240,6 +3240,12 @@ body.jogo-noite.jogo-quarta #scrGame{--bg:#14241d;--bg-2:#1e3329;--muted:#bccdc1
 .rnk-abas{display:flex;flex:none;width:100%;box-sizing:border-box;overflow-x:auto;scrollbar-width:none;margin:-4px 0 -2px}
 .rnk-abas::-webkit-scrollbar{display:none}
 /* 02/12 (dono: renovação persuasiva): o que volta com a renovação e as opções, com o 1 ano em destaque */
+/* 03/12 (dono: "efeito scroll reveal"): os cartões de baixo aparecem quando a pessoa rola até eles (Início, Calçada e Ranking).
+   translate (e não transform) para não brigar com o movimento que o cartão já tenha */
+.rv{opacity:0;translate:0 26px}
+.rv.rv-on{opacity:1;translate:0 0;transition:opacity .5s ease-out,translate .6s cubic-bezier(.2,.75,.25,1)}
+html.leve .rv{opacity:1;translate:none}
+@media (prefers-reduced-motion:reduce){.rv{opacity:1;translate:none}}
 .rn-lista{list-style:none;margin:4px 0 6px;padding:0;display:grid;gap:9px}
 .rn-lista li{display:flex;gap:9px;align-items:baseline;font-size:15.5px;line-height:1.35}
 .rn-lista li::before{content:"★";flex:none;color:#e9b94f;font-weight:800}
@@ -5423,6 +5429,7 @@ const TURMA = 'a turma do bairro';
 // ---- Versões ----
 // A cada publicação: acrescente a nova versão no topo. O build usa este número e o celular de todo mundo se atualiza sozinho.
 const NOVIDADES = [
+  { v: '3.62.28', data: '03/12/2026', itens: ['Início, Calçada e Ranking: os cartões aparecem com um movimento suave conforme você rola a tela.'] },
   { v: '3.62.27', data: '03/12/2026', itens: ['Quarta dos Amigos: os riscos de giz dos dois lados ficam iguais, no mesmo lugar e do mesmo tamanho.', 'Perfil: ganhou um enfeite de Natal, como as outras abas.'] },
   { v: '3.62.26', data: '02/12/2026', itens: ['Mesa com os amigos: segure o microfone ao lado do Papo de mesa, fale e solte. O áudio vai pra turma na hora, sem abrir o papo e sem tirar os olhos da mesa (sócios; até 10 segundos).', 'Ganha-chama: com só um na fila, a dupla que perdeu tira pedra, como na calçada. Quem tirar a maior fica e a menor vai para a fila; todo mundo vê as duas pedras. Se a dupla tem robô da turma do bairro, ele sai primeiro.', 'Mesa: antes de diminuir as pedras, o jogo tenta arrumar a mão de outros jeitos no mesmo tamanho. As pedras ficam grandes por mais tempo.', 'Perfil: o nome da tela aparece no alto, como nas outras abas.', 'Som e vibração: dá para jogar com a sua música tocando.', 'Corrigido: a bolinha do "ao vivo" nos placares das noites de evento volta a piscar.', 'Corrigido: em alguns Android, a frase de baixo da tela de entrada ficava cortada.'] },
   { v: '3.62.25', data: '02/12/2026', itens: ['Sócio cujo plano acabou: o aviso do topo agora diz "Seu plano de sócio acabou" com o botão Renovar, e na primeira vez que você abre o jogo depois do vencimento aparecem as opções para renovar, com o plano de 1 ano em destaque.', 'Quarta dos Amigos: os risquinhos de giz agora ficam no vão entre os placares, maiores, também para quem assiste à mesa.', 'Noites de Sábado: das 22h às 4h, a Calçada fica azul meia-noite.'] },
@@ -19635,7 +19642,7 @@ $('#back').addEventListener('click', e => {
 let rz; window.addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { if (screen === 'game' && G) renderBoard(); }, 80); });
 
 // ---- Começo ----
-const APP_BUILD = '3.62.27-ca76b1da';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
+const APP_BUILD = '3.62.28-66576a36';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') saveGame(); });
 window.addEventListener('pagehide', saveGame);
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
@@ -22314,6 +22321,47 @@ show = function (name) { const r = showEncaixe.apply(this, arguments); if (name 
 addEventListener('resize', () => { try { entradaEncaixar(); } catch (e) {} });
 try { if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { try { entradaEncaixar(); } catch (e) {} }); } catch (e) {}
 try { entradaEncaixar(); } catch (e) {}
+
+// ===== 03/12 (dono: "efeito scroll reveal"; "nas telas que você recomendar"): Início, Calçada e Ranking =====
+// Os cartões que estão abaixo da tela aparecem (sobem e ganham cor) quando a pessoa rola até eles; o que já está na tela (ou
+// acima) não espera. Uma vez por cartão; o que o app redesenha só entra de novo se estiver abaixo da tela. Desligado no modo
+// leve (Android mais lento) e para quem pediu menos movimento no celular.
+const RV_ALVOS = {
+  home: ['scrHome', '#scrHome > :not(.topo-acoes):not(.home-top):not(.lead)'],
+  calcada: ['scrCalcada', '#scrCalcada > :not(.topo-acoes):not(.aba-cab):not(#calcCorpo), #calcCorpo > *'],
+  ranking: ['scrRanking', '#scrRanking > :not(.topo-acoes):not(.aba-cab):not(#rnkCorpo):not(#rnkAbas), #rnkCorpo li'],
+};
+const RV = { io: null };
+function rvLigado() {
+  try { return !!RV.io && !document.documentElement.classList.contains('leve') && !matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; }
+}
+function rvMarcar() {
+  const a = RV_ALVOS[screen]; if (!a || !rvLigado()) return;
+  const s = document.getElementById(a[0]); if (!s || s.hidden) return;
+  const fim = innerHeight - 8;
+  for (const el of s.querySelectorAll(a[1])) {
+    if (el.__rv) continue;
+    const r = el.getBoundingClientRect(); if (!r.height) continue;   // escondido: decide quando aparecer
+    el.__rv = 1;
+    if (r.top < fim) continue;   // já na tela, ou acima dela: fica como está
+    el.classList.add('rv'); RV.io.observe(el);
+  }
+}
+function rvMostrar(el, i) {
+  RV.io.unobserve(el);
+  const d = Math.min(i, 4) * 70;
+  el.style.transitionDelay = d + 'ms'; el.classList.add('rv-on');
+  setTimeout(() => { el.classList.remove('rv', 'rv-on'); el.style.transitionDelay = ''; }, 800 + d);
+}
+(function () {
+  if (!('IntersectionObserver' in window) || !('MutationObserver' in window)) return;
+  RV.io = new IntersectionObserver(ents => { let i = 0; for (const e of ents) if (e.isIntersecting) rvMostrar(e.target, i++); }, { rootMargin: '0px 0px -6% 0px', threshold: 0.01 });
+  // o que o app desenha depois (dados que chegam, listas redesenhadas) é conferido antes de aparecer na tela
+  const mo = new MutationObserver(() => { try { rvMarcar(); } catch (e) {} });
+  for (const k in RV_ALVOS) { const s = document.getElementById(RV_ALVOS[k][0]); if (s) mo.observe(s, { childList: true, subtree: true, attributes: true, attributeFilter: ['hidden'] }); }
+})();
+const showRv = show;
+show = function (name) { const r = showRv.apply(this, arguments); try { rvMarcar(); } catch (e) {} return r; };
 
 window.__iniciou = true;   // 14/11: o script principal chegou ao fim (a tela de abertura confere)
 </script>
