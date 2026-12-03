@@ -3586,6 +3586,11 @@ button.dn-ag:active{transform:scale(.98)}
 .fala-par{display:inline-flex;align-items:center;gap:8px;justify-self:end;align-self:start;min-width:0}
 .fala-par[hidden]{display:none}
 #scrGame .fala-par .reagir{margin-bottom:0}
+/* 03/12 (dono, com foto: o aviso da vez cortado em 4 linhas depois que o microfone chegou): na sua vez, se o aviso não cabe,
+   o "Papo de mesa" fica só com o balão, redondo e do tamanho do microfone (o nome continua para o leitor de tela) */
+#scrGame .me-head.papo-curto #papoBtn{width:38px;height:38px;margin:-4px 0;padding:0;gap:0;justify-content:center;border-radius:50%;flex:none}
+#scrGame .me-head.papo-curto #papoBtn svg{width:20px;height:20px}
+#scrGame .me-head.papo-curto #papoBtn .papo-bt-tx{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap}
 .fala-bt{position:relative;flex:none;width:38px;height:38px;margin:-4px 0;border-radius:50%;display:grid;place-items:center;padding:0;border:1.5px solid var(--line);background:var(--bg-2);color:var(--fg);cursor:pointer;touch-action:none;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;transition:transform .12s,background-color .12s,color .12s,border-color .12s}
 .fala-bt[hidden]{display:none}
 .fala-bt *{pointer-events:none}
@@ -5458,6 +5463,7 @@ const TURMA = 'a turma do bairro';
 // ---- Versões ----
 // A cada publicação: acrescente a nova versão no topo. O build usa este número e o celular de todo mundo se atualiza sozinho.
 const NOVIDADES = [
+  { v: '3.62.31', data: '03/12/2026', itens: ['Correção: na mesa com os amigos, o aviso da sua vez (como "Comece com a carroça de sena") ficava cortado ao lado do microfone e do Papo de mesa. Agora, na sua vez, o Papo de mesa fica só com o balão e o aviso aparece inteiro.'] },
   { v: '3.62.30', data: '03/12/2026', itens: ['Jogo mais leve: a mesa só desenha de novo a pedra que mudou, e as telas gastam menos o celular, principalmente no Android.'] },
   { v: '3.62.29', data: '03/12/2026', itens: ['Tela de entrada: "O dominó das calçadas de Manaus, agora para todo o Brasil."', 'O efeito dos cartões ao rolar a tela ficou mais visível e chegou também ao Perfil, ao Mais, à tela do sócio, ao Personalizar e à Ajuda.'] },
   { v: '3.62.28', data: '03/12/2026', itens: ['Início, Calçada e Ranking: os cartões aparecem com um movimento suave conforme você rola a tela.'] },
@@ -12738,8 +12744,12 @@ setInterval(() => {
 // 3.41 (o dono viu "Comece com a carroça de se…" cortado): o aviso da sua vez diminui a letra até caber na linha
 function ajustarPrompt() {
   const p = $('#prompt'); if (!p) return;
-  p.style.fontSize = ''; p.classList.remove('duas');
+  p.style.fontSize = ''; p.style.width = ''; p.classList.remove('duas');
+  const mh = p.closest('.me-head'); if (mh) mh.classList.remove('papo-curto');   // 03/12
   if (!p.classList.contains('you') || screen !== 'game' || p.offsetParent === null) return;
+  // 03/12 (dono, com foto: "Comece com a carroça de sena" cortado em 4 linhas depois que o microfone chegou): na sua vez, se o
+  // aviso não cabe, o "Papo de mesa" fica só com o balão e o aviso ganha o espaço (antes de diminuir a letra)
+  if (mh && p.scrollWidth > p.clientWidth + 1) { const pb = $('#papoBtn'); if (pb && !pb.hidden && pb.offsetParent) mh.classList.add('papo-curto'); }
   let fs = parseFloat(getComputedStyle(p).fontSize) || 18;
   for (let k = 0; k < 8 && p.scrollWidth > p.clientWidth + 1 && fs > 12.5; k++) { fs -= 1; p.style.fontSize = fs + 'px'; }
   if (p.scrollWidth <= p.clientWidth + 1) return;
@@ -12747,6 +12757,14 @@ function ajustarPrompt() {
   // dos últimos 10 s, nem a letra menor cabe numa linha. Aí o aviso quebra em duas linhas, sem cortar nada.
   p.classList.add('duas'); fs = 14; p.style.fontSize = fs + 'px';
   for (let k = 0; k < 5 && (p.scrollWidth > p.clientWidth + 1 || p.scrollHeight > p.clientHeight + 1) && fs > 11.5; k++) { fs -= .5; p.style.fontSize = fs + 'px'; }
+  // 03/12 (dono: "o balão cresceu muito, daria pra ficar um pouco menor e ainda assim caber a frase toda"): em duas linhas, o
+  // balão fica só da largura da linha mais comprida (antes ocupava o espaço todo, com sobra à direita)
+  const cabe = () => p.scrollWidth <= p.clientWidth + 1 && p.scrollHeight <= p.clientHeight + 1;
+  if (cabe()) {
+    let lo = 60, hi = p.getBoundingClientRect().width;
+    for (let k = 0; k < 8 && hi - lo > 1.5; k++) { const m = (lo + hi) / 2; p.style.width = m + 'px'; if (cabe()) hi = m; else lo = m; }
+    p.style.width = Math.ceil(hi) + 'px';
+  }
 }
 addEventListener('resize', () => { try { ajustarPrompt(); } catch (e) {} });
 // 11/11: o espaço do aviso muda quando o "Papo de mesa" ou o "Reagir" aparece ou some ao lado: ajusta de novo
@@ -16021,7 +16039,7 @@ const PAPO_SINO_X = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 1
 
 // ---------- botões (jogo, sala e garagem) ----------
 const PAPO_IC = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5h16v10H9.5L5 19.5v-4H4z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><path d="M8 9.3h8M8 12.3h5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
-const papoBotao = id => `<button type="button" class="reagir papo-bt" id="${id}" hidden>${PAPO_IC}Papo de mesa<span class="papo-nao" hidden></span></button>`;
+const papoBotao = id => `<button type="button" class="reagir papo-bt" id="${id}" hidden>${PAPO_IC}<span class="papo-bt-tx">Papo de mesa</span><span class="papo-nao" hidden></span></button>`;
 const PAPO_MIC = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8.6" y="2.8" width="6.8" height="11.6" rx="3.4" fill="currentColor"/><path d="M5.4 11.2a6.6 6.6 0 0 0 13.2 0M12 17.8v3.4" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/></svg>';
 const VOZ_PLAY = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.2 5.3v13.4l10.6-6.7z" fill="currentColor"/></svg>';
 const VOZ_PAUSA = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.4 5.4h3.2v13.2H7.4zM13.4 5.4h3.2v13.2h-3.2z" fill="currentColor"/></svg>';
@@ -19717,7 +19735,7 @@ $('#back').addEventListener('click', e => {
 let rz; window.addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { if (screen === 'game' && G) renderBoard(); }, 80); });
 
 // ---- Começo ----
-const APP_BUILD = '3.62.30-762f360b';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
+const APP_BUILD = '3.62.31-e06f2736';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') saveGame(); });
 window.addEventListener('pagehide', saveGame);
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
