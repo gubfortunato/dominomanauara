@@ -3243,10 +3243,11 @@ body.jogo-noite.jogo-quarta #scrGame{--bg:#14241d;--bg-2:#1e3329;--muted:#bccdc1
 /* 03/12 (dono: "efeito scroll reveal"): os cartões de baixo aparecem quando a pessoa rola até eles (Início, Calçada e Ranking).
    translate (e não transform) para não brigar com o movimento que o cartão já tenha */
 /* 03/12 (dono: "não consegui perceber"): mais visível: sobe mais, cresce um pouco e demora um pouco mais */
-.rv{opacity:0;translate:0 44px;scale:.95}
-.rv.rv-on{opacity:1;translate:0 0;scale:1;transition:opacity .6s ease-out,translate .75s cubic-bezier(.16,.8,.24,1),scale .75s cubic-bezier(.16,.8,.24,1)}
-html.leve .rv{opacity:1;translate:none;scale:none}
-@media (prefers-reduced-motion:reduce){.rv{opacity:1;translate:none;scale:none}}
+/* 03/12 (bug: era "rv", a classe das linhas de pedras do resultado da mão, que ficavam invisíveis): "rvl" */
+.rvl{opacity:0;translate:0 44px;scale:.95}
+.rvl.rvl-on{opacity:1;translate:0 0;scale:1;transition:opacity .6s ease-out,translate .75s cubic-bezier(.16,.8,.24,1),scale .75s cubic-bezier(.16,.8,.24,1)}
+html.leve .rvl{opacity:1;translate:none;scale:none}
+@media (prefers-reduced-motion:reduce){.rvl{opacity:1;translate:none;scale:none}}
 .rn-lista{list-style:none;margin:4px 0 6px;padding:0;display:grid;gap:9px}
 .rn-lista li{display:flex;gap:9px;align-items:baseline;font-size:15.5px;line-height:1.35}
 .rn-lista li::before{content:"★";flex:none;color:#e9b94f;font-weight:800}
@@ -5504,6 +5505,7 @@ const TURMA = 'a turma do bairro';
 // ---- Versões ----
 // A cada publicação: acrescente a nova versão no topo. O build usa este número e o celular de todo mundo se atualiza sozinho.
 const NOVIDADES = [
+  { v: '3.62.36', data: '03/12/2026', itens: ['Correção: no resultado da mão, as pedras que sobraram na mão de cada um sumiam (as caixas Nós e Eles ficavam vazias). Agora aparecem de novo.'] },
   { v: '3.62.35', data: '03/12/2026', itens: ['Saiu da mesa online (ou da fila, ou a mesa acabou)? Agora o app leva você para a Calçada, onde estão as mesas jogando agora e o ranking.'] },
   { v: '3.62.34', data: '03/12/2026', itens: ['Para quem é Sócio da Calçada: o plano aparece onde ele vale, na cor do sócio. "Sócio: sem limite" nos cartões de jogar, a linha de onde começa o ranking dos sócios, as mesas e pedras no Personalizar e o topo do Perfil com a cara da carteira de sócio.'] },
   { v: '3.62.33', data: '03/12/2026', itens: ['A turma do bairro agora pensa como gente: joga rápido quando só tem uma pedra que serve e pensa um pouco mais quando tem escolha, na mesa online e no offline.'] },
@@ -19788,7 +19790,7 @@ $('#back').addEventListener('click', e => {
 let rz; window.addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { if (screen === 'game' && G) renderBoard(); }, 80); });
 
 // ---- Começo ----
-const APP_BUILD = '3.62.35-40fab432';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
+const APP_BUILD = '3.62.36-dbcc861a';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') saveGame(); });
 window.addEventListener('pagehide', saveGame);
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
@@ -22496,14 +22498,14 @@ function rvMarcar() {
     const r = el.getBoundingClientRect(); if (!r.height) continue;   // escondido: decide quando aparecer
     el.__rv = 1;
     if (r.top < fim) continue;   // já na tela, ou acima dela: fica como está
-    el.classList.add('rv'); RV.io.observe(el);
+    el.classList.add('rvl'); RV.io.observe(el);   // 03/12: era 'rv' (a classe das linhas do resultado)
   }
 }
 function rvMostrar(el, i) {
   RV.io.unobserve(el);
   const d = Math.min(i, 4) * 90;
-  el.style.transitionDelay = d + 'ms'; el.classList.add('rv-on');
-  setTimeout(() => { el.classList.remove('rv', 'rv-on'); el.style.transitionDelay = ''; }, 950 + d);
+  el.style.transitionDelay = d + 'ms'; el.classList.add('rvl-on');
+  setTimeout(() => { el.classList.remove('rvl', 'rvl-on'); el.style.transitionDelay = ''; }, 950 + d);
 }
 (function () {
   if (!('IntersectionObserver' in window) || !('MutationObserver' in window)) return;
