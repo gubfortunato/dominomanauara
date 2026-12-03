@@ -3602,6 +3602,22 @@ button.dn-ag:active{transform:scale(.98)}
 .ap-preco.destaque em::before{content:"★ "}
 .rk-trava{border-color:color-mix(in srgb,var(--socio-tinta) 60%,var(--line))}
 .res-apoio{color:var(--socio-tinta);font-weight:800}
+/* ===== 03/12 (dono: "considerar a cor do sócio de outras formas pra quem já é sócio"; "sigo sua sugestão") =====
+   Quem é sócio vê o plano funcionando, na cor do sócio, sem texto de venda. Na mesa online nada muda (lá o anel dourado é do
+   Campeão do Mês). */
+/* os cartões de jogar são escuros nos dois temas: o selo é o dourado do sócio (o mesmo do tema escuro) */
+.card .cd-socio{display:inline-block;justify-self:start;align-self:start;width:fit-content;margin-top:8px;padding:3px 10px;border-radius:999px;font-size:13px;line-height:1.3;font-weight:800;background:linear-gradient(180deg,#f9d77f,#e0a43a);color:#2a1a0b;box-shadow:inset 0 0 0 1px #fbe3a2}
+.rk-ol li.rk-divisa{display:flex;align-items:center;gap:10px;padding:2px 4px 0;background:none;border:0;font-size:12.5px;font-weight:800;letter-spacing:.04em;white-space:nowrap;color:var(--socio-tinta)}
+.rk-ol li.rk-divisa::before,.rk-ol li.rk-divisa::after{content:"";flex:1;height:1px;background:color-mix(in srgb,var(--socio-tinta) 45%,transparent)}
+.es-socio-tx{color:var(--socio-tinta);font-weight:800}
+.pf-topo.pf-socio{background:linear-gradient(160deg,#2b1d12,#120b07);border-color:#c9a24a;color:#f2e7d5;box-shadow:0 12px 26px -16px rgba(0,0,0,.65)}
+.pf-topo.pf-socio .pf-face{box-shadow:0 0 0 3px #c9a24a}
+.pf-topo.pf-socio .pf-nome{color:#f6cf6a}
+.pf-topo.pf-socio .pf-nv{color:#cdb48f}
+.pf-topo.pf-socio .pf-nv i{background:rgba(246,207,106,.18)}
+.pf-topo.pf-socio .pf-nv i b{background:linear-gradient(90deg,#e0a43a,#f9d77f)}
+.pf-topo.pf-socio .pf-selo{color:#f6cf6a}
+.pf-topo.pf-socio .pf-acoes .secondary{background:rgba(246,207,106,.08);color:#f2e7d5;border-color:rgba(246,207,106,.4)}
 /* 03/12 (dono, com foto: o aviso da vez cortado em 4 linhas depois que o microfone chegou): na sua vez, se o aviso não cabe,
    o "Papo de mesa" fica só com o balão, redondo e do tamanho do microfone (o nome continua para o leitor de tela) */
 #scrGame .me-head.papo-curto #papoBtn{width:38px;height:38px;margin:-4px 0;padding:0;gap:0;justify-content:center;border-radius:50%;flex:none}
@@ -5488,6 +5504,7 @@ const TURMA = 'a turma do bairro';
 // ---- Versões ----
 // A cada publicação: acrescente a nova versão no topo. O build usa este número e o celular de todo mundo se atualiza sozinho.
 const NOVIDADES = [
+  { v: '3.62.34', data: '03/12/2026', itens: ['Para quem é Sócio da Calçada: o plano aparece onde ele vale, na cor do sócio. "Sócio: sem limite" nos cartões de jogar, a linha de onde começa o ranking dos sócios, as mesas e pedras no Personalizar e o topo do Perfil com a cara da carteira de sócio.'] },
   { v: '3.62.33', data: '03/12/2026', itens: ['A turma do bairro agora pensa como gente: joga rápido quando só tem uma pedra que serve e pensa um pouco mais quando tem escolha, na mesa online e no offline.'] },
   { v: '3.62.32', data: '03/12/2026', itens: ['Os botões de ser Sócio da Calçada ganharam uma cor só deles, com a ★: no tema claro, escuros com letra dourada; no escuro, dourados. O plano Mais em conta e o ranking dos sócios também.'] },
   { v: '3.62.31', data: '03/12/2026', itens: ['Correção: na mesa com os amigos, o aviso da sua vez (como "Comece com a carroça de sena") ficava cortado ao lado do microfone e do Papo de mesa. Agora, na sua vez, o Papo de mesa fica só com o balão e o aviso aparece inteiro.'] },
@@ -19762,7 +19779,7 @@ $('#back').addEventListener('click', e => {
 let rz; window.addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { if (screen === 'game' && G) renderBoard(); }, 80); });
 
 // ---- Começo ----
-const APP_BUILD = '3.62.33-e33e8ba4';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
+const APP_BUILD = '3.62.34-58d0bbf7';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') saveGame(); });
 window.addEventListener('pagehide', saveGame);
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
@@ -22493,6 +22510,60 @@ show = function (name) { const r = showRv.apply(this, arguments); try { rvMarcar
 // como ele ficou depois de todas as partes do desenho
 const renderFimLeve = render;
 render = function () { const r = renderFimLeve.apply(this, arguments); try { const me = $('#meName'); if (me && me.__k != null) me.__depois = me.innerHTML; } catch (e) {} return r; };
+
+// ===== 03/12 (dono: "considerar a cor do sócio de outras formas pra quem já é sócio"; "sigo sua sugestão") =====
+// Quem é sócio vê o plano funcionando: "★ Sócio: sem limite" nos três cartões de jogar do Início, a linha "daqui pra baixo,
+// só sócio vê" no ranking, uma linha "★ Sócio" nas mesas e pedras do Personalizar e o topo do Perfil com a cara da carteira de sócio.
+const socioVe = () => { try { return temPlano() || souAdmin(); } catch (e) { return false; } };
+function socioCartoes() {
+  const s = socioVe();
+  for (const id of ['#goRapida', '#goOnline', '#goOffline']) {
+    const b = $(id); if (!b) continue;
+    let el = b.querySelector('.cd-socio');
+    if (!s) { if (el) el.remove(); continue; }
+    if (!el) { b.insertAdjacentHTML('beforeend', '<span class="cd-socio">★ Sócio: sem limite</span>'); }
+  }
+}
+const renderHomeSocioVe = renderHome;
+renderHome = function () { const r = renderHomeSocioVe.apply(this, arguments); try { socioCartoes(); } catch (e) {} return r; };
+// ranking: quem vê mais que os 3 primeiros vê por causa do plano; a linha marca onde começa o que só sócio vê
+const rkDesenharSocio = rkDesenhar;
+rkDesenhar = function () {
+  const r = rkDesenharSocio.apply(this, arguments);
+  try {
+    const ol = $('#rkLista .rk-ol'); if (!ol || ol.querySelector('.rk-divisa')) return r;
+    const li = [...ol.children];
+    if (RK.aba === 'mes' && li.length) ol.insertAdjacentHTML('afterbegin', '<li class="rk-divisa" aria-hidden="true">★ O ranking do mês é só de sócio</li>');
+    else if (RK.aba === 'semana' && li.length > 3) li[3].insertAdjacentHTML('beforebegin', '<li class="rk-divisa" aria-hidden="true">★ Daqui pra baixo, só sócio vê</li>');
+  } catch (e) {}
+  return r;
+};
+// Personalizar: uma linha na cor do sócio em cima das mesas e das pedras (em vez de marcar cada uma)
+const renderMesasSocio = renderMesas;
+renderMesas = function (el) {
+  const r = renderMesasSocio.apply(this, arguments);
+  try { const pr = $('#esPromo'); if (!el && pr) { pr.classList.toggle('es-socio-tx', false); if (pr.hidden && socioVe()) { pr.textContent = '★ Sócio: todas as mesas são suas.'; pr.hidden = false; pr.classList.add('es-socio-tx'); } } } catch (e) {}
+  return r;
+};
+const renderPedrasSocio = renderPedras;
+renderPedras = function (el) {
+  const r = renderPedrasSocio.apply(this, arguments);
+  try {
+    const box = $('#esPedras'); if (!el && box) {
+      let ln = $('#esPedrasSocio');
+      if (!ln) { box.insertAdjacentHTML('beforebegin', '<p class="note mesa-promo es-socio-tx" id="esPedrasSocio" hidden>★ Sócio: os modelos novos de pedra são seus.</p>'); ln = $('#esPedrasSocio'); }
+      ln.hidden = !socioVe();
+    }
+  } catch (e) {}
+  return r;
+};
+// Perfil: o topo de quem é sócio fica com a cara da carteira de sócio (Rio Negro e dourado)
+const pfOrganizarSocio = pfOrganizar;
+pfOrganizar = function () {
+  const r = pfOrganizarSocio.apply(this, arguments);
+  try { const t = $('#pfTopo'); if (t) t.classList.toggle('pf-socio', !!(typeof temPlano === 'function' && temPlano())); } catch (e) {}
+  return r;
+};
 
 window.__iniciou = true;   // 14/11: o script principal chegou ao fim (a tela de abertura confere)
 </script>
