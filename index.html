@@ -3223,6 +3223,18 @@ body.jogo-noite.jogo-quarta #scrGame{--bg:#14241d;--bg-2:#1e3329;--muted:#bccdc1
 /* 17/11 (pedido do dono): aba Ranking. Cada ranking aparece na sua aba de cima (os de fora ficam escondidos) */
 .rnk-abas{display:flex;flex:none;width:100%;box-sizing:border-box;overflow-x:auto;scrollbar-width:none;margin:-4px 0 -2px}
 .rnk-abas::-webkit-scrollbar{display:none}
+/* 02/12 (dono: o ranking do evento em destaque, "só na hora, maior"): a aba dourada, o placar ao vivo maior e com borda
+   dourada, e a bolinha dourada no Ranking do menu de baixo */
+.rnk-abas button.ev-dia{background:linear-gradient(180deg,#ffe08a,#e9b94f);color:#2a1a08;box-shadow:0 0 12px rgba(243,192,99,.5)}
+.rnk-abas button.ev-dia[aria-selected="true"]{background:linear-gradient(180deg,#ffe9a8,#efc25a);color:#2a1a08;box-shadow:inset 0 0 0 2px rgba(255,255,255,.55),0 0 16px rgba(243,192,99,.7)}
+#scrRanking .ev-destaque{outline:3px solid #f3c063;outline-offset:3px;padding:18px 18px 20px;gap:12px}
+#scrRanking .ev-destaque .sxp-tit b{font-size:23px}
+#scrRanking .ev-destaque .sxp-tit small{font-size:14.5px}
+#scrRanking .ev-destaque ol{gap:8px}
+#scrRanking .ev-destaque li{padding:11px 12px;font-size:16.5px;grid-template-columns:40px minmax(0,1fr) auto}
+#scrRanking .ev-destaque li:first-child{font-size:18px;box-shadow:inset 0 0 0 2px rgba(243,192,99,.75)}
+#scrRanking .ev-destaque .sxp-pos{font-size:17px;font-weight:800}
+.aba-ev{position:absolute;top:2px;right:13px;width:9px;height:9px;border-radius:50%;background:#f3c063;box-shadow:0 0 0 2px var(--bg-2)}
 .rnk-abas button{flex:1 0 auto;display:inline-flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap;padding:6px 11px;font-size:14px}
 /* os placares de lousa (Quarta) e de neon (Segunda) têm fundo escuro próprio: as letras claras vão junto, em qualquer tela */
 .sg-placar{--fg:#fff0f3;--muted:#d6b5bf;color:var(--fg)}.qa-placar{--fg:#f3f1e7;--muted:#b7c8bc;color:var(--fg)}
@@ -5332,6 +5344,7 @@ const TURMA = 'a turma do bairro';
 // ---- Versões ----
 // A cada publicação: acrescente a nova versão no topo. O build usa este número e o celular de todo mundo se atualiza sozinho.
 const NOVIDADES = [
+  { v: '3.62.24', data: '02/12/2026', itens: ['Ranking em destaque na hora do evento (Segunda, Intervalo, Quarta, Sexta e Sábado): a aba do evento vem primeiro, dourada, o Ranking abre nela e o placar ao vivo fica grande, no topo. No menu, uma bolinha dourada no Ranking.'] },
   { v: '3.62.23', data: '02/12/2026', itens: ['Tela de entrada com a frase nova: "O dominó da calçada de Manaus, agora para todo o Brasil."', 'Privacidade atualizada: para melhorar a entrada no jogo, contamos (sem saber quem) quantos aparelhos novos passam por cada etapa, do primeiro toque à primeira partida.'] },
   { v: '3.62.22', data: '02/12/2026', itens: ['No iPhone, o pisca-pisca de Natal voltou a piscar e o brilho do cartão do sócio voltou a girar (o iPhone em Economia de Bateria era tratado como celular lento).'] },
   { v: '3.62.21', data: '02/12/2026', itens: ['Galo de verdade: o som do galo agora é o canto de um galo de verdade (pedido de vários jogadores no "Fale com a gente").'] },
@@ -19477,7 +19490,7 @@ $('#back').addEventListener('click', e => {
 let rz; window.addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { if (screen === 'game' && G) renderBoard(); }, 80); });
 
 // ---- Começo ----
-const APP_BUILD = '3.62.23-d7d4c8dd';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
+const APP_BUILD = '3.62.24-7f661254';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') saveGame(); });
 window.addEventListener('pagehide', saveGame);
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
@@ -21828,6 +21841,58 @@ render = function () {
   } catch (e) {}
   return r;
 };
+
+// ===== 02/12 (dono: o ranking do evento em destaque; "Só na hora, maior") =====
+// Na hora do evento: a aba do evento vem primeiro no Ranking, dourada e com a bolinha do ao vivo, e o Ranking abre nela; as
+// abas e o placar sobem para logo abaixo do título (a Galeria dos Campeões e os cartões descem) e o placar fica maior, com
+// borda dourada. No menu de baixo, uma bolinha dourada no Ranking até a pessoa abrir. Fora da hora, tudo como sempre.
+const EV_RNK = [
+  { ag: () => sgAgora(), placar: 'sgPlacar', aba: 'Segunda' },
+  { ag: () => ivAgora(), placar: 'ivPlacar', aba: 'Intervalo' },
+  { ag: () => quaAgora(), placar: 'qaPlacar', aba: 'Quarta' },
+  { ag: () => sxAgora(), placar: 'sxPlacar', aba: 'Sexta' },
+  { ag: () => sbAgora(), placar: 'sbPlacar', aba: 'Sábado' },
+];
+function evRnkAgora() { for (const e of EV_RNK) { let st = null; try { st = e.ag(); } catch (x) {} if (st === 'agora') return e; } return null; }
+const rnkSegsEv = rnkSegs;
+rnkSegs = function () {
+  const l = rnkSegsEv.apply(this, arguments), ev = evRnkAgora(); if (!ev) return l;
+  const i = l.findIndex(x => x.id === 'hoje'); if (i >= 0) l.splice(i, 1);
+  l.unshift({ id: 'hoje', nome: ev.aba, vivo: true });
+  return l;
+};
+function evRnkPintar(ev) {
+  const box = $('#rnkAbas'), b = box && box.querySelector('[data-seg="hoje"]');
+  if (b) b.classList.toggle('ev-dia', !!ev);
+  // na hora, as abas e o placar sobem para logo abaixo do título; fora dela, voltam para o fim
+  const scr = $('#scrRanking'), cabR = scr && scr.querySelector('.aba-cab'), corpo = $('#rnkCorpo');
+  if (scr && cabR && box && corpo) {
+    if (ev) { if (cabR.nextElementSibling !== box) cabR.insertAdjacentElement('afterend', box); if (box.nextElementSibling !== corpo) box.insertAdjacentElement('afterend', corpo); }
+    else if (cabR.nextElementSibling === box) { scr.appendChild(box); scr.appendChild(corpo); }
+  }
+  EV_RNK.forEach(e => { const p = $('#' + e.placar); if (p) p.classList.toggle('ev-destaque', !!ev && e.placar === ev.placar); });
+  const anc = $('#rnkAncora');
+  if (ev && anc) { const p = $('#' + ev.placar); if (p && !p.hidden && p.previousElementSibling !== anc) anc.insertAdjacentElement('afterend', p); }
+}
+const rnkAbasPintarEv = rnkAbasPintar;
+rnkAbasPintar = function () {
+  const ev = evRnkAgora();
+  if (ev && RNK.auto) { RNK.seg = 'hoje'; RNK.auto = false; }   // na hora do evento, o Ranking abre no placar ao vivo
+  const r = rnkAbasPintarEv.apply(this, arguments);
+  try { evRnkPintar(ev); } catch (e) {}
+  return r;
+};
+const EV_VISTO = 'dmz-rnk-ev-visto';
+function abaEvPintar() {
+  const ic = document.querySelector('#aba-ranking .aba-ic'); if (!ic) return;
+  let dot = $('#abaEv'); if (!dot) { ic.insertAdjacentHTML('beforeend', '<i class="aba-ev" id="abaEv" hidden aria-hidden="true"></i>'); dot = $('#abaEv'); }
+  const ev = evRnkAgora(), chave = ev ? manausDe(Date.now()).toISOString().slice(0, 10) + ev.aba : '';
+  if (ev && screen === 'ranking') store.set(EV_VISTO, chave);
+  dot.hidden = !ev || screen === 'ranking' || store.get(EV_VISTO) === chave;
+}
+const showEvRnk = show;
+show = function () { const r = showEvRnk.apply(this, arguments); try { abaEvPintar(); } catch (e) {} return r; };
+setInterval(() => { try { abaEvPintar(); if (screen === 'ranking') rnkAbasPintar(); } catch (e) {} }, 30000);   // na virada (o evento começa ou acaba)
 
 window.__iniciou = true;   // 14/11: o script principal chegou ao fim (a tela de abertura confere)
 </script>
