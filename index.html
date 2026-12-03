@@ -3564,6 +3564,57 @@ button.dn-ag:active{transform:scale(.98)}
 .papo-mic:active{transform:scale(.93)}
 .papo-mic.trava{color:var(--muted)}
 .papo-mic.trava .selo-ic{position:absolute;right:-3px;top:-3px;width:17px;height:17px}
+/* 02/12 (sugestão de jogador, aprovada pelo dono): segura pra falar, direto na mesa, ao lado do Papo de mesa */
+.fala-par{display:inline-flex;align-items:center;gap:8px;justify-self:end;align-self:start;min-width:0}
+.fala-par[hidden]{display:none}
+#scrGame .fala-par .reagir{margin-bottom:0}
+.fala-bt{position:relative;flex:none;width:38px;height:38px;margin:-4px 0;border-radius:50%;display:grid;place-items:center;padding:0;border:1.5px solid var(--line);background:var(--bg-2);color:var(--fg);cursor:pointer;touch-action:none;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;transition:transform .12s,background-color .12s,color .12s,border-color .12s}
+.fala-bt[hidden]{display:none}
+.fala-bt *{pointer-events:none}
+.fala-bt svg{width:20px;height:20px}
+.fala-bt.trava{color:var(--muted)}
+.fala-bt.trava .selo-ic{position:absolute;right:-4px;top:-4px;width:16px;height:16px}
+.fala-bt.segurando{transform:scale(1.2);background:#e5484d;border-color:#e5484d;color:#fff}
+.fala-bt.segurando::after{content:"";position:absolute;inset:0;border-radius:50%;background:rgba(229,72,77,.5);pointer-events:none;--de:1;--ate:2;animation:anelPing 1.2s ease-out infinite}
+.fala-pilula{position:fixed;z-index:45;transform:translateX(-50%);display:grid;grid-template-columns:auto auto 1fr;align-items:center;gap:3px 9px;padding:10px 15px;border-radius:16px;background:rgba(24,16,10,.96);color:#fff;box-shadow:0 12px 30px rgba(0,0,0,.45);pointer-events:none;white-space:nowrap}
+.fala-pilula[hidden]{display:none}
+.fala-pilula i{width:11px;height:11px;border-radius:50%;background:#e5484d;animation:falaPonto 1s ease-in-out infinite}
+.fala-pilula b{font-size:17px;font-variant-numeric:tabular-nums}
+.fala-pilula span{font-size:15px;font-weight:700}
+.fala-pilula small{grid-column:1/-1;font-size:13px;color:#e3d6c0}
+.fala-pilula.longe{background:rgba(70,70,70,.96)}
+.fala-pilula.longe i{background:#aaa;animation:none}
+@keyframes falaPonto{50%{opacity:.25}}
+/* 02/12 (sugestão de jogador, aprovada pelo dono): tirar pedra no ganha-chama */
+.tp-cartao{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 110px);z-index:44;width:min(340px,calc(100vw - 32px));transform:translateX(-50%);box-sizing:border-box;padding:14px 16px 16px;border-radius:18px;background:rgba(24,16,10,.96);color:#fff6e4;border:1.5px solid rgba(243,192,99,.75);box-shadow:0 18px 40px rgba(0,0,0,.45);text-align:center;cursor:pointer}
+.tp-cartao[hidden]{display:none}
+.tp-tit{margin:0;font-size:13px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:#f3c063}
+.tp-pedras{display:flex;justify-content:center;gap:28px;margin:12px 0 6px}
+.tp-uma{display:grid;justify-items:center;gap:5px;min-width:0;max-width:130px}
+.tp-pedra{display:block;width:44px;perspective:500px}
+.tp-pedra svg{display:block;width:44px;height:auto}
+.tp-uma b{font-size:16px;max-width:130px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tp-uma small{font-size:13px;color:#d9c9ad}
+.tp-uma em{font-style:normal;font-size:13.5px;font-weight:800;color:#d9c9ad}
+.tp-uma.fica em{color:#ffd66b}
+.tp-txt{margin:6px 0 0;font-size:15.5px;line-height:1.35;font-weight:600}
+.tp-cartao.entra{animation:tpEntra .3s ease-out both}
+.tp-cartao.entra .tp-pedra svg{animation:tpVira .5s ease-out both}
+.tp-cartao.entra .tp-uma:nth-child(2) .tp-pedra svg{animation-delay:.3s}
+.tp-cartao.entra .tp-uma.sai{animation:tpApaga .4s ease-out 1.1s both}
+@keyframes tpEntra{from{opacity:0;transform:translate(-50%,-10px)}to{opacity:1;transform:translateX(-50%)}}
+@keyframes tpVira{from{transform:rotateY(90deg)}to{transform:none}}
+@keyframes tpApaga{to{opacity:.6}}
+@media (prefers-reduced-motion:reduce){.tp-cartao.entra,.tp-cartao.entra .tp-pedra svg,.tp-cartao.entra .tp-uma.sai{animation:none}.fala-bt.segurando::after,.fala-pilula i{animation:none}}
+/* 02/12 (dono: "aqui tem que ter o nome da tela igual como é na tela Mais"): Perfil com o cabeçalho das telas do menu */
+#scrProfile .pf-cab{margin-bottom:6px}
+#scrProfile .pf-cab[hidden]{display:none}
+/* 02/12 (dono: Som e vibração) */
+.som-musica{margin:12px 0 4px;padding:11px 13px;border-radius:12px;background:var(--bg-2);border:1px solid var(--line);font-size:15px;line-height:1.4}
+/* 02/12 (dono, foto de um Android: "a frase de baixo não aparece toda"): a entrada encolhe aos poucos até a frase caber */
+#scrWho.ap1 .entry-frase{font-size:18px;margin-top:8px}
+#scrWho.ap2 .rt-wrap{margin-top:64px;margin-bottom:30px}
+#scrWho.ap3 .train{display:none}
 .papo-grava{display:flex;align-items:center;gap:10px;flex:none;padding:4px 0}
 .papo-grava[hidden]{display:none}
 .papo-grava-x{flex:none;width:44px;height:44px;border-radius:50%;border:1.5px solid var(--line);background:var(--bg);color:var(--fg);font-size:26px;line-height:1;cursor:pointer}
@@ -4972,8 +5023,13 @@ let mesaBordas = null, escalaMao = 1;
 let mesaMemo = null, mesaMemoUso = null;   // 01/12: onde cada pedra da mão foi posta (por mão, mesa, tamanho e escala)
 const MESA_UNID = 12;   // unidades na largura da mesa em pé (24/11, o dono: "aumente um pouquinho" e "ainda estão muito pequenas": era 14, depois 12,5, depois 11,5;
                         // 01/12: 12, para a fileira que vira rente à borda caber com lugar para a carroça atravessada)
+// 02/12 (dono, com print: "dava pro jogo ter seguido um pouco mais pra esquerda sem diminuir as pedras"): os outros jeitos de
+// arrumar a mão, tentados antes de afastar a mesa. fr: folga contra os corredores guardados (0: encosta, sem entrar);
+// pend 'proxima': só guarda lugar para a carroça que já é a próxima pedra da ponta (não para a que ainda não saiu)
+const MESA_JEITOS = [{ fr: 0 }, { pend: 'proxima' }, { pend: 'proxima', fr: 0 }];
 const mesmasBordas = (a, b) => !!a && !!b && Math.abs(a.xb - b.xb) < 1e-9 && Math.abs(a.yt - b.yt) < 1e-9 && Math.abs(a.yb - b.yb) < 1e-9;
-function layoutBorda(T, B) {
+function layoutBorda(T, B, jeito) {
+  jeito = jeito || {};
   const memo = mesaMemoUso && mesmasBordas(mesaMemoUso.B, B) ? mesaMemoUso : null;
   const chain = T.chain, center = T.center, bu = T.bucho || {};
   const res = { main: new Array(chain.length), U: [], D: [], fora: false, slots: { R: [], L: [], U: [], D: [] } };
@@ -4994,7 +5050,7 @@ function layoutBorda(T, B) {
   const dentro = (r, arm, car, i) => {
     const m = car ? 0 : 0.5;
     if (r[0] < -B.xb + m - eps || r[1] > B.xb - m + eps || r[2] < -B.yt + m - eps || r[3] > B.yb - m + eps) return false;
-    const f = i === 0 ? -eps : folga;
+    const f = i === 0 ? -eps : (jeito.fr != null ? jeito.fr : folga);
     return !reserva.some(z => z.arm !== arm && cruza(r, z.r, f));
   };
   const bate = (r, arm, i) => rects.some(q => {
@@ -5056,7 +5112,7 @@ function layoutBorda(T, B) {
         vira(hx, hy, d, VOLTA[d], t, dbl), vira(hx, hy, d, VOLTA[d], t, dbl, true)].filter(Boolean);
       const valida = o => dentro(o.r, b.arm, !!o.dbl, i) && !bate(o.r, b.arm, i);
       // a carroça do número que fica exposto ainda não saiu: prefere o caminho que deixa lugar para ela entrar atravessada
-      const pend = !car && !postas.has(tkey([t.far, t.far]));
+      const prox = b.tiles[i + 1], pend = !car && (jeito.pend === 'proxima' ? !!prox && prox.near === t.far && prox.far === t.far : !postas.has(tkey([t.far, t.far])));
       const cabeCar = o => { const cc = reta(o.hx, o.hy, o.d, { near: t.far, far: t.far }); return dentro(cc.r, b.arm, true, i + 1) && !rects.some(q => cruza(cc.r, q.r, folga)); };
       let ok = (pend && op.find(o => valida(o) && cabeCar(o))) || op.find(valida);
       if (!ok) { ok = op[0]; res.fora = true; }
@@ -5356,6 +5412,7 @@ const TURMA = 'a turma do bairro';
 // ---- Versões ----
 // A cada publicação: acrescente a nova versão no topo. O build usa este número e o celular de todo mundo se atualiza sozinho.
 const NOVIDADES = [
+  { v: '3.62.26', data: '02/12/2026', itens: ['Mesa com os amigos: segure o microfone ao lado do Papo de mesa, fale e solte. O áudio vai pra turma na hora, sem abrir o papo e sem tirar os olhos da mesa (sócios; até 10 segundos).', 'Ganha-chama: com só um na fila, a dupla que perdeu tira pedra, como na calçada. Quem tirar a maior fica e a menor vai para a fila; todo mundo vê as duas pedras. Se a dupla tem robô da turma do bairro, ele sai primeiro.', 'Mesa: antes de diminuir as pedras, o jogo tenta arrumar a mão de outros jeitos no mesmo tamanho. As pedras ficam grandes por mais tempo.', 'Perfil: o nome da tela aparece no alto, como nas outras abas.', 'Som e vibração: dá para jogar com a sua música tocando.', 'Corrigido: a bolinha do "ao vivo" nos placares das noites de evento volta a piscar.', 'Corrigido: em alguns Android, a frase de baixo da tela de entrada ficava cortada.'] },
   { v: '3.62.25', data: '02/12/2026', itens: ['Sócio cujo plano acabou: o aviso do topo agora diz "Seu plano de sócio acabou" com o botão Renovar, e na primeira vez que você abre o jogo depois do vencimento aparecem as opções para renovar, com o plano de 1 ano em destaque.', 'Quarta dos Amigos: os risquinhos de giz agora ficam no vão entre os placares, maiores, também para quem assiste à mesa.', 'Noites de Sábado: das 22h às 4h, a Calçada fica azul meia-noite.'] },
   { v: '3.62.24', data: '02/12/2026', itens: ['Ranking em destaque na hora do evento (Segunda, Intervalo, Quarta, Sexta e Sábado): a aba do evento vem primeiro, dourada, o Ranking abre nela e o placar ao vivo fica grande, no topo. No menu, uma bolinha dourada no Ranking.'] },
   { v: '3.62.23', data: '02/12/2026', itens: ['Tela de entrada com a frase nova: "O dominó da calçada de Manaus, agora para todo o Brasil."', 'Privacidade atualizada: para melhorar a entrada no jogo, contamos (sem saber quem) quantos aparelhos novos passam por cada etapa, do primeiro toque à primeira partida.'] },
@@ -12835,7 +12892,17 @@ resultadoOnline = function () {
     const vem = (v.fila || []).filter(c => c.on).slice(0, 2).map(c => c.nome);
     if (!vem.length) return;
     const n = $('#sheet .nota-todos') || $('#nextBtn');
-    if (n) n.insertAdjacentHTML('afterend', `<p class="note nota-fila">Ganha-chama: quem perdeu vai para a fila e ${vem.length > 1 ? 'entram' : 'entra'} ${esc(juntar(vem))}.</p>`);
+    let txt = `Ganha-chama: quem perdeu vai para a fila e ${vem.length > 1 ? 'entram' : 'entra'} ${esc(juntar(vem))}.`;
+    // 02/12 (tirar pedra): só um na fila: sai o robô da turma do bairro da dupla que perdeu; se forem duas pessoas, tiram pedra
+    if (vem.length === 1) {
+      const sw = ((r.matchWinner + Math.max(0, v.minha)) % 2 + 2) % 2, perd = [0, 1, 2, 3].filter(k => k % 2 !== sw), cad = v.cad || [];
+      const gente = perd.filter(k => cad[k] && !cad[k].bot), robo = perd.find(k => cad[k] && cad[k].bot);
+      if (gente.length === 2) {
+        const ns = gente.sort((x, y) => (y === v.minha) - (x === v.minha)).map(k => k === v.minha ? 'você' : esc(cad[k].nome));
+        txt = `Ganha-chama: só ${esc(vem[0])} está na fila. ${ns[0].charAt(0).toUpperCase() + ns[0].slice(1)} e ${ns[1]} tiram pedra: quem tirar a maior fica, e a menor vai para a fila.`;
+      } else if (robo != null) txt = `Ganha-chama: ${esc(vem[0])} entra no lugar de ${esc(cad[robo].nome)}, da turma do bairro.`;
+    }
+    if (n) n.insertAdjacentHTML('afterend', `<p class="note nota-fila">${txt}</p>`);
   } catch (e) {}
 };
 // Início: o cartão "Voltar para a mesa" diz que você está na fila
@@ -14339,10 +14406,11 @@ function quartaPlacarDesenhar() {
     box.hidden = false;
     const d = j.dia.slice(8, 10) + '/' + j.dia.slice(5, 7), vit = n => `${tracosGiz(n)}<span><b>${n}</b> ${n === 1 ? 'vitória' : 'vitórias'}</span>`;
     const lin = (j.top || []).map((q, i) => `<li${q.eu ? ' class="eu"' : ''}><span class="sxp-pos">${i + 1}º</span><span class="sxp-nome">${esc(q.nomes[0])} e ${esc(q.nomes[1])}${q.galos ? `<small class="qa-galos"> · ${q.galos} ${q.galos === 1 ? 'galo' : 'galos'}</small>` : ''}</span><span class="sxp-n">${vit(q.vitorias)}</span></li>`).join('');
-    box.innerHTML = `<p class="sxp-tit"><b>🤝 Duplas da Quarta</b><small>${j.aoVivo ? '<span class="vivo-ponto vivo-ponto-p" aria-hidden="true"></span>ao vivo' : 'resultado de ' + d}</small></p>`
+    const htmlNovo = `<p class="sxp-tit"><b>🤝 Duplas da Quarta</b><small>${j.aoVivo ? '<span class="vivo-ponto vivo-ponto-p" aria-hidden="true"></span>ao vivo' : 'resultado de ' + d}</small></p>`
       + (lin ? `<ol>${lin}</ol>` : `<p class="sxp-vazio">${j.aoVivo ? 'Nenhuma dupla venceu ainda. A primeira vitória de dois amigos jogando juntos aparece aqui.' : 'Nenhuma dupla pontuou nessa Quarta.'}</p>`)
       + (j.eu && !(j.top || []).some(q => q.eu) ? `<p class="sxp-eu">Você e ${esc(j.eu.parceiro || 'seu parceiro')}: ${j.eu.pos}º · ${j.eu.vitorias} ${j.eu.vitorias === 1 ? 'vitória' : 'vitórias'}</p>` : '')
       + `<p class="sxp-eu">Conta a partida inteira nas mesas com os amigos, das 20h às 23h, quando os dois parceiros são pessoas.</p>`;
+    if (box.dataset.h !== htmlNovo) { box.innerHTML = htmlNovo; box.dataset.h = htmlNovo; }   // 02/12 (dono: "essa bolinha não tá piscando"): só quando muda;
   };
   pinta(QAP.j);
   quartaPlacarBuscar().then(pinta);
@@ -14505,9 +14573,10 @@ function sextaPlacarDesenhar() {
     box.hidden = false;
     const d = j.dia.slice(8, 10) + '/' + j.dia.slice(5, 7), med = ['🥇', '🥈', '🥉'];
     const lin = (j.top || []).map((q, i) => `<li${j.eu && j.eu.pos === i + 1 ? ' class="eu"' : ''}><span class="sxp-pos">${med[i] || (i + 1) + 'º'}</span><span class="sxp-nome sxp-rosto"><span class="rk-face">${rkRosto(q.av, q.nome, q.foto)}</span><b>${q.socio ? `<span class="nome-selo rk-socio" title="Sócio da Calçada">${seloEstrela()}</span>` : ''}${esc(q.nome)}</b></span><span class="sxp-n"><b>${q.vitorias}</b> ${q.vitorias === 1 ? 'vitória' : 'vitórias'}${q.galos ? ` · ${q.galos} ${q.galos === 1 ? 'galo' : 'galos'}` : ''}</span></li>`).join('');
-    box.innerHTML = `<p class="sxp-tit"><b>🏆 Placar da Sexta</b><small>${j.aoVivo ? '<span class="vivo-ponto vivo-ponto-p" aria-hidden="true"></span>ao vivo · mesas online' : 'resultado de ' + d}</small></p>`
+    const htmlNovo = `<p class="sxp-tit"><b>🏆 Placar da Sexta</b><small>${j.aoVivo ? '<span class="vivo-ponto vivo-ponto-p" aria-hidden="true"></span>ao vivo · mesas online' : 'resultado de ' + d}</small></p>`
       + (lin ? `<ol>${lin}</ol>` : `<p class="sxp-vazio">${j.aoVivo ? 'Ninguém venceu partida ainda: a primeira vitória aparece aqui.' : 'Ninguém pontuou nessa Sexta.'}</p>`)
       + (j.eu && j.eu.pos > (j.top || []).length ? `<p class="sxp-eu">Você: ${j.eu.pos}º · ${j.eu.vitorias} ${j.eu.vitorias === 1 ? 'vitória' : 'vitórias'}</p>` : '');
+    if (box.dataset.h !== htmlNovo) { box.innerHTML = htmlNovo; box.dataset.h = htmlNovo; }   // 02/12 (dono: "essa bolinha não tá piscando"): só quando muda;
   };
   pinta(SXP.j);
   sextaPlacarBuscar().then(pinta);
@@ -15997,7 +16066,7 @@ function papoDica() {
   PD.nesta = true; d.n++; d.em = Date.now(); try { store.set(PDKEY, JSON.stringify(d)); } catch (e) {}
   const socio = !!v.papo.voz;
   const el = document.createElement('button'); el.type = 'button'; el.className = 'papo-dica';
-  el.innerHTML = '<b>Novo: áudio no papo! 🎙️</b><span>' + (socio ? 'Toque aqui e depois no microfone para mandar até 10 segundos pra turma.' : 'Toque aqui para ouvir os áudios que a turma mandar.') + '</span>';
+  el.innerHTML = '<b>Novo: áudio no papo! 🎙️</b><span>' + (socio ? ($('#falaBtn') && !$('#falaBtn').hidden ? 'Segure o microfone aqui do lado, fale e solte: o áudio vai pra turma na hora (até 10 segundos).' : 'Toque aqui e depois no microfone para mandar até 10 segundos pra turma.') : 'Toque aqui para ouvir os áudios que a turma mandar.') + '</span>';
   const w = Math.min(280, innerWidth - 24); el.style.setProperty('--w', w + 'px');
   document.body.appendChild(el); PD.el = el; PD.alvo = b; b.classList.add('dica');
   const r = b.getBoundingClientRect(), cx = r.left + r.width / 2;
@@ -16580,7 +16649,7 @@ function pfOrganizar() {
   const scr = $('#scrProfile'); if (!scr) return;
   const cab = $('#scrProfile h2.brand') && $('#scrProfile h2.brand').parentElement;
   if (!$('#pfTopo') && cab) {
-    cab.insertAdjacentHTML('afterend', `<div class="pf-topo" id="pfTopo" hidden></div>
+    cab.insertAdjacentHTML('afterend', `<header class="aba-cab pf-cab" id="pfCab" hidden><p class="kicker">Dominó Manauara</p><h2 class="aba-tit">Perfil</h2></header><div class="pf-topo" id="pfTopo" hidden></div>
       <div class="dn-seg pf-abas" id="pfAbas" role="tablist" aria-label="Perfil" hidden><button type="button" role="tab" data-pf="jogo" aria-selected="true">Meu jogo</button><button type="button" role="tab" data-pf="dados" aria-selected="false">Meus dados</button></div>
       <div class="pf-painel" id="pfJogo"></div><div class="pf-painel" id="pfDados"></div>`);
     $('#pfAbas').addEventListener('click', e => { const b = e.target.closest('[data-pf]'); if (!b) return; PF.aba = b.dataset.pf; track('perfil-aba-' + PF.aba); pfOrganizar(); scr.scrollTo({ top: 0 }); });
@@ -16600,6 +16669,7 @@ function pfOrganizar() {
   for (const el of [campo('#nameInput'), campo('#idadeSeg'), $('#sexoField'), $('#bairroField'), campo('#avatarGrid'), $('#perfilAvisos'), $('#saveProfile'), $('#scrProfile .note.aceite')]) if (el) dados.appendChild(el);
   const tem = !!(profile && profile.idade);
   if (cab) cab.hidden = tem;
+  if ($('#pfCab')) $('#pfCab').hidden = !tem;   // 02/12 (dono): o nome da tela no alto, como na tela Mais
   $('#pfTopo').hidden = !tem; $('#pfAbas').hidden = !tem;
   if (!tem) PF.aba = 'dados';
   jogo.hidden = PF.aba !== 'jogo'; dados.hidden = PF.aba !== 'dados';
@@ -18947,6 +19017,18 @@ function renderBoard() {
         if (!l2.fora && (!querZonas || dropZones().every(z => naBorda(z.pos, mesaBordas)))) { l = l2; cabe = true; }
         else mesaMemoUso = { B: mesaBordas, slots: l.slots };
       }
+      // 02/12 (dono, com print de quem assistia: "dava pro jogo ter seguido um pouco mais pra esquerda sem diminuir as pedras"):
+      // ainda sem caber, antes de afastar tenta mais 3 arrumações neste mesmo tamanho (MESA_JEITOS). Simulação de 1.200 mãos
+      // em 5 tamanhos de celular em pé: a mão inteira no tamanho cheio passou de 69–81% para 73–88% das mãos e a mesa se afasta
+      // ~35% menos vezes; a mão do print fica no tamanho cheio até o fim (antes, afastou 3 vezes)
+      for (const jeito of MESA_JEITOS) {
+        if (cabe) break;
+        mesaMemoUso = null;
+        const l3 = layoutBorda(G, mesaBordas, jeito);
+        mesaMemoUso = { B: mesaBordas, slots: l3.slots };
+        if (!l3.fora && (!querZonas || dropZones().every(z => naBorda(z.pos, mesaBordas)))) { l = l3; cabe = true; }
+      }
+      if (!cabe) mesaMemoUso = { B: mesaBordas, slots: l.slots };
       if (cabe) { escalaMao = k; mesaMemo = { sig: sigMao, k, B: mesaBordas, slots: l.slots }; vbFixo = { x: -wu / 2, y: -hu / 2, w: wu, h: H / u * k, a, Xmax }; break; }
       if (k > 2.6) { mesaBordas = null; mesaMemoUso = null; break; }   // garantia: se nem assim couber, usa a mesa de antes (nunca uma pedra por cima da outra)
     }
@@ -19511,7 +19593,7 @@ $('#back').addEventListener('click', e => {
 let rz; window.addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { if (screen === 'game' && G) renderBoard(); }, 80); });
 
 // ---- Começo ----
-const APP_BUILD = '3.62.25-dbdd5102';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
+const APP_BUILD = '3.62.26-c182f919';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') saveGame(); });
 window.addEventListener('pagehide', saveGame);
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
@@ -20391,7 +20473,8 @@ function abrirSom() {
   const linha = (id, on, txt) => `<button type="button" class="som-tg" id="${id}" aria-pressed="${on}"><span>${txt}</span><i aria-hidden="true"></i></button>`;
   openSheet('som', `<p class="eyebrow">Mais</p><h2 id="sheetTitle">Som e vibração</h2>
     ${linha('somTgSom', SOM.on, 'Sons do jogo')}${linha('somTgVib', SOM.vib, 'Vibração')}
-    <p class="note">No iPhone, o som segue a chave de silencioso e não corta a sua música. A vibração no iPhone precisa do iOS 18 ou mais novo.</p>
+    <p class="som-musica">🎵 <b>Jogue com a sua música.</b> Deixe o seu app de música ou a rádio tocando e abra o jogo: no iPhone, os sons do jogo não cortam a música.</p>
+    <p class="note">No iPhone, o som do jogo segue a chave de silencioso. Gravar áudio no papo pausa a música enquanto grava. A vibração no iPhone precisa do iOS 18 ou mais novo.</p>
     <p class="eyebrow" style="margin-top:14px">Ouvir</p>
     <div class="som-ouvir">${[['pedra', 'Pedra na mesa'], ['embaralhar', 'Embaralhar'], ['ponto', 'Ponto'], ['chibata', 'Chibata!'], ['galo', 'Galo'], ['carroca', 'Batida de carroça'], ['vitoria', 'Vitória']].map(([k, t]) => `<button type="button" class="secondary" data-som="${k}">${t}</button>`).join('')}</div>
     <div class="tr-bts"><button type="button" class="primary" id="somOk">Pronto</button></div>`);
@@ -20724,9 +20807,10 @@ function segundaPlacarDesenhar() {
     box.hidden = false;
     const d = j.dia.slice(8, 10) + '/' + j.dia.slice(5, 7), med = ['🥇', '🥈', '🥉'];
     const lin = (j.top || []).map((q, i) => `<li${j.eu && j.eu.pos === i + 1 ? ' class="eu"' : ''}><span class="sxp-pos">${med[i] || (i + 1) + 'º'}</span><span class="sxp-nome sxp-rosto"><span class="rk-face">${rkRosto(q.av, q.nome, q.foto)}</span><b>${q.socio ? `<span class="nome-selo rk-socio" title="Sócio da Calçada">${seloEstrela()}</span>` : ''}${esc(q.nome)}</b></span><span class="sxp-n"><b>${q.vitorias}</b> ${q.vitorias === 1 ? 'vitória' : 'vitórias'}${q.galos ? ` · ${q.galos} ${q.galos === 1 ? 'galo' : 'galos'}` : ''}</span></li>`).join('');
-    box.innerHTML = `<p class="sxp-tit"><b>🏆 Placar da Segunda</b><small>${j.aoVivo ? '<span class="vivo-ponto vivo-ponto-p" aria-hidden="true"></span>ao vivo · mesas online' : 'resultado de ' + d}</small></p>`
+    const htmlNovo = `<p class="sxp-tit"><b>🏆 Placar da Segunda</b><small>${j.aoVivo ? '<span class="vivo-ponto vivo-ponto-p" aria-hidden="true"></span>ao vivo · mesas online' : 'resultado de ' + d}</small></p>`
       + (lin ? `<ol>${lin}</ol>` : `<p class="sxp-vazio">${j.aoVivo ? 'Ninguém venceu partida ainda: a primeira vitória aparece aqui.' : 'Ninguém pontuou nessa Segunda.'}</p>`)
       + (j.eu && j.eu.pos > (j.top || []).length ? `<p class="sxp-eu">Você: ${j.eu.pos}º · ${j.eu.vitorias} ${j.eu.vitorias === 1 ? 'vitória' : 'vitórias'}</p>` : '');
+    if (box.dataset.h !== htmlNovo) { box.innerHTML = htmlNovo; box.dataset.h = htmlNovo; }   // 02/12 (dono: "essa bolinha não tá piscando"): só quando muda;
   };
   pinta(SGP.j);
   segundaPlacarBuscar().then(pinta);
@@ -21064,12 +21148,13 @@ function sabadoPlacarDesenhar() {
       + `<span class="sxp-n"><span><b>${q.pontos}</b> ${q.pontos === 1 ? 'ponto' : 'pontos'}</span><small>${vit(q.vitorias)}${extra(q)}</small></span></li>`).join('');
     const pode = typeof podeVirarSocio === 'function' && podeVirarSocio() && !temPlano();
     const lider1 = j.aoVivo && j.eu && j.eu.pos === 1 && !temPlano();
-    box.innerHTML = `<p class="sxp-tit"><b>🏅 ${esc(t.nome)}</b><small>${j.aoVivo ? '<span class="vivo-ponto vivo-ponto-p" aria-hidden="true"></span>ao vivo · mesas online' : 'resultado de ' + d}</small></p>`
+    const htmlNovo = `<p class="sxp-tit"><b>🏅 ${esc(t.nome)}</b><small>${j.aoVivo ? '<span class="vivo-ponto vivo-ponto-p" aria-hidden="true"></span>ao vivo · mesas online' : 'resultado de ' + d}</small></p>`
       + `<p class="sb-regra">Vitória vale 3 e ${t.regra}.${j.aoVivo ? ' Vai até as 22h. O 🏅 marca o sócio que leva o título de Campeão do Sábado.' : ''}</p>`
       + (j.campeao ? `<p class="sb-campeao">🏅 Campeão do Sábado: <b>${esc(j.campeao.nome)}</b>${j.campeao.eu ? ' (você!)' : ''}. O selo fica na mesa até o próximo sábado.</p>` : '')
       + (lin ? `<ol>${lin}</ol>` : `<p class="sxp-vazio">${j.aoVivo ? 'Ninguém pontuou ainda: a primeira vitória aparece aqui.' : 'Ninguém pontuou nesse sábado.'}</p>`)
       + (j.eu && j.eu.pos > (j.top || []).length ? `<p class="sxp-eu">Você: ${j.eu.pos}º · ${pts(j.eu.pontos)}</p>` : '')
       + ((j.quase || lider1) && pode ? `<div class="rk-quase"><b>🏅 Você ${j.quase ? 'ficou' : 'está'} em 1º!</b><span>O título de Campeão do Sábado é dos sócios. ${j.quase ? 'Seja sócio e, no próximo sábado, ele é seu.' : 'Sendo sócio, ele é seu.'}</span><button type="button" class="primary" id="sbQuase">Quero o título</button></div>` : '');
+    if (box.dataset.h !== htmlNovo) { box.innerHTML = htmlNovo; box.dataset.h = htmlNovo; }   // 02/12 (dono: "essa bolinha não tá piscando"): só quando muda;
   };
   pinta(SBP.j);
   sabadoPlacarBuscar().then(pinta);
@@ -21248,9 +21333,10 @@ function intervaloPlacarDesenhar() {
     box.hidden = false;
     const d = j.dia.slice(8, 10) + '/' + j.dia.slice(5, 7), med = ['🥇', '🥈', '🥉'];
     const lin = (j.top || []).map((q, i) => `<li${j.eu && j.eu.pos === i + 1 ? ' class="eu"' : ''}><span class="sxp-pos">${med[i] || (i + 1) + 'º'}</span><span class="sxp-nome sxp-rosto"><span class="rk-face">${rkRosto(q.av, q.nome, q.foto)}</span><b>${q.socio ? `<span class="nome-selo rk-socio" title="Sócio da Calçada">${seloEstrela()}</span>` : ''}${esc(q.nome)}</b></span><span class="sxp-n"><b>${q.vitorias}</b> ${q.vitorias === 1 ? 'vitória' : 'vitórias'}${q.galos ? ` · ${q.galos} ${q.galos === 1 ? 'galo' : 'galos'}` : ''}</span></li>`).join('');
-    box.innerHTML = `<p class="sxp-tit"><b>📚 Placar do Intervalo</b><small>${j.aoVivo ? '<span class="vivo-ponto vivo-ponto-p" aria-hidden="true"></span>ao vivo · mesas online' : 'resultado de ' + d}</small></p>`
+    const htmlNovo = `<p class="sxp-tit"><b>📚 Placar do Intervalo</b><small>${j.aoVivo ? '<span class="vivo-ponto vivo-ponto-p" aria-hidden="true"></span>ao vivo · mesas online' : 'resultado de ' + d}</small></p>`
       + (lin ? `<ol>${lin}</ol>` : `<p class="sxp-vazio">${j.aoVivo ? 'Ninguém venceu partida ainda: a primeira vitória aparece aqui.' : 'Ninguém pontuou nesse Intervalo.'}</p>`)
       + (j.eu && j.eu.pos > (j.top || []).length ? `<p class="sxp-eu">Você: ${j.eu.pos}º · ${j.eu.vitorias} ${j.eu.vitorias === 1 ? 'vitória' : 'vitórias'}</p>` : '');
+    if (box.dataset.h !== htmlNovo) { box.innerHTML = htmlNovo; box.dataset.h = htmlNovo; }   // 02/12 (dono: "essa bolinha não tá piscando"): só quando muda;
   };
   pinta(IVP.j);
   intervaloPlacarBuscar().then(pinta);
@@ -21990,6 +22076,175 @@ renderHome = function () {
   setTimeout(() => { try { renovaFimFolha(); } catch (e) {} }, 1600);
   return r;
 };
+
+// ===== 02/12 (sugestão de jogador, aprovada pelo dono): segura pra falar, direto na mesa =====
+// "O pessoal fica com preguiça de mandar áudio"; "um botãozinho ali na frente pra clicar e já falar"; "muitas vezes o robô
+// joga pela gente porque a gente tá tentando mandar mensagem". Na mesa com os amigos, um microfone ao lado do Papo de mesa:
+// segura, fala até 10 s, solta e o áudio vai (arrastar o dedo para longe cancela; nos 10 s, vai sozinho). O papo não abre: a
+// mesa e a mão ficam à vista. As regras são as do áudio do papo: sócio manda, todo mundo ouve, menor de 18 não tem, passa pelo
+// filtro e chega na mesa com o texto embaixo.
+const FALA = { seg: false, ativo: false, id: null, x0: 0, y0: 0, longe: false, t0: 0, solta: 0, tick: null };
+(function () {
+  const pb = $('#papoBtn'); if (!pb) return;
+  pb.insertAdjacentHTML('beforebegin', `<span class="fala-par" id="falaPar" hidden><button type="button" class="fala-bt" id="falaBtn" hidden aria-label="Segure para falar com a mesa">${PAPO_MIC}</button></span>`);
+  $('#falaPar').appendChild(pb);
+  document.body.insertAdjacentHTML('beforeend', '<div class="fala-pilula" id="falaPilula" hidden role="status"><i aria-hidden="true"></i><b id="falaT">0:00</b><span>Solte para mandar</span><small id="falaDica">Arraste o dedo para longe para cancelar</small></div>');
+  const bt = $('#falaBtn');
+  bt.addEventListener('contextmenu', e => e.preventDefault());
+  bt.addEventListener('pointerdown', falaComeca);
+  bt.addEventListener('pointermove', falaMove);
+  bt.addEventListener('pointerup', e => falaSolta(e, false));
+  bt.addEventListener('pointercancel', e => falaSolta(e, true));
+  bt.addEventListener('lostpointercapture', e => { if (FALA.seg) falaSolta(e, false); });
+})();
+function falaPintar() {
+  const par = $('#falaPar'), bt = $('#falaBtn'), pb = $('#papoBtn'); if (!par || !bt || !pb) return;
+  par.hidden = pb.hidden;
+  const v = papoVista();
+  const pode = !pb.hidden && !ON.assistindo && !!v && v.minha >= 0 && papoEscreve() && !!(v.papo && v.papo.vozLigada) && !!window.MediaRecorder;
+  bt.hidden = !pode;
+  $('#scrGame .me-head') && $('#scrGame .me-head').classList.toggle('com-fala', pode);
+  const trava = !(v && v.papo && v.papo.voz);
+  if (bt.dataset.trava !== String(trava)) {   // só troca quando muda (iPhone)
+    bt.dataset.trava = String(trava); bt.classList.toggle('trava', trava);
+    bt.innerHTML = PAPO_MIC + (trava ? seloEstrela() : '');
+    bt.setAttribute('aria-label', trava ? 'Falar com a mesa: para os sócios da Calçada' : 'Segure para falar com a mesa');
+  }
+  if (!pode && (FALA.seg || FALA.ativo)) vozCancelar(true);
+}
+const papoBotoesFala = papoBotoes;
+papoBotoes = function () { const r = papoBotoesFala.apply(this, arguments); try { falaPintar(); } catch (e) {} return r; };
+function falaPilula(on) {
+  const p = $('#falaPilula'), bt = $('#falaBtn'); if (!p || !bt) return;
+  if (!on) { p.hidden = true; clearInterval(FALA.tick); FALA.tick = null; return; }
+  p.hidden = false; p.classList.toggle('longe', FALA.longe);
+  p.querySelector('span').textContent = FALA.longe ? 'Solte para cancelar' : 'Solte para mandar';
+  $('#falaDica').textContent = FALA.longe ? 'Volte o dedo para o botão para mandar' : 'Arraste o dedo para longe para cancelar';
+  const r = bt.getBoundingClientRect(), w = p.offsetWidth;
+  p.style.left = Math.round(Math.max(12 + w / 2, Math.min(innerWidth - 12 - w / 2, r.left + r.width / 2))) + 'px';
+  p.style.top = Math.round(Math.max(8, r.top - p.offsetHeight - 16)) + 'px';
+  const passo = () => { $('#falaT').textContent = vozSeg(Math.min(VOZ_MAX, Date.now() - (GR.t0 || Date.now()))); };
+  passo(); if (!FALA.tick) FALA.tick = setInterval(passo, 200);
+}
+function falaFim() {
+  FALA.seg = false; FALA.ativo = false; FALA.longe = false;
+  const bt = $('#falaBtn'); if (bt) bt.classList.remove('segurando');
+  falaPilula(false);
+}
+async function falaComeca(e) {
+  if (e.button != null && e.button > 0) return;
+  e.preventDefault();
+  const v = papoVista();
+  if (!v || !v.papo || !v.papo.voz) { toast(PAPO_NAO['voz-socio']); track('fala-trava'); return; }
+  if (FALA.seg || FALA.ativo || GR.rec || GR.abrindo || GR.blob) return;
+  const bt = e.currentTarget;
+  Object.assign(FALA, { seg: true, id: e.pointerId, x0: e.clientX, y0: e.clientY, longe: false, t0: Date.now(), solta: 0 });
+  try { bt.setPointerCapture(e.pointerId); } catch (x) {}
+  bt.classList.add('segurando');
+  try { haptico([12]); } catch (x) {}
+  await vozGravar();
+  if (!GR.rec) { falaFim(); return; }   // não abriu o microfone (o aviso já saiu) ou não pode agora
+  GR.ptt = true;
+  if (!FALA.seg) {   // soltou antes do microfone abrir (na 1ª vez, o celular pergunta)
+    const rapido = FALA.solta - FALA.t0 < 700;
+    vozCancelar(true); falaFim();
+    toast(rapido ? 'Segure o botão enquanto fala e solte para mandar.' : 'Microfone liberado. Agora segure o botão enquanto fala.');
+    return;
+  }
+  FALA.ativo = true; falaPilula(true); track('fala-gravar');
+}
+function falaMove(e) {
+  if (!FALA.seg || e.pointerId !== FALA.id) return;
+  const longe = Math.hypot(e.clientX - FALA.x0, e.clientY - FALA.y0) > 70;
+  if (longe !== FALA.longe) { FALA.longe = longe; if (FALA.ativo) falaPilula(true); }
+}
+function falaSolta(e, cancel) {
+  if (!FALA.seg || (e && FALA.id != null && e.pointerId !== FALA.id)) return;
+  FALA.seg = false; FALA.solta = Date.now();
+  if (!FALA.ativo) return;   // o microfone ainda está abrindo: o falaComeca resolve
+  if (cancel || FALA.longe) { vozCancelar(true); toast('Áudio cancelado.'); track('fala-cancelou'); return; }
+  vozParar(true); track('fala-mandou');
+}
+// nos 10 s, o áudio de quem está segurando vai sozinho (no papo, ele para e espera mandar ou cancelar)
+const vozPararFala = vozParar;
+vozParar = function (enviar) {
+  if (GR.ptt && GR.rec && FALA.ativo) { const longe = FALA.longe; falaFim(); if (longe && !enviar) { vozCancelar(true); return; } enviar = true; }
+  return vozPararFala.call(this, enviar);
+};
+const vozCancelarFala = vozCancelar;
+vozCancelar = function () { const r = vozCancelarFala.apply(this, arguments); if (FALA.ativo || FALA.seg) falaFim(); return r; };
+
+// ===== 02/12 (sugestão de jogador, aprovada pelo dono): tirar pedra no ganha-chama =====
+// Com só um na fila e duas pessoas na dupla que perdeu, o servidor tira uma pedra para cada uma: a maior fica, a menor vai
+// para a fila. Todo mundo da mesa (e da fila) vê as duas pedras viradas por uns segundos; um toque fecha.
+const avisarTrocaPedra = avisarTroca;
+avisarTroca = function (m, antes) {
+  const t = m && m.troca, k = t ? JSON.stringify(t) : '';
+  if (!(t && t.pedras && t.pedras.length === 2 && antes && ON.trocaCod === m.codigo && k !== ON.trocaK)) return avisarTrocaPedra.apply(this, arguments);
+  ON.trocaK = k;
+  try { tirarPedraMostrar(t, m, antes); } catch (e) {}
+};
+function tirarPedraMostrar(t, m, antes) {
+  const quem = v => v && v.minha >= 0 && v.cad && v.cad[v.minha] ? v.cad[v.minha].nome : null;
+  const eu = quem(m) || quem(antes);
+  const [a, b] = t.pedras, fica = a.fica ? a : b, sai = a.fica ? b : a, entrou = (t.entraram || [])[0] || '';
+  const nm = x => x.nome === eu ? 'Você' : esc(x.nome);
+  const pedra = x => `<div class="tp-uma ${x.fica ? 'fica' : 'sai'}"><span class="tp-pedra"><svg viewBox="-0.04 -0.04 1.08 2.08" aria-hidden="true">${tileSVG({ x: .5, y: 1, o: 'v', v1: x.t[0], v2: x.t[1] }, '', false)}</svg></span><b>${nm(x)}</b><small>${x.t[0] + x.t[1]} pontos</small><em>${x.fica ? 'Fica' : 'Vai para a fila'}</em></div>`;
+  const txt = fica.nome === eu ? 'Você tirou a maior e fica na mesa!'
+    : sai.nome === eu ? 'Você tirou a menor e foi para o fim da fila.'
+    : entrou && entrou === eu ? `Chegou a sua vez! Você entra no lugar de ${esc(sai.nome)}.`
+    : entrou ? `${esc(entrou)} entra no lugar de ${esc(sai.nome)}.` : '';
+  let el = $('#tirarPedra');
+  if (!el) { document.body.insertAdjacentHTML('beforeend', '<div class="tp-cartao" id="tirarPedra" role="status" hidden></div>'); el = $('#tirarPedra'); el.addEventListener('click', () => { el.hidden = true; }); }
+  el.innerHTML = `<p class="tp-tit">Tiraram pedra</p><div class="tp-pedras">${pedra(a)}${pedra(b)}</div>${txt ? `<p class="tp-txt">${txt}</p>` : ''}`;
+  el.hidden = false; el.classList.remove('entra'); void el.offsetWidth; el.classList.add('entra');
+  clearTimeout(tirarPedraMostrar.t); tirarPedraMostrar.t = setTimeout(() => { el.hidden = true; }, 6500);
+  try { tocar('pedra', 0); } catch (e) {}
+  track('tirar-pedra-visto');
+}
+
+// ===== 02/12 (dono): no Natal e no Ano Novo, o nome do jogo na tela inicial vira "Feliz Natal" e "Feliz 2027" =====
+// De 0h do dia 24 até 23h59 do dia 25 e de 0h do dia 31 até 23h59 do dia 1º (horário de Manaus). No Natal, o gorro vai no F.
+function nomeFesta(t) {
+  const d = manausDe(t || Date.now()), mes = d.getUTCMonth() + 1, dia = d.getUTCDate();
+  if (mes === 12 && (dia === 24 || dia === 25)) return ['Feliz', 'Natal'];
+  if ((mes === 12 && dia === 31) || (mes === 1 && dia === 1)) return ['Feliz', String(d.getUTCFullYear() + (mes === 12 ? 1 : 0))];
+  return null;
+}
+function marcaFesta() {
+  const b = $('#brandHome'); if (!b) return;
+  const f = nomeFesta(), k = f ? f.join(' ') : '';
+  if ((b.dataset.festa || '') === k) return;
+  b.dataset.festa = k;
+  if (f) {
+    const gorro = f[1] === 'Natal' && typeof natalNoAr === 'function' && natalNoAr() && typeof NATAL_ART !== 'undefined';
+    b.innerHTML = (gorro ? `<span class="d-gorro">F<img class="gorro-d" src="${NATAL_ART.gorro.uri}" alt="" aria-hidden="true"></span>eliz` : esc(f[0])) + ` <em>${esc(f[1])}</em>`;
+    b.setAttribute('aria-label', `${f[0]} ${f[1]}! Dominó Manauara: ir para a tela inicial`);
+  } else {
+    b.innerHTML = 'Dominó <em>Manauara</em>'; b.setAttribute('aria-label', 'Dominó Manauara: ir para a tela inicial');
+    try { natalMarca(); } catch (e) {}
+  }
+}
+const renderHomeFesta = renderHome;
+renderHome = function () { const r = renderHomeFesta.apply(this, arguments); try { marcaFesta(); } catch (e) {} return r; };
+setInterval(() => { try { marcaFesta(); } catch (e) {} }, 60000);
+try { marcaFesta(); } catch (e) {}
+
+// ===== 02/12 (dono, foto de um Android: "nesse android a frase de baixo não aparece toda") =====
+// Com a frase nova (3 linhas nos celulares mais estreitos) e a guirlanda do Natal, a frase passava do fim da tela. A entrada
+// encolhe aos poucos até ela caber: a frase um pouco menor, depois a mesa mais perto do título e, por último, sem a fileira de pedras.
+function entradaEncaixar() {
+  const s = $('#scrWho'), f = s && s.querySelector('.entry-frase'); if (!s || s.hidden || !f) return;
+  s.classList.remove('ap1', 'ap2', 'ap3');
+  if (!matchMedia('(orientation: portrait)').matches) return;
+  const fundo = () => { let y = f.offsetHeight, el = f; while (el) { y += el.offsetTop; el = el.offsetParent; } return y; };   // sem contar a animação de entrada
+  for (const c of ['ap1', 'ap2', 'ap3']) { if (fundo() <= innerHeight - 6) break; s.classList.add(c); }
+}
+const showEncaixe = show;
+show = function (name) { const r = showEncaixe.apply(this, arguments); if (name === 'who') { try { entradaEncaixar(); } catch (e) {} setTimeout(() => { try { entradaEncaixar(); } catch (e) {} }, 120); } return r; };
+addEventListener('resize', () => { try { entradaEncaixar(); } catch (e) {} });
+try { if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { try { entradaEncaixar(); } catch (e) {} }); } catch (e) {}
+try { entradaEncaixar(); } catch (e) {}
 
 window.__iniciou = true;   // 14/11: o script principal chegou ao fim (a tela de abertura confere)
 </script>

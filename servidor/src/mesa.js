@@ -148,6 +148,12 @@ export async function outraMesaDe(env, id, pe, exceto) {
 export async function liberarEm(env, codigo, id, pe) {
   try { await env.MESA.get(env.MESA.idFromName(codigo)).fetch('https://mesa/liberar', { method: 'POST', body: JSON.stringify({ id: id || '', pe: pe || '' }) }); } catch (e) {}
 }
+// 02/12 (tirar pedra no ganha-chama): duas pedras diferentes do jogo de 28, sorteadas, de pontos diferentes (empate: tiram de novo)
+function tirarPedras() {
+  const todas = []; for (let a = 0; a <= 6; a++) for (let b = 0; b <= a; b++) todas.push([a, b]);
+  const sorte = n => crypto.getRandomValues(new Uint32Array(1))[0] % n;
+  for (;;) { const i = sorte(28); let j = sorte(27); if (j >= i) j++; const x = todas[i], y = todas[j]; if (x[0] + x[1] !== y[0] + y[1]) return [x, y]; }
+}
 export class Mesa {
   constructor(ctx, env) {
     this.ctx = ctx; this.env = env; this.m = null; this.reacoes = {}; bonusConfig(env);
@@ -770,9 +776,23 @@ export class Mesa {
     });
   }
   // Troca no fim da partida: devolve true se alguém entrou
+  // 02/12 (sugestão de um jogador, aprovada pelo dono: "quando a dupla perde e só tem um fora, quem entra é escolhido
+  // arbitrariamente"; "meu grupo tira pedra maior"): com só um esperando na fila, saía sempre a mesma cadeira da dupla que
+  // perdeu. Agora sai primeiro o robô da turma do bairro, se tiver; se forem duas pessoas, as duas tiram pedra, como na
+  // calçada: quem tirar a maior (mais pontos) fica, a menor vai para a fila. As pedras vão no aviso da troca, para todos verem.
   ganhaChama(w) {
     const m = this.m, fila = m.fila || [], voltam = [], sairam = [], entraram = [];
-    for (const p of [0, 1, 2, 3].filter(k => k % 2 !== w)) {
+    let saem = [0, 1, 2, 3].filter(k => k % 2 !== w), pedras = null;
+    if (fila.filter(c => this.conectadoId(c.id)).length === 1) {
+      const gente = saem.filter(k => { const c = m.cad[k]; return c && !c.bot && c.id; });
+      if (gente.length < 2) saem = [saem.find(k => !gente.includes(k))];
+      else {
+        const t = tirarPedras(), sai = t[0][0] + t[0][1] > t[1][0] + t[1][1] ? 1 : 0;
+        pedras = saem.map((k, i) => ({ nome: m.cad[k].nome, t: t[i], fica: i !== sai }));
+        saem = [saem[sai]];
+      }
+    }
+    for (const p of saem) {
       const i = fila.findIndex(c => this.conectadoId(c.id));
       if (i < 0) break;
       const c = m.cad[p];
@@ -787,7 +807,7 @@ export class Mesa {
     if (!m.cad.some(c => c && c.id === m.dono)) { const h = m.cad.find(c => c && !c.bot && c.id); if (h) m.dono = h.id; }
     const torneio = m.G.torneio;
     m.G = newGame(m.cad.map(c => c.nome)); m.G.torneio = torneio; this.formatoNoJogo(m.G); startHand(m.G); m.robo = null; m.tempos = null; this.inicioDePartida();
-    m.troca = { seq: m.seq + 1, entraram, sairam, ficam: [0, 1, 2, 3].filter(k => k % 2 === w).map(k => m.cad[k].nome) };
+    m.troca = Object.assign({ seq: m.seq + 1, entraram, sairam, ficam: [0, 1, 2, 3].filter(k => k % 2 === w).map(k => m.cad[k].nome) }, pedras ? { pedras } : {});
     return true;
   }
   // ---------- Planos (28/10) ----------
