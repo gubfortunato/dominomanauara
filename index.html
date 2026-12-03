@@ -5504,6 +5504,7 @@ const TURMA = 'a turma do bairro';
 // ---- Versões ----
 // A cada publicação: acrescente a nova versão no topo. O build usa este número e o celular de todo mundo se atualiza sozinho.
 const NOVIDADES = [
+  { v: '3.62.35', data: '03/12/2026', itens: ['Saiu da mesa online (ou da fila, ou a mesa acabou)? Agora o app leva você para a Calçada, onde estão as mesas jogando agora e o ranking.'] },
   { v: '3.62.34', data: '03/12/2026', itens: ['Para quem é Sócio da Calçada: o plano aparece onde ele vale, na cor do sócio. "Sócio: sem limite" nos cartões de jogar, a linha de onde começa o ranking dos sócios, as mesas e pedras no Personalizar e o topo do Perfil com a cara da carteira de sócio.'] },
   { v: '3.62.33', data: '03/12/2026', itens: ['A turma do bairro agora pensa como gente: joga rápido quando só tem uma pedra que serve e pensa um pouco mais quando tem escolha, na mesa online e no offline.'] },
   { v: '3.62.32', data: '03/12/2026', itens: ['Os botões de ser Sócio da Calçada ganharam uma cor só deles, com a ★: no tema claro, escuros com letra dourada; no escuro, dourados. O plano Mais em conta e o ranking dos sócios também.'] },
@@ -8603,6 +8604,12 @@ function pausarOnline() {
   ON.vista = null; ON.seq = -1; ON.otimista = null; ON.depoisDoDeal = null;
   statusOnline();
 }
+// 03/12 (dono: "quando o jogador sair de um jogo ou de uma mesa que estiver só assistindo, deve ir para a Calçada"): quem sai
+// de vez da mesa online vai para a Calçada (as mesas ao vivo, quem está jogando, o ranking). Igual ao toque na aba, sem contar o toque
+function irCalcada() {
+  try { if (typeof turmaCarregar === 'function') { desenharDesafioCalcada(); turmaCarregar(); } } catch (e) {}
+  show('calcada');
+}
 // Sai de vez: avisa o servidor e esquece a mesa.
 function sairDaMesa() {
   if (ON.ws && ON.ws.readyState === 1) { try { ON.ws.send(JSON.stringify({ t: 'sair' })); } catch (e) {} }
@@ -8752,7 +8759,9 @@ function receberOnline(m) {
       // 3.41: trocar o apelido: no lugar do aviso rápido, a janela que leva ao perfil (ao voltar para o início)
       if (m.cod === 'apelido' && profile && profile.name) store.set(APKEY, profile.name); else if (!/^limite/.test(m.cod)) toast(ERROS_MESA[m.cod]);   // 05/11: no limite, só a janela amigável
       const acabou = m.cod === 'nao-existe' || m.cod === 'encerrada' || m.cod === 'bloqueado' || m.cod === 'apelido' || m.cod === 'limite' || m.cod === 'limite-rapida' || m.cod === 'limite-desafio' || m.cod === 'revanche';   // 3.25: mesa encerrada (ou bloqueio) volta para o início
-      if (screen === 'game') { leaveGameBase(); show(acabou ? 'home' : 'sala'); } else if (screen === 'sala') { if (acabou) show('home'); else renderSala(); }
+      // 03/12 (dono): mesa encerrada, que não existe mais ou que seguiu na revanche sem você: para a Calçada (limite, bloqueio e apelido: Início)
+      const praCalcada = m.cod === 'nao-existe' || m.cod === 'encerrada' || m.cod === 'revanche', fora = () => praCalcada ? irCalcada() : show('home');
+      if (screen === 'game') { leaveGameBase(); if (acabou) fora(); else show('sala'); } else if (screen === 'sala') { if (acabou) fora(); else renderSala(); }
       else if (screen === 'home') renderHome();
       if (m.cod === 'apelido' && screen !== 'profile') avisoApelido();
       return;
@@ -8983,7 +8992,7 @@ function resultadoOnline() {
   const tique = () => { if (atualizar()) setTimeout(tique, 250); };
   tique();
   if (fimPartida) {   // 02/12: no fim da partida não tem lugar guardado: quem não fica na revanche sai
-    trocarBotao('resHome', 'Sair da mesa', () => { sairDaMesa(); closeSheet(); leaveGameBase(); show('home'); toast('Você saiu da mesa.'); });
+    trocarBotao('resHome', 'Sair da mesa', () => { sairDaMesa(); closeSheet(); leaveGameBase(); irCalcada(); toast('Você saiu da mesa.'); });   // 03/12: para a Calçada
     if (btn) btn.classList.add('rev-btn');
     return;
   }
@@ -8996,7 +9005,7 @@ function resultadoOnline() {
   if (r && r.matchWinner != null && rh && !$('#resSair')) {
     rh.insertAdjacentHTML('afterend', '<button type="button" class="secondary" id="resSair" style="width:100%;margin-top:10px">Sair da mesa</button>');
     $('#resSair').addEventListener('click', () => {
-      sairDaMesa(); closeSheet(); leaveGameBase(); show('home');
+      sairDaMesa(); closeSheet(); leaveGameBase(); irCalcada();   // 03/12: para a Calçada
       toast('Você saiu da mesa.');
     });
   }
@@ -9056,7 +9065,7 @@ function menuOnline() {
   let armado = false;
   const qb = trocarBotao('quitBtn', 'Sair da mesa', () => {
     if (!armado) { armado = true; qb.textContent = meioDaPartidaComGente() ? 'Sair agora conta como derrota. Toque de novo' : 'Toque de novo para sair'; return; }
-    sairDaMesa(); closeSheet(); leaveGameBase(); show('home');
+    sairDaMesa(); closeSheet(); leaveGameBase(); irCalcada();   // 03/12: para a Calçada
     toast('Você saiu da mesa. A turma do bairro joga no seu lugar.');
   });
 }
@@ -9235,7 +9244,7 @@ $('#salaComecar').addEventListener('click', () => {
   ON.armado = false;
   mandar({ t: 'comecar' });
 });
-$('#salaSair').addEventListener('click', () => { sairDaMesa(); show('home'); toast('Você saiu da mesa.'); });
+$('#salaSair').addEventListener('click', () => { sairDaMesa(); irCalcada(); toast('Você saiu da mesa.'); });   // 03/12: para a Calçada
 // 3.38.1: sozinho na mesa com os amigos — sai dela e vai jogar na Mesa rápida ou offline
 $('#salaIrRapida').addEventListener('click', () => { track('sala-sozinho-rapida'); sairDaMesa(); show('home'); mesaRapida(); });
 $('#salaIrOffline').addEventListener('click', () => { track('sala-sozinho-offline'); sairDaMesa(); show('home'); setTimeout(() => $('#goOffline').click(), 60); });
@@ -12888,7 +12897,7 @@ const juntar = ns => ns.length <= 1 ? (ns[0] || '') : ns.slice(0, -1).join(', ')
     <button type="button" class="secondary" id="filaSair">Sair da fila</button>
   </div>`);
   $('#salaFaltam').insertAdjacentHTML('afterend', '<p class="note sala-nafila" id="salaNaFila" hidden></p>');
-  $('#filaSair').addEventListener('click', () => { sairDaMesa(); show('home'); toast('Você saiu da fila.'); });
+  $('#filaSair').addEventListener('click', () => { sairDaMesa(); irCalcada(); toast('Você saiu da fila.'); });   // 03/12: para a Calçada
 })();
 function rostoFila(c, eu) {
   if (eu) return faceImg(myFaceURI(), 'fl-img');
@@ -15866,7 +15875,7 @@ function assistirParar(volta) {
   ON.assistindo = false; ON.assistirDe = null;
   document.body.classList.remove('assistindo'); const fx = $('#assistirFaixa'); if (fx) fx.hidden = true;
   clearTimeout(timer); closeSheet(); endDrag();
-  if (de === 'fila' && ((ON.vistaReal || {}).espera >= 0)) { ON.vistaReal = null; sairDaMesa(); leaveGameBase(); show('home'); return; }   // 25/11: esperava a próxima mão: sai da mesa
+  if (de === 'fila' && ((ON.vistaReal || {}).espera >= 0)) { ON.vistaReal = null; sairDaMesa(); leaveGameBase(); irCalcada(); return; }   // 25/11: esperava a próxima mão: sai da mesa (03/12: para a Calçada)
   if (de === 'fila') {
     // continua na fila: volta para o painel
     const real = ON.vistaReal || ON.vista; ON.vistaReal = null; ON.vista = real;
@@ -19779,7 +19788,7 @@ $('#back').addEventListener('click', e => {
 let rz; window.addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { if (screen === 'game' && G) renderBoard(); }, 80); });
 
 // ---- Começo ----
-const APP_BUILD = '3.62.34-58d0bbf7';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
+const APP_BUILD = '3.62.35-40fab432';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') saveGame(); });
 window.addEventListener('pagehide', saveGame);
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
