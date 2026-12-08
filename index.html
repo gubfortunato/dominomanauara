@@ -4045,6 +4045,42 @@ html.leve .papo-caixa{background:var(--bg-2)}
 #abertura .ab-erro{max-width:92%;max-height:30vh;overflow:auto;margin:6px 0 0;padding:10px 12px;border-radius:12px;background:var(--bg-2);color:var(--fg);font-size:13px;line-height:1.35;text-align:left;white-space:pre-wrap;word-break:break-word}
 #abertura button{font:inherit;font-size:18px;font-weight:700;padding:12px 22px;border-radius:14px;border:0;background:var(--nos);color:var(--bg);min-width:220px}
 #abertura button.ab-seg{background:transparent;color:var(--muted);border:1.5px solid var(--line);font-weight:600}
+/* ===== 08/12 (dono: "que o jogo funcionasse somente em pé nos celulares") =====
+   Celular deitado: uma tela pedindo para virar o celular em pé, por cima de tudo (a partida continua por trás). Tablet e
+   computador continuam girando à vontade. O app instalado no Android já abre travado em pé (manifest). */
+#giraCelular{position:fixed;inset:0;z-index:2147483000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;
+  background:var(--bg);color:var(--fg);text-align:center}
+#giraCelular[hidden]{display:none}
+#giraCelular svg{width:72px;height:72px;color:var(--nos);animation:giraCel 2.2s ease-in-out infinite}
+#giraCelular b{font-family:var(--font-display);font-size:24px;line-height:1.15}
+#giraCelular span{font-size:15px;color:var(--muted);max-width:340px;line-height:1.4}
+@keyframes giraCel{0%,20%{transform:rotate(-90deg)}55%,100%{transform:rotate(0)}}
+@media (prefers-reduced-motion: reduce){#giraCelular svg{animation:none}}
+html.gira-celular body{overflow:hidden}
+/* ===== 08/12 (dono, L2: "a mesa reorganizada em torno da mão") =====
+   As pedras de cada um ganham o número. No computador, o placar vira uma faixa em cima da mesa
+   e você e a vez ficam junto da mão, embaixo dela (antes, o placar e a vez numa coluna à esquerda). O nome da mesa no começo
+   e o "Mesa oferecida por" continuam como estavam (dono, 08/12: "não altere"). */
+.seat .seat-pd{align-items:center}
+.seat .seat-pd .pd-n{margin-left:4px;padding:0 5px;min-width:16px;height:15px;border-radius:8px;box-sizing:border-box;background:rgba(0,0,0,.42);color:#fff4e2;font:800 11px/15px var(--font-body);text-align:center;font-variant-numeric:tabular-nums;letter-spacing:0}
+@media (orientation: landscape) and (min-height: 561px) and (min-aspect-ratio: 8/5) and (min-width: 1000px){
+  #scrGame.game{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;gap:6px}
+  #scrGame .score{grid-column:1;grid-row:1;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;align-self:auto;align-content:normal;gap:6px 16px;padding-top:0}
+  #scrGame .team{display:flex;align-items:center;gap:10px;order:0}
+  #scrGame .team.L{order:0} #scrGame .team.R{order:0;flex-direction:row-reverse;text-align:right}
+  #scrGame .team .bar{flex:1 1 auto;min-width:40px;max-width:220px}
+  #scrGame .team.R .bar i{margin-left:auto}
+  #scrGame .team .tturma{max-width:30%}
+  #scrGame .meta{order:0;grid-column:auto;display:flex;flex-wrap:nowrap;align-items:center;justify-content:center;gap:10px}
+  #scrGame .table{grid-column:1;grid-row:2}
+  #scrGame .me{display:grid;grid-column:1;grid-row:3;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);grid-template-areas:"eu mao .";align-items:end;column-gap:14px;row-gap:0}
+  #scrGame .me-head{grid-area:eu;justify-self:end;max-width:100%;grid-template-columns:minmax(0,1fr);justify-items:start;align-self:end;gap:6px;padding-bottom:6px}
+  #scrGame .hand{grid-area:mao}
+}
+}
+@media (orientation: landscape) and (min-height: 561px) and (min-aspect-ratio: 8/5) and (min-width: 1000px){
+  #scrGame .tnum{font-size:32px}
+}
 </style>
 </head>
 <body>
@@ -5522,6 +5558,7 @@ const TURMA = 'a turma do bairro';
 // ---- Versões ----
 // A cada publicação: acrescente a nova versão no topo. O build usa este número e o celular de todo mundo se atualiza sozinho.
 const NOVIDADES = [
+  { v: '3.62.43', data: '08/12/2026', itens: ['No celular, o jogo é só em pé: deitado, aparece o aviso para virar o celular (a partida continua por trás). Tablet e computador continuam girando.', 'As pedras de cada jogador ganharam o número ao lado das pedrinhas.', 'Computador: o placar vira uma faixa em cima da mesa e você e a vez ficam junto da mão, embaixo dela.'] },
   { v: '3.62.42', data: '08/12/2026', itens: ['Desafio das Confrarias: botão "Ver o ranking completo" no Ranking (aba Turmas) e na folha da Turma, com todas as Turmas que pontuaram (antes, só as 5 ou 10 primeiras).', 'Duas falas novas na mesa online: "Eiii, deixa eu te falar…" e "Ei mano, tu tá cunsca, né?".'] },
   { v: '3.62.41', data: '08/12/2026', itens: ['Administrador: uma conta só de sócios em todas as telas (Pagamentos, Acompanhamento, Relatório do dia, Crescimento e a lista Sócios da Calçada): a pessoa com plano valendo, sem cortesia, presente não pago, aparelho de teste ou do administrador. A lista conta todos, não só os 300 mais recentes.', 'Administrador: Jogadores separa quem abriu o app de quem jogou e de quem terminou uma partida, cada um com hoje, 7 e 30 dias.', 'Administrador: Crescimento e Relatório do dia usam os mesmos 7 dias completos, com as datas escritas; o hoje até agora fica à parte. Semana que ainda não dá para medir mostra "cedo" e a data em que completa.', 'Administrador: Assinaturas avisa a cobrança vencida (cartão que não passou) e só marca "não achada no Asaas" depois de duas falhas seguidas. Convites dizem desde quando contam.'] },
   { v: '3.62.40', data: '08/12/2026', itens: ['Contador das partidas grátis à vista: nos cartões de jogar do Início (mesa rápida, com os amigos e offline), quem não tem plano vê quantas já jogou hoje e quantas faltam, com bolinhas. Zera à meia-noite de Brasília (23h em Manaus). Quem é sócio continua vendo "★ Sócio: sem limite".', 'No Intervalo da Facul, o cartão da mesa rápida mostra as partidas do intervalo (à parte das do dia).', 'Fim da partida: as bolinhas junto de "Partida 2 de 5 de hoje". Na última partida grátis do dia, o botão "Ver planos e passe" e, ao fechar o resultado, a janela do Sócio com o Passe de 7 ou 15 dias.', 'Sala da mesa com os amigos: a conta de hoje antes da regra.'] },
@@ -19032,7 +19069,7 @@ function seatPedras(el, n) {
   n = Math.max(0, Math.min(7, n | 0));
   let pd = el.querySelector('.seat-pd');
   if (!pd) { el.insertAdjacentHTML('beforeend', '<span class="seat-pd" aria-hidden="true"></span>'); pd = el.querySelector('.seat-pd'); }
-  if (pd.dataset.n !== String(n)) { pd.dataset.n = String(n); pd.innerHTML = '<i></i>'.repeat(n); }
+  if (pd.dataset.n !== String(n)) { pd.dataset.n = String(n); pd.innerHTML = '<i></i>'.repeat(n) + (n ? `<b class="pd-n">${n}</b>` : ''); }   // 08/12 (L2): o número, sem precisar contar
 }
 // ---- Render do jogo ----
 function render() {
@@ -19843,7 +19880,7 @@ $('#back').addEventListener('click', e => {
 let rz; window.addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { if (screen === 'game' && G) renderBoard(); }, 80); });
 
 // ---- Começo ----
-const APP_BUILD = '3.62.42-70ae860d';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
+const APP_BUILD = '3.62.43-ddb1facb';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') saveGame(); });
 window.addEventListener('pagehide', saveGame);
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
@@ -22734,6 +22771,30 @@ window.__iniciou = true;   // 14/11: o script principal chegou ao fim (a tela de
     var b1=document.createElement('button');b1.type='button';b1.textContent='Tentar de novo';b1.onclick=function(){location.reload()};
     var b2=document.createElement('button');b2.type='button';b2.className='ab-seg';b2.textContent='Continuar mesmo assim';b2.onclick=sai;
     a.appendChild(pre);a.appendChild(b1);a.appendChild(b2);}catch(e){sai()}
+})();
+</script>
+<div id="giraCelular" hidden role="alert" aria-live="assertive"><svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="19" y="6" width="26" height="52" rx="5"/><path d="M29 50h6"/></svg><b>Vire o celular em pé</b><span>O Dominó Manauara se joga com o celular em pé. Se estiver numa partida, ela continua: é só virar.</span></div>
+<script>
+// 08/12 (dono): no celular, só em pé. Usa a posição da tela (não a altura da janela), para o teclado aberto em pé não contar como deitado.
+(function () {
+  const el = document.getElementById('giraCelular'); if (!el) return;
+  const S = window.screen;   // "screen" sozinho é a tela do app (home, jogo...), não a do aparelho
+  function deitado() {
+    try {
+      if (!matchMedia('(pointer: coarse)').matches) return false;
+      if (Math.min(S.width, S.height) > 600) return false;   // tablet gira à vontade
+      const t = S.orientation && S.orientation.type;
+      if (t) return t.indexOf('landscape') === 0;
+      if (typeof window.orientation === 'number') return Math.abs(window.orientation) === 90;
+      return innerWidth > innerHeight && innerHeight < 500;
+    } catch (e) { return false; }
+  }
+  function ver() { const d = deitado(); if (el.hidden === d) { el.hidden = !d; document.documentElement.classList.toggle('gira-celular', d); } }
+  ver();
+  try { if (S.orientation && S.orientation.addEventListener) S.orientation.addEventListener('change', ver); } catch (e) {}
+  addEventListener('orientationchange', () => setTimeout(ver, 60)); addEventListener('resize', ver);
+  // o app instalado tenta travar em pé (só funciona onde o navegador deixa)
+  try { if (matchMedia('(display-mode: standalone)').matches && S.orientation && S.orientation.lock) S.orientation.lock('portrait').catch(() => {}); } catch (e) {}
 })();
 </script>
 </body>
