@@ -9,6 +9,7 @@
 //    muda o que quiser e toca em "Responder no app".
 import { avisarDono } from './pessoa.js';
 import { LIMITE, bonusValendo, promoAte } from './planos.js';
+import { contarSocios } from './socios.js';   // 08/12: a conta única de sócios
 
 const MANAUS = 4 * 3600000, DIA = 86400000;
 const diaManaus = t => new Date(t - MANAUS).toISOString().slice(0, 10);
@@ -22,7 +23,8 @@ async function todos(env, q, ...a) { try { return (await env.DB.prepare(q).bind(
 // ---------- 1) Relatório do dia ----------
 export async function montarRelatorio(env, dia) {
   const ini = inicioDia(dia), fim = ini + DIA, agora = Date.now();
-  const dias7 = []; for (let k = 7; k >= 1; k--) dias7.push(diaManaus(ini - k * DIA + 1));   // os 7 dias antes
+  // 08/12 (dono: duas médias de 7 dias diferentes): a média é a dos 7 dias que terminam no dia do relatório, a mesma do Crescimento
+  const dias7 = []; for (let k = 6; k >= 0; k--) dias7.push(diaManaus(ini - k * DIA + 1));
   const pessoas = (await um(env, 'SELECT COUNT(DISTINCT aparelho) AS n FROM acessos_hora WHERE dia = ?', dia)).n || 0;
   const pessoas7 = await todos(env, `SELECT dia, COUNT(DISTINCT aparelho) AS n FROM acessos_hora WHERE dia IN (${dias7.map(() => '?').join(',')}) GROUP BY dia`, ...dias7);
   const novos = (await um(env, 'SELECT COUNT(*) AS n FROM jogadores WHERE semente = 0 AND primeiro >= ? AND primeiro < ?', ini, fim)).n || 0;
@@ -30,7 +32,7 @@ export async function montarRelatorio(env, dia) {
   const vivo7 = await todos(env, `SELECT dia, partidas FROM vivo_dia WHERE dia IN (${dias7.map(() => '?').join(',')})`, ...dias7);
   const pico = await um(env, 'SELECT hora, maximo FROM pico_hora WHERE dia = ? ORDER BY maximo DESC, em ASC LIMIT 1', dia);
   const vendasL = await todos(env, "SELECT produto, COUNT(*) AS n, SUM(valor) AS total FROM pedidos WHERE status = 'pago' AND pago_em >= ? AND pago_em < ? GROUP BY produto", ini, fim);
-  const socios = (await um(env, 'SELECT COUNT(DISTINCT codigo) AS n FROM planos WHERE ate > ? AND aparelho NOT IN (SELECT aparelho FROM cortesias) AND NOT EXISTS (SELECT 1 FROM presentes_dono g WHERE g.aparelho = planos.aparelho AND g.ate = planos.ate AND g.tirado IS NULL AND NOT EXISTS (SELECT 1 FROM pedidos d WHERE d.aparelho = g.aparelho AND d.status = \'pago\'))', agora)).n || 0;
+  const socios = (await contarSocios(env, agora)).pessoas;   // 08/12: a conta única, na hora em que o relatório é feito (sociosEm)
   const acabaram = (await um(env, 'SELECT COUNT(*) AS n FROM planos WHERE ate >= ? AND ate < ? AND ate < ? AND aparelho NOT IN (SELECT aparelho FROM cortesias) AND NOT EXISTS (SELECT 1 FROM presentes_dono g WHERE g.aparelho = planos.aparelho AND g.ate = planos.ate AND g.tirado IS NULL AND NOT EXISTS (SELECT 1 FROM pedidos d WHERE d.aparelho = g.aparelho AND d.status = \'pago\'))', ini, fim, agora)).n || 0;
   const msgs = (await um(env, "SELECT COUNT(*) AS n FROM mensagens WHERE criado_em >= ? AND criado_em < ? AND tipo <> 'patrocinio'", ini, fim)).n || 0;
   const pendentes = (await um(env, "SELECT COUNT(*) AS n FROM mensagens WHERE status = 'novo' AND tipo <> 'patrocinio'")).n || 0;
@@ -40,10 +42,11 @@ export async function montarRelatorio(env, dia) {
   const burlas = (await um(env, 'SELECT COUNT(DISTINCT aparelho) AS n FROM burlas WHERE dia = ?', dia)).n || 0;
   const convites = (await um(env, 'SELECT COUNT(*) AS n FROM convites WHERE em >= ? AND em < ?', ini, fim)).n || 0;
   const robo = await um(env, 'SELECT versao, ganho FROM robo_pesos WHERE ativo = 1 AND em >= ? AND em < ? ORDER BY versao DESC LIMIT 1', ini, fim);   // 13/11
-  const media = l => { const v = l.map(x => Number(x.n != null ? x.n : x.partidas) || 0).filter(x => x > 0); return v.length ? Math.round(v.reduce((s, x) => s + x, 0) / v.length) : 0; };
+  const media = (l, casas) => { const v = l.map(x => Number(x.n != null ? x.n : x.partidas) || 0).filter(x => x > 0), f = casas ? 10 : 1; return v.length ? Math.round(f * v.reduce((s, x) => s + x, 0) / v.length) / f : 0; };
   const vendas = { n: vendasL.reduce((s, x) => s + (x.n || 0), 0), total: Math.round(100 * vendasL.reduce((s, x) => s + (Number(x.total) || 0), 0)) / 100, produtos: vendasL.map(x => ({ p: x.produto, n: x.n, total: Number(x.total) || 0 })) };
   const r = {
-    dia, pessoas, pessoasMedia: media(pessoas7), novos, partidas: (vivo && vivo.partidas) || 0, partidasMedia: media(vivo7), galos: (vivo && vivo.galos) || 0,
+    v: 2, janela: { de: dias7[0], ate: dias7[dias7.length - 1] }, sociosEm: agora,   // 08/12
+    dia, pessoas, pessoasMedia: media(pessoas7, 1), novos, partidas: (vivo && vivo.partidas) || 0, partidasMedia: media(vivo7), galos: (vivo && vivo.galos) || 0,
     pico: pico && pico.maximo ? { hora: pico.hora, n: pico.maximo } : null, vendas, socios, acabaram,
     mensagens: { novas: msgs, pendentes, respondidas }, fraude: { bloqueios, vigia, burlas }, convites,
     robo: robo && robo.versao ? { versao: robo.versao, ganho: robo.ganho } : null
@@ -79,7 +82,8 @@ export async function donoRelatorio(req, env, origin, h) {
   if (!(await h.ehDono(req, env))) return h.json({ erro: 'nao-autorizado' }, 401, origin);
   const agora = Date.now(), ontem = diaManaus(agora - DIA), hoje = diaManaus(agora);
   let lista = (await todos(env, 'SELECT dia, dados FROM relatorios ORDER BY dia DESC LIMIT 7')).map(x => { try { return JSON.parse(x.dados); } catch (e) { return null; } }).filter(Boolean);
-  if (!lista.length || lista[0].dia !== ontem) lista = [await montarRelatorio(env, ontem), ...lista.filter(x => x.dia !== ontem)].slice(0, 7);
+  // 08/12: o de ontem feito antes da média nova (sem v: 2) é refeito na hora, para as duas médias baterem já
+  if (!lista.length || lista[0].dia !== ontem || !lista[0].v) lista = [await montarRelatorio(env, ontem), ...lista.filter(x => x.dia !== ontem)].slice(0, 7);
   const parcial = await montarRelatorio(env, hoje);
   return h.json({ hoje: parcial, dias: lista }, 200, origin);
 }

@@ -2,7 +2,8 @@
 // partidas por jogador, horários de acesso e picos, novos por dia, quem voltou e outros números de acompanhamento.
 // Tudo sai do aviso de "app aberto" (presença), que o app já manda a cada minuto. Só o código aleatório do aparelho e
 // contagens: sem apelido, sem foto, sem endereço. O horário é o de Manaus.
-import { produtoDoPedido } from './pagamentos.js';   // 17/11: o tempo de sócio de cada pagamento (curvas do painel)
+import { produtoDoPedido } from './pagamentos.js';
+import { contarSocios } from './socios.js';   // 08/12: a conta única de sócios   // 17/11: o tempo de sócio de cada pagamento (curvas do painel)
 const MANAUS = -4 * 3600000, DIA = 86400000;
 const idOk = v => /^[a-z0-9-]{8,40}$/i.test(String(v || '')) && !/^teste-/.test(String(v));
 const inteiro = v => { const n = Math.floor(Number(v)); return Number.isFinite(n) && n >= 0 && n < 1e6 ? n : null; };
@@ -89,7 +90,9 @@ export async function donoNumeros(req, env, origin, h) {
       FROM jogadores WHERE semente = 0 AND primeiro >= ? AND primeiro < ?`, inicio(d30[0]), inicio(diaDe(agora - DIA)));
   const part7 = await um('SELECT SUM(n) AS n, COUNT(DISTINCT aparelho) AS jogadores FROM partidas_dia WHERE dia >= ?', d7[0]);
   const ativosDias7 = await um('SELECT COUNT(*) AS n FROM (SELECT DISTINCT dia, aparelho FROM acessos_hora WHERE dia >= ?)', d7[0]);
-  const socios = await um('SELECT COUNT(DISTINCT codigo) AS n, COUNT(*) AS aparelhos FROM planos WHERE ate > ? AND aparelho NOT IN (SELECT aparelho FROM cortesias) AND NOT EXISTS (SELECT 1 FROM presentes_dono g WHERE g.aparelho = planos.aparelho AND g.ate = planos.ate AND g.tirado IS NULL AND NOT EXISTS (SELECT 1 FROM pedidos d WHERE d.aparelho = g.aparelho AND d.status = \'pago\'))', agora);   // sem o dono e a Erika
+  const soc = await contarSocios(env, agora), socios = { n: soc.pessoas, aparelhos: soc.aparelhos };   // 08/12: a conta única (sem teste e sem os aparelhos do dono)
+  // 08/12 (dono: "jogaram" contava quem abriu o app): quem terminou ao menos uma partida (offline ou online) hoje, em 7 e em 30 dias
+  const termin = await um('SELECT COUNT(DISTINCT CASE WHEN dia = ? THEN aparelho END) AS hoje, COUNT(DISTINCT CASE WHEN dia >= ? THEN aparelho END) AS d7, COUNT(DISTINCT aparelho) AS d30 FROM partidas_dia WHERE dia >= ?', hoje, d7[0], d30[0]);
   const mesas = await um('SELECT SUM(criado_em >= ?) AS hoje, SUM(criado_em >= ?) AS d7 FROM mesas_criadas', inicio(hoje), inicio(d7[0]));
   // "Hoje no Dominó Manauara" (desde a 3.24): partidas terminadas por dia, offline e online (cada partida uma vez só)
   const vivo = await todos('SELECT dia, partidas, galos, carrocas FROM vivo_dia WHERE dia >= ?', d30[0]);
@@ -104,6 +107,7 @@ export async function donoNumeros(req, env, origin, h) {
     agora, hoje,
     total: { abriram: tot.abriram || 0, jogaram: tot.jogaram || 0, desdeContagem: tot.desde_contagem || 0, primeiroRegistro: tot.primeiro_registro || null },
     ativos: { hoje: ativos.hoje || 0, d7: ativos.d7 || 0, d30: ativos.d30 || 0 },
+    terminaram: { hoje: termin.hoje || 0, d7: termin.d7 || 0, d30: termin.d30 || 0 },   // 08/12
     novos: { hoje: novosM[hoje] || 0, d7: d7.reduce((s, d) => s + (novosM[d] || 0), 0) },
     partidas: {
       total: tot.partidas || 0, jogadores: tot.com_partida || 0,
@@ -202,11 +206,13 @@ export async function donoCrescimento(req, env, origin, h, url) {
     const ini = inicio(new Date(Date.parse(seg0 + 'T00:00:00Z') + w * 7 * DIA).toISOString().slice(0, 10)), fim = ini + 7 * DIA;
     const l = novosL.filter(x => x.primeiro >= ini && x.primeiro < fim);
     const velhos = l.filter(x => x.primeiro <= agora - 7 * DIA);   // só quem chegou há 7 dias ou mais pode ter "ficado"
+    // 08/12 (dono): a turma só tem "ficou 7 dias" quando todos da semana já tiveram 7 dias (antes disso aparecia 0% ou um número que ainda sobe)
+    const completa = ini + 14 * DIA
     const at = atM[w] || {};
     semanas.push({
       ini: diaDe(ini), atual: fim > agora, novos: l.length, jogaram: l.filter(x => x.jogou).length,
       voltaram: l.filter(x => diaDe(x.ultimo) > diaDe(x.primeiro)).length,
-      ficaram: velhos.filter(x => x.ultimo - x.primeiro >= 7 * DIA).length, podiamFicar: velhos.length,
+      ficaram: velhos.filter(x => x.ultimo - x.primeiro >= 7 * DIA).length, podiamFicar: velhos.length, cedo: agora < completa, completa: diaDe(completa),
       pediram: l.filter(x => pediram.has(x.aparelho)).length, pagaram: l.filter(x => primeiroPago.has(x.aparelho)).length,
       ativos: at.ativos || 0, voltaramSemana: fim + 7 * DIA > agora ? null : (at.voltaram || 0)   // só com a semana seguinte inteira
     });
@@ -232,12 +238,18 @@ export async function donoCrescimento(req, env, origin, h, url) {
   const curC = ult(8).slice(0, 7), antC = ult(15).slice(0, 7);   // 7 dias completos (sem hoje) e os 7 de antes
   const ret = semanas.filter(s => s.voltaramSemana != null && s.ativos > 0);
   const ultRet = ret.length ? ret[ret.length - 1] : null;
+  // 08/12 (dono): tudo nos mesmos 7 dias completos (sem hoje) contra os 7 de antes, com as datas; hoje até agora fica à parte.
+  // Os sócios de agora vêm da conta única; a variação em 7 dias, das curvas (pagamentos), que guardam a história.
+  const socAgora = (await contarSocios(env, agora)).pessoas, socVar = sociosEm(agora) - sociosEm(agora - 7 * DIA);
+  if (dias.length) dias[dias.length - 1].socios = socAgora;
   const resumo = {
-    novos: soma(cur, novosM), novosAnt: soma(ant, novosM),
+    janela: { de: curC[0], ate: curC[curC.length - 1], antDe: antC[0], antAte: antC[antC.length - 1] },
+    hoje: { novos: novosM[hoje] || 0, receita: receitaM[hoje] || 0, ativos: ativosM[hoje] || 0 },
+    novos: soma(curC, novosM), novosAnt: soma(antC, novosM),
     ativosMedia: media(curC, ativosM), ativosMediaAnt: media(antC, ativosM),
-    socios: sociosEm(agora), socios7: sociosEm(agora - 7 * DIA),
-    entraram: soma(cur, entraramM) + soma(cur, voltouM), sairam: soma(cur, sairamM),
-    receita: soma(cur, receitaM), receitaAnt: soma(ant, receitaM),
+    socios: socAgora, socios7: socAgora - socVar, sociosVar: socVar,
+    entraram: soma(curC, entraramM) + soma(curC, voltouM), sairam: soma(curC, sairamM),
+    receita: soma(curC, receitaM), receitaAnt: soma(antC, receitaM),
     retencao: ultRet ? { semana: ultRet.ini, ativos: ultRet.ativos, voltaram: ultRet.voltaramSemana } : null,
     sociosTotal: primeiroPago.size
   };

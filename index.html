@@ -3770,6 +3770,8 @@ body.papo-aberto{overflow:hidden}
 #board .zone.nao{opacity:0;pointer-events:none}   /* 03/11: ponta onde a pedra arrastada não encaixa (só para a conta de onde soltou) */
 /* 03/11: números do administrador (do nosso servidor) */
 .dn-num{display:flex;flex-direction:column;gap:18px}
+#dnPag .mt-nums b{font-size:clamp(16px,5vw,21px);white-space:nowrap}   /* 08/12: os três valores lado a lado sem se encostar no celular */
+.dn-sub{margin:12px 0 -2px;font-size:12.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;opacity:.75}
 .dn-hero{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
 .dn-hero b{font-family:var(--font-display);font-weight:400;font-size:52px;line-height:1}
 .dn-hero small{font-size:16px;font-weight:600}
@@ -4544,8 +4546,11 @@ html.leve .papo-caixa{background:var(--bg-2)}
       <p class="dn-err" id="dnNumErr" hidden></p>
       <div class="mytreino wood">
         <span class="ck">Jogadores</span>
-        <div class="dn-hero"><b id="dnnJogaram">–</b><small>já jogaram desde o início</small></div>
-        <div class="mt-nums dn-3"><div><b id="dnnAtHoje">–</b><small>jogaram hoje</small></div><div><b id="dnnAt7">–</b><small>em 7 dias</small></div><div><b id="dnnAt30">–</b><small>em 30 dias</small></div></div>
+        <div class="dn-hero"><b id="dnnJogaram">–</b><small id="dnnJogaramTx">já jogaram desde o início (pelo menos uma mão)</small></div>
+        <p class="dn-sub">Abriram o app</p>
+        <div class="mt-nums dn-3"><div><b id="dnnAtHoje">–</b><small>hoje</small></div><div><b id="dnnAt7">–</b><small>em 7 dias</small></div><div><b id="dnnAt30">–</b><small>em 30 dias</small></div></div>
+        <p class="dn-sub">Terminaram uma partida</p>
+        <div class="mt-nums dn-3"><div><b id="dnnTermHoje">–</b><small>hoje</small></div><div><b id="dnnTerm7">–</b><small>em 7 dias</small></div><div><b id="dnnTerm30">–</b><small>em 30 dias</small></div></div>
         <div class="mt-nums dn-3"><div><b id="dnnNovosHoje">–</b><small>novos hoje</small></div><div><b id="dnnNovos7">–</b><small>novos em 7 dias</small></div><div><b id="dnnVoltaram">–</b><small>dos novos voltaram</small></div></div>
         <small class="dn-nota" id="dnnNota"></small>
       </div>
@@ -4630,7 +4635,7 @@ html.leve .papo-caixa{background:var(--bg-2)}
     </div>
     <div class="dn-list wood dn-pag" id="dnPag" hidden>
       <span class="ck">Sócios e planos</span>
-      <div class="mt-nums dn-3"><div><b id="dnPagMes">R$ 0</b><small>este mês</small></div><div><b id="dnPagAtivos">0</b><small>planos ativos</small></div><div><b id="dnPagTotal">R$ 0</b><small>desde o início</small></div></div>
+      <div class="mt-nums dn-3"><div><b id="dnPagMes">R$ 0</b><small>este mês</small></div><div><b id="dnPagAtivos">0</b><small>sócios ativos</small></div><div><b id="dnPagTotal">R$ 0</b><small>desde o início</small></div></div>
       <ul class="dn-paglista" id="dnPagLista"></ul>
       <p class="dn-assin" id="dnPagAssin" hidden></p>
       <p class="dn-pagaviso" id="dnPagAviso" hidden>Pagamentos desligados: falta cadastrar a chave do Asaas (ASAAS_API_KEY) nos segredos do GitHub.</p>
@@ -5516,6 +5521,7 @@ const TURMA = 'a turma do bairro';
 // ---- Versões ----
 // A cada publicação: acrescente a nova versão no topo. O build usa este número e o celular de todo mundo se atualiza sozinho.
 const NOVIDADES = [
+  { v: '3.62.41', data: '08/12/2026', itens: ['Administrador: uma conta só de sócios em todas as telas (Pagamentos, Acompanhamento, Relatório do dia, Crescimento e a lista Sócios da Calçada): a pessoa com plano valendo, sem cortesia, presente não pago, aparelho de teste ou do administrador. A lista conta todos, não só os 300 mais recentes.', 'Administrador: Jogadores separa quem abriu o app de quem jogou e de quem terminou uma partida, cada um com hoje, 7 e 30 dias.', 'Administrador: Crescimento e Relatório do dia usam os mesmos 7 dias completos, com as datas escritas; o hoje até agora fica à parte. Semana que ainda não dá para medir mostra "cedo" e a data em que completa.', 'Administrador: Assinaturas avisa a cobrança vencida (cartão que não passou) e só marca "não achada no Asaas" depois de duas falhas seguidas. Convites dizem desde quando contam.'] },
   { v: '3.62.40', data: '08/12/2026', itens: ['Contador das partidas grátis à vista: nos cartões de jogar do Início (mesa rápida, com os amigos e offline), quem não tem plano vê quantas já jogou hoje e quantas faltam, com bolinhas. Zera à meia-noite de Brasília (23h em Manaus). Quem é sócio continua vendo "★ Sócio: sem limite".', 'No Intervalo da Facul, o cartão da mesa rápida mostra as partidas do intervalo (à parte das do dia).', 'Fim da partida: as bolinhas junto de "Partida 2 de 5 de hoje". Na última partida grátis do dia, o botão "Ver planos e passe" e, ao fechar o resultado, a janela do Sócio com o Passe de 7 ou 15 dias.', 'Sala da mesa com os amigos: a conta de hoje antes da regra.'] },
   { v: '3.62.39', data: '08/12/2026', itens: ['Segunda é de Lei: o relógio da Calçada ("termina em") agora conta até as 23h, e não mais até as 22h.', 'O lembrete para quem sumiu, na segunda, agora diz das 19h às 23h.'] },
   { v: '3.62.38', data: '03/12/2026', itens: ['A tela de abertura (Carregando e Atualizando o jogo) ficou sem a coroa de Natal em volta do ícone.'] },
@@ -7298,9 +7304,11 @@ async function dnNumeros() {
   const pct = (a, b) => b ? Math.round(100 * a / b) + '%' : '–';
   $('#dnnJogaram').textContent = fmtN(j.total.jogaram);
   $('#dnnAtHoje').textContent = fmtN(j.ativos.hoje); $('#dnnAt7').textContent = fmtN(j.ativos.d7); $('#dnnAt30').textContent = fmtN(j.ativos.d30);
+  { const t = j.terminaram || {}; $('#dnnTermHoje').textContent = fmtN(t.hoje); $('#dnnTerm7').textContent = fmtN(t.d7); $('#dnnTerm30').textContent = fmtN(t.d30); }   // 08/12
+  $('#dnnJogaramTx').textContent = `já jogaram desde o início (pelo menos uma mão) · ${fmtN(j.total.abriram)} abriram o app`;
   $('#dnnNovosHoje').textContent = fmtN(j.novos.hoje); $('#dnnNovos7').textContent = fmtN(j.novos.d7);
   $('#dnnVoltaram').textContent = pct(j.voltaram.voltaram, j.voltaram.n);
-  $('#dnnNota').textContent = `Contados pelo código de cada aparelho. Quem jogou antes de 03/11 entra quando abre o app de novo (ou se já jogou online, é sócio ou guardou o progresso). "Voltaram": dos novos dos últimos 30 dias, quantos abriram o app em outro dia. ${fmtN(j.total.abriram)} aparelhos abriram o app.`;
+  $('#dnnNota').textContent = `Tudo pelo código de cada aparelho, não por pessoa (quem usa dois celulares conta duas vezes). "Abriram": o app aberto no período, jogando ou não. "Já jogaram": pelo menos uma mão desde o início. "Terminaram uma partida": fecharam uma partida, offline ou online, no período. Quem jogou antes de 03/11 entra quando abre o app de novo. "Voltaram": dos novos dos últimos 30 dias, quantos abriram o app em outro dia.`;
   const P = j.partidas;
   $('#dnnMedia').textContent = dnDec(P.media);
   $('#dnnMedia').nextElementSibling.textContent = P.jogadores ? `por jogador, desde o início (${fmtN(P.jogadores)} jogadores)` : 'por jogador, desde o início';
@@ -10387,6 +10395,7 @@ async function dnAssinCarregar(conferir) {
     const r = await fetch(CONFIG.api + '/dono/assinaturas' + (conferir ? '?conferir=1' : ''), { headers: { 'x-admin-key': dono.admin } });
     if (!r.ok) { box.hidden = true; return; }
     const j = await r.json(), l = j.lista || [];
+    l.forEach(x => { x.notas = (x.alertas || []).filter(a => a.k === 'sem-resposta'); x.alertas = (x.alertas || []).filter(a => a.k !== 'sem-resposta'); });   // 08/12: o Asaas não respondeu uma vez: nota, não alerta
     const ativas = l.filter(x => x.status === 'ativa'), comAl = l.filter(x => (x.alertas || []).length), graves = l.filter(x => (x.alertas || []).some(a => DN_ASSIN_GRAVE.includes(a.k)));
     $('#dnAssinR').innerHTML = `<b>${ativas.length}</b> ${ativas.length === 1 ? 'assinatura ativa' : 'assinaturas ativas'} · ` + (graves.length ? `<span class="dn-alerta">${graves.length} com risco de cobrar errado</span>` : comAl.length ? `<span class="dn-alerta">${comAl.length} fora do prometido</span>` : 'tudo conforme o prometido');
     const cic = { apm: ['mês', 'meses'], ap3: ['trimestre', 'trimestres'], ap12: ['ano', 'anos'] };
@@ -10399,6 +10408,7 @@ async function dnAssinCarregar(conferir) {
         + `<small>${x.status === 'ativa' ? 'Ativa' : x.status === 'cancelada' ? 'Cancelada' : esc(x.status)} no jogo · ${x.asaas ? 'Asaas: ' + esc(x.asaas === 'ACTIVE' ? 'ativa' : x.asaas === 'INACTIVE' ? 'parada' : x.asaas === 'APAGADA' ? 'cancelada' : x.asaas.toLowerCase()) : 'ainda não conferida'} · pagas: ${x.pagasAsaas != null ? x.pagasAsaas : x.pagos}</small>`
         + `<small>${esc(promo)}</small>${prox ? `<small>${esc(prox)}</small>` : ''}${ven ? `<small>A vencer: ${esc(ven)}</small>` : ''}`
         + (al.length ? al.map(a => `<span class="da-al">${DN_ASSIN_GRAVE.includes(a.k) ? '🚨' : '⚠️'} ${esc(a.t)}</span>`).join('') : (x.conferida ? '<span class="da-al da-ok">✓ Conforme o prometido</span>' : ''))
+        + (x.notas || []).map(a => `<small>${esc(a.t)}</small>`).join('')
         + (x.conferida ? `<small>Conferida ${esc(dataBR(x.conferida))} ${new Date(x.conferida).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit', timeZone: 'America/Manaus' })}</small>` : '') + '</li>';
     }).join('') || '<li><span>Nenhuma assinatura ainda.</span></li>';
   } catch (e) { box.hidden = true; }
@@ -10415,7 +10425,7 @@ async function dnApoiadoresCarregar() {
   try {
     const r = await fetch(CONFIG.api + '/dono/apoiadores', { headers: { 'x-admin-key': dono.admin } });
     if (!r.ok) throw new Error('http');
-    const j = await r.json(); DN_AP.lista = j.lista || []; DN_AP.agora = j.agora || Date.now();
+    const j = await r.json(); DN_AP.lista = j.lista || []; DN_AP.agora = j.agora || Date.now(); DN_AP.contagem = j.contagem || null;
     dnApoiadoresMostrar();
   } catch (e) { $('#dnApoiadoresLista').innerHTML = '<li class="dn-jog-vazio">Não deu para carregar agora.</li>'; }
 }
@@ -10423,9 +10433,10 @@ function dnApoiadoresMostrar() {
   const agora = DN_AP.agora || Date.now(), l = DN_AP.lista;
   const ativo = x => x.ate && x.ate > agora && !x.cortesia && !x.presente;   // pagando: é o que entra no número (17/11: presente do dono também não)
   const socio = x => x.ate && x.ate > agora;   // 10/11 (pedido do dono): cortesia aparece como sócio na lista
-  const ativos = l.filter(ativo).length, pagaram = l.filter(x => x.n > 0).length, cort = l.filter(x => x.cortesia).length;
+  // 08/12 (dono): o topo vem da conta única do servidor (antes saía só das 300 linhas mais recentes)
+  const C = DN_AP.contagem, ativos = C ? C.ativos : l.filter(ativo).length, pagaram = C ? C.jaPagaram : l.filter(x => x.n > 0).length, cort = C ? C.cortesias : l.filter(x => x.cortesia).length;
   $('#dnApoiadoresK').textContent = `Sócios da Calçada · ${ativos} com plano ativo`;
-  $('#dnApoiadoresR').textContent = `${pagaram} ${pagaram === 1 ? 'pessoa já foi sócia' : 'pessoas já foram sócias'}${cort ? ` · ${cort} de cortesia` : ''}.`;
+  $('#dnApoiadoresR').textContent = `${pagaram} ${pagaram === 1 ? 'aparelho já pagou' : 'aparelhos já pagaram'} alguma vez${cort ? ` · ${cort} de cortesia` : ''}. Sócio aqui é só quem pagou: presentes, cortesias e os aparelhos do administrador ficam de fora.`;
   const busca = (($('#dnApBusca') || {}).value || '').trim().toLowerCase();   // 10/11: achar um sócio pelo nome
   const vis = l.filter(x => (DN_AP.f === 'ativos' ? socio(x) : DN_AP.f === 'antigos' ? !socio(x) && x.n > 0 : true) && (!busca || String(x.nome || '').toLowerCase().includes(busca)));
   $('#dnApoiadoresLista').innerHTML = vis.length ? vis.map(x => {
@@ -10549,10 +10560,10 @@ async function dnRelCarregar() {
     $('#dnRelR').innerHTML = `<b>Ontem, ${dm(r.dia)}</b> · aviso no celular às 9h`;
     const linha = (k, v, s) => `<li><span class="dr-k">${k}</span><span class="dr-v">${v}${s ? `<small>${s}</small>` : ''}</span></li>`;
     $('#dnRelCorpo').innerHTML = `<ul class="dr-lista">
-      ${linha('👥 Pessoas', `${r.pessoas}${seta(r.pessoas, r.pessoasMedia)}`, `${n(r.novos, 'nova', 'novas')}${r.pessoasMedia ? ` · média dos 7 dias: ${r.pessoasMedia}` : ''}${r.pico ? ` · pico de ${r.pico.n} às ${r.pico.hora}h` : ''}`)}
+      ${linha('👥 Pessoas', `${r.pessoas}${seta(r.pessoas, r.pessoasMedia)}`, `${n(r.novos, 'nova', 'novas')}${r.pessoasMedia ? ` · média ${r.janela ? `de ${dm(r.janela.de)} a ${dm(r.janela.ate)}` : 'dos 7 dias'}: ${dnDec(r.pessoasMedia)}` : ''}${r.pico ? ` · pico de ${r.pico.n} às ${r.pico.hora}h` : ''}`)}
       ${linha('🎲 Partidas', `${r.partidas}${seta(r.partidas, r.partidasMedia)}`, `${r.partidasMedia ? `média: ${r.partidasMedia}` : ''}${r.galos ? ` · ${n(r.galos, 'galo', 'galos')}` : ''}`)}
       ${linha('💰 Vendas', vendas(r), prod)}
-      ${linha('★ Sócios', String(r.socios), r.acabaram ? `${n(r.acabaram, 'plano acabou', 'planos acabaram')} ontem sem renovar` : 'ativos agora')}
+      ${linha('★ Sócios', String(r.socios), (r.acabaram ? `${n(r.acabaram, 'plano acabou', 'planos acabaram')} ontem sem renovar · ` : '') + (r.sociosEm ? `contados às ${new Date(r.sociosEm).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit', timeZone: 'America/Manaus' })} de ${new Date(r.sociosEm - 4 * 3600000).toISOString().slice(8, 10)}/${new Date(r.sociosEm - 4 * 3600000).toISOString().slice(5, 7)}` : 'ativos agora'))}
       ${linha('✉️ Suporte', `${n(r.mensagens.novas, 'mensagem', 'mensagens')}`, `${r.mensagens.respondidas} ${r.mensagens.respondidas === 1 ? 'resposta enviada' : 'respostas enviadas'} · ${r.mensagens.pendentes} esperando agora`)}
       ${linha('🚫 Fraude', `${n(r.fraude.bloqueios, 'bloqueio', 'bloqueios')}`, `${n(r.fraude.vigia, 'apelido', 'apelidos')} em vigia · ${n(r.fraude.burlas, 'aparelho barrado', 'aparelhos barrados')}`)}
       ${linha('🤝 Convites', n(r.convites, 'amigo novo', 'amigos novos'), 'chegaram pelo link de uma mesa')}
@@ -10590,7 +10601,7 @@ async function dnQuartaCarregar() {
   try {
     const j = await dnMsgPedir('/dono/quarta'), c = j.convites || {};
     const n = (k, um, varios) => `${k} ${k === 1 ? um : varios}`;
-    $('#dnQuartaR').textContent = `Últimos 30 dias: ${n(c.novos || 0, 'amigo novo chegou', 'amigos novos chegaram')} pelo link de uma mesa (${c.naQuarta || 0} na Quarta) · ${c.voltaram || 0} ${c.voltaram === 1 ? 'voltou' : 'voltaram'} em outro dia · ${n(c.socios || 0, 'virou sócio', 'viraram sócio')}.`;
+    $('#dnQuartaR').textContent = `${c.desde && c.janela && c.desde > c.janela ? `Desde ${c.desde.slice(8, 10)}/${c.desde.slice(5, 7)}, quando a contagem começou` : 'Últimos 30 dias'}: ${n(c.novos || 0, 'amigo novo chegou', 'amigos novos chegaram')} pelo link de uma mesa (${c.naQuarta || 0} na Quarta) · ${c.voltaram || 0} ${c.voltaram === 1 ? 'voltou' : 'voltaram'} em outro dia · ${n(c.socios || 0, 'virou sócio', 'viraram sócio')}.`;
     const dm = d => d.slice(8, 10) + '/' + d.slice(5, 7);
     const prox = (() => { const t = new Date(Date.now() - 4 * 3600000); const add = (3 - t.getUTCDay() + 7) % 7 || (t.getUTCHours() >= 23 ? 7 : 0); t.setUTCDate(t.getUTCDate() + add); return t.toISOString().slice(0, 10); })();
     const itens = (j.quartas || []).map(q => `<li><span class="dn-jog-t"><b>Quarta, ${dm(q.dia)}</b><small>${esc(`${n(q.pessoas, 'pessoa sem plano jogou', 'pessoas sem plano jogaram')} ${n(q.partidas, 'partida', 'partidas')} na mesa de um sócio · ${n(q.novos, 'amigo novo', 'amigos novos')} (${q.voltaram} ${q.voltaram === 1 ? 'voltou' : 'voltaram'}, ${n(q.socios, 'virou sócio', 'viraram sócio')})`)}</small></span></li>`);
@@ -19811,7 +19822,7 @@ $('#back').addEventListener('click', e => {
 let rz; window.addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { if (screen === 'game' && G) renderBoard(); }, 80); });
 
 // ---- Começo ----
-const APP_BUILD = '3.62.40-0170439e';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
+const APP_BUILD = '3.62.41-e2795364';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') saveGame(); });
 window.addEventListener('pagehide', saveGame);
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
@@ -21829,10 +21840,13 @@ function dnCrDesenhar() {
   // resumo da semana
   const kpi = (rot, val, sub) => `<div class="dn-cr-kpi"><small>${rot}</small><b>${val}</b>${sub}</div>`;
   const ret = r.retencao;
+  // 08/12 (dono): a janela escrita (7 dias completos contra os 7 de antes) e o hoje até agora à parte
+  { const jn = $('#dnCresc .dn-cr-sub'), J = r.janela, H = r.hoje;
+    if (jn && J) jn.textContent = `${dnDM(J.de)} a ${dnDM(J.ate)} (7 dias completos) contra ${dnDM(J.antDe)} a ${dnDM(J.antAte)}.${H ? ` Hoje até agora: ${plural(H.novos, 'novo', 'novos')} · ${brl(H.receita)} em vendas.` : ''}`; }
   $('#dnCrKpis').innerHTML = [
     kpi('Novos jogadores', fmtN(r.novos), crVar(r.novos, r.novosAnt, fmtN)),
     kpi('Ativos por dia (média)', dnDec(r.ativosMedia), crVar(r.ativosMedia, r.ativosMediaAnt, dnDec)),
-    kpi('Sócios pagantes agora', fmtN(r.socios), `<i>${r.socios - r.socios7 >= 0 ? `<span class="sobe">▲ ${r.socios - r.socios7}</span>` : `<span class="desce">▼ ${r.socios7 - r.socios}</span>`} em 7 dias · ${plural(r.entraram, 'entrou', 'entraram')}, ${plural(r.sairam, 'saiu', 'saíram')}</i>`),
+    kpi('Sócios pagantes agora', fmtN(r.socios), `<i>${(r.sociosVar != null ? r.sociosVar : r.socios - r.socios7) >= 0 ? `<span class="sobe">▲ ${r.sociosVar != null ? r.sociosVar : r.socios - r.socios7}</span>` : `<span class="desce">▼ ${r.sociosVar != null ? -r.sociosVar : r.socios7 - r.socios}</span>`} em 7 dias · ${plural(r.entraram, 'entrou', 'entraram')}, ${plural(r.sairam, 'saiu', 'saíram')}</i>`),
     kpi('Vendas', brl(r.receita), crVar(r.receita, r.receitaAnt, brl)),
     kpi('Novos que viraram sócios', crPct(f.pagaram, f.novos), `<i>${fmtN(f.pagaram)} de ${fmtN(f.novos)} novos em 30 dias</i>`),
     kpi('Voltaram na semana seguinte', ret ? crPct(ret.voltaram, ret.ativos) : '–', `<i>${ret ? `de quem jogou na semana de ${dnDM(ret.semana)}` : 'aparece quando houver 2 semanas inteiras'}</i>`)
@@ -21862,7 +21876,7 @@ function dnCrDesenhar() {
   const sem = j.semanas.filter(x => x.novos || x.ativos);
   const cel = (v, b) => `<td>${fmtN(v)}<small>${crPct(v, b)}</small></td>`;
   $('#dnCrSem').innerHTML = sem.length ? `<table><thead><tr><th>Semana</th><th>Novos</th><th>Voltou</th><th>Ficou</th><th>Sócio</th></tr></thead><tbody>${sem.slice().reverse().map(x =>
-    `<tr class="${x.atual ? 'atual' : ''}"><td>${dnDM(x.ini)}${x.atual ? '<small>em curso</small>' : ''}</td><td>${fmtN(x.novos)}</td>${cel(x.voltaram, x.novos)}${x.podiamFicar ? cel(x.ficaram, x.podiamFicar) : '<td>–<small>cedo</small></td>'}${cel(x.pagaram, x.novos)}</tr>`).join('')}</tbody></table>` : '<p class="dn-tip">Ainda sem semanas com contagem.</p>';
+    `<tr class="${x.atual ? 'atual' : ''}"><td>${dnDM(x.ini)}${x.atual ? '<small>em curso</small>' : ''}</td><td>${fmtN(x.novos)}</td>${cel(x.voltaram, x.novos)}${x.cedo ? `<td>–<small>cedo · ${dnDM(x.completa)}</small></td>` : x.podiamFicar ? cel(x.ficaram, x.podiamFicar) : '<td>–<small>cedo</small></td>'}${cel(x.pagaram, x.novos)}</tr>`).join('')}</tbody></table><p class="dn-tip">"Ficou" só aparece quando todos da semana já tiveram 7 dias; antes, "cedo" e a data em que a semana completa.</p>` : '<p class="dn-tip">Ainda sem semanas com contagem.</p>';
   // retenção semanal
   const rs = j.semanas.filter(x => x.voltaramSemana != null && x.ativos > 0);
   dnGrafico($('#dnCrG4'), $('#dnCrTip4'), rs.map(x => ({ rot: dnDM(x.ini), curto: dnDM(x.ini), v: Math.round(100 * x.voltaramSemana / x.ativos),

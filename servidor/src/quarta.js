@@ -44,13 +44,15 @@ export async function donoQuarta(req, env, origin, h) {
   const conv = await tudo(`SELECT c.aparelho, c.em, c.quarta, c.socio_anfitriao,
       (SELECT visto_em FROM jogadores_vistos v WHERE v.aparelho = c.aparelho) AS v1,
       (SELECT visto_em FROM presenca p WHERE p.aparelho = c.aparelho) AS v2,
-      (SELECT MAX(atualizado) FROM ranking r WHERE r.aparelho = c.aparelho) AS v3,
+      (SELECT MAX(atualizado) FROM ranking r WHERE r.aparelho = c.aparelho) AS v3, (SELECT ultimo FROM jogadores g WHERE g.aparelho = c.aparelho) AS v4,
       (SELECT 1 FROM planos x WHERE x.aparelho = c.aparelho AND x.ate > 0 AND x.desde >= c.em) AS socio,
       (SELECT 1 FROM pedidos d WHERE d.aparelho = c.aparelho AND d.status = 'pago' AND d.pago_em >= c.em) AS pagou
     FROM convites c WHERE c.em > ? ORDER BY c.em DESC LIMIT 2000`, agora - 30 * DIA);
+  let primeiro = null; try { primeiro = await env.DB.prepare('SELECT MIN(em) AS m FROM convites').first(); } catch (e) {}   // 08/12
   // voltou: apareceu de novo a partir do dia seguinte (de Manaus) ao da chegada
   const amanha = t => Date.parse(diaManaus(t) + 'T00:00:00Z') + MANAUS + DIA;
-  const voltou = c => Math.max(Number(c.v1) || 0, Number(c.v2) || 0, Number(c.v3) || 0) >= amanha(c.em);
+  // 08/12 (dono): "voltou" também pelo último acesso do aparelho (a mesma base de "voltaram" nos Números e no Crescimento)
+  const voltou = c => Math.max(Number(c.v1) || 0, Number(c.v2) || 0, Number(c.v3) || 0, Number(c.v4) || 0) >= amanha(c.em);
   const resumo = l => ({ novos: l.length, voltaram: l.filter(voltou).length, socios: l.filter(c => c.socio || c.pagou).length });
   const porDia = {};
   for (const c of conv.filter(c => c.quarta)) (porDia[diaManaus(c.em)] = porDia[diaManaus(c.em)] || []).push(c);
@@ -60,7 +62,8 @@ export async function donoQuarta(req, env, origin, h) {
       const q = quartas.find(x => x.dia === dia) || {};
       return Object.assign({ dia, pessoas: q.pessoas || 0, partidas: q.partidas || 0 }, resumo(porDia[dia] || []));
     }),
-    convites: Object.assign(resumo(conv), { naQuarta: conv.filter(c => c.quarta).length, deSocio: conv.filter(c => c.socio_anfitriao).length })
+    convites: Object.assign(resumo(conv), { naQuarta: conv.filter(c => c.quarta).length, deSocio: conv.filter(c => c.socio_anfitriao).length,
+      desde: primeiro && primeiro.m ? diaManaus(primeiro.m) : null, janela: diaManaus(agora - 30 * DIA) })   // 08/12: desde quando conta
   }, 200, origin);
 }
 
