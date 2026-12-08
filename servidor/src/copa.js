@@ -190,13 +190,13 @@ export const TEXTOS = {
   // 17/11 (pedido do dono): Happy Hour da sexta (só para quem não é sócio) e Segunda é de Lei (para todos)
   hh12: { titulo: 'Hoje tem Happy Hour na Calçada! 🎉', texto: 'Das 17h às 20h, você joga sem limite: mesa rápida, mesa com os amigos e offline. E às 20h começa a Sexta da Calçada. Bora?', url: '/' },
   hh17: { titulo: 'Começou o Happy Hour! 🎉', texto: 'Até as 20h, você joga sem limite: mesa rápida, mesa com os amigos e offline. Chama a turma e bora pra mesa!', url: '/' },
-  segunda12: { titulo: 'Hoje é Segunda é de Lei! 🏆', texto: 'Das 19h às 23h, cada vitória online entra no Placar da Segunda, ao vivo na Calçada. Chama a turma e bora pra mesa!', url: '/' },
-  segunda19: { titulo: 'Começou a Segunda é de Lei! 🏆', texto: 'Até as 23h, cada vitória online conta no Placar da Segunda. Bora pra mesa?', url: '/' },
+  segunda12: { titulo: 'Hoje é Segunda é de Lei! 🏆', texto: 'Das 20h às 23h, cada vitória online entra no Placar da Segunda, ao vivo na Calçada. Chama a turma e bora pra mesa!', url: '/' },
+  segunda20: { titulo: 'Começou a Segunda é de Lei! 🏆', texto: 'Até as 23h, cada vitória online conta no Placar da Segunda. Bora pra mesa?', url: '/' },
   // 01/12 (pedido do dono): Intervalo da Facul (para todos), ao meio-dia e às 20h, quando começa
-  intervalo12: { titulo: 'Hoje tem Intervalo da Facul! 📚', texto: 'Das 20h às 22h, a mesa rápida vai até 100 pontos e cada vitória online entra no Placar do Intervalo. Chama a turma da facul!', url: '/' },
-  intervalo20: { titulo: 'Bateu o sinal! Começou o Intervalo da Facul 📚', texto: 'Até as 22h, partida rápida até 100 pontos, e cada vitória conta no Placar do Intervalo. Bora pra mesa?', url: '/' },
-  intervalo12Todos: { titulo: 'Hoje tem Intervalo da Facul! 📚', texto: 'Das 20h às 22h, a mesa rápida vai até 100 pontos e você tem 10 partidas nela, sem gastar as do dia. Chama a turma da facul!', url: '/' },
-  intervalo20Todos: { titulo: 'Bateu o sinal! Começou o Intervalo da Facul 📚', texto: 'Até as 22h, partida rápida até 100 pontos e 10 partidas na mesa rápida, sem gastar as do dia. Bora pra mesa?', url: '/' },
+  intervalo12: { titulo: 'Hoje tem Intervalo da Facul! 📚', texto: 'Das 20h às 23h, a mesa rápida vai até 100 pontos e cada vitória online entra no Placar do Intervalo. Chama a turma da facul!', url: '/' },
+  intervalo20: { titulo: 'Bateu o sinal! Começou o Intervalo da Facul 📚', texto: 'Até as 23h, partida rápida até 100 pontos, e cada vitória conta no Placar do Intervalo. Bora pra mesa?', url: '/' },
+  intervalo12Todos: { titulo: 'Hoje tem Intervalo da Facul! 📚', texto: 'Das 20h às 23h, a mesa rápida vai até 100 pontos e você tem 10 partidas nela, sem gastar as do dia. Chama a turma da facul!', url: '/' },
+  intervalo20Todos: { titulo: 'Bateu o sinal! Começou o Intervalo da Facul 📚', texto: 'Até as 23h, partida rápida até 100 pontos e 10 partidas na mesa rápida, sem gastar as do dia. Bora pra mesa?', url: '/' },
   sexta20: { titulo: 'Começou a Sexta da Calçada!', texto: 'Até as 23h, sócio ganha moral em dobro: o nível sobe duas vezes mais rápido. Bora pra mesa?', url: '/' },
   // 14/11 (pedido do dono): Domingão da Calçada, às 10h (um texto para o sócio e outro para quem não é)
   domingoSocio: { titulo: '☀️ Hoje é Domingão da Calçada!', texto: 'Das 10h às 22h tem sol, churrasco e pagode na mesa. Chama a turma e bora jogar!', url: '/' },
@@ -230,8 +230,8 @@ export async function avisosAgendados(env, agora) {
   }
   // 17/11 (pedido do dono): Happy Hour da sexta, às 17h (o que não sair nessa rodada sai às 18h), só para quem não é sócio
   if (t.sem === 5 && (t.h === 17 || t.h === 18)) out.push({ chave: `hh:${t.dia}:17`, msg: TEXTOS.hh17, para: 'naoSocios', caixa: false });
-  // 17/11 (pedido do dono): Segunda é de Lei, às 12h (o que não sair nessa rodada sai até as 15h) e às 19h, quando começa
-  if (t.sem === 1 && ((t.h >= 12 && t.h <= 15) || t.h === 19)) out.push({ chave: `sg:${t.dia}:${t.h === 19 ? '19' : '12'}`, msg: t.h === 19 ? TEXTOS.segunda19 : TEXTOS.segunda12, para: 'todos', caixa: false });
+  // 17/11 (pedido do dono): Segunda é de Lei, às 12h (o que não sair nessa rodada sai até as 15h) e às 20h, quando começa (08/12: era às 19h)
+  if (t.sem === 1 && ((t.h >= 12 && t.h <= 15) || t.h === 20)) out.push({ chave: `sg:${t.dia}:${t.h === 20 ? '20' : '12'}`, msg: t.h === 20 ? TEXTOS.segunda20 : TEXTOS.segunda12, para: 'todos', caixa: false });
   // 01/12 (pedido do dono): Intervalo da Facul, às 12h (o que não sair nessa rodada sai até as 15h) e às 20h, quando começa
   if (t.sem === 2 && ((t.h >= 12 && t.h <= 15) || t.h === 20)) {
     const k = t.h === 20 ? '20' : '12';

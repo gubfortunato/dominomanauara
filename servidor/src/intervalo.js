@@ -1,5 +1,5 @@
 // 01/12 (pedido do dono): Intervalo da Facul. Em Manaus, a turma da faculdade joga dominó no intervalo das aulas. Toda terça,
-// das 20h às 22h (Manaus), a mesa rápida vai até 100 pontos (a partida do intervalo, que conta como as de 200 no ranking e no
+// das 20h às 23h (Manaus; 08/12, dono: era até as 22h), a mesa rápida vai até 100 pontos (a partida do intervalo, que conta como as de 200 no ranking e no
 // Desafio) e cada partida online inteira conta no Placar do Intervalo: partidas, vitórias e galos, como no Placar da Segunda.
 // Quem conta é o servidor (não dá para inventar do celular). Menor de 18 não aparece. O resultado fica na Calçada até começar
 // o próximo evento (a Quarta dos Amigos, quarta às 20h).
@@ -9,7 +9,7 @@ const manaus = t => new Date(t - MANAUS);
 const diaM = t => manaus(t).toISOString().slice(0, 10);
 const agoraDe = env => Number(env && env.COPA_AGORA) || Date.now();   // COPA_AGORA: só nos testes
 export const INTERVALO_ALVO = 100;
-export function intervaloAgora(t) { const d = manaus(t || Date.now()), h = d.getUTCHours(); return d.getUTCDay() === 2 && h >= 20 && h < 22; }
+export function intervaloAgora(t) { const d = manaus(t || Date.now()), h = d.getUTCHours(); return d.getUTCDay() === 2 && h >= 20 && h < 23; }
 // INTERVALO_TESTE = '1' liga o Intervalo agora (só no teste local)
 export const intervaloValendo = env => (env && env.INTERVALO_TESTE === '1') || intervaloAgora(agoraDe(env));
 const idOk = v => /^[a-z0-9-]{8,40}$/i.test(String(v || ''));
@@ -27,13 +27,13 @@ export async function anotarIntervalo(env, m, quem) {
     } catch (e) {}
   }
 }
-// GET /intervalo/placar?id=: na terça (das 20h), o de hoje (ao vivo até as 22h); depois, até quarta às 20h (quando começa a
+// GET /intervalo/placar?id=: na terça (das 20h), o de hoje (ao vivo até as 23h); depois, até quarta às 20h (quando começa a
 // Quarta dos Amigos), o resultado da terça; nos outros dias, nada
 export async function intervaloPlacar(env, url, h, origin) {
   const agora = agoraDe(env), d = manaus(agora), ws = d.getUTCDay(), hr = d.getUTCHours();
   let dia = null, aoVivo = false;
   if (env.INTERVALO_TESTE === '1') { dia = diaM(agora); aoVivo = true; }
-  else if (ws === 2 && hr >= 20) { dia = diaM(agora); aoVivo = hr < 22; }
+  else if (ws === 2 && hr >= 20) { dia = diaM(agora); aoVivo = hr < 23; }
   else if (ws === 3 && hr < 20) dia = diaM(agora - DIA);
   if (!dia) return h.json({ dia: null }, 200, origin);
   let top = [], eu = null;

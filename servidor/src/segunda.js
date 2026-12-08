@@ -1,11 +1,11 @@
-// 17/11 (pedido do dono): Segunda é de Lei. Das 19h às 23h (01/12, dono: era até as 22h) de segunda (Manaus), cada partida online inteira conta para quem
+// 17/11 (pedido do dono): Segunda é de Lei. Das 20h às 23h (01/12, dono: era até as 22h; 08/12, dono: começava às 19h) de segunda (Manaus), cada partida online inteira conta para quem
 // jogou: partidas, vitórias e galos, como no Placar da Sexta. Quem conta é o servidor (não dá para inventar do celular).
 // Menor de 18 não aparece. O Placar da Segunda fica na Calçada durante a Segunda e, com o resultado, na terça.
 import { perfis } from './ranking.js';   // 17/11
 const MANAUS = 4 * 3600000, DIA = 86400000;
 const manaus = t => new Date(t - MANAUS);
 const diaM = t => manaus(t).toISOString().slice(0, 10);
-export function segundaAgora(t) { const d = manaus(t || Date.now()), h = d.getUTCHours(); return d.getUTCDay() === 1 && h >= 19 && h < 23; }
+export function segundaAgora(t) { const d = manaus(t || Date.now()), h = d.getUTCHours(); return d.getUTCDay() === 1 && h >= 20 && h < 23; }
 // SEGUNDA_TESTE = '1' liga a Segunda agora (só no teste local)
 export const segundaValendo = env => (env && env.SEGUNDA_TESTE === '1') || segundaAgora(Number(env && env.COPA_AGORA) || Date.now());
 const idOk = v => /^[a-z0-9-]{8,40}$/i.test(String(v || ''));
@@ -23,13 +23,13 @@ export async function anotarSegunda(env, m, quem) {
     } catch (e) {}
   }
 }
-// GET /segunda/placar?id=: na Segunda (das 19h), o de hoje (ao vivo até as 23h); na terça até as 20h (24/11: até o próximo
+// GET /segunda/placar?id=: na Segunda (das 20h), o de hoje (ao vivo até as 23h); na terça até as 20h (24/11: até o próximo
 // evento; 01/12: agora é o Intervalo da Facul, terça às 20h), o da segunda; nos outros dias, nada
 export async function segundaPlacar(env, url, h, origin) {
   const agora = Date.now(), d = manaus(agora), ws = d.getUTCDay(), hr = d.getUTCHours();
   let dia = null, aoVivo = false;
   if (env.SEGUNDA_TESTE === '1') { dia = diaM(agora); aoVivo = true; }
-  else if (ws === 1 && hr >= 19) { dia = diaM(agora); aoVivo = hr < 23; }
+  else if (ws === 1 && hr >= 20) { dia = diaM(agora); aoVivo = hr < 23; }
   else if (ws === 2 && hr < 20) dia = diaM(agora - DIA);
   if (!dia) return h.json({ dia: null }, 200, origin);
   let top = [], eu = null;

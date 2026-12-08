@@ -399,7 +399,7 @@ function msgSumido(env, agora) {
   let sab = 'Fim de semana na calçada: a turma tá toda lá.';
   try { if (!copaAgora(agora).ativa) sab = `Hoje tem o ${temaDoSabado(dia).nome}, até as 22h.`; } catch (e) {}
   const semEvento = desafio ? 'Hoje às 21h tem a Hora do Desafio das Turmas.' : 'A turma do bairro tá te esperando.';
-  const ev = ['Hoje tem Domingão da Calçada, até as 22h.', 'Hoje é Segunda é de Lei, das 19h às 23h.', 'Hoje tem Intervalo da Facul, das 20h às 22h.', 'Hoje é Quarta dos Amigos, das 20h às 23h.',
+  const ev = ['Hoje tem Domingão da Calçada, até as 22h.', 'Hoje é Segunda é de Lei, das 20h às 23h.', 'Hoje tem Intervalo da Facul, das 20h às 23h.', 'Hoje é Quarta dos Amigos, das 20h às 23h.',
     semEvento, 'Hoje tem Sexta da Calçada, das 20h às 23h.', sab][dow];
   return { titulo: 'Sentimos sua falta na calçada!', texto: `${ev} Bora uma partida?`, url: '/' };
 }
@@ -811,9 +811,9 @@ export default {
     // só fazem a rotina dos eventos (as rodadas de todo dia são às 13-15h e 21-23h UTC, nunca nessas horas)
     const dow = new Date((evento && evento.scheduledTime) || Date.now()).getUTCDay();
     // 13/11: quinta 0h UTC (quarta 20h em Manaus) e quarta 16h-19h UTC (12h-15h em Manaus): avisos da Quarta dos Amigos
-    // 17/11: segunda 16h-19h UTC (12h-15h em Manaus): aviso da Segunda é de Lei
+    // 17/11: segunda 16h-19h UTC (12h-15h em Manaus): aviso da Segunda é de Lei. 08/12: terça 0h UTC (segunda 20h em Manaus), quando ela começa
     // 01/12: terça 16h-19h UTC (12h-15h em Manaus) e quarta 0h UTC (terça 20h em Manaus): avisos do Intervalo da Facul
-    if ((dow === 6 && hora === 0) || (dow === 5 && hora >= 16 && hora <= 19) || (dow === 4 && hora === 0) || (dow === 3 && hora >= 16 && hora <= 19) || (dow === 1 && hora >= 16 && hora <= 19) || (dow === 2 && hora >= 16 && hora <= 19) || (dow === 3 && hora === 0)) { ctx.waitUntil(rotinaEventos(env)); return; }
+    if ((dow === 6 && hora === 0) || (dow === 5 && hora >= 16 && hora <= 19) || (dow === 4 && hora === 0) || (dow === 3 && hora >= 16 && hora <= 19) || (dow === 1 && hora >= 16 && hora <= 19) || (dow === 2 && hora >= 16 && hora <= 19) || (dow === 3 && hora === 0) || (dow === 2 && hora === 0)) { ctx.waitUntil(rotinaEventos(env)); return; }
     ctx.waitUntil(rotinaEventos(env));   // 10/11: Copa (apuração e avisos), Sexta da Calçada e tempo de casa
     ctx.waitUntil(limparNumeros(env));   // 03/11: acessos por hora guardados por 60 dias
     if (hora === 13) ctx.waitUntil(relatorioDiario(env).catch(() => {}));   // 13/11: 9h em Manaus: o relatório de ontem no celular do dono

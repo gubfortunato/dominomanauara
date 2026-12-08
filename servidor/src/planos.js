@@ -23,10 +23,10 @@ export const reveillonNoAr = (agora) => { const d = new Date((agora || Date.now(
 // 24/11 (dono: "volte as 5 partidas grátis para quem não tem o plano" e "o bônus de 2, ok"): mesa rápida de novo com 5 por
 // dia e mesas com os amigos com 2
 export const LIMITE = { mesas: 1, get partidas() { return 2; }, partidasSocio: 3, get publicas() { return 5; }, desafios: 2, get intervalo() { return 2 * this.publicas; } };
-// 01/12 (pedido do dono): no Intervalo da Facul (terça, das 20h às 22h), a partida da mesa rápida vai até 100 e quem não é
+// 01/12 (pedido do dono): no Intervalo da Facul (terça, das 20h às 23h; 08/12, dono: era até as 22h), a partida da mesa rápida vai até 100 e quem não é
 // sócio tem o dobro de partidas nela (10), contadas à parte: não gastam as do dia e as já usadas no dia não tiram nada delas
 // (dono: "quero as dobradas independente das que foram usadas ao longo do dia"). INTERVALO_TESTE = '1' liga agora (teste local).
-export function intervaloHora(t) { const d = new Date((t || Date.now()) - 4 * 3600000), h = d.getUTCHours(); return d.getUTCDay() === 2 && h >= 20 && h < 22; }
+export function intervaloHora(t) { const d = new Date((t || Date.now()) - 4 * 3600000), h = d.getUTCHours(); return d.getUTCDay() === 2 && h >= 20 && h < 23; }
 export const noIntervalo = env => (env && env.INTERVALO_TESTE === '1') || intervaloHora(Number(env && env.COPA_AGORA) || Date.now());
 export const tipoRapida = env => noIntervalo(env) ? 'intervalo' : 'publicas';   // o contador da mesa rápida agora
 export const limiteRapida = env => noIntervalo(env) ? LIMITE.intervalo : LIMITE.publicas;

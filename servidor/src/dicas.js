@@ -9,12 +9,12 @@ export const DICAS = [
   { t: 'Chame a turma pro dominó', x: 'Em "Jogar com os amigos", crie a mesa e mande o convite pelo WhatsApp. Cada um joga no seu celular, de onde estiver.', u: '/?abrir=amigos' },
   // 01/12 (dono): as novas, intercaladas com as de antes; a de Natal só de 1º a 25/12
   { t: 'Natal no Largo', x: 'Até o dia 25, a mesa de Natal, com o Teatro Amazonas iluminado, é de todo mundo. Toque no cartão de Natal no início e jogue online!', u: '/', de: '12-01', ate: '12-25' },
-  { t: 'Intervalo da Facul', x: 'Toda terça, das 20h às 22h, a mesa rápida vai até 100 pontos e quem não é sócio ganha 10 partidas à parte. Cada vitória entra no Placar do Intervalo.', u: '/?abrir=calcada' },
+  { t: 'Intervalo da Facul', x: 'Toda terça, das 20h às 23h, a mesa rápida vai até 100 pontos e quem não é sócio ganha 10 partidas à parte. Cada vitória entra no Placar do Intervalo.', u: '/?abrir=calcada' },
   // 02/12 (dono): a Revanche
   { t: 'Revanche!', x: 'No fim da partida online, toque em Revanche e jogue de novo com a mesma turma. Quem não tocar em 30 segundos sai da mesa e alguém da turma do bairro senta no lugar.', u: '/?abrir=calcada' },
   { t: 'Mesa Básica na sua cor', x: 'Sócio tem a Mesa Básica: escolha entre 12 cores. Na mesa online que você criar, a turma toda joga na sua cor.', u: socio('mesas') },
   { t: 'Arrume a mão do seu jeito', x: 'Segure uma pedra e arraste pro lado: as outras abrem espaço. Dá pra arrumar até fora da sua vez, enquanto a turma joga.', u: '/' },
-  { t: 'Segunda é de Lei', x: 'Toda segunda, das 19h às 23h, cada partida online conta no Placar da Segunda: partidas, vitórias e galos. Começa a semana na calçada!', u: '/?abrir=calcada' },
+  { t: 'Segunda é de Lei', x: 'Toda segunda, das 20h às 23h, cada partida online conta no Placar da Segunda: partidas, vitórias e galos. Começa a semana na calçada!', u: '/?abrir=calcada' },
   { t: 'A carteira do Sócio da Calçada', x: 'Sócio tem carteira com número e foto, guardada no Perfil. Mostre pra turma no WhatsApp ou no Instagram!', u: socio('carteira') },
   { t: 'Pedra do seu jeito', x: 'Sócio monta a própria pedra: escolha a cor da pedra e a das bolinhas, qualquer cor. Fica em Personalizar › Pedras.', u: socio('pedras') },
   { t: 'Missões do dia', x: 'Todo dia tem 3 missões novas e o Desafio do dia. Cada uma dá moral pra subir de nível, e quem completa 3, 7 e 15 dias ganha comida pro avatar.', u: '/' },

@@ -935,7 +935,7 @@ export class Mesa {
     m.ultimo = Date.now();
     await this.salvar(); this.espalhar();
   }
-  // 01/12 (pedido do dono): Intervalo da Facul. Na terça, das 20h às 22h, a mesa rápida vai até 100 pontos (a partida do
+  // 01/12 (pedido do dono): Intervalo da Facul. Na terça, das 20h às 23h (08/12: era até as 22h), a mesa rápida vai até 100 pontos (a partida do
   // intervalo, que conta como as de 200). Vale para cada partida que começa; fora do horário, volta para 200.
   formatoIntervalo(G) { if (!G) return G; if (intervaloValendo(this.env)) { G.alvo = INTERVALO_ALVO; G.intervalo = true; } else if (G.intervalo) { delete G.alvo; delete G.intervalo; } return G; }
   formatoNoJogo(G) { const m = this.m; if (m.publica && !this.mesaDesafio()) return this.formatoIntervalo(G); if (m.publica || this.mesaDesafio()) return G; if (m.alvo) G.alvo = m.alvo; if (m.vence) G.vence = m.vence; return G; }

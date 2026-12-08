@@ -80,7 +80,7 @@ export async function campeaoDoSabado(env, agora) {
   CAMP.em = agora; CAMP.chave = dia; CAMP.dados = dados;
   return dados;
 }
-// GET /sabado/placar?id=: no sábado (das 10h), o de hoje (ao vivo até as 22h); no domingo e na segunda até as 19h (24/11: até a
+// GET /sabado/placar?id=: no sábado (das 10h), o de hoje (ao vivo até as 22h); no domingo e na segunda até as 20h (24/11: até a
 // Segunda, o próximo evento com placar), o de sábado, com o campeão
 export async function sabadoPlacar(env, url, h, origin) {
   const agora = Number(env && env.COPA_AGORA) || Date.now(), d = manaus(agora), ws = d.getUTCDay(), hr = d.getUTCHours();
@@ -88,7 +88,7 @@ export async function sabadoPlacar(env, url, h, origin) {
   if (env.SABADO_TESTE === '1') { dia = diaM(agora); aoVivo = true; }
   else if (ws === 6 && hr >= SABADO_HORA.inicio) { dia = diaM(agora); aoVivo = hr < SABADO_HORA.fim; }
   else if (ws === 0) dia = diaM(agora - DIA);
-  else if (ws === 1 && hr < 19) dia = diaM(agora - 2 * DIA);
+  else if (ws === 1 && hr < 20) dia = diaM(agora - 2 * DIA);   // 08/12: a Segunda agora começa às 20h
   if (dia && !semCopa(Date.parse(dia + 'T15:00:00-04:00'))) dia = null;   // sábado da Copa: sem torneio
   if (!dia) return h.json({ dia: null }, 200, origin);
   const tema = temaDoSabado(dia);
