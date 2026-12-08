@@ -169,18 +169,35 @@ async function craquesERival(env, e, t, ap) {
   if (jg && jg[0]) { const o = await env.DB.prepare('SELECT nome FROM turmas WHERE codigo = ?').bind(jg[0].outra).first(); if (o) rival = { nome: nomeSeguro(o.nome), ganhou: jg[0].ganhou || 0, perdeu: jg[0].perdeu || 0 }; }
   return { craques: (cr || []).map(r => ({ nome: nomeOfensivo(r.nome) ? 'Jogador' : r.nome, pontos: r.pontos })), rival, todos };
 }
+// 08/12 (dono: "mostrar o ranking completo das confrarias"): todas as Turmas que pontuaram, para a lista inteira no app
+async function rankingLinhas(env, e, n) {
+  const rk = await ranking(env, e.ano, n);
+  let ho = { hoje: new Map(), posOntem: new Map() }; try { if (e.aberto) ho = await hojeEOntem(env, e, rk); } catch (er) {}
+  const campea = await campeaAtual(env, e);
+  const linha = (r, i) => ({ pos: i + 1, nome: nomeSeguro(r.nome), pontos: r.pontos, titulos: r.titulos, membros: r.membros, hoje: ho.hoje.get(r.codigo) || 0, campea: !!campea && campea.codigo === r.codigo,
+    mov: ho.posOntem.has(r.codigo) ? ho.posOntem.get(r.codigo) - (i + 1) : (ho.hoje.get(r.codigo) ? 'novo' : 0) });
+  return rk.map(linha);
+}
+// GET /desafio/ranking -> o ranking inteiro da edição (só nome, pontos, membros e movimento; nada de quem joga)
+export async function rankingTodo(env, origin, h) {
+  const e = edicao(env);
+  let l = []; try { l = await rankingLinhas(env, e, 1000); } catch (er) {}
+  return h.json({ ano: e.ano, aberto: e.aberto, total: l.length, ranking: l }, 200, origin);
+}
 async function resumo(env, ap) {
   try { await fecharDesafio(env); } catch (e) {}
   const e = edicao(env);
   const rk = await ranking(env, e.ano, 50);
   let ho = { hoje: new Map(), posOntem: new Map() }; try { if (e.aberto) ho = await hojeEOntem(env, e, rk); } catch (er) {}
   const campea = await campeaAtual(env, e);
+  // 08/12: quantas Turmas pontuaram de verdade (antes parava em 50)
+  let total = rk.length; try { const c = await env.DB.prepare(`SELECT COUNT(*) AS n FROM desafio_pontos p JOIN turmas t ON t.codigo = p.turma WHERE p.edicao = ? AND p.pontos > 0 AND ${COM_GENTE}`).bind(e.ano).first(); if (c && c.n) total = c.n; } catch (er) {}
   const linha = (r, i) => ({ pos: i + 1, nome: nomeSeguro(r.nome), pontos: r.pontos, titulos: r.titulos, membros: r.membros, hoje: ho.hoje.get(r.codigo) || 0, campea: !!campea && campea.codigo === r.codigo,
     mov: ho.posOntem.has(r.codigo) ? ho.posOntem.get(r.codigo) - (i + 1) : (ho.hoje.get(r.codigo) ? 'novo' : 0) });
   const campeas = (await env.DB.prepare('SELECT c.edicao, c.pontos, t.nome FROM desafio_campeas c LEFT JOIN turmas t ON t.codigo = c.turma ORDER BY c.edicao DESC LIMIT 10').all()).results || [];
   const desafio = { ano: e.ano, inicio: e.inicio, fim: e.fim, aberto: e.aberto, antes: e.antes, depois: e.depois, dobroDesde: e.dobroDesde, dobro: e.dobro, mult: RETA.mult, minimo: MIN_PONTUAR, hora: e.hora, horaIni: HORA.ini, horaFim: HORA.fim, horaExtra: HORA.extra,
     campea: campea ? { nome: campea.nome, ano: campea.ano, ate: campea.ate } : null,
-    total: rk.length, ranking: rk.slice(0, 10).map(linha),
+    total, ranking: rk.slice(0, 10).map(linha),
     campeas: campeas.filter(c => c.nome).map(c => ({ ano: c.edicao, nome: nomeSeguro(c.nome), pontos: c.pontos })) };
   let turma = null;
   if (idOk(ap)) {

@@ -1626,6 +1626,7 @@ html.recarregando body{opacity:0;transition:opacity .25s ease-in}
 .dc-sep{text-align:center;color:var(--muted);font-weight:800;letter-spacing:.3em;line-height:.6}
 .dc-meu{margin:12px 0 0;font-size:15px;line-height:1.35;color:var(--ink)}
 .dc-total{margin:8px 0 0;font-size:13px;color:var(--muted);text-align:center;font-weight:700}
+.linkbtn.dc-todas{display:block;width:100%;margin:10px 0 2px;font-weight:800;text-align:center}   /* 08/12: o ranking completo das Confrarias */
 .dc-craques{list-style:none;margin:0;padding:0;display:grid;gap:4px}
 .dc-craques li{display:grid;grid-template-columns:28px minmax(0,1fr) auto;align-items:center;gap:8px;padding:8px 10px;border-radius:12px;background:var(--bg-2);border:1px solid var(--line)}
 .dc-craques li.eu{border-color:var(--nos);background:color-mix(in srgb,var(--nos) 12%,var(--bg-2))}.dc-craques .dc-pos{font-style:normal;font-size:14px;font-weight:800;color:var(--muted)}
@@ -5521,6 +5522,7 @@ const TURMA = 'a turma do bairro';
 // ---- Versões ----
 // A cada publicação: acrescente a nova versão no topo. O build usa este número e o celular de todo mundo se atualiza sozinho.
 const NOVIDADES = [
+  { v: '3.62.42', data: '08/12/2026', itens: ['Desafio das Confrarias: botão "Ver o ranking completo" no Ranking (aba Turmas) e na folha da Turma, com todas as Turmas que pontuaram (antes, só as 5 ou 10 primeiras).', 'Duas falas novas na mesa online: "Eiii, deixa eu te falar…" e "Ei mano, tu tá cunsca, né?".'] },
   { v: '3.62.41', data: '08/12/2026', itens: ['Administrador: uma conta só de sócios em todas as telas (Pagamentos, Acompanhamento, Relatório do dia, Crescimento e a lista Sócios da Calçada): a pessoa com plano valendo, sem cortesia, presente não pago, aparelho de teste ou do administrador. A lista conta todos, não só os 300 mais recentes.', 'Administrador: Jogadores separa quem abriu o app de quem jogou e de quem terminou uma partida, cada um com hoje, 7 e 30 dias.', 'Administrador: Crescimento e Relatório do dia usam os mesmos 7 dias completos, com as datas escritas; o hoje até agora fica à parte. Semana que ainda não dá para medir mostra "cedo" e a data em que completa.', 'Administrador: Assinaturas avisa a cobrança vencida (cartão que não passou) e só marca "não achada no Asaas" depois de duas falhas seguidas. Convites dizem desde quando contam.'] },
   { v: '3.62.40', data: '08/12/2026', itens: ['Contador das partidas grátis à vista: nos cartões de jogar do Início (mesa rápida, com os amigos e offline), quem não tem plano vê quantas já jogou hoje e quantas faltam, com bolinhas. Zera à meia-noite de Brasília (23h em Manaus). Quem é sócio continua vendo "★ Sócio: sem limite".', 'No Intervalo da Facul, o cartão da mesa rápida mostra as partidas do intervalo (à parte das do dia).', 'Fim da partida: as bolinhas junto de "Partida 2 de 5 de hoje". Na última partida grátis do dia, o botão "Ver planos e passe" e, ao fechar o resultado, a janela do Sócio com o Passe de 7 ou 15 dias.', 'Sala da mesa com os amigos: a conta de hoje antes da regra.'] },
   { v: '3.62.39', data: '08/12/2026', itens: ['Segunda é de Lei: o relógio da Calçada ("termina em") agora conta até as 23h, e não mais até as 22h.', 'O lembrete para quem sumiu, na segunda, agora diz das 19h às 23h.'] },
@@ -8673,7 +8675,8 @@ const REACOES = ['Boa, parceiro!', 'Vô mermo!', 'Leseira baré!', 'Bate logo!',
   'Não sabe contar pedra!', 'Tinha a pedra e não fez!', '🫏', '😢', '🥲', '😩',
   'Quem é o CEO dessa empresa?', 'No have to do, my friend!',   // 25/11 (dono)
   'Feliz Natal, maninho!', 'Boas festas, turma!', '🎄', '🎅',   // 01/12 (dono: clima de Natal): só aparecem de 1º a 25/12
-  'Sorte!', 'Tô jogando contra 3!', 'Só joga na minha pedra!', 'Capricha!', 'Isso é que é dominó!'];   // 02/12 (ideias do Luiz no "Fale com a gente", aprovadas pelo dono)
+  'Sorte!', 'Tô jogando contra 3!', 'Só joga na minha pedra!', 'Capricha!', 'Isso é que é dominó!',   // 02/12 (ideias do Luiz no "Fale com a gente", aprovadas pelo dono)
+  'Eiii, deixa eu te falar…', 'Ei mano, tu tá cunsca, né?'];   // 08/12 (dono)
 const NATAL_FALAS = new Set(['Feliz Natal, maninho!', 'Boas festas, turma!', '🎄', '🎅']);
 const falaDaEpoca = t => !NATAL_FALAS.has(t) || natalNoAr();
 // 24/11: o 🫏 é novo (2022) e não existe em celular mais antigo: lá aparece o 🐴. Compara o desenho com o de um caractere que
@@ -13316,9 +13319,27 @@ function abrirTurma(codigo) {
   TM.convite = codigo || null;
   desenharTurma(); turmaCarregar(true);
 }
+// 08/12 (dono: "mostrar o ranking completo das confrarias"): a lista inteira das Turmas que pontuaram, numa folha
+async function abrirRankingConfrarias() {
+  const d0 = desafioAgora(), t = TM.info;
+  const cab = `<p class="eyebrow">Desafio das Confrarias</p><h2 id="sheetTitle">Ranking completo ${d0.ano || ''}</h2>`;
+  openSheet('dcTodas', cab + '<p class="note">Carregando…</p>');
+  track('desafio-ranking-completo');
+  let j = null;
+  try { if (CONFIG.api) j = await (await fetch(`${CONFIG.api}/desafio/ranking`, { cache: 'no-store' })).json(); } catch (e) {}
+  if (sheetKind !== 'dcTodas') return;
+  const l = (j && j.ranking) || [];
+  const sh = $('#sheet'); if (!sh) return;
+  sh.innerHTML = cab + (l.length
+    ? `<p class="note">${l.length === 1 ? '1 Turma pontuou' : `${l.length} Turmas pontuaram`}${(j.aberto || d0.aberto) ? ' até agora' : ''}.</p>${dcLista({ ranking: l }, t, l.length)}`
+    : `<p class="note">${j ? 'Nenhuma Turma pontuou ainda.' : 'Não deu para carregar agora. Tente de novo daqui a pouco.'}</p>`)
+    + '<button type="button" class="secondary" id="dcTodasFechar" style="width:100%;margin-top:12px">Fechar</button>';
+  $('#dcTodasFechar').addEventListener('click', closeSheet);
+}
+document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-dc-todas]'); if (!b) return; e.preventDefault(); abrirRankingConfrarias(); });
 function rankingHTML(d, minha) {
   if (!d.ranking || !d.ranking.length) return d.antes ? '' : '<p class="note">Ninguém pontuou ainda.</p>';
-  return `<p class="tm-k">Ranking ${d.ano}</p>${d.aberto ? dcFaixa(d) : ''}${dcLista(d, minha, 10)}`;   // 10/11: a mesma lista da Calçada
+  return `<p class="tm-k">Ranking ${d.ano}</p>${d.aberto ? dcFaixa(d) : ''}${dcLista(d, minha, 10)}${d.total > 10 ? `<button type="button" class="linkbtn dc-todas" data-dc-todas="1">Ver o ranking completo · ${d.total} Turmas</button>` : ''}`;   // 10/11: a mesma lista da Calçada
 }
 // 10/11: na folha da Turma, o craque (quem mais trouxe pontos) e o confronto com a Turma rival
 function craquesRivalHTML(t, d) {
@@ -17245,7 +17266,7 @@ function desenharDesafioCalcada() {
     ${dcAoVivo()}
     ${top.length ? dcLista(d, t, 5) + dcFalta(t, d)
       : '<p class="rk-vazio"><b>Nenhuma Turma pontuou ainda.</b><span>A primeira vitória contra outra Turma já põe a sua no topo.</span></p>'}
-    ${d.total > 5 ? `<p class="dc-total">${d.total} Turmas na disputa</p>` : ''}
+    ${d.total > 5 ? `<button type="button" class="linkbtn dc-todas" data-dc-todas="1">Ver o ranking completo · ${d.total} Turmas</button>` : ''}
     <button type="button" class="primary" id="${t ? 'dcDesafiar' : 'dcTurma'}" style="width:100%">${t ? 'Desafiar outra Turma' : 'Montar a minha Turma'}</button>
     ${t ? '<button type="button" class="linkbtn" id="dcTurma" style="width:100%">Ver a minha Turma</button>' : ''}`;
 }
@@ -19822,7 +19843,7 @@ $('#back').addEventListener('click', e => {
 let rz; window.addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { if (screen === 'game' && G) renderBoard(); }, 80); });
 
 // ---- Começo ----
-const APP_BUILD = '3.62.41-e2795364';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
+const APP_BUILD = '3.62.42-70ae860d';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') saveGame(); });
 window.addEventListener('pagehide', saveGame);
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
