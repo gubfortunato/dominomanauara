@@ -5631,6 +5631,7 @@ const TURMA = 'a turma do bairro';
 // ---- Versões ----
 // A cada publicação: acrescente a nova versão no topo. O build usa este número e o celular de todo mundo se atualiza sozinho.
 const NOVIDADES = [
+  { v: '3.62.51', data: '08/12/2026', itens: ['Dica do dia: na primeira vez que você abre o app no dia, aparece uma dica do jogo, com o botão que leva até lá. São 52 dicas, uma por dia, sem repetir.'] },
   { v: '3.62.50', data: '08/12/2026', itens: ['Mesa em pé: os braços do jogo não voltam mais para o meio da mesa (não fica embolado). Quando só daria embolando, a mesa se afasta um pouco.', 'Mesa: o selo de nível do campeão (Rei, Campeão do Sábado) voltou, sem o círculo preto piscando.', 'O número de avisos fica na frente do sino.', 'Ranking: o nome do torneio do sábado ganha a linha toda, com o "ao vivo" em cima.', 'Ranking completo das Turmas: a folha sobe sem travar.'] },
   { v: '3.62.49', data: '08/12/2026', itens: ['Mais fluidez: com uma folha aberta (como o ranking completo das Turmas), a tela de trás para de animar, e as linhas que estão fora da tela não são desenhadas. A rolagem fica mais leve, principalmente no Android.', 'Ranking completo das Turmas: voltou o × para fechar.'] },
   { v: '3.62.48', data: '08/12/2026', itens: ['Domingão da Calçada agora vai das 10h às 18h.', 'Na Calçada, o enfeite de Natal do canto não fica mais em cima do título (como no "Sábado dos Torneios").', 'No convite para a mesa rápida, o "Bora jogar" ficou com a letra branca.', 'Início: o cartão do campeão da Copa dos Sócios não aparece mais (o pódio continua no Ranking).'] },
@@ -19036,7 +19037,7 @@ function pertencimentoNaHome() {
   try { if (pedrasNaHome()) { dsConviteHoje = true; return; } } catch (e) {}   // 13/11: as pedras novas
   try { if (recadoNaHome()) { dsConviteHoje = true; return; } } catch (e) {}
   try { if (fotoAvisoNaHome()) { dsConviteHoje = true; return; } } catch (e) {}
-  try { if (dicaNaHome()) { dsConviteHoje = true; return; } } catch (e) {}   // 25/11: a dica da semana
+  try { if (dicaDoDia()) { dsConviteHoje = true; return; } } catch (e) {}   // 08/12: a dica do dia (no lugar da dica da semana na tela; a da semana continua no sino)
   try { if (!dsConviteHoje) desafioConviteNaHome(); } catch (e) {}
 }
 try { const g = $('#rnkCampeoes'); if (g) g.addEventListener('click', e => { const it = e.target.closest('[data-aba]'); track('campeoes-galeria'); abrirCampeoes(it ? it.dataset.aba : null); }); } catch (e) {}
@@ -19995,7 +19996,7 @@ $('#back').addEventListener('click', e => {
 let rz; window.addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { if (screen === 'game' && G) renderBoard(); }, 80); });
 
 // ---- Começo ----
-const APP_BUILD = '3.62.50-fbe1e142';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
+const APP_BUILD = '3.62.51-0f6bd896';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') saveGame(); });
 window.addEventListener('pagehide', saveGame);
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
@@ -22923,6 +22924,104 @@ addEventListener('resize', () => { try { dcVvCaber(); } catch (e) {} });
   const marca = () => document.documentElement.classList.toggle('folha', !bk.hidden);
   new MutationObserver(marca).observe(bk, { attributes: true, attributeFilter: ['hidden'] }); marca();
 })();
+
+// 08/12 (dono: "dicas diárias ao abrir o app, a primeira vez no dia, todos os dias; ampliar com todas as features; ênfase nas
+// features do jogo"): uma dica por dia, na ordem desta lista (primeiro o jogo, depois os eventos, o seu jeito e o app), sem
+// repetir até passar por todas. para: 'adulto' (não aparece para menor de 18), 'naoSocio' (só quem não é sócio, maior de 18,
+// com os planos valendo), 'socio' (só sócio). ate: some depois dessa data. ir: o botão que leva até lá.
+const DICAS_DIA = [
+  { id: 'rapida', t: 'Mesa rápida', x: 'Em "Jogar com quem estiver online", o jogo junta você com quem está na calçada agora. Se faltar gente, a turma do bairro completa a mesa.', para: 'adulto', ir: 'calcada' },
+  { id: 'offline', t: 'Jogo offline', x: 'Você e um parceiro contra dois da turma do bairro, todos no mesmo nível e sem pressa. Funciona até sem internet.', ir: 'offline' },
+  { id: 'amigos', t: 'Chame a turma pro dominó', x: 'Em "Jogar com os amigos", crie a mesa e mande o convite pelo WhatsApp. Cada um joga no seu celular, de onde estiver.', ir: 'amigos' },
+  { id: 'aprender', t: 'Aprender a jogar', x: 'Em Mais › Aprender a jogar tem 5 lições curtas e uma partida treino com dicas. Nada ali conta no seu histórico.', ir: 'aprender' },
+  { id: 'regras', t: 'Bucho, garagem, passe e galo', x: 'Ficou na dúvida numa jogada? As regras do dominó de Manaus estão no início, em Regras, explicadas uma por uma.', ir: 'regras' },
+  { id: 'pontas', t: 'Pontos na mesa', x: 'Se a soma das pontas der 5, 10, 15, 20…, quem jogou marca a soma na hora. Carroça na ponta conta dobrado.' },
+  { id: 'passegalo', t: 'Passe e galo', x: 'Passe vale 20 pra dupla de quem jogou por último. Galo é quando os três passam e a vez volta pra quem jogou: vale 50.' },
+  { id: 'batida', t: 'Batida e garagem', x: 'Bateu com carroça? Mais 20. E os pontos que sobraram na mão da outra dupla vão pra garagem de vocês.' },
+  { id: 'arrumar', t: 'Arrume a mão do seu jeito', x: 'Segure uma pedra e arraste pro lado: as outras abrem espaço. Dá pra arrumar até fora da sua vez, enquanto a turma joga.' },
+  { id: 'tocar', t: 'Jogue sem arrastar', x: 'Toque na pedra e depois na ponta onde ela encaixa. Só ficam marcadas as pontas certas: sem erro e sem pressa.' },
+  { id: 'relogio', t: '30 segundos pra pensar', x: 'Na mesa online, cada jogada tem 30 segundos, com o relógio à vista. Passou do tempo, a turma joga por você.' },
+  { id: 'ampliar', t: 'Veja a mesa de perto', x: 'Mesa cheia de pedra? Toque em Ampliar e veja as pedras grandes, sem sair da partida.' },
+  { id: 'revanche', t: 'Revanche!', x: 'No fim da partida online, toque em Revanche e jogue de novo com a mesma turma. Quem não tocar em 30 segundos sai, e alguém da turma do bairro senta no lugar.' },
+  { id: 'reagir', t: 'Reaja na mesa', x: 'Na mesa online, toque em Reagir e mande uma frase ou um emoji pra turma. Tem até "Ei mano, tu tá cunsca, né?".' },
+  { id: 'papo', t: 'Papo de mesa', x: 'Na mesa com os amigos, toque em "Papo de mesa" e mande recado pra turma durante a partida.' },
+  { id: 'assistir', t: 'Assista às mesas ao vivo', x: 'Na Calçada, toque em "Assistir" numa mesa e veja a partida rolando, com o placar e os lances. Gostou? Entre no lugar vago.', para: 'adulto', ir: 'calcada' },
+  { id: 'suamesa', t: 'Abra a sua mesa', x: 'Na Calçada, mesmo com lugar vago noutra mesa, dá pra abrir uma mesa nova só sua: a turma do bairro completa e o pessoal vai chegando.', para: 'adulto', ir: 'calcada' },
+  { id: 'torneio', t: 'Treine de cabeça', x: 'No jogo offline, ligue o Modo torneio: 30 segundos por jogada e sem o contador das pontas. Ótimo treino pra mesa online.', ir: 'offline' },
+  { id: 'historias', t: 'Cada mesa tem uma história', x: 'Ao trocar a mesa, toque em "Conheça a história das mesas": o Teatro, a Ponte, o Rio Solimões, o tucumã… cada uma conta um pedaço de Manaus.' },
+  { id: 'pontuar', t: 'Como pontuar no ranking', x: 'Vitória online contra pessoas vale 3 pontos; contra a turma do bairro, 1 (até 3 por dia). Derrota contra pessoas tira 1.', ir: 'ranking' },
+  { id: 'posicao', t: 'Sua posição no ranking', x: 'Na aba Ranking e no Perfil você vê a sua posição na semana e quantos pontos faltam pra alcançar quem está na frente.', ir: 'ranking' },
+  { id: 'rei', t: 'Rei ou Rainha da Calçada', x: 'O sócio que mais pontua na semana leva a coroa de Rei ou Rainha da Calçada. Marque no Perfil se é Rei ou Rainha!', para: 'adulto', ir: 'ranking' },
+  { id: 'missoes', t: 'Missões do dia', x: 'Todo dia tem 3 missões novas e o Desafio do dia. Cada uma dá moral pra subir de nível.', ir: 'missoes' },
+  { id: 'trocamissao', t: 'Troque uma missão', x: 'Não curtiu uma das missões do dia? Dá pra trocar uma por dia, no cartão Missões do dia.', ir: 'missoes' },
+  { id: 'nivel', t: 'Nível e moral', x: 'Cada partida dá moral pra subir de nível. Veja quanto falta pro próximo no cartão do nível, no início.', ir: 'nivel' },
+  { id: 'conquistas', t: 'Conquistas com gosto de Manaus', x: 'Cada conquista libera um prêmio pro seu avatar: tapioca com tucumã, cuia de tacacá, X-caboquinho… Veja a próxima no Perfil.', ir: 'conquistas' },
+  { id: 'estante', t: 'Sua estante de troféus', x: 'No Perfil fica a sua estante, com os troféus de partidas, vitórias, batidas e galos. Na mesa online, toque no avatar de alguém pra ver a dele.', ir: 'estante' },
+  { id: 'turma', t: 'Monte a sua Turma', x: 'Junte os amigos numa Turma, com nome e código pra chamar a galera. No Desafio das Confrarias, cada vitória de vocês conta ponto pra Turma.', ir: 'turma', ate: '2026-12-20' },
+  { id: 'horadesafio', t: 'Hora do Desafio', x: 'Todo dia, das 21h às 22h, cada vitória contra outra Turma vale 1 ponto a mais no Desafio das Confrarias.', ir: 'turma', ate: '2026-12-20' },
+  { id: 'natal', t: 'Natal no Largo', x: 'Até o dia 25, a mesa de Natal, com o Teatro Amazonas iluminado, é de todo mundo. Toque no cartão de Natal no início e jogue!', ate: '2026-12-25' },
+  { id: 'segunda', t: 'Segunda é de Lei', x: 'Toda segunda, das 20h às 23h, cada vitória online entra no Placar da Segunda, ao vivo na Calçada. Começa a semana na calçada!', ir: 'calcada' },
+  { id: 'intervalo', t: 'Intervalo da Facul', x: 'Toda terça, das 20h às 23h, a mesa rápida vai até 100 pontos, do tamanho do intervalo. Cada vitória entra no Placar do Intervalo.', ir: 'calcada' },
+  { id: 'quarta', t: 'Quarta dos Amigos', x: 'Toda quarta, das 20h às 23h, na mesa com os amigos de um sócio, todo mundo joga sem limite. Já combina com a turma!', ir: 'amigos' },
+  { id: 'sexta', t: 'Sexta da Calçada', x: 'Toda sexta, das 20h às 23h, o sócio ganha moral em dobro, e o Placar da Sexta conta as vitórias e os galos da noite.', ir: 'calcada' },
+  { id: 'sabado', t: 'Sábado dos Torneios', x: 'Todo sábado, das 10h às 22h, tem torneio com tema: cada partida online conta ponto, e o sócio mais bem colocado vira Campeão do Sábado.', ir: 'ranking' },
+  { id: 'domingo', t: 'Domingão da Calçada', x: 'Todo domingo, das 10h às 18h, a Calçada vira festa: sol, churrasco e pagode na mesa. Chama a turma!', ir: 'calcada' },
+  { id: 'placares', t: 'O placar da noite', x: 'Nas noites de evento, cada vitória online entra no placar da noite, ao vivo na Calçada. O resultado fica lá até o próximo evento.', ir: 'calcada' },
+  { id: 'hh', t: 'Happy Hour da sexta', x: 'Toda sexta, das 17h às 20h, você joga sem limite: mesa rápida, mesa com os amigos e offline. E às 20h começa a Sexta da Calçada.', para: 'naoSocio' },
+  { id: 'copa', t: 'Copa dos Sócios', x: 'A cada 3 meses, no último fim de semana de fevereiro, maio, agosto e novembro, tem a Copa dos Sócios. O campeão leva o troféu na carteira.', para: 'adulto' },
+  { id: 'hall', t: 'Hall da Fama', x: 'Em Mais › Hall da Fama ficam os campeões da Calçada: Rei da semana, Campeão do Mês, Copa e Sábado. E quem está na disputa agora.', ir: 'campeoes' },
+  { id: 'personalizar', t: 'A mesa e a pedra do seu jeito', x: 'Em Perfil › Personalizar você escolhe a mesa e a pedra com que joga.', ir: 'estilo' },
+  { id: 'mesabasica', t: 'Mesa Básica na sua cor', x: 'Sócio tem a Mesa Básica: escolha entre 12 cores. Na mesa online que você criar, a turma toda joga na sua cor.', para: 'adulto', ir: 'estilo' },
+  { id: 'pedra', t: 'Pedra do seu jeito', x: 'Sócio monta a própria pedra: escolhe a cor da pedra e a das bolinhas. Fica em Personalizar › Pedras.', para: 'adulto', ir: 'estilo' },
+  { id: 'avatar', t: 'Avatar do seu jeito', x: 'Sócio monta o avatar como quiser: pele, cabelo, rosto, roupa, o que leva na mão e o fundo. Fica no Perfil, em Personalizar.', para: 'adulto', ir: 'estilo' },
+  { id: 'carteira', t: 'A carteira do Sócio da Calçada', x: 'Sócio tem carteira com número e foto, guardada no Perfil. Mostre pra turma no WhatsApp!', para: 'adulto', ir: 'perfil' },
+  { id: 'passe', t: 'Passe de 7 ou 15 dias', x: 'Quer jogar sem limite só por uns dias? O Passe da semana sai por R$ 5,90 e o quinzenal por R$ 7,90, no Pix, sem renovar.', para: 'naoSocio', ir: 'socio' },
+  { id: 'trocoucel', t: 'Trocou de celular?', x: 'O plano e o progresso do sócio ficam guardados. No celular novo, use o código em Mais › "Já sou sócio em outro aparelho".', para: 'socio' },
+  { id: 'lembretes', t: 'Lembretes para jogar', x: 'Ligue os lembretes e o jogo avisa quando começa um evento. Dá pra desligar quando quiser, no Perfil.', para: 'adulto' },
+  { id: 'instalar', t: 'Deixe na tela de início', x: 'Instale o Dominó Manauara: ele abre direto da tela de início do celular, em tela cheia.', para: 'naoInstalado' },
+  { id: 'tema', t: 'Modo claro e escuro', x: 'Toque na lua (ou no sol), no alto da tela, pra trocar entre o modo claro e o escuro.' },
+  { id: 'som', t: 'Som e vibração', x: 'Em Mais › Som e vibração você liga ou desliga a música, os sons das pedras e a vibração.', ir: 'som' },
+  { id: 'fale', t: 'Fale com a gente', x: 'Achou um erro ou tem uma ideia? Mande pra gente em Mais › Ajuda. Cada opinião ajuda a deixar o jogo do jeito da nossa mesa.', ir: 'fale' }
+];
+
+const DICA_DIA_KEY = 'dmz-dica-dia', DICAS_VISTAS = 'dmz-dicas-vistas';
+const DICA_IR = {
+  calcada: ['Ir para a Calçada', () => irAba('calcada')], ranking: ['Ver o ranking', () => irAba('ranking')], perfil: ['Ir para o Perfil', () => irAba('profile')],
+  offline: ['Jogar offline', () => { show('home'); setTimeout(() => $('#goOffline').click(), 60); }], amigos: ['Jogar com os amigos', () => show('sala')],
+  aprender: ['Aprender a jogar', () => abrirAprender()], regras: ['Ver as regras', () => $('#howBtn').click()], missoes: ['Ver as missões', () => abrirMissoes()],
+  nivel: ['Ver o meu nível', () => abrirNivel()], conquistas: ['Ver as conquistas', () => abrirConquistas('home')], estante: ['Ver a minha estante', () => abrirEstante()],
+  turma: ['Ver as Turmas', () => abrirTurma()], campeoes: ['Ver o Hall da Fama', () => abrirCampeoes()], som: ['Som e vibração', () => abrirSom()],
+  fale: ['Fale com a gente', () => abrirFale('home')], socio: ['Ver os passes', () => abrirApoio('home')],
+  estilo: ['Personalizar', () => { irAba('profile'); setTimeout(() => { const b = $('#goEstilo'); if (b) b.click(); }, 120); }]
+};
+function dicaServe(d) {
+  if (d.ate && diaManaus() > d.ate) return false;
+  const socio = typeof temPlano === 'function' && temPlano(), menor = typeof menorDeIdade === 'function' && menorDeIdade();
+  if (d.para === 'adulto') return !menor;
+  if (d.para === 'socio') return socio;
+  if (d.para === 'naoSocio') return !socio && !menor && typeof planosValem === 'function' && planosValem() && pagamentosAtivos();
+  if (d.para === 'naoInstalado') return !isStandalone();
+  return true;
+}
+function dicaDoDia() {
+  if (screen !== 'home' || sheetKind || !profile) return false;
+  const hoje = diaManaus(); if (store.get(DICA_DIA_KEY) === hoje) return false;
+  if (!store.get(TUTO_KEY)) return false;   // quem acabou de chegar vê as boas-vindas primeiro; a dica começa no outro dia
+  let vistas = []; try { vistas = JSON.parse(store.get(DICAS_VISTAS) || '[]'); if (!Array.isArray(vistas)) vistas = []; } catch (e) {}
+  const boas = DICAS_DIA.filter(dicaServe); if (!boas.length) return false;
+  let d = boas.find(x => !vistas.includes(x.id));
+  if (!d) { vistas = []; d = boas[0]; }   // passou por todas: começa de novo
+  vistas.push(d.id); store.set(DICAS_VISTAS, JSON.stringify(vistas)); store.set(DICA_DIA_KEY, hoje);
+  try { track('dica-dia-' + d.id); } catch (e) {}
+  const ir = d.ir && DICA_IR[d.ir];
+  openSheet('dica', `<p class="eyebrow">💡 Dica do dia</p><h2 id="sheetTitle">${esc(d.t)}</h2>
+    <p class="pr-lead">${esc(d.x)}</p>
+    ${ir ? `<button type="button" class="primary" id="dicaIr" style="width:100%">${esc(ir[0])}</button>` : ''}
+    <button type="button" class="${ir ? 'secondary' : 'primary'}" id="dicaFechar" style="width:100%;margin-top:${ir ? 8 : 6}px">${ir ? 'Agora não' : 'Valeu!'}</button>`);
+  if (ir) $('#dicaIr').addEventListener('click', () => { try { track('dica-dia-ir-' + d.id); } catch (e) {} closeSheet(); try { ir[1](); } catch (e) {} });
+  $('#dicaFechar').addEventListener('click', closeSheet);
+  return true;
+}
 
 window.__iniciou = true;   // 14/11: o script principal chegou ao fim (a tela de abertura confere)
 </script>
