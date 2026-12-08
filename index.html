@@ -1868,6 +1868,9 @@ html.natal #scrWho .entry-title{margin-top:.22em}   /* na entrada, o gorro não 
 .caixa-btn .natal-sino{display:none}
 html.natal .caixa-btn > svg{display:none}
 html.natal .caixa-btn .natal-sino{display:block;width:25px;height:auto;margin-top:-1px;filter:drop-shadow(0 1px 1px rgba(0,0,0,.2))}
+/* 08/12 (dono, com print: "o número fica coberto pelo sino"): o número de avisos fica na frente do sino de Natal */
+.caixa-btn .caixa-n{z-index:3}
+html.natal .caixa-btn .natal-sino{position:relative;z-index:1}
 /* 01/12 (dono: "tire os enfeites de Natal nessa tela durante os eventos especiais"): na Calçada e na mesa vestidas de evento
    (Segunda, Intervalo, Quarta, Sexta, Domingão), o Natal sai: sem neve, pisca-pisca, sino, caneca e gorros (os gorros, no JS) */
 body:is(.calc-sol,.calc-noite,.jogo-sol,.jogo-noite) #neve,body:is(.calc-sol,.calc-noite,.jogo-sol,.jogo-noite) .abas .pisca,body:is(.calc-sol,.calc-noite,.jogo-sol,.jogo-noite) .natal-aba,html.natal body:is(.calc-sol,.calc-noite,.jogo-sol,.jogo-noite) .caixa-btn .natal-sino{display:none}
@@ -3309,6 +3312,10 @@ html.leve .rvl{opacity:1;translate:none;scale:none}
 #scrRanking .ev-destaque{outline:3px solid #f3c063;outline-offset:3px;padding:18px 18px 20px;gap:12px}
 #scrRanking .ev-destaque .sxp-tit b{font-size:23px}
 #scrRanking .ev-destaque .sxp-tit small{font-size:14.5px}
+/* 08/12 (dono, com print: "tá meio ruim esse título assim"): no Ranking, o "ao vivo · mesas online" fica numa linha em cima
+   e o nome do torneio ganha a largura toda (antes, espremido ao lado, quebrava em 3 linhas) */
+#scrRanking .ev-destaque .sxp-tit{flex-direction:column-reverse;align-items:flex-start;gap:4px}
+#scrRanking .ev-destaque .sxp-tit b{text-wrap:balance}
 #scrRanking .ev-destaque ol{gap:8px}
 #scrRanking .ev-destaque li{padding:11px 12px;font-size:16.5px;grid-template-columns:40px minmax(0,1fr) auto}
 #scrRanking .ev-destaque li:first-child{font-size:18px;box-shadow:inset 0 0 0 2px rgba(243,192,99,.75)}
@@ -4048,7 +4055,9 @@ body.papo-aberto{overflow:hidden}
 .cf-face{animation:none;box-shadow:0 0 0 4px #f3c063,0 0 0 8px rgba(243,192,99,.3),0 0 22px 6px rgba(243,192,99,.45)}
 .cf-face::after{content:"";position:absolute;inset:0;border-radius:50%;pointer-events:none;opacity:0;will-change:opacity;box-shadow:0 0 0 4px #ffe08a,0 0 0 10px rgba(243,192,99,.45),0 0 36px 12px rgba(243,192,99,.7);animation:aroPulsa 3.6s ease-in-out infinite}
 .seat:not(.semnet)[data-rei] .av,.seat:not(.semnet)[data-campeao] .av,.seat:not(.semnet)[data-dourada] .av,.seat:not(.semnet)[data-sabado] .av{animation:none;outline-color:#f3c063}
-.seat:not(.semnet)[data-rei] .av::after,.seat:not(.semnet)[data-campeao] .av::after,.seat:not(.semnet)[data-dourada] .av::after,.seat:not(.semnet)[data-sabado] .av::after{content:"";position:absolute;inset:-4.5px;border-radius:50%;pointer-events:none;opacity:0;will-change:opacity;box-shadow:0 0 0 2.5px #ffe08a,0 0 10px rgba(255,214,120,1);animation:aroPulsa 4.4s ease-in-out infinite}
+/* 08/12 (dono: "o que é esse círculo com fundo preto que fica piscando? Horrível. Tire"): o brilho pulsando do campeão usava o
+   mesmo ::after do selo de nível ("Nv 6"): o selo ficava vazio, preto, piscando. Saiu; o campeão fica com o anel dourado parado e o
+   selo de nível volta */
 @keyframes aroPulsa{0%,100%{opacity:0}50%{opacity:1}}
 @media (prefers-reduced-motion:reduce){.dc-live::after,.dn-dot::after,.ch-ponto::after,.tc-vivo i::after,.dc-vivo-k i::after,.vivo-ponto::after,.aba-vivo.pulsa::after,.sala-convite.pulsa::after,.papo-vez::after,.cf-face::after,.seat .av::after{animation:none}}
 /* 01/12: modo leve (Android fraco, ou a tela não passa de ~40 quadros por segundo): menos coisa se mexendo o tempo todo e sem
@@ -5216,6 +5225,11 @@ const MESA_UNID = 12;   // unidades na largura da mesa em pé (24/11, o dono: "a
 // arrumar a mão, tentados antes de afastar a mesa. fr: folga contra os corredores guardados (0: encosta, sem entrar);
 // pend 'proxima': só guarda lugar para a carroça que já é a próxima pedra da ponta (não para a que ainda não saiu)
 const MESA_JEITOS = [{ fr: 0 }, { pend: 'proxima' }, { pend: 'proxima', fr: 0 }];
+// 08/12 (dono: "os jogos parecem ficar meio embolados"; escolheu a recomendação "nunca voltar para o meio"): quando a ponta
+// precisa virar longe da borda, prefere o lado que não volta para o meio (MESA_EVITA_MEIO); se só der voltando, a mesa se
+// afasta um pouco (veja renderBoard). Simulação de 1.200 mãos em 3 celulares em pé: mãos com braço voltando para o meio
+// de 38% para 0%; mãos com a pedra no tamanho cheio de 94% para 87%.
+let MESA_CORR = 2.5, MESA_EVITA_MEIO = true;
 const mesmasBordas = (a, b) => !!a && !!b && Math.abs(a.xb - b.xb) < 1e-9 && Math.abs(a.yt - b.yt) < 1e-9 && Math.abs(a.yb - b.yb) < 1e-9;
 function layoutBorda(T, B, jeito) {
   jeito = jeito || {};
@@ -5230,7 +5244,7 @@ function layoutBorda(T, B, jeito) {
   // o que fica guardado: o corredor de cada ponta e o primeiro lugar de cada bucho
   // 01/12 (o dono: "pode usar mais as laterais e em cima e embaixo"): o corredor vai até 2,5 pedras antes da borda; ali a
   // ponta comprida pode subir ou descer a lateral inteira (a outra ponta, se crescer depois, vira um pouco antes)
-  const corrX = Math.max(hw, B.xb - 2.5);
+  const corrX = Math.max(hw, B.xb - MESA_CORR);
   const reserva = [{ r: [hw, corrX, -1, 1], arm: 'R' }, { r: [-corrX, -hw, -1, 1], arm: 'L' }];
   if (pin) reserva.push({ r: [-1, 1, -3, -1], arm: 'U' }, { r: [-1, 1, 1, 3], arm: 'D' });
   const cruza = (a, b, f) => a[0] < b[1] + f && b[0] < a[1] + f && a[2] < b[3] + f && b[2] < a[3] + f;
@@ -5303,8 +5317,13 @@ function layoutBorda(T, B, jeito) {
       // a carroça do número que fica exposto ainda não saiu: prefere o caminho que deixa lugar para ela entrar atravessada
       const prox = b.tiles[i + 1], pend = !car && (jeito.pend === 'proxima' ? !!prox && prox.near === t.far && prox.far === t.far : !postas.has(tkey([t.far, t.far])));
       const cabeCar = o => { const cc = reta(o.hx, o.hy, o.d, { near: t.far, far: t.far }); return dentro(cc.r, b.arm, true, i + 1) && !rects.some(q => cruza(cc.r, q.r, folga)); };
-      let ok = (pend && op.find(o => valida(o) && cabeCar(o))) || op.find(valida);
+      const rumoMeio = o => { const cx = (o.r[0] + o.r[1]) / 2, cy = (o.r[2] + o.r[3]) / 2; return (o.d === 'W' && cx > 1) || (o.d === 'E' && cx < -1) || (o.d === 'N' && cy > 1) || (o.d === 'S' && cy < -1); };
+      const cands = MESA_EVITA_MEIO ? op.slice(0, 1).concat(op.slice(1).filter(o => !rumoMeio(o)), op.slice(1).filter(rumoMeio)) : op;
+      let ok = (pend && cands.find(o => valida(o) && cabeCar(o))) || cands.find(valida);
       if (!ok) { ok = op[0]; res.fora = true; }
+      // 08/12 (dono: "os jogos parecem ficar meio embolados"; escolheu o meio-termo): virada por dentro é a que acontece com a
+      // reta ainda dentro da mesa (não foi a borda que fez virar) e o braço passa a andar de volta para o meio
+      else if (ok !== op[0]) { const r0 = op[0].r, cx = (ok.r[0] + ok.r[1]) / 2, cy = (ok.r[2] + ok.r[3]) / 2, meio = (ok.d === 'W' && cx > 1) || (ok.d === 'E' && cx < -1) || (ok.d === 'N' && cy > 1) || (ok.d === 'S' && cy < -1); if (meio && r0[0] >= -B.xb + 0.5 - eps && r0[1] <= B.xb - 0.5 + eps && r0[2] >= -B.yt + 0.5 - eps && r0[3] <= B.yb - 0.5 + eps) res.dentro = (res.dentro || 0) + 1; }
       rects.push({ r: ok.r, arm: b.arm, i }); b.out(t, ok.pos); postas.add(t.key);
       hx = ok.hx; hy = ok.hy; d = ok.d; dbl = ok.dbl || null;
       res.slots[b.arm].push({ key: t.key, r: ok.r, pos: ok.pos, st: { hx, hy, d, dbl } });
@@ -5612,6 +5631,7 @@ const TURMA = 'a turma do bairro';
 // ---- Versões ----
 // A cada publicação: acrescente a nova versão no topo. O build usa este número e o celular de todo mundo se atualiza sozinho.
 const NOVIDADES = [
+  { v: '3.62.50', data: '08/12/2026', itens: ['Mesa em pé: os braços do jogo não voltam mais para o meio da mesa (não fica embolado). Quando só daria embolando, a mesa se afasta um pouco.', 'Mesa: o selo de nível do campeão (Rei, Campeão do Sábado) voltou, sem o círculo preto piscando.', 'O número de avisos fica na frente do sino.', 'Ranking: o nome do torneio do sábado ganha a linha toda, com o "ao vivo" em cima.', 'Ranking completo das Turmas: a folha sobe sem travar.'] },
   { v: '3.62.49', data: '08/12/2026', itens: ['Mais fluidez: com uma folha aberta (como o ranking completo das Turmas), a tela de trás para de animar, e as linhas que estão fora da tela não são desenhadas. A rolagem fica mais leve, principalmente no Android.', 'Ranking completo das Turmas: voltou o × para fechar.'] },
   { v: '3.62.48', data: '08/12/2026', itens: ['Domingão da Calçada agora vai das 10h às 18h.', 'Na Calçada, o enfeite de Natal do canto não fica mais em cima do título (como no "Sábado dos Torneios").', 'No convite para a mesa rápida, o "Bora jogar" ficou com a letra branca.', 'Início: o cartão do campeão da Copa dos Sócios não aparece mais (o pódio continua no Ranking).'] },
   { v: '3.62.47', data: '08/12/2026', itens: ['Mesa online: cada jogada agora tem 30 segundos (eram 20), e o relógio aparece o tempo todo, não só nos últimos 10 segundos. No modo torneio, também 30 segundos.', 'A turma do bairro pensa um pouco mais antes de jogar (online e offline), para dar tempo de acompanhar a mesa.', 'Calçada: no Acontecendo agora do Desafio, nome de Turma comprido não passa mais da borda do cartão. Cada Turma fica com metade do cartão e o placar entre os brasões.', 'Menu de baixo: a marca da aba aberta não fica mais fora do lugar (entre duas abas).'] },
@@ -13422,12 +13442,16 @@ function abrirTurma(codigo) {
 async function abrirRankingConfrarias() {
   const d0 = desafioAgora(), t = TM.info;
   const cab = `<p class="eyebrow">Desafio das Confrarias</p><h2 id="sheetTitle">Ranking completo ${d0.ano || ''}</h2>`;
-  openSheet('dcTodas', cab + '<p class="note">Carregando…</p>');
+  openSheet('dcTodas', cab + '<p class="note">Carregando…</p>'); const abriuEm = Date.now();
   track('desafio-ranking-completo');
   let j = null;
   try { if (CONFIG.api) j = await (await fetch(`${CONFIG.api}/desafio/ranking`, { cache: 'no-store' })).json(); } catch (e) {}
   if (sheetKind !== 'dcTodas') return;
   const l = (j && j.ranking) || [];
+  // 08/12 (dono: "essa tela quando sobe dá uma travada"): a lista entra depois que a folha termina de subir (antes entrava no
+  // meio da subida e o celular travava desenhando os brasões)
+  const falta = 320 - (Date.now() - abriuEm); if (falta > 0) await new Promise(r => setTimeout(r, falta));
+  if (sheetKind !== 'dcTodas') return;
   const sh = $('#sheet'); if (!sh) return;
   sh.innerHTML = '<div class="folha-alca" aria-hidden="true"></div><button type="button" class="folha-x" aria-label="Fechar">×</button>' + cab + (l.length   // 08/12 (dono: "falta X nessa tela pra fechar")
     ? `<p class="note">${l.length === 1 ? '1 Turma pontuou' : `${l.length} Turmas pontuaram`}${(j.aberto || d0.aberto) ? ' até agora' : ''}.</p>${dcLista({ ranking: l }, t, l.length)}`
@@ -19381,14 +19405,15 @@ function renderBoard() {
       const comMemo = !!mesaMemoUso;
       let l = layoutBorda(G, mesaBordas);
       mesaMemoUso = { B: mesaBordas, slots: l.slots };   // as pontas para soltar a pedra partem desta mesa
-      let cabe = !l.fora && (!querZonas || dropZones().every(z => naBorda(z.pos, mesaBordas)));
+      const sujo = x => !!x.dentro && k < 1.5;   // 08/12: braço voltando para o meio não serve (até a mesa já ter se afastado bastante)
+      let cabe = !l.fora && !sujo(l) && (!querZonas || dropZones().every(z => naBorda(z.pos, mesaBordas)));
       // 02/12 (dono: "percebi uma diminuição das pedras"; escolheu "Rearrumar antes"): com as pedras paradas no lugar, a nova não
       // coube; antes de afastar a mesa, arruma todas de novo neste mesmo tamanho (elas mudam de lugar uma vez, sem encolher)
       if (!cabe && comMemo) {
         mesaMemoUso = null;
         const l2 = layoutBorda(G, mesaBordas);
         mesaMemoUso = { B: mesaBordas, slots: l2.slots };
-        if (!l2.fora && (!querZonas || dropZones().every(z => naBorda(z.pos, mesaBordas)))) { l = l2; cabe = true; }
+        if (!l2.fora && !sujo(l2) && (!querZonas || dropZones().every(z => naBorda(z.pos, mesaBordas)))) { l = l2; cabe = true; }
         else mesaMemoUso = { B: mesaBordas, slots: l.slots };
       }
       // 02/12 (dono, com print de quem assistia: "dava pro jogo ter seguido um pouco mais pra esquerda sem diminuir as pedras"):
@@ -19400,7 +19425,9 @@ function renderBoard() {
         mesaMemoUso = null;
         const l3 = layoutBorda(G, mesaBordas, jeito);
         mesaMemoUso = { B: mesaBordas, slots: l3.slots };
-        if (!l3.fora && (!querZonas || dropZones().every(z => naBorda(z.pos, mesaBordas)))) { l = l3; cabe = true; }
+        // 08/12 (dono: "os jogos parecem ficar meio embolados"; escolheu o meio-termo): o jeito extra só vale se nenhum braço virar
+        // por dentro (de volta para o meio). Sem jeito limpo, a mesa se afasta um pouco, como antes do 02/12
+        if (!l3.fora && !sujo(l3) && (!querZonas || dropZones().every(z => naBorda(z.pos, mesaBordas)))) { l = l3; cabe = true; }
       }
       if (!cabe) mesaMemoUso = { B: mesaBordas, slots: l.slots };
       if (cabe) { escalaMao = k; mesaMemo = { sig: sigMao, k, B: mesaBordas, slots: l.slots }; vbFixo = { x: -wu / 2, y: -hu / 2, w: wu, h: H / u * k, a, Xmax }; break; }
@@ -19968,7 +19995,7 @@ $('#back').addEventListener('click', e => {
 let rz; window.addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { if (screen === 'game' && G) renderBoard(); }, 80); });
 
 // ---- Começo ----
-const APP_BUILD = '3.62.49-58d3515c';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
+const APP_BUILD = '3.62.50-fbe1e142';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') saveGame(); });
 window.addEventListener('pagehide', saveGame);
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
