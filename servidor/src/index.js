@@ -399,7 +399,7 @@ function msgSumido(env, agora) {
   let sab = 'Fim de semana na calçada: a turma tá toda lá.';
   try { if (!copaAgora(agora).ativa) sab = `Hoje tem o ${temaDoSabado(dia).nome}, até as 22h.`; } catch (e) {}
   const semEvento = desafio ? 'Hoje às 21h tem a Hora do Desafio das Turmas.' : 'A turma do bairro tá te esperando.';
-  const ev = ['Hoje tem Domingão da Calçada, até as 22h.', 'Hoje é Segunda é de Lei, das 19h às 22h.', 'Hoje tem Intervalo da Facul, das 20h às 22h.', 'Hoje é Quarta dos Amigos, das 20h às 23h.',
+  const ev = ['Hoje tem Domingão da Calçada, até as 22h.', 'Hoje é Segunda é de Lei, das 19h às 23h.', 'Hoje tem Intervalo da Facul, das 20h às 22h.', 'Hoje é Quarta dos Amigos, das 20h às 23h.',
     semEvento, 'Hoje tem Sexta da Calçada, das 20h às 23h.', sab][dow];
   return { titulo: 'Sentimos sua falta na calçada!', texto: `${ev} Bora uma partida?`, url: '/' };
 }
