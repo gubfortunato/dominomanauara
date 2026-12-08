@@ -3398,6 +3398,26 @@ html[data-mesa="confraria"] .table.wood{--wood-1:#8a2333;--wood-2:#22050b;--wood
 .rk-vazio{margin:0;display:grid;gap:3px;padding:14px;border-radius:12px;border:1px dashed var(--line);text-align:center;font-size:15px;color:var(--muted)}
 .rk-vazio b{color:var(--fg)}
 .rk-meu{margin:0;padding:10px 12px;border-radius:12px;background:color-mix(in srgb,var(--nos) 10%,var(--bg));font-size:15px;text-align:center}
+/* 08/12 (dono, P2): o cartão "Você" (posição, pontos e quanto falta), o top 20 borrado e o cartão no Perfil */
+.rk-meu .rk-meu-k{display:block;font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.rk-meu .rk-meu-pos{font-size:22px;font-weight:800;color:var(--nos)}
+.rk-meu-falta{display:block;margin-top:2px;font-size:14px;color:var(--muted)}
+.rk-meu-falta b{color:var(--fg)}
+.rk-borrado{position:relative;margin-top:6px;border-radius:14px;overflow:hidden;cursor:pointer}
+.rk-borrado.sem-oferta{cursor:default}
+.rk-borrado .rk-ol{filter:blur(5px);opacity:.75;pointer-events:none;user-select:none}
+.rk-borrado-cta{position:absolute;inset:0;display:grid;align-content:start;justify-items:center;gap:6px;padding:26px 16px 16px;text-align:center;font-size:15px;line-height:1.35;color:var(--muted);
+  background:linear-gradient(180deg,color-mix(in srgb,var(--bg-2) 40%,transparent),color-mix(in srgb,var(--bg-2) 82%,transparent) 30%,color-mix(in srgb,var(--bg-2) 82%,transparent) 70%,color-mix(in srgb,var(--bg-2) 40%,transparent))}
+.rk-borrado-cta b{color:var(--fg);font-size:17px}
+.rk-borrado-bt{margin-top:6px;padding:11px 22px;border-radius:999px;font-weight:800;font-size:15.5px;background:var(--socio-bg);color:var(--socio-fg);border:1.5px solid var(--socio-borda)}
+.rk-borrado:focus-visible{outline:3px solid var(--nos);outline-offset:2px}
+.rk-perfil{display:grid;grid-template-columns:36px minmax(0,1fr) auto;align-items:center;gap:10px;width:100%;margin:0 0 12px;padding:12px 14px;border-radius:14px;text-align:left;color:var(--fg);
+  background:color-mix(in srgb,var(--nos) 9%,var(--bg));border:1.5px solid color-mix(in srgb,var(--nos) 30%,var(--line));font:inherit}
+.rk-perfil-ic{font-size:26px;text-align:center}
+.rk-perfil-tx{display:grid;gap:1px;min-width:0}
+.rk-perfil-tx small{font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.rk-perfil-tx b{font-size:17px}
+.rk-perfil-seta{font-size:26px;color:var(--muted)}
 .rk-sair{justify-self:center;font-size:14px}
 /* 3.37: inicial no lugar do avatar, Rei da Calçada, coroa e aviso do ranking por pontos */
 .rk-face i.rk-ini{display:grid;place-items:center;font-style:normal;font-weight:800;font-size:17px;color:var(--fg);background:color-mix(in srgb,var(--nos) 18%,var(--bg))}
@@ -5558,6 +5578,7 @@ const TURMA = 'a turma do bairro';
 // ---- Versões ----
 // A cada publicação: acrescente a nova versão no topo. O build usa este número e o celular de todo mundo se atualiza sozinho.
 const NOVIDADES = [
+  { v: '3.62.44', data: '08/12/2026', itens: ['Ranking: um cartão mostra a sua posição, seus pontos e quantos faltam para alcançar quem está logo acima.', 'Ranking grátis: do 4º ao 20º aparece desfocado, com o botão para ver o top 20 sendo Sócio da Calçada.', 'Perfil: o cartão do ranking da semana aparece na aba Meu jogo, com a sua posição.'] },
   { v: '3.62.43', data: '08/12/2026', itens: ['No celular, o jogo é só em pé: deitado, aparece o aviso para virar o celular (a partida continua por trás). Tablet e computador continuam girando.', 'As pedras de cada jogador ganharam o número ao lado das pedrinhas.', 'Computador: o placar vira uma faixa em cima da mesa e você e a vez ficam junto da mão, embaixo dela.'] },
   { v: '3.62.42', data: '08/12/2026', itens: ['Desafio das Confrarias: botão "Ver o ranking completo" no Ranking (aba Turmas) e na folha da Turma, com todas as Turmas que pontuaram (antes, só as 5 ou 10 primeiras).', 'Duas falas novas na mesa online: "Eiii, deixa eu te falar…" e "Ei mano, tu tá cunsca, né?".'] },
   { v: '3.62.41', data: '08/12/2026', itens: ['Administrador: uma conta só de sócios em todas as telas (Pagamentos, Acompanhamento, Relatório do dia, Crescimento e a lista Sócios da Calçada): a pessoa com plano valendo, sem cortesia, presente não pago, aparelho de teste ou do administrador. A lista conta todos, não só os 300 mais recentes.', 'Administrador: Jogadores separa quem abriu o app de quem jogou e de quem terminou uma partida, cada um com hoje, 7 e 30 dias.', 'Administrador: Crescimento e Relatório do dia usam os mesmos 7 dias completos, com as datas escritas; o hoje até agora fica à parte. Semana que ainda não dá para medir mostra "cedo" e a data em que completa.', 'Administrador: Assinaturas avisa a cobrança vencida (cartão que não passou) e só marca "não achada no Asaas" depois de duas falhas seguidas. Convites dizem desde quando contam.'] },
@@ -17144,6 +17165,17 @@ function abrirConquistas(deOnde) {
   if (ref && ref.closest('#scrProfile')) ref.insertAdjacentHTML('afterend', html); else if (cab) cab.insertAdjacentHTML('afterend', html);
   $('#cqCard').addEventListener('click', () => abrirConquistas('profile'));
 })();
+// 08/12 (dono, P2): no Perfil, a sua posição no ranking da semana e quanto falta (toque abre o Ranking)
+function rkPerfil() {
+  let el = $('#rkPerfil');
+  if (!el) { const ref = $('#cqCard'); if (!ref) return; ref.insertAdjacentHTML('afterend', '<button type="button" class="rk-perfil" id="rkPerfil" hidden></button>'); el = $('#rkPerfil'); el.addEventListener('click', () => { track('perfil-ranking'); rankingAbrir('semana'); }); }
+  const est = $('#perfilEstante'), cq = $('#cqCard');   // no alto da aba Jogo: antes da estante das conquistas
+  if (est && est.closest('#pfJogo')) { if (el.nextElementSibling !== est) est.before(el); } else if (cq && el.previousElementSibling !== cq) cq.after(el);
+  const d = RK.dados, s = d && d.semana, eu = s && s.eu;
+  el.hidden = !eu || !!d.fora || eu.oculto === 'nome' || !s.pontos;
+  if (el.hidden) return;
+  el.innerHTML = `<span class="rk-perfil-ic" aria-hidden="true">🏆</span><span class="rk-perfil-tx"><small>Ranking da semana</small>${eu.pos ? `<b>Você: ${eu.pos}º · ${rkPts(eu.pontos)}</b>${rkFalta(eu)}` : `<b>Você: ${rkPts(eu.pontos || 0)}</b><span class="rk-meu-falta">Ganhe de pessoas na mesa online para entrar: vale +${rkRegras().gente}.</span>`}</span><span class="rk-perfil-seta" aria-hidden="true">›</span>`;
+}
 function desenharCqCard() {
   const box = $('#cqCard'); if (!box) return;
   const p = proximaConquista(); box.hidden = !p || !profile; if (box.hidden) return;
@@ -17195,7 +17227,9 @@ festa = function () {
 };
 // atualiza ao mostrar o Perfil e o início
 const showMetas = show;
-show = function (name) { const r = showMetas.apply(this, arguments); try { if (name === 'profile') desenharCqCard(); } catch (e) {} return r; };
+show = function (name) { const r = showMetas.apply(this, arguments); try { if (name === 'profile') desenharCqCard(); } catch (e) {} try { if (name === 'profile') { rkPerfil(); rkBuscar(); } } catch (e) {} return r; };   // 08/12 (P2): o ranking no Perfil
+const renderProfileRk = renderProfile;   // 08/12 (P2): o Perfil arruma as abas ao desenhar; o cartão do ranking entra no lugar depois disso
+renderProfile = function () { const r = renderProfileRk.apply(this, arguments); try { rkPerfil(); } catch (e) {} return r; };
 const renderHomeMetas = renderHome;
 renderHome = function () { const r = renderHomeMetas.apply(this, arguments); try { desenharNvCq(); } catch (e) {} return r; };
 
@@ -17221,6 +17255,18 @@ function rkRosto(av, nome, foto) {
 const rkVit = n => `${n} ${n === 1 ? 'vitória' : 'vitórias'}`;
 const rkPts = n => `${n} ${n === 1 ? 'ponto' : 'pontos'}`;
 const rkPart = n => `${n} ${n === 1 ? 'partida' : 'partidas'}`;
+// 08/12 (dono, P2): quanto falta para passar quem está logo acima
+const rkFalta = eu => !eu || !eu.pos ? '' : eu.pos === 1 ? '<span class="rk-meu-falta">Você está na frente de todo mundo!</span>'
+  : !eu.acima ? '' : eu.acima.faltam > 0 ? `<span class="rk-meu-falta">Faltam <b>${rkPts(eu.acima.faltam)}</b> para alcançar o ${eu.acima.pos}º</span>`
+  : `<span class="rk-meu-falta">Empatado em pontos com o ${eu.acima.pos}º: a próxima vitória passa</span>`;
+// 08/12 (dono, P2): o top 20 borrado para quem não é sócio (nomes e pontos não vêm do servidor: são linhas de enfeite)
+function rkBorrado(desde, n, pode) {
+  if (!n) return '';
+  const nomes = ['Jogador da calçada', 'Mestre da carroça', 'Fera do dominó', 'Rei do galo', 'Craque da mesa', 'Bom de pedra'];
+  let li = ''; for (let i = 0; i < n; i++) li += `<li><span class="rk-pos">${desde + i}º</span><span class="rk-face"><i class="rk-ini">?</i></span><span class="rk-nome"><b>${nomes[i % nomes.length]}</b></span><span class="rk-pts"><b>${30 - i} pontos</b></span></li>`;
+  return `<div class="rk-borrado${pode ? '' : ' sem-oferta'}"${pode ? ' role="button" tabindex="0" aria-label="Ver o top 20 sendo Sócio da Calçada" id="rkBorrado"' : ''}><ol class="rk-ol" aria-hidden="true" start="${desde}">${li}</ol>
+    <span class="rk-borrado-cta"><b>${RK.aba === 'mes' ? 'O ranking do mês' : `Do ${desde}º ao ${desde + n - 1}º`} é dos sócios</b>${pode ? '<span>Veja quem está na sua frente sendo Sócio da Calçada.</span><span class="rk-borrado-bt">★ Ver o top 20</span>' : ''}</span></div>`;
+}
 // 3.37: as regras dos pontos (vêm do servidor; estes são os valores de partida)
 function rkRegras() {
   const r = (RK.dados && RK.dados.regras) || {};
@@ -17256,7 +17302,7 @@ function rkDesenhar() {
   // 28/10 planos: sem plano, o servidor manda só os 3 primeiros da semana (o mês e a sua posição são dos sócios)
   const pode = typeof pagamentosAtivos === 'function' && pagamentosAtivos() && !(typeof menorDeIdade === 'function' && menorDeIdade());
   const trava = p.trancado ? `<div class="rk-trava"><b>${RK.aba === 'mes' ? 'O ranking do mês é dos sócios' : 'O ranking completo é dos sócios'}</b><span>Sem plano, você vê o Rei da Calçada e os ${d.topGratis || 3} primeiros da semana. Sócio da Calçada vê os 20 da semana e do mês e a sua posição.</span>${pode ? '<button type="button" class="primary rk-socio" id="rkSocio">Ser Sócio da Calçada</button>' : ''}</div>` : '';
-  if (p.trancado && RK.aba === 'mes') box.innerHTML = trava;
+  if (p.trancado && RK.aba === 'mes') box.innerHTML = p.borrado && pode ? rkBorrado(1, p.borrado, pode) : trava;   // 08/12 (P2)
   else if (!p.top.length) box.innerHTML = (p.pontos
     ? `<p class="rk-vazio"><b>Ninguém pontuou ${periodo} ainda.</b><span>Ganhe de pessoas na mesa online: vale +${g.gente}.</span></p>`
     : `<p class="rk-vazio"><b>Ninguém ganhou partida online ${periodo} ainda.</b><span>Ganhe uma e apareça aqui primeiro!</span></p>`) + trava;
@@ -17264,13 +17310,16 @@ function rkDesenhar() {
       <span class="rk-pos">${x.pos <= 3 ? RK_MEDALHA[x.pos - 1] : x.pos + 'º'}</span><span class="rk-face">${rkRosto(x.av, x.nome, x.foto)}</span>
       <span class="rk-nome"><b>${x.rei ? '<span class="rk-coroa" title="Rei da Calçada">👑</span> ' : ''}${x.socio ? `<span class="nome-selo rk-socio" title="Sócio da Calçada">${seloEstrela()}</span>` : ''}${esc(x.nome)}${x.eu ? ' <small class="rk-voce">você</small>' : ''}</b>${x.k && x.socio && !x.eu && duMostrar() ? `<button type="button" class="rk-duelo" data-duelo="${esc(x.k)}" data-n="${esc(x.nome)}">⚔️ Desafiar</button>` : ''}<small>Nível ${x.nv || 1}</small></span>
       ${p.pontos ? `<span class="rk-pts"><b>${rkPts(x.pontos)}</b><small>${rkVit(x.ganhas)}<br>em ${rkPart(x.jogadas)}</small></span>`
-        : `<span class="rk-pts"><b>${rkVit(x.ganhas)}</b><small>em ${rkPart(x.jogadas)}</small></span>`}</li>`).join('')}</ol>` + trava;
+        : `<span class="rk-pts"><b>${rkVit(x.ganhas)}</b><small>em ${rkPart(x.jogadas)}</small></span>`}</li>`).join('')}</ol>` + (p.trancado && p.borrado && pode ? rkBorrado(p.top.length + 1, p.borrado, pode) : trava);
   const sb = $('#rkSocio'); if (sb) sb.addEventListener('click', () => { track('ranking-socio'); abrirApoio(screen === 'ranking' ? 'ranking' : 'calcada', 'plano'); });
+  const bb = $('#rkBorrado');   // 08/12 (P2): o top 20 borrado leva para a página do Sócio
+  if (bb) { const ir = () => { track('ranking-borrado-' + RK.aba); abrirApoio(screen === 'ranking' ? 'ranking' : 'calcada', 'plano'); }; bb.addEventListener('click', ir); bb.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); ir(); } }); }
+  try { rkPerfil(); } catch (e) {}
   const eu = p.eu, meu = $('#rkMeu');
   meu.hidden = !(eu || d.fora);
   if (d.fora) meu.innerHTML = 'Você não aparece no ranking. <button type="button" class="linkbtn" id="rkVoltar">Voltar a aparecer</button>';
   else if (eu && eu.oculto === 'nome') meu.innerHTML = `Com o apelido "${esc(me || '')}", você não aparece no ranking. <button type="button" class="linkbtn" id="rkApelido">Escolher um apelido</button>`;
-  else if (eu && p.pontos) meu.innerHTML = eu.pos ? `Você está em <b>${eu.pos}º</b> · ${rkPts(eu.pontos)} (${rkVit(eu.ganhas)} em ${rkPart(eu.jogadas)})` : `Você jogou ${rkPart(eu.jogadas)} e está com 0 pontos ${periodo}. Ganhe de pessoas para subir: vale +${g.gente}.`;
+  else if (eu && p.pontos) meu.innerHTML = eu.pos ? `<span class="rk-meu-k">Você ${RK.aba === 'semana' ? 'nesta semana' : 'neste mês'}</span><b class="rk-meu-pos">${eu.pos}º</b> · ${rkPts(eu.pontos)}${rkFalta(eu)}` : `Você jogou ${rkPart(eu.jogadas)} e está com 0 pontos ${periodo}. Ganhe de pessoas para subir: vale +${g.gente}.`;
   else if (eu) meu.innerHTML = eu.pos ? `Você está em <b>${eu.pos}º</b> · ${rkVit(eu.ganhas)} em ${rkPart(eu.jogadas)}` : `Você jogou ${rkPart(eu.jogadas)} e ainda não ganhou ${periodo}. Bora!`;
   $('#rkNota').textContent = p.pontos ? `${rkRegrasTx(g)} Só contam partidas online jogadas do começo ao fim.${planosValem() ? ' A coroa de Rei da Calçada é do sócio mais bem colocado da semana.' : ''} ${quando}` : `Conta as partidas ganhas na mesa online, jogadas do começo ao fim. ${quando}`;
   // antes de valer: avisa que vem aí o ranking por pontos
@@ -19880,7 +19929,7 @@ $('#back').addEventListener('click', e => {
 let rz; window.addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { if (screen === 'game' && G) renderBoard(); }, 80); });
 
 // ---- Começo ----
-const APP_BUILD = '3.62.43-ddb1facb';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
+const APP_BUILD = '3.62.44-8838cb4b';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') saveGame(); });
 window.addEventListener('pagehide', saveGame);
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {

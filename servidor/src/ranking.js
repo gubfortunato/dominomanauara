@@ -127,7 +127,10 @@ export async function lista(env, per, fim, eu, reiAp) {
   const top = todos.slice(0, TOP).map((x, i) => Object.assign({ pos: i + 1, nome: x.nome, av: x.av, nv: x.nv, ganhas: x.ganhas, jogadas: x.jogadas },
     pts ? { pontos: x.pontos } : {}, { eu: !!eu && x.aparelho === eu, rei: !!reiAp && x.aparelho === reiAp, socio: soc.has(x.aparelho), foto: fts.get(x.aparelho) || null, k: ks.get(x.aparelho) || null }));
   let meu = null;
-  if (eu && !top.some(x => x.eu)) {
+  // 08/12 (dono, P2): a sua posição também quando você está entre os 20 (antes só aparecia fora deles)
+  const iTop = top.findIndex(x => x.eu);
+  if (eu && iTop >= 0) { const x = todos[iTop]; meu = Object.assign({ pos: iTop + 1, ganhas: x.ganhas, jogadas: x.jogadas }, pts ? { pontos: x.pontos } : {}); }
+  else if (eu) {
     const me = await env.DB.prepare(`SELECT nome, ${pts ? 'pontos, ' : ''}ganhas, jogadas, atualizado FROM ${pts ? 'calcada' : 'ranking'} WHERE periodo = ? AND aparelho = ?`)
       .bind(per, eu).first();
     if (me) {
@@ -147,7 +150,19 @@ export async function lista(env, per, fim, eu, reiAp) {
       } else meu = Object.assign({ pos: null }, base, pts ? {} : { ganhas: 0 });
     }
   }
-  return { top, eu: meu, fim, pontos: pts };
+  // 08/12 (dono, P2: "faltam 6 para o 40º"): quanto falta para passar quem está logo acima (só o número; o nome não vai)
+  if (meu && meu.pos > 1) {
+    let a = todos[meu.pos - 2] || null;
+    if (!a && meu.pos - 2 >= todos.length) {
+      try {
+        a = pts
+          ? await env.DB.prepare(`SELECT pontos, ganhas FROM calcada r WHERE periodo = ? AND pontos > 0 AND ${FILTRO} ORDER BY pontos DESC, (ganhas * 1.0 / jogadas) DESC, atualizado ASC LIMIT 1 OFFSET ?`).bind(per, meu.pos - 2).first()
+          : await env.DB.prepare(`SELECT ganhas FROM ranking r WHERE periodo = ? AND ganhas > 0 AND ${FILTRO} ORDER BY ganhas DESC, jogadas ASC, atualizado ASC LIMIT 1 OFFSET ?`).bind(per, meu.pos - 2).first();
+      } catch (e) {}
+    }
+    if (a) meu.acima = { pos: meu.pos - 1, faltam: Math.max(0, pts ? (a.pontos || 0) - (meu.pontos || 0) : (a.ganhas || 0) - (meu.ganhas || 0)) };
+  }
+  return { top, eu: meu, fim, pontos: pts, total: todos.length };
 }
 // Rei da Calçada: o 1º da semana passada (guardado 10 min para a mesa não perguntar ao banco toda hora)
 // 03/11 (regras do dono): depois do começo dos limites, a coroa é só de sócio: o Rei é o sócio mais bem colocado da
@@ -230,8 +245,11 @@ export async function ranking(req, env, origin, h, url) {
   let camp = null; try { camp = await campeaoDoMes(env); } catch (e) {}   // 13/11: Campeão do Mês
   let campFoto = null; if (camp) { try { campFoto = (await fotosDe(env, [camp.aparelho])).get(camp.aparelho) || null; } catch (e) {} }
   const semana = await lista(env, p.sem, p.fimSem, eu, reiAp);
-  const mes = completo ? await lista(env, p.mes, p.fimMes, eu, reiAp) : { top: [], eu: null, fim: p.fimMes, pontos: usaPontos(env, p.mes), trancado: true };
-  if (!completo) { semana.top = semana.top.slice(0, TOP_GRATIS); semana.eu = null; semana.trancado = true; }
+  // 08/12 (dono, P2): sem plano, a sua posição (semana e mês) e quantos lugares do top 20 estão escondidos; os nomes e os
+  // pontos além dos 3 primeiros não saem do servidor (o app desenha as linhas borradas)
+  const mesL = await lista(env, p.mes, p.fimMes, eu, reiAp);
+  const mes = completo ? mesL : { top: [], eu: mesL.eu, fim: p.fimMes, pontos: mesL.pontos, trancado: true, borrado: Math.min(TOP, mesL.top.length) };
+  if (!completo) { semana.borrado = Math.max(0, Math.min(TOP, semana.top.length) - TOP_GRATIS); semana.top = semana.top.slice(0, TOP_GRATIS); semana.trancado = true; }
   return h.json({ semana, mes, fora, completo, topGratis: TOP_GRATIS,
     rei: rei ? { nome: rei.nome, av: rei.av, nv: rei.nv, foto: reiFoto, eu: !!ap && ap === reiAp } : null, quaseRei: !!ap && REI.quase === ap,
     campeao: camp ? { nome: camp.nome, av: camp.av, nv: camp.nv, foto: campFoto, mes: camp.mes, eu: !!ap && ap === camp.aparelho } : null, quaseCampeao: !!ap && CAMP.quase === ap,
