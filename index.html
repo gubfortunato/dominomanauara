@@ -1229,6 +1229,13 @@ html.recarregando body{opacity:0;transition:opacity .25s ease-in}
 #goResume.card{--wood-1:#2f6a45;--wood-2:#12301e;--wood-edge:#5f9a6a}
 #goRapida.card{--wood-1:#2a5592;--wood-2:#0f2140;--wood-edge:#5a86c4}
 #goMesa.card{--wood-1:#1d6468;--wood-2:#0a2a2c;--wood-edge:#4f9a9a}
+/* 08/12 (L3): a partida em andamento fica no topo do início, logo abaixo do "Fala, ..." */
+#scrHome > .card.hub-andamento{grid-column:1/-1}
+.hub-off{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;margin-top:-4px;padding:10px 14px;border:1.5px solid var(--line);border-radius:14px;background:transparent;color:var(--fg);font:inherit;font-size:15px;line-height:1.35;text-align:left;cursor:pointer}
+.hub-off[hidden]{display:none}
+.hub-off b{font-weight:800}
+.hub-off i{font-style:normal;font-size:20px;color:var(--muted)}
+#scrHome > .hub-off{grid-column:1/-1}
 #goOnline.card{--wood-1:#7a2a3a;--wood-2:#2e0d16;--wood-edge:#b0566a}
 #copaCard.card{--wood-1:#3d2c6e;--wood-2:#160e30}
 /* Mais emoção na mesa: carimbo no meio da mesa, mesa tremendo, última pedra piscando */
@@ -5578,6 +5585,7 @@ const TURMA = 'a turma do bairro';
 // ---- Versões ----
 // A cada publicação: acrescente a nova versão no topo. O build usa este número e o celular de todo mundo se atualiza sozinho.
 const NOVIDADES = [
+  { v: '3.62.45', data: '08/12/2026', itens: ['Início: a partida em andamento (mesa online ou jogo offline guardado) aparece logo abaixo do "Fala, ...", num cartão só.'] },
   { v: '3.62.44', data: '08/12/2026', itens: ['Ranking: um cartão mostra a sua posição, seus pontos e quantos faltam para alcançar quem está logo acima.', 'Ranking grátis: do 4º ao 20º aparece desfocado, com o botão para ver o top 20 sendo Sócio da Calçada.', 'Perfil: o cartão do ranking da semana aparece na aba Meu jogo, com a sua posição.'] },
   { v: '3.62.43', data: '08/12/2026', itens: ['No celular, o jogo é só em pé: deitado, aparece o aviso para virar o celular (a partida continua por trás). Tablet e computador continuam girando.', 'As pedras de cada jogador ganharam o número ao lado das pedrinhas.', 'Computador: o placar vira uma faixa em cima da mesa e você e a vez ficam junto da mão, embaixo dela.'] },
   { v: '3.62.42', data: '08/12/2026', itens: ['Desafio das Confrarias: botão "Ver o ranking completo" no Ranking (aba Turmas) e na folha da Turma, com todas as Turmas que pontuaram (antes, só as 5 ou 10 primeiras).', 'Duas falas novas na mesa online: "Eiii, deixa eu te falar…" e "Ei mano, tu tá cunsca, né?".'] },
@@ -19929,7 +19937,7 @@ $('#back').addEventListener('click', e => {
 let rz; window.addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { if (screen === 'game' && G) renderBoard(); }, 80); });
 
 // ---- Começo ----
-const APP_BUILD = '3.62.44-8838cb4b';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
+const APP_BUILD = '3.62.45-653cc238';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') saveGame(); });
 window.addEventListener('pagehide', saveGame);
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
@@ -22806,6 +22814,24 @@ pfOrganizar = function () {
   return r;
 };
 
+// 08/12 (dono, L3): a partida em andamento sobe para o topo do início, logo abaixo do "Fala, ...". Um cartão só: com a
+// mesa online guardada e também um jogo offline guardado, o cartão é o da mesa online (tem gente esperando) e o offline
+// vira uma linha logo embaixo. Sem partida, os cartões ficam escondidos e não ocupam espaço.
+(function () {
+  const lead = $('#scrHome > .lead'), m = $('#goMesa'), r = $('#goResume'); if (!lead || !m || !r) return;
+  m.classList.add('hub-andamento'); r.classList.add('hub-andamento');
+  lead.after(m); m.after(r);
+  r.insertAdjacentHTML('afterend', '<button type="button" class="hub-off" id="hubOff" hidden><span>Você também tem um <b>jogo offline</b> guardado: <span id="hubOffD"></span></span><i aria-hidden="true">›</i></button>');
+  $('#hubOff').addEventListener('click', () => { track('inicio-continuar-offline'); r.click(); });
+})();
+function hubAndamento() {
+  const m = $('#goMesa'), r = $('#goResume'), o = $('#hubOff'); if (!m || !r || !o) return;
+  const g = loadSavedGame(), ambos = !m.hidden && !!g;
+  if (ambos) { r.hidden = true; $('#hubOffD').textContent = `Nós ${g.score[0]} × ${g.score[1]} Eles`; }
+  o.hidden = !ambos;
+}
+const renderHomeHub = renderHome;
+renderHome = function () { const x = renderHomeHub.apply(this, arguments); try { hubAndamento(); } catch (e) {} return x; };
 window.__iniciou = true;   // 14/11: o script principal chegou ao fim (a tela de abertura confere)
 </script>
 <script>
