@@ -31,17 +31,19 @@ const nomeVisivel = c => !c.bot && nomeOfensivo(c.nome) ? 'Jogador' : c.nome;
 // 03/12 (dono: "acho que está rápido demais"; no servidor, gente leva ~7 s por jogada e o robô levava sempre 3 s): o robô
 // pensa como gente. Com uma jogada só, ~2,5 s; com escolha, 3,5 a 5 s; nas duas últimas pedras, um pouco mais. Média perto
 // de 4 s. O jogo offline usa a mesma conta.
+// 08/12 (dono: "o jogador precisa ter tempo para analisar o jogo e pensar"): um pouco mais devagar. Com uma jogada só, 3 a
+// 3,8 s; com escolha, 4,8 a 7 s; nas duas últimas pedras, mais 0,8 s. Média perto de 5,5 s (era perto de 4 s).
 function pensaRobo(G, p) {
   const n = legalMoves(G, p).length;
-  let ms = n <= 1 ? 2200 + Math.random() * 600 : 3500 + Math.random() * 1500;
-  if (((G.hands && G.hands[p]) || []).length <= 2) ms += 600;
+  let ms = n <= 1 ? 3000 + Math.random() * 800 : 4800 + Math.random() * 2200;
+  if (((G.hands && G.hands[p]) || []).length <= 2) ms += 800;
   return ms;
 }
 const TEMPO = {
   jogada: 3000,      // robô: espera antes de jogar (igual ao jogo offline). 24/11 (sugestão de jogador, aprovada pelo dono): era 4,5 s
-  torneio: 20000,    // modo torneio: tempo de cada jogada; passou, o robô joga pela pessoa
-  vez: 20000,        // 3.41 (pedido do dono): toda jogada online tem 20 s, com o relógio à vista; passou, o robô joga pela pessoa
-  passe: 2500,       // robô: espera antes de passar (24/11: era 3 s; 03/12: 2,5 s, com o robô pensando como gente)
+  torneio: 30000,    // modo torneio: tempo de cada jogada; passou, o robô joga pela pessoa (08/12: era 20 s)
+  vez: 30000,        // 3.41 (pedido do dono): toda jogada online tem o relógio à vista; passou, o robô joga pela pessoa. 08/12 (dono): 30 s (era 20 s)
+  passe: 3000,       // robô: espera antes de passar (24/11: era 3 s; 03/12: 2,5 s, com o robô pensando como gente; 08/12: 3 s de novo)
   semPedra: 2600,    // pessoa sem pedra que encaixe: passa sozinha
   distribuir: 4300,  // tempo da animação de embaralhar e distribuir no celular
   reembaralhar: 3600,   // 24/11: mão com 5 carroças: o aviso (1,7 s) e a segunda volta do embaralhar, à vista de todos
@@ -61,7 +63,7 @@ const FILA = { mesas: 20, idade: 60 * 60 * 1000 };   // mesas rápidas lembradas
 const QUADRO = { validade: 30 * 60000, guarda: 3 * 3600000, max: 80, renova: 5 * 60000 };
 const SILENCIO = 50000;
 const TEMPO_SEGUIDOS = 3;   // 24/11 (sugestão de jogadores, aprovada pelo dono): 3 vezes seguidas sem jogar e um robô da turma assume a cadeira
-const TEMPO_TOLERADO = 3;   // 03/11: quantas vezes por partida quem está conectado pode passar dos 20 s sem a partida deixar de contar
+const TEMPO_TOLERADO = 3;   // 03/11: quantas vezes por partida quem está conectado pode passar dos 30 s (08/12; eram 20 s) sem a partida deixar de contar
 const REACAO = { intervalo: 2000, porMinuto: 8, maior: 57 };   // 08/12: +2 frases do dono (eram até 55).   // 02/12: +5 falas do Luiz (eram até 50). 01/12: +4 falas de Natal (eram até 46). 25/11: +2 frases do dono (eram até 44). 24/11: 12 reações novas (eram até 33)   // reações: só o número de uma frase pronta, nunca texto              // sem sinal do celular há 50 s: conta como desconectado
 const VIDA = 24 * 60 * 60 * 1000;    // a mesa some 24 h depois da última ação
 const ASSISTIR_MAX = 30;           // 3.28: quantas pessoas podem assistir a mesma mesa

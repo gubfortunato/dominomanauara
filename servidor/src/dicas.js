@@ -34,7 +34,7 @@ export const DICAS = [
   { t: 'Sábado dos Torneios', x: 'Todo sábado, das 10h às 22h, tem torneio com tema: cada partida online conta ponto, e o sócio mais bem colocado vira Campeão do Sábado.', u: '/?abrir=ranking&apoio=dica' },
   { t: 'Trocou de celular?', x: 'O plano e o progresso do sócio ficam guardados. No celular novo, o app acha o seu plano sozinho ou use o código em "Já sou sócio em outro aparelho".', u: socio('nuvem') },
   { t: 'Hall da Fama', x: 'Em Mais › Hall da Fama ficam os campeões da Calçada: Rei da semana, Campeão do Mês, Copa e Sábado. E quem está na disputa agora.', u: '/?abrir=campeoes' },
-  { t: 'Treine de cabeça', x: 'No jogo offline, ligue o Modo torneio: 20 segundos por jogada e sem o contador das pontas. Ótimo treino pra mesa online.', u: '/' }
+  { t: 'Treine de cabeça', x: 'No jogo offline, ligue o Modo torneio: 30 segundos por jogada e sem o contador das pontas. Ótimo treino pra mesa online.', u: '/' }
 ];
 // a dica da semana do dia (de Manaus) de `agora`, ou null antes da primeira
 export function dicaDaSemana(agora) {

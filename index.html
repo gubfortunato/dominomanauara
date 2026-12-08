@@ -3155,6 +3155,19 @@ body.jogo-noite.jogo-quarta #scrGame{--bg:#14241d;--bg-2:#1e3329;--muted:#bccdc1
 .dc-vv{gap:10px 10px;padding:16px 12px 14px;border-color:color-mix(in srgb,#2ecc71 35%,var(--line))}
 .dc-vv-t{gap:7px;align-self:start}.dc-vv-pl{align-self:start;margin-top:10px}
 .dc-vv-t b{font-size:17px;line-height:1.2;font-weight:800}
+/* 08/12 (dono, com fotos do iPhone e do Android: "CERVEJETARIANOS-PRIME" passava da borda do cartão): o nome da Turma fica
+   dentro da coluna. A letra diminui até a palavra mais comprida caber (dcVvCaber); se nem assim couber, quebra a palavra */
+.dc-vv-t b{max-width:100%;text-align:center}
+.dc-vv-t b.quebra{overflow-wrap:anywhere;word-break:break-word}
+/* cada Turma fica com metade do cartão (antes, um terço: o placar grande no meio apertava os nomes); o placar fica entre os
+   brasões, na mesma linha deles, e os nomes ganham a largura toda da metade */
+.dc-vv{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:none;column-gap:12px}
+.dc-vv .dc-vv-t:first-child{grid-area:1 / 1}
+.dc-vv .dc-vv-t:nth-child(3){grid-area:1 / 2}
+.dc-vv .dc-vv-pl{grid-area:1 / 1 / 2 / 3;justify-self:center;align-self:start;position:relative;z-index:1;margin-top:2px;pointer-events:none}
+.dc-vv .dc-vv-pl b{font-size:clamp(20px,6.2vw,30px)}
+.dc-vv .dc-vv-pl i{font-size:clamp(13px,4vw,17px)}
+.dc-vv .dc-vv-go{grid-area:2 / 1 / 3 / 3}
 .dc-vv-n{display:block;max-width:100%;font-size:13.5px;line-height:1.3;font-weight:600;color:var(--muted);text-align:center;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}   /* 24/11: quem joga */
 .dc-vv-pl b{font-size:32px;line-height:1}.dc-vv-pl i{font-size:18px}.dc-vv-pl small{font-size:12.5px;margin-top:4px}
 .dc-vv-go{padding:9px 22px;font-size:15.5px}
@@ -5519,13 +5532,15 @@ const f2 = n => Math.round(n * 1000) / 1000;
 // 03/12 (dono: "acho que está rápido demais"; no servidor, gente leva ~7 s por jogada e o robô levava sempre 3 s): a turma
 // do bairro pensa como gente. Com uma jogada só, ~2,5 s; com escolha, 3,5 a 5 s; nas duas últimas pedras, um pouco mais.
 // Média perto de 4 s. A mesa online usa a mesma conta (servidor/src/mesa.js)
+// 08/12 (dono: "o jogador precisa ter tempo para analisar o jogo e pensar"): um pouco mais devagar. Com uma jogada só, 3 a
+// 3,8 s; com escolha, 4,8 a 7 s; nas duas últimas pedras, mais 0,8 s; para passar, 3 s. Média perto de 5,5 s (era perto de 4 s).
 function pensaRobo(st, p) {
   const n = legalMoves(st, p).length;
-  let ms = n <= 1 ? 2200 + Math.random() * 600 : 3500 + Math.random() * 1500;
-  if (((st.hands && st.hands[p]) || []).length <= 2) ms += 600;
+  let ms = n <= 1 ? 3000 + Math.random() * 800 : 4800 + Math.random() * 2200;
+  if (((st.hands && st.hands[p]) || []).length <= 2) ms += 800;
   return ms;
 }
-const SPEEDS = { normal: { play: 3000, pass: 2500, mine: 1500, end: 2200 } };   // 24/11 (sugestão de jogador, aprovada pelo dono): a turma do bairro joga mais rápido (era 4,5 s e 3 s)
+const SPEEDS = { normal: { play: 3000, pass: 3000, mine: 1500, end: 2200 } };   // 24/11 (sugestão de jogador, aprovada pelo dono): a turma do bairro joga mais rápido (era 4,5 s e 3 s)
 const POS = ['Sul', 'Oeste', 'Norte', 'Leste'];
 
 // ===== Dominó Manauara =====
@@ -5585,6 +5600,7 @@ const TURMA = 'a turma do bairro';
 // ---- Versões ----
 // A cada publicação: acrescente a nova versão no topo. O build usa este número e o celular de todo mundo se atualiza sozinho.
 const NOVIDADES = [
+  { v: '3.62.47', data: '08/12/2026', itens: ['Mesa online: cada jogada agora tem 30 segundos (eram 20), e o relógio aparece o tempo todo, não só nos últimos 10 segundos. No modo torneio, também 30 segundos.', 'A turma do bairro pensa um pouco mais antes de jogar (online e offline), para dar tempo de acompanhar a mesa.', 'Calçada: no Acontecendo agora do Desafio, nome de Turma comprido não passa mais da borda do cartão. Cada Turma fica com metade do cartão e o placar entre os brasões.', 'Menu de baixo: a marca da aba aberta não fica mais fora do lugar (entre duas abas).'] },
   { v: '3.62.46', data: '08/12/2026', itens: ['Eventos da semana, de segunda a sexta, das 20h às 23h: a Segunda é de Lei agora começa às 20h e o Intervalo da Facul vai até as 23h. O Happy Hour da sexta continua das 17h às 20h.'] },
   { v: '3.62.45', data: '08/12/2026', itens: ['Início: a partida em andamento (mesa online ou jogo offline guardado) aparece logo abaixo do "Fala, ...", num cartão só.'] },
   { v: '3.62.44', data: '08/12/2026', itens: ['Ranking: um cartão mostra a sua posição, seus pontos e quantos faltam para alcançar quem está logo acima.', 'Ranking grátis: do 4º ao 20º aparece desfocado, com o botão para ver o top 20 sendo Sócio da Calçada.', 'Perfil: o cartão do ranking da semana aparece na aba Meu jogo, com a sua posição.'] },
@@ -8958,7 +8974,7 @@ function aplicarJogo(m) {
       const n = m.tempos || 0, lim = m.tolerado || 3;
       toast(!m.porTempo ? 'Você ficou sem conexão e a turma jogou por você. Esta partida não conta pra você.'
         : m.seguidosMax && m.seguidos === m.seguidosMax - 1 ? 'O tempo acabou de novo e a turma jogou por você. Mais uma vez seguida e um robô da turma assume a sua cadeira.'   // 24/11
-        : !n ? 'Passou dos 20 segundos: a turma jogou essa por você.'
+        : !n ? 'Passou dos 30 segundos: a turma jogou essa por você.'
         : n < lim ? 'O tempo acabou e a turma jogou essa por você. A partida continua valendo.'
         : n === lim ? 'O tempo acabou e a turma jogou essa por você. Na próxima, a partida deixa de contar pra você.'
         : 'O tempo acabou de novo e a turma jogou por você. Esta partida não conta mais pra você.');
@@ -12814,12 +12830,12 @@ document.addEventListener('click', e => {
   setTimeout(() => toast(`Acabou o período das mesas liberadas. Para ter a mesa ${m.nome} de novo: ${m.req ? faltaTexto(m.req) : 'ser Sócio da Calçada'}.`), 2500);
 })();
 
-// ===== Modo torneio: 20 s por jogada e sem o contador das pontas =====
+// ===== Modo torneio: 30 s por jogada (08/12; eram 20 s) e sem o contador das pontas =====
 // Offline: liga ao montar a mesa. Online: quem criou a mesa liga para todos na sala (não vale na mesa rápida).
 // O ponto entra sozinho (o "pedir ponto" do regulamento saiu na 3.19.2), mas o "Pontas" some: cada um soma de cabeça.
-// Na sua vez, 20 s: se passar, o robô joga por você.
-const TORKEY = 'dmz-torneio', TORNEIO_MS = 20000;
-const RELOGIO_VISIVEL = 10;   // 28/10: o relógio da vez só aparece nos últimos 10 s
+// Na sua vez, 30 s: se passar, o robô joga por você.
+const TORKEY = 'dmz-torneio', TORNEIO_MS = 30000;   // 08/12 (dono): 30 s por jogada (eram 20 s), online e no modo torneio
+// 08/12 (dono: "que o contador mostre o tempo todo e não somente os 10 últimos segundos"): o relógio da vez aparece desde o começo
 function torneioLigado() { return store.get(TORKEY) === '1'; }
 let vezDesde = 0;   // offline: quando começou a sua vez
 function roboJogaPorVoce() {
@@ -12827,7 +12843,7 @@ function roboJogaPorVoce() {
   const mv = botChoose(G, 0); if (!mv) return;
   clearTimeout(timer); applyMove(G, 0, mv); if (G.pedido && G.pedido.p === 0) pedirPonto(G, 0, true);
   announce(); proceed();
-  toast('Passou dos 20 segundos: o robô jogou por você.');
+  toast('Passou dos 30 segundos: o robô jogou por você.');
 }
 function pedirPontoMeu() {
   if (!G || !G.torneio || G.phase !== 'play') return;
@@ -12835,8 +12851,8 @@ function pedirPontoMeu() {
   if (mode === 'on') { mandar({ t: 'ponto' }); return; }
   pedirPonto(G, 0); announce(); render();
 }
-// 3.41 (pedido do dono): na mesa online, toda jogada tem 20 s, com o relógio à vista (não só no modo torneio)
-function restanteOnline() {   // ms que faltam na vez de quem está jogando (até 20 s; enquanto distribui, cheio)
+// 3.41 (pedido do dono): na mesa online, toda jogada tem o relógio à vista (não só no modo torneio). 08/12: 30 s (eram 20 s)
+function restanteOnline() {   // ms que faltam na vez de quem está jogando (até 30 s; enquanto distribui, cheio)
   const v = ON.vista; if (mode !== 'on' || !v || !v.turnoDesde || !G || G.phase !== 'play') return null;
   const agoraServ = v.agora + (Date.now() - ON.recebido), lim = v.vezMs || TORNEIO_MS;   // 18/11: 10 s para quem está sem conexão
   return Math.max(0, Math.min(lim, v.turnoDesde + lim - agoraServ));
@@ -12851,7 +12867,7 @@ function restanteVez() {
 (function () {
   const alvo = $('#startOffline'); if (!alvo) return;
   alvo.insertAdjacentHTML('beforebegin', `<label class="torneio-op" id="setupTorneio"><input type="checkbox" id="torneioChk">
-    <span><b>Modo torneio</b><small>20 s por jogada (passou, o robô joga por você) e sem o contador das pontas: some de cabeça</small></span></label>`);
+    <span><b>Modo torneio</b><small>30 s por jogada (passou, o robô joga por você) e sem o contador das pontas: some de cabeça</small></span></label>`);
   const chk = $('#torneioChk'); chk.checked = torneioLigado();
   chk.addEventListener('change', () => { store.set(TORKEY, chk.checked ? '1' : '0'); track('torneio-' + (chk.checked ? 'liga' : 'desliga')); });
 })();
@@ -12871,21 +12887,23 @@ setInterval(() => {
   r.hidden = true;
   const pr = $('#prompt');
   if (pr) {
-    // 28/10 (pedido do dono: "dá uma sensação de pressão"): os 20 s continuam, mas o relógio só aparece nos últimos
-    // 10 s, calmo (a faixa esvazia nesses 10 s, sem vermelho e sem pulsar)
-    if (s != null && s <= RELOGIO_VISIVEL && pr.classList.contains('you')) {
+    // 28/10 (pedido do dono: "dá uma sensação de pressão"): o relógio é calmo (sem vermelho e sem pulsar). 08/12 (dono): ele
+    // aparece o tempo todo, e a faixa esvazia ao longo dos 30 s (antes, só nos últimos 10 s)
+    if (s != null && pr.classList.contains('you')) {
+      const tot = Math.max(1, Math.round(((mode === 'on' && ON.vista && ON.vista.vezMs) || TORNEIO_MS) / 1000));
       if (pr.dataset.s !== String(s)) { pr.dataset.s = String(s); ajustarPrompt(); }
-      pr.style.setProperty('--resto', String(Math.min(1, s / RELOGIO_VISIVEL))); pr.classList.add('com-relogio'); pr.classList.remove('pouco');
+      pr.style.setProperty('--resto', String(Math.min(1, s / tot))); pr.classList.add('com-relogio'); pr.classList.remove('pouco');
     } else if (pr.dataset.s != null) { delete pr.dataset.s; pr.classList.remove('com-relogio', 'pouco'); ajustarPrompt(); }
   }
-  // 3.41: na mesa online, um anel que esvazia em volta do avatar de quem está na vez (gente; robô joga rápido)
+  // 3.41: na mesa online, um anel que esvazia em volta do avatar de quem está na vez (gente; robô joga rápido). 08/12: o tempo todo
   const vez = mode === 'on' && screen === 'game' && G && G.phase === 'play' && G.turn !== 0 ? G.turn : -1;
+  const limVez = (ON.vista && ON.vista.vezMs) || TORNEIO_MS;
   $$('.table .seat').forEach(el => {
     const pos = Number(el.dataset.pos), c = vez === pos && typeof cadDe === 'function' ? cadDe(pos) : null;
-    const ms0 = c && !c.bot ? restanteOnline() : null, ms = ms0 != null && ms0 <= RELOGIO_VISIVEL * 1000 ? ms0 : null;   // 28/10: só nos últimos 10 s
+    const ms = c && !c.bot ? restanteOnline() : null;   // 08/12 (dono): o tempo todo (28/10: era só nos últimos 10 s)
     el.classList.toggle('relogio', ms != null);
     if (ms == null) return;
-    el.style.setProperty('--resto', String(ms / (RELOGIO_VISIVEL * 1000)));
+    el.style.setProperty('--resto', String(Math.min(1, ms / limVez)));
     el.classList.remove('pouco');
     const t = el.querySelector('.seat-relogio') || el.querySelector('.av').appendChild(Object.assign(document.createElement('i'), { className: 'seat-relogio' }));
     if (!el.querySelector('.seat-anel')) el.querySelector('.av').appendChild(Object.assign(document.createElement('i'), { className: 'seat-anel' }));   // 28/10
@@ -14976,7 +14994,7 @@ function vivoFila(v) {
 function vivoDesenha() {
   try { calcCabSexta(); } catch (e) {}   // 11/11: a Sexta da Calçada começa (ou acaba) com a aba aberta
   const box = $('#vivoLista'); if (!box) return;
-  try { const dv = $('#calcDcVivo'), h = desafioAgora().aberto ? dcAoVivo() : ''; if (dv) { dv.hidden = !h; if (dv.dataset.h !== h) { dv.dataset.h = h; dv.innerHTML = h; } } } catch (e) {}   // 17/11
+  try { const dv = $('#calcDcVivo'), h = desafioAgora().aberto ? dcAoVivo() : ''; if (dv) { dv.hidden = !h; if (dv.dataset.h !== h) { dv.dataset.h = h; dv.innerHTML = h; } dcVvCaber(dv); } } catch (e) {}   // 17/11; 08/12: nomes compridos cabem
   const pe = $('#vivoPe');
   if (!VIVO.mesas.length) {
     box.innerHTML = `<div class="vivo-vazio"><b>${vivoDetalhes() ? 'Nenhuma mesa online em jogo agora.' : 'Ninguém na mesa rápida agora.'}</b><span>Abra uma: a turma do bairro completa a mesa enquanto o pessoal chega.</span></div>`;
@@ -16472,7 +16490,7 @@ function desenharPapo() {
   const bp = $('#papoPlano'); if (bp) bp.hidden = !(papoSemPlano() && typeof pagamentosAtivos === 'function' && pagamentosAtivos());
   papoVez();
 }
-// Jogando: se chegar a sua vez com o papo aberto, avisa (são 20 s para jogar)
+// Jogando: se chegar a sua vez com o papo aberto, avisa (são 30 s para jogar)
 function papoVez() {
   const b = $('#papoVez'); if (!b) return;
   b.hidden = !(PP.aberto && screen === 'game' && mode === 'on' && G && G.phase === 'play' && G.turn === 0 && seatMe !== null && papoVista().minha >= 0 && sheetKind == null);
@@ -19638,7 +19656,7 @@ function proceed() {
   const p = G.turn, moves = legalMoves(G, p);
   if (p === 0) {
     if (G.chain.length && !moves.length) schedule(autoPassMe, 700);
-    else if (G.torneio && moves.length) { vezDesde = Date.now(); schedule(roboJogaPorVoce, 20000); }
+    else if (G.torneio && moves.length) { vezDesde = Date.now(); schedule(roboJogaPorVoce, TORNEIO_MS); }   // 08/12: 30 s
     return;
   } // sua vez: sem pedra que encaixe, passa sozinho
   // modo torneio: se a sua dupla tem ponto para pedir, o próximo espera um pouco mais (dá tempo de pedir)
@@ -19938,7 +19956,7 @@ $('#back').addEventListener('click', e => {
 let rz; window.addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { if (screen === 'game' && G) renderBoard(); }, 80); });
 
 // ---- Começo ----
-const APP_BUILD = '3.62.46-215a5e38';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
+const APP_BUILD = '3.62.47-5247fdba';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') saveGame(); });
 window.addEventListener('pagehide', saveGame);
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
@@ -21883,6 +21901,14 @@ function pilulaIniciar() {
     ic.appendChild(a); setTimeout(() => a.remove(), 560);
   }, { passive: true });
   addEventListener('resize', () => { pilGeo = null; pilAba = null; pilulaMover(false); });
+  // 08/12 (dono, com print: a pílula fora do lugar, entre Calçada e Ranking): as medidas das abas ficavam guardadas até a janela
+  // mudar de tamanho, mas as abas também mudam sem isso (a letra que chega depois, a volta para o app, o celular girado).
+  // Agora qualquer mudança de tamanho das abas mede de novo e a pílula volta para cima do ícone.
+  let rq = 0; const remede = () => { if (rq) return; rq = requestAnimationFrame(() => { rq = 0; pilGeo = null; pilAba = null; pilulaMover(false); }); };
+  if ('ResizeObserver' in window) { const ro = new ResizeObserver(remede); [nav, ...nav.querySelectorAll('.abas-in, .aba, .aba-ic')].forEach(el => ro.observe(el)); }
+  try { if (document.fonts && document.fonts.ready) document.fonts.ready.then(remede); } catch (e) {}
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') remede(); });
+  addEventListener('pageshow', remede); addEventListener('orientationchange', () => setTimeout(remede, 350));
   pilulaMover(false);
 }
 const abasMontarPil = abasMontar;
@@ -22833,6 +22859,25 @@ function hubAndamento() {
 }
 const renderHomeHub = renderHome;
 renderHome = function () { const x = renderHomeHub.apply(this, arguments); try { hubAndamento(); } catch (e) {} return x; };
+// 08/12 (dono): nome de Turma comprido ("CERVEJETARIANOS-PRIME") passava da borda do cartão do confronto. A letra diminui
+// (até 12 px) até a palavra mais comprida caber na metade do cartão; se nem assim couber, a palavra quebra. Só mede o que está à vista.
+function dcVvCaber(raiz) {
+  (raiz || document).querySelectorAll('.dc-vv-t b').forEach(b => {
+    const w = b.parentElement ? b.parentElement.clientWidth : 0; if (!w) return;
+    const k = b.textContent + '|' + w; if (b.__fit === k) return;
+    b.style.fontSize = ''; b.classList.remove('quebra');
+    let fs = parseFloat(getComputedStyle(b).fontSize) || 17;
+    for (let i = 0; i < 12 && b.scrollWidth > b.clientWidth + 1 && fs > 12; i++) { fs -= 1; b.style.fontSize = fs + 'px'; }
+    if (b.scrollWidth > b.clientWidth + 1) b.classList.add('quebra');
+    b.__fit = k;
+  });
+}
+const desenharDesafioCalcadaCaber = desenharDesafioCalcada;
+desenharDesafioCalcada = function () { const r = desenharDesafioCalcadaCaber.apply(this, arguments); try { dcVvCaber($('#dcCard')); } catch (e) {} return r; };
+const showCaber = show;
+show = function (name) { const r = showCaber.apply(this, arguments); if (name === 'calcada' || name === 'ranking') setTimeout(() => { try { dcVvCaber(); } catch (e) {} }, 60); return r; };
+addEventListener('resize', () => { try { dcVvCaber(); } catch (e) {} });
+
 window.__iniciou = true;   // 14/11: o script principal chegou ao fim (a tela de abertura confere)
 </script>
 <script>
