@@ -1531,7 +1531,22 @@ html.recarregando body{opacity:0;transition:opacity .25s ease-in}
 .chamada p b{display:block;font-size:17.5px}
 .ch-ponto{float:left;width:10px;height:10px;margin:6px 9px 0 0;border-radius:50%;background:#2fbf5b;box-shadow:0 0 0 0 rgba(47,191,91,.6);animation:chPulsa 1.6s infinite}
 .ch-bt{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center}
-.ch-bt .primary{margin:0;padding:11px 14px;color:#fff}   /* 08/12 (dono): "o Bora jogar precisa ser branco" */
+.ch-bt .primary{margin:0;padding:11px 14px;color:#fff}
+/* 08/12 (dono): dupla na mesa rápida */
+/* 08/12 (dono: "dar mais visibilidade para esse botão"): cheio, na cor da mesa online, antes do Começar */
+.sala-dupla{display:grid;gap:3px;width:100%;margin:10px 0 2px;padding:14px 16px;border:0;border-radius:16px;text-align:center;cursor:pointer;
+  background:linear-gradient(180deg,#24777b,#16585b);color:#fff;font:inherit;box-shadow:0 6px 16px rgba(22,88,91,.35),inset 0 1px 0 rgba(255,255,255,.18)}
+.sala-dupla[hidden]{display:none}
+.sala-dupla b{font-size:18px;font-weight:800}
+/* os dois da dupla, um encostado no outro (no lugar do emoji) */
+.sd-avs{display:flex;justify-content:center;margin-bottom:4px}
+.sd-avs:empty{display:none}
+.sd-avs img,.sd-avs .rk-ini{width:34px;height:34px;border-radius:50%;border:2px solid #fff;background:#e9dcc3;object-fit:cover;display:inline-grid;place-items:center;font-style:normal;font-size:13px;color:#16585b}
+.sd-avs > :nth-child(2){margin-left:-10px}
+.sala-dupla small{font-size:13.5px;font-weight:600;opacity:.9}
+.sala-dupla:active{transform:translateY(1px)}
+html[data-theme="dark"] .sala-dupla{background:linear-gradient(180deg,#2f9a9f,#1f7a7e)}
+@media (prefers-color-scheme: dark){html:not([data-theme="light"]) .sala-dupla{background:linear-gradient(180deg,#2f9a9f,#1f7a7e)}}   /* 08/12 (dono): "o Bora jogar precisa ser branco" */
 .ch-bt .linkbtn{padding:11px 14px;border-radius:14px;border:1px solid var(--line);font-size:16px;font-weight:700}
 @keyframes chamadaEntra{from{opacity:0;transform:translate(-50%,-14px)}to{opacity:1;transform:translate(-50%,0)}}
 @keyframes chPulsa{0%{box-shadow:0 0 0 0 rgba(47,191,91,.55)}70%{box-shadow:0 0 0 9px rgba(47,191,91,0)}100%{box-shadow:0 0 0 0 rgba(47,191,91,0)}}
@@ -4405,6 +4420,7 @@ html.gira-celular body{overflow:hidden}
       <p class="note sala-dica" id="salaDica">Toque numa cadeira vazia para trocar de lugar. Quem senta na sua frente é o seu parceiro.</p>
       <p class="sala-quarta" id="salaQuarta" hidden></p>
       <a class="share-wa sala-convite" id="salaConvite" href="https://wa.me/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2.2a9.7 9.7 0 0 0-8.3 14.8L2.3 21.8l4.9-1.3A9.7 9.7 0 1 0 12 2.2Zm0 17.7c-1.5 0-3-.4-4.2-1.2l-.3-.2-2.9.8.8-2.8-.2-.3A8 8 0 1 1 12 19.9Zm4.4-6c-.2-.1-1.4-.7-1.7-.8-.2-.1-.4-.1-.5.1l-.8.9c-.1.2-.3.2-.5.1a6.6 6.6 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.5-.4h-.5a.9.9 0 0 0-.7.3 2.8 2.8 0 0 0-.9 2.1 4.9 4.9 0 0 0 1 2.6 11.1 11.1 0 0 0 4.3 3.8c1.6.7 2.2.7 3 .6a2.6 2.6 0 0 0 1.7-1.2 2.1 2.1 0 0 0 .1-1.2c0-.1-.2-.2-.4-.3Z"/></svg>Chamar os amigos no WhatsApp</a>
+      <button type="button" class="sala-dupla" id="salaDupla" hidden><span class="sd-avs" id="salaDuplaAvs" aria-hidden="true"></span><b>Jogar em dupla com seu parceiro</b><small>Na mesa rápida, vocês dois juntos contra quem estiver online</small></button>
       <button type="button" class="primary" id="salaComecar">Começar</button>
       <p class="note sala-faltam" id="salaFaltam"></p>
       <div class="sala-sozinho" id="salaSozinho" hidden>
@@ -4628,7 +4644,7 @@ html.gira-celular body{overflow:hidden}
 
   <section class="screen panel" id="scrDono" hidden>
     <button type="button" class="backbtn" id="donoBack">← Voltar</button>
-    <div><p class="kicker">Área do administrador</p><h2 class="brand" style="font-size:30px">Como está a mesa</h2></div>
+    <div><p class="kicker">Área do administrador</p><h2 class="brand" style="font-size:30px">Como está o jogo?</h2></div>
     <a class="dn-open wood" id="dnOpen" href="#" target="_blank" rel="noopener" hidden>
       <span class="ck">Números do jogo</span>
       <b>Visitas, cidades e o que fizeram</b>
@@ -5631,6 +5647,7 @@ const TURMA = 'a turma do bairro';
 // ---- Versões ----
 // A cada publicação: acrescente a nova versão no topo. O build usa este número e o celular de todo mundo se atualiza sozinho.
 const NOVIDADES = [
+  { v: '3.62.52', data: '08/12/2026', itens: ['Novo: jogar em dupla com seu parceiro. Na mesa com os amigos, com vocês dois sentados, quem criou a mesa toca em "Jogar em dupla com seu parceiro": vocês vão juntos para a mesa rápida, como parceiros, contra quem estiver online. Se faltar gente, a turma do bairro completa.', 'Reagir: as frases mudam de lugar cada vez que a tela abre.', 'Ranking: os placares das noites de evento não se repetem mais na tela (acontecia no Android).', 'Tablet e iPad também jogam só em pé.', 'Termos de uso e Privacidade atualizados com a dupla na mesa rápida.'] },
   { v: '3.62.51', data: '08/12/2026', itens: ['Dica do dia: na primeira vez que você abre o app no dia, aparece uma dica do jogo, com o botão que leva até lá. São 52 dicas, uma por dia, sem repetir.'] },
   { v: '3.62.50', data: '08/12/2026', itens: ['Mesa em pé: os braços do jogo não voltam mais para o meio da mesa (não fica embolado). Quando só daria embolando, a mesa se afasta um pouco.', 'Mesa: o selo de nível do campeão (Rei, Campeão do Sábado) voltou, sem o círculo preto piscando.', 'O número de avisos fica na frente do sino.', 'Ranking: o nome do torneio do sábado ganha a linha toda, com o "ao vivo" em cima.', 'Ranking completo das Turmas: a folha sobe sem travar.'] },
   { v: '3.62.49', data: '08/12/2026', itens: ['Mais fluidez: com uma folha aberta (como o ranking completo das Turmas), a tela de trás para de animar, e as linhas que estão fora da tela não são desenhadas. A rolagem fica mais leve, principalmente no Android.', 'Ranking completo das Turmas: voltou o × para fechar.'] },
@@ -8829,7 +8846,8 @@ function salaSub(c, pos) {
 }
 function abrirReacoes() {
   if (mode !== 'on') return;
-  const frases = REACOES.map((t, k) => ({ t, k })).filter(x => !/^\p{Extended_Pictographic}/u.test(x.t) && falaDaEpoca(x.t));
+  // 08/12 (dono): as frases mudam de lugar cada vez que a tela abre, para a pessoa ver e usar outras frases
+  const frases = shuffle(REACOES.map((t, k) => ({ t, k })).filter(x => !/^\p{Extended_Pictographic}/u.test(x.t) && falaDaEpoca(x.t)));
   const emojis = REACOES.map((t, k) => ({ t, k })).filter(x => /^\p{Extended_Pictographic}/u.test(x.t) && falaDaEpoca(x.t));   // 01/12: as de Natal só na época
   openSheet('reacao', `<p class="eyebrow">Mesa online</p><h2 id="sheetTitle">Falar com a mesa</h2>
     <div class="reacoes">${frases.map(x => `<button type="button" class="reacao-btn" data-k="${x.k}">${esc(x.t)}</button>`).join('')}</div>
@@ -8876,6 +8894,14 @@ function avisoOutraMesa(aqui, la, publica, mesmo) {
   $('#omDepois').addEventListener('click', () => { closeSheet(); track('uma-mesa-depois'); });
 }
 function receberOnline(m) {
+  // 08/12 (dono): o parceiro chamou para jogar em dupla na mesa rápida: sai da mesa com os amigos e vai para a mesa dele
+  if (m.t === 'dupla' && /^\d{5}$/.test(m.codigo || '')) {
+    const sala = ON.cod; track('dupla-rapida-parceiro');
+    pausarOnline(); ON.cod = null; store.del(MKEY);
+    toast(`${m.de || 'Seu parceiro'} chamou você pra jogar em dupla na mesa rápida!`);
+    mesaRapida(false, false, { dupla: m.codigo, trocar: sala || undefined });
+    return;
+  }
   if (m.t === 'erro' && (m.cod === 'outra-mesa' || m.cod === 'foi-outra-mesa')) {   // 24/11: uma mesa por vez
     const aqui = ON.cod;
     pausarOnline(); ON.cod = null; store.del(MKEY);
@@ -9271,10 +9297,10 @@ async function entrarMesa(cod) {
   finally { b.disabled = false; }
 }
 // Mesa rápida: a fila do servidor junta quem quer jogar com qualquer um (robôs completam a mesa)
-async function mesaRapida(agora, nova) {   // 25/11: agora = jogar já (sem esperar mão nem os 20 s da mesa nova); 01/12: nova = abre uma mesa só sua
+async function mesaRapida(agora, nova, extra) {   // 25/11: agora = jogar já (sem esperar mão nem os 20 s da mesa nova); 01/12: nova = abre uma mesa só sua; 08/12: extra = dupla
   if (!onlineAtivo()) { toast('A mesa rápida precisa de internet.'); return; }
   if (!profile || profile.idade === 'menor') { toast('A mesa rápida é para maiores de 18. Jogue com os amigos pelo número da mesa.'); return; }
-  if (mesaGuardada()) { voltarMesa(); toast('Você ainda está nesta mesa. Para jogar em outra, saia dela primeiro.'); return; }
+  if (mesaGuardada() && !(extra && extra.trocar)) { voltarMesa(); toast('Você ainda está nesta mesa. Para jogar em outra, saia dela primeiro.'); return; }
   if (ON.buscando) return;
   ON.buscando = true; ON.vista = null; ON.esperou = false;
   mesaDaVez();
@@ -9282,7 +9308,7 @@ async function mesaRapida(agora, nova) {   // 25/11: agora = jogar já (sem espe
   try {
     if (typeof presGarantir === 'function') await presGarantir();
     const pede = () => fetch(CONFIG.api + '/mesa/rapida', { method: 'POST', headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ id: meuId(), nome: me, av: meuAv(), bairro: meuBairro(), nv: meuNivel(), trocar: ON.trocarRapida || undefined, agora: agora === true ? 1 : undefined, nova: nova === true ? 1 : undefined }) });   // 24/11: uma mesa por vez
+      body: JSON.stringify({ id: meuId(), nome: me, av: meuAv(), bairro: meuBairro(), nv: meuNivel(), trocar: ON.trocarRapida || undefined, agora: agora === true ? 1 : undefined, nova: nova === true ? 1 : undefined, ...(extra || {}) }) });   // 24/11: uma mesa por vez
     let r = await pede(), j = await r.json().catch(() => ({}));
     ON.trocarRapida = null;
     // 3.41: o servidor não viu o app aberto (o aviso não tinha chegado): avisa de novo e tenta mais uma vez
@@ -9296,6 +9322,8 @@ async function mesaRapida(agora, nova) {   // 25/11: agora = jogar já (sem espe
     if (r.status === 409 && j.erro === 'outra-mesa' && j.mesa) { show('home'); track('uma-mesa'); avisoOutraMesa(null, String(j.mesa), !!j.publica, !!j.mesmo); return; }   // 24/11
     if (r.status === 403 && j.erro === 'limite-rapida' && typeof convitePlano === 'function') { if (j.pessoa) { LIM_PESSOA.em = Date.now(); LIM_PESSOA.parecido = !!j.parecido; } show('home'); convitePlano('limite-rapida'); return; }   // 28/10: planos (12/11: pessoa)
     if (r.status === 403 && j.erro === 'abandonos') { show('home'); avisoAbandonos(j); return; }   // 10/11: quem abandona partidas
+    // 08/12: a dupla não deu (a sala mudou): volta para a mesa com os amigos
+    if (r.status === 409 && /^dupla/.test(j.erro || '') && extra && extra.duplaSala) { conectar(extra.duplaSala); show('sala'); toast(j.erro === 'dupla-menor' ? 'A mesa rápida é para maiores de 18.' : j.erro === 'dupla-dois' ? 'Para jogar em dupla, vocês dois precisam estar sentados aqui na mesa.' : 'Não deu para ir em dupla agora. Tente de novo.'); return; }
     if (r.status === 403 && j.erro === 'bloqueado') { store.set(BLOQKEY, '1'); if (j.burla) { store.set(BLOQBURLA, '1'); show('home'); avisoBloqueado(); return; } }   // 11/11 (26/11: por burla, o convite)
     toast(r.status === 403 && j.erro === 'bloqueado' ? ERROS_MESA.bloqueado : r.status === 429 ? 'Muitas mesas agora. Tente de novo daqui a pouco.' : 'Não deu para achar uma mesa agora. Tente de novo.');
     show('home');
@@ -14730,6 +14758,8 @@ function quartaPlacarDesenhar() {
   let box = $('#qaPlacar');
   const pinta = j => {
     if (!j || !j.dia || (!j.aoVivo && !(j.top || []).length)) { if (box) box.hidden = true; return; }
+    // 08/12 (dono, Android: "o ranking de segunda se repetindo várias vezes"): duas buscas ao mesmo tempo criavam duas caixas
+    if (!box || !box.isConnected) box = $('#qaPlacar'); $$('#qaPlacar').forEach((e, i) => { if (i) e.remove(); });
     if (!box) { cab.insertAdjacentHTML('afterend', '<section class="sx-placar qa-placar" id="qaPlacar" aria-label="Duplas da Quarta"></section>'); box = $('#qaPlacar'); }
     else if (box.previousElementSibling !== cab) cab.insertAdjacentElement('afterend', box);
     box.hidden = false;
@@ -14897,6 +14927,8 @@ function sextaPlacarDesenhar() {
   let box = $('#sxPlacar');
   const pinta = j => {
     if (!j || !j.dia || (!j.aoVivo && !(j.top || []).length)) { if (box) box.hidden = true; return; }
+    // 08/12 (dono, Android: "o ranking de segunda se repetindo várias vezes"): duas buscas ao mesmo tempo criavam duas caixas
+    if (!box || !box.isConnected) box = $('#sxPlacar'); $$('#sxPlacar').forEach((e, i) => { if (i) e.remove(); });
     if (!box) { cab.insertAdjacentHTML('afterend', '<section class="sx-placar" id="sxPlacar" aria-label="Placar da Sexta"></section>'); box = $('#sxPlacar'); }
     else if (box.previousElementSibling !== cab) cab.insertAdjacentElement('afterend', box);
     box.hidden = false;
@@ -19996,7 +20028,7 @@ $('#back').addEventListener('click', e => {
 let rz; window.addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { if (screen === 'game' && G) renderBoard(); }, 80); });
 
 // ---- Começo ----
-const APP_BUILD = '3.62.51-0f6bd896';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
+const APP_BUILD = '3.62.52-e3c93819';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') saveGame(); });
 window.addEventListener('pagehide', saveGame);
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
@@ -21205,6 +21237,8 @@ function segundaPlacarDesenhar() {
   let box = $('#sgPlacar');
   const pinta = j => {
     if (!j || !j.dia || (!j.aoVivo && !(j.top || []).length)) { if (box) box.hidden = true; return; }
+    // 08/12 (dono, Android: "o ranking de segunda se repetindo várias vezes"): duas buscas ao mesmo tempo criavam duas caixas
+    if (!box || !box.isConnected) box = $('#sgPlacar'); $$('#sgPlacar').forEach((e, i) => { if (i) e.remove(); });
     if (!box) { cab.insertAdjacentHTML('afterend', '<section class="sx-placar sg-placar" id="sgPlacar" aria-label="Placar da Segunda"></section>'); box = $('#sgPlacar'); }
     else if (box.previousElementSibling !== cab) cab.insertAdjacentElement('afterend', box);
     box.hidden = false;
@@ -21537,6 +21571,8 @@ function sabadoPlacarDesenhar() {
   let box = $('#sbPlacar');
   const pinta = j => {
     if (!j || !j.dia || (!j.aoVivo && !(j.top || []).length)) { if (box) box.hidden = true; return; }
+    // 08/12 (dono, Android: "o ranking de segunda se repetindo várias vezes"): duas buscas ao mesmo tempo criavam duas caixas
+    if (!box || !box.isConnected) box = $('#sbPlacar'); $$('#sbPlacar').forEach((e, i) => { if (i) e.remove(); });
     if (!box) {
       cab.insertAdjacentHTML('afterend', '<section class="sx-placar sb-placar" id="sbPlacar" aria-label="Sábado dos Torneios"></section>'); box = $('#sbPlacar');
       box.addEventListener('click', e => { if (e.target.closest('#sbQuase')) { track('sabado-quase-socio'); abrirApoio(screen === 'ranking' ? 'ranking' : 'calcada', 'plano'); } });
@@ -21731,6 +21767,8 @@ function intervaloPlacarDesenhar() {
   let box = $('#ivPlacar');
   const pinta = j => {
     if (!j || !j.dia || (!j.aoVivo && !(j.top || []).length)) { if (box) box.hidden = true; return; }
+    // 08/12 (dono, Android: "o ranking de segunda se repetindo várias vezes"): duas buscas ao mesmo tempo criavam duas caixas
+    if (!box || !box.isConnected) box = $('#ivPlacar'); $$('#ivPlacar').forEach((e, i) => { if (i) e.remove(); });
     if (!box) { cab.insertAdjacentHTML('afterend', '<section class="sx-placar iv-placar" id="ivPlacar" aria-label="Placar do Intervalo"></section>'); box = $('#ivPlacar'); }
     else if (box.previousElementSibling !== cab) cab.insertAdjacentElement('afterend', box);
     box.hidden = false;
@@ -23023,6 +23061,25 @@ function dicaDoDia() {
   return true;
 }
 
+// 08/12 (dono, sugestão de jogador: "eu e meu irmão queremos jogar juntos contra outras duplas"): na mesa com os amigos, com
+// as duas pessoas sentadas, quem criou leva a dupla para a mesa rápida: vocês dois de parceiros, contra quem estiver online
+function salaDuplaPintar() {
+  const b = $('#salaDupla'); if (!b) return;
+  const v = ON.vista, gente = v && Array.isArray(v.cad) ? v.cad.filter(c => c && !c.bot).length : 0;
+  b.hidden = !(screen === 'sala' && v && !v.publica && v.fase === 'espera' && v.dono && gente === 2 && profile && profile.idade !== 'menor' && onlineAtivo());
+  // 08/12 (dono: "troque o emoji dos bonequinhos por 2 avatares"): os avatares dos dois que estão na mesa
+  const avs = $('#salaDuplaAvs');
+  if (avs && !b.hidden) { const dois = v.cad.filter(c => c && !c.bot).slice(0, 2), h = dois.map(c => rkRosto(c.av, c.nome, c.foto)).join(''); if (avs.dataset.h !== h) { avs.innerHTML = h; avs.dataset.h = h; } }
+}
+const renderSalaDupla = renderSala;
+renderSala = function () { const r = renderSalaDupla.apply(this, arguments); try { salaDuplaPintar(); } catch (e) {} return r; };
+$('#salaDupla').addEventListener('click', () => {
+  const sala = ON.cod; if (!sala) return;
+  track('dupla-rapida');
+  pausarOnline(); ON.cod = null; store.del(MKEY);   // sai daqui (o servidor tira você da mesa e o robô da turma fica no lugar)
+  mesaRapida(false, true, { duplaSala: sala, trocar: sala });
+});
+
 window.__iniciou = true;   // 14/11: o script principal chegou ao fim (a tela de abertura confere)
 </script>
 <script>
@@ -23039,20 +23096,20 @@ window.__iniciou = true;   // 14/11: o script principal chegou ao fim (a tela de
     a.appendChild(pre);a.appendChild(b1);a.appendChild(b2);}catch(e){sai()}
 })();
 </script>
-<div id="giraCelular" hidden role="alert" aria-live="assertive"><svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="19" y="6" width="26" height="52" rx="5"/><path d="M29 50h6"/></svg><b>Vire o celular em pé</b><span>O Dominó Manauara se joga com o celular em pé. Se estiver numa partida, ela continua: é só virar.</span></div>
+<div id="giraCelular" hidden role="alert" aria-live="assertive"><svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="19" y="6" width="26" height="52" rx="5"/><path d="M29 50h6"/></svg><b>Vire o aparelho em pé</b><span>O Dominó Manauara se joga com o celular em pé. Se estiver numa partida, ela continua: é só virar.</span></div>
 <script>
-// 08/12 (dono): no celular, só em pé. Usa a posição da tela (não a altura da janela), para o teclado aberto em pé não contar como deitado.
+// 08/12 (dono): no celular e no tablet (iPad também), só em pé. Usa a posição da tela (não a altura da janela), para o teclado aberto em pé não contar como deitado.
 (function () {
   const el = document.getElementById('giraCelular'); if (!el) return;
   const S = window.screen;   // "screen" sozinho é a tela do app (home, jogo...), não a do aparelho
   function deitado() {
     try {
-      if (!matchMedia('(pointer: coarse)').matches) return false;
-      if (Math.min(S.width, S.height) > 600) return false;   // tablet gira à vontade
+      const toque = matchMedia('(pointer: coarse)').matches || (navigator.maxTouchPoints > 1 && /Macintosh|iPad/.test(navigator.userAgent));   // o iPad se diz Mac
+      if (!toque) return false;   // computador gira à vontade (08/12, dono: o tablet não, também fica em pé)
       const t = S.orientation && S.orientation.type;
       if (t) return t.indexOf('landscape') === 0;
       if (typeof window.orientation === 'number') return Math.abs(window.orientation) === 90;
-      return innerWidth > innerHeight && innerHeight < 500;
+      return innerWidth > innerHeight;
     } catch (e) { return false; }
   }
   function ver() { const d = deitado(); if (el.hidden === d) { el.hidden = !d; document.documentElement.classList.toggle('gira-celular', d); } }

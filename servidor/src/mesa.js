@@ -185,6 +185,8 @@ export class Mesa {
     const url = new URL(req.url);
     if (url.pathname === '/criar' && req.method === 'POST') return this.criar(await req.json());
     if (url.pathname === '/reservar' && req.method === 'POST') return this.reservar(await req.json());
+    if (url.pathname === '/dupla-parceiro' && req.method === 'POST') return this.duplaParceiro(await req.json());   // 08/12: dupla na mesa rápida
+    if (url.pathname === '/dupla-avisar' && req.method === 'POST') return this.duplaAvisar(await req.json());
     if (url.pathname === '/fila' && req.method === 'POST') return this.naFila(await req.json());
     if (url.pathname === '/fila/status') return Response.json(await this.statusFila());
     if (url.pathname === '/fila/ver') return Response.json(await this.mesaPeloVer(url.searchParams.get('t')));   // 10/11
@@ -238,6 +240,9 @@ export class Mesa {
     this.m = { codigo: limpa(b.codigo, 5), criada: agora, ultimo: agora, fase: 'espera', seq: 0, dono: quem.id,
       cad: [quem, null, null, null], G: null, proximo: null, turnoDesde: agora, porRobo: null,
       publica: !!b.publica, daSocio: !b.publica && !!b.apoiador, vs: !b.publica && b.desafio ? limpa(b.desafio, 40) : null, iniciaEm: b.publica ? agora + (b.agora ? this.jaJa() : this.T.espera) : null, tema: sortearTema(null, !b.publica && limitesValem(this.env) && !b.apoiador ? temasGratis() : null), temaSorteado: true };   // 28/10
+    // 08/12 (dono, sugestão de jogador: "eu e meu irmão queremos jogar juntos contra outras duplas"): dupla na mesa rápida. Quem
+    // criou senta na cadeira 0 e a da frente (2) fica guardada para o parceiro por 1 minuto; as outras duas são de quem chegar
+    if (this.m.publica && /^[a-z0-9-]{8,40}$/i.test(String(b.duplaCom || '')) && String(b.duplaCom) !== quem.id) this.m.guarda = { p: 2, id: String(b.duplaCom), ate: agora + 60000 };
     if (this.m.publica) this.m.chegadas = this.sortearChegadas(this.m.iniciaEm);
     if (this.m.publica) this.agendar();
     this.papo = []; this.denunciadas = new Set(); await this.ctx.storage.delete('papo');   // 3.42: mesa nova, papo novo
@@ -283,6 +288,13 @@ export class Mesa {
     // 03/12 (dono: "muitas mesas abertas e muitos lugares nas mesas"): primeiro a mesa com mais gente (antes, da mais nova
     // para a mais antiga, e cada um acabava sozinho com a turma do bairro). Empate: a que espera gente antes da que já joga, e a mais nova
     const gente = x => { const e = q.get(x.codigo), j = e && agora - e.t < QUADRO.validade ? e.resumo : null; return j ? (j.humanos || 0) : 0; };
+    // 08/12: dupla na mesa rápida: o parceiro vai direto para a mesa de quem chamou (a cadeira da frente está guardada para ele)
+    if (/^\d{5}$/.test(String(b.dupla || ''))) {
+      for (const so of ['espera', 'jogo']) {
+        const r = await mesa(b.dupla).fetch('https://mesa/reservar', { method: 'POST', body: JSON.stringify(Object.assign({}, b, { so })) });
+        if (r.status === 200) return fim(b.dupla, false);
+      }
+    }
     const fases = b.nova ? [] : ['espera', 'jogo'], cands = [];
     for (const x of l) for (const so of fases) cands.push({ x, so });
     cands.sort((a, c) => gente(c.x) - gente(a.x) || fases.indexOf(a.so) - fases.indexOf(c.so));
@@ -301,7 +313,7 @@ export class Mesa {
     }
     for (let k = 0; k < 8; k++) {
       const codigo = String(10000 + Math.floor(Math.random() * 90000));
-      const r = await mesa(codigo).fetch('https://mesa/criar', { method: 'POST', body: JSON.stringify({ id: b.id, nome: b.nome, av: b.av, bairro: b.bairro, nv: b.nv, codigo, publica: true, agora: b.agora ? 1 : undefined }) });
+      const r = await mesa(codigo).fetch('https://mesa/criar', { method: 'POST', body: JSON.stringify({ id: b.id, nome: b.nome, av: b.av, bairro: b.bairro, nv: b.nv, codigo, publica: true, agora: b.agora ? 1 : undefined, duplaCom: b.duplaCom || undefined }) });
       if (r.status === 201) { l.unshift({ codigo, criada: agora }); return fim(codigo, true); }
       if (r.status === 400) return Response.json({ erro: 'dados' }, { status: 400 });
     }
@@ -468,6 +480,24 @@ export class Mesa {
   }
 
   // Senta alguém da fila numa mesa pública (200), ou diz que não deu agora (409) ou que a mesa não serve mais (410)
+  // 08/12: dupla na mesa rápida. A sala (mesa com os amigos, esperando) diz quem é o parceiro de quem criou: só com as duas
+  // pessoas sentadas, as duas maiores de 18. Depois avisa o parceiro, para o app dele ir para a mesa rápida nova.
+  async duplaParceiro(b) {
+    const m = this.viva(), id = String((b && b.id) || '');
+    if (!m || m.publica || m.fase !== 'espera' || m.dono !== id) return Response.json({ erro: 'dupla' }, { status: 409 });
+    const gente = m.cad.filter(c => c && !c.bot);
+    const par = gente.find(c => c.id !== id), eu = gente.find(c => c.id === id);
+    if (gente.length !== 2 || !par || !eu) return Response.json({ erro: 'dupla-dois' }, { status: 409 });
+    if (par.menor || eu.menor) return Response.json({ erro: 'dupla-menor' }, { status: 409 });
+    return Response.json({ id: par.id }, { status: 200 });
+  }
+  async duplaAvisar(b) {
+    const id = String((b && b.id) || ''), codigo = String((b && b.codigo) || '');
+    if (!/^\d{5}$/.test(codigo)) return Response.json({ erro: 'dados' }, { status: 400 });
+    let n = 0;
+    for (const ws of this.ctx.getWebSockets()) { if ((ws.deserializeAttachment() || {}).id === id) { this.enviar(ws, { t: 'dupla', codigo, de: limpa((b && b.de) || '', 16) }); n++; } }
+    return Response.json({ ok: n > 0 }, { status: 200 });
+  }
   async reservar(b) {
     const m = this.viva();
     if (!m || !m.publica) return Response.json({ erro: 'nao' }, { status: 410 });
@@ -476,7 +506,15 @@ export class Mesa {
     if (await bloqueado(this.env, quem.id)) return Response.json({ erro: 'bloqueado' }, { status: 403 });
     if (await apelidoBarrado(this.env, quem.id, quem.nome)) return Response.json({ erro: 'apelido' }, { status: 403 });   // 3.41
     let p = m.cad.findIndex(c => c && c.id === quem.id);
-    if (p >= 0) {
+    // 08/12: dupla na mesa rápida: o parceiro senta na cadeira guardada para ele (na frente de quem chamou)
+    const gd = m.guarda && m.guarda.id === quem.id && String(b.dupla || '') === m.codigo ? m.guarda : null;
+    if (p < 0 && gd && m.fase === 'espera' && (!m.cad[gd.p] || m.cad[gd.p].bot)) {
+      p = gd.p; quem.nome = this.nomeUnico(quem.nome, p); m.cad[p] = quem; delete m.guarda;
+      if (m.cad.every(c => c && !c.bot)) m.iniciaEm = Math.min(m.iniciaEm || Infinity, Date.now() + this.T.cheia);
+    } else if (p < 0 && gd) b = Object.assign({}, b, { lado: gd.p % 2 });   // já começou: senta do lado de quem chamou
+    if (p >= 0 && m.cad[p] && m.cad[p].id !== quem.id) p = -1;
+    if (p >= 0 && m.cad[p] === quem) { /* sentou na cadeira guardada */ }
+    else if (p >= 0) {
       const c = m.cad[p];
       if (c.saiu) { c.saiu = false; c.bot = false; }
     } else if (m.fase === 'espera') {
@@ -506,6 +544,7 @@ export class Mesa {
         else { m.cad[p] = quem; m.G.names[p] = quem.nome; }
       }
     }
+    if (gd && m.guarda) delete m.guarda;   // 08/12: o parceiro chegou
     m.ultimo = Date.now();
     this.agendar();
     await this.salvar(); this.espalhar();
@@ -973,7 +1012,8 @@ export class Mesa {
   // Na espera: o segundo senta de adversário, o terceiro de parceiro do primeiro, o quarto completa.
   // Se um robô da turma já sentou nessa cadeira (mesa rápida), a pessoa fica com ela.
   cadeiraNaEspera(lado) {
-    const m = this.m, livre = i => !m.cad[i] || m.cad[i].bot;
+    const m = this.m, gd = m.guarda && m.guarda.ate > Date.now() ? m.guarda.p : -1;   // 08/12: a cadeira guardada para o parceiro da dupla
+    const livre = i => (!m.cad[i] || m.cad[i].bot) && i !== gd;
     if (lado != null) { const i = [1, 2, 3, 0].find(i => i % 2 === lado && livre(i)); if (i != null) return i; }   // 17/11
     return [1, 2, 3, 0].find(livre);
   }

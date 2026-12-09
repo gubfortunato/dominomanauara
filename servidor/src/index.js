@@ -202,6 +202,16 @@ async function mesaRapida(req, env, origin) {
   // planos (28/10; 03/11: 1 em vez de 5): sem plano, 1 partida completa por dia na mesa rápida (o limite é do aparelho: trocar de apelido
   // não muda nada; aparelho novo na mesma rede de quem acabou de bater o limite fica com o limite também)
   const rede = await marcaRede(req.headers.get('cf-connecting-ip'), env);
+  // 08/12 (dono): dupla na mesa rápida. Quem criou a mesa com os amigos chama: a sala diz quem é o parceiro, quem chamou sai
+  // de lá (trocar) e abre uma mesa rápida nova com a cadeira da frente guardada para o parceiro; depois a sala avisa o parceiro
+  let duplaCom = null, duplaSala = null;
+  if (b && /^\d{5}$/.test(String(b.duplaSala || ''))) {
+    duplaSala = String(b.duplaSala);
+    const rp = await env.MESA.get(env.MESA.idFromName(duplaSala)).fetch('https://mesa/dupla-parceiro', { method: 'POST', body: JSON.stringify({ id: b.id }) });
+    const jp = await rp.json().catch(() => ({}));
+    if (!rp.ok || !jp.id) return json({ erro: jp.erro || 'dupla' }, 409, origin);
+    duplaCom = jp.id; b.nova = 1; b.agora = undefined; b.trocar = duplaSala;
+  }
   // 24/11 (dono, print do papo: "tava jogando em duas mesas"): uma mesa por vez. Sentado e conectado em outra mesa: o app
   // pergunta se volta para ela ou sai de lá (trocar = o número da mesa de lá)
   { const pe = await chavePessoa(b && b.nome, rede), outra = await outraMesaDe(env, b && b.id, pe, '');
@@ -219,8 +229,12 @@ async function mesaRapida(req, env, origin) {
     if (await limiteDoIrmao(env, tr, b && b.id, b && b.nome)) return json({ erro: 'limite-rapida', limite: lr }, 403, origin);   // 10/11 (desligado): outro aparelho com o mesmo apelido
   } else if (b && b.id) await aparelhoDesde(env, b.id);
   const res = await env.MESA.get(env.MESA.idFromName('fila')).fetch('https://mesa/fila', { method: 'POST',
-    body: JSON.stringify({ id: b.id, nome: b.nome, av: b.av, bairro: b.bairro, nv: b.nv, agora: b && b.agora ? 1 : undefined, nova: b && b.nova ? 1 : undefined }) });   // 25/11: jogar agora; 01/12: mesa nova
+    body: JSON.stringify({ id: b.id, nome: b.nome, av: b.av, bairro: b.bairro, nv: b.nv, agora: b && b.agora ? 1 : undefined, nova: b && b.nova ? 1 : undefined,
+      duplaCom: duplaCom || undefined, dupla: /^\d{5}$/.test(String((b && b.dupla) || '')) ? String(b.dupla) : undefined }) });   // 25/11: jogar agora; 01/12: mesa nova; 08/12: dupla
   const j = await res.json().catch(() => ({}));
+  if (duplaCom && /^\d{5}$/.test(String(j.codigo || ''))) {   // 08/12: a sala avisa o parceiro
+    try { await env.MESA.get(env.MESA.idFromName(duplaSala)).fetch('https://mesa/dupla-avisar', { method: 'POST', body: JSON.stringify({ id: duplaCom, codigo: j.codigo, de: b.nome }) }); } catch (e) {}
+  }
   if (res.status === 201) { try { await env.DB.prepare('INSERT INTO mesas_criadas (marca, criado_em) VALUES (?, ?)').bind(marca, Date.now()).run(); } catch (e) {} }
   return json(j, res.status === 201 ? 200 : res.status, origin);
 }
