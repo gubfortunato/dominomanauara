@@ -43,7 +43,7 @@ export async function npsNota(env, b) {
 export async function npsQuestionario(env, b) {
   if (!chaveOk(b && b.chave)) return { erro: 'dados' };
   const q = b.q || {}, o = {};
-  for (const k of ['p2', 'p3', 'p7', 'p8']) { const v = varias(OPC[k], q[k]); if (v.length) o[k] = v; const t = limpaTx(q[k + 'o'], 120); if (t && v.includes('outro')) o[k + 'o'] = t; }
+  for (const k of ['p2', 'p3', 'p7', 'p8']) { const v = varias(OPC[k], q[k]); if (v.length) o[k] = v; const t = limpaTx(q[k + 'o'], 200); if (t && v.includes('outro')) o[k + 'o'] = t; }
   if (o.p3 && o.p3.includes('nada')) o.p3 = ['nada'];
   const p4 = Number(q.p4); if (Number.isInteger(p4) && p4 >= 1 && p4 <= 5) o.p4 = p4;
   for (const k of ['p5', 'p6', 'p10']) { const v = umaDe(OPC[k], q[k]); if (v) o[k] = v; }
