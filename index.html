@@ -1258,6 +1258,9 @@ html.recarregando body{opacity:0;transition:opacity .25s ease-in}
 /* Início: cada cartão com a sua cor, para não confundir (o jogo offline fica na madeira de sempre) */
 #goResume.card{--wood-1:#2f6a45;--wood-2:#12301e;--wood-edge:#5f9a6a}
 #goRapida.card{--wood-1:#2a5592;--wood-2:#0f2140;--wood-edge:#5a86c4}
+/* 08/12 (dono): a dupla na mesa rápida, um cartão igual aos outros, logo abaixo da Mesa rápida (verde-azulado, a cor do botão da dupla na sala) */
+#goDupla.card{--wood-1:#1f6f6a;--wood-2:#0b2e2b;--wood-edge:#4fa39c}
+#scrSala.para-dupla #salaComecar,#scrSala.para-dupla #salaSozinho{display:none!important}
 #goMesa.card{--wood-1:#1d6468;--wood-2:#0a2a2c;--wood-edge:#4f9a9a}
 /* 08/12 (L3): a partida em andamento fica no topo do início, logo abaixo do "Fala, ..." */
 #scrHome > .card.hub-andamento{grid-column:1/-1}
@@ -4325,6 +4328,10 @@ html.gira-celular body{overflow:hidden}
       <span class="ck">Mesa rápida · online</span><span class="ct">Jogar com quem estiver online</span>
       <span class="cd">A gente junta você com outros jogadores. Se faltar gente, a turma do bairro completa a mesa.</span>
     </button>
+    <button type="button" class="card wood" id="goDupla" hidden>
+      <span class="ck">Mesa rápida · em dupla</span><span class="ct">Jogar em dupla com um amigo</span>
+      <span class="cd">Chame o seu parceiro no WhatsApp e vão juntos pra mesa rápida, contra quem estiver online.</span>
+    </button>
     <button type="button" class="card wood mesa-volta" id="goMesa" hidden>
       <span class="ck">Mesa online · <span id="goMesaNum"></span></span><span class="ct">Voltar para a mesa</span>
       <span class="cd" id="goMesaD">Seu lugar está guardado.</span>
@@ -5681,6 +5688,7 @@ const TURMA = 'a turma do bairro';
 // ---- Versões ----
 // A cada publicação: acrescente a nova versão no topo. O build usa este número e o celular de todo mundo se atualiza sozinho.
 const NOVIDADES = [
+  { v: '3.62.55', data: '08/12/2026', itens: ['Jogar em dupla ficou fácil: no início, logo abaixo da Mesa rápida, toque em "Jogar em dupla com um amigo" e chame o parceiro no WhatsApp. Quando ele entrar, vocês vão juntos para a mesa rápida, como parceiros.', 'A sala da dupla não gasta a mesa com os amigos do dia: as partidas da dupla contam como mesa rápida.'] },
   { v: '3.62.54', data: '08/12/2026', itens: ['Últimos 10 segundos da sua vez: a faixa fica âmbar, o aviso diz quanto falta e o celular vibra uma vez (se a vibração estiver ligada). Sem vermelho e sem piscar.', 'Revanche: agora são 45 segundos para tocar, com o tempo no próprio botão.', 'Toque em "Pontas" na mesa e veja a conta: cada ponta, a carroça contando dobrado e quanto falta para marcar.', 'As cadeiras da mesa não mostram mais "6 pedras": as pedrinhas e o número embaixo já mostram.', 'Ranking completo das Turmas: a folha sobe do tamanho certo, sem dar pulo.', 'A pedra jogada pousa reta na mesa.'] },
   { v: '3.62.53', data: '08/12/2026', itens: ['Partida que não conta pra você no ranking (entrou no meio, ficou sem conexão ou o tempo acabou mais de 3 vezes): agora o fim da partida explica, e quem entra no meio fica sabendo na hora.', 'O contador de partidas grátis do início confere com o servidor quando você abre o app.', 'No jogo offline, o convite da mesa rápida não aparece mais no meio da mão.', 'Depois que a turma joga por você, um toque na mesa não abre mais a mesa ampliada sem querer.', 'O número da carteira de sócio fica fixo: não muda mais.'] },
   { v: '3.62.52', data: '08/12/2026', itens: ['Novo: jogar em dupla com seu parceiro. Na mesa com os amigos, com vocês dois sentados, quem criou a mesa toca em "Jogar em dupla com seu parceiro": vocês vão juntos para a mesa rápida, como parceiros, contra quem estiver online. Se faltar gente, a turma do bairro completa.', 'Reagir: as frases mudam de lugar cada vez que a tela abre.', 'Ranking: os placares das noites de evento não se repetem mais na tela (acontecia no Android).', 'Tablet e iPad também jogam só em pé.', 'Termos de uso e Privacidade atualizados com a dupla na mesa rápida.'] },
@@ -9307,7 +9315,7 @@ async function criarMesa() {
   try {
     if (typeof presGarantir === 'function') await presGarantir();
     const pede = () => fetch(CONFIG.api + '/mesa/nova', { method: 'POST', headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ id: meuId(), nome: me, av: meuAv(), bairro: meuBairro(), nv: meuNivel(), desafio: ON.desafioPedido ? 1 : 0, trocar: ON.trocarNova || undefined }) });   // 24/11: uma mesa por vez
+      body: JSON.stringify({ id: meuId(), nome: me, av: meuAv(), bairro: meuBairro(), nv: meuNivel(), desafio: ON.desafioPedido ? 1 : 0, trocar: ON.trocarNova || undefined, dupla: ON.duplaPedido ? 1 : undefined }) });   // 08/12: sala da dupla   // 24/11: uma mesa por vez
     let r = await pede(), j = await r.json().catch(() => ({}));
     ON.trocarNova = null;
     // 3.41: o servidor não viu o app aberto (o aviso não tinha chegado): avisa de novo e tenta mais uma vez
@@ -9390,6 +9398,8 @@ function conviteTexto(cod) {
   // na mesa da Copa (Manaus 357, até o dia 24/10), o convite fala da festa
   if (ON.vista && ON.vista.tema === 'manaus357' && typeof COPA !== 'undefined' && Date.now() < COPA.fim)
     return `🎉 Manaus faz 357 anos! Bora celebrar com uma partida de dominó? Entra na minha mesa da Copa 357 Anos no Dominó Manauara:\n${SITE_URL}#mesa=${cod}\n\nOu abra o app e digite o número da mesa: *${cod}*`;
+  // 08/12: a sala da dupla na mesa rápida
+  if (ON.vista && ON.vista.paraDupla) return `👥 Bora jogar em dupla comigo na mesa rápida do Dominó Manauara? Entra na minha mesa e a gente vai junto:\n${SITE_URL}#mesa=${cod}\n\nOu abra o app e digite o número da mesa: *${cod}*`;
   // 12/11: Quarta dos Amigos, na mesa de um sócio: o convite diz que dá para jogar sem limite
   if (ON.vista && ON.vista.quarta) return `🤝 Hoje é Quarta dos Amigos! Até as 23h, nesta mesa você joga dominó sem limite, mesmo sem ser sócio. Entra aí no Dominó Manauara:\n${SITE_URL}#mesa=${cod}\n\nOu abra o app e digite o número da mesa: *${cod}*`;
   return `🁫 Bora jogar dominó comigo? Entra na minha mesa no Dominó Manauara:\n${SITE_URL}#mesa=${cod}\n\nOu abra o app e digite o número da mesa: *${cod}*`;
@@ -20101,7 +20111,7 @@ $('#back').addEventListener('click', e => {
 let rz; window.addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { if (screen === 'game' && G) renderBoard(); }, 80); });
 
 // ---- Começo ----
-const APP_BUILD = '3.62.54-461082da';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
+const APP_BUILD = '3.62.55-3a664f9b';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') saveGame(); });
 window.addEventListener('pagehide', saveGame);
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
@@ -23238,6 +23248,46 @@ function pontasInfoAbrir() {
 const showPti = show;
 show = function (name) { if (name !== 'game') { try { pontasInfoFechar(); } catch (e) {} } return showPti.apply(this, arguments); };
 
+// ===== 08/12 (dono: "não consegui achar/montar minha dupla para jogar na mesa rápida") =====
+// No início, logo abaixo da Mesa rápida: "Jogar em dupla com um amigo". Cria uma sala só da dupla (não gasta a mesa com os
+// amigos do dia; o servidor confere o limite da mesa rápida), abre o convite e, quando o parceiro senta, os dois vão juntos
+// para a mesa rápida sozinhos (o mesmo caminho do botão "Jogar em dupla com seu parceiro" da sala).
+function duplaInicio() {
+  const b = $('#goDupla'), r = $('#goRapida'); if (!b || !r) return;
+  b.hidden = r.hidden || !onlineAtivo() || !profile || profile.idade === 'menor';
+}
+const renderHomeDupla = renderHome;
+renderHome = function () { const r = renderHomeDupla.apply(this, arguments); try { duplaInicio(); } catch (e) {} return r; };
+$('#goDupla').addEventListener('click', async () => {
+  if (!onlineAtivo()) { toast('A mesa online precisa de internet.'); return; }
+  if (mesaGuardada() && !ON.ativo) { voltarMesa(); return; }
+  track('dupla-inicio');
+  show('sala');
+  ON.duplaPedido = true;
+  try { await criarMesa(); } finally { ON.duplaPedido = false; }
+});
+const renderSalaParaDupla = renderSala;
+renderSala = function () {
+  const r = renderSalaParaDupla.apply(this, arguments);
+  try {
+    const v = ON.vista, dp = screen === 'sala' && ON.ativo && ON.cod && v && v.paraDupla && v.fase === 'espera';
+    $('#scrSala').classList.toggle('para-dupla', !!dp);
+    if (!dp) return r;
+    const gente = v.cad.filter(c => c && !c.bot), dono = !!v.dono;
+    $('#salaTitulo').textContent = 'Dupla na mesa rápida';
+    const cv = $('#salaConvite'); if (cv) { const tx = [...cv.childNodes].find(n => n.nodeType === 3 && n.textContent.trim()); if (tx) tx.textContent = 'Chamar meu parceiro no WhatsApp'; }
+    const par = gente.length >= 2;
+    $('#salaDica').textContent = dono ? 'Chame o seu parceiro pelo WhatsApp. Quando ele sentar aqui, vocês vão juntos para a mesa rápida, como parceiros.'
+      : 'Você entrou na dupla. Daqui a pouco vocês vão juntos para a mesa rápida, como parceiros.';
+    $('#salaFaltam').textContent = par ? 'Seu parceiro chegou! Indo pra mesa rápida…' : 'Esperando o seu parceiro…';
+    // quem criou: o parceiro sentou, vai sozinho para a mesa rápida (uma vez por sala)
+    if (dono && gente.length === 2 && ON.duplaAuto !== v.codigo) {
+      ON.duplaAuto = v.codigo;
+      setTimeout(() => { try { const b = $('#salaDupla'); if (screen === 'sala' && ON.vista && ON.vista.paraDupla && b && !b.hidden) b.click(); } catch (e) {} }, 1300);
+    }
+  } catch (e) {}
+  return r;
+};
 window.__iniciou = true;   // 14/11: o script principal chegou ao fim (a tela de abertura confere)
 </script>
 <script>

@@ -239,7 +239,7 @@ export class Mesa {
     const agora = Date.now();
     this.m = { codigo: limpa(b.codigo, 5), criada: agora, ultimo: agora, fase: 'espera', seq: 0, dono: quem.id,
       cad: [quem, null, null, null], G: null, proximo: null, turnoDesde: agora, porRobo: null,
-      publica: !!b.publica, daSocio: !b.publica && !!b.apoiador, vs: !b.publica && b.desafio ? limpa(b.desafio, 40) : null, iniciaEm: b.publica ? agora + (b.agora ? this.jaJa() : this.T.espera) : null, tema: sortearTema(null, !b.publica && limitesValem(this.env) && !b.apoiador ? temasGratis() : null), temaSorteado: true };   // 28/10
+      publica: !!b.publica, daSocio: !b.publica && !!b.apoiador, paraDupla: (!b.publica && !!b.paraDupla) || undefined, vs: !b.publica && b.desafio ? limpa(b.desafio, 40) : null, iniciaEm: b.publica ? agora + (b.agora ? this.jaJa() : this.T.espera) : null, tema: sortearTema(null, !b.publica && limitesValem(this.env) && !b.apoiador ? temasGratis() : null), temaSorteado: true };   // 28/10
     // 08/12 (dono, sugestão de jogador: "eu e meu irmão queremos jogar juntos contra outras duplas"): dupla na mesa rápida. Quem
     // criou senta na cadeira 0 e a da frente (2) fica guardada para o parceiro por 1 minuto; as outras duas são de quem chegar
     if (this.m.publica && /^[a-z0-9-]{8,40}$/i.test(String(b.duplaCom || '')) && String(b.duplaCom) !== quem.id) this.m.guarda = { p: 2, id: String(b.duplaCom), ate: agora + 60000 };
@@ -671,23 +671,24 @@ export class Mesa {
     if (quem.apoiador && att.rede && limitesValem(this.env)) { try { await anotarSocioRede(this.env, att.rede, quem.id, quem.nome); } catch (e) {} }   // 26/11: o apelido de sócio fica livre nesta internet
     // planos (28/10; 03/11): sem plano, 1 partida por dia nas mesas com os amigos (mesmo convidado; até 3 na mesa de um sócio) e 3 na mesa rápida
     if (limitesAgora(this.env) && !quem.apoiador && !quem.planoIncerto) {   // 17/11: fora do Happy Hour
+      const pubLim = !!m.publica || !!m.paraDupla;   // 08/12: na sala da dupla, o parceiro entra pelo limite da mesa rápida
       quem.uso = await usoDoDia(this.env, quem.id);
       const antes = m.cad.concat(m.fila || []).find(c => c && c.id === quem.id);
       if (antes && antes.uso && antes.uso.dia === quem.uso.dia)
         quem.uso = { dia: quem.uso.dia, partidas: Math.max(quem.uso.partidas || 0, antes.uso.partidas || 0), publicas: Math.max(quem.uso.publicas || 0, antes.uso.publicas || 0), desafios: Math.max(quem.uso.desafios || 0, antes.uso.desafios || 0), intervalo: Math.max(quem.uso.intervalo || 0, antes.uso.intervalo || 0) };
       const livre = this.socioArg() === 'livre';   // 12/11: Quarta dos Amigos, mesa de sócio: sem limite (nenhuma conta de limite)
-      if (!jaEstava && !podeJogar(quem, this.env, !!m.publica, this.socioArg(), this.mesaDesafio())) return this.recusar(ws, m.publica ? 'limite-rapida' : this.mesaDesafio() ? 'limite-desafio' : 'limite');
+      if (!jaEstava && !podeJogar(quem, this.env, pubLim, this.socioArg(), this.mesaDesafio())) return this.recusar(ws, pubLim ? 'limite-rapida' : this.mesaDesafio() ? 'limite-desafio' : 'limite');
       // aparelho novo na mesma rede de quem acabou de bater o limite (apagou os dados do app ou trocou de navegador)
-      const tipo = m.publica ? tipoRapida(this.env) : 'partidas';   // 01/12: no Intervalo da Facul, o contador à parte
+      const tipo = pubLim ? tipoRapida(this.env) : 'partidas';   // 01/12: no Intervalo da Facul, o contador à parte
       // 12/11 (pessoa.js): o limite grátis é por pessoa. As partidas dos outros aparelhos dela hoje entram na conta da cadeira.
       if (!jaEstava && !this.mesaDesafio() && !livre) {
-        const lim = m.publica ? limiteRapida(this.env) : this.mesaDeSocio() ? LIMITE.partidasSocio : LIMITE.partidas;
+        const lim = pubLim ? limiteRapida(this.env) : this.mesaDeSocio() ? LIMITE.partidasSocio : LIMITE.partidas;
         const lp = await limitePessoa(this.env, { rede: att.rede, tipo, aparelho: quem.id, nome: quem.nome, proprio: quem.uso[tipo] || 0, limite: lim });
-        if (lp.barrar) return this.recusar(ws, m.publica ? 'limite-rapida' : 'limite', { pessoa: true, parecido: lp.via === 'parecido' || undefined });
+        if (lp.barrar) return this.recusar(ws, pubLim ? 'limite-rapida' : 'limite', { pessoa: true, parecido: lp.via === 'parecido' || undefined });
         if (lp.outros) { quem.uso = Object.assign({}, quem.uso, { [tipo]: (quem.uso[tipo] || 0) + lp.outros }); quem.outros = lp.outros; }
       }
-      if (!jaEstava && !this.mesaDesafio() && !livre && !(quem.uso[tipo] || 0) && await limiteHerdado(this.env, att.rede, tipo, quem.id, quem.nome)) return this.recusar(ws, m.publica ? 'limite-rapida' : 'limite');   // 10/11: rede ou apelido
-      if (!jaEstava && !this.mesaDesafio() && !livre && await limiteDoIrmao(this.env, tipo, quem.id, quem.nome)) return this.recusar(ws, m.publica ? 'limite-rapida' : 'limite');   // 10/11 (desligado): outro aparelho com o mesmo apelido
+      if (!jaEstava && !this.mesaDesafio() && !livre && !(quem.uso[tipo] || 0) && await limiteHerdado(this.env, att.rede, tipo, quem.id, quem.nome)) return this.recusar(ws, pubLim ? 'limite-rapida' : 'limite');   // 10/11: rede ou apelido
+      if (!jaEstava && !this.mesaDesafio() && !livre && await limiteDoIrmao(this.env, tipo, quem.id, quem.nome)) return this.recusar(ws, pubLim ? 'limite-rapida' : 'limite');   // 10/11 (desligado): outro aparelho com o mesmo apelido
     } else if (!jaEstava) await aparelhoDesde(this.env, quem.id);
     quem.rede = att.rede || null;
     // 24/11 (dono, print do papo: "tava jogando em duas mesas"): uma mesa por vez. Quem já tem a cadeira aqui volta sempre;
@@ -1114,6 +1115,7 @@ export class Mesa {
     if (m.fase !== 'espera') return;
     await this.conferirSocios();   // 10/11
     if (m.fase !== 'espera') return;
+    if (m.paraDupla) return this.enviar(ws, { t: 'erro', cod: 'so-dupla' });   // 08/12: a sala da dupla (paraDupla) só leva para a mesa rápida
     if (!m.publica && this.tirarSemPartida(false)) { await this.salvar(); this.espalhar(); }
     const gente = m.cad.filter(c => c && !c.bot).length, min = this.minAmigos();
     if (gente < min) return this.enviar(ws, { t: 'erro', cod: 'poucos', min });
@@ -1938,7 +1940,7 @@ export class Mesa {
       rev: this.revancheVista(),   // 02/12: no fim da partida, quem já tocou em Revanche e quem falta
       vezMs: G && G.phase === 'play' && m.cad[G.turn] && !m.cad[G.turn].bot ? this.limiteVez(G.turn) : null,   // 18/11: limite da vez de quem joga
       naFila, espera, esperaFim: espera >= 0 && this.fechadaConfronto(), fila: (m.fila || []).map(c => ({ nome: c.nome, av: c.av, foto: c.menor ? null : c.foto || null, on: this.conectadoId(c.id) })), fica: m.fica || null, troca: m.troca || null,
-      tema: m.tema || null, temaSorteado: !!m.temaSorteado, daSocio: this.mesaDeSocio(), quarta: !m.publica && this.socioArg() === 'livre', meuUso: this.meuUso(id), vs: this.mesaDesafio() ? m.vs : null, torneio: !!m.torneio, alvo: m.alvo || 200, vence: m.vence || 2, desafio: m.desafio || null, turnoDesde: m.turnoDesde || null, porTempo: !!m.porTempo, publica: !!m.publica, papo: m.publica ? null : { aberto: this.papoAberto(), escreve: this.podeEscrever(id), voz: this.podeVoz(id), vozLigada: !!this.env.AI }, minGente: m.publica ? 1 : this.minAmigos(), iniciaEm: m.fase === 'espera' && m.iniciaEm ? m.iniciaEm : null,
+      tema: m.tema || null, temaSorteado: !!m.temaSorteado, daSocio: this.mesaDeSocio(), paraDupla: !!m.paraDupla, quarta: !m.publica && this.socioArg() === 'livre', meuUso: this.meuUso(id), vs: this.mesaDesafio() ? m.vs : null, torneio: !!m.torneio, alvo: m.alvo || 200, vence: m.vence || 2, desafio: m.desafio || null, turnoDesde: m.turnoDesde || null, porTempo: !!m.porTempo, publica: !!m.publica, papo: m.publica ? null : { aberto: this.papoAberto(), escreve: this.podeEscrever(id), voz: this.podeVoz(id), vozLigada: !!this.env.AI }, minGente: m.publica ? 1 : this.minAmigos(), iniciaEm: m.fase === 'espera' && m.iniciaEm ? m.iniciaEm : null,
       cad: m.cad.map((c, p) => c ? { nome: c.nome, av: c.av, bairro: c.bot || !id ? null : c.bairro || null, bot: !!c.bot, saiu: !!c.saiu, apoiador: !!c.apoiador && !c.saiu, f: !!c.f && !c.bot || undefined, rei: !!c.rei && !c.saiu && !c.bot, campeao: !!c.campeao && !c.saiu && !c.bot, campea: !!c.campea && !c.saiu && !c.bot, dourada: !!c.dourada && !c.saiu && !c.bot, sabado: !!c.sabado && !c.saiu && !c.bot, doador: c.saiu ? 0 : (c.doador || 0), foto: c.saiu || c.bot || c.menor ? null : (c.foto || null), turma: c.bot ? null : (c.turma || null), nv: c.nv || 1, est: c.bot ? null : (c.est || null), on: c.bot ? true : this.conectado(p), sub: !!(c.bot && c.lugarDe) } : null),   // 28/10: sub = robô no lugar de quem saiu (etiqueta "robô")
       robo: minha >= 0 && m.robo ? { mao: !!m.robo.mao[minha], partida: !!m.robo.partida[minha] } : { mao: false, partida: false },
       noMeio: minha >= 0 && m.fase === 'jogo' && !!m.naPartida && !!id && m.naPartida[minha] !== id,   // 08/12 (auditoria): entrou no meio, a partida não conta no ranking

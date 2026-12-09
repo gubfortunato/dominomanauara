@@ -159,6 +159,11 @@ async function novaMesa(req, env, origin) {
     if (!apoia && vs && !hh) {
       uso = await usoDoDia(env, b && b.id);
       if ((uso.desafios || 0) >= LIMITE.desafios) return json({ erro: 'limite-desafio' }, 403, origin);
+    } else if (!apoia && !hh && b && b.dupla) {
+      // 08/12 (dono): a sala da dupla na mesa rápida (botão "Jogar em dupla", no início) não gasta a mesa com os amigos do dia;
+      // vale o limite da mesa rápida, onde as partidas da dupla contam
+      uso = await usoDoDia(env, b && b.id);
+      if ((uso[tipoRapida(env)] || 0) >= limiteRapida(env)) return json({ erro: 'limite-rapida' }, 403, origin);
     } else if (!apoia && !hh) {
       uso = await usoDoDia(env, b && b.id);
       if (uso.mesas >= LIMITE.mesas) return json({ erro: 'limite-mesa' }, 403, origin);
@@ -176,10 +181,10 @@ async function novaMesa(req, env, origin) {
   for (let k = 0; k < 8; k++) {
     const codigo = String(10000 + Math.floor(Math.random() * 90000));
     const stub = env.MESA.get(env.MESA.idFromName(codigo));
-    const res = await stub.fetch('https://mesa/criar', { method: 'POST', body: JSON.stringify({ id: b.id, nome: b.nome, av: b.av, nv: b.nv, codigo, uso, apoiador: apoia, desafio: vs, outros: outrosP }) });
+    const res = await stub.fetch('https://mesa/criar', { method: 'POST', body: JSON.stringify({ id: b.id, nome: b.nome, av: b.av, nv: b.nv, codigo, uso, apoiador: apoia, desafio: vs, outros: outrosP, paraDupla: !!(b && b.dupla && !vs) || undefined }) });
     if (res.status === 201) {
       try { await env.DB.prepare('INSERT INTO mesas_criadas (marca, criado_em) VALUES (?, ?)').bind(marca, Date.now()).run(); } catch (e) {}   // limite do banco: a mesa vale assim mesmo
-      if (uso && !vs) await somarUso(env, b.id, 'mesas');
+      if (uso && !vs && !(b && b.dupla)) await somarUso(env, b.id, 'mesas');   // 08/12: a sala da dupla não conta
       return json({ codigo }, 201, origin);
     }
     if (res.status === 400) return json({ erro: 'dados' }, 400, origin);
