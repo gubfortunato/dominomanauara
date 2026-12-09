@@ -260,6 +260,13 @@ textarea.nps-outro{min-height:96px}
 #sheet .nps-nav > button{height:50px;min-height:50px;margin:0;padding-top:0;padding-bottom:0;box-sizing:border-box}
 .nps-pular{display:block;margin:10px auto 0;padding:10px 16px;background:none;border:0;color:var(--fg);opacity:.8;font:inherit;font-size:15px;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 .dn-nps-res{margin:4px 0 10px}
+.dn-nps-topo{display:flex;align-items:center;gap:12px;width:100%;margin:0 0 14px;padding:14px 16px;border-radius:18px;border:0;text-align:left;cursor:pointer;font:inherit;color:var(--wood-ink);--wood-1:#7a4a12;--wood-2:#3d2408;--wood-edge:#c98a2b}
+.dn-nps-topo[hidden]{display:none}
+.dn-nps-topo .dnt-tx{flex:1;min-width:0;display:grid;gap:4px}
+.dn-nps-topo b{font-size:16px;line-height:1.3}
+.dnt-novas{flex:none;min-width:28px;height:28px;padding:0 8px;border-radius:999px;background:var(--glow);color:#2a1a08;font-weight:800;font-size:14px;display:grid;place-items:center}
+.dnt-novas[hidden]{display:none}
+.dn-nps-topo .dnt-go{font-size:24px;opacity:.7}
 #sheet .np-big{margin:4px 0 2px;font-family:var(--font-display);font-size:40px;line-height:1.1;font-weight:400}
 .np-l{list-style:none;margin:6px 0 12px;padding:0;display:grid;gap:6px}
 .np-l li{display:grid;grid-template-columns:1fr auto;gap:2px 10px;align-items:center;font-size:14px}
@@ -4680,6 +4687,11 @@ html.gira-celular body{overflow:hidden}
       <button type="button" class="primary" id="esUsar">Usar este avatar</button>
       <p class="es-trava" id="esTrava" hidden></p>
     </div>
+    <!-- 09/12 (dono): o "Tirar os gorros dos avatares" sai do início e fica aqui, no Personalizar -->
+    <div class="es-sec" id="esGorroSec" hidden>
+      <span class="ap-k">Natal</span>
+      <label class="dn-sw"><input type="checkbox" id="esGorro"><span><b>🎅 Gorro de Natal nos avatares</b><small>Até 25/12, a turma toda joga de gorro. Desmarque para tirar, só neste celular.</small></span></label>
+    </div>
     <div class="es-sec">
       <span class="ap-k">Sua mesa</span>
       <p class="note mesa-promo" id="esPromo" hidden></p>
@@ -4774,6 +4786,8 @@ html.gira-celular body{overflow:hidden}
   <section class="screen panel" id="scrDono" hidden>
     <button type="button" class="backbtn" id="donoBack">← Voltar</button>
     <div><p class="kicker">Área do administrador</p><h2 class="brand" style="font-size:30px">Como está o jogo?</h2></div>
+    <!-- 09/12 (dono: "não estou achando na tela adm as respostas"): a satisfação fica no alto, com o resumo e as novas para tratar -->
+    <button type="button" class="dn-nps-topo wood" id="dnNpsVer" hidden><span class="dnt-tx"><span class="ck">Satisfação (NPS) · respostas dos jogadores</span><b id="dnNpsRes">Toque para ver as respostas</b></span><span class="dnt-novas" id="dnNpsNovas" hidden></span><span class="dnt-go" aria-hidden="true">›</span></button>
     <a class="dn-open wood" id="dnOpen" href="#" target="_blank" rel="noopener" hidden>
       <span class="ck">Números do jogo</span>
       <b>Visitas, cidades e o que fizeram</b>
@@ -4812,7 +4826,6 @@ html.gira-celular body{overflow:hidden}
         <figure class="dn-graf"><figcaption>Pessoas diferentes que abriram o app · 30 dias</figcaption><p class="dn-tip" id="dnnTipDias" aria-live="polite"></p><div id="dnnGDias"></div></figure>
       </div>
       <div class="dn-list wood"><span class="ck">Acompanhamento</span><ul id="dnnMais"></ul></div>
-      <div class="mytreino wood dn-nps"><span class="ck">Satisfação (NPS)</span><p class="dn-nps-res" id="dnNpsRes">A nota de 0 a 10 dos jogadores e o questionário.</p><button type="button" class="secondary" id="dnNpsVer" style="width:100%">Ver a satisfação</button></div>
     </div>
     <!-- 17/11 (pedido do dono): crescimento e conversão -->
     <div class="dn-cr" id="dnCresc" hidden>
@@ -5777,6 +5790,7 @@ const TURMA = 'a turma do bairro';
 // ---- Versões ----
 // A cada publicação: acrescente a nova versão no topo. O build usa este número e o celular de todo mundo se atualiza sozinho.
 const NOVIDADES = [
+  { v: '3.62.60', data: '09/12/2026', itens: ['Natal: a opção de tirar o gorro de Natal dos avatares saiu do início e agora fica em Perfil › Personalizar, logo abaixo do avatar (até 25/12).', 'Área do administrador: a Satisfação (NPS) fica no alto, em "Precisa de você", com o NPS dos últimos 30 dias e quantas respostas novas esperam tratativa.'] },
   { v: '3.62.59', data: '09/12/2026', itens: ["A mesa ampliada agora só abre pelo botão Ampliar: tocar nas pedras da mesa não amplia mais.", "No iPhone, tocar num campo de texto não deixa mais a tela ampliada e travada.", "Mesa rápida em dupla: o cartão mostra as partidas grátis de hoje (conta como mesa rápida) e, para sócio, \"Sócio: sem limite\".", "Pesquisa de satisfação: mais espaço na tela, a pergunta fica sempre à vista no alto e o campo do \"Outro\" ficou maior.", "O \"?\" do botão Pontas ficou reto."] },
   { v: '3.62.58', data: '08/12/2026', itens: ['Pesquisa de satisfação: de vez em quando, depois de uma partida, o app pergunta de 0 a 10 o quanto você recomendaria o Dominó Manauara, com um questionário opcional de 2 minutos. No máximo uma vez a cada 30 dias, sem nenhum dado pessoal. Se preferir responder depois, é só ir em Mais › Avalie o Dominó Manauara.'] },
   { v: '3.62.57', data: '08/12/2026', itens: ['Mesa ampliada: o relógio da sua vez aparece dentro dela. No jogo offline (modo torneio), ele para enquanto a mesa ampliada está aberta; na mesa online, ela fecha sozinha nos últimos 10 segundos.', 'A mesa começa limpa a cada mão: os balões ("Bati!", frases) e os "+10" da mão anterior não ficam mais na tela.', 'Quem não toca em Revanche a tempo agora vê, na Calçada, uma janela com o placar final da partida e o botão para jogar de novo.'] },
@@ -7692,6 +7706,7 @@ function renderDono() {
   $('#dnLive').hidden = $('#dnBody').hidden = $('#dnRange').hidden = !temChave;
   $('#dnCresc').hidden = !dono.admin;   // 17/11
   $('#dnNum').hidden = !dono.admin;   // 03/11: os números do jogo vêm do nosso servidor (não dependem do Umami)
+  $('#dnNpsVer').hidden = !dono.admin; if (dono.admin) try { npsResumoCarregar(); } catch (e) {}   // 09/12: a satisfação no alto
   $('#dnKey').hidden = true; $('#dnErr').hidden = true;
   $('#dnKeyTrocar').textContent = temChave ? 'Trocar a chave do Umami' : 'Tenho o plano Pro do Umami: colar a chave';
   $('#dnSemContar').checked = !!dono.semContar;
@@ -12951,7 +12966,7 @@ function cardNatal() {
     : `A mesa de Natal, com o Teatro Amazonas iluminado, está liberada para todo mundo até o dia 25. E a turma toda está de gorro! ${falta === 1 ? 'Amanhã é Natal!' : `Faltam ${falta} dias para o Natal.`}`;
   const alvo = $('#goRapida'); if (!alvo) return;
   alvo.insertAdjacentHTML('beforebegin', `<button type="button" class="card wood natal-card" id="natalCard"><span class="ck">1º a 25/12 · Natal na Calçada</span><span class="ct">Natal no Largo 🎄</span><span class="cd">${esc(cd)}</span></button>`
-    + `<button type="button" class="natal-gorro" id="natalGorro">${gorrosLigados() ? '🎅 Tirar os gorros dos avatares' : '🎅 Pôr os gorros de volta'}</button>`);
+);   // 09/12: o botão dos gorros foi para Perfil › Personalizar
   $('#natalCard').addEventListener('click', () => {
     try { escolherMesa('natal'); mesaFixaUmaVez = true; } catch (e) {}
     const online = typeof onlineAtivo === 'function' && onlineAtivo() && !!profile && profile.idade !== 'menor';
@@ -12959,13 +12974,6 @@ function cardNatal() {
     if (!online) { $('#goOffline').click(); return; }
     ON.mesaFixa = true;   // quem abrir a mesa rápida fica com a de Natal
     Promise.resolve(mesaRapida()).catch(() => {}).then(() => { if (!ON.ativo) ON.mesaFixa = false; });
-  });
-  $('#natalGorro').addEventListener('click', () => {
-    const tira = gorrosLigados();
-    if (tira) store.set(NATAL_GORRO_OFF, '1'); else store.del(NATAL_GORRO_OFF);
-    track(tira ? 'natal-sem-gorro' : 'natal-com-gorro');
-    toast(tira ? 'Pronto: sem gorros neste celular.' : 'Gorros de volta! 🎅');
-    renderHome();
   });
 }
 const renderEstiloGorro = renderEstilo;
@@ -17693,7 +17701,7 @@ function desenharDesafioCalcada() {
 // fecha (o app lembra); os de uso diário começam abertos.
 const DN_GRUPOS = [
   ['Relatório do dia', ['dnRel'], true],   // 13/11: os números de ontem, os destaques e o parcial de hoje
-  ['Precisa de você', ['dnMsgs', 'dnPapo', 'dnFotos', 'dnRobo'], true],
+  ['Precisa de você', ['dnNpsVer', 'dnMsgs', 'dnPapo', 'dnFotos', 'dnRobo'], true],   // 09/12: a satisfação (NPS) com as respostas novas para tratar
   ['Jogadores', ['dnNoApp', 'dnFilas', 'dnRitmo', 'dnJog', 'dnPresente'], true],   // 18/11: quem joga e quem sumiu   // 17/11: presentes
   ['Números do jogo', ['dnNum', 'dnQuarta', 'dnTreino'], true],
   ['Crescimento e conversão', ['dnCresc'], true],   // 17/11 (pedido do dono): conversão x novos, curvas de subida e queda   // 13/11: robô que treina toda noite   // 12/11: Quarta dos Amigos e convites   // 03/11: jogadores desde o início, partidas, horários e picos
@@ -20234,7 +20242,7 @@ $('#back').addEventListener('click', e => {
 let rz; window.addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { if (screen === 'game' && G) renderBoard(); }, 80); });
 
 // ---- Começo ----
-const APP_BUILD = '3.62.59-24965fb2';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
+const APP_BUILD = '3.62.60-65b10bf6';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') saveGame(); });
 window.addEventListener('pagehide', saveGame);
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
@@ -23845,7 +23853,7 @@ async function npsPainelAbrir() {
       const u = URL.createObjectURL(await r.blob()), a = document.createElement('a'); a.href = u; a.download = 'nps-dominomanauara.csv'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 4000);
     } catch (e) { toast('Não deu para exportar agora.'); }
   });
-  const res = $('#dnNpsRes'); if (res) res.textContent = `${npsLinha(g30)} · últimos 30 dias${j.novas ? ` · ${j.novas} ${j.novas === 1 ? 'resposta nova' : 'respostas novas'} para tratar` : ''}`;
+  npsResumoPintar(j);
   npsEscritos(j.escritos || [], 'nova');
 }
 // 09/12 (dono: "como daremos as tratativas e respostas?"): cada resposta escrita com status (Nova, Em análise, Resolvida), uma
@@ -23897,6 +23905,35 @@ function npsEscritos(lista, filtro) {
   });
 }
 { const b = $('#dnNpsVer'); if (b) b.addEventListener('click', npsPainelAbrir); }
+// 09/12: o resumo no alto da área do administrador (NPS dos 30 dias, quantas respostas e quantas novas para tratar)
+function npsResumoPintar(j) {
+  const res = $('#dnNpsRes'), nv = $('#dnNpsNovas'); if (!res || !j) return;
+  const g = j.geral30 || {}, n = (j.geral || {}).n || 0;
+  res.textContent = n ? `${npsLinha(g)} nos últimos 30 dias` : 'Nenhuma resposta ainda';
+  if (nv) { nv.hidden = !j.novas; nv.textContent = j.novas || ''; nv.setAttribute('aria-label', `${j.novas} para tratar`); }
+}
+let npsResumoEm = 0;
+async function npsResumoCarregar() {
+  if (!souAdmin() || Date.now() - npsResumoEm < 30000) return;
+  npsResumoEm = Date.now();
+  try { const r = await fetch(CONFIG.api + '/dono/nps', { cache: 'no-store', headers: { 'x-admin-key': dono.admin } }); if (r.ok) npsResumoPintar(await r.json()); } catch (e) {}
+}
+// 09/12 (dono: "o botão tirar o gorro dos avatares coloque na tela personalizar"): a chave fica no Personalizar, de 1º a 25/12
+function esGorroPintar() {
+  const sec = $('#esGorroSec'); if (!sec) return;
+  sec.hidden = !natalNoAr();
+  $('#esGorro').checked = gorrosLigados();
+}
+const renderEstiloGorroSw = renderEstilo;
+renderEstilo = function () { const r = renderEstiloGorroSw.apply(this, arguments); try { esGorroPintar(); } catch (e) {} return r; };
+document.addEventListener('change', e => {
+  if (!e.target || e.target.id !== 'esGorro') return;
+  const liga = e.target.checked;
+  if (liga) store.del(NATAL_GORRO_OFF); else store.set(NATAL_GORRO_OFF, '1');
+  track(liga ? 'natal-com-gorro' : 'natal-sem-gorro');
+  toast(liga ? 'Gorros de volta! 🎅' : 'Pronto: sem gorros neste celular.');
+});
+
 window.__iniciou = true;   // 14/11: o script principal chegou ao fim (a tela de abertura confere)
 </script>
 <script>
