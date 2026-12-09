@@ -31,8 +31,7 @@ jobs:
           # escrever nada; (2) as mesmas contas por outro caminho e os sócios que não renovaram (só SELECT e GET no Asaas)
           git fetch -q --depth=1 origin main && mkdir -p /tmp/m && (cd "$GITHUB_WORKSPACE" && git archive FETCH_HEAD servidor) | tar -x -C /tmp/m
           (cd /tmp/m/servidor && node -e "import('./src/pagamentos.js').then(m => console.log(JSON.stringify(Object.fromEntries(Object.entries(m.PRODUTOS).map(([k, v]) => [k, v.dias || 0])))))") > /tmp/dias.json
-          D1_ID=$id timeout 600 node "$GITHUB_WORKSPACE/.github/diag/adm_real.mjs" $OUT /tmp/m/servidor 2>> /tmp/err.txt || echo "adm_real falhou: $(tail -c 400 /tmp/err.txt)" >> $OUT
-          python3 "$GITHUB_WORKSPACE/.github/diag/adm_conferir.py" $OUT /tmp/dias.json 2>> /tmp/err.txt || echo "adm_conferir falhou: $(tail -c 400 /tmp/err.txt)" >> $OUT
+          python3 "$GITHUB_WORKSPACE/.github/diag/adm_conferir2.py" $OUT 2>> /tmp/err.txt || echo "adm_conferir2 falhou: $(tail -c 400 /tmp/err.txt)" >> $OUT
           rm -f wrangler.toml
           cat > /tmp/cert.pem <<'CERT'
           -----BEGIN CERTIFICATE-----
