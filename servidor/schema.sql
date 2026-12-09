@@ -338,6 +338,11 @@ CREATE TABLE IF NOT EXISTS vigia_tentativas (nome TEXT NOT NULL, aparelho TEXT N
 -- aparelho (para o painel). convites: quem abriu o app pela 1ª vez pelo link de uma mesa e entrou nela (só para medir).
 CREATE TABLE IF NOT EXISTS quarta_jog (dia TEXT NOT NULL, aparelho TEXT NOT NULL, n INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (dia, aparelho));
 -- 08/12 (pedido do dono): Placar da Quinta das Duplas (quinta.js): por quinta (semana = o dia da quinta, Manaus) e aparelho
+-- 08/12 (pedido do dono): NPS (nps.js). Sem dado pessoal: a chave é sorteada no celular só para juntar o questionário à nota
+-- aparelho: só de quem marcou "Sim" na P10 (topa ser chamado), para o dono responder no Ajuda e suporte; status/obs: a tratativa do dono
+CREATE TABLE IF NOT EXISTS nps (chave TEXT PRIMARY KEY, criado INTEGER NOT NULL, nota INTEGER NOT NULL, classe TEXT NOT NULL, versao TEXT, socio INTEGER NOT NULL DEFAULT 0, gatilho TEXT, q TEXT, completo INTEGER NOT NULL DEFAULT 0, aparelho TEXT, status TEXT, obs TEXT, respondido INTEGER);
+CREATE INDEX IF NOT EXISTS nps_criado ON nps (criado);
+CREATE TABLE IF NOT EXISTS nps_visto (dia TEXT NOT NULL, gatilho TEXT NOT NULL, socio INTEGER NOT NULL, n INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (dia, gatilho, socio));
 CREATE TABLE IF NOT EXISTS quinta_placar (semana TEXT NOT NULL, aparelho TEXT NOT NULL, nome TEXT, av TEXT, vitorias INTEGER NOT NULL DEFAULT 0, seq INTEGER NOT NULL DEFAULT 0, maxseq INTEGER NOT NULL DEFAULT 0, disputas INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (semana, aparelho));
 CREATE TABLE IF NOT EXISTS convites (aparelho TEXT PRIMARY KEY, anfitriao TEXT, socio_anfitriao INTEGER NOT NULL DEFAULT 0, quarta INTEGER NOT NULL DEFAULT 0, mesa TEXT, em INTEGER NOT NULL);
 CREATE INDEX IF NOT EXISTS convites_em ON convites (em);

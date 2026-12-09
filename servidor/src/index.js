@@ -25,7 +25,8 @@ import { relatorioDiario, donoRelatorio, alertas, sugerirResposta } from './gest
 import { donoRobo, donoRoboVoltar } from './robo.js';   // 13/11: robô que treina toda noite
 import { segundaPlacar } from './segunda.js';
 import { intervaloPlacar } from './intervalo.js';
-import { quintaValendo, quintaPlacar } from './quinta.js';   // 08/12: Quinta das Duplas   // 01/12: Intervalo da Facul
+import { quintaValendo, quintaPlacar } from './quinta.js';
+import { npsVisto, npsNota, npsQuestionario, npsPainel, npsCsv, npsTratar, npsResponder } from './nps.js';   // 08/12: NPS   // 08/12: Quinta das Duplas   // 01/12: Intervalo da Facul
 import { sabadoPlacar, avisosSabado, temaDoSabado } from './sabado.js';   // 17/11: Sábado dos Torneios   // 17/11: Placar da Segunda (Segunda é de Lei)
 import { sextaPlacar } from './sexta.js';   // 13/11: Placar da Sexta   // 13/11: relatório do dia, alertas e rascunho de resposta
 import { travaCodigo, anotarCodigoErrado, limparCodigos } from './codigos.js';
@@ -833,6 +834,24 @@ export default {
       if (url.pathname === '/dono/quarta' && req.method === 'GET') return await donoQuarta(req, env, origin, H);   // 12/11: Quarta dos Amigos e convites
       if (url.pathname === '/dono/vigia/tirar' && req.method === 'POST') return await donoVigiaTirar(req, env, origin, H);   // 12/11: o dono tira da vigia (e desfaz o bloqueio automático)
       if (url.pathname === '/dono/vigia/voltar' && req.method === 'POST') return await donoVigiaVoltar(req, env, origin, H);   // 14/11: o dono põe de volta na vigia (desfaz o Tirar sem querer)
+      // 08/12 (pedido do dono): NPS. A nota e o questionário só pelo app; o painel e o CSV só com a chave do dono
+      if (url.pathname.startsWith('/nps/') && req.method === 'POST') {
+        if (!origemOk(origin)) return json({ erro: 'origem' }, 403, origin);
+        let b = null; try { b = await req.json(); } catch (e) { return json({ erro: 'formato' }, 400, origin); }
+        const r = url.pathname === '/nps/visto' ? await npsVisto(env, b) : url.pathname === '/nps/nota' ? await npsNota(env, b) : url.pathname === '/nps/questionario' ? await npsQuestionario(env, b) : { erro: 'rota' };
+        return json(r, r.erro ? 400 : 200, origin);
+      }
+      if ((url.pathname === '/dono/nps/tratar' || url.pathname === '/dono/nps/responder') && req.method === 'POST') {   // 09/12: as tratativas
+        if (!(await ehDono(req, env))) return json({ erro: 'nao-autorizado' }, 401, origin);
+        let b = null; try { b = await req.json(); } catch (e) { return json({ erro: 'formato' }, 400, origin); }
+        const r = url.pathname === '/dono/nps/tratar' ? await npsTratar(env, b) : await npsResponder(env, b);
+        return json(r, r.erro ? (r.erro === 'anonima' ? 409 : 400) : 200, origin);
+      }
+      if (url.pathname === '/dono/nps' && req.method === 'GET') { if (!(await ehDono(req, env))) return json({ erro: 'nao-autorizado' }, 401, origin); return json(await npsPainel(env), 200, origin); }
+      if (url.pathname === '/dono/nps.csv' && req.method === 'GET') {
+        if (!(await ehDono(req, env))) return json({ erro: 'nao-autorizado' }, 401, origin);
+        return new Response(await npsCsv(env), { status: 200, headers: Object.assign({ 'content-type': 'text/csv; charset=utf-8', 'content-disposition': 'attachment; filename="nps-dominomanauara.csv"', 'cache-control': 'no-store' }, cors(origin)) });
+      }
       if (url.pathname === '/dono/cofre' && req.method === 'GET') return await donoCofre(env, origin);   // 10/11: troca da senha do dono
       if (url.pathname === '/dono/cofre' && req.method === 'POST') return await donoCofreTrocar(req, env, origin);
       if (url.pathname === '/vivo/hoje' && req.method === 'GET') return await vivo.hoje(env, origin, H);
