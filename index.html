@@ -1366,6 +1366,15 @@ html.recarregando body{opacity:0;transition:opacity .25s ease-in}
 @keyframes ultima{0%,100%{box-shadow:0 0 0 2px #ff8a5c,0 0 10px -4px rgba(255,138,92,.5)}50%{box-shadow:0 0 0 2px #ffb08a,0 0 22px 0 rgba(255,138,92,.85)}}
 #hand.ultima{filter:drop-shadow(0 0 14px rgba(240,180,94,.75))}
 @media (prefers-reduced-motion:reduce){.carimbo{animation-duration:.01s;opacity:1;transform:translate(-50%,-50%)}.seat.ultima{animation:none}.table.treme{animation:none}}
+/* 09/12 (NPS: "colocar mais pra cima, onde não atrapalha a visão das pedras"; dono aprovou ver as telas): os avisos rápidos
+   (galo, batida, pontos, "Você passou", 5 carroças) aparecem no alto da mesa, por cima da fileira dos jogadores, e não no
+   meio das pedras. O desenho e o tempo são os mesmos. */
+.table > .carimbo{top:4px;animation-name:carimboTopo}
+@keyframes carimboTopo{0%{opacity:0;transform:translate(-50%,0) scale(.4) rotate(-6deg)}18%{opacity:1;transform:translate(-50%,0) scale(1.08) rotate(-3deg)}
+  30%{transform:translate(-50%,0) scale(1) rotate(-3deg)}80%{opacity:1;transform:translate(-50%,0) scale(1) rotate(-3deg)}100%{opacity:0;transform:translate(-50%,-6%) scale(.96) rotate(-3deg)}}
+@media (prefers-reduced-motion:reduce){.table > .carimbo{transform:translate(-50%,0)}}
+.table > .aviso{grid-row:1 / span 2;align-self:start;margin-top:4px}
+.laterais .table > .aviso{grid-row:1 / span 2;grid-column:1 / -1}
 /* Missões do dia */
 #misCard.card{--wood-1:#3f5a1c;--wood-2:#18240a;--wood-edge:#8fb05a}
 .mis-lista{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:6px}
@@ -1631,6 +1640,9 @@ html.recarregando body{opacity:0;transition:opacity .25s ease-in}
 .reacoes.emojis{grid-template-columns:repeat(4,1fr);margin-top:10px}
 .reacao-btn{font:inherit;font-size:17px;font-weight:800;padding:14px 10px;border-radius:14px;border:1.5px solid var(--line);background:var(--bg-2);color:var(--fg);cursor:pointer;line-height:1.2}
 .reacoes.emojis .reacao-btn{font-size:30px;padding:8px 0}
+.reacoes-mais{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;margin-top:12px;padding:12px;font:inherit;font-size:16px;font-weight:800;border-radius:14px;border:1.5px dashed var(--line);background:none;color:var(--fg);cursor:pointer}   /* 09/12 */
+.reacoes-mais i{font-style:normal;font-size:14px;color:var(--muted)}
+#reacoesResto{margin-top:10px}
 .reacao-btn:active{transform:scale(.97);border-color:var(--glow)}
 .bubble.reacao{z-index:4}
 .minha-fala{position:absolute;left:0;bottom:calc(100% + 8px);z-index:5;max-width:90%;background:var(--tile);color:var(--pip);font-size:19.5px;font-weight:800;padding:7px 14px;border-radius:12px;box-shadow:0 6px 16px rgba(0,0,0,.35);opacity:0;transform:translateY(6px) scale(.9);transition:opacity .2s, transform .2s;pointer-events:none;white-space:nowrap}
@@ -5819,6 +5831,7 @@ const TURMA = 'a turma do bairro';
 // ---- Versões ----
 // A cada publicação: acrescente a nova versão no topo. O build usa este número e o celular de todo mundo se atualiza sozinho.
 const NOVIDADES = [
+  { v: '3.62.67', data: '09/12/2026', itens: ['Reagir: as 12 frases mais usadas nas mesas ficam em cima, e as outras em "Mais frases". No Papo de mesa, as mais usadas vêm primeiro.', 'Os avisos rápidos (galo, batida, pontos, "Você passou", 5 carroças) aparecem no alto da mesa, por cima da fileira dos jogadores, sem cobrir as pedras.', 'Sem conexão no meio de uma partida com gente: o aviso lembra que, voltando antes de a partida acabar, não conta derrota. A explicação do ranking também diz isso.'] },
   { v: '3.62.66', data: '09/12/2026', itens: ['Mesa online: depois que o tempo acabou nas vezes anteriores, uma mensagem no topo da tela avisa, no começo da sua vez e nos últimos 10 s: "Jogue a tempo: se acabar de novo, o robô assume a sua cadeira" (ou "esta partida deixa de contar pra você").', 'Pedra escolhida: se o tempo acabar com uma pedra levantada, a turma joga a pedra que você escolheu (online e no modo torneio).', 'Mesa ampliada: na mesa online, com 10 s ou menos na sua vez, ela não abre (jogue antes).', 'Mesa rápida: quem chega com a partida já rolando só entra se ela ainda estiver na 1ª mão, e essa partida conta inteira (ranking, missões e limite). Quem entra depois da 1ª mão não conta no ranking e, na primeira vez do dia, também não gasta a partida grátis.', 'A pedra que voa até a mesa não fica mais parada no canto da tela quando o app volta do segundo plano ou reconecta.', 'Calçada: na Quinta das Duplas (quinta, 20h às 23h), o título vira "Quinta das Duplas". As Noites de Sábado saíram: o sábado à noite volta a ser a Calçada de sempre.'] },
   { v: '3.62.65', data: '09/12/2026', itens: ['Mesas novas dos sócios: Cachoeira de Presidente Figueiredo, Catedral Metropolitana, Tacacá, Sauim-de-coleira, Cuias pintadas, Alfândega de Manaus e Palha de arumã. Cada uma com a sua História da mesa.', 'Sorteio das mesas: as básicas agora são a Vermelha, a Azul, a Rio Solimões, a Floresta e a Black Piano (2 de cada 3 partidas). A Madeira, a Açaí e a Mesa Básica só aparecem quando você escolhe.'] },
   { v: '3.62.64', data: '09/12/2026', itens: ['Mesas: o sorteio da mesa (mesa rápida, offline e mesas com os amigos) cai 2 de cada 3 vezes numa mesa básica (Madeira, Vermelha, Azul, Açaí, Floresta, Rio Solimões, Black Piano e a Mesa Básica) e 1 numa desenhada, nunca duas desenhadas seguidas. Assim as desenhadas continuam especiais.', 'Personalizar: "Sempre nesta mesa". Ligado, o jogo para de trocar a mesa sozinho no offline e nas mesas que você cria.', 'Happy Hour: as taças brindando ganharam um desenho novo.', 'Reagir: as frases voltam aos lugares fixos de antes.'] },
@@ -9051,15 +9064,25 @@ function salaSub(c, pos) {
   if (!c.on) return 'Sem conexão';
   return c.bairro || 'Na mesa';
 }
+// 09/12: as 12 frases mais usadas nas mesas (contagem de 02/12 a 09/12), em cima no Reagir e no começo das frases do Papo
+const FRASES_TOPO = ['Boa, parceiro!', 'Telezé!', 'Bora, bora!', 'Ê, caroço!', 'Tá fácil!', 'Tô jogando contra 3!', 'Passou, coitadinho!',
+  'Aprende, que a aula é de graça!', 'Segura essa!', 'Jogador dodói!', 'Hoje tem galo!', 'Comeu abiu?'];
 function abrirReacoes() {
   if (mode !== 'on') return;
   // 09/12 (dono: "vamos voltar atrás"): as frases ficam nos lugares fixos de sempre (o sorteio de 08/12 saiu)
   const frases = REACOES.map((t, k) => ({ t, k })).filter(x => !/^\p{Extended_Pictographic}/u.test(x.t) && falaDaEpoca(x.t));
   const emojis = REACOES.map((t, k) => ({ t, k })).filter(x => /^\p{Extended_Pictographic}/u.test(x.t) && falaDaEpoca(x.t));   // 01/12: as de Natal só na época
+  // 09/12 (NPS: "90% das frases não se usa"; "mais rápido achar a frase"; dono aprovou): as 12 mais usadas em cima, nessa
+  // ordem fixa; as outras ficam em "Mais frases" (na ordem de sempre)
+  const topo = FRASES_TOPO.map(t => frases.find(x => x.t === t)).filter(Boolean), resto = frases.filter(x => !FRASES_TOPO.includes(x.t));
+  const bt = x => `<button type="button" class="reacao-btn" data-k="${x.k}">${esc(x.t)}</button>`;
   openSheet('reacao', `<p class="eyebrow">Mesa online</p><h2 id="sheetTitle">Falar com a mesa</h2>
-    <div class="reacoes">${frases.map(x => `<button type="button" class="reacao-btn" data-k="${x.k}">${esc(x.t)}</button>`).join('')}</div>
+    <div class="reacoes">${topo.map(bt).join('')}</div>
+    ${resto.length ? `<button type="button" class="reacoes-mais" id="reacoesMais" aria-expanded="false">Mais frases (${resto.length}) <i aria-hidden="true">▾</i></button><div class="reacoes" id="reacoesResto" hidden>${resto.map(bt).join('')}</div>` : ''}
     <div class="reacoes emojis">${emojis.map(x => `<button type="button" class="reacao-btn" data-k="${x.k}" aria-label="${esc(x.t)}">${x.t}</button>`).join('')}</div>
     <button type="button" class="secondary" id="reacaoFechar" style="width:100%;margin-top:12px">Fechar</button>`);
+  const mais = $('#reacoesMais');
+  if (mais) mais.addEventListener('click', () => { const r = $('#reacoesResto'), abre = r.hidden; r.hidden = !abre; mais.setAttribute('aria-expanded', String(abre)); mais.querySelector('i').textContent = abre ? '▴' : '▾'; if (abre) mais.scrollIntoView({ block: 'start', behavior: reduzMov() ? 'auto' : 'smooth' }); });
   $$('#sheet .reacao-btn').forEach(b => b.addEventListener('click', () => {
     const agora = Date.now();
     if (agora - reagiuEm < 2000) { toast('Calma: uma fala de cada vez.'); return; }
@@ -9463,7 +9486,9 @@ function statusOnline() {
   const caiu = ON.ativo && (!ON.ws || ON.ws.readyState !== 1);
   const el = $('#onSt');
   el.hidden = !(caiu && ((screen === 'game' && mode === 'on') || screen === 'sala'));
-  el.textContent = ON.ws && ON.ws.readyState === 0 && ON.tent === 0 ? 'Conectando à mesa…' : 'Sem conexão com a mesa. Tentando de novo…';
+  // 09/12 (NPS: "conta como derrota quando a internet cai"): na partida com gente, o aviso lembra que voltando a tempo não conta
+  let meio = false; try { meio = screen === 'game' && typeof meioDaPartidaComGente === 'function' && meioDaPartidaComGente(); } catch (e) {}
+  el.textContent = ON.ws && ON.ws.readyState === 0 && ON.tent === 0 ? 'Conectando à mesa…' : meio ? 'Sem conexão com a mesa. Tentando de novo… Voltando antes de a partida acabar, não conta derrota.' : 'Sem conexão com a mesa. Tentando de novo…';
   if (screen === 'sala') {
     const st = $('#salaSt');
     st.hidden = !((ON.ativo && !ON.vista) || ON.buscando);
@@ -14145,7 +14170,7 @@ function carimboProximo() {
   const el = document.createElement('div');
   el.className = 'carimbo ' + (c.tipo || '');
   el.innerHTML = c.txt;
-  wrap.appendChild(el);
+  ($('.table') || wrap).appendChild(el);   // 09/12: no alto da mesa (a classe .carimbo cuida da posição)
   EMO.ate = Date.now() + CARIMBO_MS + 150;
   setTimeout(() => el.remove(), CARIMBO_MS);
   EMO.tf = setTimeout(carimboProximo, CARIMBO_MS + 160);
@@ -16713,7 +16738,8 @@ const VOZ_GIRA = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5a8
     e.stopImmediatePropagation(); fecharPapo();
     try { VOLTA.armado = false; voltaArmar(); } catch (er) {}
   });
-  $('#papoFrases').innerHTML = REACOES.map((t, k) => ({ t, k })).filter(x => x.t && falaDaEpoca(x.t)).map(x => `<button type="button" class="papo-frase" data-k="${x.k}">${esc(x.t)}</button>`).join('');
+  const papoOrdem = l => { const em = x => /^\p{Extended_Pictographic}/u.test(x.t), f = l.filter(x => !em(x)); return FRASES_TOPO.map(t => f.find(x => x.t === t)).filter(Boolean).concat(l.filter(em), f.filter(x => !FRASES_TOPO.includes(x.t))); };   // 09/12
+  $('#papoFrases').innerHTML = papoOrdem(REACOES.map((t, k) => ({ t, k })).filter(x => x.t && falaDaEpoca(x.t))).map(x => `<button type="button" class="papo-frase" data-k="${x.k}">${esc(x.t)}</button>`).join('');
   $$('#papoFrases .papo-frase').forEach(b => b.addEventListener('click', () => papoEnviar({ k: Number(b.dataset.k) })));
 })();
 
@@ -17719,7 +17745,7 @@ function rkRegras() {
   const r = (RK.dados && RK.dados.regras) || {};
   return { gente: r.gente || 3, robo: r.robo || 1, derrota: Math.abs(r.derrota || -1), roboPorDia: r.roboPorDia || 3, desde: r.pontosDesde || Date.parse('2026-10-26T00:00:00-04:00') };
 }
-const rkRegrasTx = g => `Vitória contra pessoas vale +${g.gente}, contra a turma do bairro +${g.robo} (só ${g.roboPorDia} por dia) e derrota contra pessoas tira ${g.derrota}. Sair no meio da partida conta como derrota.`;
+const rkRegrasTx = g => `Vitória contra pessoas vale +${g.gente}, contra a turma do bairro +${g.robo} (só ${g.roboPorDia} por dia) e derrota contra pessoas tira ${g.derrota}. Sair no meio da partida conta como derrota; se a internet cair e você voltar antes de a partida acabar, não conta.`;
 function rkDesenhar() {
   const box = $('#rkLista'); if (!box) return;
   $$('#rkAbas button').forEach(b => b.setAttribute('aria-selected', String(b.dataset.aba === RK.aba)));
@@ -20391,7 +20417,7 @@ $('#back').addEventListener('click', e => {
 let rz; window.addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { if (screen === 'game' && G) renderBoard(); }, 80); });
 
 // ---- Começo ----
-const APP_BUILD = '3.62.66-2f2a6df2';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
+const APP_BUILD = '3.62.67-108225e4';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') saveGame(); });
 window.addEventListener('pagehide', saveGame);
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
