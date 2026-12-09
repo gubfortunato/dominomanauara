@@ -1390,6 +1390,7 @@ html.recarregando body{opacity:0;transition:opacity .25s ease-in}
 .mis-chip b{color:#f3c25a}
 .mis-chip.ok{background:linear-gradient(135deg,#f3c25a,#e0952e);color:#2a1606;border-color:#fff3}
 .mis-chip.ok b{color:#2a1606}
+.mis-chip.tempo{border-color:#e5a650;box-shadow:0 0 0 1px #e5a650,0 10px 26px rgba(0,0,0,.35)}   /* 09/12: aviso do tempo da vez (calmo: sem vermelho, sem piscar) */
 @media (prefers-reduced-motion:reduce){.mis-chip{transition:opacity .2s;transform:translate(-50%,0)}}
 .mis-ic{width:20px;height:20px;border-radius:50%;border:2px solid rgba(239,226,204,.55);display:grid;place-items:center;font-size:14px;font-weight:900;color:#1d2a0c}
 .mis-lista li.ok .mis-ic{background:#b7d97a;border-color:#b7d97a}
@@ -5818,6 +5819,7 @@ const TURMA = 'a turma do bairro';
 // ---- Versões ----
 // A cada publicação: acrescente a nova versão no topo. O build usa este número e o celular de todo mundo se atualiza sozinho.
 const NOVIDADES = [
+  { v: '3.62.66', data: '09/12/2026', itens: ['Mesa online: depois que o tempo acabou nas vezes anteriores, uma mensagem no topo da tela avisa, no começo da sua vez e nos últimos 10 s: "Jogue a tempo: se acabar de novo, o robô assume a sua cadeira" (ou "esta partida deixa de contar pra você").', 'Pedra escolhida: se o tempo acabar com uma pedra levantada, a turma joga a pedra que você escolheu (online e no modo torneio).', 'Mesa ampliada: na mesa online, com 10 s ou menos na sua vez, ela não abre (jogue antes).', 'Mesa rápida: quem chega com a partida já rolando só entra se ela ainda estiver na 1ª mão, e essa partida conta inteira (ranking, missões e limite). Quem entra depois da 1ª mão não conta no ranking e, na primeira vez do dia, também não gasta a partida grátis.', 'A pedra que voa até a mesa não fica mais parada no canto da tela quando o app volta do segundo plano ou reconecta.', 'Calçada: na Quinta das Duplas (quinta, 20h às 23h), o título vira "Quinta das Duplas". As Noites de Sábado saíram: o sábado à noite volta a ser a Calçada de sempre.'] },
   { v: '3.62.65', data: '09/12/2026', itens: ['Mesas novas dos sócios: Cachoeira de Presidente Figueiredo, Catedral Metropolitana, Tacacá, Sauim-de-coleira, Cuias pintadas, Alfândega de Manaus e Palha de arumã. Cada uma com a sua História da mesa.', 'Sorteio das mesas: as básicas agora são a Vermelha, a Azul, a Rio Solimões, a Floresta e a Black Piano (2 de cada 3 partidas). A Madeira, a Açaí e a Mesa Básica só aparecem quando você escolhe.'] },
   { v: '3.62.64', data: '09/12/2026', itens: ['Mesas: o sorteio da mesa (mesa rápida, offline e mesas com os amigos) cai 2 de cada 3 vezes numa mesa básica (Madeira, Vermelha, Azul, Açaí, Floresta, Rio Solimões, Black Piano e a Mesa Básica) e 1 numa desenhada, nunca duas desenhadas seguidas. Assim as desenhadas continuam especiais.', 'Personalizar: "Sempre nesta mesa". Ligado, o jogo para de trocar a mesa sozinho no offline e nas mesas que você cria.', 'Happy Hour: as taças brindando ganharam um desenho novo.', 'Reagir: as frases voltam aos lugares fixos de antes.'] },
   { v: '3.62.63', data: '09/12/2026', itens: ['Sócio: depois do pagamento (plano que não renova sozinho), o convite para ligar os avisos no celular. A gente avisa 3 dias antes de o plano acabar e no dia em que acaba.', 'Sócio com os avisos desligados: uma vez, no lugar da dica do dia, o mesmo convite, e de novo na última semana do plano. No iPhone sem o app na tela de início, explica como instalar.'] },
@@ -8243,6 +8245,8 @@ function zoomDesenhar() {
 }
 function zoomAbrir() {
   if (!G || !G.chain.length || drag) return;
+  // 09/12 (auditoria): na mesa online, com 10 s ou menos na sua vez, a mesa ampliada não abre (ela fecharia sozinha)
+  try { if (mode === 'on' && !ON.assistindo && myTurnNow() && legalMoves(G, seatMe).length) { const ms = restanteOnline(); if (ms != null && ms <= 10000) { toast(`Faltam ${Math.max(1, Math.ceil(ms / 1000))} s: jogue antes de ampliar a mesa.`); return; } } } catch (e) {}
   $('#zoom').classList.remove('sumindo'); $('#zoom').hidden = false; zs = 1; zx = 0; zy = 0; zoomDesenhar(); zoomAplicar();
   zoomPausar();   // 08/12
 }
@@ -13264,6 +13268,43 @@ setInterval(() => {
 }, 250);
 // 08/12: o texto do aviso nos últimos 10 s (só no lugar do "Sua vez de jogar!"; "Comece com a carroça de sena" continua)
 function textoQuase(s) { return G && G.chain && G.chain.length && seatMe != null && legalMoves(G, seatMe).length ? `Faltam ${s} s pra sua jogada` : ''; }
+// 09/12 (auditoria; aprovado pelo dono, que preferiu "uma mensagem no topo da tela, tipo as de meta cumprida" a mudar o "Sua
+// vez"): o tempo já acabou nas vezes anteriores. Na vez seguinte, uma mensagem no topo diz o que acontece se acabar de novo
+// (no começo da vez e de novo nos últimos 10 s); some quando a pessoa joga. Antes, era só o aviso rápido depois do estouro.
+function alertaTempo() {
+  const v = ON.vista; if (mode !== 'on' || !v || ON.assistindo || v.quinta) return '';
+  if (v.seguidosMax && v.seguidos === v.seguidosMax - 1) return 'robo';
+  if ((v.tempos || 0) === (v.tolerado || 3) && !(v.robo && v.robo.partida) && !v.noMeio) return 'conta';
+  return '';
+}
+const AT = { chave: null, quase: false };
+setInterval(() => {
+  try {
+    const a = screen === 'game' && G && G.phase === 'play' && !dealing && seatMe != null && G.turn === seatMe && legalMoves(G, seatMe).length ? alertaTempo() : '';
+    const chip = $('#misChip');
+    if (!a) { if (AT.chave && chip && chip.classList.contains('tempo')) { chip.classList.remove('go'); setTimeout(() => { if (!chip.classList.contains('go')) chip.hidden = true; }, 320); } AT.chave = null; return; }
+    const ms = restanteOnline(); if (ms == null) return;
+    const k = (ON.vista.turnoDesde || 0) + ':' + a, fim = a === 'robo' ? 'o robô assume a sua cadeira' : 'esta partida deixa de contar pra você';
+    if (AT.chave !== k) { AT.chave = k; AT.quase = ms <= 10000; misChip(`⏱ Jogue a tempo: se acabar de novo, ${fim}.`, 'tempo', 5000); return; }
+    if (!AT.quase && ms <= 10000) { AT.quase = true; misChip(`⏱ Faltam <b>${Math.max(1, Math.ceil(ms / 1000))} s</b>: se acabar, ${fim}.`, 'tempo', 4500); }
+  } catch (e) {}
+}, 250);
+// 09/12 (auditoria; aprovado pelo dono): o tempo acabando com uma pedra escolhida (levantada, esperando o toque na ponta): a
+// turma joga a pedra que você escolheu (antes, jogava a que ela queria). Online, pouco antes do servidor; no modo torneio, idem.
+setInterval(() => {
+  try {
+    if (screen !== 'game' || !G || G.phase !== 'play' || dealing || drag) return;
+    const e = pedraEscolhida(); if (!e) return;
+    let ms = null;
+    if (mode === 'on') { if (ON.assistindo) return; ms = restanteOnline(); }
+    else if (mode === 'off' && G.torneio && vezDesde && ZV.pausa == null) ms = vezDesde + TORNEIO_MS - Date.now();
+    if (ms == null || ms > (mode === 'on' ? 1400 : 700)) return;
+    const mvs = legalMoves(G, seatMe).filter(m => m.i === e.i); if (!mvs.length) return;
+    let mv = mvs[0];
+    if (mvs.length > 1) { try { const b = botChoose(G, seatMe); if (b && b.i === e.i) mv = mvs.find(m => m.side === b.side) || mv; } catch (x) {} }
+    escolha = null; track('tempo-pedra-escolhida'); humanPlay(mv);
+  } catch (x) {}
+}, 200);
 // 3.41 (o dono viu "Comece com a carroça de se…" cortado): o aviso da sua vez diminui a letra até caber na linha
 function ajustarPrompt() {
   const p = $('#prompt'); if (!p) return;
@@ -13272,7 +13313,8 @@ function ajustarPrompt() {
   if (!p.classList.contains('you') || screen !== 'game' || p.offsetParent === null) return;
   // 03/12 (dono, com foto: "Comece com a carroça de sena" cortado em 4 linhas depois que o microfone chegou): na sua vez, se o
   // aviso não cabe, o "Papo de mesa" fica só com o balão e o aviso ganha o espaço (antes de diminuir a letra)
-  if (mh && p.scrollWidth > p.clientWidth + 1) { const pb = $('#papoBtn'); if (pb && !pb.hidden && pb.offsetParent) mh.classList.add('papo-curto'); }
+  // 09/12: só quando o Papo está na mesma linha do aviso (em pé, no celular, ele fica na linha de baixo e não rouba espaço)
+  if (mh && p.scrollWidth > p.clientWidth + 1) { const pb = $('#papoBtn'); if (pb && !pb.hidden && pb.offsetParent && pb.getBoundingClientRect().top < p.getBoundingClientRect().bottom - 2) mh.classList.add('papo-curto'); }
   let fs = parseFloat(getComputedStyle(p).fontSize) || 18;
   for (let k = 0; k < 8 && p.scrollWidth > p.clientWidth + 1 && fs > 12.5; k++) { fs -= 1; p.style.fontSize = fs + 'px'; }
   if (p.scrollWidth <= p.clientWidth + 1) return;
@@ -14522,7 +14564,7 @@ festa = function () {
 function naoContouTexto() {
   if (mode !== 'on' || !ON.vista || ON.assistindo || !G || (G.alvo && G.alvo < 200 && !G.intervalo)) return '';
   const v = ON.vista, rb = v.robo || {};
-  if (v.noMeio) return `Você entrou no meio desta partida, então ela não contou pra você no ranking${rb.partida ? ' nem nas missões' : ''}. A próxima conta normal.`;
+  if (v.noMeio) return `Você entrou depois da 1ª mão desta partida, então ela não contou pra você no ranking${rb.partida ? ' nem nas missões' : ''}. A próxima conta normal.`;
   if (!rb.partida) return '';
   return ((v.tempos || 0) > (v.tolerado || 3) ? `O tempo acabou mais de ${v.tolerado || 3} vezes e a turma jogou por você` : 'A turma jogou por você enquanto você estava sem conexão')
     + ', então esta partida não contou pra você no ranking nem nas missões. A próxima conta normal.';
@@ -19856,6 +19898,12 @@ function renderBoard() {
 
 // ---- A pedra jogada vai voando de quem jogou até o lugar dela na mesa ----
 let pendingFly = null, flying = null, lastDrop = null;
+// 09/12 (auditoria: "pedra gigante parada no canto de cima durante a reconexão"): os voos em andamento; com o app em segundo
+// plano (ou sem internet), cada pedra pousa na hora em vez de ficar parada no canto da tela
+const VOOS = new Set();
+const pousarVoos = () => { try { [...VOOS].forEach(f => f()); } catch (e) {} };
+document.addEventListener('visibilitychange', () => { if (document.hidden) pousarVoos(); });
+window.addEventListener('offline', pousarVoos);
 function flyIn(pf) {
   const g = $('#board .tk' + pf.key);
   const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -19889,6 +19937,7 @@ function flyIn(pf) {
   // 08/12 (auditoria: "pedra torta por um instante no pouso"): o giro vai no desenho de dentro e acaba aos 70% do voo; o último
   // trecho ela vem reta e pousa reta
   const T = (x, y, sc) => `translate(${(x - tr.width / 2).toFixed(1)}px, ${(y - tr.height / 2).toFixed(1)}px) scale(${sc})`;
+  el.style.transform = T(sx, sy, s0); if (!mine) el.style.opacity = '0';   // 09/12: antes do 1º quadro, já no ponto de saída (não no canto)
   flying = { key: pf.key }; g.classList.add('incoming'); g.classList.remove('fresh');
   // 17/11 (dono: "mais suave, direto"): a sua pedra vai reta do dedo até o lugar, girando e encolhendo junto; a dos outros mantém o arco
   // 25/11: a sombra do voo (pedra no alto) vai baixando e some no pouso, onde fica só a sombra da pedra na mesa
@@ -19905,12 +19954,13 @@ function flyIn(pf) {
   const sv = el.firstElementChild;
   if (sv && r0) sv.animate([{ transform: `rotate(${r0}deg)` }, { transform: 'rotate(0deg)' }], { duration: Math.round(dur * .7), easing: 'cubic-bezier(.25,.8,.3,1)', fill: 'both' });
   const land = () => {
+    VOOS.delete(land);
     el.remove();
     if (flying && flying.key === pf.key) flying = null;
     const real = $('#board .tk' + pf.key);
     if (real) real.classList.remove('incoming');
   };
-  a.onfinish = land; a.oncancel = land;
+  a.onfinish = land; a.oncancel = land; VOOS.add(land);
   setTimeout(() => { if (document.body.contains(el)) land(); }, dur + 400);
 }
 
@@ -20341,7 +20391,7 @@ $('#back').addEventListener('click', e => {
 let rz; window.addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { if (screen === 'game' && G) renderBoard(); }, 80); });
 
 // ---- Começo ----
-const APP_BUILD = '3.62.65-62a5454d';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
+const APP_BUILD = '3.62.66-2f2a6df2';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') saveGame(); });
 window.addEventListener('pagehide', saveGame);
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
@@ -22318,7 +22368,8 @@ setInterval(() => {
 
 // ===== 02/12 (dono): Noites de Sábado, sábado das 22h às 4h: só o nome no título da Calçada =====
 // (o dono tirou o cartão do início, a faixa da Calçada, o Placar da Noite e as vantagens: "Deixe somente o nome")
-function nsAgora(t) { const d = manausDe(t || Date.now()), w = d.getUTCDay(), h = d.getUTCHours(); return (w === 6 && h >= 22) || (w === 0 && h < 4) ? 'agora' : null; }
+// 09/12 (dono): "Cancele o evento Noites de Sábado. Deixe o tema original do jogo." O sábado à noite volta a ser a Calçada de sempre.
+function nsAgora(t) { return null; }
 function noitePista() {
   const on = screen === 'calcada' && nsAgora() === 'agora' && !menorDeIdade();
   document.body.classList.toggle('calc-ns', on);   // 02/12 (dono): azul meia-noite
@@ -23549,6 +23600,14 @@ document.addEventListener('click', e => {
   if (b.dataset.ir === 'quinta-hoje') { toast('A Quinta das Duplas começa às 20h. Até lá!'); return; }
   quintaComecar();
 }, true);
+// 09/12 (dono): na Quinta das Duplas (quinta, das 20h às 23h), o título da Calçada vira "Quinta das Duplas" (só o título)
+const calcCabSextaQn = calcCabSexta;
+calcCabSexta = function () {
+  calcCabSextaQn.apply(this, arguments);
+  try { if (qnAgora() === 'agora' && !menorDeIdade()) { const tit = document.querySelector('#scrCalcada .aba-tit'); if (tit) tit.textContent = 'Quinta das Duplas'; } } catch (e) {}
+};
+let qnCabEstado = '';
+setInterval(() => { try { const est = qnAgora() || ''; if (screen === 'calcada' && est !== qnCabEstado) calcCabSexta(); qnCabEstado = est; } catch (e) {} }, 30000);   // na virada (20h e 23h)
 const QN = { fila: false, t: null, j: null, salaT: null, ateEm: 0 };
 function quintaComecar() {
   if (!onlineAtivo()) { toast('A Quinta das Duplas precisa de internet.'); return; }

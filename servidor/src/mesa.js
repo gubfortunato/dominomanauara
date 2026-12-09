@@ -16,7 +16,7 @@ import { PAPO, limparPapo, tamanho, papoRuim } from './papo.js';
 import { anotarCodigoErrado } from './codigos.js';
 import { campeaoAte } from './copa.js';   // 10/11: o campeão da Copa dos Sócios (troféu na mesa e a mesa do campeão)
 import { VOZ, transcrever } from './voz.js';
-import { limitesValem, limitesAgora, diaBR, usoDoDia, somarUso, podeJogar, LIMITE, tipoRapida, limiteRapida, aparelhoDesde, limiteHerdado, limiteDoIrmao, anotarLimite, mesasDoDia, bonusConfig, natalNoAr, reveillonNoAr } from './planos.js';
+import { limitesValem, limitesAgora, diaBR, usoDoDia, somarUso, podeJogar, LIMITE, tipoRapida, limiteRapida, aparelhoDesde, limiteHerdado, limiteDoIrmao, anotarLimite, mesasDoDia, bonusConfig, natalNoAr, reveillonNoAr, meioLivre } from './planos.js';
 import { limitePessoa, nomeComum, anotarSocioRede } from './pessoa.js';
 import { nomeChave } from './planos.js';
 import { quartaValendo, contarQuarta, anotarConvite, anotarQuarta } from './quarta.js';
@@ -297,7 +297,9 @@ export class Mesa {
     const naoServe = (x, so) => {
       const e = q.get(x.codigo), j = e && e.resumo;
       if (!j || agora - e.t >= QUADRO.validade || (Array.isArray(j.ids) && j.ids.includes(String(b.id || '')))) return false;
-      return j.fase !== so || !j.publica || !(so === 'espera' ? j.vagaEspera : j.vagaJogo);
+      // 09/12 (auditoria; aprovado pelo dono): partida já rolando, só se ainda estiver na 1ª mão (quem chega joga a partida inteira);
+      // depois disso, a fila procura outra mesa ou abre uma nova
+      return j.fase !== so || !j.publica || !(so === 'espera' ? j.vagaEspera : j.vagaJogo) || (so === 'jogo' && !j.mao1);
     };
     // 17/11 (pedido do dono: "o Desafio está meio devagar"): com o Desafio valendo, quem é de Turma vai primeiro para uma
     // mesa com gente de outra Turma, do lado de lá dela (o confronto vale ponto). Não achou: segue como sempre.
@@ -437,6 +439,7 @@ export class Mesa {
   resumoFila(m) {
     return { fase: m.fase, publica: !!m.publica, humanos: m.cad.filter(c => c && !c.bot).length,
       livres: m.cad.filter((c, k) => !c || (c.bot && !c.saiu && !this.reservada(k))).length,
+      mao1: m.fase === 'jogo' && !!m.G && ((m.G.handNo || 1) <= 1 || this.entrePartidas()),   // 09/12: ainda na 1ª mão (ou entre partidas)
       vagaEspera: m.cad.some(c => !c || c.bot), vagaJogo: m.cad.some((c, k) => c && c.bot && !this.reservada(k)) && !this.fechadaConfronto(),   // 25/11: sem a cadeira prometida e sem confronto rolando
       ids: m.cad.filter(c => c && (c.id || c.lugarDe)).map(c => c.id || c.lugarDe).concat(Object.values(m.chegando || {}).map(c => c.id)),   // 25/11: e quem espera a próxima mão   // só para a fila saber quem volta para a própria mesa
       pes: m.cad.filter(c => c && !c.bot && c.pe).map(c => c.pe).concat(Object.values(m.chegando || {}).filter(c => c.pe).map(c => c.pe)),   // 24/11: uma mesa por vez (resumo do apelido + rede do dia)
@@ -780,6 +783,7 @@ export class Mesa {
       else {
       m.cad[p] = quem; m.G.names[p] = quem.nome;
       if (!m.publica) this.contarPartida(quem);   // planos: entrou no meio da partida, ela conta
+      this.entrouNoComeco(p, quem);   // 09/12
       }
     }
     att.id = quem.id; ws.serializeAttachment(att);
@@ -952,8 +956,9 @@ export class Mesa {
     r.limite = true;
     if (!(await this.conferirSocios())) return;   // 10/11: banco fora do ar: não conta (ninguém sai por engano)
     const dia = diaBR();
-    for (const c of m.cad) {
+    for (const [p, c] of m.cad.entries()) {
       if (!c || c.bot || c.saiu || !c.id || c.apoiador) continue;
+      if (m.naPartida && m.naPartida[p] !== c.id && await meioLivre(this.env, c.id, dia)) continue;   // 09/12: entrou depois da 1ª mão (1 vez por dia)
       const campo = G.intervalo ? 'intervalo' : 'publicas', lim = G.intervalo ? LIMITE.intervalo : LIMITE.publicas;   // 01/12: a partida do intervalo conta à parte
       c.uso = c.uso && c.uso.dia === dia ? Object.assign({}, c.uso, { [campo]: (c.uso[campo] || 0) + 1 }) : { dia, partidas: 0, publicas: 0, [campo]: 1 };
       try { await somarUso(this.env, c.id, campo, dia); if (c.uso[campo] >= lim) await anotarLimite(this.env, c.rede, campo, c.id, c.nome); } catch (e) {}
@@ -1998,6 +2003,17 @@ export class Mesa {
   }
   // 25/11: senta quem esperava a próxima mão (na cadeira prometida; se ela já tem gente, em outra do robô; senão, na fila
   // da mesa com os amigos). Quem não está mais conectado perde a vez.
+  // 09/12 (auditoria; aprovado pelo dono): na mesa rápida, quem senta até o fim da 1ª mão joga a partida como se estivesse
+  // desde o começo: ela conta no ranking, nas missões e no limite do dia. Quem senta depois da 1ª mão (só por outro caminho
+  // que não a fila) não conta no ranking e, uma vez por dia, também não gasta a partida grátis (contarPublicas).
+  entrouNoComeco(p, quem) {
+    const m = this.m, G = m && m.G;
+    if (!m || !m.publica || m.quinta || !G || !m.naPartida || !quem || !quem.id || (G.handNo || 1) > 1) return;
+    m.naPartida[p] = quem.id;
+    if (m.naPartidaInfo) m.naPartidaInfo[p] = { nome: quem.nome, av: quem.av || null, nv: quem.nv || 1, menor: !!quem.menor };
+    if (m.robo) m.robo.partida[p] = false;
+    if (m.tempos) m.tempos[p] = 0;
+  }
   sentarChegando(nova, forca) {
     const m = this.m, ch = m && m.chegando; if (!ch || !m.G) return;
     delete m.chegando;
@@ -2013,6 +2029,7 @@ export class Mesa {
       quem.nome = this.nomeUnico(quem.nome, p);
       m.cad[p] = quem; m.G.names[p] = quem.nome;
       if (m.seguidos) m.seguidos[p] = 0;
+      if (!nova) this.entrouNoComeco(p, quem);   // 09/12: chegou na 1ª mão e senta no fim dela
       if (!m.publica && !nova) this.contarPartida(quem);   // planos: entrou no meio da partida, ela conta (na partida nova, conta com todos)
       if (!m.dono || !m.cad.some(c => c && c.id === m.dono && !c.bot)) m.dono = quem.id;
       entraram.push(quem.nome);
@@ -2035,6 +2052,7 @@ export class Mesa {
     m.cad[p] = quem; m.G.names[p] = quem.nome;
     if (m.seguidos) m.seguidos[p] = 0;
     if (!m.publica) this.contarPartida(quem);   // planos: entrou no meio da partida, ela conta
+    this.entrouNoComeco(p, quem);   // 09/12
     if (!m.dono || !m.cad.some(c => c && c.id === m.dono && !c.bot)) m.dono = quem.id;
     this.avisarTroca({ entraram: [quem.nome], sairam: [sai] });
     m.ultimo = Date.now(); this.agendar(); await this.salvar(); this.espalhar();

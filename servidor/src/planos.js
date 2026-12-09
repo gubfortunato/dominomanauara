@@ -82,6 +82,16 @@ export async function usoDoDia(env, aparelho) {
   } catch (e) { return { dia, mesas: 0, partidas: 0, publicas: 0, desafios: 0, falhou: true }; }
 }
 const CAMPOS = ['mesas', 'partidas', 'publicas'];
+// 09/12 (auditoria; aprovado pelo dono): na mesa rápida, quem entrou depois da 1ª mão não conta no ranking. Uma vez por dia, essa
+// partida também não gasta a partida grátis; da segunda em diante, gasta (para ninguém usar isso para jogar sem limite).
+export async function meioLivre(env, aparelho, dia) {
+  if (!aparelho) return false;
+  try {
+    const r = await env.DB.prepare('INSERT INTO meio_uso (dia, aparelho, n) VALUES (?, ?, 1) ON CONFLICT (dia, aparelho) DO UPDATE SET n = n + 1 RETURNING n').bind(dia || diaBR(), aparelho).first();
+    if (Math.random() < .05) await env.DB.prepare('DELETE FROM meio_uso WHERE dia < ?').bind(diaBR(Date.now() - 7 * DIA)).run();
+    return !!r && r.n === 1;
+  } catch (e) { return false; }
+}
 export async function somarUso(env, aparelho, campo, dia) {
   if (aparelho && campo === 'desafios') {
     try { await env.DB.prepare('INSERT INTO desafio_uso (dia, aparelho, n) VALUES (?, ?, 1) ON CONFLICT (dia, aparelho) DO UPDATE SET n = n + 1').bind(dia || diaBR(), aparelho).run(); } catch (e) {}
