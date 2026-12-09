@@ -39,6 +39,8 @@ CREATE TABLE IF NOT EXISTS pedidos (id TEXT PRIMARY KEY, checkout TEXT, aparelho
 CREATE INDEX IF NOT EXISTS pedidos_checkout ON pedidos (checkout);
 CREATE INDEX IF NOT EXISTS pedidos_marca ON pedidos (marca, criado_em);
 CREATE TABLE IF NOT EXISTS planos (aparelho TEXT PRIMARY KEY, ate INTEGER NOT NULL, desde INTEGER NOT NULL, codigo TEXT NOT NULL);
+-- 08/12 (auditoria: "nº de sócio divergente, 0336, 0335, 0334"): o número da carteira, gravado uma vez por conta (código) e nunca mais recalculado
+CREATE TABLE IF NOT EXISTS socio_numeros (codigo TEXT PRIMARY KEY, numero INTEGER NOT NULL UNIQUE, desde INTEGER NOT NULL);
 CREATE UNIQUE INDEX IF NOT EXISTS planos_codigo ON planos (codigo);
 CREATE TABLE IF NOT EXISTS eventos_asaas (id TEXT PRIMARY KEY, recebido_em INTEGER NOT NULL);
 CREATE TABLE IF NOT EXISTS tentativas (marca TEXT NOT NULL, tipo TEXT NOT NULL, criado_em INTEGER NOT NULL);

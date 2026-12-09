@@ -675,6 +675,7 @@ body{touch-action:manipulation}
 .nome-selo{display:inline-block;margin:0 0 0 5px;padding:0 2px;border:0;background:none;font:inherit;font-weight:700;line-height:1;vertical-align:baseline;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .nome-estrela{font-size:.95em}
 .nome-coracao{font-size:.8em}
+.festa-nc{background:rgba(201,138,43,.14);border-radius:10px;padding:8px 10px;line-height:1.35}
 /* 3.40.1: estrela e coração desenhados (iguais aos da mesa online), na mesma cor dourada */
 .nome-selo .selo-estrela{fill:#c98a2b;stroke:#c98a2b}
 .nome-selo .selo-coracao{fill:#c98a2b}
@@ -5647,6 +5648,7 @@ const TURMA = 'a turma do bairro';
 // ---- Versões ----
 // A cada publicação: acrescente a nova versão no topo. O build usa este número e o celular de todo mundo se atualiza sozinho.
 const NOVIDADES = [
+  { v: '3.62.53', data: '08/12/2026', itens: ['Partida que não conta pra você no ranking (entrou no meio, ficou sem conexão ou o tempo acabou mais de 3 vezes): agora o fim da partida explica, e quem entra no meio fica sabendo na hora.', 'O contador de partidas grátis do início confere com o servidor quando você abre o app.', 'No jogo offline, o convite da mesa rápida não aparece mais no meio da mão.', 'Depois que a turma joga por você, um toque na mesa não abre mais a mesa ampliada sem querer.', 'O número da carteira de sócio fica fixo: não muda mais.'] },
   { v: '3.62.52', data: '08/12/2026', itens: ['Novo: jogar em dupla com seu parceiro. Na mesa com os amigos, com vocês dois sentados, quem criou a mesa toca em "Jogar em dupla com seu parceiro": vocês vão juntos para a mesa rápida, como parceiros, contra quem estiver online. Se faltar gente, a turma do bairro completa.', 'Reagir: as frases mudam de lugar cada vez que a tela abre.', 'Ranking: os placares das noites de evento não se repetem mais na tela (acontecia no Android).', 'Tablet e iPad também jogam só em pé.', 'Termos de uso e Privacidade atualizados com a dupla na mesa rápida.'] },
   { v: '3.62.51', data: '08/12/2026', itens: ['Dica do dia: na primeira vez que você abre o app no dia, aparece uma dica do jogo, com o botão que leva até lá. São 52 dicas, uma por dia, sem repetir.'] },
   { v: '3.62.50', data: '08/12/2026', itens: ['Mesa em pé: os braços do jogo não voltam mais para o meio da mesa (não fica embolado). Quando só daria embolando, a mesa se afasta um pouco.', 'Mesa: o selo de nível do campeão (Rei, Campeão do Sábado) voltou, sem o círculo preto piscando.', 'O número de avisos fica na frente do sino.', 'Ranking: o nome do torneio do sábado ganha a linha toda, com o "ao vivo" em cima.', 'Ranking completo das Turmas: a folha sobe sem travar.'] },
@@ -8062,8 +8064,11 @@ function zoomFechar() { sumir($('#zoom'), 200); zPtr.clear(); zGesto = null; }
 $('#lupa').addEventListener('click', e => { e.stopPropagation(); zoomAbrir(); });
 // 3.38.1 (bug do dono): tocar na ponta para jogar a pedra escolhida também abria a mesa ampliada por cima, e a pedra só
 // aparecia encaixada depois de fechar. Tocar numa ponta (ou com uma pedra escolhida na mão) não abre mais o zoom.
+// 08/12 (auditoria): o tempo acabou e a turma jogou por você bem na hora do toque: a ponta some e o toque caía na mesa,
+// abrindo a mesa ampliada. Por 1,5 s depois disso, tocar na mesa não abre (a lupa continua abrindo).
+let ZOOM_BLOQ = 0;
 $('#boardWrap').addEventListener('click', e => {
-  if (e.target.closest('.lupa') || e.target.closest('.zone') || pedraEscolhida()) return;
+  if (e.target.closest('.lupa') || e.target.closest('.zone') || pedraEscolhida() || Date.now() < ZOOM_BLOQ) return;
   zoomAbrir();
 });
 $('#zoomFechar').addEventListener('click', zoomFechar);
@@ -9033,6 +9038,7 @@ function aplicarJogo(m) {
     // 03/11: passou do tempo conectado: até 3 vezes por partida ela continua valendo (o servidor conta)
     if (m.porRobo != null && posDe(m.porRobo) === 0) {
       const n = m.tempos || 0, lim = m.tolerado || 3;
+      ZOOM_BLOQ = Date.now() + 1500;   // 08/12
       toast(!m.porTempo ? 'Você ficou sem conexão e a turma jogou por você. Esta partida não conta pra você.'
         : m.seguidosMax && m.seguidos === m.seguidosMax - 1 ? 'O tempo acabou de novo e a turma jogou por você. Mais uma vez seguida e um robô da turma assume a sua cadeira.'   // 24/11
         : !n ? 'Passou dos 30 segundos: a turma jogou essa por você.'
@@ -9483,7 +9489,7 @@ let chamadaUltima = 0;
 function podeChamar() {
   return onlineAtivo() && !!profile && !!profile.idade && profile.idade !== 'menor' && document.visibilityState === 'visible'
     && !ON.ativo && !ON.buscando && !mesaGuardada() && TELAS_CHAMADA.includes(screen)
-    && !(screen === 'game' && mode === 'on') && !$('#chamada') && !digitando()
+    && !(screen === 'game' && (mode === 'on' || (G && G.phase === 'play'))) && !$('#chamada') && !digitando()   // 08/12 (auditoria): no offline, só entre uma mão e outra
     && !sheetKind && !(typeof apelidoBarradoAqui === 'function' && apelidoBarradoAqui(profile.name))   // 3.41: trocando o apelido, sem chamada
     && Date.now() - (Number(store.get(CHAMKEY)) || 0) > 20 * 60000;
 }
@@ -12905,6 +12911,7 @@ function roboJogaPorVoce() {
   if (mode !== 'off' || !G || G.phase !== 'play' || G.turn !== 0 || !G.torneio) return;
   const mv = botChoose(G, 0); if (!mv) return;
   clearTimeout(timer); applyMove(G, 0, mv); if (G.pedido && G.pedido.p === 0) pedirPonto(G, 0, true);
+  ZOOM_BLOQ = Date.now() + 1500;
   announce(); proceed();
   toast('Passou dos 30 segundos: o robô jogou por você.');
 }
@@ -14069,6 +14076,7 @@ function abrirMissoes() {
     <div class="mis-resumo"><div><b>🔥 ${s.seguidos}</b><small>${s.seguidos === 1 ? 'dia seguido' : 'dias seguidos'}</small></div><div><b>${total}</b><small>${total === 1 ? 'dia completo' : 'dias completos'}</small></div></div>
     <p class="note">Cada missão cumprida dá moral na hora. Cumprir as três vale <b>+50</b>${extra ? ' e <b>+1 partida no jogo offline hoje</b>' : ''}, e o desafio do dia vale <b>+60</b>. ${s.troca ? '' : 'Não gostou de uma? Dá para trocar uma por dia. '}${prox ? `Com ${prox.n} dias completos você ganha uma comida nova para o avatar: ${esc(prox.nome)} (faltam ${prox.n - total}).` : 'Você já ganhou todas as comidas das missões.'}</p>
     <p class="note">As missões mudam à meia-noite e valem no jogo offline e no online. Cumpra as três no mesmo dia para contar um dia completo; dias seguidos aumentam o foguinho.</p>
+    <p class="note">Na mesa online, a mão em que a turma jogou por você não conta. E a partida não conta se você entrou no meio dela, ficou sem conexão ou se o tempo acabou mais de 3 vezes nela.</p>
     <button type="button" class="primary" id="misJogar" style="width:100%">Jogar agora</button>
     <button type="button" class="secondary" id="misFechar" style="width:100%;margin-top:8px">Fechar</button>`);
   $('#misFolha').addEventListener('click', e => {
@@ -14222,7 +14230,17 @@ festa = function () {
   try { const c = $('#festaCard'), v = c && c.querySelector('.xp-linha'); if (v) v.remove(); linhaXP($('#festaOk'), 'beforebegin'); } catch (e) {}
   // regra da saída na partida seguinte (3.20.3): sempre a carroça de sena
   try { const c = $('#festaCard'); if (c && !c.querySelector('.festa-sena')) $('#festaOk').insertAdjacentHTML('beforebegin', '<p class="festa-cq festa-sena">A próxima partida começa com a carroça de sena.</p>'); } catch (e) {}
+  // 08/12 (auditoria: venceu 205 × 60 e ficou com 0, sem saber por quê): quando a partida não contou pra você, o resultado diz
+  try { const c = $('#festaCard'), tx = naoContouTexto(); if (c) c.querySelectorAll('.festa-nc').forEach(x => x.remove()); if (c && tx) $('#festaOk').insertAdjacentHTML('beforebegin', `<p class="festa-cq festa-nc">${tx}</p>`); } catch (e) {}
 };
+function naoContouTexto() {
+  if (mode !== 'on' || !ON.vista || ON.assistindo || !G || (G.alvo && G.alvo < 200 && !G.intervalo)) return '';
+  const v = ON.vista, rb = v.robo || {};
+  if (v.noMeio) return `Você entrou no meio desta partida, então ela não contou pra você no ranking${rb.partida ? ' nem nas missões' : ''}. A próxima conta normal.`;
+  if (!rb.partida) return '';
+  return ((v.tempos || 0) > (v.tolerado || 3) ? `O tempo acabou mais de ${v.tolerado || 3} vezes e a turma jogou por você` : 'A turma jogou por você enquanto você estava sem conexão')
+    + ', então esta partida não contou pra você no ranking nem nas missões. A próxima conta normal.';
+}
 // Bolinha do nível nos cartões da mesa (offline: robôs com nível fixo; online: o nível que cada um mandou)
 const renderNv = render;
 render = function () {
@@ -20028,7 +20046,7 @@ $('#back').addEventListener('click', e => {
 let rz; window.addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { if (screen === 'game' && G) renderBoard(); }, 80); });
 
 // ---- Começo ----
-const APP_BUILD = '3.62.52-e3c93819';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
+const APP_BUILD = '3.62.53-e26f2553';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') saveGame(); });
 window.addEventListener('pagehide', saveGame);
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
@@ -22331,7 +22349,7 @@ function usoGuardar(v) {
   const u = v && v.meuUso; if (!u || u.quarta || u.desafio || !u.de || typeof u.n !== 'number') return;
   let k = 'amigos';
   if (v.publica) { if (u.de !== limRapida()) return; k = ivAgora() === 'agora' ? 'intervalo' : 'rapida'; }
-  const g = usoGuardado(); if (g[k] === u.n) return;
+  const g = usoGuardado(); if ((g[k] || 0) >= u.n) return;   // 08/12 (auditoria: oscilava de 4 para 3): no mesmo dia, o número só sobe
   g[k] = u.n; try { store.set(USO_KEY, JSON.stringify(g)); } catch (e) {}
 }
 const receberOnlineUso = receberOnline;
@@ -22368,11 +22386,25 @@ function cotaCartoes() {
     el.innerHTML = t.html;
   }
 }
+// 08/12 (auditoria: o início mostrava "0 de 5" ao abrir, com 4 já jogadas hoje): ao abrir o app e ao voltar para ele, o
+// início confere com o servidor quantas partidas grátis este aparelho já jogou hoje (no máximo 1 vez por minuto)
+let usoSincEm = 0;
+async function usoSincronizar() {
+  if (Date.now() - usoSincEm < 60000 || !onlineAtivo() || !(typeof pagamentosAtivos === 'function' && pagamentosAtivos()) || !planosValem() || temPlano() || menorDeIdade()) return;
+  usoSincEm = Date.now();
+  try {
+    const r = await fetch(CONFIG.api + '/uso?aparelho=' + encodeURIComponent(meuId())); if (!r.ok) return;
+    const j = await r.json(); if (!j || j.dia !== diaBRLocal()) return;
+    const g = usoGuardado(); let mudou = false;
+    for (const k of ['rapida', 'amigos', 'intervalo']) if (typeof j[k] === 'number' && j[k] > (g[k] || 0)) { g[k] = j[k]; mudou = true; }
+    if (mudou) { try { store.set(USO_KEY, JSON.stringify(g)); } catch (e) {} if (screen === 'home') cotaCartoes(); }
+  } catch (e) {}
+}
 const renderHomeCota = renderHome;
-renderHome = function () { const r = renderHomeCota.apply(this, arguments); try { cotaCartoes(); } catch (e) {} return r; };
+renderHome = function () { const r = renderHomeCota.apply(this, arguments); try { cotaCartoes(); usoSincronizar(); } catch (e) {} return r; };
 // o dia vira à meia-noite de Brasília (23h em Manaus): o início acompanha sem precisar sair e voltar
 setInterval(() => { try { if (screen === 'home' && document.visibilityState === 'visible') cotaCartoes(); } catch (e) {} }, 30000);
-document.addEventListener('visibilitychange', () => { try { if (document.visibilityState === 'visible' && screen === 'home') cotaCartoes(); } catch (e) {} });
+document.addEventListener('visibilitychange', () => { try { if (document.visibilityState === 'visible' && screen === 'home') { cotaCartoes(); usoSincronizar(); } } catch (e) {} });
 // fechou o resultado da última partida grátis do dia sem abrir os planos: a janela do Sócio aparece uma vez
 const closeSheetCota = closeSheet;
 closeSheet = function () {
@@ -23080,6 +23112,16 @@ $('#salaDupla').addEventListener('click', () => {
   mesaRapida(false, true, { duplaSala: sala, trocar: sala });
 });
 
+// 08/12 (auditoria): quem entra no meio de uma partida (no lugar da turma do bairro) fica sabendo na hora que ela não conta
+const receberOnlineMeio = receberOnline;
+receberOnline = function (m) {
+  const antes = ON.vista, r = receberOnlineMeio.apply(this, arguments);
+  try {
+    if (m && m.t === 'mesa' && m.noMeio && !(antes && antes.noMeio) && !ON.assistindo && mode === 'on')
+      setTimeout(() => { try { if (ON.vista && ON.vista.noMeio) toast('Você entrou no meio da partida: ela não conta pra você no ranking. A próxima conta normal.'); } catch (e) {} }, 1800);
+  } catch (e) {}
+  return r;
+};
 window.__iniciou = true;   // 14/11: o script principal chegou ao fim (a tela de abertura confere)
 </script>
 <script>

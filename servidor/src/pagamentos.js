@@ -179,13 +179,14 @@ async function contaDe(env, aparelho) {
   try { const g = await env.DB.prepare('SELECT id, tipo, ate FROM presentes_dono WHERE aparelho = ? AND tirado IS NULL ORDER BY em DESC LIMIT 1').bind(aparelho).first(); if (g) conta.presente = { tipo: 'dono:' + g.id, dono: g.tipo, ate: g.ate }; } catch (e) {}
   // 03/11 (pedido do dono): carteira de sócio. O número é a ordem de chegada de cada conta de sócio (o código, que vale
   // para todos os aparelhos dela), pela primeira vez que virou sócio; "desde" é essa data. Nunca muda.
+  // 08/12 (auditoria: o número mudava, 0336, 0335, 0334): era recontado a cada vez, e caía quando um plano mais antigo saía da
+  // conta (teste, estorno). Agora o número fica gravado em socio_numeros: na primeira vez, todos os de hoje ficam com o número
+  // que já mostravam; quem chega depois recebe o próximo.
   if (p && p.ate && p.codigo) {
     try {
       const eu = await env.DB.prepare('SELECT MIN(desde) AS d FROM planos WHERE codigo = ? AND ate > 0').bind(p.codigo).first();
       if (eu && eu.d) {
-        const r = await env.DB.prepare('SELECT COUNT(*) AS n FROM (SELECT codigo, MIN(desde) AS d FROM planos WHERE ate > 0 GROUP BY codigo) WHERE d < ? OR (d = ? AND codigo < ?)')
-          .bind(eu.d, eu.d, p.codigo).first();
-        conta.socio = { numero: ((r && r.n) || 0) + 1, desde: eu.d };
+        conta.socio = { numero: await numeroDoSocio(env, p.codigo, eu.d), desde: eu.d };
         conta.socio.casa = await casaDe(env, p.codigo, eu.d);   // 10/11: tempo de casa ("sócio há 3 meses")
       }
     } catch (e) {}
@@ -897,3 +898,22 @@ async function avisarPresente(env, aparelho, tipo) {
   } catch (e) {}
 }
 
+// 08/12: o número da carteira, gravado (veja acima). Se a tabela ainda está vazia, grava de uma vez o número que cada conta já
+// mostrava (a mesma conta de antes); depois, conta nova recebe o maior número + 1. Se algo falhar, volta para a conta antiga.
+async function numeroDoSocio(env, codigo, desde) {
+  const ja = async () => { const r = await env.DB.prepare('SELECT numero FROM socio_numeros WHERE codigo = ?').bind(codigo).first(); return r ? r.numero : null; };
+  try {
+    let n = await ja(); if (n) return n;
+    const t = await env.DB.prepare('SELECT COUNT(*) AS n FROM socio_numeros').first();
+    if (!t || !t.n) {
+      await env.DB.prepare('INSERT OR IGNORE INTO socio_numeros (codigo, numero, desde) SELECT codigo, ROW_NUMBER() OVER (ORDER BY d, codigo), d FROM (SELECT codigo, MIN(desde) AS d FROM planos WHERE ate > 0 GROUP BY codigo)').run();
+      n = await ja(); if (n) return n;
+    }
+    for (let k = 0; k < 3; k++) {
+      await env.DB.prepare('INSERT OR IGNORE INTO socio_numeros (codigo, numero, desde) SELECT ?, COALESCE(MAX(numero), 0) + 1, ? FROM socio_numeros').bind(codigo, desde).run();
+      n = await ja(); if (n) return n;
+    }
+  } catch (e) {}
+  const r = await env.DB.prepare('SELECT COUNT(*) AS n FROM (SELECT codigo, MIN(desde) AS d FROM planos WHERE ate > 0 GROUP BY codigo) WHERE d < ? OR (d = ? AND codigo < ?)').bind(desde, desde, codigo).first();
+  return ((r && r.n) || 0) + 1;
+}
