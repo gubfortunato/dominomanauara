@@ -5388,7 +5388,13 @@ const MESA_JEITOS = [{ fr: 0 }, { pend: 'proxima' }, { pend: 'proxima', fr: 0 }]
 // precisa virar longe da borda, prefere o lado que não volta para o meio (MESA_EVITA_MEIO); se só der voltando, a mesa se
 // afasta um pouco (veja renderBoard). Simulação de 1.200 mãos em 3 celulares em pé: mãos com braço voltando para o meio
 // de 38% para 0%; mãos com a pedra no tamanho cheio de 94% para 87%.
-let MESA_CORR = 2.5, MESA_EVITA_MEIO = true;
+// 09/12 (dono, com foto: "esse jogo poderia ter ido mais pra direita pra usar a mesa toda" e "as pedras em alguns jogos
+// continuam ficando muito pequenas"): a ponta não vira mais longe da borda só para guardar lugar para uma carroça que
+// ainda não saiu (MESA_PEND; se ela vier e não couber, a mão é arrumada de novo no mesmo tamanho, como já era), e a mesa
+// se afasta 6% de cada vez, não 12% (MESA_PASSO). Simulação de 250 mãos em 6 tamanhos de mesa em pé: mãos com as pedras
+// em 80% do tamanho ou menos caíram de 9% para 1,5% (telas altas) e de 26% para 7% (telas baixas); a largura da mesa
+// usada passou de 80% para 84%; nenhuma mão embolada a mais.
+let MESA_CORR = 2.5, MESA_EVITA_MEIO = true, MESA_PEND = false, MESA_PASSO = 1.06;
 const mesmasBordas = (a, b) => !!a && !!b && Math.abs(a.xb - b.xb) < 1e-9 && Math.abs(a.yt - b.yt) < 1e-9 && Math.abs(a.yb - b.yb) < 1e-9;
 function layoutBorda(T, B, jeito) {
   jeito = jeito || {};
@@ -5474,7 +5480,7 @@ function layoutBorda(T, B, jeito) {
         vira(hx, hy, d, VOLTA[d], t, dbl), vira(hx, hy, d, VOLTA[d], t, dbl, true)].filter(Boolean);
       const valida = o => dentro(o.r, b.arm, !!o.dbl, i) && !bate(o.r, b.arm, i);
       // a carroça do número que fica exposto ainda não saiu: prefere o caminho que deixa lugar para ela entrar atravessada
-      const prox = b.tiles[i + 1], pend = !car && (jeito.pend === 'proxima' ? !!prox && prox.near === t.far && prox.far === t.far : !postas.has(tkey([t.far, t.far])));
+      const prox = b.tiles[i + 1], pend = !car && (jeito.pend === 'proxima' ? !!prox && prox.near === t.far && prox.far === t.far : MESA_PEND && !postas.has(tkey([t.far, t.far])));
       const cabeCar = o => { const cc = reta(o.hx, o.hy, o.d, { near: t.far, far: t.far }); return dentro(cc.r, b.arm, true, i + 1) && !rects.some(q => cruza(cc.r, q.r, folga)); };
       const rumoMeio = o => { const cx = (o.r[0] + o.r[1]) / 2, cy = (o.r[2] + o.r[3]) / 2; return (o.d === 'W' && cx > 1) || (o.d === 'E' && cx < -1) || (o.d === 'N' && cy > 1) || (o.d === 'S' && cy < -1); };
       const cands = MESA_EVITA_MEIO ? op.slice(0, 1).concat(op.slice(1).filter(o => !rumoMeio(o)), op.slice(1).filter(rumoMeio)) : op;
@@ -5790,6 +5796,7 @@ const TURMA = 'a turma do bairro';
 // ---- Versões ----
 // A cada publicação: acrescente a nova versão no topo. O build usa este número e o celular de todo mundo se atualiza sozinho.
 const NOVIDADES = [
+  { v: '3.62.61', data: '09/12/2026', itens: ['Mesa: a ponta não vira mais longe da borda só para guardar lugar para uma carroça que ainda não saiu. O jogo vai até a lateral da mesa, dos dois lados, antes de virar.', 'Mesa: quando a mão não cabe, a mesa se afasta aos poucos (6% de cada vez; antes eram 12%). As pedras ficam bem maiores nas mãos compridas.', 'Área do administrador: a folha da Satisfação (NPS) sobe sem travar, como o ranking das Turmas.'] },
   { v: '3.62.60', data: '09/12/2026', itens: ['Natal: a opção de tirar o gorro de Natal dos avatares saiu do início e agora fica em Perfil › Personalizar, logo abaixo do avatar (até 25/12).', 'Área do administrador: a Satisfação (NPS) fica no alto, em "Precisa de você", com o NPS dos últimos 30 dias e quantas respostas novas esperam tratativa.'] },
   { v: '3.62.59', data: '09/12/2026', itens: ["A mesa ampliada agora só abre pelo botão Ampliar: tocar nas pedras da mesa não amplia mais.", "No iPhone, tocar num campo de texto não deixa mais a tela ampliada e travada.", "Mesa rápida em dupla: o cartão mostra as partidas grátis de hoje (conta como mesa rápida) e, para sócio, \"Sócio: sem limite\".", "Pesquisa de satisfação: mais espaço na tela, a pergunta fica sempre à vista no alto e o campo do \"Outro\" ficou maior.", "O \"?\" do botão Pontas ficou reto."] },
   { v: '3.62.58', data: '08/12/2026', itens: ['Pesquisa de satisfação: de vez em quando, depois de uma partida, o app pergunta de 0 a 10 o quanto você recomendaria o Dominó Manauara, com um questionário opcional de 2 minutos. No máximo uma vez a cada 30 dias, sem nenhum dado pessoal. Se preferir responder depois, é só ir em Mais › Avalie o Dominó Manauara.'] },
@@ -19642,7 +19649,7 @@ function renderBoard() {
     const c0 = G.chain[G.center], sigMao = [mode, ON.cod || '', G.partida, G.handNo, c0 ? tkey([c0.a, c0.b]) : '', W, H].join('|');
     if (nT <= 1 || !mesaMemo || mesaMemo.sig !== sigMao) { escalaMao = 1; mesaMemo = { sig: sigMao, k: 0, B: null, slots: null }; }
     const querZonas = !!(drag && drag.moved && !drag.soArrumar) || !!pedraEscolhida();
-    for (let k = escalaMao; ; k *= 1.12) {
+    for (let k = escalaMao; ; k *= MESA_PASSO) {
       const wu = W / u * k, hu = hUtil / u * k;
       mesaBordas = { xb: wu / 2, yt: hu / 2, yb: hu / 2 };   // 01/12: a carroça atravessada vai até a borda; as comuns ficam a meia pedra (era 0,3 a mais)
       mesaMemoUso = mesaMemo.slots && mesaMemo.k === k ? mesaMemo : null;   // afastou: arruma a mão de novo nessa escala
@@ -20242,7 +20249,7 @@ $('#back').addEventListener('click', e => {
 let rz; window.addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { if (screen === 'game' && G) renderBoard(); }, 80); });
 
 // ---- Começo ----
-const APP_BUILD = '3.62.60-65b10bf6';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
+const APP_BUILD = '3.62.61-a74e9059';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') saveGame(); });
 window.addEventListener('pagehide', saveGame);
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
@@ -23820,9 +23827,13 @@ const NPS_TIT = { p2: 'P2 · O que mais gosta', p3: 'P3 · O que mais incomoda',
 function npsLinha(g) { const v = g.nps == null ? '—' : (g.nps > 0 ? '+' : '') + g.nps; return `NPS ${v} · ${g.n} ${g.n === 1 ? 'resposta' : 'respostas'}${g.n && g.n < 30 ? ' · poucas respostas ainda' : ''}`; }
 async function npsPainelAbrir() {
   if (!souAdmin()) return;
-  openSheet('npsDono', '<p class="eyebrow">Área do dono</p><h2 id="sheetTitle">Satisfação (NPS)</h2><p class="note">Carregando…</p>');
+  // 09/12 (dono: "a tela do NPS tem o mesmo problema na subida que a do ranking das confrarias"): como no ranking, a folha já
+  // sobe do tamanho final, com as linhas em branco, e o painel entra depois que ela termina de subir
+  openSheet('npsDono', '<p class="eyebrow">Área do dono</p><h2 id="sheetTitle">Satisfação (NPS)</h2><p class="note">Carregando…</p><div class="dc-esq" aria-hidden="true">' + '<i></i>'.repeat(10) + '</div>'); const abriuEm = Date.now();
   let j = null;
   try { const r = await fetch(CONFIG.api + '/dono/nps', { cache: 'no-store', headers: { 'x-admin-key': dono.admin } }); if (r.ok) j = await r.json(); } catch (e) {}
+  if (sheetKind !== 'npsDono') return;
+  const falta = 320 - (Date.now() - abriuEm); if (falta > 0) await new Promise(r => setTimeout(r, falta));
   if (sheetKind !== 'npsDono') return;
   if (!j) { $('#sheet').innerHTML = '<p class="eyebrow">Área do dono</p><h2 id="sheetTitle">Satisfação (NPS)</h2><p class="note">Não deu para carregar agora.</p><button type="button" class="secondary" id="npFechar" style="width:100%">Fechar</button>'; $('#npFechar').addEventListener('click', closeSheet); return; }
   const g30 = j.geral30, pct = (a, n) => n ? Math.round(100 * a / n) : 0;
