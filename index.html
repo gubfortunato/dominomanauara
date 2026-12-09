@@ -2107,6 +2107,11 @@ html[data-mesa="ponte"] .table.wood{--wood-1:#2a110b;--wood-2:#1a0c0a;--wood-edg
 .obg-av[aria-pressed="true"] img{box-shadow:0 0 0 3px var(--bg),0 0 0 5px var(--glow)}
 .obg-av[aria-pressed="true"] span::before{content:'✓ '}
 .obg-brinde,.obg-ponte{margin:4px 0 10px;font-size:16.5px;line-height:1.45}
+/* 09/12: o aviso antes do plano acabar (depois do pagamento e na dica do dia de quem é sócio) */
+.av-plano{display:grid;gap:6px;margin:12px 0 4px;padding:12px 14px;border-radius:14px;border:1.5px solid var(--glow);background:rgba(243,192,99,.1)}
+.av-plano b{font-size:16px}
+.av-plano span{font-size:15px;line-height:1.45}
+.av-plano .primary{width:100%;margin-top:4px}
 .obg-ponte{padding-top:10px;border-top:1px solid var(--line)}
 .sc-heart{font-style:normal;color:#c2453a}
 .seat .sn[data-selo]::after{content:attr(data-selo);color:#f0b45e}
@@ -5796,6 +5801,7 @@ const TURMA = 'a turma do bairro';
 // ---- Versões ----
 // A cada publicação: acrescente a nova versão no topo. O build usa este número e o celular de todo mundo se atualiza sozinho.
 const NOVIDADES = [
+  { v: '3.62.63', data: '09/12/2026', itens: ['Sócio: depois do pagamento (plano que não renova sozinho), o convite para ligar os avisos no celular. A gente avisa 3 dias antes de o plano acabar e no dia em que acaba.', 'Sócio com os avisos desligados: uma vez, no lugar da dica do dia, o mesmo convite, e de novo na última semana do plano. No iPhone sem o app na tela de início, explica como instalar.'] },
   { v: '3.62.62', data: '09/12/2026', itens: ['Trocar de celular: quem comprou de novo no celular novo e depois trouxe o plano do antigo fica com o tempo dos dois somado (antes ficava só o maior).', 'Área do administrador: "pessoas em 24 h" conta todo mundo que abriu o app nas últimas 24 horas (antes, quem fechava o app saía da conta).', 'Área do administrador: no Crescimento, a variação dos sócios usa os mesmos 7 dias de "entraram" e "saíram", e a conta fecha.'] },
   { v: '3.62.61', data: '09/12/2026', itens: ['Mesa: a ponta não vira mais longe da borda só para guardar lugar para uma carroça que ainda não saiu. O jogo vai até a lateral da mesa, dos dois lados, antes de virar.', 'Mesa: quando a mão não cabe, a mesa se afasta aos poucos (6% de cada vez; antes eram 12%). As pedras ficam bem maiores nas mãos compridas.', 'Área do administrador: a folha da Satisfação (NPS) sobe sem travar, como o ranking das Turmas.'] },
   { v: '3.62.60', data: '09/12/2026', itens: ['Natal: a opção de tirar o gorro de Natal dos avatares saiu do início e agora fica em Perfil › Personalizar, logo abaixo do avatar (até 25/12).', 'Área do administrador: a Satisfação (NPS) fica no alto, em "Precisa de você", com o NPS dos últimos 30 dias e quantas respostas novas esperam tratativa.'] },
@@ -10156,8 +10162,10 @@ function obrigado(plano, ate, nivelAntes, produto) {
   const txt = plano ? (ate ? (renova ? 'Renova sozinho no cartão; se quiser parar, é só cancelar a renovação na tela do sócio. ' : '') + `Você é Sócio da Calçada até ${dataBR(ate)}. Já dá para jogar sem limite na mesa rápida e com os amigos, ver o ranking completo e as suas estatísticas e mostrar a sua foto na mesa online (ligue no seu perfil), e tudo do Personalizar está liberado.${selo}` : 'O plano ficou no aparelho em que você tocou em pagar. Abra o jogo por lá.')
     : 'Com a sua ajuda, a tradição do dominó continua viva para a turma toda.';
   openSheet('fb', `<p class="eyebrow">Sócio da Calçada</p><h2 id="sheetTitle">${esc(titulo)}</h2><p>${esc(txt)}</p>
+    ${plano && ate && !renova ? avisoPlanoHTML(ate) : ''}
     ${plano && ate ? '<button type="button" class="primary" id="obgPerso">Personalizar agora</button>' : ''}
     <button type="button" class="secondary" id="obgOk" style="width:100%;margin-top:10px">Fechar</button>`);
+  if (plano && ate && !renova) avisoPlanoLigar(ate);
   if ($('#obgPerso')) $('#obgPerso').addEventListener('click', () => { closeSheet(); abrirEstilo(screen === 'apoio' ? 'apoio' : 'home'); });
   $('#obgOk').addEventListener('click', closeSheet);
   try { confete(['#f0b45e', '#e5a650', '#ffd27a', '#f6eedf', '#86c98f'], 4500); } catch (e) {}
@@ -18188,6 +18196,7 @@ function cartaApoiador(forcar) {
     </ul>
     ${p.renova ? '<p>Seu plano renova sozinho no cartão. Para parar, toque em "Cancelar a renovação" na tela do Sócio da Calçada.</p>' : ''}
     ${cartaPasse && p.ate ? `<p><b>Seu ${cartaPasse === 'apq' ? 'Passe quinzenal' : 'Passe da semana'} vale até ${esc(dataBR(p.ate))}.</b> Gostou? Para continuar depois, é só virar sócio.</p>` : ''}
+    ${!p.renova ? avisoPlanoHTML(cartaPasse ? null : p.ate) : ''}
     ${cod ? '<p><b>Joga em outro lugar?</b> No app instalado, em outro navegador ou em outro celular, toque em <b>Mais › Já sou sócio em outro aparelho</b> e use o seu código:</p>' : ''}
     ${cod ? `<div class="carta-cod"><b>${esc(cod)}</b><button type="button" class="linkbtn" id="cartaCopiar">Copiar</button></div>
       <a class="share-wa carta-wa" id="cartaZap" href="https://wa.me/?text=${encodeURIComponent('Meu código de Sócio da Calçada no Dominó Manauara: ' + cod + ' (no app: Mais › Já sou sócio em outro aparelho)')}" target="_blank" rel="noopener">Mandar o código para o meu WhatsApp</a>
@@ -18196,6 +18205,7 @@ function cartaApoiador(forcar) {
     <button type="button" class="primary" id="cartaOk">Bora pra mesa!</button>
     <button type="button" class="secondary" id="cartaPerso" style="width:100%;margin-top:10px">${temFoto ? 'Escolher a mesa e o avatar' : 'Pôr a minha foto'}</button>`);
   track('carta-apoiador');
+  avisoPlanoLigar(p.ate);
   try { confete(['#f0b45e', '#e5a650', '#ffd27a', '#f6eedf', '#86c98f'], 3500); } catch (e) {}
   const cp = $('#cartaCopiar');
   if (cp) cp.addEventListener('click', async () => {
@@ -20250,7 +20260,7 @@ $('#back').addEventListener('click', e => {
 let rz; window.addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { if (screen === 'game' && G) renderBoard(); }, 80); });
 
 // ---- Começo ----
-const APP_BUILD = '3.62.62-830408ea';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
+const APP_BUILD = '3.62.63-88a50cfa';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') saveGame(); });
 window.addEventListener('pagehide', saveGame);
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
@@ -23282,6 +23292,7 @@ function dicaDoDia() {
   if (screen !== 'home' || sheetKind || !profile) return false;
   const hoje = diaManaus(); if (store.get(DICA_DIA_KEY) === hoje) return false;
   if (!store.get(TUTO_KEY)) return false;   // quem acabou de chegar vê as boas-vindas primeiro; a dica começa no outro dia
+  if (avisoPlanoDica(hoje)) return true;   // 09/12: o sócio sem os avisos ligados vê, no lugar da dica, o aviso antes do plano acabar
   let vistas = []; try { vistas = JSON.parse(store.get(DICAS_VISTAS) || '[]'); if (!Array.isArray(vistas)) vistas = []; } catch (e) {}
   const boas = DICAS_DIA.filter(dicaServe); if (!boas.length) return false;
   let d = boas.find(x => !vistas.includes(x.id));
@@ -23945,6 +23956,57 @@ document.addEventListener('change', e => {
   track(liga ? 'natal-com-gorro' : 'natal-sem-gorro');
   toast(liga ? 'Gorros de volta! 🎅' : 'Pronto: sem gorros neste celular.');
 });
+
+// 09/12 (dono: "quero" pedir para ligar a notificação depois do pagamento). Conferência do dia: só 107 de 298 sócios têm a
+// notificação ligada, e 29 de 39 que venceram sem renovar nem receberam o aviso de fim de plano (sem notificação, só sabem se
+// abrirem o app). Depois do pagamento (plano que não renova sozinho) e uma vez na dica do dia de quem já é sócio (e de novo
+// quando faltar 1 semana), o convite para ligar os avisos. No iPhone sem o app na tela de início, explica como instalar.
+function avisoPlanoEstado() {
+  if (avisosLigados()) return 'ligado';
+  if (!avisosPode()) return null;
+  if (avisosSuporta()) return Notification.permission === 'denied' ? 'bloqueado' : 'ligar';
+  return ehIOS() && !isStandalone() ? 'instalar' : null;
+}
+function avisoPlanoTexto(e, ate) {
+  const q = ate ? `Seu plano vale até ${dataBR(ate)}. ` : '';
+  return e === 'ligar' ? `${q}Ligue os avisos no celular e a gente te avisa 3 dias antes de acabar e no dia em que acabar.`
+    : e === 'bloqueado' ? `${q}As notificações estão bloqueadas neste aparelho. Para receber o aviso antes do plano acabar, libere em ${ehIOS() ? 'Ajustes do iPhone › Notificações › Dominó' : 'configurações do navegador › Notificações'}.`
+    : `${q}No iPhone, o aviso antes do plano acabar só chega com o app na tela de início: toque em Compartilhar e depois em "Adicionar à Tela de Início".`;
+}
+function avisoPlanoHTML(ate) {
+  const e = avisoPlanoEstado(); if (!e || e === 'ligado') return '';
+  return `<div class="av-plano" id="avPlano"><b>🔔 Aviso antes do plano acabar</b><span>${esc(avisoPlanoTexto(e, ate))}</span>${e === 'ligar' ? '<button type="button" class="primary" id="avPlanoSim">Ligar os avisos</button>' : ''}</div>`;
+}
+function avisoPlanoLigar(ate) {
+  const b = $('#avPlanoSim'); if (!b) return;
+  b.addEventListener('click', async () => {
+    b.disabled = true; track('aviso-plano-ligar');
+    await ligarAvisos(false, true);
+    const box = $('#avPlano'); if (!box) return;
+    if (avisosLigados()) { track('aviso-plano-ligado'); box.innerHTML = '<b>🔔 Avisos ligados</b><span>A gente te avisa antes do plano acabar. Também chegam os lembretes de jogar (no máximo um a cada 3 dias) e as noites de evento; dá para desligar no seu perfil.</span>'; }
+    else { const h = avisoPlanoHTML(ate); if (h) { box.outerHTML = h; avisoPlanoLigar(ate); } else box.remove(); }
+  });
+}
+const AVP_DICA = 'dmz-aviso-plano-dica';
+function avisoPlanoDica(hoje) {
+  if (!(typeof temPlano === 'function' && temPlano()) || renovaSozinho() || (typeof menorDeIdade === 'function' && menorDeIdade())) return false;
+  const p = planoLocal(); if (!p || !p.ate) return false;
+  const e = avisoPlanoEstado(); if (e !== 'ligar' && e !== 'instalar') return false;
+  const perto = p.ate - Date.now() <= 7 * 864e5, fase = (perto ? 'perto|' : 'uma|') + p.ate;
+  let feito = {}; try { feito = JSON.parse(store.get(AVP_DICA) || '{}') || {}; } catch (x) {}
+  if (feito.uma && !perto) return false;   // uma vez enquanto o plano tem folga; e de novo na última semana
+  if (feito[fase]) return false;
+  feito[fase] = 1; if (!perto) feito.uma = 1; store.set(AVP_DICA, JSON.stringify(feito)); store.set(DICA_DIA_KEY, hoje);
+  track('aviso-plano-dica');
+  openSheet('dica', `<p class="eyebrow">★ Sócio da Calçada</p><h2 id="sheetTitle">Quer um aviso antes do plano acabar?</h2>
+    <p class="pr-lead">${esc(avisoPlanoTexto(e, p.ate))}</p>
+    ${e === 'ligar' ? '<button type="button" class="primary" id="avDicaSim" style="width:100%">Ligar os avisos</button>' : ''}
+    <button type="button" class="${e === 'ligar' ? 'secondary' : 'primary'}" id="dicaFechar" style="width:100%;margin-top:${e === 'ligar' ? 8 : 6}px">${e === 'ligar' ? 'Agora não' : 'Entendi'}</button>`);
+  const sim = $('#avDicaSim');
+  if (sim) sim.addEventListener('click', async () => { sim.disabled = true; track('aviso-plano-ligar'); await ligarAvisos(false, true); if (avisosLigados()) { track('aviso-plano-ligado'); toast('Pronto! A gente te avisa antes do plano acabar.'); } closeSheet(); });
+  $('#dicaFechar').addEventListener('click', closeSheet);
+  return true;
+}
 
 window.__iniciou = true;   // 14/11: o script principal chegou ao fim (a tela de abertura confere)
 </script>
