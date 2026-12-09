@@ -49,7 +49,7 @@ const TEMPO = {
   reembaralhar: 3600,   // 24/11: mão com 5 carroças: o aviso (1,7 s) e a segunda volta do embaralhar, à vista de todos
   ausente: 10000,    // 18/11 (sugestão de jogador): pessoa sem conexão: o robô joga por ela em 10 s (antes, os 20 s de todo mundo)
   leitura: 22000,   // 18/11 (sugestão de jogador): fim da mão: a próxima começa quando todos tocarem em Pronto, ou em 20 s (a janela abre uns 2 s depois da última pedra)
-  leituraPartida: 32000,   // 18/11: no fim da partida, 30 s
+  leituraPartida: 47000,   // 18/11: no fim da partida, 30 s. 08/12 (auditoria; aprovado pelo dono): 45 s, para quem está vendo a festa não perder a revanche
   largou: 90000,     // 28/10: sem conexão por 1 min e meio no meio do jogo: um robô da turma entra no lugar (com aviso)
   conferir: 60000,   // vez de uma pessoa conectada: confere de novo se ela continua lá
   espera: 20000,     // mesa rápida: espera por mais gente antes de começar com robôs

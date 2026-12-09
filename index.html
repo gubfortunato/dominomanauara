@@ -228,6 +228,7 @@ a.card{text-decoration:none}
 .sn{font-weight:700;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 .sc{font-size:12px;color:var(--wood-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 .seat.turn .sc{color:var(--glow)}
+.table .seat .sc{min-height:1.3em}   /* 08/12: a linha fica reservada (sem a contagem de pedras, o nome não pula quando aparece "jogando") */
 .seat.turn{background:rgba(243,192,99,.14);box-shadow:0 0 0 1.5px var(--glow)}
 .bubble{position:absolute;left:50%;top:calc(100% + 6px);transform:translateX(-50%) scale(.9);white-space:nowrap;background:var(--tile);color:var(--pip);font-weight:700;font-size:13px;padding:4px 9px;border-radius:10px;opacity:0;pointer-events:none;transition:opacity .2s, transform .2s;box-shadow:0 4px 12px var(--shadow)}
 .bubble::before{content:"";position:absolute;left:50%;top:-5px;margin-left:-5px;border:5px solid transparent;border-top:0;border-bottom-color:var(--tile)}
@@ -240,6 +241,34 @@ a.card{text-decoration:none}
 .feed{margin:0;font-size:14px;line-height:1.3;color:var(--wood-ink);min-width:0;flex:1}
 .ends{flex:none;font-size:13px;font-weight:600;color:var(--wood-muted);padding:3px 9px;border-radius:999px;border:1px solid rgba(255,240,215,.12);font-variant-numeric:tabular-nums}
 .ends.hit{color:var(--wood-2);background:var(--glow);border-color:var(--glow)}
+/* 08/12 (dono, P4): tocar em "Pontas" mostra a conta (a carroça na ponta conta dobrado) */
+.ends{cursor:pointer;-webkit-tap-highlight-color:transparent;display:inline-flex;align-items:center;gap:5px}
+.ends[hidden]{display:none}
+.ends .ends-q{display:inline-grid;place-items:center;width:15px;height:15px;border-radius:50%;border:1.5px solid currentColor;font-size:10px;font-weight:800;line-height:1;opacity:.85}
+.pt-info{position:fixed;z-index:60;width:min(300px,calc(100vw - 24px));padding:12px 14px 11px;border-radius:14px;background:#fffaf0;color:#2a1a0b;
+  box-shadow:0 10px 30px rgba(0,0,0,.35),0 0 0 1px rgba(0,0,0,.08);font-size:14.5px;line-height:1.35;animation:ptIn .16s ease-out}
+.pt-info[hidden]{display:none}
+@keyframes ptIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.pt-info h3{margin:0 0 6px;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:#7a5a2c}
+.pt-info ul{margin:0;padding:0;list-style:none;display:grid;gap:3px}
+.pt-info li{display:flex;justify-content:space-between;gap:10px}
+.pt-info li b{font-variant-numeric:tabular-nums;white-space:nowrap}
+.pt-info li small{display:block;font-size:12.5px;color:#7a6a55}
+.pt-info .pt-tot{margin-top:6px;padding-top:6px;border-top:1px solid rgba(42,26,11,.15);font-weight:800}
+.pt-info .pt-st{margin:6px 0 0;font-weight:700;color:#7a3d00}
+.pt-info .pt-st.ok{color:#2f6a45}
+.pt-info .pt-pe{margin:6px 0 0;font-size:12.5px;color:#7a6a55}
+html[data-theme="dark"] .pt-info{background:#2a2117;color:#f3e7d3;box-shadow:0 10px 30px rgba(0,0,0,.6),0 0 0 1px rgba(255,240,215,.14)}
+html[data-theme="dark"] .pt-info h3{color:#e7c27a}
+html[data-theme="dark"] .pt-info li small,html[data-theme="dark"] .pt-info .pt-pe{color:#bfae93}
+html[data-theme="dark"] .pt-info .pt-tot{border-top-color:rgba(255,240,215,.16)}
+html[data-theme="dark"] .pt-info .pt-st{color:#f3c25a}
+html[data-theme="dark"] .pt-info .pt-st.ok{color:#8fd19e}
+@media (prefers-color-scheme: dark){html:not([data-theme="light"]) .pt-info{background:#2a2117;color:#f3e7d3;box-shadow:0 10px 30px rgba(0,0,0,.6),0 0 0 1px rgba(255,240,215,.14)}
+  html:not([data-theme="light"]) .pt-info h3{color:#e7c27a}
+  html:not([data-theme="light"]) .pt-info li small,html:not([data-theme="light"]) .pt-info .pt-pe{color:#bfae93}
+  html:not([data-theme="light"]) .pt-info .pt-st{color:#f3c25a}
+  html:not([data-theme="light"]) .pt-info .pt-st.ok{color:#8fd19e}}
 
 /* Peças (SVG) */
 .t-body{fill:url(#bone);stroke:var(--pedra-sh,var(--tile-shade));stroke-width:.03}
@@ -1439,6 +1468,8 @@ html.recarregando body{opacity:0;transition:opacity .25s ease-in}
 /* 11/11: os segundos vão no ::before (com order, ficam no fim): o ::after é o brilho da vez, e os dois juntos jogavam
    os segundos apagados no canto de cima */
 .prompt.you[data-s]::before{content:attr(data-s) " s";order:2;flex:none;margin-left:.45em;padding:1px 7px;border-radius:999px;background:rgba(42,26,8,.16);font-variant-numeric:tabular-nums;font-size:.86em;white-space:nowrap}
+.prompt.you.com-relogio.quase{background:linear-gradient(90deg,#ffb347 calc(var(--resto,1) * 100%),#9c6a1e 0)}
+.prompt.you.quase-tx[data-s]::before{display:none}
 .prompt.you.com-relogio.pouco{background:linear-gradient(90deg,#ff8a6b calc(var(--resto,1) * 100%),#a8432f 0);color:#2a0d05}
 /* 3.41 (pedido do dono): antes de começar o jogo, a mesa aparece mais clara (dá para ver bem o desenho dela); quando as
    pedras começam a ser embaralhadas, escurece devagar até o tom de sempre, que deixa as pedras em destaque. A luz é uma
@@ -1648,6 +1679,8 @@ html[data-theme="dark"] .sala-dupla{background:linear-gradient(180deg,#2f9a9f,#1
    da folha não puxa a tela de trás */
 .sheet .dc-li{content-visibility:auto;contain-intrinsic-size:auto 62px}
 .sheet{overscroll-behavior:contain}
+.dc-esq{min-height:72vh}
+.dc-esq i{display:block;height:54px;margin:0 0 8px;border-radius:14px;background:currentColor;opacity:.06}
 /* com uma folha aberta, o que se mexe atrás dela (neve, pisca-pisca, bolinhas pulsando) para: ninguém vê e o celular
    não gasta desenhando de novo a cada quadro enquanto a folha rola */
 html.folha #neve{display:none}
@@ -5648,6 +5681,7 @@ const TURMA = 'a turma do bairro';
 // ---- Versões ----
 // A cada publicação: acrescente a nova versão no topo. O build usa este número e o celular de todo mundo se atualiza sozinho.
 const NOVIDADES = [
+  { v: '3.62.54', data: '08/12/2026', itens: ['Últimos 10 segundos da sua vez: a faixa fica âmbar, o aviso diz quanto falta e o celular vibra uma vez (se a vibração estiver ligada). Sem vermelho e sem piscar.', 'Revanche: agora são 45 segundos para tocar, com o tempo no próprio botão.', 'Toque em "Pontas" na mesa e veja a conta: cada ponta, a carroça contando dobrado e quanto falta para marcar.', 'As cadeiras da mesa não mostram mais "6 pedras": as pedrinhas e o número embaixo já mostram.', 'Ranking completo das Turmas: a folha sobe do tamanho certo, sem dar pulo.', 'A pedra jogada pousa reta na mesa.'] },
   { v: '3.62.53', data: '08/12/2026', itens: ['Partida que não conta pra você no ranking (entrou no meio, ficou sem conexão ou o tempo acabou mais de 3 vezes): agora o fim da partida explica, e quem entra no meio fica sabendo na hora.', 'O contador de partidas grátis do início confere com o servidor quando você abre o app.', 'No jogo offline, o convite da mesa rápida não aparece mais no meio da mão.', 'Depois que a turma joga por você, um toque na mesa não abre mais a mesa ampliada sem querer.', 'O número da carteira de sócio fica fixo: não muda mais.'] },
   { v: '3.62.52', data: '08/12/2026', itens: ['Novo: jogar em dupla com seu parceiro. Na mesa com os amigos, com vocês dois sentados, quem criou a mesa toca em "Jogar em dupla com seu parceiro": vocês vão juntos para a mesa rápida, como parceiros, contra quem estiver online. Se faltar gente, a turma do bairro completa.', 'Reagir: as frases mudam de lugar cada vez que a tela abre.', 'Ranking: os placares das noites de evento não se repetem mais na tela (acontecia no Android).', 'Tablet e iPad também jogam só em pé.', 'Termos de uso e Privacidade atualizados com a dupla na mesa rápida.'] },
   { v: '3.62.51', data: '08/12/2026', itens: ['Dica do dia: na primeira vez que você abre o app no dia, aparece uma dica do jogo, com o botão que leva até lá. São 52 dicas, uma por dia, sem repetir.'] },
@@ -9159,6 +9193,7 @@ function resultadoOnline() {
     const pronto = toquei || v.euPronto, precisam = v.precisam || 0, prontos = Math.max(v.prontos || 0, pronto && precisam ? 1 : 0);
     const prox = rotulo === 'Revanche' ? 'A revanche' : rotulo === 'Jogar de novo' ? 'O próximo jogo' : rotulo.toLowerCase().includes('partida') ? 'A próxima partida' : rotulo.toLowerCase().includes('jogo') ? 'O próximo jogo' : 'A próxima mão';
     if (pronto) { btn.disabled = true; btn.classList.add('lendo'); btn.textContent = precisam > 1 ? `Esperando a turma (${prontos} de ${precisam})` : 'Começando…'; }
+    else if (fimPartida) { const t = falta > 0 ? `${rotulo} · ${falta} s` : rotulo; if (btn.textContent !== t) btn.textContent = t; }   // 08/12: o tempo da revanche no botão
     if (nota && fimPartida) {
       const rv = v.rev || null, quem = rv && rv.sim.length ? `Confirmados: ${rv.sim.join(', ')}.${rv.nao.length ? ` Falta: ${rv.nao.join(', ')}.` : ''}` : '';
       const tx = pronto ? (precisam > 1 ? `${prox} começa quando todos tocarem${falta > 0 ? `, ou em ${falta} s` : ''}.` : '')
@@ -9209,6 +9244,7 @@ festa = function (r, depois) {
       const vv = ON.vista, falta = Math.max(0, Math.ceil(((vv.leituraMs || 0) - (Date.now() - (ON.recebido || Date.now()))) / 1000));
       const rv = vv.rev, quem = rv && rv.sim.length ? `Confirmados: ${rv.sim.map(esc).join(', ')}. ` : '';
       n.innerHTML = quem + `Quem não tocar${falta > 0 ? ` em <b>${falta} s</b>` : ''} sai da mesa e alguém da turma do bairro senta no lugar.`;
+      const fb = $('#festaRev'); if (fb) { const t = falta > 0 ? `${rot} · ${falta} s` : rot; if (fb.textContent !== t) fb.textContent = t; }   // 08/12: o tempo no botão
       setTimeout(tique, 250);
     };
     tique();
@@ -12963,7 +12999,17 @@ setInterval(() => {
       const tot = Math.max(1, Math.round(((mode === 'on' && ON.vista && ON.vista.vezMs) || TORNEIO_MS) / 1000));
       if (pr.dataset.s !== String(s)) { pr.dataset.s = String(s); ajustarPrompt(); }
       pr.style.setProperty('--resto', String(Math.min(1, s / tot))); pr.classList.add('com-relogio'); pr.classList.remove('pouco');
-    } else if (pr.dataset.s != null) { delete pr.dataset.s; pr.classList.remove('com-relogio', 'pouco'); ajustarPrompt(); }
+      // 08/12 (auditoria; aprovado pelo dono): nos últimos 10 s, a faixa fica âmbar, o aviso diz quanto falta e o celular vibra
+      // uma vez (se a vibração estiver ligada). Sem vermelho e sem piscar (28/10: "dá uma sensação de pressão")
+      const quase = s > 0 && s <= 10;
+      pr.classList.toggle('quase', quase);
+      if (s > 10) delete pr.dataset.vib;
+      if (quase) {
+        const tx = textoQuase(s); if (tx && pr.textContent !== tx) { pr.textContent = tx; ajustarPrompt(); }
+        pr.classList.toggle('quase-tx', !!tx);
+        if (!pr.dataset.vib) { pr.dataset.vib = '1'; try { if (SOM.vib) vibrar(40); } catch (e) {} }
+      }
+    } else if (pr.dataset.s != null) { delete pr.dataset.s; delete pr.dataset.vib; pr.classList.remove('com-relogio', 'pouco', 'quase', 'quase-tx'); ajustarPrompt(); }
   }
   // 3.41: na mesa online, um anel que esvazia em volta do avatar de quem está na vez (gente; robô joga rápido). 08/12: o tempo todo
   const vez = mode === 'on' && screen === 'game' && G && G.phase === 'play' && G.turn !== 0 ? G.turn : -1;
@@ -12980,6 +13026,8 @@ setInterval(() => {
     t.textContent = String(Math.ceil(ms / 1000));
   });
 }, 250);
+// 08/12: o texto do aviso nos últimos 10 s (só no lugar do "Sua vez de jogar!"; "Comece com a carroça de sena" continua)
+function textoQuase(s) { return G && G.chain && G.chain.length && seatMe != null && legalMoves(G, seatMe).length ? `Faltam ${s} s pra sua jogada` : ''; }
 // 3.41 (o dono viu "Comece com a carroça de se…" cortado): o aviso da sua vez diminui a letra até caber na linha
 function ajustarPrompt() {
   const p = $('#prompt'); if (!p) return;
@@ -13478,7 +13526,9 @@ function abrirTurma(codigo) {
 async function abrirRankingConfrarias() {
   const d0 = desafioAgora(), t = TM.info;
   const cab = `<p class="eyebrow">Desafio das Confrarias</p><h2 id="sheetTitle">Ranking completo ${d0.ano || ''}</h2>`;
-  openSheet('dcTodas', cab + '<p class="note">Carregando…</p>'); const abriuEm = Date.now();
+  // 08/12 (dono, com vídeo: "bug do ranking quando sobe"): a folha subia pequena ("Carregando…") e dava um pulo até o tamanho
+  // da lista. Agora ela já sobe do tamanho final, com as linhas em branco, e a lista entra no lugar delas
+  openSheet('dcTodas', cab + '<p class="note">Carregando…</p><div class="dc-esq" aria-hidden="true">' + '<i></i>'.repeat(10) + '</div>'); const abriuEm = Date.now();
   track('desafio-ranking-completo');
   let j = null;
   try { if (CONFIG.api) j = await (await fetch(`${CONFIG.api}/desafio/ranking`, { cache: 'no-store' })).json(); } catch (e) {}
@@ -19253,12 +19303,13 @@ function render() {
     const av = el.querySelector('.av'), avh = seatFace(p) || esc(G.names[p][0]);
     if (av.__h !== avh || !av.__f || av.firstChild !== av.__f) { av.innerHTML = avh; av.__h = avh; av.__f = av.firstChild; }
     el.querySelector('.sn').textContent = G.names[p];
-    const cnt = n === 1 ? '1 pedra' : `${n} pedras`;
-    el.querySelector('.sc').textContent = !dealing && G.phase === 'play' && G.turn === p ? `jogando · ${n}` : cnt;
+    // 08/12 (dono: "não precisa mais ter a informação de quantas pedras cada jogador tem dentro desses círculos"): as pedrinhas
+    // e o número embaixo da cadeira já mostram; na linha de baixo ficam o selo, "jogando", "robô" e "Última pedra!"
+    el.querySelector('.sc').textContent = !dealing && G.phase === 'play' && G.turn === p ? 'jogando' : '';
     seatPedras(el, n);   // 24/11
   }
   const s = tableSum(G), ends = $('#ends');
-  ends.hidden = !G.chain.length; ends.textContent = `Pontas ${s}`; ends.classList.toggle('hit', s > 0 && s % 5 === 0);
+  ends.hidden = !G.chain.length; if (ends.__s !== s || !ends.firstChild) { ends.innerHTML = `Pontas ${s}<i class="ends-q" aria-hidden="true">?</i>`; ends.__s = s; } ends.classList.toggle('hit', s > 0 && s % 5 === 0);   // 08/12 (P4): o ? avisa que dá para tocar
   // 03/12: só escreve de novo quando muda (o nome, o rosto ou o nível) ou quando outra parte do jogo mexeu nele
   const me = $('#meName'), mh = `${faceImg(myFaceURI())}Você <small>· parceiro de ${esc(G.names[(seatMe + 2) % 4])}</small>`;
   let mk = mh; try { mk += '|' + meuNivel(); } catch (e) {}
@@ -19275,6 +19326,7 @@ function renderPrompt() {
       if (dealing) txt = dealPhase;
       else if (!G.chain.length) txt = G.openMode === 'sena' ? 'Comece com a carroça de sena' : G.openMode === 'carroca' ? 'Comece com uma carroça' : 'Comece com qualquer pedra';
       else txt = mv.length ? 'Sua vez de jogar!' : 'Nenhuma pedra sua encaixa';
+      if (!dealing && mv.length && G.chain.length) { try { const s = restanteVez(); if (s != null && s > 0 && s <= 10) txt = textoQuase(s) || txt; } catch (e) {} }   // 08/12
     } else txt = dealing ? dealPhase : `Vez de ${who(G.turn)}`;
   } else if (G.phase === 'handEnd') txt = 'Fim da mão';
   if (dealing) you = false;
@@ -19594,20 +19646,24 @@ function flyIn(pf) {
   }
   batidaLenta = false;
   const tx = tr.left + tr.width / 2, ty = tr.top + tr.height / 2;
-  const T = (x, y, sc, r) => `translate(${(x - tr.width / 2).toFixed(1)}px, ${(y - tr.height / 2).toFixed(1)}px) rotate(${r}deg) scale(${sc})`;
+  // 08/12 (auditoria: "pedra torta por um instante no pouso"): o giro vai no desenho de dentro e acaba aos 70% do voo; o último
+  // trecho ela vem reta e pousa reta
+  const T = (x, y, sc) => `translate(${(x - tr.width / 2).toFixed(1)}px, ${(y - tr.height / 2).toFixed(1)}px) scale(${sc})`;
   flying = { key: pf.key }; g.classList.add('incoming'); g.classList.remove('fresh');
   // 17/11 (dono: "mais suave, direto"): a sua pedra vai reta do dedo até o lugar, girando e encolhendo junto; a dos outros mantém o arco
   // 25/11: a sombra do voo (pedra no alto) vai baixando e some no pouso, onde fica só a sombra da pedra na mesa
   const NO_AR = 'drop-shadow(0px 10px 12px rgba(0,0,0,.5))', POUSO = 'drop-shadow(0px 0px 0px rgba(0,0,0,0))';
   const a = el.animate(mine ? [
-    { transform: T(sx, sy, s0, r0), opacity: 1, filter: NO_AR },
+    { transform: T(sx, sy, s0), opacity: 1, filter: NO_AR },
     { offset: .6, filter: NO_AR },
-    { transform: T(tx, ty, 1, 0), opacity: 1, filter: POUSO }
+    { transform: T(tx, ty, 1), opacity: 1, filter: POUSO }
   ] : [
-    { transform: T(sx, sy, s0, r0), opacity: 0, filter: NO_AR },
-    { transform: T((sx + tx) / 2, Math.min(sy, ty) - 30, (s0 + 1) / 2 + .08, r0 / 3), opacity: 1, filter: NO_AR, offset: .55 },
-    { transform: T(tx, ty, 1, 0), opacity: 1, filter: POUSO }
+    { transform: T(sx, sy, s0), opacity: 0, filter: NO_AR },
+    { transform: T((sx + tx) / 2, Math.min(sy, ty) - 30, (s0 + 1) / 2 + .08), opacity: 1, filter: NO_AR, offset: .55 },
+    { transform: T(tx, ty, 1), opacity: 1, filter: POUSO }
   ], { duration: dur, easing: mine ? 'cubic-bezier(.2,.85,.25,1)' : 'cubic-bezier(.3,.6,.25,1)', fill: 'forwards' });
+  const sv = el.firstElementChild;
+  if (sv && r0) sv.animate([{ transform: `rotate(${r0}deg)` }, { transform: 'rotate(0deg)' }], { duration: Math.round(dur * .7), easing: 'cubic-bezier(.25,.8,.3,1)', fill: 'both' });
   const land = () => {
     el.remove();
     if (flying && flying.key === pf.key) flying = null;
@@ -19726,7 +19782,6 @@ async function runDeal(after) {
       if (my !== dealToken || pos === 0) return;
       dealtCount[p]++;
       const sc = $(`.seat[data-pos="${pos}"] .sc`);
-      if (sc) sc.textContent = dealtCount[p] === 1 ? '1 pedra' : `${dealtCount[p]} pedras`;
       seatPedras($(`.seat[data-pos="${pos}"]`), dealtCount[p]);   // 24/11: as pedras chegando uma a uma
     };
   });
@@ -20046,7 +20101,7 @@ $('#back').addEventListener('click', e => {
 let rz; window.addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { if (screen === 'game' && G) renderBoard(); }, 80); });
 
 // ---- Começo ----
-const APP_BUILD = '3.62.53-e26f2553';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
+const APP_BUILD = '3.62.54-461082da';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') saveGame(); });
 window.addEventListener('pagehide', saveGame);
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
@@ -23122,6 +23177,67 @@ receberOnline = function (m) {
   } catch (e) {}
   return r;
 };
+// 08/12 (dono, P4): tocar em "Pontas" mostra a conta das pontas, sem sair da mesa e sem parar a partida: cada ponta (a
+// carroça na ponta conta dobrado), os lados do bucho que já têm pedra, a soma e quanto falta para o próximo múltiplo de 5.
+// Some sozinho em 8 s, ao tocar fora ou quando a partida sai da tela; se alguém joga com ele aberto, a conta acompanha.
+function pontasPartes(T) {
+  const c = (T && T.chain) || [], out = [];
+  if (!c.length) return out;
+  if (c.length === 1) { const t = c[0]; out.push({ tx: t.a === t.b ? `Carroça de saída ${t.a}|${t.b}` : `Pedra de saída ${t.a}|${t.b}`, d: t.a === t.b ? `${t.a} + ${t.b}` : '', v: t.a + t.b }); return out; }
+  const f = c[0], l = c[c.length - 1];
+  out.push(f.a === f.b ? { tx: `Carroça ${f.a}|${f.b} na ponta`, d: 'conta dobrado', v: 2 * f.a } : { tx: `Ponta do ${f.a}`, d: '', v: f.a });
+  out.push(l.a === l.b ? { tx: `Carroça ${l.a}|${l.b} na ponta`, d: 'conta dobrado', v: 2 * l.b } : { tx: `Ponta do ${l.b}`, d: '', v: l.b });
+  if (buchoOpen(T)) for (const [k, nome] of [['U', 'Bucho, um lado'], ['D', 'Bucho, outro lado']]) {
+    const arr = (T.bucho && T.bucho[k]) || [];
+    if (!arr.length) { out.push({ tx: nome, d: 'ainda sem pedra: não conta', v: null }); continue; }
+    const t = arr[arr.length - 1];
+    out.push(t.n === t.f ? { tx: `${nome}: carroça ${t.f}|${t.f}`, d: 'conta dobrado', v: 2 * t.f } : { tx: `${nome}: ponta do ${t.f}`, d: '', v: t.f });
+  }
+  return out;
+}
+function pontasInfoHTML(T) {
+  const p = pontasPartes(T), s = tableSum(T), vals = p.filter(x => x.v != null).map(x => x.v);
+  const li = p.map(x => `<li><span>${x.tx}${x.d ? `<small>${x.d}</small>` : ''}</span><b>${x.v == null ? '—' : x.v}</b></li>`).join('');
+  const conta = vals.length > 1 ? `${vals.join(' + ')} = ${s}` : `${s}`;
+  const prox = s + 5 - (s % 5), falta = prox - s;
+  const st = s > 0 && s % 5 === 0 ? `<p class="pt-st ok">Deu ${s}, múltiplo de 5: quem jogou por último marcou ${s}.</p>`
+    : `<p class="pt-st">Faltam ${falta} para ${prox}. Só marca quando a soma dá 5, 10, 15, 20…</p>`;
+  return `<h3>A conta das pontas</h3><ul>${li}<li class="pt-tot"><span>Soma das pontas</span><b>${conta}</b></li></ul>${st}<p class="pt-pe">Passe vale 20 · galo, 50 · batida de carroça, +20.</p>`;
+}
+const PTI = { t: 0 };
+function pontasInfoFechar() { const b = $('#ptInfo'); if (b) b.hidden = true; clearTimeout(PTI.t); }
+function pontasInfoPosicionar() {
+  const b = $('#ptInfo'), e = $('#ends'); if (!b || b.hidden || !e) return;
+  const r = e.getBoundingClientRect(), w = b.offsetWidth, h = b.offsetHeight, vw = window.innerWidth;
+  let x = Math.min(vw - w - 12, Math.max(12, r.right - w)), y = r.top - h - 8;
+  if (y < 8) y = Math.min(window.innerHeight - h - 8, r.bottom + 8);
+  b.style.left = Math.round(x) + 'px'; b.style.top = Math.round(y) + 'px';
+}
+function pontasInfoAbrir() {
+  if (!G || !G.chain || !G.chain.length || screen !== 'game') return;
+  let b = $('#ptInfo');
+  if (!b) { document.body.insertAdjacentHTML('beforeend', '<div class="pt-info" id="ptInfo" role="dialog" aria-label="A conta das pontas" hidden></div>'); b = $('#ptInfo'); b.addEventListener('click', ev => { ev.stopPropagation(); pontasInfoFechar(); }); }
+  b.innerHTML = pontasInfoHTML(G); b.__s = tableSum(G) + '|' + G.chain.length; b.hidden = false; pontasInfoPosicionar();
+  clearTimeout(PTI.t); PTI.t = setTimeout(pontasInfoFechar, 8000);
+  try { track('pontas-conta'); } catch (e) {}
+}
+(function () {
+  const e = $('#ends'); if (!e) return;
+  e.setAttribute('role', 'button'); e.setAttribute('tabindex', '0'); e.setAttribute('aria-label', 'Pontas: toque para ver a conta');
+  e.addEventListener('click', ev => { ev.stopPropagation(); const b = $('#ptInfo'); if (b && !b.hidden) pontasInfoFechar(); else pontasInfoAbrir(); });
+  e.addEventListener('keydown', ev => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); pontasInfoAbrir(); } });
+  document.addEventListener('click', ev => { const b = $('#ptInfo'); if (b && !b.hidden && !ev.target.closest('#ptInfo, #ends')) pontasInfoFechar(); }, true);
+  // a conta acompanha a mesa; fora da partida (ou com a mesa vazia), fecha
+  new MutationObserver(() => {
+    const b = $('#ptInfo'); if (!b || b.hidden) return;
+    if (e.hidden || screen !== 'game' || !G || !G.chain || !G.chain.length) { pontasInfoFechar(); return; }
+    const k = tableSum(G) + '|' + G.chain.length; if (k !== b.__s) { b.innerHTML = pontasInfoHTML(G); b.__s = k; pontasInfoPosicionar(); }
+  }).observe(e, { childList: true, characterData: true, subtree: true, attributes: true, attributeFilter: ['hidden'] });
+  addEventListener('resize', pontasInfoPosicionar);
+})();
+const showPti = show;
+show = function (name) { if (name !== 'game') { try { pontasInfoFechar(); } catch (e) {} } return showPti.apply(this, arguments); };
+
 window.__iniciou = true;   // 14/11: o script principal chegou ao fim (a tela de abertura confere)
 </script>
 <script>
