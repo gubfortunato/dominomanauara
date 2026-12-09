@@ -337,6 +337,8 @@ CREATE TABLE IF NOT EXISTS vigia_tentativas (nome TEXT NOT NULL, aparelho TEXT N
 -- 12/11 (pedido do dono): Quarta dos Amigos (quarta.js). quarta_jog: partidas sem limite na mesa de um sócio, por dia e
 -- aparelho (para o painel). convites: quem abriu o app pela 1ª vez pelo link de uma mesa e entrou nela (só para medir).
 CREATE TABLE IF NOT EXISTS quarta_jog (dia TEXT NOT NULL, aparelho TEXT NOT NULL, n INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (dia, aparelho));
+-- 08/12 (pedido do dono): Placar da Quinta das Duplas (quinta.js): por quinta (semana = o dia da quinta, Manaus) e aparelho
+CREATE TABLE IF NOT EXISTS quinta_placar (semana TEXT NOT NULL, aparelho TEXT NOT NULL, nome TEXT, av TEXT, vitorias INTEGER NOT NULL DEFAULT 0, seq INTEGER NOT NULL DEFAULT 0, maxseq INTEGER NOT NULL DEFAULT 0, disputas INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (semana, aparelho));
 CREATE TABLE IF NOT EXISTS convites (aparelho TEXT PRIMARY KEY, anfitriao TEXT, socio_anfitriao INTEGER NOT NULL DEFAULT 0, quarta INTEGER NOT NULL DEFAULT 0, mesa TEXT, em INTEGER NOT NULL);
 CREATE INDEX IF NOT EXISTS convites_em ON convites (em);
 -- 12/11 (pedido do dono): conversa com o suporte (suporte.js). Cada mensagem do "Fale com a gente" mandada pelo app fica

@@ -24,7 +24,8 @@ import { anotarSuporte, suporteDoAparelho, suporteLido, donoResponder, juntarSup
 import { relatorioDiario, donoRelatorio, alertas, sugerirResposta } from './gestor.js';
 import { donoRobo, donoRoboVoltar } from './robo.js';   // 13/11: robô que treina toda noite
 import { segundaPlacar } from './segunda.js';
-import { intervaloPlacar } from './intervalo.js';   // 01/12: Intervalo da Facul
+import { intervaloPlacar } from './intervalo.js';
+import { quintaValendo, quintaPlacar } from './quinta.js';   // 08/12: Quinta das Duplas   // 01/12: Intervalo da Facul
 import { sabadoPlacar, avisosSabado, temaDoSabado } from './sabado.js';   // 17/11: Sábado dos Torneios   // 17/11: Placar da Segunda (Segunda é de Lei)
 import { sextaPlacar } from './sexta.js';   // 13/11: Placar da Sexta   // 13/11: relatório do dia, alertas e rascunho de resposta
 import { travaCodigo, anotarCodigoErrado, limparCodigos } from './codigos.js';
@@ -159,6 +160,8 @@ async function novaMesa(req, env, origin) {
     if (!apoia && vs && !hh) {
       uso = await usoDoDia(env, b && b.id);
       if ((uso.desafios || 0) >= LIMITE.desafios) return json({ erro: 'limite-desafio' }, 403, origin);
+    } else if (!apoia && !hh && b && b.dupla === 'quinta' && quintaValendo(env)) {
+      // 08/12 (dono): Quinta das Duplas: quem não é sócio joga livre (a sala da dupla da Quinta não conta nada)
     } else if (!apoia && !hh && b && b.dupla) {
       // 08/12 (dono): a sala da dupla na mesa rápida (botão "Jogar em dupla", no início) não gasta a mesa com os amigos do dia;
       // vale o limite da mesa rápida, onde as partidas da dupla contam
@@ -181,7 +184,7 @@ async function novaMesa(req, env, origin) {
   for (let k = 0; k < 8; k++) {
     const codigo = String(10000 + Math.floor(Math.random() * 90000));
     const stub = env.MESA.get(env.MESA.idFromName(codigo));
-    const res = await stub.fetch('https://mesa/criar', { method: 'POST', body: JSON.stringify({ id: b.id, nome: b.nome, av: b.av, nv: b.nv, codigo, uso, apoiador: apoia, desafio: vs, outros: outrosP, paraDupla: !!(b && b.dupla && !vs) || undefined }) });
+    const res = await stub.fetch('https://mesa/criar', { method: 'POST', body: JSON.stringify({ id: b.id, nome: b.nome, av: b.av, nv: b.nv, codigo, uso, apoiador: apoia, desafio: vs, outros: outrosP, paraDupla: b && b.dupla && !vs ? (b.dupla === 'quinta' ? 'quinta' : true) : undefined }) });
     if (res.status === 201) {
       try { await env.DB.prepare('INSERT INTO mesas_criadas (marca, criado_em) VALUES (?, ?)').bind(marca, Date.now()).run(); } catch (e) {}   // limite do banco: a mesa vale assim mesmo
       if (uso && !vs && !(b && b.dupla)) await somarUso(env, b.id, 'mesas');   // 08/12: a sala da dupla não conta
@@ -190,6 +193,26 @@ async function novaMesa(req, env, origin) {
     if (res.status === 400) return json({ erro: 'dados' }, 400, origin);
   }
   return json({ erro: 'tente-de-novo' }, 503, origin);
+}
+// ---- 08/12: Quinta das Duplas: quem criou a sala da dupla da Quinta põe a dupla na fila (o parceiro é quem está na sala) ----
+async function quintaEntrarRota(req, env, origin) {
+  let b;
+  try { b = await req.json(); } catch (e) { return json({ erro: 'formato' }, 400, origin); }
+  if (!quintaValendo(env)) return json({ erro: 'fechada' }, 403, origin);
+  if (await bloqueado(env, b && b.id)) return json({ erro: 'bloqueado' }, 403, origin);
+  if (exigeApp(env) && (!origemOk(origin) || !(await appAberto(env, b && b.id)))) return json({ erro: 'app' }, 403, origin);
+  const sala = String((b && b.sala) || '');
+  if (!/^\d{5}$/.test(sala)) return json({ erro: 'dados' }, 400, origin);
+  const s = env.MESA.get(env.MESA.idFromName(sala));
+  const rp = await s.fetch('https://mesa/dupla-parceiro', { method: 'POST', body: JSON.stringify({ id: b.id }) });
+  const jp = await rp.json().catch(() => ({}));
+  if (rp.status !== 200 || !Array.isArray(jp.pess)) return json({ erro: jp.erro || 'dupla' }, 409, origin);
+  for (const x of jp.pess) if (await bloqueado(env, x.id)) return json({ erro: 'bloqueado' }, 403, origin);
+  const rq = await env.MESA.get(env.MESA.idFromName('quinta')).fetch('https://mesa/quinta/entrar', { method: 'POST', body: JSON.stringify({ pess: jp.pess }) });
+  const jq = await rq.json().catch(() => ({}));
+  if (jq.erro) return json(jq, jq.erro === 'fechada' ? 403 : 400, origin);
+  try { await s.fetch('https://mesa/dupla-avisar', { method: 'POST', body: JSON.stringify({ id: jp.id, quinta: true, de: jp.pess[0].nome }) }); } catch (e) {}
+  return json(jq, 200, origin);
 }
 // ---- Mesa rápida: a fila junta quem quer jogar com qualquer um (e cria mesa pública quando precisa) ----
 async function mesaRapida(req, env, origin) {
@@ -662,6 +685,20 @@ export default {
       if (url.pathname === '/saude') return json({ ok: true, servico: 'dominomanauara', mesa: !!env.MESA, pagamentos: !!env.ASAAS_API_KEY, ia: !!env.AI, versao: env.VERSAO || null }, 200, origin);
       if (url.pathname === '/mesa/nova' && req.method === 'POST') return await novaMesa(req, env, origin);
       if (url.pathname === '/mesa/rapida' && req.method === 'POST') return await mesaRapida(req, env, origin);
+      // 08/12: Quinta das Duplas (quinta.js)
+      if (url.pathname === '/quinta/entrar' && req.method === 'POST') return await quintaEntrarRota(req, env, origin);
+      if (url.pathname === '/quinta/status' && req.method === 'GET') {
+        const id = String(url.searchParams.get('id') || '');
+        const r = await env.MESA.get(env.MESA.idFromName('quinta')).fetch('https://mesa/quinta/status?id=' + encodeURIComponent(id));
+        return json(await r.json(), 200, origin);
+      }
+      if (url.pathname === '/quinta/sair' && req.method === 'POST') {
+        let b = null; try { b = await req.json(); } catch (e) {}
+        if (!/^[a-z0-9-]{8,40}$/i.test(String((b && b.id) || ''))) return json({ erro: 'dados' }, 400, origin);
+        const r = await env.MESA.get(env.MESA.idFromName('quinta')).fetch('https://mesa/quinta/sair', { method: 'POST', body: JSON.stringify({ id: b.id }) });
+        return json(await r.json(), 200, origin);
+      }
+      if (url.pathname === '/quinta/placar' && req.method === 'GET') return json(await quintaPlacar(env, url.searchParams.get('id')), 200, origin);
       if (url.pathname === '/mesa/rapida/status' && req.method === 'GET') {
         return json(await daFila(env, '/fila/status'), 200, origin);
       }
