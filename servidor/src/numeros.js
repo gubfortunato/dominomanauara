@@ -240,14 +240,16 @@ export async function donoCrescimento(req, env, origin, h, url) {
   const ultRet = ret.length ? ret[ret.length - 1] : null;
   // 08/12 (dono): tudo nos mesmos 7 dias completos (sem hoje) contra os 7 de antes, com as datas; hoje até agora fica à parte.
   // Os sócios de agora vêm da conta única; a variação em 7 dias, das curvas (pagamentos), que guardam a história.
-  const socAgora = (await contarSocios(env, agora)).pessoas, socVar = sociosEm(agora) - sociosEm(agora - 7 * DIA);
+  // 09/12 (conferência do dono: "▲ 28 em 7 dias" com 69 entraram e 36 saíram): a variação agora é dos mesmos 7 dias completos de
+  // entraram e saíram (do fim do dia anterior ao fim do último dia), e fecha a conta: variação = entraram - saíram
+  const socAgora = (await contarSocios(env, agora)).pessoas, socIni = sociosEm(inicio(curC[0]) - 1), socVar = sociosEm(inicio(curC[curC.length - 1]) + DIA - 1) - socIni;
   if (dias.length) dias[dias.length - 1].socios = socAgora;
   const resumo = {
     janela: { de: curC[0], ate: curC[curC.length - 1], antDe: antC[0], antAte: antC[antC.length - 1] },
     hoje: { novos: novosM[hoje] || 0, receita: receitaM[hoje] || 0, ativos: ativosM[hoje] || 0 },
     novos: soma(curC, novosM), novosAnt: soma(antC, novosM),
     ativosMedia: media(curC, ativosM), ativosMediaAnt: media(antC, ativosM),
-    socios: socAgora, socios7: socAgora - socVar, sociosVar: socVar,
+    socios: socAgora, socios7: socIni, sociosVar: socVar,
     entraram: soma(curC, entraramM) + soma(curC, voltouM), sairam: soma(curC, sairamM),
     receita: soma(curC, receitaM), receitaAnt: soma(antC, receitaM),
     retencao: ultRet ? { semana: ultRet.ini, ativos: ultRet.ativos, voltaram: ultRet.voltaramSemana } : null,

@@ -5796,6 +5796,7 @@ const TURMA = 'a turma do bairro';
 // ---- Versões ----
 // A cada publicação: acrescente a nova versão no topo. O build usa este número e o celular de todo mundo se atualiza sozinho.
 const NOVIDADES = [
+  { v: '3.62.62', data: '09/12/2026', itens: ['Trocar de celular: quem comprou de novo no celular novo e depois trouxe o plano do antigo fica com o tempo dos dois somado (antes ficava só o maior).', 'Área do administrador: "pessoas em 24 h" conta todo mundo que abriu o app nas últimas 24 horas (antes, quem fechava o app saía da conta).', 'Área do administrador: no Crescimento, a variação dos sócios usa os mesmos 7 dias de "entraram" e "saíram", e a conta fecha.'] },
   { v: '3.62.61', data: '09/12/2026', itens: ['Mesa: a ponta não vira mais longe da borda só para guardar lugar para uma carroça que ainda não saiu. O jogo vai até a lateral da mesa, dos dois lados, antes de virar.', 'Mesa: quando a mão não cabe, a mesa se afasta aos poucos (6% de cada vez; antes eram 12%). As pedras ficam bem maiores nas mãos compridas.', 'Área do administrador: a folha da Satisfação (NPS) sobe sem travar, como o ranking das Turmas.'] },
   { v: '3.62.60', data: '09/12/2026', itens: ['Natal: a opção de tirar o gorro de Natal dos avatares saiu do início e agora fica em Perfil › Personalizar, logo abaixo do avatar (até 25/12).', 'Área do administrador: a Satisfação (NPS) fica no alto, em "Precisa de você", com o NPS dos últimos 30 dias e quantas respostas novas esperam tratativa.'] },
   { v: '3.62.59', data: '09/12/2026', itens: ["A mesa ampliada agora só abre pelo botão Ampliar: tocar nas pedras da mesa não amplia mais.", "No iPhone, tocar num campo de texto não deixa mais a tela ampliada e travada.", "Mesa rápida em dupla: o cartão mostra as partidas grátis de hoje (conta como mesa rápida) e, para sócio, \"Sócio: sem limite\".", "Pesquisa de satisfação: mais espaço na tela, a pergunta fica sempre à vista no alto e o campo do \"Outro\" ficou maior.", "O \"?\" do botão Pontas ficou reto."] },
@@ -7630,7 +7631,7 @@ async function dnNumeros() {
   const li = (a, b) => `<li><span>${a}</span><b>${b}</b></li>`;
   $('#dnnMais').innerHTML = [
     li('Sócios da Calçada ativos', `${fmtN(j.socios.n)}${j.socios.aparelhos > j.socios.n ? ` (${fmtN(j.socios.aparelhos)} aparelhos)` : ''}`),
-    li('Sócios entre quem jogou em 30 dias', pct(j.socios.n, j.ativos.d30)),
+    li('Sócios entre quem abriu o app em 30 dias', pct(j.socios.n, j.ativos.d30)),   // 09/12: a conta é sobre quem abriu (ativos), não sobre quem jogou
     li('Partidas terminadas em 7 dias', fmtN(P.semana)),
     li('Galos em 7 dias', fmtN(P.galos7)),
     li('Batidas de carroça em 7 dias', fmtN(P.carrocas7)),
@@ -20249,7 +20250,7 @@ $('#back').addEventListener('click', e => {
 let rz; window.addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { if (screen === 'game' && G) renderBoard(); }, 80); });
 
 // ---- Começo ----
-const APP_BUILD = '3.62.61-a74e9059';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
+const APP_BUILD = '3.62.62-830408ea';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') saveGame(); });
 window.addEventListener('pagehide', saveGame);
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
@@ -22287,7 +22288,7 @@ function dnCrDesenhar() {
   $('#dnCrKpis').innerHTML = [
     kpi('Novos jogadores', fmtN(r.novos), crVar(r.novos, r.novosAnt, fmtN)),
     kpi('Ativos por dia (média)', dnDec(r.ativosMedia), crVar(r.ativosMedia, r.ativosMediaAnt, dnDec)),
-    kpi('Sócios pagantes agora', fmtN(r.socios), `<i>${(r.sociosVar != null ? r.sociosVar : r.socios - r.socios7) >= 0 ? `<span class="sobe">▲ ${r.sociosVar != null ? r.sociosVar : r.socios - r.socios7}</span>` : `<span class="desce">▼ ${r.sociosVar != null ? -r.sociosVar : r.socios7 - r.socios}</span>`} em 7 dias · ${plural(r.entraram, 'entrou', 'entraram')}, ${plural(r.sairam, 'saiu', 'saíram')}</i>`),
+    kpi('Sócios pagantes agora', fmtN(r.socios), `<i>${(r.sociosVar != null ? r.sociosVar : r.socios - r.socios7) >= 0 ? `<span class="sobe">▲ ${r.sociosVar != null ? r.sociosVar : r.socios - r.socios7}</span>` : `<span class="desce">▼ ${r.sociosVar != null ? -r.sociosVar : r.socios7 - r.socios}</span>`} de ${r.janela ? `${dnDM(r.janela.de)} a ${dnDM(r.janela.ate)}` : '7 dias'} · ${plural(r.entraram, 'entrou', 'entraram')}, ${plural(r.sairam, 'saiu', 'saíram')}</i>`),   // 09/12: a mesma janela nos três números
     kpi('Vendas', brl(r.receita), crVar(r.receita, r.receitaAnt, brl)),
     kpi('Novos que viraram sócios', crPct(f.pagaram, f.novos), `<i>${fmtN(f.pagaram)} de ${fmtN(f.novos)} novos em 30 dias</i>`),
     kpi('Voltaram na semana seguinte', ret ? crPct(ret.voltaram, ret.ativos) : '–', `<i>${ret ? `de quem jogou na semana de ${dnDM(ret.semana)}` : 'aparece quando houver 2 semanas inteiras'}</i>`)
@@ -22454,7 +22455,7 @@ function dnRitmoLista() {
   const diasTx = d => d === 0 ? 'hoje' : d === 1 ? 'há 1 dia' : `há ${d} dias`;
   $('#dnRtLista').innerHTML = l.length ? l.map((x, i) => `<li><span class="dn-rt-n">${i + 1}</span><span class="dn-jog-r">${x.menor ? '<i>18</i>' : dnJogRosto(x)}</span>
       <span class="dn-jog-t"><b>${x.menor ? 'Menor de 18' : esc(x.nome || 'Sem apelido no servidor')}${x.socio ? '<span class="dn-rt-socio" aria-label="sócio">★</span>' : ''}</b>
-        <small>${fmtN(x.p30)} em 30 dias · ${fmtN(x.total)} no total${RT.aba === 'menos' ? ` · chegou ${dnDM(x.desde)}` : ''}</small></span>
+        <small>${fmtN(x.p30)} em 30 dias · ${fmtN(x.total)} no total${RT.aba === 'menos' ? ` · chegou ${x.desde < '2026-11-03' ? 'antes de 03/11' : dnDM(x.desde)}` : ''}</small></span>
       <span class="dn-rt-dias" style="--c:${RT_FX[x.faixa][1]}"><b>${diasTx(x.dias)}</b><small>${x.faixa}</small></span></li>`).join('')
     : '<li class="dn-jog-vazio">Ninguém nesta lista agora.</li>';
 }

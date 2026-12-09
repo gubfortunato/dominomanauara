@@ -348,7 +348,10 @@ async function levarPlano(env, p, para) {
   const b = { aparelho: para }, codigo = p.codigo;
   {
     const aqui = await planoDe(env, b.aparelho);
-    const ate = Math.max(p.ate, (aqui && aqui.ate) || 0);
+    // 09/12 (conferência do dono: 2 sócios perderam 6 e 10 dias): quem comprou de novo no celular novo e depois trouxe o plano
+    // do antigo ficava só com o maior dos dois. Com tempo valendo nos dois, o que sobra de cada um soma.
+    const agora = Date.now(), sobra = x => Math.max(0, (x || 0) - agora);
+    const ate = p.ate > agora && aqui && aqui.ate > agora && aqui.codigo !== codigo ? agora + sobra(p.ate) + sobra(aqui.ate) : Math.max(p.ate, (aqui && aqui.ate) || 0);
     await env.DB.prepare('DELETE FROM planos WHERE aparelho = ?').bind(b.aparelho).run();
     await env.DB.prepare('UPDATE planos SET aparelho = ?, ate = ? WHERE codigo = ?').bind(b.aparelho, ate, codigo).run();
     // as doações vêm junto (o selo ♥ e o avatar do doador acompanham o código)

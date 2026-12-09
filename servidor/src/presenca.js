@@ -3,7 +3,7 @@
 // Guarda o código aleatório do aparelho, o apelido, o avatar, o nível e a tela, por no máximo 1 dia. Menor de 18 entra
 // só na contagem (sem apelido nem avatar).
 import { apelidoBarrado, pegaPeloApelido } from './bloqueio.js';
-import { anotarAcesso } from './numeros.js';
+import { anotarAcesso, quando } from './numeros.js';
 const idOk = v => /^[a-z0-9-]{8,40}$/i.test(String(v || ''));
 const limpa = (v, max) => String(v == null ? '' : v).replace(/[\u0000-\u001F\u007F]/g, '').replace(/\s+/g, ' ').trim().slice(0, max);
 // 27/10 (limite de escritas do plano grátis): o app avisa a cada 20 s, mas o banco só é escrito quando algo muda
@@ -42,6 +42,7 @@ export async function avisar(req, env, origin, h) {
   return h.json(barrado ? { ok: true, apelido: 'trocar' } : { ok: true }, 200, origin);
 }
 // GET /dono/presenca -> quem está com o app aberto agora (avisou nos últimos 50 s e não saiu)
+let DIA24 = null;
 export async function donoPresenca(req, env, origin, h) {
   if (!(await h.ehDono(req, env))) return h.json({ erro: 'nao-autorizado' }, 401, origin);
   const { results } = await env.DB.prepare(`SELECT p.aparelho, p.nome, p.av, p.nv, p.tela, p.modo, p.detalhe, p.menor, p.visto_em,
@@ -52,7 +53,16 @@ export async function donoPresenca(req, env, origin, h) {
   const lista = results || [];
   // 3.26.1: quem está na entrada sem cadastro (sem apelido) entra só na contagem, como os menores
   // 3.30: quantos abriram o app nas últimas 24 h (a presença guarda 1 dia; só a contagem, sem nomes)
-  const dia = await env.DB.prepare('SELECT COUNT(*) AS n, SUM(CASE WHEN menor THEN 1 ELSE 0 END) AS menores FROM presenca WHERE visto_em > ? AND aparelho NOT LIKE \'teste-publicacao-%\'').bind(Date.now() - 86400000).first();   // 28/10: sem o teste automático
+  // 09/12 (conferência do dono: o painel mostrava 83 pessoas em 24 h e eram 411): quem sai do app fica com visto_em = 0 na
+  // presença e sumia da conta. As 24 h vêm agora dos acessos por hora (as últimas 24 horas de Manaus), guardadas por 1 minuto.
+  let dia = DIA24 && Date.now() - DIA24.t < 60000 ? DIA24.r : null;
+  if (!dia) {
+    const a = quando(Date.now()), ontem = quando(Date.now() - 86400000).dia;
+    dia = await env.DB.prepare(`SELECT COUNT(DISTINCT a.aparelho) AS n, COUNT(DISTINCT CASE WHEN n.menor = 1 THEN a.aparelho END) AS menores
+      FROM acessos_hora a LEFT JOIN jogadores_nome n ON n.aparelho = a.aparelho WHERE (a.dia = ? OR (a.dia = ? AND a.hora > ?)) AND a.aparelho NOT LIKE 'teste-%'`)
+      .bind(a.dia, ontem, a.hora).first();
+    DIA24 = { t: Date.now(), r: dia };
+  }
   return h.json({ agora: lista.filter(x => !x.menor && x.nome), menores: lista.filter(x => x.menor).length,
     semCadastro: lista.filter(x => !x.menor && !x.nome).length, agoraServidor: Date.now(),
     dia: { n: (dia && dia.n) || 0, menores: (dia && dia.menores) || 0 } }, 200, origin);
