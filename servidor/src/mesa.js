@@ -92,7 +92,8 @@ const TEMAS = ['madeira', 'garantido', 'caprichoso', 'encontro', 'feltro', 'pont
   'guarana',   // 17/11: Guaraná
   'flutuantes',   // 17/11: Flutuantes no rio
   'justica',   // 18/11: Palácio da Justiça
-  'pupunha'];   // 25/11: Pupunha
+  'pupunha',   // 25/11: Pupunha
+  'cachoeira', 'catedral', 'tacaca', 'sauim', 'cuias', 'alfandega', 'aruma'];   // 09/12: 7 mesas novas dos sócios (ilustrações do dono)
 // 28/10 (regras do dono): a partir de 5/11, a mesa com os amigos de quem não é sócio só usa as mesas grátis (Madeira,
 // Vermelha e Azul): no sorteio e na troca. Na mesa rápida o sorteio continua entre todas.
 export const TEMAS_GRATIS = ['madeira', 'garantido', 'caprichoso'];
@@ -103,10 +104,14 @@ const temasAgora = () => TEMAS.concat(natalNoAr() ? ['natal'] : [], reveillonNoA
 const temasGratis = () => TEMAS_GRATIS.concat(mesasDoDia(), natalNoAr() ? ['natal'] : [], reveillonNoAr() ? ['reveillon'] : []);
 // 09/12 (dono: "o sistema escolher mais mesas básicas"): de cada 3 partidas, 2 numa básica (lisa ou de textura) e 1 numa
 // desenhada, nunca duas desenhadas seguidas (m.basSeg: quantas básicas seguidas, contando a de agora). Na mesa nova, 1/3 de chance.
-const BASICAS = ['madeira', 'garantido', 'caprichoso', 'roxoacai', 'floresta', 'solimoes', 'pianoblack'];
-const ehBasica = t => BASICAS.includes(t) || /^bas/.test(t || '');
+// 09/12 (dono): as básicas do sorteio são a Vermelha, a Azul, a Rio Solimões, a Floresta e a Black Piano; a Madeira, a Açaí e a
+// Mesa Básica não entram no sorteio (só quando o dono da mesa escolhe).
+const BASICAS = ['garantido', 'caprichoso', 'solimoes', 'floresta', 'pianoblack'];
+const ehBasica = t => BASICAS.includes(t);
+const foraDoSorteio = t => t === 'madeira' || t === 'roxoacai' || /^bas/.test(t || '');
 const sortearTema = (atual, so, m) => {
-  const l = (so || temasAgora()).filter(t => t !== atual), bas = l.filter(ehBasica), des = l.filter(t => !ehBasica(t));
+  const base = (so || temasAgora()).filter(t => t !== atual), l0 = base.filter(t => !foraDoSorteio(t)), l = l0.length ? l0 : base;
+  const bas = l.filter(ehBasica), des = l.filter(t => !ehBasica(t));
   let querDes;
   if (m) { const seg = atual && !ehBasica(atual) ? 0 : Math.max(1, m.basSeg || 1); querDes = seg >= 2 && des.length > 0; m.basSeg = querDes ? 0 : seg + 1; }
   else querDes = des.length > 0 && Math.random() < 1 / 3;
