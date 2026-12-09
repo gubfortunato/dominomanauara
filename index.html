@@ -215,6 +215,9 @@ a.card{text-decoration:none}
 .team.L .float{left:62px;color:var(--nos)}
 .team.R .float{right:62px;color:var(--eles)}
 .float.go{animation:floatUp 1.4s ease-out forwards}
+.zoom-vez{position:absolute;top:calc(env(safe-area-inset-top,0px) + 12px);left:50%;transform:translateX(-50%);z-index:3;margin:0;padding:7px 16px;border-radius:999px;background:var(--glow);color:#2a1a08;font-weight:800;font-size:15px;white-space:nowrap;box-shadow:0 4px 14px rgba(0,0,0,.35);font-variant-numeric:tabular-nums}
+.zoom-vez.quase{background:#ffb347}
+.zoom-vez[hidden]{display:none}
 @keyframes floatUp{0%{opacity:0;transform:translateY(8px)}15%{opacity:1}100%{opacity:0;transform:translateY(-16px)}}
 .table{position:relative;min-height:0;display:grid;grid-template-rows:auto minmax(0,1fr) auto;padding:10px;border-radius:20px}
 .seats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;position:relative;z-index:2}
@@ -5706,6 +5709,7 @@ const TURMA = 'a turma do bairro';
 // ---- Versões ----
 // A cada publicação: acrescente a nova versão no topo. O build usa este número e o celular de todo mundo se atualiza sozinho.
 const NOVIDADES = [
+  { v: '3.62.57', data: '08/12/2026', itens: ['Mesa ampliada: o relógio da sua vez aparece dentro dela. No jogo offline (modo torneio), ele para enquanto a mesa ampliada está aberta; na mesa online, ela fecha sozinha nos últimos 10 segundos.', 'A mesa começa limpa a cada mão: os balões ("Bati!", frases) e os "+10" da mão anterior não ficam mais na tela.', 'Quem não toca em Revanche a tempo agora vê, na Calçada, uma janela com o placar final da partida e o botão para jogar de novo.'] },
   { v: '3.62.56', data: '08/12/2026', itens: ['Nova: Quinta das Duplas, toda quinta, das 20h às 23h. Toque no cartão da Quinta, chame o seu parceiro e entrem juntos na fila. Dupla contra dupla, melhor de 3 até 100: quem ganha fica na mesa, quem perde volta para o fim da fila.', 'Na Quinta não tem robô: a disputa começa com as 4 pessoas. Sair da partida, ou cair e não voltar em 60 segundos, é W.O.', 'Quem não é sócio joga a Quinta sem limite. O Placar da Quinta conta as disputas vencidas e a maior sequência, e recomeça a cada quinta.'] },
   { v: '3.62.55', data: '08/12/2026', itens: ['Jogar em dupla ficou fácil: no início, logo abaixo da Mesa rápida, toque em "Jogar em dupla com um amigo" e chame o parceiro no WhatsApp. Quando ele entrar, vocês vão juntos para a mesa rápida, como parceiros.', 'A sala da dupla não gasta a mesa com os amigos do dia: as partidas da dupla contam como mesa rápida.'] },
   { v: '3.62.54', data: '08/12/2026', itens: ['Últimos 10 segundos da sua vez: a faixa fica âmbar, o aviso diz quanto falta e o celular vibra uma vez (se a vibração estiver ligada). Sem vermelho e sem piscar.', 'Revanche: agora são 45 segundos para tocar, com o tempo no próprio botão.', 'Toque em "Pontas" na mesa e veja a conta: cada ponta, a carroça contando dobrado e quanto falta para marcar.', 'As cadeiras da mesa não mostram mais "6 pedras": as pedrinhas e o número embaixo já mostram.', 'Ranking completo das Turmas: a folha sobe do tamanho certo, sem dar pulo.', 'A pedra jogada pousa reta na mesa.'] },
@@ -8080,6 +8084,7 @@ function autoPassMe() {
 // ---- Mesa ampliada, com lupa: toque numa pedra para aumentar ali, arraste para mover, dois dedos para zoom ----
 (function () {
   document.body.insertAdjacentHTML('beforeend', `<div class="zoom" id="zoom" hidden role="dialog" aria-label="Mesa ampliada">
+    <p class="zoom-vez" id="zoomVez" hidden aria-live="off"></p>
     <div class="zoom-area" id="zoomArea"><svg id="zoomSvg" preserveAspectRatio="xMidYMid meet"></svg></div>
     <div class="zoom-bar">
       <button type="button" class="zoom-btn" id="zoomMenos" aria-label="Diminuir">−</button>
@@ -8111,6 +8116,7 @@ function zoomDesenhar() {
   const src = $('#board'), dst = $('#zoomSvg');
   dst.innerHTML = src.innerHTML;
   dst.querySelectorAll('.zone, .emptymsg').forEach(e => e.remove());
+  dst.querySelectorAll('.incoming').forEach(e => e.classList.remove('incoming'));   // 08/12 (auditoria): a pedra que ainda voava não aparecia na mesa ampliada
   let bb = null;
   try { bb = dst.getBBox(); } catch (e) {}
   if (!bb || !bb.width) { dst.setAttribute('viewBox', src.getAttribute('viewBox') || '-3 -3 6 6'); return; }
@@ -8120,8 +8126,23 @@ function zoomDesenhar() {
 function zoomAbrir() {
   if (!G || !G.chain.length || drag) return;
   $('#zoom').classList.remove('sumindo'); $('#zoom').hidden = false; zs = 1; zx = 0; zy = 0; zoomDesenhar(); zoomAplicar();
+  zoomPausar();   // 08/12
 }
-function zoomFechar() { sumir($('#zoom'), 200); zPtr.clear(); zGesto = null; }
+function zoomFechar() { sumir($('#zoom'), 200); zPtr.clear(); zGesto = null; zoomRetomar(); }
+// 08/12 (auditoria: "o timer não pausa com a Mesa ampliada aberta"): no offline (modo torneio), o relógio da sua vez para
+// enquanto a mesa ampliada está aberta. Online ele não pode parar (os outros três esperam): o relógio aparece dentro dela
+// e, nos últimos 10 s, ela fecha sozinha (com o aviso âmbar à vista)
+const ZV = { pausa: null };
+function zoomPausar() {
+  if (mode === 'off' && G && G.torneio && G.phase === 'play' && G.turn === 0 && vezDesde && !dealing && ZV.pausa == null) {
+    ZV.pausa = Math.max(1000, vezDesde + TORNEIO_MS - Date.now()); clearTimeout(timer);
+  }
+}
+function zoomRetomar() {
+  if (ZV.pausa == null) return;
+  const resta = ZV.pausa; ZV.pausa = null;
+  if (mode === 'off' && G && G.torneio && G.phase === 'play' && G.turn === 0) { vezDesde = Date.now() - (TORNEIO_MS - resta); schedule(roboJogaPorVoce, resta); }
+}
 $('#lupa').addEventListener('click', e => { e.stopPropagation(); zoomAbrir(); });
 // 3.38.1 (bug do dono): tocar na ponta para jogar a pedra escolhida também abria a mesa ampliada por cima, e a pedra só
 // aparecia encaixada depois de fechar. Tocar numa ponta (ou com uma pedra escolhida na mão) não abre mais o zoom.
@@ -13002,6 +13023,7 @@ function restanteVez() {
   if (screen !== 'game' || !G || G.phase !== 'play' || G.turn !== 0) return null;
   if (mode === 'on') { const ms = restanteOnline(); return ms == null || !legalMoves(G, 0).length ? null : Math.ceil(ms / 1000); }
   if (!G.torneio || !vezDesde || dealing) return null;
+  if (ZV.pausa != null) return Math.ceil(ZV.pausa / 1000);   // 08/12: parado com a mesa ampliada aberta
   return Math.max(0, Math.ceil((vezDesde + TORNEIO_MS - Date.now()) / 1000));
 }
 // Monte a mesa (offline): liga e desliga
@@ -13045,6 +13067,12 @@ setInterval(() => {
         if (!pr.dataset.vib) { pr.dataset.vib = '1'; try { if (SOM.vib) vibrar(40); } catch (e) {} }
       }
     } else if (pr.dataset.s != null) { delete pr.dataset.s; delete pr.dataset.vib; pr.classList.remove('com-relogio', 'pouco', 'quase', 'quase-tx'); ajustarPrompt(); }
+  }
+  // 08/12 (auditoria): o relógio da sua vez também dentro da mesa ampliada; online, nos últimos 10 s, ela fecha sozinha
+  {
+    const zv = $('#zoomVez'), zab = !!$('#zoom') && !$('#zoom').hidden && !$('#zoom').classList.contains('sumindo'), minha = !!pr && pr.classList.contains('you') && s != null;
+    if (zv) { zv.hidden = !(zab && minha); if (zab && minha) { const t = `Sua vez · ${s} s${ZV.pausa != null ? ' · relógio parado' : ''}`; if (zv.textContent !== t) zv.textContent = t; zv.classList.toggle('quase', s <= 10 && ZV.pausa == null); } }
+    if (zab && minha && mode === 'on' && s > 0 && s <= 10) zoomFechar();
   }
   // 3.41: na mesa online, um anel que esvazia em volta do avatar de quem está na vez (gente; robô joga rápido). 08/12: o tempo todo
   const vez = mode === 'on' && screen === 'game' && G && G.phase === 'play' && G.turn !== 0 ? G.turn : -1;
@@ -20136,7 +20164,7 @@ $('#back').addEventListener('click', e => {
 let rz; window.addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { if (screen === 'game' && G) renderBoard(); }, 80); });
 
 // ---- Começo ----
-const APP_BUILD = '3.62.56-49518b0c';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
+const APP_BUILD = '3.62.57-fbcba94a';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') saveGame(); });
 window.addEventListener('pagehide', saveGame);
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
@@ -23479,6 +23507,46 @@ async function quintaPlacarAbrir() {
   $('#qpFechar').addEventListener('click', closeSheet);
   const fx2 = $('#sheet .folha-x'); if (fx2) fx2.addEventListener('click', closeSheet);
 }
+// ===== 08/12 (auditoria: "Bati!", o "+10" e o aviso de lance da mão ou da partida anterior continuavam na tela) =====
+// A cada mão nova (online e offline) e ao entrar numa mesa, a mesa começa limpa. E o balão que passou da hora (o celular
+// segura o cronômetro com o app em segundo plano) some quando o app volta.
+function limparMesaVisual() {
+  $$('.seat .bubble').forEach(el => el.classList.remove('show', 'reacao', 'galo'));
+  try { Object.keys(bubbleTimers).forEach(k => clearTimeout(bubbleTimers[k])); } catch (e) {}
+  const mf = $('#minhaFala'); if (mf) mf.classList.remove('show');
+  $$('#fL, #fR').forEach(el => { el.classList.remove('go'); el.textContent = ''; });
+}
+const prepDealLimpa = prepDeal;
+prepDeal = function () { try { limparMesaVisual(); const f = $('#feed'); if (f) f.textContent = ''; } catch (e) {} return prepDealLimpa.apply(this, arguments); };
+const showLimpa = show;
+show = function (s) { const antes = screen; const r = showLimpa.apply(this, arguments); try { if (s === 'game' && antes !== 'game') limparMesaVisual(); } catch (e) {} return r; };
+const bubbleHora = bubble;
+bubble = function (p) { const r = bubbleHora.apply(this, arguments); try { const pos = (p - base() + 4) % 4, el = $(`.seat[data-pos="${pos}"] .bubble`); if (el) el.dataset.ate = String(Date.now() + 2600); } catch (e) {} return r; };
+const mostrarReacaoHora = mostrarReacao;
+mostrarReacao = function (pos) { const r = mostrarReacaoHora.apply(this, arguments); try { const el = pos === 0 ? $('#minhaFala') : $(`.seat[data-pos="${pos}"] .bubble`); if (el) el.dataset.ate = String(Date.now() + FALA_MS + 800); } catch (e) {} return r; };
+setInterval(() => { try { const agora = Date.now(); $$('.seat .bubble.show, #minhaFala.show').forEach(el => { if (+el.dataset.ate && agora > +el.dataset.ate) el.classList.remove('show', 'reacao'); }); } catch (e) {} }, 1000);
+// ===== 08/12 (auditoria: "fim de partida online sem tela de resumo"): quem não tocou em Revanche a tempo sai da mesa e ia
+// para a Calçada só com um aviso rápido. Agora, na Calçada, uma janela diz o que aconteceu, com o placar final da partida.
+const receberOnlineRev = receberOnline;
+receberOnline = function (m) {
+  let fim = null;
+  try { if (m && m.t === 'erro' && m.cod === 'revanche' && G && G.result && G.result.score) { const r = G.result; fim = { nos: r.score[0], eles: r.score[1], ganhou: r.matchWinner === 0 }; } } catch (e) {}
+  const r = receberOnlineRev.apply(this, arguments);
+  if (fim) setTimeout(() => {
+    try {
+      if (sheetKind) return;
+      openSheet('info', `<p class="eyebrow">Mesa rápida</p><h2 id="sheetTitle">Você saiu da mesa</h2>
+        <p>O tempo para tocar em <b>Revanche</b> acabou, e a turma seguiu sem você.</p>
+        <p class="rev-fim">Placar final da partida: <b>Nós ${fim.nos} × ${fim.eles} Eles</b>${fim.ganhou ? ' · vocês venceram!' : ''}</p>
+        <button type="button" class="primary" id="revFimJogar" style="width:100%">Jogar de novo na mesa rápida</button>
+        <button type="button" class="secondary" id="revFimOk" style="width:100%;margin-top:8px">Fechar</button>`);
+      $('#revFimOk').addEventListener('click', closeSheet);
+      $('#revFimJogar').addEventListener('click', () => { closeSheet(); track('revanche-perdida-jogar'); try { mesaRapida(true); } catch (e) {} });
+      track('revanche-perdida');
+    } catch (e) {}
+  }, 700);
+  return r;
+};
 window.__iniciou = true;   // 14/11: o script principal chegou ao fim (a tela de abertura confere)
 </script>
 <script>
