@@ -5885,6 +5885,7 @@ const TURMA = 'a turma do bairro';
 // ---- Versões ----
 // A cada publicação: acrescente a nova versão no topo. O build usa este número e o celular de todo mundo se atualiza sozinho.
 const NOVIDADES = [
+  { v: '3.62.74', data: '10/12/2026', itens: ['Dica da Regra das carroças: dois botões, Ligar no jogo offline (já marca a chave) e Ligar na mesa com os amigos (a mesa que você criar já começa com a regra ligada; quem sentar escolhe se aceita).'] },
   { v: '3.62.73', data: '09/12/2026', itens: ['Mesa rápida: o Entrar agora voltou a aparecer sempre que a mão está rolando; você decide se entra já ou espera a próxima mão.'] },
   { v: '3.62.72', data: '09/12/2026', itens: ['Regra das carroças na mesa com os amigos: um toque basta para ligar e para aceitar (a tela muda na hora).', 'Regra das carroças: com cadeira vazia, não diz mais que todos aceitaram; avisa que quem sentar também escolhe.', 'O quadrado de marcar (regra das carroças e modo torneio) ficou bem visível no modo escuro.'] },
   { v: '3.62.71', data: '09/12/2026', itens: ['Regra das carroças mais à vista: no jogo offline, logo abaixo de Monte a mesa; na mesa com os amigos, logo abaixo do número da mesa (quem não criou a mesa vê quando ela está ligada, para aceitar). E é a dica do dia de amanhã.', 'Mesa rápida: ao sentar numa partida já começada, um aviso no topo diz se ela vale inteira e se conta entre as partidas grátis do dia.', 'Mesa rápida: com a mão acabando (menos de 4 pedras na cadeira), o Entrar agora some e você senta na próxima mão, com pedras novas.', 'Na mesa, a troca de jogador (e de parceiro) aparece no topo.', 'Jogo offline: com os dados do app apagados, o cartão mostra Conferindo… até saber quantas partidas grátis você já jogou hoje, em vez de 0.', 'Na volta da conexão ou do segundo plano, a mesa é redesenhada inteira (não aparece mais uma pedra gigante sozinha).', 'Quarta dos Amigos: os riscos de giz do placar aparecem já no lugar certo ao abrir a mesa.', 'Uma janela automática por vez ao abrir o app (dica do dia, dica da semana, convite da Quarta e pesquisa).', 'Área do administrador › Satisfação: a resposta marcada como Teste sai da conta do NPS.'] },
@@ -13362,6 +13363,11 @@ function salaCarrocas() {
   let el = $('#salaCarrocas');
   const v = ON.vista;
   if (screen !== 'sala' || !v || v.fase !== 'espera' || v.publica || v.vs || v.quinta) { if (el) el.hidden = true; return; }
+  // 10/12: veio da dica "Ligar na mesa com os amigos" (nos últimos 15 min): a mesa que você criou já começa com a regra ligada
+  if (v.dono && ON.carrocasAuto && Date.now() - ON.carrocasAuto < 15 * 60000 && !(v.carrocas && v.carrocas.on) && !(v.cad || []).some((c, i) => c && i !== v.minha && !c.bot)) {
+    ON.carrocasAuto = 0;
+    if (mandar({ t: 'carrocas', on: true })) { track('carrocas-online-dica'); v.carrocas = { on: true, valendo: true, humanos: 1, aceitos: 1, recusou: false, meu: true }; setTimeout(() => toast('Regra das carroças ligada nesta mesa. Quem sentar escolhe se aceita.'), 300); }
+  }
   // 09/12 (dono: "deixe mais visível"): logo abaixo do número da mesa. Quem não criou a mesa só vê quando ela está ligada (para aceitar)
   if (!v.dono && !(v.carrocas && v.carrocas.on)) { if (el) el.hidden = true; return; }
   if (!el) {
@@ -20641,7 +20647,7 @@ try { if ('ResizeObserver' in window && $('#boardWrap')) new ResizeObserver(en =
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && screen === 'game' && G) requestAnimationFrame(() => { try { renderBoard(); } catch (e) {} }); });
 
 // ---- Começo ----
-const APP_BUILD = '3.62.73-5621d76c';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
+const APP_BUILD = '3.62.74-d15b7566';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') saveGame(); });
 window.addEventListener('pagehide', saveGame);
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
@@ -23613,7 +23619,7 @@ addEventListener('resize', () => { try { dcVvCaber(); } catch (e) {} });
 // com os planos valendo), 'socio' (só sócio). ate: some depois dessa data. ir: o botão que leva até lá.
 const DICAS_DIA = [
   // 09/12 (dono: "coloque na próxima dica do dia essa feature"): primeira da lista = a próxima dica de todo mundo
-  { id: 'carrocas', t: 'Regra das carroças', x: 'A regra da calçada chegou ao jogo, como opção: quem tem 4 carroças anuncia e, jogando as 4 sem passar, ganha 40. Com 5 ou mais, escolhe misturar de novo ou ficar com 50. Ligue no jogo offline, em Monte a mesa, ou na mesa com os amigos (lá, vale se os 4 aceitarem).', ir: 'carrocas' },
+  { id: 'carrocas', t: 'Regra das carroças', x: 'A regra da calçada chegou ao jogo, como opção: quem tem 4 carroças anuncia e, jogando as 4 sem passar, ganha 40. Com 5 ou mais, escolhe misturar de novo ou ficar com 50. Vale no jogo offline e na mesa com os amigos (lá, se os 4 aceitarem).', ir: 'carrocas', ir2: 'carrocasAmigos' },
   { id: 'rapida', t: 'Mesa rápida', x: 'Em "Jogar com quem estiver online", o jogo junta você com quem está na calçada agora. Se faltar gente, a turma do bairro completa a mesa.', para: 'adulto', ir: 'calcada' },
   { id: 'offline', t: 'Jogo offline', x: 'Você e um parceiro contra dois da turma do bairro, todos no mesmo nível e sem pressa. Funciona até sem internet.', ir: 'offline' },
   { id: 'amigos', t: 'Chame a turma pro dominó', x: 'Em "Jogar com os amigos", crie a mesa e mande o convite pelo WhatsApp. Cada um joga no seu celular, de onde estiver.', ir: 'amigos' },
@@ -23672,7 +23678,13 @@ const DICA_DIA_KEY = 'dmz-dica-dia', DICAS_VISTAS = 'dmz-dicas-vistas';
 const DICA_IR = {
   calcada: ['Ir para a Calçada', () => irAba('calcada')], ranking: ['Ver o ranking', () => irAba('ranking')], perfil: ['Ir para o Perfil', () => irAba('profile')],
   offline: ['Jogar offline', () => { show('home'); setTimeout(() => $('#goOffline').click(), 60); }], amigos: ['Jogar com os amigos', () => show('sala')],
-  carrocas: ['Ligar no jogo offline', () => { show('home'); setTimeout(() => { $('#goOffline').click(); setTimeout(() => { const c = $('#setupCarrocas'); if (c) { c.scrollIntoView({ block: 'center', behavior: 'smooth' }); c.classList.add('foco-dica'); setTimeout(() => c.classList.remove('foco-dica'), 2600); } }, 450); }, 60); }],   // 09/12
+  // 10/12 (dono: "não é somente no offline, é na mesa online dos amigos também"; auditoria: "não marca a chave sozinho"):
+  // dois botões, e cada um já liga a regra (no offline, marca a chave; na mesa com os amigos, liga na mesa que você criar)
+  carrocas: ['Ligar no jogo offline', () => { show('home'); setTimeout(() => { $('#goOffline').click(); setTimeout(() => {
+    const ch = $('#carrocasChk'); if (ch && !ch.checked) ch.click();
+    const c = $('#setupCarrocas'); if (c) { c.scrollIntoView({ block: 'center', behavior: 'smooth' }); c.classList.add('foco-dica'); setTimeout(() => c.classList.remove('foco-dica'), 2600); }
+    toast('Regra das carroças ligada. É só começar!'); }, 450); }, 60); }],
+  carrocasAmigos: ['Ligar na mesa com os amigos', () => { ON.carrocasAuto = Date.now(); show('sala'); setTimeout(() => toast('Crie a mesa: a regra das carroças já entra ligada, e quem sentar escolhe se aceita.'), 400); }],
   aprender: ['Aprender a jogar', () => abrirAprender()], regras: ['Ver as regras', () => $('#howBtn').click()], missoes: ['Ver as missões', () => abrirMissoes()],
   nivel: ['Ver o meu nível', () => abrirNivel()], conquistas: ['Ver as conquistas', () => abrirConquistas('home')], estante: ['Ver a minha estante', () => abrirEstante()],
   turma: ['Ver as Turmas', () => abrirTurma()], campeoes: ['Ver o Hall da Fama', () => abrirCampeoes()], som: ['Som e vibração', () => abrirSom()],
@@ -23703,12 +23715,14 @@ function dicaDoDia() {
   if (!d) { vistas = []; d = boas[0]; }   // passou por todas: começa de novo
   vistas.push(d.id); store.set(DICAS_VISTAS, JSON.stringify(vistas)); store.set(DICA_DIA_KEY, hoje); janelaAutoEm = Date.now();
   try { track('dica-dia-' + d.id); } catch (e) {}
-  const ir = d.ir && DICA_IR[d.ir];
+  const ir = d.ir && DICA_IR[d.ir], ir2 = ir && d.ir2 && DICA_IR[d.ir2];   // 10/12: a dica pode ter dois caminhos
   openSheet('dica', `<p class="eyebrow">💡 Dica do dia</p><h2 id="sheetTitle">${esc(d.t)}</h2>
     <p class="pr-lead">${esc(d.x)}</p>
     ${ir ? `<button type="button" class="primary" id="dicaIr" style="width:100%">${esc(ir[0])}</button>` : ''}
+    ${ir2 ? `<button type="button" class="primary" id="dicaIr2" style="width:100%;margin-top:8px">${esc(ir2[0])}</button>` : ''}
     <button type="button" class="${ir ? 'secondary' : 'primary'}" id="dicaFechar" style="width:100%;margin-top:${ir ? 8 : 6}px">${ir ? 'Agora não' : 'Valeu!'}</button>`);
   if (ir) $('#dicaIr').addEventListener('click', () => { try { track('dica-dia-ir-' + d.id); } catch (e) {} closeSheet(); try { ir[1](); } catch (e) {} });
+  if (ir2) $('#dicaIr2').addEventListener('click', () => { try { track('dica-dia-ir2-' + d.id); } catch (e) {} closeSheet(); try { ir2[1](); } catch (e) {} });
   $('#dicaFechar').addEventListener('click', closeSheet);
   return true;
 }
