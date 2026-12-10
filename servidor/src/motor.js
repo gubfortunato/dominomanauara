@@ -120,18 +120,32 @@ function place(st, t, side) {
 
 function startHand(st) {
   st.handNo++;
-  let redeals = 0, hands, quem = null;   // 24/11: quem tirou as 5 carroças (o aviso diz para todos)
+  distribuir(st, 0, null);
+}
+// 09/12 (dono: "as regras das carroças não estão no regulamento oficial, mas é uma prática dos jogadores locais; opcional se
+// as duas duplas aceitarem"): com a regra das carroças ligada (st.regraCarrocas), quem tira 5 ou mais carroças escolhe:
+// misturar de novo, ou ficar com a mão e a dupla ganha 50 (a mesa toda fica sabendo). E quem tem 4 carroças pode anunciar
+// antes da primeira jogada dele: jogando as 4 sem passar, a dupla ganha 40. Sem a regra, tudo como antes.
+function distribuir(st, redeals, quem) {
+  let hands, q5 = -1;
   for (;;) {
     const d = shuffle(fullSet());
     hands = [d.slice(0, 7), d.slice(7, 14), d.slice(14, 21), d.slice(21, 28)];
     const q = hands.findIndex(h => h.filter(isDbl).length >= 5);
-    if (q >= 0) { redeals++; quem = q; continue; }
+    if (q >= 0 && !st.regraCarrocas) { redeals++; quem = q; continue; }   // 24/11: quem tirou as 5 carroças (o aviso diz para todos)
+    q5 = q;
     break;
   }
   hands.forEach(h => h.sort((x, y) => x[0] - y[0] || x[1] - y[1]));
   Object.assign(st, { hands, chain: [], center: 0, bucho: { U: [], D: [] }, passStreak: [], lastPlayer: null, lastKey: null, donoPonta: {}, ultLado: {},
-    lacks: [[], [], [], []], result: null, phase: 'play', events: [], pedido: null, maoPts: [{}, {}] });
+    lacks: [[], [], [], []], result: null, phase: 'play', events: [], pedido: null, maoPts: [{}, {}], quatro: null, cinco: null });
   if (redeals) st.events.push({ type: 'redeal', n: redeals, p: quem });
+  if (q5 >= 0) { st.phase = 'cinco'; st.cinco = { p: q5 }; st.events.push({ type: 'cinco', p: q5, team: TEAM(q5) }); return; }
+  comecarMao(st);
+}
+function comecarMao(st) {
+  const hands = st.hands;
+  if (st.regraCarrocas) st.quatro = hands.map(h => h.filter(isDbl).length === 4 ? { anunciou: false, agiu: false, jogadas: 0, perdeu: false, valeu: false } : null);
   const ns = st.nextStart;
   if (ns.mode === 'sena') {
     st.turn = hands.findIndex(h => h.some(t => t[0] === 6 && t[1] === 6));
@@ -149,6 +163,31 @@ function startHand(st) {
     st.events.push({ type: 'start', p: b, mode: 'carroca' });
   }
 }
+// 5 carroças: ficar (a dupla ganha 50 e a mão começa) ou misturar de novo (a mão é distribuída outra vez)
+function escolherCinco(st, p, ficar) {
+  if (st.phase !== 'cinco' || !st.cinco || st.cinco.p !== p) return false;
+  if (!ficar) { distribuir(st, 1, p); return true; }
+  st.events = []; st.cinco = null; st.phase = 'play';
+  addScore(st, TEAM(p), 50, 'cinco');
+  st.events.push({ type: 'cincoFicou', p, team: TEAM(p), pts: 50 });
+  comecarMao(st);
+  return true;
+}
+// 4 carroças: anuncia antes da primeira jogada (ou passe) dele na mão
+function anunciarQuatro(st, p) {
+  const q = st.quatro && st.quatro[p];
+  if (st.phase !== 'play' || !q || q.anunciou || q.agiu) return false;
+  q.anunciou = true;
+  st.events = [{ type: 'quatroAnuncio', p, team: TEAM(p) }];
+  return true;
+}
+// os robôs com 4 carroças anunciam logo no começo da mão (junto com os avisos da saída)
+function anunciarRobos(st, ehRobo) {
+  if (!st.quatro || st.phase !== 'play') return 0;
+  let n = 0;
+  st.quatro.forEach((q, p) => { if (q && !q.anunciou && !q.agiu && ehRobo(p)) { q.anunciou = true; n++; (st.events || (st.events = [])).push({ type: 'quatroAnuncio', p, team: TEAM(p) }); } });
+  return n;
+}
 
 function anyoneCanPlay(st) { for (let q = 0; q < 4; q++) if (legalMoves(st, q).length) return true; return false; }
 
@@ -165,6 +204,9 @@ function applyMove(st, p, mv) {
   // modo torneio: o ponto fica esperando a dupla pedir
   if (pts) { if (st.pedirPonto) st.pedido = { team: TEAM(p), pts, p }; else addScore(st, TEAM(p), pts, 'mesa'); }
   st.events.push({ type: 'play', p, t, pts, team: TEAM(p), side: mv.side, pedir: !!(pts && st.pedirPonto) });
+  // 09/12 (regra das carroças): anunciou 4 carroças e jogou as 4 sem passar: +40 para a dupla
+  const q4 = st.quatro && st.quatro[p];
+  if (q4) { q4.agiu = true; if (isDbl(t)) q4.jogadas++; if (q4.anunciou && !q4.perdeu && !q4.valeu && q4.jogadas >= 4) { q4.valeu = true; addScore(st, TEAM(p), 40, 'quatro'); st.events.push({ type: 'quatro', p, team: TEAM(p), pts: 40 }); } }
   if (!st.hands[p].length) {
     if (st.pedido) { addScore(st, st.pedido.team, st.pedido.pts, 'mesa'); st.pedido = null; }   // na batida, o ponto da última pedra vale direto
     const carroca = isDbl(t);
@@ -187,6 +229,8 @@ function applyMove(st, p, mv) {
 function applyPass(st, p) {
   st.events = [];
   expirarPonto(st);
+  const q4 = st.quatro && st.quatro[p];   // 09/12 (regra das carroças): anunciou 4 carroças e passou antes de jogar as 4: perde os 40
+  if (q4) { q4.agiu = true; if (q4.anunciou && !q4.perdeu && !q4.valeu) { q4.perdeu = true; st.events.push({ type: 'quatroPerdeu', p, team: TEAM(p) }); } }
   for (const e of openEnds(st)) if (!st.lacks[p].includes(e.v)) st.lacks[p].push(e.v);
   // O passe vale 20 para a dupla de quem jogou por último. Se quem passa é parceiro de quem jogou, ninguém marca.
   const lp = st.lastPlayer, team = TEAM(lp);
@@ -259,7 +303,7 @@ function nextHand(st) {
   const r = st.result;
   if (r && r.matchWinner != null) {
     // Jogo novo e partida nova (depois dos 200) começam com a carroça de sena.
-    if (r.gameWinner != null) { const fresh = newGame(st.names); fresh.torneio = st.torneio; if (st.alvo) fresh.alvo = st.alvo; if (st.vence) fresh.vence = st.vence; Object.keys(st).forEach(k => delete st[k]); Object.assign(st, fresh); }
+    if (r.gameWinner != null) { const fresh = newGame(st.names); fresh.torneio = st.torneio; fresh.regraCarrocas = st.regraCarrocas; if (st.alvo) fresh.alvo = st.alvo; if (st.vence) fresh.vence = st.vence; Object.keys(st).forEach(k => delete st[k]); Object.assign(st, fresh); }
     else { st.partida++; st.score = [0, 0]; st.handNo = 0; st.nextStart = { mode: 'sena' }; }
   }
   startHand(st);
@@ -598,4 +642,5 @@ function nomeGenerico(nome) {
 // 03/11 (pedido do dono): a turma do bairro mistura a galera nova com os da calçada de sempre (os mesmos nomes do app)
 const BOT_NAMES = ["Kauã", "Yasmin", "Ryan", "Tainá", "Davi", "Duda", "Juninho", "Ketlen", "Vitinho", "Bia", "Kadu", "Lari", "Biel", "Gabi", "Léo", "Rayssa", "Igor", "Maju", "Caio", "Nanda", "Kaique", "Iara", "Thaís", "Tonhão", "Piaba", "Curica", "Lucinha", "Mané", "Raimundo", "Socorro", "Nonato", "Tião", "Conceição", "Bené", "Rosinha"];
 export { PESOS_BASE };   // 13/11
+export { escolherCinco, anunciarQuatro, anunciarRobos };   // 09/12: regra das carroças
 export { TEAM, TARGET, tkey, isDbl, pips, newGame, startHand, legalMoves, applyMove, applyPass, nextHand, botChoose, botForte, reacaoRobo, openEnds, tableSum, nomeOfensivo, nomeGenerico, BOT_NAMES, pedirPonto };

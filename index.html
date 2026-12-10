@@ -1293,6 +1293,14 @@ html.recarregando body{opacity:0;transition:opacity .25s ease-in}
 .torneio-op input{width:22px;height:22px;accent-color:#9b5414;margin:0}
 .torneio-op b{display:block;font-size:17px}
 .torneio-op small{display:block;font-size:14.5px;color:var(--muted);line-height:1.35}
+.carrocas-op{display:grid;gap:8px;margin-top:10px}   /* 09/12: regra das carroças na sala */
+.carrocas-op .ca-aceite{display:grid;gap:8px;padding:10px 12px;border-radius:14px;background:var(--bg-2);border:1.5px dashed var(--line)}
+.carrocas-op .ca-aceite p{margin:0;font-size:14px;font-weight:700}
+.carrocas-op .fo-seg{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.carrocas-op .fo-seg button{min-height:44px;padding:8px 6px;border-radius:12px;border:1.5px solid var(--line);background:transparent;color:var(--fg);font:inherit;font-weight:700;font-size:15px;cursor:pointer}
+.carrocas-op .fo-seg button[aria-pressed="true"]{background:#9b5414;border-color:#9b5414;color:#fff}
+.cinco-op{display:grid;gap:10px;margin-top:14px}
+.cinco-op button{width:100%}
 .torneio-op .to-chk{display:grid;place-items:center;width:22px;height:22px;border-radius:6px;border:2px solid var(--line);font-weight:900;color:#fff}
 .torneio-op.ligado{border-color:#c98a3a}
 .torneio-op.ligado .to-chk{background:#9b5414;border-color:#9b5414}
@@ -5174,18 +5182,32 @@ function place(st, t, side) {
 
 function startHand(st) {
   st.handNo++;
-  let redeals = 0, hands, quem = null;   // 24/11: quem tirou as 5 carroças (o aviso diz para todos)
+  distribuir(st, 0, null);
+}
+// 09/12 (dono: "as regras das carroças não estão no regulamento oficial, mas é uma prática dos jogadores locais; opcional se
+// as duas duplas aceitarem"): com a regra das carroças ligada (st.regraCarrocas), quem tira 5 ou mais carroças escolhe:
+// misturar de novo, ou ficar com a mão e a dupla ganha 50 (a mesa toda fica sabendo). E quem tem 4 carroças pode anunciar
+// antes da primeira jogada dele: jogando as 4 sem passar, a dupla ganha 40. Sem a regra, tudo como antes.
+function distribuir(st, redeals, quem) {
+  let hands, q5 = -1;
   for (;;) {
     const d = shuffle(fullSet());
     hands = [d.slice(0, 7), d.slice(7, 14), d.slice(14, 21), d.slice(21, 28)];
     const q = hands.findIndex(h => h.filter(isDbl).length >= 5);
-    if (q >= 0) { redeals++; quem = q; continue; }
+    if (q >= 0 && !st.regraCarrocas) { redeals++; quem = q; continue; }   // 24/11: quem tirou as 5 carroças (o aviso diz para todos)
+    q5 = q;
     break;
   }
   hands.forEach(h => h.sort((x, y) => x[0] - y[0] || x[1] - y[1]));
   Object.assign(st, { hands, chain: [], center: 0, bucho: { U: [], D: [] }, passStreak: [], lastPlayer: null, lastKey: null, donoPonta: {}, ultLado: {},
-    lacks: [[], [], [], []], result: null, phase: 'play', events: [], pedido: null, maoPts: [{}, {}] });
+    lacks: [[], [], [], []], result: null, phase: 'play', events: [], pedido: null, maoPts: [{}, {}], quatro: null, cinco: null });
   if (redeals) st.events.push({ type: 'redeal', n: redeals, p: quem });
+  if (q5 >= 0) { st.phase = 'cinco'; st.cinco = { p: q5 }; st.events.push({ type: 'cinco', p: q5, team: TEAM(q5) }); return; }
+  comecarMao(st);
+}
+function comecarMao(st) {
+  const hands = st.hands;
+  if (st.regraCarrocas) st.quatro = hands.map(h => h.filter(isDbl).length === 4 ? { anunciou: false, agiu: false, jogadas: 0, perdeu: false, valeu: false } : null);
   const ns = st.nextStart;
   if (ns.mode === 'sena') {
     st.turn = hands.findIndex(h => h.some(t => t[0] === 6 && t[1] === 6));
@@ -5203,6 +5225,31 @@ function startHand(st) {
     st.events.push({ type: 'start', p: b, mode: 'carroca' });
   }
 }
+// 5 carroças: ficar (a dupla ganha 50 e a mão começa) ou misturar de novo (a mão é distribuída outra vez)
+function escolherCinco(st, p, ficar) {
+  if (st.phase !== 'cinco' || !st.cinco || st.cinco.p !== p) return false;
+  if (!ficar) { distribuir(st, 1, p); return true; }
+  st.events = []; st.cinco = null; st.phase = 'play';
+  addScore(st, TEAM(p), 50, 'cinco');
+  st.events.push({ type: 'cincoFicou', p, team: TEAM(p), pts: 50 });
+  comecarMao(st);
+  return true;
+}
+// 4 carroças: anuncia antes da primeira jogada (ou passe) dele na mão
+function anunciarQuatro(st, p) {
+  const q = st.quatro && st.quatro[p];
+  if (st.phase !== 'play' || !q || q.anunciou || q.agiu) return false;
+  q.anunciou = true;
+  st.events = [{ type: 'quatroAnuncio', p, team: TEAM(p) }];
+  return true;
+}
+// os robôs com 4 carroças anunciam logo no começo da mão (junto com os avisos da saída)
+function anunciarRobos(st, ehRobo) {
+  if (!st.quatro || st.phase !== 'play') return 0;
+  let n = 0;
+  st.quatro.forEach((q, p) => { if (q && !q.anunciou && !q.agiu && ehRobo(p)) { q.anunciou = true; n++; (st.events || (st.events = [])).push({ type: 'quatroAnuncio', p, team: TEAM(p) }); } });
+  return n;
+}
 
 function anyoneCanPlay(st) { for (let q = 0; q < 4; q++) if (legalMoves(st, q).length) return true; return false; }
 
@@ -5219,6 +5266,9 @@ function applyMove(st, p, mv) {
   // modo torneio: o ponto fica esperando a dupla pedir
   if (pts) { if (st.pedirPonto) st.pedido = { team: TEAM(p), pts, p }; else addScore(st, TEAM(p), pts, 'mesa'); }
   st.events.push({ type: 'play', p, t, pts, team: TEAM(p), side: mv.side, pedir: !!(pts && st.pedirPonto) });
+  // 09/12 (regra das carroças): anunciou 4 carroças e jogou as 4 sem passar: +40 para a dupla
+  const q4 = st.quatro && st.quatro[p];
+  if (q4) { q4.agiu = true; if (isDbl(t)) q4.jogadas++; if (q4.anunciou && !q4.perdeu && !q4.valeu && q4.jogadas >= 4) { q4.valeu = true; addScore(st, TEAM(p), 40, 'quatro'); st.events.push({ type: 'quatro', p, team: TEAM(p), pts: 40 }); } }
   if (!st.hands[p].length) {
     if (st.pedido) { addScore(st, st.pedido.team, st.pedido.pts, 'mesa'); st.pedido = null; }   // na batida, o ponto da última pedra vale direto
     const carroca = isDbl(t);
@@ -5241,6 +5291,8 @@ function applyMove(st, p, mv) {
 function applyPass(st, p) {
   st.events = [];
   expirarPonto(st);
+  const q4 = st.quatro && st.quatro[p];   // 09/12 (regra das carroças): anunciou 4 carroças e passou antes de jogar as 4: perde os 40
+  if (q4) { q4.agiu = true; if (q4.anunciou && !q4.perdeu && !q4.valeu) { q4.perdeu = true; st.events.push({ type: 'quatroPerdeu', p, team: TEAM(p) }); } }
   for (const e of openEnds(st)) if (!st.lacks[p].includes(e.v)) st.lacks[p].push(e.v);
   // O passe vale 20 para a dupla de quem jogou por último. Se quem passa é parceiro de quem jogou, ninguém marca.
   const lp = st.lastPlayer, team = TEAM(lp);
@@ -5313,7 +5365,7 @@ function nextHand(st) {
   const r = st.result;
   if (r && r.matchWinner != null) {
     // Jogo novo e partida nova (depois dos 200) começam com a carroça de sena.
-    if (r.gameWinner != null) { const fresh = newGame(st.names); fresh.torneio = st.torneio; if (st.alvo) fresh.alvo = st.alvo; if (st.vence) fresh.vence = st.vence; Object.keys(st).forEach(k => delete st[k]); Object.assign(st, fresh); }
+    if (r.gameWinner != null) { const fresh = newGame(st.names); fresh.torneio = st.torneio; fresh.regraCarrocas = st.regraCarrocas; if (st.alvo) fresh.alvo = st.alvo; if (st.vence) fresh.vence = st.vence; Object.keys(st).forEach(k => delete st[k]); Object.assign(st, fresh); }
     else { st.partida++; st.score = [0, 0]; st.handNo = 0; st.nextStart = { mode: 'sena' }; }
   }
   startHand(st);
@@ -5823,6 +5875,7 @@ const TURMA = 'a turma do bairro';
 // ---- Versões ----
 // A cada publicação: acrescente a nova versão no topo. O build usa este número e o celular de todo mundo se atualiza sozinho.
 const NOVIDADES = [
+  { v: '3.62.70', data: '09/12/2026', itens: ['Regra das carroças (opcional, da calçada): no jogo offline, liga em Novo jogo; na mesa com os amigos, o dono liga na sala e vale só se os 4 tocarem em Aceito.', 'Com a regra ligada: quem tem 4 carroças toca em Anunciar 4 carroças antes de jogar e ganha 40 quando joga a 4ª sem ter passado (passou antes, perde os 40).', 'Com a regra ligada: quem tira 5 ou mais carroças escolhe Misturar de novo ou Ficar e ganhar 50; ficando, a mesa toda é avisada.', 'A mesa rápida, a Quinta das Duplas e os desafios continuam com a regra oficial.'] },
   { v: '3.62.69', data: '09/12/2026', itens: ['Os avisos rápidos (galo, batida, pontos, "Você passou") voltaram para o meio da mesa, como antes.'] },
   { v: '3.62.68', data: '09/12/2026', itens: ['Sem conexão na mesa online: o aviso voltou a ser curto, numa linha só ("Sem conexão. Tentando de novo…"). Numa partida com gente, uma mensagem logo abaixo lembra, uma vez, que voltando antes de a partida acabar não conta derrota.'] },
   { v: '3.62.67', data: '09/12/2026', itens: ['Reagir: as 12 frases mais usadas nas mesas ficam em cima, e as outras em "Mais frases". No Papo de mesa, as mais usadas vêm primeiro.', 'Os avisos rápidos (galo, batida, pontos, "Você passou", 5 carroças) aparecem no alto da mesa, por cima da fileira dos jogadores, sem cobrir as pedras.', 'Sem conexão no meio de uma partida com gente: o aviso lembra que, voltando antes de a partida acabar, não conta derrota. A explicação do ranking também diz isso.'] },
@@ -7211,7 +7264,7 @@ function gameShare() {
 $('#startOffline').addEventListener('click', () => {
   const [partner, left, right] = SEL.map(id => $(id).value);
   mode = 'off'; seatMe = 0;
-  offSt = newGame([me, left, partner, right]); offSt.torneio = torneioLigado(); startHand(offSt); G = offSt;
+  offSt = newGame([me, left, partner, right]); offSt.torneio = torneioLigado(); offSt.regraCarrocas = carrocasLigada(); startHand(offSt); G = offSt;
   saveGame(); track('jogo-novo'); avisosJogou();
   endDrag(); closeSheet(); prepDeal(); show('game');
   const g0 = G; setTimeout(() => { if (G === g0) runDeal(() => { announce(); proceed(); }); }, 460);
@@ -8920,6 +8973,8 @@ function girar(J, s) {
   if (J.nextStart && J.nextStart.player != null) G2.nextStart = Object.assign({}, J.nextStart, { player: P(J.nextStart.player) });
   G2.passStreak = (J.passStreak || []).map(ev);
   if (J.pedido) G2.pedido = Object.assign({}, J.pedido, { p: P(J.pedido.p), team: T(J.pedido.team) });
+  if (J.quatro) G2.quatro = rot(J.quatro);   // 09/12: regra das carroças
+  if (J.cinco) G2.cinco = Object.assign({}, J.cinco, { p: P(J.cinco.p) });
   G2.events = (J.events || []).map(ev);
   if (J.result) {
     const r = ev(J.result);
@@ -9217,7 +9272,8 @@ function entrarNoJogoOnline(m, comecou) {
   G = girar(m.jogo, m.minha); ON.seq = m.seq;
   endDrag(); closeSheet();
   if (comecou) { track('mesa-online-jogo'); avisosJogou(); }
-  const novaMao = G.phase === 'play' && !G.chain.length;
+  if (comecou && m.carrocas && m.carrocas.on) setTimeout(() => toast(m.carrocas.valendo ? 'Valendo a regra das carroças nesta mesa.' : 'Regra das carroças: nem todos aceitaram. A partida vai com a regra oficial.'), 900);   // 09/12
+  const novaMao = (G.phase === 'play' && !G.chain.length) || G.phase === 'cinco';   // 09/12
   if (novaMao) prepDeal();
   show('game'); setFeed();
   const g0 = G;
@@ -9239,7 +9295,7 @@ function aplicarJogo(m) {
   ON.seq = m.seq;
   // a festa de fim de partida aparece uma vez só
   if (ant.result && novo.result && ant.result.festaVista && ant.result.handNo === novo.result.handNo && ant.result.partida === novo.result.partida) novo.result.festaVista = true;
-  const novaMao = novo.handNo !== ant.handNo || novo.partida !== ant.partida || (ant.phase === 'handEnd' && novo.phase === 'play');
+  const novaMao = novo.handNo !== ant.handNo || novo.partida !== ant.partida || (ant.phase === 'handEnd' && novo.phase === 'play') || (ant.phase === 'cinco' && (novo.events || []).some(e => e.type === 'redeal'));   // 09/12
   G = novo;
   if (novaMao) {
     clearTimeout(timer); closeSheet(); endDrag(); ON.otimista = null;
@@ -13240,6 +13296,81 @@ function restanteVez() {
   const chk = $('#torneioChk'); chk.checked = torneioLigado();
   chk.addEventListener('change', () => { store.set(TORKEY, chk.checked ? '1' : '0'); track('torneio-' + (chk.checked ? 'liga' : 'desliga')); });
 })();
+// ===== 09/12 (dono: "as regras das carroças não estão no regulamento oficial, mas é uma prática dos jogadores locais. Podemos
+// fazer como opcional se as duas duplas aceitarem"): regra das carroças. Offline: liga ao montar a mesa. Mesa com os amigos:
+// quem criou liga na sala e cada um aceita. Mesa rápida: sempre a regra oficial. =====
+const CARROCAS_KEY = 'dmz-regra-carrocas';
+function carrocasLigada() { return store.get(CARROCAS_KEY) === '1'; }
+(function () {
+  const alvo = $('#startOffline'); if (!alvo) return;
+  alvo.insertAdjacentHTML('beforebegin', `<label class="torneio-op" id="setupCarrocas"><input type="checkbox" id="carrocasChk">
+    <span><b>Regra das carroças</b><small>Da calçada, fora do regulamento: 4 carroças anunciadas e jogadas sem passar valem 40; com 5 ou mais, você escolhe misturar de novo ou ficar e ganhar 50</small></span></label>`);
+  const chk = $('#carrocasChk'); chk.checked = carrocasLigada();
+  chk.addEventListener('change', () => { store.set(CARROCAS_KEY, chk.checked ? '1' : '0'); track('carrocas-' + (chk.checked ? 'liga' : 'desliga')); });
+})();
+function podeAnunciarQuatro() { const q = G && G.regraCarrocas && G.phase === 'play' && !dealing && G.quatro && seatMe != null ? G.quatro[seatMe] : null; return !!(q && !q.anunciou && !q.agiu); }
+(function () {
+  const head = $('.me-head'); if (!head) return;
+  head.insertAdjacentHTML('beforeend', '<button type="button" class="pedir-ponto quatro-btn" id="quatroBtn" hidden>📣 Anunciar 4 carroças</button>');
+  $('#quatroBtn').addEventListener('click', () => {
+    if (!podeAnunciarQuatro()) return;
+    track('quatro-anuncio'); $('#quatroBtn').hidden = true;
+    if (mode === 'on') { mandar({ t: 'anunciar4' }); return; }
+    if (anunciarQuatro(G, seatMe)) { announce(); render(); }
+  });
+})();
+function abrirCinco() {
+  if (!G || G.phase !== 'cinco' || !G.cinco || G.cinco.p !== seatMe || dealing || sheetKind === 'cinco') return;
+  openSheet('cinco', `<p class="eyebrow">Regra das carroças</p><h2 id="sheetTitle">Você tirou 5 carroças!</h2>
+    <p class="sub">Escolha: misturar as pedras de novo para todos, ou ficar com essa mão e a sua dupla ganha <b>50 pontos</b>. Ficando, a mesa toda fica sabendo.</p>
+    <div class="cinco-op"><button type="button" class="primary" id="cincoFicar">Ficar e ganhar 50</button><button type="button" class="secondary" id="cincoMisturar">Misturar de novo</button></div>
+    ${mode === 'on' ? '<p class="note">Sem escolha em 20 s, as pedras são misturadas de novo.</p>' : ''}`);
+  $('#cincoFicar').addEventListener('click', () => escolherCincoMeu(true));
+  $('#cincoMisturar').addEventListener('click', () => escolherCincoMeu(false));
+}
+function escolherCincoMeu(ficar) {
+  closeSheet(); track('cinco-' + (ficar ? 'ficar' : 'misturar'));
+  if (mode === 'on') { mandar({ t: 'cinco', ficar }); return; }
+  if (!G || G.phase !== 'cinco' || !escolherCinco(G, 0, ficar)) return;
+  if ((G.events || []).some(e => e.type === 'redeal')) { saveGame(); prepDeal(); render(); runDeal(() => { announce(); proceed(); }); }
+  else { announce(); proceed(); }
+}
+// a escolha das 5 carroças abre sozinha (e de novo, se a folha for fechada sem escolher); o botão de anunciar aparece na hora certa
+setInterval(() => {
+  try {
+    const b = $('#quatroBtn'); if (b) b.hidden = !(screen === 'game' && podeAnunciarQuatro());
+    if (screen === 'game' && G && G.phase === 'cinco' && G.cinco && G.cinco.p === seatMe && !dealing && !sheetKind) abrirCinco();
+  } catch (e) {}
+}, 400);
+// sala da mesa com os amigos: quem criou liga; cada um aceita ou não
+function salaCarrocas() {
+  let el = $('#salaCarrocas');
+  const v = ON.vista;
+  if (screen !== 'sala' || !v || v.fase !== 'espera' || v.publica || v.vs || v.quinta) { if (el) el.hidden = true; return; }
+  if (!el) {
+    ($('#salaFormato') || $('#salaTorneio') || $('#salaPedraPick')).insertAdjacentHTML('afterend', '<div class="carrocas-op" id="salaCarrocas"></div>');
+    el = $('#salaCarrocas');
+    el.addEventListener('click', e => {
+      const b = e.target.closest('button[data-c]'); const w = ON.vista; if (!b || !w) return;
+      if (b.dataset.c === 'liga') {
+        if (!w.dono) { toast('Quem criou a mesa liga ou desliga a regra das carroças.'); return; }
+        const on = !(w.carrocas && w.carrocas.on);
+        if (mandar({ t: 'carrocas', on })) track('carrocas-online-' + (on ? 'liga' : 'desliga'));
+        return;
+      }
+      if (mandar({ t: 'carrocasAceito', sim: b.dataset.c === 'sim' })) track('carrocas-aceite-' + b.dataset.c);
+    });
+  }
+  const k = v.carrocas, on = !!(k && k.on);
+  el.hidden = false;
+  let h = `<button type="button" class="torneio-op sala${on ? ' ligado' : ''}" data-c="liga"><span class="to-chk" aria-hidden="true">${on ? '✓' : ''}</span><span><b>Regra das carroças ${on ? 'ligada' : 'desligada'}</b><small>Da calçada, fora do regulamento: 4 carroças anunciadas e jogadas sem passar valem 40; com 5 ou mais, quem tirou escolhe misturar de novo ou ficar e ganhar 50.${v.dono ? ' Só vale se todos aceitarem.' : ' Quem criou a mesa liga.'}</small></span></button>`;
+  if (on && k.humanos != null) {
+    const todos = k.aceitos === k.humanos;
+    h += `<div class="ca-aceite"><p>${k.recusou ? 'Alguém não aceitou: a partida vai com a regra oficial.' : todos ? `Todos aceitaram: a regra vale nesta mesa.` : `${k.aceitos} de ${k.humanos} aceitaram. Só vale se todos aceitarem.`}</p>`
+      + (v.minha >= 0 && !v.dono ? `<div class="fo-seg" role="group" aria-label="Aceita a regra das carroças?"><button type="button" data-c="sim" aria-pressed="${k.meu === true}">Aceito</button><button type="button" data-c="nao" aria-pressed="${k.meu === false}">Não aceito</button></div>` : '') + '</div>';
+  }
+  el.innerHTML = h;
+}
 // Na mesa: botão "Pedir ponto" e o relógio da sua vez
 (function () {
   const head = $('.me-head'); if (!head) return;
@@ -13418,7 +13549,7 @@ function salaFormato() {
     + `<small>${alvo < 200 ? 'Partida até ' + alvo + ' não conta para o ranking nem para o Desafio.' : 'Vale para o ranking e para o Desafio.'}${v.dono ? '' : ' Quem criou a mesa escolhe.'}</small>`;
 }
 const renderSalaTorneio = renderSala;
-renderSala = function () { renderSalaTorneio(); try { salaTorneio(); } catch (e) {} try { salaFormato(); } catch (e) {} };
+renderSala = function () { renderSalaTorneio(); try { salaTorneio(); } catch (e) {} try { salaFormato(); } catch (e) {} try { salaCarrocas(); } catch (e) {} };
 
 // ===== Ganha-chama (mesa com os amigos) =====
 // Mesa cheia: quem chega entra na fila. No fim de cada partida, a dupla que perdeu vai para o fim da fila e os
@@ -14219,6 +14350,10 @@ function emocao(evs) {
         carimbo(`<b>${ev.carroca ? 'BATEU DE<br>CARROÇA!' : 'BATEU!'}</b><small>${esc(nome(ev.p))}</small>`, (meu ? 'nos' : 'eles') + ' batida');
         tremerMesa(); if (meu) vibrar(ev.carroca ? [60, 50, 60, 50, 120] : [80, 60, 80]);
       }, 900);
+    }
+    if (ev.type === 'quatro' || ev.type === 'cincoFicou') {   // 09/12: regra das carroças
+      const meu = ev.team === nos;
+      setTimeout(() => { carimbo(`<b>${ev.type === 'quatro' ? '4' : '5'} CARROÇAS!</b><small>${esc(nome(ev.p))} · +${ev.pts}</small>`, meu ? 'nos' : 'eles'); if (meu) vibrar([40, 60, 40]); }, 400);
     }
     if (ev.type === 'play' && ev.pts >= 20 && !ev.pedir) {
       const fala = ev.pts >= 40 ? 'Telezé!' : ev.pts >= 30 ? 'Vô mermo!' : 'Chibata!';
@@ -19534,6 +19669,11 @@ function describe(ev) {
     case 'pontoErrado': return `${n} pediu ponto sem ter: +20 para ${teamName(ev.team)}`;
     case 'pontoPerdido': return `Ninguém pediu o ponto: ${ev.pts} perdidos`;
     case 'redeal': return ev.p != null && G.names && G.names[ev.p] ? `${who(ev.p)} tirou 5 carroças: pedras misturadas de novo` : 'Mão com 5 carroças: pedras misturadas de novo';
+    case 'cinco': return ev.p === seatMe ? 'Você tirou 5 carroças: escolha misturar de novo ou ficar e ganhar 50' : `${n} tirou 5 carroças e está escolhendo: misturar de novo ou ficar e ganhar 50`;   // 09/12: regra das carroças
+    case 'cincoFicou': return `${n} ficou com as 5 carroças: +50 para ${teamName(ev.team)}`;
+    case 'quatroAnuncio': return `${n} anunciou 4 carroças: jogando as 4 sem passar, +40`;
+    case 'quatro': return `${n} jogou as 4 carroças sem passar: +40 para ${teamName(ev.team)}`;
+    case 'quatroPerdeu': return `${n} passou antes de jogar as 4 carroças: perdeu os 40`;
     case 'start':
       if (ev.mode === 'sena') return `${sai} com a carroça de sena`;
       if (ev.mode === 'carroca') return `${sai} com uma carroça`;
@@ -19571,6 +19711,8 @@ function announce() {
     if (ev.type === 'pass') { if (!ev.voided && ev.pts) floatPts(ev.team, '+20'); bubble(ev.p, falaPasse(ev.p)); }
     if (ev.type === 'galo') { floatPts(ev.team, '+50'); bubble(ev.p, 'Galo!', true); }
     if (ev.type === 'semCarroca') floatPts(ev.team, '+20');
+    if (ev.type === 'quatroAnuncio') bubble(ev.p, '4 carroças!');   // 09/12
+    if (ev.type === 'quatro' || ev.type === 'cincoFicou') floatPts(ev.team, '+' + ev.pts);
     if (ev.type === 'batida') bubble(ev.p, falaBati(ev.p));
     if (ev.type === 'garagem' && ev.pts) floatPts(ev.team, '+' + ev.pts);
     if ((ev.type === 'batida' || ev.type === 'fechado') && ev.pts) floatPts(ev.team, '+' + ev.pts);
@@ -19641,6 +19783,7 @@ function renderPrompt() {
       if (!dealing && mv.length && G.chain.length) { try { const s = restanteVez(); if (s != null && s > 0 && s <= 10) txt = textoQuase(s) || txt; } catch (e) {} }   // 08/12
     } else txt = dealing ? dealPhase : `Vez de ${who(G.turn)}`;
   } else if (G.phase === 'handEnd') txt = 'Fim da mão';
+  else if (G.phase === 'cinco' && G.cinco) { you = G.cinco.p === seatMe; txt = you ? 'Você tirou 5 carroças: escolha' : `${who(G.cinco.p)} tirou 5 carroças e está escolhendo…`; }   // 09/12
   if (dealing) you = false;
   el.textContent = txt; el.classList.toggle('you', you);
   const pb = $('#passBtn');
@@ -20117,7 +20260,15 @@ function proceed() {
   render();
   const sp = SPEEDS[speed];
   if (G.phase === 'handEnd') { schedule(showResult, sp.end); return; }
+  // 09/12 (regra das carroças): quem tirou 5 carroças escolhe (o robô fica com elas e os 50)
+  if (G.phase === 'cinco' && G.cinco) {
+    const q = G.cinco.p;
+    if (q === 0) { abrirCinco(); return; }
+    schedule(() => { escolherCinco(G, q, true); anunciarRobos(G, k => k !== 0); announce(); proceed(); }, 1800);
+    return;
+  }
   if (G.phase !== 'play') return;
+  if (G.regraCarrocas && G.quatro) { const n0 = (G.events || []).length; if (anunciarRobos(G, k => k !== 0)) { G.events.slice(n0).forEach(e => bubble(e.p, '4 carroças!')); setFeed(); } }   // 09/12: o robô com 4 carroças anuncia no começo
   const p = G.turn, moves = legalMoves(G, p);
   if (p === 0) {
     if (G.chain.length && !moves.length) schedule(autoPassMe, 700);
@@ -20317,7 +20468,7 @@ function showResult() {
         : `<div class="rv rv-bateu"><span class="who">${esc(who(p))}</span>${seloBateu(p)}</div>`).join('') + '</div>';
   }).join('') : '';
   // 24/11 (sugestão de jogador): de onde vieram os pontos de cada dupla nesta mão (servidor antigo ou jogo guardado: não mostra)
-  const CAT_PTS = [['mesa', 'Pontas'], ['passe', 'Passes'], ['galo', 'Galo'], ['batida', 'Batida de carroça'], ['garagem', 'Garagem'], ['fechado', 'Jogo fechado'], ['semCarroca', 'Sem carroça na saída'], ['pontoErrado', 'Ponto pedido sem ter']];
+  const CAT_PTS = [['mesa', 'Pontas'], ['passe', 'Passes'], ['galo', 'Galo'], ['batida', 'Batida de carroça'], ['garagem', 'Garagem'], ['fechado', 'Jogo fechado'], ['semCarroca', 'Sem carroça na saída'], ['pontoErrado', 'Ponto pedido sem ter'], ['quatro', '4 carroças'], ['cinco', '5 carroças']];
   const mp = Array.isArray(G.maoPts) && G.maoPts.length === 2 ? G.maoPts : null;
   const pontosMao = mp ? `<div class="rv-pontos"><p class="rv-pk">Pontos desta mão</p>` + [L, R].map(t => {
     const o = mp[t] || {}, l = CAT_PTS.filter(([k]) => o[k]), tot = l.reduce((s, [k]) => s + o[k], 0);
@@ -20361,6 +20512,7 @@ const RULES_HTML = `  <p class="eyebrow">Como se joga</p><h2 id="sheetTitle">Reg
     <li><b>Garagem:</b> quando alguém bate, os pontos que sobraram na mão da dupla que não bateu vão para a dupla que bateu, arredondados para baixo no múltiplo de 5.</li>
     <li><b>Jogo fechado:</b> soma-se a mão de cada dupla. A dupla com mais pontos dá essa soma, arredondada para baixo no múltiplo de 5, para a outra. Empate: ninguém marca. Na mão seguinte, sai quem tiver a carroça de sena.</li>
     <li>Mão com 5 carroças é misturada de novo.</li>
+    <li><b>Regra das carroças</b> (opcional, da calçada, fora do regulamento; na mesa com os amigos, só se todos aceitarem): quem tem <b>4 carroças</b> pode anunciar antes da primeira jogada dele e, jogando as 4 sem passar, a dupla ganha <b>40</b>. Quem tira <b>5 ou mais</b> escolhe: misturar de novo ou ficar com a mão, e a dupla ganha <b>50</b>.</li>
     <li>A partida vai a <b>200 pontos</b> e é decidida no fim da mão: vence a dupla com mais pontos. O jogo é em melhor de 3 partidas.</li>
   </ol>
   <p class="note">Base: Regulamento de Dominó dos Jogos dos Servidores, Prefeitura de Manaus (2026). Onde o regulamento não detalha, a mesa segue assim: o galo substitui os passes da rodada.</p>`;
@@ -20395,7 +20547,7 @@ function showMenu() {
   rb.addEventListener('click', () => {
     if (!armedReset) { armedReset = true; rb.textContent = 'Toque de novo para recomeçar'; return; }
     closeSheet(); clearTimeout(timer); endDrag();
-    offSt = Object.assign(newGame(G.names), { torneio: !!G.torneio }); startHand(offSt); G = offSt; saveGame();
+    offSt = Object.assign(newGame(G.names), { torneio: !!G.torneio, regraCarrocas: !!G.regraCarrocas }); startHand(offSt); G = offSt; saveGame();
     runDeal(() => { announce(); proceed(); });
   });
   $('#closeMenu').addEventListener('click', resumeAfterMenu);
@@ -20421,7 +20573,7 @@ $('#back').addEventListener('click', e => {
 let rz; window.addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { if (screen === 'game' && G) renderBoard(); }, 80); });
 
 // ---- Começo ----
-const APP_BUILD = '3.62.69-a2e0a50c';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
+const APP_BUILD = '3.62.70-79a35704';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') saveGame(); });
 window.addEventListener('pagehide', saveGame);
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {

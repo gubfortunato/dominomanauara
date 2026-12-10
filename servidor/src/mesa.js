@@ -4,7 +4,7 @@
 // e, se demorar na vez dele, um robô joga por ele até voltar.
 // Mesa rápida: um objeto à parte (nome "fila") junta quem quer jogar com qualquer um. As mesas públicas
 // começam sozinhas depois de uma espera curta (robôs nas cadeiras vazias) e quem chega depois entra no lugar de um robô.
-import { newGame, startHand, legalMoves, applyMove, applyPass, nextHand, botChoose, reacaoRobo, tkey, nomeOfensivo, BOT_NAMES, pedirPonto } from './motor.js';
+import { newGame, startHand, legalMoves, applyMove, applyPass, nextHand, botChoose, reacaoRobo, tkey, nomeOfensivo, BOT_NAMES, pedirPonto, escolherCinco, anunciarQuatro, anunciarRobos } from './motor.js';
 import { nivelDoador, cortesiaDe } from './pagamentos.js';
 import { fotoPublica } from './fotos.js';
 import { pontuar, nomeDaTurma, apelido as apelidoNaTurma, edicao, campeaDesafioAte, avisarConfronto } from './turmas.js';
@@ -64,6 +64,7 @@ const FILA = { mesas: 20, idade: 60 * 60 * 1000 };   // mesas rápidas lembradas
 const QUADRO = { validade: 30 * 60000, guarda: 3 * 3600000, max: 80, renova: 5 * 60000 };
 const SILENCIO = 50000;
 const TEMPO_SEGUIDOS = 3;   // 24/11 (sugestão de jogadores, aprovada pelo dono): 3 vezes seguidas sem jogar e um robô da turma assume a cadeira
+const CINCO_MS = 20000;   // 09/12 (regra das carroças): quem tirou 5 carroças tem 20 s para escolher; sem escolha, mistura de novo
 const TEMPO_TOLERADO = 3;   // 03/11: quantas vezes por partida quem está conectado pode passar dos 30 s (08/12; eram 20 s) sem a partida deixar de contar
 const REACAO = { intervalo: 2000, porMinuto: 8, maior: 57 };   // 08/12: +2 frases do dono (eram até 55).   // 02/12: +5 falas do Luiz (eram até 50). 01/12: +4 falas de Natal (eram até 46). 25/11: +2 frases do dono (eram até 44). 24/11: 12 reações novas (eram até 33)   // reações: só o número de uma frase pronta, nunca texto              // sem sinal do celular há 50 s: conta como desconectado
 const VIDA = 24 * 60 * 60 * 1000;    // a mesa some 24 h depois da última ação
@@ -630,6 +631,10 @@ export class Mesa {
       case 'torneio': if (p >= 0 && m.cad[p].id === m.dono) return this.ligarTorneio(msg.on); return;
       case 'formato': if (p >= 0 && m.cad[p].id === m.dono) return this.trocarFormato(ws, msg); return;   // 18/11
       case 'ponto': if (p >= 0) return this.pontoPedido(p); return;
+      case 'carrocas': if (p >= 0 && m.cad[p].id === m.dono) return this.ligarCarrocas(msg.on); return;   // 09/12: regra das carroças (opcional)
+      case 'carrocasAceito': if (p >= 0) return this.aceitarCarrocas(p, msg.sim); return;
+      case 'anunciar4': if (p >= 0) return this.anunciar4(p); return;
+      case 'cinco': if (p >= 0) return this.escolhaCinco(p, msg); return;
       case 'papo': return this.falar(ws, att, p, msg);   // 3.42
       case 'papoDenuncia': return this.denunciarPapo(ws, att, msg.n);
       case 'papoVoz': return this.falarVoz(ws, att, p, msg);   // 10/11: áudio no papo
@@ -897,7 +902,7 @@ export class Mesa {
     // quem criou foi para a fila: quem ficou na mesa passa a mandar nela
     if (!m.cad.some(c => c && c.id === m.dono)) { const h = m.cad.find(c => c && !c.bot && c.id); if (h) m.dono = h.id; }
     const torneio = m.G.torneio;
-    m.G = newGame(m.cad.map(c => c.nome)); m.G.torneio = torneio; this.formatoNoJogo(m.G); startHand(m.G); m.robo = null; m.tempos = null; this.inicioDePartida();
+    m.G = newGame(m.cad.map(c => c.nome)); m.G.torneio = torneio; this.formatoNoJogo(m.G); startHand(m.G); this.robosCarrocas(); m.robo = null; m.tempos = null; this.inicioDePartida();
     m.troca = Object.assign({ seq: m.seq + 1, entraram, sairam, ficam: [0, 1, 2, 3].filter(k => k % 2 === w).map(k => m.cad[k].nome) }, pedras ? { pedras } : {});
     return true;
   }
@@ -1015,7 +1020,41 @@ export class Mesa {
   // 01/12 (pedido do dono): Intervalo da Facul. Na terça, das 20h às 23h (08/12: era até as 22h), a mesa rápida vai até 100 pontos (a partida do
   // intervalo, que conta como as de 200). Vale para cada partida que começa; fora do horário, volta para 200.
   formatoIntervalo(G) { if (!G) return G; if (intervaloValendo(this.env)) { G.alvo = INTERVALO_ALVO; G.intervalo = true; } else if (G.intervalo) { delete G.alvo; delete G.intervalo; } return G; }
-  formatoNoJogo(G) { const m = this.m; if (m.publica && !this.mesaDesafio()) return this.formatoIntervalo(G); if (m.publica || this.mesaDesafio()) return G; if (m.alvo) G.alvo = m.alvo; if (m.vence) G.vence = m.vence; return G; }
+  formatoNoJogo(G) { const m = this.m; if (m.publica && !this.mesaDesafio()) return this.formatoIntervalo(G); if (m.publica || this.mesaDesafio()) return G; if (m.alvo) G.alvo = m.alvo; if (m.vence) G.vence = m.vence; if (this.carrocasValendo()) G.regraCarrocas = true; return G; }
+  // 09/12 (dono: "as regras das carroças não estão no regulamento oficial, mas é uma prática dos jogadores locais. Podemos
+  // fazer como opcional se as duas duplas aceitarem"): só na mesa com os amigos. Quem criou liga na sala; cada pessoa
+  // sentada toca em Aceito. Valendo só se todas aceitaram; senão, a partida vai com a regra oficial.
+  carrocasValendo() {
+    const m = this.m, k = m.carrocas;
+    if (!k || !k.on || m.publica || m.quinta || this.mesaDesafio()) return false;
+    const hs = m.cad.filter(c => c && !c.bot && c.id);
+    return hs.length > 0 && hs.every(c => k.aceito && k.aceito[c.id] === true);
+  }
+  async ligarCarrocas(on) {
+    const m = this.m;
+    if (m.fase !== 'espera' || m.publica || m.quinta || this.mesaDesafio() || !!(m.carrocas && m.carrocas.on) === !!on) return;
+    m.carrocas = on ? { on: true, aceito: { [m.dono]: true } } : null; m.ultimo = Date.now();
+    await this.salvar(); this.espalhar();
+  }
+  async aceitarCarrocas(p, sim) {
+    const m = this.m, c = m.cad[p];
+    if (m.fase !== 'espera' || !m.carrocas || !m.carrocas.on || !c || c.bot || !c.id) return;
+    m.carrocas.aceito[c.id] = !!sim; m.ultimo = Date.now();
+    await this.salvar(); this.espalhar();
+  }
+  robosCarrocas() { const m = this.m, G = m && m.G; if (G && G.regraCarrocas) anunciarRobos(G, p => !!(m.cad[p] && m.cad[p].bot)); }
+  async anunciar4(p) {
+    const m = this.m, G = m.G;
+    if (m.fase !== 'jogo' || !G || !anunciarQuatro(G, p)) return;
+    m.seq++; m.ultimo = Date.now();   // não muda a vez nem o relógio de quem está jogando
+    this.agendar(); await this.salvar(); this.espalhar();
+  }
+  async escolhaCinco(p, msg) {
+    const m = this.m, G = m.G;
+    if (m.fase !== 'jogo' || !G || G.phase !== 'cinco' || !G.cinco || G.cinco.p !== p) return;
+    escolherCinco(G, p, !!msg.ficar); this.robosCarrocas();
+    return this.depoisDaAcao(null, (G.events || []).some(e => e.type === 'redeal') ? this.tempoDistribuir() : 0);
+  }
   // Pedir ponto: não muda a vez (nem o relógio de quem está jogando)
   async pontoPedido(p) {
     const m = this.m, G = m.G;
@@ -1270,7 +1309,7 @@ export class Mesa {
     await this.conferirSocios();   // 10/11: sócio nunca conta partida grátis
     if (m.fase !== 'espera') return;
     this.sentarRobos();
-    m.G = newGame(m.cad.map(c => c.nome)); m.G.torneio = !!m.torneio && !m.publica; this.formatoNoJogo(m.G); startHand(m.G); m.robo = null; m.tempos = null; this.inicioDePartida();
+    m.G = newGame(m.cad.map(c => c.nome)); m.G.torneio = !!m.torneio && !m.publica; this.formatoNoJogo(m.G); startHand(m.G); this.robosCarrocas(); m.robo = null; m.tempos = null; this.inicioDePartida();
     if (!m.publica) this.contarPartidas();   // planos (28/10)
     m.fase = 'jogo'; m.seq++; m.porRobo = null; m.iniciaEm = null;
     m.ultimo = Date.now(); m.turnoDesde = m.ultimo + this.tempoDistribuir();   // 28/10: os 20 s contam depois de distribuir
@@ -1387,7 +1426,7 @@ export class Mesa {
       if ((m.fila || []).length && this.ganhaChama(w)) { this.puxarDaFila(); this.sentarChegando(true); this.contarPartidas(); this.novaMaoRobo(true); return this.depoisDaAcao(null, this.tempoDistribuir()); }
     }
     this.sentarChegando(r && r.matchWinner != null);   // 25/11: quem chegou no meio da mão senta agora, com pedras novas
-    nextHand(G);
+    nextHand(G); this.robosCarrocas();   // 09/12
     if (r && r.matchWinner != null && m.publica && !this.mesaDesafio()) this.formatoIntervalo(G);   // 01/12: partida nova na mesa rápida: até 100 no Intervalo da Facul
     if (r && r.matchWinner != null && !m.publica && !m.quinta) { this.puxarDaFila(); this.contarPartidas(); }
     this.novaMaoRobo(r && r.matchWinner != null);
@@ -1799,6 +1838,7 @@ export class Mesa {
     if (m.fase === 'jogo' && G && G.phase === 'handEnd' && !this.alguemOnline()) m.proximo = Date.now() + this.T.vazia;
     // 28/10: alguém pediu a próxima durante os 10 s de leitura: a mesa segue sozinha quando passarem
     else if (m.fase === 'jogo' && G && G.phase === 'handEnd') m.proximo = Math.max(Date.now() + 200, m.turnoDesde + this.limiteLeitura());   // 18/11: segue sozinha quando o tempo acabar
+    if (m.fase === 'jogo' && G && G.phase === 'cinco' && G.cinco) { const c = m.cad[G.cinco.p]; m.proximo = m.turnoEm = (m.turnoDesde || Date.now()) + (c && c.bot ? 1800 : CINCO_MS); }   // 09/12
     if (m.fase === 'jogo' && G && G.phase === 'play') {
       const p = G.turn, c = m.cad[p], tem = legalMoves(G, p).length > 0, agora = Date.now();
       let espera;
@@ -1875,6 +1915,12 @@ export class Mesa {
     }
     // 28/10: o alarme pode acordar antes da hora do lance (para conferir quem ficou sem conexão): o lance espera a hora dele
     if (!m.proximo || agora < (m.turnoEm != null ? m.turnoEm : m.proximo) - 50 || m.fase !== 'jogo') { this.agendar(); return; }
+    // 09/12 (regra das carroças): o robô que tirou 5 carroças fica com elas (e os 50); a pessoa que não escolheu a tempo: mistura de novo
+    if (m.G && m.G.phase === 'cinco' && m.G.cinco) {
+      const q = m.G.cinco.p, c = m.cad[q];
+      escolherCinco(m.G, q, !!(c && c.bot)); this.robosCarrocas();
+      return this.depoisDaAcao(null, (m.G.events || []).some(e => e.type === 'redeal') ? this.tempoDistribuir() : 0);
+    }
     const G = m.G, p = G.turn, c = m.cad[p], moves = legalMoves(G, p);
     G.gente = m.cad.map((x, i) => x && !x.bot ? i : -1).filter(i => i >= 0);   // 10/11: o robô não mata a pedra de parceiro que é gente
     if (c.bot) {
@@ -2114,7 +2160,8 @@ export class Mesa {
     if (G) {
       // só a própria mão vai para cada celular; no fim da mão todas aparecem (o resultado mostra)
       jogo = Object.assign({}, G, {
-        hands: G.hands.map((h, p) => p === minha || G.phase === 'handEnd' ? h : h.map(() => [-1, -1]))
+        hands: G.hands.map((h, p) => p === minha || G.phase === 'handEnd' ? h : h.map(() => [-1, -1])),
+        quatro: G.quatro ? G.quatro.map((q, p) => q && (p === minha || q.anunciou || G.phase === 'handEnd') ? q : null) : G.quatro   // 09/12
       });
     }
     // 10/11: quem assiste pelo Desafio ao vivo (so) não recebe o número da mesa; quem assiste pelo número recebe, como antes
@@ -2133,6 +2180,13 @@ export class Mesa {
       noMeio: minha >= 0 && m.fase === 'jogo' && !!m.naPartida && !!id && m.naPartida[minha] !== id,   // 08/12 (auditoria): entrou no meio, a partida não conta no ranking
       tempos: minha >= 0 && m.tempos ? m.tempos[minha] || 0 : 0, tolerado: TEMPO_TOLERADO, seguidos: minha >= 0 && m.seguidos ? m.seguidos[minha] || 0 : 0, seguidosMax: TEMPO_SEGUIDOS,   // 03/11
       jogo, agora: Date.now(), assistindo: this.quantosAssistem(),
+      carrocas: (() => {   // 09/12: regra das carroças (mesa com os amigos)
+        const k = m.carrocas;
+        if (!k || !k.on) return G && G.regraCarrocas ? { on: true, valendo: true } : null;
+        const hs = m.cad.filter(c => c && !c.bot && c.id), eu = minha >= 0 && m.cad[minha] ? m.cad[minha].id : null;
+        return { on: true, valendo: !!(G && G.regraCarrocas), humanos: hs.length, aceitos: hs.filter(c => k.aceito[c.id] === true).length,
+          recusou: hs.some(c => k.aceito[c.id] === false), meu: eu && eu in k.aceito ? k.aceito[eu] : null };
+      })(),
       confronto: (() => { try { const cf = this.confrontoVivo(m); return cf ? { a: cf.a, b: cf.b } : null; } catch (e) { return null; } })() };   // 11/11: o nome das Turmas para quem assiste
   }
   enviar(ws, obj) { try { ws.send(JSON.stringify(obj)); } catch (e) {} }
