@@ -1291,6 +1291,11 @@ html.recarregando body{opacity:0;transition:opacity .25s ease-in}
 /* Modo torneio */
 .torneio-op{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:12px;width:100%;box-sizing:border-box;padding:12px 14px;border-radius:16px;border:1.5px solid var(--line);background:var(--bg-2);color:var(--fg);font:inherit;text-align:left;cursor:pointer}
 .torneio-op input{width:22px;height:22px;accent-color:#9b5414;margin:0}
+/* 09/12 (dono: "o quadrado pra clicar, no modo escuro, quase não dá pra ver"): quadrado com borda âmbar e ✓ branco no fundo marrom */
+.torneio-op input[type=checkbox]{-webkit-appearance:none;appearance:none;flex:none;width:26px;height:26px;border:2.5px solid #c9862b;border-radius:7px;background:transparent;display:grid;place-content:center;cursor:pointer}
+.torneio-op input[type=checkbox]:checked{background:#9b5414;border-color:#9b5414}
+.torneio-op input[type=checkbox]:checked::before{content:'✓';color:#fff;font-weight:900;font-size:17px;line-height:1}
+.torneio-op input[type=checkbox]:focus-visible{outline:3px solid rgba(201,134,43,.5);outline-offset:2px}
 .torneio-op b{display:block;font-size:17px}
 .torneio-op small{display:block;font-size:14.5px;color:var(--muted);line-height:1.35}
 .carrocas-op{display:grid;gap:8px;margin-top:10px}   /* 09/12: regra das carroças na sala */
@@ -1305,7 +1310,7 @@ html.recarregando body{opacity:0;transition:opacity .25s ease-in}
 .carrocas-op .fo-seg button[aria-pressed="true"]{background:#9b5414;border-color:#9b5414;color:#fff}
 .cinco-op{display:grid;gap:10px;margin-top:14px}
 .cinco-op button{width:100%}
-.torneio-op .to-chk{display:grid;place-items:center;width:22px;height:22px;border-radius:6px;border:2px solid var(--line);font-weight:900;color:#fff}
+.torneio-op .to-chk{display:grid;place-items:center;width:26px;height:26px;box-sizing:border-box;border-radius:7px;border:2.5px solid #c9862b;font-weight:900;color:#fff}   /* 09/12: borda âmbar (antes, quase sumia no escuro) */
 .torneio-op.ligado{border-color:#c98a3a}
 .torneio-op.ligado .to-chk{background:#9b5414;border-color:#9b5414}
 /* 18/11: até quantos pontos e quantas partidas (mesa com os amigos, o sócio escolhe) */
@@ -5880,6 +5885,7 @@ const TURMA = 'a turma do bairro';
 // ---- Versões ----
 // A cada publicação: acrescente a nova versão no topo. O build usa este número e o celular de todo mundo se atualiza sozinho.
 const NOVIDADES = [
+  { v: '3.62.72', data: '09/12/2026', itens: ['Regra das carroças na mesa com os amigos: um toque basta para ligar e para aceitar (a tela muda na hora).', 'Regra das carroças: com cadeira vazia, não diz mais que todos aceitaram; avisa que quem sentar também escolhe.', 'O quadrado de marcar (regra das carroças e modo torneio) ficou bem visível no modo escuro.'] },
   { v: '3.62.71', data: '09/12/2026', itens: ['Regra das carroças mais à vista: no jogo offline, logo abaixo de Monte a mesa; na mesa com os amigos, logo abaixo do número da mesa (quem não criou a mesa vê quando ela está ligada, para aceitar). E é a dica do dia de amanhã.', 'Mesa rápida: ao sentar numa partida já começada, um aviso no topo diz se ela vale inteira e se conta entre as partidas grátis do dia.', 'Mesa rápida: com a mão acabando (menos de 4 pedras na cadeira), o Entrar agora some e você senta na próxima mão, com pedras novas.', 'Na mesa, a troca de jogador (e de parceiro) aparece no topo.', 'Jogo offline: com os dados do app apagados, o cartão mostra Conferindo… até saber quantas partidas grátis você já jogou hoje, em vez de 0.', 'Na volta da conexão ou do segundo plano, a mesa é redesenhada inteira (não aparece mais uma pedra gigante sozinha).', 'Quarta dos Amigos: os riscos de giz do placar aparecem já no lugar certo ao abrir a mesa.', 'Uma janela automática por vez ao abrir o app (dica do dia, dica da semana, convite da Quarta e pesquisa).', 'Área do administrador › Satisfação: a resposta marcada como Teste sai da conta do NPS.'] },
   { v: '3.62.70', data: '09/12/2026', itens: ['Regra das carroças (opcional, da calçada): no jogo offline, liga em Novo jogo; na mesa com os amigos, o dono liga na sala e vale só se os 4 tocarem em Aceito.', 'Com a regra ligada: quem tem 4 carroças toca em Anunciar 4 carroças antes de jogar e ganha 40 quando joga a 4ª sem ter passado (passou antes, perde os 40).', 'Com a regra ligada: quem tira 5 ou mais carroças escolhe Misturar de novo ou Ficar e ganhar 50; ficando, a mesa toda é avisada.', 'A mesa rápida, a Quinta das Duplas e os desafios continuam com a regra oficial.'] },
   { v: '3.62.69', data: '09/12/2026', itens: ['Os avisos rápidos (galo, batida, pontos, "Você passou") voltaram para o meio da mesa, como antes.'] },
@@ -13364,24 +13370,40 @@ function salaCarrocas() {
     el = $('#salaCarrocas');
     el.addEventListener('click', e => {
       const b = e.target.closest('button[data-c]'); const w = ON.vista; if (!b || !w) return;
+      // 09/12 (dono: "tem que clicar várias vezes"): o toque já muda na tela, sem esperar o servidor (ele confirma em seguida)
       if (b.dataset.c === 'liga') {
         if (!w.dono) { toast('Quem criou a mesa liga ou desliga a regra das carroças.'); return; }
         const on = !(w.carrocas && w.carrocas.on);
-        if (mandar({ t: 'carrocas', on })) track('carrocas-online-' + (on ? 'liga' : 'desliga'));
+        if (mandar({ t: 'carrocas', on })) {
+          track('carrocas-online-' + (on ? 'liga' : 'desliga'));
+          const hs = (w.cad || []).filter(c => c && !c.bot).length || 1;
+          w.carrocas = on ? { on: true, valendo: hs === 1, humanos: hs, aceitos: 1, recusou: false, meu: true } : null; salaCarrocas();
+        }
         return;
       }
-      if (mandar({ t: 'carrocasAceito', sim: b.dataset.c === 'sim' })) track('carrocas-aceite-' + b.dataset.c);
+      const sim = b.dataset.c === 'sim', k = w.carrocas;
+      if (k && k.meu === sim) return;
+      if (mandar({ t: 'carrocasAceito', sim })) {
+        track('carrocas-aceite-' + b.dataset.c);
+        if (k) { k.aceitos = Math.max(0, (k.aceitos || 0) + (sim ? 1 : k.meu === true ? -1 : 0)); k.meu = sim; if (!sim) k.recusou = true; salaCarrocas(); }
+      }
     });
   }
   const k = v.carrocas, on = !!(k && k.on);
   el.hidden = false;
   let h = `<button type="button" class="torneio-op sala carrocas-dest${on ? ' ligado' : ''}" data-c="liga"><span class="to-chk" aria-hidden="true">${on ? '✓' : ''}</span><span><b>Regra das carroças ${on ? 'ligada' : 'desligada'}${CARROCAS_NOVO() ? ' <i class="novo-tag">Novo</i>' : ''}</b><small>Da calçada, fora do regulamento: 4 carroças anunciadas e jogadas sem passar valem 40; com 5 ou mais, quem tirou escolhe misturar de novo ou ficar e ganhar 50.${v.dono ? ' Só vale se todos aceitarem.' : ' Quem criou a mesa liga.'}</small></span></button>`;
   if (on && k.humanos != null) {
-    const todos = k.aceitos === k.humanos;
-    h += `<div class="ca-aceite"><p>${k.recusou ? 'Alguém não aceitou: a partida vai com a regra oficial.' : todos ? `Todos aceitaram: a regra vale nesta mesa.` : `${k.aceitos} de ${k.humanos} aceitaram. Só vale se todos aceitarem.`}</p>`
+    // 09/12 (dono: "diz que todos aceitaram, só que os jogadores nem entraram ainda"): com cadeira vazia, ainda falta gente
+    const vazias = (v.cad || []).filter(c => !c).length, todos = k.aceitos >= k.humanos;
+    const tx = k.recusou ? 'Alguém não aceitou: a partida vai com a regra oficial.'
+      : todos && !vazias ? 'Todos aceitaram: a regra vale nesta mesa.'
+      : todos && k.humanos <= 1 ? 'Ainda falta a turma: quem sentar escolhe Aceito ou Não aceito. Só vale se todos aceitarem.'
+      : todos ? `${k.aceitos} de ${k.humanos} aceitaram até agora. Quem sentar também escolhe.`
+      : `${k.aceitos} de ${k.humanos} aceitaram. Só vale se todos aceitarem.`;
+    h += `<div class="ca-aceite"><p>${tx}</p>`
       + (v.minha >= 0 && !v.dono ? `<div class="fo-seg" role="group" aria-label="Aceita a regra das carroças?"><button type="button" data-c="sim" aria-pressed="${k.meu === true}">Aceito</button><button type="button" data-c="nao" aria-pressed="${k.meu === false}">Não aceito</button></div>` : '') + '</div>';
   }
-  el.innerHTML = h;
+  if (el.__h !== h) { el.innerHTML = h; el.__h = h; }   // 09/12: só redesenha se mudou (senão o toque se perde no meio da troca)
 }
 // Na mesa: botão "Pedir ponto" e o relógio da sua vez
 (function () {
@@ -13529,7 +13551,8 @@ function salaTorneio() {
   }
   el.hidden = false;
   el.classList.toggle('ligado', !!v.torneio);
-  el.innerHTML = `<span class="to-chk" aria-hidden="true">${v.torneio ? '✓' : ''}</span><span><b>Modo torneio ${v.torneio ? 'ligado' : 'desligado'}</b><small>Sem o contador das pontas: cada um soma de cabeça.${v.dono ? '' : ' Quem criou a mesa escolhe.'}</small></span>`;
+  const ht = `<span class="to-chk" aria-hidden="true">${v.torneio ? '✓' : ''}</span><span><b>Modo torneio ${v.torneio ? 'ligado' : 'desligado'}</b><small>Sem o contador das pontas: cada um soma de cabeça.${v.dono ? '' : ' Quem criou a mesa escolhe.'}</small></span>`;
+  if (el.__h !== ht) { el.innerHTML = ht; el.__h = ht; }   // 09/12: só redesenha se mudou
 }
 // 18/11 (sugestões #35 e #36): na mesa com os amigos, o sócio que criou escolhe até quantos pontos e quantas partidas.
 // Partida até 100 ou 150 não conta para o ranking nem para o Desafio. Na mesa de desafio entre Turmas, fica o normal.
@@ -20619,7 +20642,7 @@ try { if ('ResizeObserver' in window && $('#boardWrap')) new ResizeObserver(en =
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && screen === 'game' && G) requestAnimationFrame(() => { try { renderBoard(); } catch (e) {} }); });
 
 // ---- Começo ----
-const APP_BUILD = '3.62.71-50fb484d';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
+const APP_BUILD = '3.62.72-39d1cea6';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') saveGame(); });
 window.addEventListener('pagehide', saveGame);
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
