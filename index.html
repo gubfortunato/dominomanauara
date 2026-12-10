@@ -5885,6 +5885,7 @@ const TURMA = 'a turma do bairro';
 // ---- Versões ----
 // A cada publicação: acrescente a nova versão no topo. O build usa este número e o celular de todo mundo se atualiza sozinho.
 const NOVIDADES = [
+  { v: '3.62.75', data: '10/12/2026', itens: ['O app esquecia o sexo escolhido no perfil toda vez que abria (e o Rapidinho voltava a perguntar); agora guarda. Também guarda o avatar de quem usa foto.', 'Mesa rápida: depois de assistir e entrar, o seu nome embaixo da mesa aparece na hora (antes ficava o de quem estava na cadeira).', 'Partidas grátis: depois das 23h, o aviso diz Amanhã, às 23h, tem mais (antes dizia Às 23h).', 'Na sua vez, na mesa online, a conta das pontas fecha nos últimos 10 s, como a mesa ampliada.', 'O aviso de troca de jogador no topo fica mais tempo na tela.', 'Na mesa online, quem já deixou o tempo acabar antes vê nos últimos 10 s um aviso no topo contando os segundos, até jogar.', 'Jogo offline: recomeçar antes de jogar a primeira pedra não gasta partida grátis (até 3 vezes por dia).'] },
   { v: '3.62.74', data: '10/12/2026', itens: ['Dica da Regra das carroças: dois botões, Ligar no jogo offline (já marca a chave) e Ligar na mesa com os amigos (a mesa que você criar já começa com a regra ligada; quem sentar escolhe se aceita).'] },
   { v: '3.62.73', data: '09/12/2026', itens: ['Mesa rápida: o Entrar agora voltou a aparecer sempre que a mão está rolando; você decide se entra já ou espera a próxima mão.'] },
   { v: '3.62.72', data: '09/12/2026', itens: ['Regra das carroças na mesa com os amigos: um toque basta para ligar e para aceitar (a tela muda na hora).', 'Regra das carroças: com cadeira vazia, não diz mais que todos aceitaram; avisa que quem sentar também escolhe.', 'O quadrado de marcar (regra das carroças e modo torneio) ficou bem visível no modo escuro.'] },
@@ -6803,6 +6804,10 @@ function loadProfile() {
     if (p.idade === 'maior' || p.idade === 'menor') pr.idade = p.idade;
     if (pr.idade === 'menor' && pr.av === 'foto') pr.av = 'a1';   // menor joga só com avatar
     if (pr.idade !== 'menor' && typeof p.bairro === 'string' && p.bairro.length <= 40) pr.bairro = p.bairro;   // menor não mostra bairro
+    // 10/12 (auditoria: "o Rapidinho reapareceu depois de recarregar, mesmo tendo escolhido Masculino no cadastro"): o sexo
+    // (desde 01/12) e o avatar de base de quem usa foto (desde a 3.37) se perdiam a cada vez que o app abria
+    if (pr.idade === 'maior' && ['m', 'f', 'n'].includes(p.sexo)) pr.sexo = p.sexo;
+    if (typeof p.avBase === 'string' && p.avBase.length <= 24) pr.avBase = p.avBase;
     return pr;
   } catch (e) { return null; }
 }
@@ -13486,8 +13491,10 @@ setInterval(() => {
     if (!a) { if (AT.chave && chip && chip.classList.contains('tempo')) { chip.classList.remove('go'); setTimeout(() => { if (!chip.classList.contains('go')) chip.hidden = true; }, 320); } AT.chave = null; return; }
     const ms = restanteOnline(); if (ms == null) return;
     const k = (ON.vista.turnoDesde || 0) + ':' + a, fim = a === 'robo' ? 'o robô assume a sua cadeira' : 'esta partida deixa de contar pra você';
-    if (AT.chave !== k) { AT.chave = k; AT.quase = ms <= 10000; misChip(`⏱ Jogue a tempo: se acabar de novo, ${fim}.`, 'tempo', 5000); return; }
-    if (!AT.quase && ms <= 10000) { AT.quase = true; misChip(`⏱ Faltam <b>${Math.max(1, Math.ceil(ms / 1000))} s</b>: se acabar, ${fim}.`, 'tempo', 4500); }
+    if (AT.chave !== k) { AT.chave = k; AT.s = null; if (ms > 10000) { misChip(`⏱ Jogue a tempo: se acabar de novo, ${fim}.`, 'tempo', 5000); return; } }
+    // 10/12 (auditoria: "quem olha aos 7 s ou aos 3 s não vê"; aprovado pelo dono): nos últimos 10 s, o aviso fica no topo
+    // contando, até a jogada (some na hora em que a pessoa joga)
+    if (ms <= 10000) { const s = Math.max(1, Math.ceil(ms / 1000)); if (AT.s !== s) { AT.s = s; misChip(`⏱ Faltam <b>${s} s</b>: se acabar, ${fim}.`, 'tempo', 1700); } }
   } catch (e) {}
 }, 250);
 // 09/12 (auditoria; aprovado pelo dono): o tempo acabando com uma pedra escolhida (levantada, esperando o toque na ponta): a
@@ -13680,7 +13687,7 @@ function avisarTroca(m, antes) {
     // 28/10: saiu (ou ficou sem conexão) e um robô da turma do bairro entrou no lugar, com o nome dele; ou a pessoa voltou
     // 09/12 (auditoria: "o parceiro mudou sem nenhuma mensagem"): na mesa, o aviso vai para o topo (como o do tempo) e diz quando é o parceiro
     const parc = m.cad[(m.minha + 2) % 4], ehParc = !!(parc && t.entraram.includes(parc.nome));
-    const av = tx => { if (screen === 'game' && mode === 'on') misChip(`🔄 ${ehParc ? '<b>Novo parceiro:</b> ' : ''}${esc(tx)}`, '', 5500); else toast(tx); };
+    const av = tx => { if (screen === 'game' && mode === 'on') misChip(`🔄 ${ehParc ? '<b>Novo parceiro:</b> ' : ''}${esc(tx)}`, '', 8000); else toast(tx); };
     if (t.robo) av(`${juntar(t.sairam)} ${t.motivo === 'conexao' ? 'ficou sem conexão' : t.motivo === 'tempo' ? 'ficou 3 vezes seguidas sem jogar' : 'saiu da mesa'}. ${juntar(t.entraram)}, robô da turma do bairro, entrou no lugar.`);   // 24/11: tempo
     else if (t.volta) av(`${juntar(t.entraram)} voltou para a mesa no lugar de ${juntar(t.sairam)}.`);
     else av(t.ficam.length ? `${juntar(t.entraram)} ${n > 1 ? 'entraram' : 'entrou'}. Quem come jaraqui não sai mais daqui!` : `${juntar(t.entraram)} entrou no lugar de ${juntar(t.sairam)}.`);
@@ -16767,6 +16774,7 @@ render = function () {
     if (ON.assistindo) {
       const rb = $('#reagirBtn'); if (rb) rb.hidden = true;
       const c0 = cadDe(0), me = $('#meName');
+      if (me) me.__k = null;   // 10/12 (auditoria: "Gabi, 2 pedras" até recarregar): ao sentar, o seu nome volta a ser escrito
       if (me && c0) {
         const a = !c0.bot && typeof avatarDe === 'function' ? avatarDe(c0.av) : null, src = c0.bot ? botFaceURI(c0.nome) : !c0.saiu && c0.foto && !fotoEscondida(c0.foto) ? fotoOnlineURL(c0.foto) : a ? avatarURI(a) : '';   // 10/11: foto do sócio
         // 3.39.2: o selo (★ Apoiador, ♥ doador) de quem está embaixo também aparece para quem assiste
@@ -17488,7 +17496,10 @@ const bonusAte = () => ddmmM(BONUS_FIM - 1);   // 12/11: último dia do bônus (
 const limRapida = () => ivAgora() === 'agora' ? 10 : 5, limAmigos = () => 2;   // 01/12: no Intervalo da Facul (terça, 20h às 23h), 10 na mesa rápida, à parte   // 24/11 (dono): 5 na mesa rápida e 2 com os amigos
 function quandoTemMais() {
   const ag = Date.now(), d = new Date(ag); d.setUTCHours(3, 0, 0, 0); if (d.getTime() <= ag) d.setUTCDate(d.getUTCDate() + 1);
-  const h = d.getHours(); return h === 0 ? 'À meia-noite' : `Às ${h}h`;
+  const h = d.getHours();
+  // 10/12 (auditoria: às 23h33 o offline dizia "Às 23h tem mais"): depois da virada de hoje, a próxima é amanhã
+  const amanha = new Date(ag).toDateString() !== d.toDateString() && h !== 0;
+  return h === 0 ? 'À meia-noite' : amanha ? `Amanhã, às ${h}h,` : `Às ${h}h`;
 }
 const partidasTx = n => n === 1 ? 'a partida grátis' : `as ${n} partidas grátis`;
 function planoTxt(motivo) {
@@ -20647,7 +20658,7 @@ try { if ('ResizeObserver' in window && $('#boardWrap')) new ResizeObserver(en =
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && screen === 'game' && G) requestAnimationFrame(() => { try { renderBoard(); } catch (e) {} }); });
 
 // ---- Começo ----
-const APP_BUILD = '3.62.74-d15b7566';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
+const APP_BUILD = '3.62.75-c739cbae';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') saveGame(); });
 window.addEventListener('pagehide', saveGame);
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
@@ -21579,6 +21590,7 @@ function offlineUsoHoje() {
 }
 const offPorDia = () => OFF_POR_DIA + (typeof misPartidaExtra === 'function' ? misPartidaExtra() : 0);   // 03/11: +1 por cumprir as missões do dia
 function offlineLivreHoje() { return !offlineLimitado() || hhOff() || offlineUsoHoje() < offPorDia(); }   // 17/11: Happy Hour
+const RECOMECO_KEY = 'dmz-recomeco-livre';   // 10/12: recomeços sem jogar, por dia
 function offlineContar() { if (!offlineLimitado() || hhOff()) return; store.set(OFFKEY, JSON.stringify({ dia: diaBRLocal(), n: offlineUsoHoje() + 1 })); offConferir(true); }
 // passe válido: conferiu com o servidor nas últimas 48 h (ou, para quem já jogava antes desta versão, 48 h a partir dela)
 function offPasseOk() {
@@ -21720,6 +21732,13 @@ document.addEventListener('click', e => {
     });
     return;
   }
+  // 10/12 (auditoria: "cada Recomeçar consome uma partida"; aprovado pelo dono): recomeçar sem ter jogado nenhuma pedra (na 1ª
+  // mão) não gasta partida, até 3 vezes por dia. Depois da sua primeira jogada, conta como sempre
+  if (t.id === 'resetBtn' && G && (G.handNo || 1) <= 1 && seatMe != null && G.hands[seatMe] && G.hands[seatMe].length === 7) {
+    let r = null; try { r = JSON.parse(store.get(RECOMECO_KEY) || 'null'); } catch (x) {}
+    const dia = diaBRLocal(), n = r && r.dia === dia ? r.n | 0 : 0;
+    if (n < 3) { store.set(RECOMECO_KEY, JSON.stringify({ dia, n: n + 1 })); setTimeout(() => toast(`Recomeçou sem gastar partida: você ainda não tinha jogado${n + 1 === 3 ? ' (era a última de hoje assim)' : ''}.`), 900); return; }
+  }
   if (offlineLivreHoje()) { offlineContar(); return; }
   e.preventDefault(); e.stopImmediatePropagation();
   if (t.id !== 'startOffline') { closeSheet(); leaveGame(); show('home'); }
@@ -21733,7 +21752,7 @@ function avisoPlanoOffline() {
   const mostra = !temPlano() && !souAdmin() && typeof pagamentosAtivos === 'function' && pagamentosAtivos();
   el.hidden = !mostra;
   const f = offPorDia() - offlineUsoHoje();
-  if (mostra) el.textContent = planosValem() ? (f <= 0 ? 'As partidas de hoje já foram. À meia-noite tem mais.' : f < offPorDia() ? `Sem plano: hoje ${f === 1 ? 'falta 1 partida' : `faltam ${f} partidas`}. Sócio joga sem limite.` : `Sem plano: ${offPorDia()} partidas por dia. Sócio joga sem limite.`)
+  if (mostra) el.textContent = planosValem() ? (f <= 0 ? `As partidas de hoje já foram. ${quandoTemMais()} tem mais.` : f < offPorDia() ? `Sem plano: hoje ${f === 1 ? 'falta 1 partida' : `faltam ${f} partidas`}. Sócio joga sem limite.` : `Sem plano: ${offPorDia()} partidas por dia. Sócio joga sem limite.`)
     : `Até 4/11, sem limite para todos. A partir de ${PLANOS_DIA}, sem plano: 5 partidas por dia.`;
 }
 // cartão "Jogar com os amigos": a regra para quem não tem plano
@@ -23798,6 +23817,9 @@ function pontasInfoHTML(T) {
   return `<h3>A conta das pontas</h3><ul>${li}<li class="pt-tot"><span>Soma das pontas</span><b>${conta}</b></li></ul>${st}<p class="pt-pe">Passe vale 20 · galo, 50 · batida de carroça, +20.</p>`;
 }
 const PTI = { t: 0 };
+// 10/12 (auditoria: "ficou aberta com Faltam 6 s"): na sua vez, na mesa online, nos últimos 10 s a conta fecha sozinha
+function pontasPertoDoFim() { try { if (mode !== 'on' || !myTurnNow()) return false; const ms = restanteOnline(); return ms != null && ms <= 10000; } catch (e) { return false; } }
+setInterval(() => { try { const b = $('#ptInfo'); if (b && !b.hidden && pontasPertoDoFim()) pontasInfoFechar(); } catch (e) {} }, 400);
 function pontasInfoFechar() { const b = $('#ptInfo'); if (b) b.hidden = true; clearTimeout(PTI.t); }
 function pontasInfoPosicionar() {
   const b = $('#ptInfo'), e = $('#ends'); if (!b || b.hidden || !e) return;
@@ -23808,6 +23830,7 @@ function pontasInfoPosicionar() {
 }
 function pontasInfoAbrir() {
   if (!G || !G.chain || !G.chain.length || screen !== 'game') return;
+  if (pontasPertoDoFim()) { const s = Math.ceil(restanteOnline() / 1000); toast(`Faltam ${s} s: jogue antes de ver a conta.`); return; }   // 10/12
   let b = $('#ptInfo');
   if (!b) { document.body.insertAdjacentHTML('beforeend', '<div class="pt-info" id="ptInfo" role="dialog" aria-label="A conta das pontas" hidden></div>'); b = $('#ptInfo'); b.addEventListener('click', ev => { ev.stopPropagation(); pontasInfoFechar(); }); }
   b.innerHTML = pontasInfoHTML(G); b.__s = tableSum(G) + '|' + G.chain.length; b.hidden = false; pontasInfoPosicionar();
