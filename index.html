@@ -1366,15 +1366,7 @@ html.recarregando body{opacity:0;transition:opacity .25s ease-in}
 @keyframes ultima{0%,100%{box-shadow:0 0 0 2px #ff8a5c,0 0 10px -4px rgba(255,138,92,.5)}50%{box-shadow:0 0 0 2px #ffb08a,0 0 22px 0 rgba(255,138,92,.85)}}
 #hand.ultima{filter:drop-shadow(0 0 14px rgba(240,180,94,.75))}
 @media (prefers-reduced-motion:reduce){.carimbo{animation-duration:.01s;opacity:1;transform:translate(-50%,-50%)}.seat.ultima{animation:none}.table.treme{animation:none}}
-/* 09/12 (NPS: "colocar mais pra cima, onde não atrapalha a visão das pedras"; dono aprovou ver as telas): os avisos rápidos
-   (galo, batida, pontos, "Você passou", 5 carroças) aparecem no alto da mesa, por cima da fileira dos jogadores, e não no
-   meio das pedras. O desenho e o tempo são os mesmos. */
-.table > .carimbo{top:4px;animation-name:carimboTopo}
-@keyframes carimboTopo{0%{opacity:0;transform:translate(-50%,0) scale(.4) rotate(-6deg)}18%{opacity:1;transform:translate(-50%,0) scale(1.08) rotate(-3deg)}
-  30%{transform:translate(-50%,0) scale(1) rotate(-3deg)}80%{opacity:1;transform:translate(-50%,0) scale(1) rotate(-3deg)}100%{opacity:0;transform:translate(-50%,-6%) scale(.96) rotate(-3deg)}}
-@media (prefers-reduced-motion:reduce){.table > .carimbo{transform:translate(-50%,0)}}
-.table > .aviso{grid-row:1 / span 2;align-self:start;margin-top:4px}
-.laterais .table > .aviso{grid-row:1 / span 2;grid-column:1 / -1}
+/* 09/12 (dono, depois de ver no celular: "ficaram esquisitos em cima"): os avisos rápidos voltaram para o meio da mesa */
 /* Missões do dia */
 #misCard.card{--wood-1:#3f5a1c;--wood-2:#18240a;--wood-edge:#8fb05a}
 .mis-lista{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:6px}
@@ -5831,6 +5823,7 @@ const TURMA = 'a turma do bairro';
 // ---- Versões ----
 // A cada publicação: acrescente a nova versão no topo. O build usa este número e o celular de todo mundo se atualiza sozinho.
 const NOVIDADES = [
+  { v: '3.62.69', data: '09/12/2026', itens: ['Os avisos rápidos (galo, batida, pontos, "Você passou") voltaram para o meio da mesa, como antes.'] },
   { v: '3.62.68', data: '09/12/2026', itens: ['Sem conexão na mesa online: o aviso voltou a ser curto, numa linha só ("Sem conexão. Tentando de novo…"). Numa partida com gente, uma mensagem logo abaixo lembra, uma vez, que voltando antes de a partida acabar não conta derrota.'] },
   { v: '3.62.67', data: '09/12/2026', itens: ['Reagir: as 12 frases mais usadas nas mesas ficam em cima, e as outras em "Mais frases". No Papo de mesa, as mais usadas vêm primeiro.', 'Os avisos rápidos (galo, batida, pontos, "Você passou", 5 carroças) aparecem no alto da mesa, por cima da fileira dos jogadores, sem cobrir as pedras.', 'Sem conexão no meio de uma partida com gente: o aviso lembra que, voltando antes de a partida acabar, não conta derrota. A explicação do ranking também diz isso.'] },
   { v: '3.62.66', data: '09/12/2026', itens: ['Mesa online: depois que o tempo acabou nas vezes anteriores, uma mensagem no topo da tela avisa, no começo da sua vez e nos últimos 10 s: "Jogue a tempo: se acabar de novo, o robô assume a sua cadeira" (ou "esta partida deixa de contar pra você").', 'Pedra escolhida: se o tempo acabar com uma pedra levantada, a turma joga a pedra que você escolheu (online e no modo torneio).', 'Mesa ampliada: na mesa online, com 10 s ou menos na sua vez, ela não abre (jogue antes).', 'Mesa rápida: quem chega com a partida já rolando só entra se ela ainda estiver na 1ª mão, e essa partida conta inteira (ranking, missões e limite). Quem entra depois da 1ª mão não conta no ranking e, na primeira vez do dia, também não gasta a partida grátis.', 'A pedra que voa até a mesa não fica mais parada no canto da tela quando o app volta do segundo plano ou reconecta.', 'Calçada: na Quinta das Duplas (quinta, 20h às 23h), o título vira "Quinta das Duplas". As Noites de Sábado saíram: o sábado à noite volta a ser a Calçada de sempre.'] },
@@ -14181,7 +14174,7 @@ function carimboProximo() {
   const el = document.createElement('div');
   el.className = 'carimbo ' + (c.tipo || '');
   el.innerHTML = c.txt;
-  ($('.table') || wrap).appendChild(el);   // 09/12: no alto da mesa (a classe .carimbo cuida da posição)
+  wrap.appendChild(el);
   EMO.ate = Date.now() + CARIMBO_MS + 150;
   setTimeout(() => el.remove(), CARIMBO_MS);
   EMO.tf = setTimeout(carimboProximo, CARIMBO_MS + 160);
@@ -20428,7 +20421,7 @@ $('#back').addEventListener('click', e => {
 let rz; window.addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { if (screen === 'game' && G) renderBoard(); }, 80); });
 
 // ---- Começo ----
-const APP_BUILD = '3.62.68-30ea4853';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
+const APP_BUILD = '3.62.69-a2e0a50c';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') saveGame(); });
 window.addEventListener('pagehide', saveGame);
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
