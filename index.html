@@ -1294,6 +1294,10 @@ html.recarregando body{opacity:0;transition:opacity .25s ease-in}
 .torneio-op b{display:block;font-size:17px}
 .torneio-op small{display:block;font-size:14.5px;color:var(--muted);line-height:1.35}
 .carrocas-op{display:grid;gap:8px;margin-top:10px}   /* 09/12: regra das carroças na sala */
+.carrocas-dest{border:2px solid #c9862b;background:linear-gradient(180deg,rgba(201,134,43,.14),rgba(201,134,43,.05)),var(--bg-2)}   /* 09/12: em destaque */
+#setupCarrocas{margin-bottom:4px}
+.carrocas-dest.foco-dica{box-shadow:0 0 0 4px rgba(201,134,43,.45);transition:box-shadow .3s}
+.novo-tag{display:inline-block;margin-left:6px;padding:2px 8px;border-radius:999px;background:#9b5414;color:#fff;font-style:normal;font-size:11.5px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;vertical-align:2px}
 .carrocas-op .ca-aceite{display:grid;gap:8px;padding:10px 12px;border-radius:14px;background:var(--bg-2);border:1.5px dashed var(--line)}
 .carrocas-op .ca-aceite p{margin:0;font-size:14px;font-weight:700}
 .carrocas-op .fo-seg{display:grid;grid-template-columns:1fr 1fr;gap:6px}
@@ -3253,7 +3257,8 @@ body.calc-quarta #calcCorpo .vivo-mesa.livre{background:linear-gradient(180deg,r
 .qa-placar .sxp-n{display:inline-flex;align-items:center;gap:6px}.qa-placar .qa-tr{color:#f3f1e7;opacity:.85;flex:none}
 body.jogo-noite.jogo-quarta{background:radial-gradient(120% 70% at 50% 0%,#2c4c3e 0%,#172a22 55%,#0e1a15 100%) fixed}
 /* 25/11 (dono): os risquinhos de giz da Quarta (desenho fixo, como no cartão da Calçada) na linha de Nós e Eles, do lado de dentro */
-.qa-serie{display:none;position:absolute;bottom:9px;height:var(--giz-h,32px);pointer-events:none}   /* 02/12 (dono): na linha do placar, no vão até o meio */
+.qa-serie{display:none;position:absolute;bottom:9px;height:var(--giz-h,32px);pointer-events:none;transition:opacity .35s ease-out}
+body.giz-espera .qa-serie{opacity:0;transition:none}   /* 09/12: ao abrir a mesa, aparecem só com o placar assentado */   /* 02/12 (dono): na linha do placar, no vão até o meio */
 .team.L .qa-serie{right:4px} .team.R .qa-serie{left:4px}
 .qa-serie svg{height:var(--giz-h,32px);width:auto;display:block;overflow:visible}
 .team.giz-alto .qa-serie{top:-2px;bottom:auto;height:23px}.team.giz-alto .qa-serie svg{height:23px}   /* sem vão ao lado do placar: na linha de Nós e Eles */
@@ -5875,6 +5880,7 @@ const TURMA = 'a turma do bairro';
 // ---- Versões ----
 // A cada publicação: acrescente a nova versão no topo. O build usa este número e o celular de todo mundo se atualiza sozinho.
 const NOVIDADES = [
+  { v: '3.62.71', data: '09/12/2026', itens: ['Regra das carroças mais à vista: no jogo offline, logo abaixo de Monte a mesa; na mesa com os amigos, logo abaixo do número da mesa (quem não criou a mesa vê quando ela está ligada, para aceitar). E é a dica do dia de amanhã.', 'Mesa rápida: ao sentar numa partida já começada, um aviso no topo diz se ela vale inteira e se conta entre as partidas grátis do dia.', 'Mesa rápida: com a mão acabando (menos de 4 pedras na cadeira), o Entrar agora some e você senta na próxima mão, com pedras novas.', 'Na mesa, a troca de jogador (e de parceiro) aparece no topo.', 'Jogo offline: com os dados do app apagados, o cartão mostra Conferindo… até saber quantas partidas grátis você já jogou hoje, em vez de 0.', 'Na volta da conexão ou do segundo plano, a mesa é redesenhada inteira (não aparece mais uma pedra gigante sozinha).', 'Quarta dos Amigos: os riscos de giz do placar aparecem já no lugar certo ao abrir a mesa.', 'Uma janela automática por vez ao abrir o app (dica do dia, dica da semana, convite da Quarta e pesquisa).', 'Área do administrador › Satisfação: a resposta marcada como Teste sai da conta do NPS.'] },
   { v: '3.62.70', data: '09/12/2026', itens: ['Regra das carroças (opcional, da calçada): no jogo offline, liga em Novo jogo; na mesa com os amigos, o dono liga na sala e vale só se os 4 tocarem em Aceito.', 'Com a regra ligada: quem tem 4 carroças toca em Anunciar 4 carroças antes de jogar e ganha 40 quando joga a 4ª sem ter passado (passou antes, perde os 40).', 'Com a regra ligada: quem tira 5 ou mais carroças escolhe Misturar de novo ou Ficar e ganhar 50; ficando, a mesa toda é avisada.', 'A mesa rápida, a Quinta das Duplas e os desafios continuam com a regra oficial.'] },
   { v: '3.62.69', data: '09/12/2026', itens: ['Os avisos rápidos (galo, batida, pontos, "Você passou") voltaram para o meio da mesa, como antes.'] },
   { v: '3.62.68', data: '09/12/2026', itens: ['Sem conexão na mesa online: o aviso voltou a ser curto, numa linha só ("Sem conexão. Tentando de novo…"). Numa partida com gente, uma mensagem logo abaixo lembra, uma vez, que voltando antes de a partida acabar não conta derrota.'] },
@@ -9267,7 +9273,7 @@ function entrarNoJogoOnline(m, comecou) {
   // (se passou pela sala esperando, começou junto com os outros; se não, o jogo já estava rolando)
   const noMeio = ON.rapida && m.publica && !ON.esperou;
   ON.rapida = false;
-  if (noMeio) setTimeout(() => toast('Você entrou num jogo que já estava rolando, no lugar de um robô. Bom jogo!'), 600);
+  // 09/12: o aviso de quem entra com a partida rolando agora é o do topo (entradaAviso), que diz se a partida conta
   mode = 'on'; seatMe = 0; offSt = null;
   G = girar(m.jogo, m.minha); ON.seq = m.seq;
   endDrag(); closeSheet();
@@ -13301,10 +13307,12 @@ function restanteVez() {
 // quem criou liga na sala e cada um aceita. Mesa rápida: sempre a regra oficial. =====
 const CARROCAS_KEY = 'dmz-regra-carrocas';
 function carrocasLigada() { return store.get(CARROCAS_KEY) === '1'; }
+// 09/12 (dono: "ta muito embaixo e os jogadores podem não ver"): a opção fica logo abaixo do título, em destaque, com "Novo"
+const CARROCAS_NOVO = () => Date.now() < Date.parse('2027-01-10T00:00:00-04:00');
 (function () {
-  const alvo = $('#startOffline'); if (!alvo) return;
-  alvo.insertAdjacentHTML('beforebegin', `<label class="torneio-op" id="setupCarrocas"><input type="checkbox" id="carrocasChk">
-    <span><b>Regra das carroças</b><small>Da calçada, fora do regulamento: 4 carroças anunciadas e jogadas sem passar valem 40; com 5 ou mais, você escolhe misturar de novo ou ficar e ganhar 50</small></span></label>`);
+  const alvo = $('#selPartner') && $('#selPartner').closest('.field'); if (!alvo) return;
+  alvo.insertAdjacentHTML('beforebegin', `<label class="torneio-op carrocas-dest" id="setupCarrocas"><input type="checkbox" id="carrocasChk">
+    <span><b>Regra das carroças${CARROCAS_NOVO() ? ' <i class="novo-tag">Novo</i>' : ''}</b><small>Da calçada: 4 carroças anunciadas e jogadas sem passar valem 40; com 5 ou mais, você escolhe misturar de novo ou ficar com 50</small></span></label>`);
   const chk = $('#carrocasChk'); chk.checked = carrocasLigada();
   chk.addEventListener('change', () => { store.set(CARROCAS_KEY, chk.checked ? '1' : '0'); track('carrocas-' + (chk.checked ? 'liga' : 'desliga')); });
 })();
@@ -13347,8 +13355,12 @@ function salaCarrocas() {
   let el = $('#salaCarrocas');
   const v = ON.vista;
   if (screen !== 'sala' || !v || v.fase !== 'espera' || v.publica || v.vs || v.quinta) { if (el) el.hidden = true; return; }
+  // 09/12 (dono: "deixe mais visível"): logo abaixo do número da mesa. Quem não criou a mesa só vê quando ela está ligada (para aceitar)
+  if (!v.dono && !(v.carrocas && v.carrocas.on)) { if (el) el.hidden = true; return; }
   if (!el) {
-    ($('#salaFormato') || $('#salaTorneio') || $('#salaPedraPick')).insertAdjacentHTML('afterend', '<div class="carrocas-op" id="salaCarrocas"></div>');
+    const num = $('#salaNum') && $('#salaNum').closest('.sala-num');
+    if (num) num.insertAdjacentHTML('afterend', '<div class="carrocas-op" id="salaCarrocas"></div>');
+    else ($('#salaFormato') || $('#salaTorneio') || $('#salaPedraPick')).insertAdjacentHTML('afterend', '<div class="carrocas-op" id="salaCarrocas"></div>');
     el = $('#salaCarrocas');
     el.addEventListener('click', e => {
       const b = e.target.closest('button[data-c]'); const w = ON.vista; if (!b || !w) return;
@@ -13363,7 +13375,7 @@ function salaCarrocas() {
   }
   const k = v.carrocas, on = !!(k && k.on);
   el.hidden = false;
-  let h = `<button type="button" class="torneio-op sala${on ? ' ligado' : ''}" data-c="liga"><span class="to-chk" aria-hidden="true">${on ? '✓' : ''}</span><span><b>Regra das carroças ${on ? 'ligada' : 'desligada'}</b><small>Da calçada, fora do regulamento: 4 carroças anunciadas e jogadas sem passar valem 40; com 5 ou mais, quem tirou escolhe misturar de novo ou ficar e ganhar 50.${v.dono ? ' Só vale se todos aceitarem.' : ' Quem criou a mesa liga.'}</small></span></button>`;
+  let h = `<button type="button" class="torneio-op sala carrocas-dest${on ? ' ligado' : ''}" data-c="liga"><span class="to-chk" aria-hidden="true">${on ? '✓' : ''}</span><span><b>Regra das carroças ${on ? 'ligada' : 'desligada'}${CARROCAS_NOVO() ? ' <i class="novo-tag">Novo</i>' : ''}</b><small>Da calçada, fora do regulamento: 4 carroças anunciadas e jogadas sem passar valem 40; com 5 ou mais, quem tirou escolhe misturar de novo ou ficar e ganhar 50.${v.dono ? ' Só vale se todos aceitarem.' : ' Quem criou a mesa liga.'}</small></span></button>`;
   if (on && k.humanos != null) {
     const todos = k.aceitos === k.humanos;
     h += `<div class="ca-aceite"><p>${k.recusou ? 'Alguém não aceitou: a partida vai com a regra oficial.' : todos ? `Todos aceitaram: a regra vale nesta mesa.` : `${k.aceitos} de ${k.humanos} aceitaram. Só vale se todos aceitarem.`}</p>`
@@ -13636,9 +13648,12 @@ function avisarTroca(m, antes) {
   } else if (m.minha >= 0) {
     const n = t.entraram.length;
     // 28/10: saiu (ou ficou sem conexão) e um robô da turma do bairro entrou no lugar, com o nome dele; ou a pessoa voltou
-    if (t.robo) toast(`${juntar(t.sairam)} ${t.motivo === 'conexao' ? 'ficou sem conexão' : t.motivo === 'tempo' ? 'ficou 3 vezes seguidas sem jogar' : 'saiu da mesa'}. ${juntar(t.entraram)}, robô da turma do bairro, entrou no lugar.`);   // 24/11: tempo
-    else if (t.volta) toast(`${juntar(t.entraram)} voltou para a mesa no lugar de ${juntar(t.sairam)}.`);
-    else toast(t.ficam.length ? `${juntar(t.entraram)} ${n > 1 ? 'entraram' : 'entrou'}. Quem come jaraqui não sai mais daqui!` : `${juntar(t.entraram)} entrou no lugar de ${juntar(t.sairam)}.`);
+    // 09/12 (auditoria: "o parceiro mudou sem nenhuma mensagem"): na mesa, o aviso vai para o topo (como o do tempo) e diz quando é o parceiro
+    const parc = m.cad[(m.minha + 2) % 4], ehParc = !!(parc && t.entraram.includes(parc.nome));
+    const av = tx => { if (screen === 'game' && mode === 'on') misChip(`🔄 ${ehParc ? '<b>Novo parceiro:</b> ' : ''}${esc(tx)}`, '', 5500); else toast(tx); };
+    if (t.robo) av(`${juntar(t.sairam)} ${t.motivo === 'conexao' ? 'ficou sem conexão' : t.motivo === 'tempo' ? 'ficou 3 vezes seguidas sem jogar' : 'saiu da mesa'}. ${juntar(t.entraram)}, robô da turma do bairro, entrou no lugar.`);   // 24/11: tempo
+    else if (t.volta) av(`${juntar(t.entraram)} voltou para a mesa no lugar de ${juntar(t.sairam)}.`);
+    else av(t.ficam.length ? `${juntar(t.entraram)} ${n > 1 ? 'entraram' : 'entrou'}. Quem come jaraqui não sai mais daqui!` : `${juntar(t.entraram)} entrou no lugar de ${juntar(t.sairam)}.`);
   }
 }
 // 25/11 (ideia de um jogador, aprovada pelo dono): chegou no meio da mão: assiste até ela acabar e senta na próxima, com
@@ -15196,7 +15211,11 @@ function gizCabe() {
     for (const o of lados) {
       const w = o.w * h / GIZ_H, tb = o.t.getBoundingClientRect();
       o.x.style.setProperty('--giz-h', h + 'px');
-      Object.assign(o.x.style, { left: Math.round((o.de + o.ate) / 2 - w / 2 - tb.left) + 'px', right: 'auto', bottom: Math.round(9 + (GIZ_H - h) / 2) + 'px' });
+      // 09/12 (dono: "quando abro a mesa esses riscos de giz estão se mexendo"): diferença pequena de uma conta para a outra não mexe o desenho
+      const novo = Math.round((o.de + o.ate) / 2 - w / 2 - tb.left), velho = +o.x.dataset.l;
+      const l = o.x.dataset.h === String(h) && Number.isFinite(velho) && Math.abs(novo - velho) < 4 ? velho : novo;
+      o.x.dataset.l = l; o.x.dataset.h = String(h);
+      Object.assign(o.x.style, { left: l + 'px', right: 'auto', bottom: Math.round(9 + (GIZ_H - h) / 2) + 'px' });
     }
     return;
   }
@@ -15214,6 +15233,20 @@ render = function () {
   clearTimeout(gizCabe.t); gizCabe.t = setTimeout(() => { try { gizCabe(); } catch (e) {} }, 450);   // de novo, com o placar já assentado
 };
 addEventListener('resize', () => { try { gizCabe(); } catch (e) {} });
+// 09/12 (dono): ao abrir a mesa, os riscos só aparecem depois que o placar assenta (fonte, nomes e a entrada da tela), com um
+// esmaecer curto, em vez de aparecer num lugar e pular para outro
+let gizEspT = null;
+const showGiz = show;
+show = function (s) {
+  const r = showGiz.apply(this, arguments);
+  try {
+    if (s === 'game') {
+      document.body.classList.add('giz-espera'); clearTimeout(gizEspT);
+      gizEspT = setTimeout(() => { try { gizCabe(); } catch (e) {} document.body.classList.remove('giz-espera'); }, 800);
+    }
+  } catch (e) {}
+  return r;
+};
 try { if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { try { gizCabe(); } catch (e) {} }); } catch (e) {}
 // risquinhos de giz para as vitórias das Duplas (de 5 em 5, até 10; acima disso, só o número)
 function tracosGiz(n) {
@@ -16686,7 +16719,10 @@ function assistirFaixa(m) {
   const espMao = ON.assistirDe === 'fila' && ((ON.vistaReal || {}).espera >= 0);   // 25/11: esperando a próxima mão
   const espFim = espMao && !!(ON.vistaReal || {}).esperaFim;   // 25/11: confronto do Desafio: até a partida acabar
   fx.classList.toggle('af-esp', espMao);   // 25/11: esperando: duas saídas à vista
-  $('#assistirOutra').hidden = !espFim; $('#assistirJa').hidden = !espMao || espFim;
+  // 09/12 (auditoria): com a mão acabando (menos de 4 pedras na cadeira que espera por você), sem "Entrar agora": senta na próxima
+  const vr = ON.vistaReal || {}, vj = vr.jogo, hj = vj && vr.espera >= 0 ? (vj.hands || [])[vr.espera] : null;
+  const acabando = !!(hj && vj.phase === 'play' && (vj.chain || []).length && hj.length < 4);
+  $('#assistirOutra').hidden = !espFim; $('#assistirJa').hidden = !espMao || espFim || acabando;
   $('#assistirTx').textContent = espMao ? (espFim ? '⚔️ Partida do Desafio rolando: você senta na próxima partida' : 'Mão rolando: você senta na próxima, com pedras novas')
     : ON.assistirDe === 'fila'
     ? `Assistindo · ${(((ON.vistaReal || {}).naFila) || 0) + 1}º na fila`
@@ -18644,6 +18680,7 @@ function quartaConvite() {
   try {
     if (quaAgora() !== 'agora' || !profile || screen !== 'home' || sheetKind || document.visibilityState !== 'visible') return;
     if (typeof avisoNaTela === 'function' && avisoNaTela()) return;
+    if (Date.now() - janelaAutoEm < 10 * 60000) return;   // 09/12 (auditoria): uma janela automática por vez
     const dia = new Date(Date.now() - 4 * 3600000).toISOString().slice(0, 10);
     if (store.get(QUA_CONV_KEY) === dia) return;
     store.set(QUA_CONV_KEY, dia); janelaAutoEm = Date.now();
@@ -19560,6 +19597,8 @@ function dicaNaHome() {
   const x = caixaServidor().filter(x => x && DICA_TIT.test(x.titulo || '') && Date.now() - Number(x.em) < 7 * 86400000 && !(menor && /[?&]apoio=/.test(x.url || '')))
     .sort((a, b) => b.em - a.em)[0];
   if (!x || store.get(DICAKEY) === String(x.id)) return false;
+  if (Date.now() - janelaAutoEm < 10 * 60000) return false;   // 09/12: uma janela automática por vez
+  janelaAutoEm = Date.now();
   store.set(DICAKEY, String(x.id));
   track('dica-ver');
   let u = null, bt = null; try { u = new URL(x.url || '/', location.href); bt = u.searchParams.get('abrir') ? dicaBotao(u) : null; } catch (e) {}
@@ -19928,6 +19967,8 @@ function pecasPorDesenho(hs) { const c = {}; return hs.map(h => { c[h] = (c[h] |
 function renderBoard() {
   const wrap = $('#boardWrap'), svg = $('#board');
   const W = wrap.clientWidth || 320, H = wrap.clientHeight || 300, a = W / H;
+  boardSemTam = !wrap.clientWidth || !wrap.clientHeight;   // 09/12: desenhada sem tamanho: redesenha quando a mesa aparecer
+  if (boardSemTam) requestAnimationFrame(() => { if (boardSemTam && wrap.clientWidth && wrap.clientHeight && screen === 'game' && G) { boardSemTam = false; try { renderBoard(); } catch (e) {} } });
   const base = Math.sqrt(112 * a) / 2;
   const pin = G.chain.length && G.chain[G.center].a === G.chain[G.center].b;
   // 03/11 (o dono: "as pedras continuam ficando pequenas quando o jogo aumenta"): na mesa em pé (celular), as fileiras
@@ -20571,9 +20612,14 @@ $('#back').addEventListener('click', e => {
 });
 
 let rz; window.addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { if (screen === 'game' && G) renderBoard(); }, 80); });
+// 09/12 (auditoria: na volta da conexão, "a mesa reapareceu com uma única pedra gigante no topo e o resto vazio"): a mesa
+// desenhada enquanto estava escondida (sem tamanho) é redesenhada assim que aparece; e ao voltar para o app, também
+var boardSemTam = false;
+try { if ('ResizeObserver' in window && $('#boardWrap')) new ResizeObserver(en => { const r = en[0] && en[0].contentRect; if (r && r.width > 0 && r.height > 0 && boardSemTam && screen === 'game' && G) { boardSemTam = false; try { renderBoard(); } catch (e) {} } }).observe($('#boardWrap')); } catch (e) {}
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && screen === 'game' && G) requestAnimationFrame(() => { try { renderBoard(); } catch (e) {} }); });
 
 // ---- Começo ----
-const APP_BUILD = '3.62.70-79a35704';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
+const APP_BUILD = '3.62.71-50fb484d';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') saveGame(); });
 window.addEventListener('pagehide', saveGame);
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
@@ -22910,10 +22956,25 @@ function cotaCartoes() {
       const n = g.amigos || 0, de = limAmigos();
       t = n >= de && n < AMIGOS_SOCIO ? { fim: false, html: `${cotaPts(de, de)}<span><b>Hoje: ${de} de ${de}</b> partidas grátis</span><small>Na mesa de um sócio ainda dá ${AMIGOS_SOCIO - n === 1 ? '1' : AMIGOS_SOCIO - n}. Sócio joga sem limite.</small>` }
         : cotaTexto(n >= AMIGOS_SOCIO ? de : n, de, 'Hoje', n >= AMIGOS_SOCIO ? '' : `Na mesa de um sócio, até ${AMIGOS_SOCIO}.`);
-    } else t = cotaTexto(offlineUsoHoje(), offPorDia(), 'Hoje');
+    } else if (offConferindo()) t = { fim: false, html: `${cotaPts(0, offPorDia())}<span><b>Hoje: conferindo…</b></span><small>Sócio joga sem limite.</small>` };   // 09/12
+    else t = cotaTexto(offlineUsoHoje(), offPorDia(), 'Hoje');
     el.className = 'cd cd-cota' + (t.fim ? ' cota-fim' : '');
     el.innerHTML = t.html;
   }
+}
+// 09/12 (auditoria: o offline abria com "0 de 5" e, ao começar uma partida, pulava para "3 de 5"): sem nada guardado de hoje neste
+// aparelho (app novo ou dados apagados), o cartão do offline confere com o servidor antes de mostrar o número (até 8 s)
+let offHome = null;
+function offConferindo() {
+  if (!offlineLimitado() || hhOff() || !CONFIG.api || !profile || navigator.onLine === false) return false;
+  const p = offPasse(); if ((p && p.dia === diaBRLocal()) || offlineUsoLocal()) return false;
+  if (!offHome) {
+    offHome = { em: Date.now(), fim: false };
+    Promise.resolve().then(() => offConferir(true)).catch(() => {}).then(() => { offHome.fim = true; try { if (screen === 'home') cotaCartoes(); } catch (e) {} });
+    setTimeout(() => { try { if (screen === 'home') cotaCartoes(); } catch (e) {} }, 8200);
+    return true;
+  }
+  return !offHome.fim && Date.now() - offHome.em < 8000;
 }
 // 08/12 (auditoria: o início mostrava "0 de 5" ao abrir, com 4 já jogadas hoje): ao abrir o app e ao voltar para ele, o
 // início confere com o servidor quantas partidas grátis este aparelho já jogou hoje (no máximo 1 vez por minuto)
@@ -23529,6 +23590,8 @@ addEventListener('resize', () => { try { dcVvCaber(); } catch (e) {} });
 // repetir até passar por todas. para: 'adulto' (não aparece para menor de 18), 'naoSocio' (só quem não é sócio, maior de 18,
 // com os planos valendo), 'socio' (só sócio). ate: some depois dessa data. ir: o botão que leva até lá.
 const DICAS_DIA = [
+  // 09/12 (dono: "coloque na próxima dica do dia essa feature"): primeira da lista = a próxima dica de todo mundo
+  { id: 'carrocas', t: 'Regra das carroças', x: 'A regra da calçada chegou ao jogo, como opção: quem tem 4 carroças anuncia e, jogando as 4 sem passar, ganha 40. Com 5 ou mais, escolhe misturar de novo ou ficar com 50. Ligue no jogo offline, em Monte a mesa, ou na mesa com os amigos (lá, vale se os 4 aceitarem).', ir: 'carrocas' },
   { id: 'rapida', t: 'Mesa rápida', x: 'Em "Jogar com quem estiver online", o jogo junta você com quem está na calçada agora. Se faltar gente, a turma do bairro completa a mesa.', para: 'adulto', ir: 'calcada' },
   { id: 'offline', t: 'Jogo offline', x: 'Você e um parceiro contra dois da turma do bairro, todos no mesmo nível e sem pressa. Funciona até sem internet.', ir: 'offline' },
   { id: 'amigos', t: 'Chame a turma pro dominó', x: 'Em "Jogar com os amigos", crie a mesa e mande o convite pelo WhatsApp. Cada um joga no seu celular, de onde estiver.', ir: 'amigos' },
@@ -23587,6 +23650,7 @@ const DICA_DIA_KEY = 'dmz-dica-dia', DICAS_VISTAS = 'dmz-dicas-vistas';
 const DICA_IR = {
   calcada: ['Ir para a Calçada', () => irAba('calcada')], ranking: ['Ver o ranking', () => irAba('ranking')], perfil: ['Ir para o Perfil', () => irAba('profile')],
   offline: ['Jogar offline', () => { show('home'); setTimeout(() => $('#goOffline').click(), 60); }], amigos: ['Jogar com os amigos', () => show('sala')],
+  carrocas: ['Ligar no jogo offline', () => { show('home'); setTimeout(() => { $('#goOffline').click(); setTimeout(() => { const c = $('#setupCarrocas'); if (c) { c.scrollIntoView({ block: 'center', behavior: 'smooth' }); c.classList.add('foco-dica'); setTimeout(() => c.classList.remove('foco-dica'), 2600); } }, 450); }, 60); }],   // 09/12
   aprender: ['Aprender a jogar', () => abrirAprender()], regras: ['Ver as regras', () => $('#howBtn').click()], missoes: ['Ver as missões', () => abrirMissoes()],
   nivel: ['Ver o meu nível', () => abrirNivel()], conquistas: ['Ver as conquistas', () => abrirConquistas('home')], estante: ['Ver a minha estante', () => abrirEstante()],
   turma: ['Ver as Turmas', () => abrirTurma()], campeoes: ['Ver o Hall da Fama', () => abrirCampeoes()], som: ['Som e vibração', () => abrirSom()],
@@ -23606,12 +23670,16 @@ function dicaDoDia() {
   if (screen !== 'home' || sheetKind || !profile) return false;
   const hoje = diaManaus(); if (store.get(DICA_DIA_KEY) === hoje) return false;
   if (!store.get(TUTO_KEY)) return false;   // quem acabou de chegar vê as boas-vindas primeiro; a dica começa no outro dia
-  if (avisoPlanoDica(hoje)) return true;   // 09/12: o sócio sem os avisos ligados vê, no lugar da dica, o aviso antes do plano acabar
+  // 09/12 (auditoria: "pop-ups frequentes cobrem os botões"): uma janela automática por vez; na Quarta dos Amigos (20h–23h),
+  // o convite dela vem primeiro e a dica fica para depois
+  if (Date.now() - janelaAutoEm < 10 * 60000) return false;
+  try { if (quaAgora() === 'agora' && profile && store.get(QUA_CONV_KEY) !== new Date(Date.now() - 4 * 3600000).toISOString().slice(0, 10)) return false; } catch (e) {}
+  if (avisoPlanoDica(hoje)) { janelaAutoEm = Date.now(); return true; }   // 09/12: o sócio sem os avisos ligados vê, no lugar da dica, o aviso antes do plano acabar
   let vistas = []; try { vistas = JSON.parse(store.get(DICAS_VISTAS) || '[]'); if (!Array.isArray(vistas)) vistas = []; } catch (e) {}
   const boas = DICAS_DIA.filter(dicaServe); if (!boas.length) return false;
   let d = boas.find(x => !vistas.includes(x.id));
   if (!d) { vistas = []; d = boas[0]; }   // passou por todas: começa de novo
-  vistas.push(d.id); store.set(DICAS_VISTAS, JSON.stringify(vistas)); store.set(DICA_DIA_KEY, hoje);
+  vistas.push(d.id); store.set(DICAS_VISTAS, JSON.stringify(vistas)); store.set(DICA_DIA_KEY, hoje); janelaAutoEm = Date.now();
   try { track('dica-dia-' + d.id); } catch (e) {}
   const ir = d.ir && DICA_IR[d.ir];
   openSheet('dica', `<p class="eyebrow">💡 Dica do dia</p><h2 id="sheetTitle">${esc(d.t)}</h2>
@@ -23642,16 +23710,30 @@ $('#salaDupla').addEventListener('click', () => {
   mesaRapida(false, true, { duplaSala: sala, trocar: sala });
 });
 
-// 08/12 (auditoria): quem entra no meio de uma partida (no lugar da turma do bairro) fica sabendo na hora que ela não conta
+// 08/12 (auditoria): quem entra no meio de uma partida (no lugar da turma do bairro) fica sabendo na hora se ela conta.
+// 09/12 (auditoria: "quem abandona no meio não sabe se gastou ou não"): o aviso vai para o topo, uma vez por partida, e diz
+// se a partida vale inteira (entrou na 1ª mão) e se conta entre as grátis do dia
 const receberOnlineMeio = receberOnline;
 receberOnline = function (m) {
   const antes = ON.vista, r = receberOnlineMeio.apply(this, arguments);
-  try {
-    if (m && m.t === 'mesa' && m.noMeio && !(antes && antes.noMeio) && !ON.assistindo && mode === 'on')
-      setTimeout(() => { try { if (ON.vista && ON.vista.noMeio) toast('Você entrou no meio da partida: ela não conta pra você no ranking. A próxima conta normal.'); } catch (e) {} }, 1800);
-  } catch (e) {}
+  try { entradaAviso(m, antes); } catch (e) {}
   return r;
 };
+function entradaAviso(m, antes) {
+  if (!m || m.t !== 'mesa' || mode !== 'on' || ON.assistindo || m.fase !== 'jogo' || !(m.minha >= 0) || !m.publica || m.quinta || !m.jogo) return;
+  if (antes && antes.codigo === m.codigo && antes.minha >= 0) return;   // já estava sentado aqui
+  const j = m.jogo, sc = j.score || [0, 0];
+  if (!((j.chain || []).length || (j.handNo || 1) > 1 || sc[0] + sc[1] > 0)) return;   // a partida ainda nem começou: é como sentar no começo
+  const chave = m.codigo + ':' + (j.partida || 1);
+  if (store.get('dmz-entrada-aviso') === chave) return;
+  store.set('dmz-entrada-aviso', chave);
+  let limita = false;
+  try { limita = pagamentosAtivos() && planosValem() && !temPlano() && !souAdmin() && !(hhPara() && hhAgora() === 'agora'); } catch (e) {}
+  const tx = m.noMeio ? 'Você entrou com a partida rolando: ela não conta pra você no ranking. A próxima conta normal.'
+    : limita ? `Você entrou na 1ª mão: esta partida vale inteira e conta como 1 das ${limRapida()} ${ivAgora() === 'agora' ? 'do Intervalo' : 'de hoje'}.`
+    : 'Você entrou na 1ª mão: esta partida vale inteira no ranking.';
+  setTimeout(() => { try { if (screen === 'game' && mode === 'on') misChip(`🪑 ${esc(tx)}`, '', 6500); else toast(tx); } catch (e) {} }, 1500);
+}
 // 08/12 (dono, P4): tocar em "Pontas" mostra a conta das pontas, sem sair da mesa e sem parar a partida: cada ponta (a
 // carroça na ponta conta dobrado), os lados do bucho que já têm pedra, a soma e quanto falta para o próximo múltiplo de 5.
 // Some sozinho em 8 s, ao tocar fora ou quando a partida sai da tela; se alguém joga com ele aberto, a conta acompanha.
@@ -23993,6 +24075,7 @@ function npsTalvez() {
     const s = npsHoje(); if (!s.dia.pend || NPS.aberto) return;
     if ((screen !== 'home' && screen !== 'calcada') || sheetKind || document.visibilityState !== 'visible') return;
     if (ON.ativo && ON.vista && ON.vista.fase === 'jogo') return;   // partida (ou revanche) rolando
+    if (Date.now() - janelaAutoEm < 10 * 60000) return;   // 09/12: uma janela automática por vez
     if (!npsPode()) return;
     npsAbrir(s.dia.pend);
   } catch (e) {}
@@ -24203,7 +24286,7 @@ async function npsPainelAbrir() {
 }
 // 09/12 (dono: "como daremos as tratativas e respostas?"): cada resposta escrita com status (Nova, Em análise, Resolvida), uma
 // nota interna e, para quem topou conversar (P10 = Sim), o botão de responder (chega no "Ajuda e suporte" do jogador)
-const NPS_ST = [['nova', 'Nova'], ['analise', 'Em análise'], ['resolvida', 'Resolvida']];
+const NPS_ST = [['nova', 'Nova'], ['analise', 'Em análise'], ['resolvida', 'Resolvida'], ['teste', 'Teste']];   // 09/12: Teste = fora da conta do NPS
 function npsDono(rota, corpo) { return fetch(CONFIG.api + rota, { method: 'POST', cache: 'no-store', headers: { 'content-type': 'application/json', 'x-admin-key': dono.admin }, body: JSON.stringify(corpo) }); }
 function npsEscritos(lista, filtro) {
   const box = $('#npRs'), fl = $('#sheet .np-filtro'); if (!box || !fl) return;
@@ -24226,7 +24309,7 @@ function npsEscritos(lista, filtro) {
     li.querySelector('.np-st').addEventListener('click', async ev => {
       const b = ev.target.closest('button[data-s]'); if (!b || b.dataset.s === e.status) return;
       const antes = e.status; e.status = b.dataset.s; npsEscritos(lista, filtro);
-      try { const r = await npsDono('/dono/nps/tratar', { chave: e.c, status: e.status }); if (!r.ok) throw 0; toast(`Marcada como ${NPS_ST.find(x => x[0] === e.status)[1]}.`); }
+      try { const r = await npsDono('/dono/nps/tratar', { chave: e.c, status: e.status }); if (!r.ok) throw 0; toast(e.status === 'teste' ? 'Marcada como teste: sai da conta do NPS (o número muda ao abrir o painel de novo).' : antes === 'teste' ? `Voltou para a conta do NPS, como ${NPS_ST.find(x => x[0] === e.status)[1]}.` : `Marcada como ${NPS_ST.find(x => x[0] === e.status)[1]}.`); }
       catch (er) { e.status = antes; npsEscritos(lista, filtro); toast('Não deu para salvar agora.'); }
     });
     const ob = li.querySelector('.np-obs');

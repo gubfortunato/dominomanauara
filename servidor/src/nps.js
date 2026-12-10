@@ -65,6 +65,9 @@ export async function npsPainel(env) {
   let l = [], vistos = [];
   try { l = ((await env.DB.prepare('SELECT chave, criado, nota, versao, socio, gatilho, q, completo, aparelho IS NOT NULL AS pode, status, obs, respondido FROM nps ORDER BY criado DESC LIMIT 20000').all()).results || []); } catch (e) {}
   try { vistos = ((await env.DB.prepare('SELECT dia, gatilho, socio, n FROM nps_visto').all()).results || []); } catch (e) {}
+  // 09/12 (auditoria: "duas respostas Teste seguem no NPS de produção"): as marcadas como teste ficam fora de todas as contas
+  // (continuam na lista, no filtro Teste, para desfazer)
+  const todas = l; l = l.filter(x => x.status !== 'teste');
   const agora = Date.now(), d30 = agora - 30 * DIA, dia30 = new Date(d30 - MANAUS).toISOString().slice(0, 10);
   const l30 = l.filter(x => x.criado >= d30);
   const mostradas = vistos.reduce((s, v) => s + v.n, 0), mostradas30 = vistos.filter(v => v.dia >= dia30).reduce((s, v) => s + v.n, 0);
@@ -87,7 +90,7 @@ export async function npsPainel(env) {
   // 09/12 (dono: "como daremos as tratativas e respostas?"): cada resposta com texto escrito vira um item para tratar
   const ROT = { p1por: 'Por que a nota', p4por: 'Por que a primeira partida foi difícil', p5por: 'Por que pareceu injusto', p9: 'O que mudaria primeiro', p11: 'Recado', p2o: 'Gosta (outro)', p3o: 'Incomoda (outro)', p7o: 'Viraria sócio (outro)', p8o: 'Vale no Sócio (outro)' };
   const escritos = [];
-  for (const x of l) {
+  for (const x of todas) {
     let q = null; try { q = x.q ? JSON.parse(x.q) : null; } catch (e) {}
     if (!q) continue;
     const textos = Object.keys(ROT).filter(k => q[k]).map(k => ({ r: ROT[k], tx: q[k] }));
@@ -106,7 +109,7 @@ export async function npsPainel(env) {
 // o CSV para o dono baixar (uma linha por resposta, sem nada que identifique o jogador)
 export async function npsCsv(env) {
   let l = [];
-  try { l = ((await env.DB.prepare('SELECT criado, nota, classe, versao, socio, gatilho, q, completo FROM nps ORDER BY criado').all()).results || []); } catch (e) {}
+  try { l = ((await env.DB.prepare("SELECT criado, nota, classe, versao, socio, gatilho, q, completo FROM nps WHERE status IS NULL OR status != 'teste' ORDER BY criado").all()).results || []); } catch (e) {}   // 09/12: sem as de teste
   const cel = v => { const s = v == null ? '' : String(v); return /[",;\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
   const linhas = [['data', 'hora', 'nota', 'classificacao', 'versao', 'perfil', 'gatilho', 'questionario', 'p2_gosta', 'p2_outro', 'p3_incomoda', 'p3_outro', 'p4_primeira_partida', 'p5_justas', 'p6_frequencia', 'p7_virar_socio', 'p7_outro', 'p8_vale_no_socio', 'p8_outro', 'p9_mudaria', 'p10_conversar', 'p10_nome_no_jogo', 'por_que_nota_baixa', 'p4_por_que', 'p5_por_que', 'p11_recado']];
   for (const x of l) {
@@ -123,7 +126,7 @@ export async function npsCsv(env) {
 // POST /dono/nps/tratar {chave, status, obs}: Nova, Em análise ou Resolvida, e uma nota interna (só o dono vê)
 export async function npsTratar(env, b) {
   if (!/^[a-z0-9]{16,32}$/.test(String(b && b.chave || ''))) return { erro: 'dados' };
-  const st = ['nova', 'analise', 'resolvida'].includes(b.status) ? b.status : null;
+  const st = ['nova', 'analise', 'resolvida', 'teste'].includes(b.status) ? b.status : null;   // 09/12: teste = fora da conta
   const obs = b.obs == null ? null : String(b.obs).replace(/[\u0000-\u001f]/g, ' ').trim().slice(0, 300);
   try {
     if (st) await env.DB.prepare('UPDATE nps SET status = ? WHERE chave = ?').bind(st, b.chave).run();

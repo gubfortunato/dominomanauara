@@ -2092,6 +2092,9 @@ export class Mesa {
     let p = k;
     if (!(m.cad[p] && m.cad[p].bot)) p = m.cad.findIndex((c, i) => c && c.bot && !c.lugarDe && !this.reservada(i));
     if (p < 0) return;
+    // 09/12 (auditoria: "sentou herdando 1 pedra"): com a mão acabando (menos de 4 pedras na cadeira), não entra agora: senta na
+    // próxima mão, com pedras novas
+    if (m.G.phase === 'play' && (m.G.chain || []).length && (m.G.hands[p] || []).length < 4) return;
     delete m.chegando[k]; if (!Object.keys(m.chegando).length) delete m.chegando;
     const sai = m.cad[p].nome;
     quem.nome = this.nomeUnico(quem.nome, p);
