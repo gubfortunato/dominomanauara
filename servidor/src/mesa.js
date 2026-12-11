@@ -623,6 +623,7 @@ export class Mesa {
       case 'sentar': if (p >= 0) return this.sentar(p, msg.cadeira); return;
       case 'comecar': if (p >= 0) return m.publica ? this.comecarPublica() : this.comecarAmigos(ws); return;
       case 'jogar': if (p >= 0) return this.jogar(ws, p, msg); return;
+      case 'levantei': if (p >= 0) return this.levantei(p, msg); return;   // 11/12: a pedra levantada (para quando o tempo acabar)
       case 'proxima': if (p >= 0) return this.proxima(msg, p); return;   // 18/11: o toque é o Pronto dessa pessoa
       case 'sair': if (p >= 0) return this.sair(ws, p); return this.sairDaFila(ws, att.id);
       case 'sentar-ja': if (p < 0) return this.sentarJa(att.id); return;   // 25/11: quem espera a próxima mão e quer entrar agora
@@ -1320,6 +1321,31 @@ export class Mesa {
     try { const cf = this.confrontoVivo(m); if (cf) this.ctx.waitUntil(avisarConfronto(this.env, cf, m.cad.filter(c => c && !c.bot && c.id).map(c => c.id)).catch(() => {})); } catch (e) {}
   }
 
+  // 11/12 (auditoria e jogadora: "levantei a 4|5, o tempo acabou e o sistema jogou outra"): o celular avisa a pedra que a pessoa
+  // levantou; se o tempo acabar, a turma joga essa (o celular jogava sozinho 1,4 s antes do fim, e com internet lenta a jogada
+  // chegava depois do tempo)
+  async levantei(p, msg) {
+    const m = this.m, G = m.G;
+    if (m.fase !== 'jogo' || !G || G.phase !== 'play' || G.turn !== p || msg.seq !== m.seq) return;
+    if (!Array.isArray(msg.pedra)) { if (m.levantada && m.levantada.p === p) { delete m.levantada; await this.salvar(); } return; }
+    const k = tkey(msg.pedra);
+    if (!G.hands[p].some(x => tkey(x) === k)) return;
+    m.levantada = { p, k, seq: m.seq };
+    await this.salvar();
+  }
+  // a jogada de quem deixou o tempo acabar: a pedra que levantou (no lado que a turma escolheria para ela) ou a da turma
+  jogadaDaVez(G, p) {
+    const L = this.m.levantada;
+    if (L && L.p === p && L.seq === this.m.seq) {
+      const i = G.hands[p].findIndex(x => tkey(x) === L.k), dela = legalMoves(G, p).filter(x => x.i === i);
+      if (dela.length === 1) return dela[0];
+      if (dela.length > 1) {
+        try { const so = Object.assign({}, G, { hands: G.hands.map((h, q) => q === p ? [h[i]] : h) }), b = botChoose(so, p); if (b) { const mv = dela.find(x => x.side === b.side); if (mv) return mv; } } catch (e) {}
+        return dela[0];
+      }
+    }
+    return botChoose(G, p);
+  }
   async jogar(ws, p, msg) {
     const m = this.m, G = m.G;
     if (m.fase !== 'jogo' || !G || G.phase !== 'play' || G.turn !== p) return this.enviar(ws, { t: 'erro', cod: 'vez' });
@@ -1944,7 +1970,7 @@ export class Mesa {
         soMao = t[p] <= TEMPO_TOLERADO;
       }
       this.marcarRobo(p, soMao);
-      applyMove(G, p, botChoose(G, p));
+      applyMove(G, p, this.jogadaDaVez(G, p));   // 11/12: a pedra que a pessoa levantou, se levantou
       if (G.pedido) pedirPonto(G, p, true);
       if (m.quinta) { if (this.quintaSeguidos(p)) return this.quintaFim(1 - p % 2, p); }   // 08/12: na Quinta, 3 vezes seguidas é W.O. (sem robô no lugar)
       else this.tempoSeguido(p);   // 24/11

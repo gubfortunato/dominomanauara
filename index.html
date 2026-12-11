@@ -5885,6 +5885,7 @@ const TURMA = 'a turma do bairro';
 // ---- Versões ----
 // A cada publicação: acrescente a nova versão no topo. O build usa este número e o celular de todo mundo se atualiza sozinho.
 const NOVIDADES = [
+  { v: '3.62.76', data: '11/12/2026', itens: ['Mesa online: a pedra que você levanta vai na hora para o servidor; se o tempo acabar, a turma joga essa pedra (antes, com internet lenta, saía outra).', 'Mesa online: se a conexão com a mesa morre sem avisar (app em segundo plano, troca de wi-fi para 4G), o jogo percebe em até 20 s, ou em 4 s ao voltar para o app, e reconecta sozinho, em vez de deixar a tela parada.', 'Se a distribuição das pedras travar, ela termina sozinha e a mesa segue.'] },
   { v: '3.62.75', data: '10/12/2026', itens: ['O app esquecia o sexo escolhido no perfil toda vez que abria (e o Rapidinho voltava a perguntar); agora guarda. Também guarda o avatar de quem usa foto.', 'Mesa rápida: depois de assistir e entrar, o seu nome embaixo da mesa aparece na hora (antes ficava o de quem estava na cadeira).', 'Partidas grátis: depois das 23h, o aviso diz Amanhã, às 23h, tem mais (antes dizia Às 23h).', 'Na sua vez, na mesa online, a conta das pontas fecha nos últimos 10 s, como a mesa ampliada.', 'O aviso de troca de jogador no topo fica mais tempo na tela.', 'Na mesa online, quem já deixou o tempo acabar antes vê nos últimos 10 s um aviso no topo contando os segundos, até jogar.', 'Jogo offline: recomeçar antes de jogar a primeira pedra não gasta partida grátis (até 3 vezes por dia).'] },
   { v: '3.62.74', data: '10/12/2026', itens: ['Dica da Regra das carroças: dois botões, Ligar no jogo offline (já marca a chave) e Ligar na mesa com os amigos (a mesa que você criar já começa com a regra ligada; quem sentar escolhe se aceita).'] },
   { v: '3.62.73', data: '09/12/2026', itens: ['Mesa rápida: o Entrar agora voltou a aparecer sempre que a mão está rolando; você decide se entra já ou espera a próxima mão.'] },
@@ -8706,12 +8707,18 @@ function zonasDaPedra(zs) {
   const ok = ladosDaPedra(i);
   return zs.filter(z => ok.includes(z.side));
 }
+// 11/12: na mesa online, o servidor fica sabendo da pedra levantada (se o tempo acabar, a turma joga essa). Sem aviso de conexão
+function avisarLevantada(t) {
+  if (mode !== 'on' || !ON.ws || ON.ws.readyState !== 1 || ON.assistindo) return;
+  try { ON.ws.send(JSON.stringify({ t: 'levantei', seq: ON.seq, pedra: t ? t.slice() : null })); } catch (e) {}
+}
 function tocarPedra(i) {
   if (!myTurnNow()) { render(); return; }
-  if (escolha && escolha.i === i) { escolha = null; render(); $('#feed').textContent = 'Toque numa pedra para jogar, ou arraste até a ponta.'; return; }
+  if (escolha && escolha.i === i) { escolha = null; avisarLevantada(null); render(); $('#feed').textContent = 'Toque numa pedra para jogar, ou arraste até a ponta.'; return; }
   const lados = ladosDaPedra(i);
   if (!lados.length) { escolha = null; render(); shakeTile(i, G.chain.length ? 'Essa pedra não encaixa em nenhuma ponta.' : 'Essa pedra não pode abrir a mão.'); return; }
   escolha = { i, k: tkey(G.hands[seatMe][i]) };
+  avisarLevantada(G.hands[seatMe][i]);
   render();
   $('#feed').textContent = lados.length === 1 ? 'Toque na ponta marcada para jogar.' : 'Toque na ponta onde quer jogar.';
 }
@@ -9022,7 +9029,7 @@ function conectar(cod) {
   try { ws = new WebSocket(wsURL(cod)); } catch (e) { reconectarDepois(); return; }
   ON.ws = ws;
   ws.onopen = () => {
-    ON.tent = 0;
+    ON.tent = 0; ON.ultimaMsg = Date.now();   // 11/12
     let mesa = null; try { mesa = temaOnline(mesaEscolhida().id); } catch (e) {}   // 01/12: a Básica vai com a cor
     const entrar = () => { if (ws.readyState === 1) ws.send(JSON.stringify({ t: 'entrar', id: meuId(), nome: me, av: meuAv(), bairro: meuBairro(), nv: meuNivel(), est: estCod(), sx: profile && profile.idade === 'maior' && profile.sexo === 'f' ? 'f' : undefined, mesa, mesaFixa: !!ON.mesaFixa, fila: true, espera: 1, apelido: true, rev: true, menor: !!(profile && profile.idade === 'menor'), convite: conviteNovo(cod), umaMesa: true, trocar: ON.trocar || undefined })); ON.trocar = null; };   // 24/11: uma mesa por vez   // 12/11: convite: 1ª vez no app pelo link desta mesa   // fila: este app mostra a fila do ganha-chama
     // 3.41: o servidor só deixa entrar quem está com o app aberto: antes, o app garante que avisou ("No app agora")
@@ -9031,7 +9038,7 @@ function conectar(cod) {
     ON.pingT = setInterval(() => { try { if (ws.readyState === 1) ws.send('ping'); } catch (e) {} }, 25000);
     statusOnline();
   };
-  ws.onmessage = e => { if (e.data === 'pong') return; let m; try { m = JSON.parse(e.data); } catch (x) { return; } receberOnline(m); };
+  ws.onmessage = e => { ON.ultimaMsg = Date.now(); if (e.data === 'pong') return; let m; try { m = JSON.parse(e.data); } catch (x) { return; } receberOnline(m); };
   ws.onclose = () => {
     clearInterval(ON.pingT);
     if (ON.ws === ws) ON.ws = null;
@@ -9072,6 +9079,35 @@ function mandar(o) {
 document.addEventListener('visibilitychange', () => {
   if (document.visibilityState === 'visible' && ON.ativo && ON.cod && (!ON.ws || ON.ws.readyState > 1)) { ON.tent = 0; conectar(ON.cod); }
 });
+// 11/12 (jogadora: "o aplicativo congela, não sai da mesma tela, e quando volta o jogo já jogou por mim"; a sobrinha dela e um
+// sócio também): no celular, a conexão com a mesa pode morrer sem avisar (o app foi para o segundo plano, a rede trocou de
+// wi-fi para 4G): ela continua "aberta", nada chega, a tela fica parada e o tempo corre no servidor. Agora o celular confere:
+// na mesa, um ping a cada 8 s; 20 s sem nenhuma resposta do servidor, ou 4 s sem resposta ao voltar para o app, reconecta na
+// hora (a mesa volta inteira, no ponto em que está)
+function reconectarJa(motivo) {
+  if (!ON.ativo || !ON.cod) return;
+  const ws = ON.ws;
+  if (ws) { ws.onclose = null; ws.onmessage = null; ws.onerror = null; try { ws.close(4000, 'sem resposta'); } catch (e) {} }
+  ON.ws = null; clearInterval(ON.pingT); clearTimeout(ON.reT); ON.tent = 0;
+  try { track('mesa-reconectou-' + motivo); } catch (e) {}
+  statusOnline(); conectar(ON.cod);
+}
+function pingarMesa() { try { if (ON.ws && ON.ws.readyState === 1) ON.ws.send('ping'); } catch (e) {} }
+setInterval(() => {
+  try {
+    if (!ON.ativo || !ON.cod || !ON.ws || ON.ws.readyState !== 1 || document.visibilityState !== 'visible' || Date.now() - (ON.visivelEm || 0) < 5000) return;
+    const naMesa = screen === 'game' && mode === 'on';
+    if (naMesa && Date.now() - (ON.pingEm || 0) >= 8000) { ON.pingEm = Date.now(); pingarMesa(); }
+    if (ON.ultimaMsg && Date.now() - ON.ultimaMsg > (naMesa ? 20000 : 60000)) reconectarJa('silencio');
+  } catch (e) {}
+}, 2000);
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible') ON.visivelEm = Date.now();
+  if (document.visibilityState !== 'visible' || !ON.ativo || !ON.cod || !ON.ws || ON.ws.readyState !== 1) return;
+  const desde = Date.now(); pingarMesa();
+  setTimeout(() => { try { if (ON.ativo && ON.ws && ON.ws.readyState === 1 && (ON.ultimaMsg || 0) < desde) reconectarJa('voltou'); } catch (e) {} }, 4000);
+});
+addEventListener('pageshow', e => { try { if (e.persisted && ON.ativo && ON.cod) reconectarJa('pageshow'); } catch (x) {} });
 addEventListener('online', () => { if (ON.ativo && ON.cod && (!ON.ws || ON.ws.readyState > 1)) { ON.tent = 0; conectar(ON.cod); } });
 
 const ERROS_MESA = {
@@ -13504,8 +13540,8 @@ setInterval(() => {
     if (screen !== 'game' || !G || G.phase !== 'play' || dealing || drag) return;
     const e = pedraEscolhida(); if (!e) return;
     let ms = null;
-    if (mode === 'on') { if (ON.assistindo) return; ms = restanteOnline(); }
-    else if (mode === 'off' && G.torneio && vezDesde && ZV.pausa == null) ms = vezDesde + TORNEIO_MS - Date.now();
+    // 11/12: na mesa online quem joga a pedra levantada é o servidor (o celular avisa quando levanta); aqui, só o modo torneio offline
+    if (mode === 'off' && G.torneio && vezDesde && ZV.pausa == null) ms = vezDesde + TORNEIO_MS - Date.now();
     if (ms == null || ms > (mode === 'on' ? 1400 : 700)) return;
     const mvs = legalMoves(G, seatMe).filter(m => m.i === e.i); if (!mvs.length) return;
     let mv = mvs[0];
@@ -16649,12 +16685,12 @@ function conectarAssistir(cod) {
   try { ws = new WebSocket(wsURL(cod)); } catch (e) { reconectarDepois(); return; }
   ON.ws = ws;
   ws.onopen = () => {
-    ON.tent = 0; ws.send(JSON.stringify({ t: 'assistir', menor: !profile || profile.idade === 'menor' }));   // 3.42: menor que assiste não recebe o papo escrito
+    ON.tent = 0; ON.ultimaMsg = Date.now(); ws.send(JSON.stringify({ t: 'assistir', menor: !profile || profile.idade === 'menor' }));   // 3.42: menor que assiste não recebe o papo escrito
     clearInterval(ON.pingT);
     ON.pingT = setInterval(() => { try { if (ws.readyState === 1) ws.send('ping'); } catch (e) {} }, 25000);
     statusOnline();
   };
-  ws.onmessage = e => { if (e.data === 'pong') return; let m; try { m = JSON.parse(e.data); } catch (x) { return; } receberOnline(m); };
+  ws.onmessage = e => { ON.ultimaMsg = Date.now(); if (e.data === 'pong') return; let m; try { m = JSON.parse(e.data); } catch (x) { return; } receberOnline(m); };
   ws.onclose = () => { clearInterval(ON.pingT); if (ON.ws === ws) ON.ws = null; statusOnline(); if (ON.ativo) reconectarDepois(); };
   ws.onerror = () => {};
 }
@@ -20221,13 +20257,32 @@ function flyIn(pf) {
 let dealing = false, dealToken = 0, dealtCount = [7, 7, 7, 7], dealPhase = '';
 const wait = ms => new Promise(r => setTimeout(r, ms));
 const backTileSVG = '<svg viewBox="-0.04 -0.04 1.08 2.08">' + backSVG + '</svg>';
-function prepDeal() { dealing = true; dealPhase = 'Embaralhando as pedras…'; dealtCount = [0, 0, 0, 0]; $('#hand').classList.add('dealing'); }
+function prepDeal() { dealing = true; dealDesde = Date.now(); dealPhase = 'Embaralhando as pedras…'; dealtCount = [0, 0, 0, 0]; $('#hand').classList.add('dealing'); }
+// 11/12 (tela parada): a distribuição leva no máximo uns 8 s; passou de 15 s, termina na hora e aplica o que chegou da mesa
+let dealDesde = 0;
+setInterval(() => {
+  try {
+    if (!dealing || !dealDesde || Date.now() - dealDesde < 15000) return;
+    dealToken++; endDeal(); try { track('deal-preso'); } catch (e) {}
+    if (mode === 'on' && G) { render(); if (ON.depoisDoDeal) { const m = ON.depoisDoDeal; ON.depoisDoDeal = null; aplicarJogo(m); } }
+    else if (G) { try { render(); announce(); proceed(); } catch (e) {} }
+  } catch (e) {}
+}, 3000);
 function endDeal() {
   dealing = false; dealPhase = ''; dealtCount = [7, 7, 7, 7];
   $('#hand').classList.remove('dealing');
   const layer = $('#dealLayer'); layer.innerHTML = ''; layer.hidden = true;
 }
 async function runDeal(after) {
+  // 11/12 (tela parada): se algo der errado no meio da distribuição, ela termina na hora e a mesa segue
+  const my0 = dealToken + 1;
+  try { return await runDealBase(after); }
+  catch (e) {
+    try { track('deal-erro'); } catch (x) {}
+    if (my0 === dealToken) { endDeal(); try { render(); } catch (x) {} try { if (after) after(); } catch (x) {} }
+  }
+}
+async function runDealBase(after) {
   const my = ++dealToken, g0 = G;
   if (!dealing) prepDeal();
   const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -20658,7 +20713,7 @@ try { if ('ResizeObserver' in window && $('#boardWrap')) new ResizeObserver(en =
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && screen === 'game' && G) requestAnimationFrame(() => { try { renderBoard(); } catch (e) {} }); });
 
 // ---- Começo ----
-const APP_BUILD = '3.62.75-c739cbae';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
+const APP_BUILD = '3.62.76-a01bd9dc';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') saveGame(); });
 window.addEventListener('pagehide', saveGame);
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
