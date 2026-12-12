@@ -648,6 +648,9 @@ export class Mesa {
     try { ws.close(1000, 'tchau'); } catch (e) {}
     const m = this.viva(); if (!m) return;
     if (m.fase === 'jogo') { this.agendar(); await this.salvar(); }
+    // 11/12 (dono: "mesmos jogadores em 3 mesas"): na sala (esperando começar), quem saiu (ex.: a dupla que foi para a mesa
+    // rápida) continuava "na sala" na Calçada por até 30 min, porque a sala só contava à fila quando mudava a mesa
+    else { try { await this.contarAFila(); } catch (e) {} }
     this.espalhar(ws);
   }
 
