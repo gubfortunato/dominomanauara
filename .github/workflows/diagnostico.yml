@@ -31,6 +31,13 @@ jobs:
           # escrever nada; (2) as mesmas contas por outro caminho e os sócios que não renovaram (só SELECT e GET no Asaas)
           git fetch -q --depth=1 origin main && mkdir -p /tmp/m && (cd "$GITHUB_WORKSPACE" && git archive FETCH_HEAD servidor) | tar -x -C /tmp/m
           (cd /tmp/m/servidor && node -e "import('./src/pagamentos.js').then(m => console.log(JSON.stringify(Object.fromEntries(Object.entries(m.PRODUTOS).map(([k, v]) => [k, v.dias || 0])))))") > /tmp/dias.json
+          mkdir -p /tmp/ia && printf 'name = "dm-teste-ia"\nmain = "w.js"\ncompatibility_date = "2025-01-01"\n[ai]\nbinding = "AI"\n' > /tmp/ia/wrangler.toml
+          printf 'export default { async fetch(req, env) { const { model, input } = await req.json(); try { return Response.json({ success: true, result: await env.AI.run(model, input) }); } catch (e) { return Response.json({ success: false, errors: [String(e && e.message || e).slice(0, 300)] }); } } };\n' > /tmp/ia/w.js
+          (cd /tmp/ia && wrangler dev --port 8799 > /tmp/ia.log 2>&1 &)
+          for i in $(seq 1 60); do curl -s -o /dev/null -X POST localhost:8799 -d '{}' && break; sleep 2; done
+          echo "== worker de teste: $(curl -s -X POST localhost:8799 -d '{"model":"@cf/meta/llama-3.3-70b-instruct-fp8-fast","input":{"messages":[{"role":"user","content":"diga oi"}],"max_tokens":10}}' | head -c 300)" >> $OUT
+          echo "== log: $(grep -v '^\s*$' /tmp/ia.log | tail -5 | cut -c1-200 | tr '\n' ' ')" >> $OUT
+          export IA_URL=http://localhost:8799
           cp "$GITHUB_WORKSPACE/.github/diag/gestor_novo.js" /tmp/m/servidor/src/gestor_novo.js; node "$GITHUB_WORKSPACE/.github/diag/sug_teste.mjs" $OUT "$GITHUB_WORKSPACE/.github/diag" 24 2>> /tmp/err.txt || echo "teste falhou: $(tail -c 600 /tmp/err.txt)" >> $OUT   # 15/12: teste das sugestões do NPS (só leitura)
           rm -f wrangler.toml
           cat > /tmp/cert.pem <<'CERT'

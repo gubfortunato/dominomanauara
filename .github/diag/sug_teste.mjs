@@ -17,7 +17,9 @@ globalThis.fetch = (u, o) => String(u).includes('dominomanauara.com.br/novidades
 let LOG = [], FORMA = null;
 async function aiRun(model, input) {
   const t = Date.now();
-  const r = await f0(`https://api.cloudflare.com/client/v4/accounts/${ACC}/ai/run/${model}`, { method: 'POST', headers: { authorization: 'Bearer ' + TOK, 'content-type': 'application/json' }, body: JSON.stringify(input) });
+  // a IA de verdade, por um Worker de teste rodando no 'wrangler dev' (a ligação da IA vai para a Cloudflare; nada é publicado)
+  const r = process.env.IA_URL ? await f0(process.env.IA_URL, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ model, input }) })
+    : await f0(`https://api.cloudflare.com/client/v4/accounts/${ACC}/ai/run/${model}`, { method: 'POST', headers: { authorization: 'Bearer ' + TOK, 'content-type': 'application/json' }, body: JSON.stringify(input) });
   const j = await r.json().catch(() => ({}));
   if (!j.success) { LOG.push({ model, erro: JSON.stringify(j.errors || j).slice(0, 300), ms: Date.now() - t }); throw new Error('ia'); }
   if (!FORMA && model.includes('gpt-oss')) FORMA = JSON.stringify(j.result).slice(0, 600);
