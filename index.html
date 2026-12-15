@@ -413,7 +413,8 @@ html g.ouro .t-div{stroke:rgba(70,52,30,.42)}
 .last .t-body{stroke:var(--glow);stroke-width:.08}
 .fresh{animation:drop .35s ease-out;transform-box:fill-box;transform-origin:center}
 .incoming{opacity:0}
-.flytile{position:fixed;left:0;top:0;z-index:16;pointer-events:none;will-change:transform;filter:drop-shadow(0 10px 12px rgba(0,0,0,.5))}
+.flytile{position:fixed;left:0;top:0;z-index:16;pointer-events:none;will-change:transform,opacity}
+.fly-sombra{position:absolute;inset:3%;border-radius:10%;box-shadow:0 10px 14px rgba(0,0,0,.45);will-change:opacity}   /* 15/12: a sombra do voo numa camada própria */
 .flytile svg{width:100%;height:100%;display:block;overflow:visible}
 @keyframes drop{from{opacity:0;transform:scale(.7)}to{opacity:1;transform:scale(1)}}
 .emptymsg{fill:var(--wood-muted);font-family:var(--font-body);font-size:.5px;font-weight:600;text-anchor:middle}
@@ -3144,6 +3145,8 @@ body.assistindo #scrGame .me-name small{margin-left:.3em}
 .rk-abas button{border:0;background:none;color:var(--muted);font:inherit;font-size:14.5px;font-weight:800;padding:6px 14px;border-radius:999px;cursor:pointer;min-height:34px}
 .rk-abas button[aria-selected="true"]{background:var(--nos);color:#fff}
 .rk-ol{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.rk-mais{display:block;margin:12px auto 2px;padding:10px 26px;border-radius:999px;border:1.5px solid color-mix(in srgb,var(--fg) 22%,transparent);background:transparent;font:inherit;font-size:15px;font-weight:800;color:var(--fg)}
+.rk-mais:disabled{opacity:.6}
 .rk-ol li{display:grid;grid-template-columns:34px 36px minmax(0,1fr) auto;align-items:center;gap:10px;padding:8px 10px;border-radius:12px;background:var(--bg)}
 .rk-ol li.podio{background:color-mix(in srgb,var(--glow) 16%,var(--bg))}
 .rk-ol li.eu{box-shadow:0 0 0 2px var(--nos) inset}
@@ -5468,14 +5471,15 @@ function botChoose(st, p, rnd, W) {
 // mãos (celular em pé, 342×400): pedras no tamanho cheio a mão inteira em 74% das mãos (antes 33%); afastou 2 vezes ou mais
 // em 7% (antes 44%); nenhuma pedra por cima da outra; nenhuma pedra mudou de lugar sem a mesa se afastar.
 // B = { xb, yt, yb }: até onde as pedras podem ir, em unidades, a partir do centro. fora: alguma pedra não coube.
-let mesaBordas = null, escalaMao = 1;
+let mesaBordas = null, escalaMao = 1, mesaTam = null;
 let mesaMemo = null, mesaMemoUso = null;   // 01/12: onde cada pedra da mão foi posta (por mão, mesa, tamanho e escala)
 const MESA_UNID = 12;   // unidades na largura da mesa em pé (24/11, o dono: "aumente um pouquinho" e "ainda estão muito pequenas": era 14, depois 12,5, depois 11,5;
                         // 01/12: 12, para a fileira que vira rente à borda caber com lugar para a carroça atravessada)
 // 02/12 (dono, com print: "dava pro jogo ter seguido um pouco mais pra esquerda sem diminuir as pedras"): os outros jeitos de
 // arrumar a mão, tentados antes de afastar a mesa. fr: folga contra os corredores guardados (0: encosta, sem entrar);
 // pend 'proxima': só guarda lugar para a carroça que já é a próxima pedra da ponta (não para a que ainda não saiu)
-const MESA_JEITOS = [{ fr: 0 }, { pend: 'proxima' }, { pend: 'proxima', fr: 0 }, { cedo: 1 }, { cedo: 2 }, { cedo: 3 }];   // 15/12: e o bucho virando mais cedo (simulação de 1.800 mãos: mão inteira no tamanho cheio de 73% para 81% no celular alto, de 48% para 55% na mesa baixa; pedras em 80% ou menos de 1,4% para 0,1% e de 5,9% para 3,1%)
+const MESA_JEITOS = [{ fr: 0 }, { pend: 'proxima' }, { pend: 'proxima', fr: 0 }, { cedo: 1 }, { cedo: 2 }, { cedo: 3 },
+  { fy: .85 }, { fy: .7 }, { fx: .85 }, { fx: .85, fy: .85 }, { fy: .85, cedo: 1 }, { fy: .7, cedo: 1 }];   // 15/12: e como se a mesa fosse menor (as pontas viram antes)   // 15/12: e o bucho virando mais cedo (simulação de 1.800 mãos: mão inteira no tamanho cheio de 73% para 81% no celular alto, de 48% para 55% na mesa baixa; pedras em 80% ou menos de 1,4% para 0,1% e de 5,9% para 3,1%)
 // 08/12 (dono: "os jogos parecem ficar meio embolados"; escolheu a recomendação "nunca voltar para o meio"): quando a ponta
 // precisa virar longe da borda, prefere o lado que não volta para o meio (MESA_EVITA_MEIO); se só der voltando, a mesa se
 // afasta um pouco (veja renderBoard). Simulação de 1.200 mãos em 3 celulares em pé: mãos com braço voltando para o meio
@@ -5490,6 +5494,9 @@ let MESA_CORR = 2.5, MESA_EVITA_MEIO = true, MESA_PEND = false, MESA_PASSO = 1.0
 const mesmasBordas = (a, b) => !!a && !!b && Math.abs(a.xb - b.xb) < 1e-9 && Math.abs(a.yt - b.yt) < 1e-9 && Math.abs(a.yb - b.yb) < 1e-9;
 function layoutBorda(T, B, jeito) {
   jeito = jeito || {};
+  // 15/12 (dono, com print: "as pedras não precisariam estar menores"): arrumar como se a mesa fosse um pouco menor faz as pontas
+  // virarem antes; o que cabe na mesa menor cabe na de verdade (a mesma mão que afastava com mais espaço fica no tamanho cheio)
+  if (jeito.fx || jeito.fy) B = { xb: B.xb * (jeito.fx || 1), yt: B.yt * (jeito.fy || 1), yb: B.yb * (jeito.fy || 1) };
   const memo = mesaMemoUso && mesmasBordas(mesaMemoUso.B, B) ? mesaMemoUso : null;
   const chain = T.chain, center = T.center, bu = T.bucho || {};
   const res = { main: new Array(chain.length), U: [], D: [], fora: false, slots: { R: [], L: [], U: [], D: [] } };
@@ -5572,7 +5579,8 @@ function layoutBorda(T, B, jeito) {
         vira(hx, hy, d, VOLTA[d], t, dbl), vira(hx, hy, d, VOLTA[d], t, dbl, true)].filter(Boolean);
       // 15/12 (dono: "pedras pequenas", com print: o bucho de baixo desceu reto até a borda e a mesa se afastou, com metade dela
       // vazia): antes de afastar, tenta também o braço virar mais cedo, depois de jeito.cedo pedras retas, para o lado vazio
-      if (jeito.cedo && !car && op.length > 1 && d === b.d && i >= jeito.cedo && (jeito.cedoEm || 'UD').includes(b.arm)) op = op.slice(1).concat(op.slice(0, 1));
+      const ced = jeito.cedoPor ? jeito.cedoPor[b.arm] : jeito.cedo && (jeito.cedoEm || 'UD').includes(b.arm) ? jeito.cedo : 0;
+      if (ced && !car && op.length > 1 && d === b.d && i >= ced) op = op.slice(1).concat(op.slice(0, 1));
       const valida = o => dentro(o.r, b.arm, !!o.dbl, i) && !bate(o.r, b.arm, i);
       // a carroça do número que fica exposto ainda não saiu: prefere o caminho que deixa lugar para ela entrar atravessada
       const prox = b.tiles[i + 1], pend = !car && (jeito.pend === 'proxima' ? !!prox && prox.near === t.far && prox.far === t.far : MESA_PEND && !postas.has(tkey([t.far, t.far])));
@@ -5891,6 +5899,7 @@ const TURMA = 'a turma do bairro';
 // ---- Versões ----
 // A cada publicação: acrescente a nova versão no topo. O build usa este número e o celular de todo mundo se atualiza sozinho.
 const NOVIDADES = [
+  { v: '3.62.79', data: '15/12/2026', itens: ['Mesa: antes de as pedras diminuírem, o jogo tenta mais jeitos de arrumar a mão (as pontas virando um pouco antes). Na simulação, a mão inteira fica no tamanho cheio em 93% das mãos no celular de tela alta (eram 83%) e em 72% na tela mais baixa (eram 57%).', 'Mesa: quando o espaço da mesa muda só uns pixels no meio da mão, as pedras não mudam mais de tamanho (era o tranco de diminuir e voltar a ampliar).', 'Pedra jogada: o voo até a mesa ficou mais leve para o celular desenhar, para pousar liso.', 'Pedra Dourada: só as pedras do Campeão do Mês ficam douradas. Ao assistir outra mesa, ou entrar numa no meio da mão, pedras de outros jogadores podiam aparecer douradas.', 'Ranking da semana e do mês: depois do 20º, o botão Ver mais mostra os próximos 30, até o 300º (para quem vê o ranking completo).'] },
   { v: '3.62.78', data: '15/12/2026', itens: ['Mesa: quando o bucho (as pedras que saem de cima e de baixo da carroça) cresce, ele vira para o lado vazio da mesa antes de chegar na borda, em vez de a mesa se afastar. As pedras ficam no tamanho cheio em mais mãos.', 'Segunda é de Lei: voltaram o letreiro de neon e o título na Calçada, o neon no Placar da Segunda e na mesa (tinham sumido desde 09/12).', 'Início: no Domingão da Calçada, à tarde e à noite, o cartão do evento aparecia duas vezes. Agora aparece uma só.'] },
   { v: '3.62.77', data: '15/12/2026', itens: ['Mesa online: se a sua internet cair, a turma joga por você e a partida continua valendo, como no tempo esgotado: somando os dois, até 3 vezes na partida. Antes, uma queda só já fazia a partida não contar.', 'Missões e moral: só a jogada que a turma fez por você fica de fora. As suas jogadas na mesma mão contam (antes, a mão inteira deixava de contar).', 'Mesa rápida: a primeira partida do dia que não contou pra você não gasta a partida grátis.', 'Início: os cartões dizem quando a partida grátis conta (mesa rápida: no fim da partida; offline: ao começar).', 'Jogo offline: quando nenhuma pedra sua encaixa, a vez passa mesmo com uma janela aberta. Antes, às vezes ficava parado em "Sua vez".', 'Monte a mesa: no celular, o botão Começar fica sempre à vista, logo acima das abas.', 'Mesa com os amigos: o cartão do início avisa quando a sua mesa do dia já foi criada.', 'Início: se o nome ainda não carregou, aparece "Fala, turma".', 'Voltar para a mesa: se a sua cadeira foi ocupada enquanto você estava fora, o jogo avisa e leva para a Calçada, em vez de abrir a tela de criar mesa.'] },
   { v: '3.62.76', data: '11/12/2026', itens: ['Mesa online: a pedra que você levanta vai na hora para o servidor; se o tempo acabar, a turma joga essa pedra (antes, com internet lenta, saía outra).', 'Mesa online: se a conexão com a mesa morre sem avisar (app em segundo plano, troca de wi-fi para 4G), o jogo percebe em até 20 s, ou em 4 s ao voltar para o app, e reconecta sozinho, em vez de deixar a tela parada.', 'Se a distribuição das pedras travar, ela termina sozinha e a mesa segue.'] },
@@ -17992,7 +18001,7 @@ renderHome = function () { const r = renderHomeMetas.apply(this, arguments); try
 // e no mês, e a sua posição. 3.37: por pontos a partir de 26/10 (contra pessoas vale mais; veja o servidor) e o Rei da
 // Calçada (o 1º da semana passada) em cima da lista. Quem conta é o servidor (só partidas jogadas inteiras; offline não entra). Menor de 18 não
 // entra; dá para pedir para não aparecer.
-const RK = { aba: 'semana', dados: null, em: 0, buscando: false };
+const RK = { aba: 'semana', dados: null, em: 0, buscando: false, mais: { semana: [], mes: [] }, maisFim: {}, maisPer: {} };
 const RK_MEDALHA = ['🥇', '🥈', '🥉'];
 async function rkBuscar(agora) {
   if (!CONFIG.api || RK.buscando || (!agora && Date.now() - RK.em < 60000)) return;
@@ -18027,6 +18036,13 @@ function rkRegras() {
   return { gente: r.gente || 3, robo: r.robo || 1, derrota: Math.abs(r.derrota || -1), roboPorDia: r.roboPorDia || 3, desde: r.pontosDesde || Date.parse('2026-10-26T00:00:00-04:00') };
 }
 const rkRegrasTx = g => `Vitória contra pessoas vale +${g.gente}, contra a turma do bairro +${g.robo} (só ${g.roboPorDia} por dia) e derrota contra pessoas tira ${g.derrota}. Sair no meio da partida conta como derrota; se a internet cair e você voltar antes de a partida acabar, não conta.`;
+function rkLi(x, p) {   // 15/12: uma linha do ranking (também as do "Ver mais")
+  return `<li class="${x.eu ? 'eu' : ''}${x.pos <= 3 ? ' podio' : ''}">
+      <span class="rk-pos">${x.pos <= 3 ? RK_MEDALHA[x.pos - 1] : x.pos + 'º'}</span><span class="rk-face">${rkRosto(x.av, x.nome, x.foto)}</span>
+      <span class="rk-nome"><b>${x.rei ? '<span class="rk-coroa" title="Rei da Calçada">👑</span> ' : ''}${x.socio ? `<span class="nome-selo rk-socio" title="Sócio da Calçada">${seloEstrela()}</span>` : ''}${esc(x.nome)}${x.eu ? ' <small class="rk-voce">você</small>' : ''}</b>${x.k && x.socio && !x.eu && duMostrar() ? `<button type="button" class="rk-duelo" data-duelo="${esc(x.k)}" data-n="${esc(x.nome)}">⚔️ Desafiar</button>` : ''}<small>Nível ${x.nv || 1}</small></span>
+      ${p.pontos ? `<span class="rk-pts"><b>${rkPts(x.pontos)}</b><small>${rkVit(x.ganhas)}<br>em ${rkPart(x.jogadas)}</small></span>`
+        : `<span class="rk-pts"><b>${rkVit(x.ganhas)}</b><small>em ${rkPart(x.jogadas)}</small></span>`}</li>`;
+}
 function rkDesenhar() {
   const box = $('#rkLista'); if (!box) return;
   $$('#rkAbas button').forEach(b => b.setAttribute('aria-selected', String(b.dataset.aba === RK.aba)));
@@ -18060,11 +18076,7 @@ function rkDesenhar() {
   else if (!p.top.length) box.innerHTML = (p.pontos
     ? `<p class="rk-vazio"><b>Ninguém pontuou ${periodo} ainda.</b><span>Ganhe de pessoas na mesa online: vale +${g.gente}.</span></p>`
     : `<p class="rk-vazio"><b>Ninguém ganhou partida online ${periodo} ainda.</b><span>Ganhe uma e apareça aqui primeiro!</span></p>`) + trava;
-  else box.innerHTML = `<ol class="rk-ol">${p.top.map(x => `<li class="${x.eu ? 'eu' : ''}${x.pos <= 3 ? ' podio' : ''}">
-      <span class="rk-pos">${x.pos <= 3 ? RK_MEDALHA[x.pos - 1] : x.pos + 'º'}</span><span class="rk-face">${rkRosto(x.av, x.nome, x.foto)}</span>
-      <span class="rk-nome"><b>${x.rei ? '<span class="rk-coroa" title="Rei da Calçada">👑</span> ' : ''}${x.socio ? `<span class="nome-selo rk-socio" title="Sócio da Calçada">${seloEstrela()}</span>` : ''}${esc(x.nome)}${x.eu ? ' <small class="rk-voce">você</small>' : ''}</b>${x.k && x.socio && !x.eu && duMostrar() ? `<button type="button" class="rk-duelo" data-duelo="${esc(x.k)}" data-n="${esc(x.nome)}">⚔️ Desafiar</button>` : ''}<small>Nível ${x.nv || 1}</small></span>
-      ${p.pontos ? `<span class="rk-pts"><b>${rkPts(x.pontos)}</b><small>${rkVit(x.ganhas)}<br>em ${rkPart(x.jogadas)}</small></span>`
-        : `<span class="rk-pts"><b>${rkVit(x.ganhas)}</b><small>em ${rkPart(x.jogadas)}</small></span>`}</li>`).join('')}</ol>` + (p.trancado && p.borrado && pode ? rkBorrado(p.top.length + 1, p.borrado, pode) : trava);
+  else box.innerHTML = `<ol class="rk-ol">${p.top.map(x => rkLi(x, p)).join('')}</ol>` + (p.trancado && p.borrado && pode ? rkBorrado(p.top.length + 1, p.borrado, pode) : trava);
   const sb = $('#rkSocio'); if (sb) sb.addEventListener('click', () => { track('ranking-socio'); abrirApoio(screen === 'ranking' ? 'ranking' : 'calcada', 'plano'); });
   const bb = $('#rkBorrado');   // 08/12 (P2): o top 20 borrado leva para a página do Sócio
   if (bb) { const ir = () => { track('ranking-borrado-' + RK.aba); abrirApoio(screen === 'ranking' ? 'ranking' : 'calcada', 'plano'); }; bb.addEventListener('click', ir); bb.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); ir(); } }); }
@@ -19838,13 +19850,17 @@ function findPlaced(key) {
 }
 // 13/11: as pedras que o Campeão do Mês jogou nesta mão (na mesa online, ficam douradas para todos)
 const OURO = new Set();
+// 15/12 (dono: "a pedra dourada está sendo jogada por qualquer jogador?"): as douradas guardadas valem só para esta mesa e
+// esta mão; ao assistir outra mesa ou entrar numa no meio da mão, as da mesa anterior pintavam de dourado pedras de outros
+function ouroDaMao() { const sg = mode === 'on' && G ? [ON.cod || '', G.partida, G.handNo].join('|') : ''; if (OURO.sig !== sg) { OURO.clear(); OURO.sig = sg; } }
+function ouro(k) { if (mode !== 'on') return false; ouroDaMao(); return OURO.has(k); }
 function cadOnline(p) { try { return ON.vista && ON.vista.cad ? ON.vista.cad[(p + ON.vista.minha + 4) % 4] : null; } catch (e) { return null; } }
 function announce() {
   if (mode === 'off') { trackOffline(); saveGame(); }
   setFeed();
   for (const ev of G.events || []) {
     if (ev.type === 'play') {
-      if (mode === 'on') { if ((G.chain || []).length <= 1) OURO.clear(); const c = cadOnline(ev.p); if (c && c.dourada) OURO.add(tkey(ev.t)); } else OURO.clear();
+      if (mode === 'on') { ouroDaMao(); if ((G.chain || []).length <= 1) OURO.clear(); const c = cadOnline(ev.p); if (c && c.dourada) OURO.add(tkey(ev.t)); } else OURO.clear();
       freshKey = tkey(ev.t);
       const placed = findPlaced(freshKey);
       if (placed) pendingFly = { key: freshKey, p: ev.p, v1: placed[0], v2: placed[1] };
@@ -20074,7 +20090,13 @@ function trocarFilhos(cont, pecas, svg) {
 function pecasPorDesenho(hs) { const c = {}; return hs.map(h => { c[h] = (c[h] || 0) + 1; return [h + '#' + c[h], h]; }); }
 function renderBoard() {
   const wrap = $('#boardWrap'), svg = $('#board');
-  const W = wrap.clientWidth || 320, H = wrap.clientHeight || 300, a = W / H;
+  let W = wrap.clientWidth || 320, H = wrap.clientHeight || 300;
+  // 15/12 (dono: "a mesa bruscamente diminuiu um pouco e ampliou, um solavanco"): se a mesa muda só uns pixels no meio da mão
+  // (uma linha de texto a mais em volta), ela fica do tamanho de antes: refazer a escala e a arrumação por isso dava o tranco
+  let usouRef = false;
+  if (G && G.chain && G.chain.length > 1 && mesaTam && wrap.clientWidth && Math.abs(W - mesaTam.W) <= 6 && Math.abs(H - mesaTam.H) <= 12) { usouRef = W !== mesaTam.W || H !== mesaTam.H; W = mesaTam.W; H = mesaTam.H; }
+  else if (wrap.clientWidth && wrap.clientHeight) mesaTam = { W, H };
+  const a = W / H;
   boardSemTam = !wrap.clientWidth || !wrap.clientHeight;   // 09/12: desenhada sem tamanho: redesenha quando a mesa aparecer
   if (boardSemTam) requestAnimationFrame(() => { if (boardSemTam && wrap.clientWidth && wrap.clientHeight && screen === 'game' && G) { boardSemTam = false; try { renderBoard(); } catch (e) {} } });
   const base = Math.sqrt(112 * a) / 2;
@@ -20137,7 +20159,10 @@ function renderBoard() {
         if (!l3.fora && !sujo(l3) && (!querZonas || dropZones().every(z => naBorda(z.pos, mesaBordas)))) { l = l3; cabe = true; }
       }
       if (!cabe) mesaMemoUso = { B: mesaBordas, slots: l.slots };
-      if (cabe) { escalaMao = k; mesaMemo = { sig: sigMao, k, B: mesaBordas, slots: l.slots }; vbFixo = { x: -wu / 2, y: -hu / 2, w: wu, h: H / u * k, a, Xmax }; break; }
+      if (cabe) { escalaMao = k; mesaMemo = { sig: sigMao, k, B: mesaBordas, slots: l.slots }; const Hr = (wrap.clientHeight || H) / u * k, Wr = (wrap.clientWidth || W) / u * k;
+        // 15/12: com o tamanho de antes, nenhuma pedra pode ficar cortada na borda da mesa de agora; se ficar, refaz no tamanho de agora
+        if (usouRef) { const fora = r => r && (r[0] < -Wr / 2 - 1e-6 || r[1] > Wr / 2 + 1e-6 || r[2] < -Hr / 2 - 1e-6 || r[3] > Hr / 2 + 1e-6); if (Object.values(l.slots || {}).some(a => a.some(x => fora(x.r)))) { mesaTam = { W: wrap.clientWidth, H: wrap.clientHeight }; return renderBoard(); } }
+        vbFixo = { x: -Wr / 2, y: -Hr / 2, w: Wr, h: Hr, a, Xmax }; break; }   // 15/12: a vista no tamanho de verdade da mesa (mesma escala)
       if (k > 2.6) { mesaBordas = null; mesaMemoUso = null; break; }   // garantia: se nem assim couber, usa a mesa de antes (nunca uma pedra por cima da outra)
     }
   }   // 3.25: fileiras longas e retas, viram só perto da borda (3.40.1: no celular em pé, 2 pedras de cada lado antes de virar, em vez de 3: a mesa fica mais estreita e as pedras maiores)
@@ -20192,7 +20217,7 @@ function renderBoard() {
     const ev = (G.events || []).find(e => e.type === 'start');
     pecas.push(['m', `<text x="0" y=".15" class="emptymsg">${esc(G.phase === 'play' && ev ? describe(ev) : 'Mesa vazia')}</text>`]);
   }
-  const tcls = k => ['tk' + k, k === G.lastKey ? 'last' : '', flying && flying.key === k ? 'incoming' : (k === freshKey && !pendingFly ? 'fresh' : ''), mode === 'on' && OURO.has(k) ? 'ouro' : ''].join(' ');
+  const tcls = k => ['tk' + k, k === G.lastKey ? 'last' : '', flying && flying.key === k ? 'incoming' : (k === freshKey && !pendingFly ? 'fresh' : ''), ouro(k) ? 'ouro' : ''].join(' ');
   G.chain.forEach((c, i) => { const k = tkey([c.a, c.b]); pecas.push(['t' + k, tileSVG(pos[i], tcls(k))]); });
   bTiles.forEach(b => { pecas.push(['t' + b.key, tileSVG(b.pos, tcls(b.key))]); });
   freshKey = null;
@@ -20241,8 +20266,8 @@ function flyIn(pf) {
   el.style.width = tr.width + 'px'; el.style.height = tr.height + 'px';
   const t = pf.tile;
   const lp = typeof posDaPedra === 'function' ? posDaPedra(pf.key) : null, vf = lp && lp.v1 != null ? [lp.v1, lp.v2] : [pf.v1, pf.v2];   // 3.25: já no lado certo
-  const fcls = [pf.key === G.lastKey ? 'last' : '', mode === 'on' && OURO.has(pf.key) ? 'ouro' : ''].join(' ').trim();   // 25/11: igual à da mesa
-  el.innerHTML = `<svg viewBox="${horiz ? '-1 -0.5 2 1' : '-0.5 -1 1 2'}">${tileSVG({ x: 0, y: 0, o: horiz ? 'h' : 'v', v1: vf[0], v2: vf[1] }, fcls)}</svg>`;
+  const fcls = [pf.key === G.lastKey ? 'last' : '', ouro(pf.key) ? 'ouro' : ''].join(' ').trim();   // 25/11: igual à da mesa
+  el.innerHTML = `<i class="fly-sombra"></i><svg viewBox="${horiz ? '-1 -0.5 2 1' : '-0.5 -1 1 2'}">${tileSVG({ x: 0, y: 0, o: horiz ? 'h' : 'v', v1: vf[0], v2: vf[1] }, fcls)}</svg>`;
   document.body.appendChild(el);
   // de onde a pedra sai: o ponto onde você soltou, ou a foto de quem jogou
   let sx, sy, s0, r0, dur;
@@ -20263,17 +20288,19 @@ function flyIn(pf) {
   flying = { key: pf.key }; g.classList.add('incoming'); g.classList.remove('fresh');
   // 17/11 (dono: "mais suave, direto"): a sua pedra vai reta do dedo até o lugar, girando e encolhendo junto; a dos outros mantém o arco
   // 25/11: a sombra do voo (pedra no alto) vai baixando e some no pouso, onde fica só a sombra da pedra na mesa
-  const NO_AR = 'drop-shadow(0px 10px 12px rgba(0,0,0,.5))', POUSO = 'drop-shadow(0px 0px 0px rgba(0,0,0,0))';
+  // 15/12 (dono: "a pedra dá um solavanco antes de encaixar"): o voo anima só a posição e a transparência, que o celular desenha
+  // liso mesmo com a mesa ocupada; a sombra (que antes era um filtro animado junto) some na camada dela
   const a = el.animate(mine ? [
-    { transform: T(sx, sy, s0), opacity: 1, filter: NO_AR },
-    { offset: .6, filter: NO_AR },
-    { transform: T(tx, ty, 1), opacity: 1, filter: POUSO }
+    { transform: T(sx, sy, s0), opacity: 1 },
+    { transform: T(tx, ty, 1), opacity: 1 }
   ] : [
-    { transform: T(sx, sy, s0), opacity: 0, filter: NO_AR },
-    { transform: T((sx + tx) / 2, Math.min(sy, ty) - 30, (s0 + 1) / 2 + .08), opacity: 1, filter: NO_AR, offset: .55 },
-    { transform: T(tx, ty, 1), opacity: 1, filter: POUSO }
+    { transform: T(sx, sy, s0), opacity: 0 },
+    { transform: T((sx + tx) / 2, Math.min(sy, ty) - 30, (s0 + 1) / 2 + .08), opacity: 1, offset: .55 },
+    { transform: T(tx, ty, 1), opacity: 1 }
   ], { duration: dur, easing: mine ? 'cubic-bezier(.2,.85,.25,1)' : 'cubic-bezier(.3,.6,.25,1)', fill: 'forwards' });
-  const sv = el.firstElementChild;
+  const sb = el.querySelector('.fly-sombra');
+  if (sb) sb.animate([{ opacity: 1 }, { opacity: 1, offset: .6 }, { opacity: 0 }], { duration: dur, fill: 'forwards' });
+  const sv = el.querySelector('svg');
   if (sv && r0) sv.animate([{ transform: `rotate(${r0}deg)` }, { transform: 'rotate(0deg)' }], { duration: Math.round(dur * .7), easing: 'cubic-bezier(.25,.8,.3,1)', fill: 'both' });
   const land = () => {
     VOOS.delete(land);
@@ -20746,7 +20773,7 @@ try { if ('ResizeObserver' in window && $('#boardWrap')) new ResizeObserver(en =
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && screen === 'game' && G) requestAnimationFrame(() => { try { renderBoard(); } catch (e) {} }); });
 
 // ---- Começo ----
-const APP_BUILD = '3.62.78-d902aa56';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
+const APP_BUILD = '3.62.79-54b6d721';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') saveGame(); });
 window.addEventListener('pagehide', saveGame);
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
@@ -23653,6 +23680,32 @@ rkDesenhar = function () {
 };
 // Personalizar: uma linha na cor do sócio em cima das mesas e das pedras (em vez de marcar cada uma)
 const renderMesasSocio = renderMesas;
+// 15/12 (dono: "mostrar o ranking completo após o 20º com botão ver mais"): para quem vê o ranking completo, de 30 em 30
+const rkDesenharMais = rkDesenhar;
+rkDesenhar = function () {
+  const r = rkDesenharMais.apply(this, arguments);
+  try {
+    const d = RK.dados, aba = RK.aba, p = d && d[aba], ol = $('#rkLista .rk-ol');
+    if (!p || p.trancado || !ol || p.top.length < 20) return r;
+    if (RK.maisPer[aba] !== p.fim) { RK.maisPer[aba] = p.fim; RK.mais[aba] = []; RK.maisFim[aba] = false; }   // virou a semana (ou o mês): começa de novo
+    const ja = new Set(p.top.map(x => x.pos)), extra = (RK.mais[aba] || []).filter(x => !ja.has(x.pos));
+    if (extra.length) ol.insertAdjacentHTML('beforeend', extra.map(x => rkLi(x, p)).join(''));
+    if (!RK.maisFim[aba]) { ol.insertAdjacentHTML('afterend', '<button type="button" class="rk-mais" id="rkMais">Ver mais</button>'); $('#rkMais').addEventListener('click', rkVerMais); }
+  } catch (e) {}
+  return r;
+};
+async function rkVerMais() {
+  const b = $('#rkMais'), aba = RK.aba, p = RK.dados && RK.dados[aba]; if (!b || !p) return;
+  b.disabled = true; b.textContent = 'Carregando…';
+  try {
+    const de = p.top.length + (RK.mais[aba] || []).length;
+    const j = await (await fetch(CONFIG.api + '/ranking/mais?aparelho=' + encodeURIComponent(meuId()) + '&qual=' + aba + '&de=' + de, { cache: 'no-store' })).json();
+    if (!j || !Array.isArray(j.itens)) throw new Error('ranking');
+    RK.mais[aba] = (RK.mais[aba] || []).concat(j.itens); RK.maisFim[aba] = !!j.fim || !j.itens.length;
+    try { track('ranking-ver-mais-' + aba); } catch (e) {}
+    if (RK.aba === aba) rkDesenhar();
+  } catch (e) { b.disabled = false; b.textContent = 'Ver mais'; toast('Não deu para carregar agora. Tente de novo.'); }
+}
 renderMesas = function (el) {
   const r = renderMesasSocio.apply(this, arguments);
   try { const pr = $('#esPromo'); if (!el && pr) { pr.classList.toggle('es-socio-tx', false); if (pr.hidden && socioVe()) { pr.textContent = '★ Sócio: todas as mesas são suas.'; pr.hidden = false; pr.classList.add('es-socio-tx'); } } } catch (e) {}

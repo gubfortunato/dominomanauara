@@ -255,6 +255,27 @@ export async function ranking(req, env, origin, h, url) {
     campeao: camp ? { nome: camp.nome, av: camp.av, nv: camp.nv, foto: campFoto, mes: camp.mes, eu: !!ap && ap === camp.aparelho } : null, quaseCampeao: !!ap && CAMP.quase === ap,
     regras: { pontosDesde: pontosDesde(env), ...PTS, roboPorDia: ROBO_POR_DIA, parPorDia: PAR_POR_DIA } }, 200, origin);
 }
+// GET /ranking/mais?aparelho=…&qual=semana|mes&de=20 — 15/12 (dono: "mostrar o ranking completo após o 20º com botão ver mais"):
+// do 21º em diante, de 30 em 30 (até o 300º), para quem vê o ranking completo
+const MAIS = 30;
+export async function mais(req, env, origin, h, url) {
+  const ap = idOk(url.searchParams.get('aparelho')) ? url.searchParams.get('aparelho') : null;
+  const qual = url.searchParams.get('qual') === 'mes' ? 'mes' : 'semana';
+  const de = Math.max(TOP, Math.min(LER, parseInt(url.searchParams.get('de'), 10) || TOP));
+  const completo = !limitesValem(env) || (!!ap && await temPlano(env, ap));
+  if (!completo) return h.json({ erro: 'socio' }, 403, origin);
+  const p = periodos(agoraDe(env)), per = qual === 'mes' ? p.mes : p.sem;
+  const fora = ap ? !!(await env.DB.prepare('SELECT 1 AS x FROM ranking_fora WHERE aparelho = ?').bind(ap).first()) : false;
+  const eu = fora ? null : ap;
+  let reiAp = null; try { const rei = await reiDaSemana(env); reiAp = rei && rei.aparelho; } catch (e) {}
+  const pts = usaPontos(env, per), todos = await ordenados(env, per), fatia = todos.slice(de, de + MAIS), ids = fatia.map(x => x.aparelho);
+  const soc = await socios(env, ids);
+  let fts = new Map(); try { fts = await fotosDe(env, ids); } catch (e) {}
+  const ks = new Map(); for (const a of soc) { try { ks.set(a, await chaveHall(a)); } catch (e) {} }
+  const itens = fatia.map((x, i) => Object.assign({ pos: de + i + 1, nome: x.nome, av: x.av, nv: x.nv, ganhas: x.ganhas, jogadas: x.jogadas },
+    pts ? { pontos: x.pontos } : {}, { eu: !!eu && x.aparelho === eu, rei: !!reiAp && x.aparelho === reiAp, socio: soc.has(x.aparelho), foto: fts.get(x.aparelho) || null, k: ks.get(x.aparelho) || null }));
+  return h.json({ itens, fim: de + MAIS >= todos.length }, 200, origin);
+}
 // POST /ranking/fora {aparelho, fora: true|false} — não aparecer (ou voltar a aparecer) no ranking
 export async function sairDoRanking(req, env, origin, h) {
   let b; try { b = JSON.parse(await req.text()); } catch (e) { return h.json({ erro: 'formato' }, 400, origin); }

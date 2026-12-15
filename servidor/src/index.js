@@ -815,6 +815,7 @@ export default {
       if (url.pathname === '/funil' && req.method === 'POST') return await anotarFunil(req, env, origin, H);   // 02/12
       // Ranking da calçada (3.29)
       if (url.pathname === '/ranking' && req.method === 'GET') return await rk.ranking(req, env, origin, H, url);
+      if (url.pathname === '/ranking/mais' && req.method === 'GET') return await rk.mais(req, env, origin, H, url);   // 15/12
       if (url.pathname === '/campeoes' && req.method === 'GET') return await campeoes.rota(req, env, origin, H, url);   // 24/11: Hall da Fama
       if (url.pathname === '/perfil/sexo' && req.method === 'POST') {   // 01/12: só a letra, para os títulos no feminino
         let b; try { b = await req.json(); } catch (e) { return json({ erro: 'formato' }, 400, origin); }
