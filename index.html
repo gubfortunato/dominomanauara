@@ -285,6 +285,7 @@ textarea.nps-outro{min-height:96px}
 .np-r-cab{margin:0;font-size:13.5px}
 .np-r-tx{margin:0;font-size:14.5px;line-height:1.4}
 .np-r-tx small{display:block;font-size:11.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;opacity:.65}
+#dnMsgLista .m-sug-bt{background:transparent;border:1.5px dashed color-mix(in srgb,var(--glow) 60%,transparent);color:inherit;box-shadow:none}   /* 15/12 */
 .np-apagar{margin-top:8px;width:100%;color:#b3261e;border-color:color-mix(in srgb,#b3261e 45%,transparent)}   /* 15/12 */
 .np-st{display:flex;flex-wrap:wrap;gap:6px}
 .np-r-anon,.np-r-ok{margin:0;font-size:12.5px;opacity:.75}
@@ -5925,6 +5926,7 @@ const TURMA = 'a turma do bairro';
 // ---- Versões ----
 // A cada publicação: acrescente a nova versão no topo. O build usa este número e o celular de todo mundo se atualiza sozinho.
 const NOVIDADES = [
+  { v: '3.62.86', data: '15/12/2026', itens: ['Satisfação (NPS): a pesquisa não aparece mais logo depois de uma partida que não contou pra você.'] },
   { v: '3.62.85', data: '15/12/2026', itens: ['Lições: o quadro da lição já começa do tamanho certo, e a mesa não encolhe mais no meio do voo da pedra. A pedra pousa e encaixa no lugar, sem pulo.', 'Lições: o nome da mesa não aparece mais por cima da mesa (o primeiro toque na ponta abria a história da mesa em vez de jogar).', 'Lições em celular de tela baixa: o quadro ficou mais compacto e sobra mais mesa.'] },
   { v: '3.62.84', data: '15/12/2026', itens: ['"Confirmar a jogada" agora também fica no menu da partida, para ligar ou desligar sem sair da mesa. E é a dica do dia de amanhã.'] },
   { v: '3.62.83', data: '15/12/2026', itens: ['Mesa com os amigos: quem criou (sócio) agora escolhe o tempo por jogada: 15, 20 ou 30 segundos. A mesa rápida continua com 30 s.', 'Seu parceiro saiu no meio da partida e a turma jogou no lugar dele? Se a dupla perder, a derrota não conta pra você no ranking nem no seu histórico.', 'Novo em Mais › Jeito de jogar: "Confirmar a jogada". Ligado, a pedra que você arrasta até a mesa fica levantada e só vai quando você toca na ponta. E um toque em que o dedo escorrega um pouquinho não joga mais a pedra sem querer.', 'A pedra Dourada ficou mais clara: as pintas aparecem melhor na mesa.', 'No cartão da dupla na mesa rápida, fica claro que as partidas grátis são as mesmas da mesa rápida, não outras.'] },
@@ -7942,6 +7944,12 @@ async function dnCartaoMsgs() {
 }
 // 12/11: na caixa do dono, o contexto de quem mandou (sócio, último pagamento, bloqueio, avisos), as respostas e o campo
 // para responder no app. Mensagens de antes da conversa (sem o aparelho) continuam com resposta só pelo contato.
+// 15/12: o que mudou no jogo nos últimos 10 dias (vai junto no pedido de sugestão, para a IA dizer "isso já mudou")
+function novidadesRecentes() {
+  const lim = Date.now() - 10 * 86400000, out = [];
+  try { for (const n of NOVIDADES) { const [d, m, a] = String(n.data || '').split('/').map(Number); if (!a || new Date(a, m - 1, d).getTime() < lim) break; for (const it of n.itens || []) { if (out.length >= 40) return out; out.push(String(it).slice(0, 240)); } } } catch (e) {}
+  return out;
+}
 function dnSuporte(m) {
   if (m.tipo === 'patrocinio') return '';
   if (!m.conversa) return '<div class="m-ctx">Mensagem de antes da conversa no app: responda pelo contato.</div>';
@@ -7956,6 +7964,7 @@ function dnSuporte(m) {
   const sug = m.sugestao ? '<small class="m-sug">✨ Sugestão da IA: confira e ajuste antes de enviar. Ela só vai quando você tocar em "Responder no app".</small>' : '';   // 13/11
   return `<div class="m-ctx">${partes.join(' · ')}</div>${resp}
     <div class="m-responder">${sug}<textarea class="m-rtx" rows="${m.sugestao ? 6 : 3}" maxlength="1500" placeholder="${m.respostas && m.respostas.length ? 'Escrever outra resposta' : 'Escreva a resposta: ela aparece no app de quem mandou'}">${m.sugestao ? esc(m.sugestao) : ''}</textarea>
+    <button type="button" class="m-sug-bt" data-sug="1">✨ ${m.sugestao ? 'Refazer a sugestão' : 'Sugerir uma resposta'}</button>
     <button type="button" data-responder="1">Responder no app</button></div>`;
 }
 async function dnMsgCarregar() {
@@ -7989,6 +7998,18 @@ $('#dnMsgFiltro').addEventListener('click', e => {
 $('#dnMsgSenha').addEventListener('click', () => openDonoLogin(true));
 $('#dnMsgLista').addEventListener('click', async e => {
   // 12/11: responder no app (a resposta vai para a conversa de quem mandou, com aviso no celular)
+  // 15/12 (dono: "consegue escrever já nos campos?"): a IA refaz a sugestão sabendo o que mudou no jogo nos últimos dias
+  const sb = e.target.closest('button[data-sug]');
+  if (sb) {
+    const li = sb.closest('li'), tx = li.querySelector('.m-rtx'), antes = sb.textContent;
+    sb.disabled = true; sb.textContent = 'Escrevendo a sugestão…';
+    try {
+      const j = await dnMsgPedir('/dono/sugestao', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ msg: Number(li.dataset.id), novidades: novidadesRecentes() }) });
+      if (tx && j.texto) { tx.value = j.texto; tx.rows = 6; } sb.textContent = '✨ Refazer a sugestão';
+    } catch (err) { sb.textContent = antes; toast('A sugestão não veio agora. Tente de novo em instantes.'); }
+    sb.disabled = false;
+    return;
+  }
   const rb = e.target.closest('button[data-responder]');
   if (rb) {
     const li = rb.closest('li'), tx = li.querySelector('.m-rtx'), texto = (tx && tx.value || '').trim();
@@ -20832,7 +20853,7 @@ try { if ('ResizeObserver' in window && $('#boardWrap')) new ResizeObserver(en =
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && screen === 'game' && G) requestAnimationFrame(() => { try { renderBoard(); } catch (e) {} }); });
 
 // ---- Começo ----
-const APP_BUILD = '3.62.85-664132c0';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
+const APP_BUILD = '3.62.86-21575fe5';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') saveGame(); });
 window.addEventListener('pagehide', saveGame);
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
@@ -24392,7 +24413,7 @@ festa = function (r) {
     if (r && r.matchWinner != null && !(ON && ON.assistindo)) {
       const s = npsHoje(); s.dia.partidas = (s.dia.partidas || 0) + 1; npsGuardar(s);
       if (s.dia.partidas === 3) npsPend('3a-partida');
-      if (typeof naoContouTexto === 'function' && naoContouTexto()) npsPend('nao-conta');
+      // 15/12 (dono: "sim", mudar o momento): logo depois de uma partida que não contou a nota cai (+87 contra +95): não pergunta aí
     }
   } catch (e) {}
   return out;
@@ -24631,8 +24652,17 @@ function npsEscritos(lista, filtro) {
     const rb = li.querySelector('.np-resp-bt');
     if (rb) rb.addEventListener('click', () => {
       if (li.querySelector('.np-resp-tx')) return;
-      rb.insertAdjacentHTML('beforebegin', `<textarea class="nps-tx np-resp-tx" maxlength="1500" placeholder="Escreva a resposta para ${esc(e.nome || 'o jogador')}. Ela chega no Ajuda e suporte dele."></textarea>`);
-      rb.textContent = 'Enviar a resposta'; const ta = li.querySelector('.np-resp-tx'); setTimeout(() => ta.focus(), 50);
+      rb.insertAdjacentHTML('beforebegin', `<small class="m-sug np-sug">✨ Escrevendo uma sugestão de resposta…</small><textarea class="nps-tx np-resp-tx" maxlength="1500" placeholder="Escreva a resposta para ${esc(e.nome || 'o jogador')}. Ela chega no Ajuda e suporte dele."></textarea>`);
+      rb.textContent = 'Enviar a resposta'; const ta = li.querySelector('.np-resp-tx'), nota = li.querySelector('.np-sug');
+      // 15/12 (dono: "consegue escrever já nos campos?"): o campo já vem com a sugestão da IA, que sabe o que mudou no jogo; você confere e envia
+      (async () => {
+        try {
+          const r = await npsDono('/dono/sugestao', { chave: e.c, texto: e.textos.map(x => x.r + ': ' + x.tx).join('\n'), nome: e.nome || '', novidades: novidadesRecentes() });
+          const j = r.ok ? await r.json() : null;
+          if (j && j.texto && !ta.value.trim()) { ta.value = j.texto; ta.rows = 6; }
+          if (nota) nota.textContent = j && j.texto ? '✨ Sugestão da IA: confira e ajuste antes de enviar. Ela só vai quando você tocar em "Enviar a resposta".' : 'A sugestão não veio agora: escreva a resposta.';
+        } catch (er) { if (nota) nota.textContent = 'A sugestão não veio agora: escreva a resposta.'; }
+      })();
       rb.onclick = async ev2 => {
         ev2.stopImmediatePropagation(); const tx = ta.value.trim(); if (tx.length < 2) { toast('Escreva a resposta primeiro.'); return; }
         rb.disabled = true;

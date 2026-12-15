@@ -21,7 +21,7 @@ import { limitesValem, limitesAgora, happyHour, temPlano, usoDoDia, somarUso, LI
 import { limitePessoa, donoVigiaTirar, donoVigiaVoltar, vigiados } from './pessoa.js';
 import { donoQuarta, quartaPlacar } from './quarta.js';   // 12/11: Quarta dos Amigos (13/11: e as Duplas da Quarta)
 import { anotarSuporte, suporteDoAparelho, suporteLido, donoResponder, juntarSuporte } from './suporte.js';   // 12/11: conversa com o suporte
-import { relatorioDiario, donoRelatorio, alertas, sugerirResposta } from './gestor.js';
+import { relatorioDiario, donoRelatorio, alertas, sugerirResposta, sugestaoDono } from './gestor.js';
 import { donoRobo, donoRoboVoltar } from './robo.js';   // 13/11: robô que treina toda noite
 import { segundaPlacar } from './segunda.js';
 import { intervaloPlacar } from './intervalo.js';
@@ -867,6 +867,12 @@ export default {
         } else if (!npsRitmoOk(marca)) return json({ ok: true }, 200, origin);
         const r = url.pathname === '/nps/visto' ? await npsVisto(env, b) : url.pathname === '/nps/nota' ? await npsNota(env, b) : url.pathname === '/nps/questionario' ? await npsQuestionario(env, b) : { erro: 'rota' };
         return json(r, r.erro ? 400 : 200, origin);
+      }
+      if (url.pathname === '/dono/sugestao' && req.method === 'POST') {   // 15/12: sugestão da IA sob pedido (Fale com a gente e NPS)
+        if (!(await ehDono(req, env))) return json({ erro: 'nao-autorizado' }, 401, origin);
+        let b = null; try { b = await req.json(); } catch (e) { return json({ erro: 'formato' }, 400, origin); }
+        const r = await sugestaoDono(env, b);
+        return json(r, r.erro ? (r.erro === 'ia' || r.erro === 'sem-ia' ? 503 : 400) : 200, origin);
       }
       if ((url.pathname === '/dono/nps/tratar' || url.pathname === '/dono/nps/responder') && req.method === 'POST') {   // 09/12: as tratativas
         if (!(await ehDono(req, env))) return json({ erro: 'nao-autorizado' }, 401, origin);
