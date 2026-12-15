@@ -137,6 +137,11 @@ export async function npsCsv(env) {
 // POST /dono/nps/tratar {chave, status, obs}: Nova, Em análise ou Resolvida, e uma nota interna (só o dono vê)
 export async function npsTratar(env, b) {
   if (!/^[a-z0-9]{16,32}$/.test(String(b && b.chave || ''))) return { erro: 'dados' };
+  // 15/12 (dono: "apague as respostas teste"): só a que já está marcada como Teste sai do banco de vez
+  if (b.apagar === true) {
+    try { const r = await env.DB.prepare("DELETE FROM nps WHERE chave = ? AND status = 'teste'").bind(b.chave).run(); return (r.meta && r.meta.changes) ? { ok: true } : { erro: 'nao-e-teste' }; }
+    catch (e) { return { erro: 'banco' }; }
+  }
   const st = ['nova', 'analise', 'resolvida', 'teste'].includes(b.status) ? b.status : null;   // 09/12: teste = fora da conta
   const obs = b.obs == null ? null : String(b.obs).replace(/[\u0000-\u001f]/g, ' ').trim().slice(0, 300);
   try {

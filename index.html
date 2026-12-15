@@ -285,6 +285,7 @@ textarea.nps-outro{min-height:96px}
 .np-r-cab{margin:0;font-size:13.5px}
 .np-r-tx{margin:0;font-size:14.5px;line-height:1.4}
 .np-r-tx small{display:block;font-size:11.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;opacity:.65}
+.np-apagar{margin-top:8px;width:100%;color:#b3261e;border-color:color-mix(in srgb,#b3261e 45%,transparent)}   /* 15/12 */
 .np-st{display:flex;flex-wrap:wrap;gap:6px}
 .np-r-anon,.np-r-ok{margin:0;font-size:12.5px;opacity:.75}
 .np-resp{display:grid;gap:8px}
@@ -4180,6 +4181,8 @@ body.papo-aberto{overflow:hidden}
 .coach-sair{font:inherit;font-size:13.5px;font-weight:700;border:0;background:none;color:var(--muted);padding:4px 2px;cursor:pointer}
 .coach-tx{margin:0;font-size:15.5px;line-height:1.4}
 .coach-acoes{display:flex;gap:8px;flex-wrap:wrap}
+/* 15/12: em celular de tela baixa, o quadro da lição fica mais compacto (a mesa ficava com poucos pixels de altura) */
+@media (max-height:740px){.coach{padding:9px 12px;gap:4px;margin-top:4px}.coach-k{font-size:11.5px}.coach-tx{font-size:14px;line-height:1.32}.coach-acoes .primary,.coach-acoes .secondary{min-height:40px;padding-top:8px;padding-bottom:8px}}
 .coach-acoes[hidden]{display:none}
 .coach-acoes button{flex:1 1 0;min-width:0;width:auto;margin:0;padding:11px 12px;min-height:48px;font-size:16px}
 /* 03/11 (pedido do dono): nas janelas do treino, das boas-vindas e do som, todos os botões do mesmo tamanho */
@@ -5922,6 +5925,7 @@ const TURMA = 'a turma do bairro';
 // ---- Versões ----
 // A cada publicação: acrescente a nova versão no topo. O build usa este número e o celular de todo mundo se atualiza sozinho.
 const NOVIDADES = [
+  { v: '3.62.85', data: '15/12/2026', itens: ['Lições: o quadro da lição já começa do tamanho certo, e a mesa não encolhe mais no meio do voo da pedra. A pedra pousa e encaixa no lugar, sem pulo.', 'Lições: o nome da mesa não aparece mais por cima da mesa (o primeiro toque na ponta abria a história da mesa em vez de jogar).', 'Lições em celular de tela baixa: o quadro ficou mais compacto e sobra mais mesa.'] },
   { v: '3.62.84', data: '15/12/2026', itens: ['"Confirmar a jogada" agora também fica no menu da partida, para ligar ou desligar sem sair da mesa. E é a dica do dia de amanhã.'] },
   { v: '3.62.83', data: '15/12/2026', itens: ['Mesa com os amigos: quem criou (sócio) agora escolhe o tempo por jogada: 15, 20 ou 30 segundos. A mesa rápida continua com 30 s.', 'Seu parceiro saiu no meio da partida e a turma jogou no lugar dele? Se a dupla perder, a derrota não conta pra você no ranking nem no seu histórico.', 'Novo em Mais › Jeito de jogar: "Confirmar a jogada". Ligado, a pedra que você arrasta até a mesa fica levantada e só vai quando você toca na ponta. E um toque em que o dedo escorrega um pouquinho não joga mais a pedra sem querer.', 'A pedra Dourada ficou mais clara: as pintas aparecem melhor na mesa.', 'No cartão da dupla na mesa rápida, fica claro que as partidas grátis são as mesmas da mesa rápida, não outras.'] },
   { v: '3.62.82', data: '15/12/2026', itens: ['Segurança: proteções extras no servidor para as notificações, a pesquisa de opinião e a mesa online.', 'Achamos o seu plano: para levar o plano sozinho para este celular, agora o jogo precisa ver a mesma internet em 2 dias diferentes. Sem isso, use o código que aparece em "Sócio da Calçada" ou fale com a gente.'] },
@@ -12382,6 +12386,7 @@ function subMesa(m) {
 function tituloMesa() {
   const m = mesaAtual(), wrap = $('#boardWrap');
   if (!wrap) return;
+  try { if (TREINO.on && TREINO.tipo === 'licao') return; } catch (e) {}   // 15/12: na lição, o primeiro toque na ponta abria a história da mesa
   const velho = $('.mesa-titulo'); if (velho) velho.remove();
   // por cima das pedras sendo embaralhadas, no meio da mesa
   const r = wrap.getBoundingClientRect();
@@ -20827,7 +20832,7 @@ try { if ('ResizeObserver' in window && $('#boardWrap')) new ResizeObserver(en =
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && screen === 'game' && G) requestAnimationFrame(() => { try { renderBoard(); } catch (e) {} }); });
 
 // ---- Começo ----
-const APP_BUILD = '3.62.84-61f5397f';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
+const APP_BUILD = '3.62.85-664132c0';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') saveGame(); });
 window.addEventListener('pagehide', saveGame);
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
@@ -21150,8 +21155,31 @@ function coach(k, tx, botoes) {
   const a = $('#coachAcoes'); a.innerHTML = (botoes || []).map((b, i) => `<button type="button" class="${b.sec ? 'secondary' : 'primary'}" data-i="${i}">${esc(b.t)}</button>`).join('');
   a.hidden = !(botoes && botoes.length);
   a.querySelectorAll('button').forEach(el => el.addEventListener('click', () => { const b = botoes[Number(el.dataset.i)]; if (b && b.f) b.f(); }));
+  // 15/12: na partida treino o quadro só cresce (encolher e crescer a cada lance mexia o tamanho da mesa no meio do voo das pedras)
+  try { if (TREINO.on && TREINO.tipo === 'partida') c.style.minHeight = Math.max(parseFloat(c.style.minHeight) || 0, c.offsetHeight) + 'px'; } catch (e) {}
 }
-function coachEsconde() { const c = $('#coach'); if (c) c.hidden = true; }
+function coachEsconde() { const c = $('#coach'); if (c) { c.hidden = true; c.style.minHeight = ''; } }
+// 15/12 (dono, com foto da lição 1: "a pedra não tá encaixando suavemente"): o quadro da lição crescia logo depois da jogada (o
+// "Encaixou!" é maior que o pedido) e a mesa encolhia no meio do voo: a pedra pousava num lugar e aparecia em outro, menor.
+// Agora o quadro já começa cada passo com a altura do maior texto dele (medida numa cópia escondida), e a mesa fica parada.
+function coachReserva(P, tent) {
+  const c = $('#coach'); if (!c || c.hidden || !c.parentNode) return;
+  c.style.minHeight = '';
+  let max = c.offsetHeight;
+  if (!max) { if ((tent || 0) < 20) setTimeout(() => { if (TREINO.on && TREINO.tipo === 'licao' && !TREINO.fim) coachReserva(P, (tent || 0) + 1); }, 60); return; }   // a tela ainda está aparecendo
+  try {
+    const dep = P && P.depois ? String(P.depois(G) || '') : '';
+    if (dep) {
+      const k = c.cloneNode(true); k.removeAttribute('id'); k.querySelectorAll('[id]').forEach(x => { x.dataset.id = x.id; x.removeAttribute('id'); });
+      k.style.cssText += `;position:absolute;visibility:hidden;pointer-events:none;left:-9999px;top:0;width:${c.offsetWidth}px;min-height:0`;
+      const tx = k.querySelector('[data-id="coachTx"]'), ac = k.querySelector('[data-id="coachAcoes"]');
+      if (tx) tx.textContent = dep;
+      if (ac) { ac.hidden = false; ac.innerHTML = '<button type="button" class="primary">Próxima lição</button><button type="button" class="secondary">Ver as lições</button>'; }
+      c.parentNode.appendChild(k); max = Math.max(max, k.offsetHeight); k.remove();
+    }
+  } catch (e) {}
+  c.style.minHeight = max + 'px';
+}
 
 // ---------- entrar e sair do treino ----------
 function prepararTreino() {
@@ -21186,6 +21214,7 @@ function licaoPede() {
   const L = TREINO.licao, P = L.passos[TREINO.passo];
   TREINO.alvos = P.alvo || null; TREINO.fim = false;
   coach(`Lição ${TREINO.li + 1} de ${LICOES.length} · ${L.titulo}`, P.pede);
+  coachReserva(P);   // 15/12
   render();
 }
 // depois de cada lance na lição: a turma passa (só na lição do galo); quando o passo termina, explica
@@ -24576,6 +24605,7 @@ function npsEscritos(lista, filtro) {
       ${e.textos.length ? e.textos.map(x => `<p class="np-r-tx"><small>${esc(x.r)}</small>${esc(x.tx)}</p>`).join('') : '<p class="np-r-tx"><small>Sem texto</small>Deu a nota e não escreveu o porquê.</p>'}
       ${e.nome ? `<p class="np-r-tx"><small>Topa conversar</small>${esc(e.nome)} (nome no jogo)</p>` : ''}
       <div class="np-st" role="group" aria-label="Status">${NPS_ST.map(([k, t]) => `<button type="button" data-s="${k}" aria-pressed="${e.status === k}">${t}</button>`).join('')}</div>
+      ${e.status === 'teste' ? '<button type="button" class="secondary np-apagar">Apagar de vez</button>' : ''}
       <input class="nps-tx np-obs" maxlength="300" placeholder="Nota interna (só você vê)" value="${esc(e.obs)}">
       ${e.pode ? `<div class="np-resp"${e.resp ? '' : ''}>${e.resp ? `<p class="np-r-ok">Respondida em ${data(e.resp)}. A conversa segue no Ajuda e suporte.</p>` : ''}<button type="button" class="secondary np-resp-bt">${e.resp ? 'Responder de novo' : 'Responder pelo jogo'}</button></div>`
         : '<p class="np-r-anon">Anônima: não dá para responder individualmente. A tratativa é a correção no jogo (Novidades).</p>'}
@@ -24587,6 +24617,14 @@ function npsEscritos(lista, filtro) {
       const antes = e.status; e.status = b.dataset.s; npsEscritos(lista, filtro);
       try { const r = await npsDono('/dono/nps/tratar', { chave: e.c, status: e.status }); if (!r.ok) throw 0; toast(e.status === 'teste' ? 'Marcada como teste: sai da conta do NPS (o número muda ao abrir o painel de novo).' : antes === 'teste' ? `Voltou para a conta do NPS, como ${NPS_ST.find(x => x[0] === e.status)[1]}.` : `Marcada como ${NPS_ST.find(x => x[0] === e.status)[1]}.`); }
       catch (er) { e.status = antes; npsEscritos(lista, filtro); toast('Não deu para salvar agora.'); }
+    });
+    // 15/12: a resposta marcada como Teste pode sair do banco de vez (dois toques, para não apagar sem querer)
+    const ap = li.querySelector('.np-apagar');
+    if (ap) ap.addEventListener('click', async () => {
+      if (!ap.dataset.arm) { ap.dataset.arm = '1'; ap.textContent = 'Toque de novo para apagar'; setTimeout(() => { if (ap.isConnected) { delete ap.dataset.arm; ap.textContent = 'Apagar de vez'; } }, 4000); return; }
+      ap.disabled = true;
+      try { const r = await npsDono('/dono/nps/tratar', { chave: e.c, apagar: true }); if (!r.ok) throw 0; const i = lista.indexOf(e); if (i >= 0) lista.splice(i, 1); npsEscritos(lista, filtro); toast('Resposta de teste apagada.'); }
+      catch (er) { ap.disabled = false; toast('Não deu para apagar agora.'); }
     });
     const ob = li.querySelector('.np-obs');
     ob.addEventListener('change', async () => { const v = ob.value.trim(); if (v === e.obs) return; try { const r = await npsDono('/dono/nps/tratar', { chave: e.c, obs: v }); if (!r.ok) throw 0; e.obs = v; toast('Nota salva.'); } catch (er) { toast('Não deu para salvar a nota agora.'); } });
