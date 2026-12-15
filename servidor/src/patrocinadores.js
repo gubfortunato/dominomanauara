@@ -44,7 +44,7 @@ export async function imagem(env, id) {
   const r = await env.DB.prepare('SELECT mime, dados FROM patro_imgs WHERE id = ?').bind(id).first();
   if (!r) return new Response('nao-encontrada', { status: 404 });
   const bin = Uint8Array.from(atob(r.dados), c => c.charCodeAt(0));
-  return new Response(bin, { headers: { 'content-type': r.mime, 'cache-control': 'public, max-age=31536000, immutable', 'access-control-allow-origin': '*' } });
+  return new Response(bin, { headers: { 'content-type': r.mime, 'cache-control': 'public, max-age=31536000, immutable', 'access-control-allow-origin': '*', 'x-content-type-options': 'nosniff' } });   // 15/12: nosniff
 }
 
 // POST /patro/contar (texto) {itens:[{p, e, v, c}]} -> soma vistas e cliques do dia

@@ -39,6 +39,12 @@ const TIPOS = ['problema', 'ideia', 'elogio', 'outro'];
 const INTERESSES = { banner: 'Banner no início', mesa: 'Mesa com a marca', fim: 'Fim de partida', naosei: 'Ainda não sei' };
 const STATUS = ['novo', 'lido', 'resolvido'];
 const LIMITE_POR_HORA = 6;
+// 15/12 (auditoria de segurança): o NPS por internet. A nota fica no banco (10 por dia); o "visto" e o questionário, na memória (40 por hora)
+const NPS_POR_DIA = 10, NPS_RITMO = { h: 0, m: new Map() };
+function npsRitmoOk(marca) {
+  const h = Math.floor(Date.now() / 3600000); if (NPS_RITMO.h !== h) { NPS_RITMO.h = h; NPS_RITMO.m.clear(); }
+  const n = (NPS_RITMO.m.get(marca) || 0) + 1; NPS_RITMO.m.set(marca, n); return n <= 40;
+}
 const MESAS_POR_HORA = 20;
 
 // 28/10: as listas iguais para todos (mesas ao vivo, mesa rápida) ficam alguns segundos guardadas no próprio Worker:
@@ -363,15 +369,27 @@ const LEMBRETES = [
   { titulo: 'A turma tá folgada', texto: 'Dizem que você correu da mesa. Mostra pra eles.' }
 ];
 const DIA = 24 * 60 * 60 * 1000;
+// 15/12 (auditoria de segurança): só os serviços de notificação dos celulares e navegadores (Google, Apple, Mozilla, Microsoft).
+// Antes valia qualquer endereço https: alguém podia cadastrar milhares de endereços falsos e gastar os envios de cada rodada.
+const PUSH_HOST = /^(fcm\.googleapis\.com|[a-z0-9-]+\.google\.com|web\.push\.apple\.com|[a-z0-9.-]+\.push\.apple\.com|updates\.push\.services\.mozilla\.com|[a-z0-9-]+\.notify\.windows\.com)$/;
+const pushHostOk = e => { try { const u = new URL(e); return u.protocol === 'https:' && !u.port && PUSH_HOST.test(u.hostname); } catch (x) { return false; } };
+const AVISOS_NOVOS_POR_HORA = 20;   // inscrições novas por internet (a mesma inscrição de novo não conta)
 function validaInscricao(b) {
   const sub = b && b.sub, k = sub && sub.keys;
-  if (!sub || typeof sub.endpoint !== 'string' || !/^https:\/\//.test(sub.endpoint) || sub.endpoint.length > 1000) return null;
+  if (!sub || typeof sub.endpoint !== 'string' || !/^https:\/\//.test(sub.endpoint) || sub.endpoint.length > 1000 || !pushHostOk(sub.endpoint)) return null;
   if (!k || typeof k.p256dh !== 'string' || typeof k.auth !== 'string' || k.p256dh.length > 200 || k.auth.length > 60) return null;
   return { endpoint: sub.endpoint, p256dh: k.p256dh, auth: k.auth };
 }
 async function avisosInscrever(req, env, origin) {
   let b; try { b = await req.json(); } catch (e) { return json({ erro: 'formato' }, 400, origin); }
   const s = validaInscricao(b); if (!s) return json({ erro: 'inscricao' }, 400, origin);
+  if (!(await env.DB.prepare('SELECT 1 AS x FROM avisos WHERE endpoint = ?').bind(s.endpoint).first())) {
+    const marca = await marcaDoDia(req, env);
+    const t = await env.DB.prepare("SELECT COUNT(*) AS n FROM tentativas WHERE marca = ? AND tipo = 'aviso' AND criado_em > ?").bind(marca, Date.now() - 3600000).first();
+    if (t && t.n >= AVISOS_NOVOS_POR_HORA) return json({ erro: 'muitas' }, 429, origin);
+    await env.DB.prepare("INSERT INTO tentativas (marca, tipo, criado_em) VALUES (?, 'aviso', ?)").bind(marca, Date.now()).run();
+    if (Math.random() < .02) { try { await env.DB.prepare('DELETE FROM tentativas WHERE criado_em < ?').bind(Date.now() - 2 * 86400000).run(); } catch (e) {} }   // 15/12: a tabela não crescia sem parar
+  }
   await env.DB.prepare(`INSERT INTO avisos (endpoint, p256dh, auth, aparelho, criado_em, ultimo_jogo) VALUES (?, ?, ?, ?, ?, ?)
     ON CONFLICT(endpoint) DO UPDATE SET p256dh = excluded.p256dh, auth = excluded.auth, aparelho = excluded.aparelho`)
     .bind(s.endpoint, s.p256dh, s.auth, limpa(b.aparelho, 80), Date.now(), Date.now()).run();
@@ -839,6 +857,14 @@ export default {
       if (url.pathname.startsWith('/nps/') && req.method === 'POST') {
         if (!origemOk(origin)) return json({ erro: 'origem' }, 403, origin);
         let b = null; try { b = await req.json(); } catch (e) { return json({ erro: 'formato' }, 400, origin); }
+        // 15/12 (auditoria de segurança): sem limite, um programa podia mandar milhares de notas falsas. Agora: até 10 notas por
+        // internet por dia, e o "visto" e o questionário até 40 por hora por internet (o que passar disso é ignorado)
+        const marca = await marcaDoDia(req, env);
+        if (url.pathname === '/nps/nota') {
+          const t = await env.DB.prepare("SELECT COUNT(*) AS n FROM tentativas WHERE marca = ? AND tipo = 'nps' AND criado_em > ?").bind(marca, Date.now() - 86400000).first();
+          if (t && t.n >= NPS_POR_DIA) return json({ erro: 'muitas' }, 429, origin);
+          await env.DB.prepare("INSERT INTO tentativas (marca, tipo, criado_em) VALUES (?, 'nps', ?)").bind(marca, Date.now()).run();
+        } else if (!npsRitmoOk(marca)) return json({ ok: true }, 200, origin);
         const r = url.pathname === '/nps/visto' ? await npsVisto(env, b) : url.pathname === '/nps/nota' ? await npsNota(env, b) : url.pathname === '/nps/questionario' ? await npsQuestionario(env, b) : { erro: 'rota' };
         return json(r, r.erro ? 400 : 200, origin);
       }

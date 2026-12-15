@@ -596,7 +596,14 @@ export class Mesa {
     if (typeof data !== 'string' || data.length > 300000) return;   // 10/11: o maior é o áudio do papo (até ~260 mil letras)
     let msg; try { msg = JSON.parse(data); } catch (e) { return; }
     const att = ws.deserializeAttachment() || {};
-    att.visto = Date.now(); ws.serializeAttachment(att);
+    // 15/12 (auditoria de segurança): até 50 mensagens a cada 5 segundos por celular (um jogo normal manda poucas). O que passar
+    // é ignorado; passando de 150, a conexão cai (o app volta sozinho). Antes, um celular adulterado podia travar a mesa
+    const ag = Date.now();
+    if (!Array.isArray(att.rl) || ag - att.rl[0] > 5000) att.rl = [ag, 0];
+    att.rl[1]++;
+    att.visto = ag; ws.serializeAttachment(att);
+    if (att.rl[1] > 150) { try { ws.close(1008, 'muitas'); } catch (e) {} return; }
+    if (att.rl[1] > 50) return;
     const m = this.viva();
     if (!m) {
       if (att.cod) { const [mk, cd] = att.cod.split(':'); await anotarCodigoErrado(this.env, mk, cd); }   // 10/11: número que não tem mesa conta no limite da rede
@@ -1323,6 +1330,7 @@ export class Mesa {
     if (!Array.isArray(msg.pedra)) { if (m.levantada && m.levantada.p === p) { delete m.levantada; await this.salvar(); } return; }
     const k = tkey(msg.pedra);
     if (!G.hands[p].some(x => tkey(x) === k)) return;
+    if (m.levantada && m.levantada.p === p && m.levantada.k === k && m.levantada.seq === m.seq) return;   // 15/12: a mesma de antes: não grava de novo
     m.levantada = { p, k, seq: m.seq };
     await this.salvar();
   }

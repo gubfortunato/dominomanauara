@@ -451,14 +451,17 @@ async function planoIrmao(req, env, aparelho, nome) {
   const certos = [];
   for (const p of cand) {
     const [a, b] = [aparelho, p.aparelho].sort();
-    let mesma = !!(await um(env, 'SELECT 1 AS x FROM vinculos WHERE a = ? AND b = ? AND em > ?', a, b, Date.now() - 7 * DIA));
-    if (!mesma) mesma = !!(await um(env, "SELECT 1 AS x FROM pessoa_dia d1 JOIN pessoa_dia d2 ON d2.dia = d1.dia AND d2.marca = d1.marca WHERE d1.aparelho = ? AND d2.aparelho = ? AND d1.marca <> '' LIMIT 1", aparelho, p.aparelho));
-    if (!mesma && ip) {
+    // 15/12 (auditoria de segurança): no 4G muita gente sai pelo mesmo endereço de internet, então um dia só não prova que é a
+    // mesma casa. Agora precisa de 2 dias diferentes na mesma internet (o vínculo dos 2 aparelhos conta como um dia)
+    const dias = new Set();
+    if (await um(env, 'SELECT 1 AS x FROM vinculos WHERE a = ? AND b = ? AND em > ?', a, b, Date.now() - 7 * DIA)) dias.add('vinculo');
+    try { for (const r of (await env.DB.prepare("SELECT DISTINCT d1.dia AS dia FROM pessoa_dia d1 JOIN pessoa_dia d2 ON d2.dia = d1.dia AND d2.marca = d1.marca WHERE d1.aparelho = ? AND d2.aparelho = ? AND d1.marca <> '' LIMIT 3").bind(aparelho, p.aparelho).all()).results || []) dias.add(r.dia); } catch (e) {}
+    if (dias.size < 2 && ip) {
       let peds = [];
-      try { peds = (await env.DB.prepare("SELECT marca, criado_em FROM pedidos WHERE aparelho = ? AND status = 'pago' AND marca IS NOT NULL ORDER BY criado_em DESC LIMIT 4").bind(p.aparelho).all()).results || []; } catch (e) {}
-      for (const x of peds) { const dia = new Date(x.criado_em).toISOString().slice(0, 10); if ((await sha256hex(ip + '|' + dia + '|' + salRede(env, dia))).slice(0, 24) === x.marca) { mesma = true; break; } }
+      try { peds = (await env.DB.prepare("SELECT marca, criado_em FROM pedidos WHERE aparelho = ? AND status = 'pago' AND marca IS NOT NULL ORDER BY criado_em DESC LIMIT 6").bind(p.aparelho).all()).results || []; } catch (e) {}
+      for (const x of peds) { const dia = new Date(x.criado_em).toISOString().slice(0, 10); if (!dias.has(dia) && (await sha256hex(ip + '|' + dia + '|' + salRede(env, dia))).slice(0, 24) === x.marca) dias.add(dia); if (dias.size >= 2) break; }
     }
-    if (mesma) certos.push(p);
+    if (dias.size >= 2) certos.push(p);
   }
   if (certos.length !== 1) return null;
   // 15/12 (auditoria do dono): alguém da mesma casa, com apelido parecido, podia puxar o plano do sócio para o próprio celular.

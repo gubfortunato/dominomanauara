@@ -5920,6 +5920,7 @@ const TURMA = 'a turma do bairro';
 // ---- Versões ----
 // A cada publicação: acrescente a nova versão no topo. O build usa este número e o celular de todo mundo se atualiza sozinho.
 const NOVIDADES = [
+  { v: '3.62.82', data: '15/12/2026', itens: ['Segurança: proteções extras no servidor para as notificações, a pesquisa de opinião e a mesa online.', 'Achamos o seu plano: para levar o plano sozinho para este celular, agora o jogo precisa ver a mesma internet em 2 dias diferentes. Sem isso, use o código que aparece em "Sócio da Calçada" ou fale com a gente.'] },
   { v: '3.62.81', data: '15/12/2026', itens: ['Mesa: quando a pedra nova não cabe com tudo parado, o jogo mexe só na ponta que cresceu (as últimas pedras dela) e o resto da mesa fica no lugar. A mesa se rearruma inteira bem menos vezes e as pedras ficam no tamanho cheio em mais mãos.', 'Mesas: o sorteio voltou a ser como antes de 09/12, passando por todas as mesas liberadas antes de repetir (offline, mesa com os amigos e mesa rápida). Quem marcar "Sempre nesta mesa" no Personalizar continua na mesa escolhida.', 'Quem só assiste uma mesa não vê mais o aviso "Voltando antes de a partida acabar, não conta derrota" quando a internet cai.'] },
   { v: '3.62.80', data: '15/12/2026', itens: ['Sem plano: o jogo offline passa a ter 3 partidas por dia (mais 1 cumprindo as missões do dia), e o Intervalo da Facul, na terça das 20h às 23h, 5 partidas na mesa rápida à parte das do dia.', '"Achamos o seu plano": o plano só passa sozinho para outro celular quando o celular em que ele está ficou 7 dias sem abrir o jogo. Com os dois em uso, ele passa pelo código de sócio (em Mais › Seu código de sócio, no celular em que o plano está).', 'Histórico, moral e conquistas: quem só assiste uma mesa online não soma mais as partidas, mãos, galos e batidas de quem está jogando. Só conta quem está sentado na mesa.'] },
   { v: '3.62.79', data: '15/12/2026', itens: ['Mesa: antes de as pedras diminuírem, o jogo tenta mais jeitos de arrumar a mão (as pontas virando um pouco antes). Na simulação, a mão inteira fica no tamanho cheio em 93% das mãos no celular de tela alta (eram 83%) e em 72% na tela mais baixa (eram 57%).', 'Mesa: quando o espaço da mesa muda só uns pixels no meio da mão, as pedras não mudam mais de tamanho (era o tranco de diminuir e voltar a ampliar).', 'Pedra jogada: o voo até a mesa ficou mais leve para o celular desenhar, para pousar liso.', 'Pedra Dourada: só as pedras do Campeão do Mês ficam douradas. Ao assistir outra mesa, ou entrar numa no meio da mão, pedras de outros jogadores podiam aparecer douradas.', 'Ranking da semana e do mês: depois do 20º, o botão Ver mais mostra os próximos 30, até o 300º (para quem vê o ranking completo).'] },
@@ -6934,7 +6935,9 @@ function nomeGenerico(nome) {
   return t.length < 2 || /^(.)\1+$/.test(t) || NOME_GENERICO.includes(t);
 }
 // No aparelho do dono, com "Não contar meus acessos" ligado, nada é contado.
-function semContar() { try { const d = JSON.parse(localStorage.getItem('dmz-dono') || 'null'); return !!(d && d.semContar); } catch (e) { return false; } }
+// 15/12 (auditoria de segurança): com a chave do administrador neste aparelho, nunca conta: o Umami e o Google não carregam
+// aqui (eles rodam com acesso à página, e a chave fica guardada no aparelho)
+function semContar() { try { const d = JSON.parse(localStorage.getItem('dmz-dono') || 'null'); return !!(d && (d.semContar || d.admin)); } catch (e) { return false; } }
 function track(ev, data) {
   if (/^(plano-quero|promo-socio-quero|ranking-quase|ranking-socio|plano-cota|apoio-banner|plano-sim)/.test(ev)) { try { gatilhoSocio = ev; } catch (e) {} }   // 10/11
   if (semContar()) return;
@@ -7865,7 +7868,8 @@ function renderDono() {
   $('#dnNpsVer').hidden = !dono.admin; if (dono.admin) try { npsResumoCarregar(); } catch (e) {}   // 09/12: a satisfação no alto
   $('#dnKey').hidden = true; $('#dnErr').hidden = true;
   $('#dnKeyTrocar').textContent = temChave ? 'Trocar a chave do Umami' : 'Tenho o plano Pro do Umami: colar a chave';
-  $('#dnSemContar').checked = !!dono.semContar;
+  { const adm = souAdmin(), cx = $('#dnSemContar'); cx.checked = adm || !!dono.semContar; cx.disabled = adm;   // 15/12
+    const sm = cx.parentElement && cx.parentElement.querySelector('small'); if (sm) sm.textContent = adm ? 'Com a chave do administrador neste aparelho, seus acessos nunca contam e o Umami e o Google não carregam aqui.' : 'Seus testes neste aparelho ficam fora dos números.'; }
   $('#dnTestePag').checked = !!dono.testePagamentos;
   $('#dnTestePag').closest('label').hidden = !!CONFIG.pagamentos;   // com os pagamentos ligados para todos, o teste não muda nada
   $$('#dnRange button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.r === dnRange)));
@@ -20796,7 +20800,7 @@ try { if ('ResizeObserver' in window && $('#boardWrap')) new ResizeObserver(en =
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && screen === 'game' && G) requestAnimationFrame(() => { try { renderBoard(); } catch (e) {} }); });
 
 // ---- Começo ----
-const APP_BUILD = '3.62.81-8bb029bb';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
+const APP_BUILD = '3.62.82-5d59250b';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') saveGame(); });
 window.addEventListener('pagehide', saveGame);
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {

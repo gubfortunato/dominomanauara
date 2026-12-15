@@ -100,7 +100,7 @@ export async function imagem(env, pub) {
   const f = await env.DB.prepare("SELECT mime, dados FROM fotos WHERE pub = ? AND status = 'aprovada'").bind(pub).first();
   if (!f) return new Response('nao-encontrada', { status: 404, headers: { 'access-control-allow-origin': '*', 'cache-control': 'no-store' } });
   const bin = Uint8Array.from(atob(f.dados), c => c.charCodeAt(0));
-  return new Response(bin, { headers: { 'content-type': f.mime, 'cache-control': 'public, max-age=60', 'access-control-allow-origin': '*' } });
+  return new Response(bin, { headers: { 'content-type': f.mime, 'cache-control': 'public, max-age=60', 'access-control-allow-origin': '*', 'x-content-type-options': 'nosniff' } });   // 15/12: nosniff
 }
 // POST /foto/denunciar {pub} -> sai da mesa na hora; a IA olha de novo (se ela recusar, a foto é apagada) e o administrador decide
 export async function denunciar(req, env, origin, h, ctx) {
