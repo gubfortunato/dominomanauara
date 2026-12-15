@@ -5496,8 +5496,8 @@ function layoutBorda(T, B, jeito) {
   jeito = jeito || {};
   // 15/12 (dono, com print: "as pedras não precisariam estar menores"): arrumar como se a mesa fosse um pouco menor faz as pontas
   // virarem antes; o que cabe na mesa menor cabe na de verdade (a mesma mão que afastava com mais espaço fica no tamanho cheio)
-  if (jeito.fx || jeito.fy) B = { xb: B.xb * (jeito.fx || 1), yt: B.yt * (jeito.fy || 1), yb: B.yb * (jeito.fy || 1) };
   const memo = mesaMemoUso && mesmasBordas(mesaMemoUso.B, B) ? mesaMemoUso : null;
+  if (jeito.fx || jeito.fy) B = { xb: B.xb * (jeito.fx || 1), yt: B.yt * (jeito.fy || 1), yb: B.yb * (jeito.fy || 1) };
   const chain = T.chain, center = T.center, bu = T.bucho || {};
   const res = { main: new Array(chain.length), U: [], D: [], fora: false, slots: { R: [], L: [], U: [], D: [] } };
   if (!chain.length) return res;
@@ -5557,7 +5557,9 @@ function layoutBorda(T, B, jeito) {
   for (const b of BR) {
     b.feito = 0; b.st = { hx: b.x, hy: b.y, d: b.d, dbl: null };
     const ms = (memo && memo.slots && memo.slots[b.arm]) || [];
-    while (b.feito < b.tiles.length && b.feito < ms.length && ms[b.feito].key === b.tiles[b.feito].key) {
+    // 15/12: memoAte (só o começo deste braço fica onde está; o resto dele procura outro caminho)
+    const ate = jeito.memoAte && jeito.memoAte[b.arm] != null ? jeito.memoAte[b.arm] : Infinity;
+    while (b.feito < ate && b.feito < b.tiles.length && b.feito < ms.length && ms[b.feito].key === b.tiles[b.feito].key) {
       const m = ms[b.feito];
       rects.push({ r: m.r, arm: b.arm, i: b.feito }); b.out(b.tiles[b.feito], m.pos); res.slots[b.arm].push(m);
       b.st = m.st; b.feito++;
@@ -5598,6 +5600,25 @@ function layoutBorda(T, B, jeito) {
     }
   }
   return res;
+}
+// 15/12 (dono: "depois ela muda bruscamente e o jogador acaba ficando perdido nas pontas"): quando a pedra nova não cabe
+// com tudo parado, antes de arrumar a mesa toda de novo, mexe só na ponta que cresceu: primeiro só a última pedra dela,
+// depois as duas últimas, até 4. As outras pontas ficam onde estão
+const PONTA_JEITOS = [{}, { cedo: 1, cedoEm: 'RLUD' }, { fx: .85 }, { fy: .85 }, { fx: .85, fy: .85 }];
+function arrumarPonta(T, B, memo, serve) {
+  if (!memo || !memo.slots) return null;
+  const ch = T.chain || [], c = T.center || 0, bu = T.bucho || {};
+  const n = { R: Math.max(0, ch.length - c - 1), L: c, U: (bu.U || []).length, D: (bu.D || []).length };
+  for (const arm of ['R', 'L', 'U', 'D']) {
+    const ms = memo.slots[arm] || [];
+    if (n[arm] <= ms.length) continue;   // esta ponta não cresceu
+    for (let m = 1; m <= Math.min(4, ms.length); m++) for (const j of PONTA_JEITOS) {
+      mesaMemoUso = memo;
+      const l = layoutBorda(T, B, Object.assign({ memoAte: { [arm]: ms.length - m } }, j));
+      if (serve(l)) return l;
+    }
+  }
+  return null;
 }
 // a pedra (posição do layout) está dentro das bordas?
 const naBorda = (p, B) => { if (!p) return true; const w = p.o === 'h' ? 1 : .5, h = p.o === 'h' ? .5 : 1; return p.x - w >= -B.xb - 1e-6 && p.x + w <= B.xb + 1e-6 && p.y - h >= -B.yt - 1e-6 && p.y + h <= B.yb + 1e-6; };
@@ -5899,6 +5920,7 @@ const TURMA = 'a turma do bairro';
 // ---- Versões ----
 // A cada publicação: acrescente a nova versão no topo. O build usa este número e o celular de todo mundo se atualiza sozinho.
 const NOVIDADES = [
+  { v: '3.62.81', data: '15/12/2026', itens: ['Mesa: quando a pedra nova não cabe com tudo parado, o jogo mexe só na ponta que cresceu (as últimas pedras dela) e o resto da mesa fica no lugar. A mesa se rearruma inteira bem menos vezes e as pedras ficam no tamanho cheio em mais mãos.', 'Mesas: o sorteio voltou a ser como antes de 09/12, passando por todas as mesas liberadas antes de repetir (offline, mesa com os amigos e mesa rápida). Quem marcar "Sempre nesta mesa" no Personalizar continua na mesa escolhida.', 'Quem só assiste uma mesa não vê mais o aviso "Voltando antes de a partida acabar, não conta derrota" quando a internet cai.'] },
   { v: '3.62.80', data: '15/12/2026', itens: ['Sem plano: o jogo offline passa a ter 3 partidas por dia (mais 1 cumprindo as missões do dia), e o Intervalo da Facul, na terça das 20h às 23h, 5 partidas na mesa rápida à parte das do dia.', '"Achamos o seu plano": o plano só passa sozinho para outro celular quando o celular em que ele está ficou 7 dias sem abrir o jogo. Com os dois em uso, ele passa pelo código de sócio (em Mais › Seu código de sócio, no celular em que o plano está).', 'Histórico, moral e conquistas: quem só assiste uma mesa online não soma mais as partidas, mãos, galos e batidas de quem está jogando. Só conta quem está sentado na mesa.'] },
   { v: '3.62.79', data: '15/12/2026', itens: ['Mesa: antes de as pedras diminuírem, o jogo tenta mais jeitos de arrumar a mão (as pontas virando um pouco antes). Na simulação, a mão inteira fica no tamanho cheio em 93% das mãos no celular de tela alta (eram 83%) e em 72% na tela mais baixa (eram 57%).', 'Mesa: quando o espaço da mesa muda só uns pixels no meio da mão, as pedras não mudam mais de tamanho (era o tranco de diminuir e voltar a ampliar).', 'Pedra jogada: o voo até a mesa ficou mais leve para o celular desenhar, para pousar liso.', 'Pedra Dourada: só as pedras do Campeão do Mês ficam douradas. Ao assistir outra mesa, ou entrar numa no meio da mão, pedras de outros jogadores podiam aparecer douradas.', 'Ranking da semana e do mês: depois do 20º, o botão Ver mais mostra os próximos 30, até o 300º (para quem vê o ranking completo).'] },
   { v: '3.62.78', data: '15/12/2026', itens: ['Mesa: quando o bucho (as pedras que saem de cima e de baixo da carroça) cresce, ele vira para o lado vazio da mesa antes de chegar na borda, em vez de a mesa se afastar. As pedras ficam no tamanho cheio em mais mãos.', 'Segunda é de Lei: voltaram o letreiro de neon e o título na Calçada, o neon no Placar da Segunda e na mesa (tinham sumido desde 09/12).', 'Início: no Domingão da Calçada, à tarde e à noite, o cartão do evento aparecia duas vezes. Agora aparece uma só.'] },
@@ -9636,7 +9658,8 @@ function statusOnline() {
   // continua curto; na partida com gente, uma mensagem no topo (igual à do tempo), logo abaixo dele, lembra uma vez por
   // queda que voltando a tempo não conta derrota
   try {
-    const meio = !el.hidden && screen === 'game' && el.textContent.startsWith('Sem conexão') && typeof meioDaPartidaComGente === 'function' && meioDaPartidaComGente();
+    const sentado = !ON.assistindo && !!(ON.vista && ON.vista.minha >= 0);   // 15/12: quem só assiste não perde nada: sem o aviso
+    const meio = sentado && !el.hidden && screen === 'game' && el.textContent.startsWith('Sem conexão') && typeof meioDaPartidaComGente === 'function' && meioDaPartidaComGente();
     if (!caiu) quedaAvisada = false;
     else if (meio && !quedaAvisada) {
       quedaAvisada = true; misChip('📶 Voltando antes de a partida acabar, não conta derrota.', 'tempo', 6000);
@@ -13289,31 +13312,21 @@ aplicarMesa();
 // todas antes de repetir. Quem quiser troca na hora: no "Trocar" antes de começar o jogo offline ou na sala (quem criou).
 const RODIZIO = 'dmz-mesas-rodizio';
 let mesaFixaUmaVez = false;   // a Copa 357 já escolheu a mesa: não troca desta vez
-// 09/12 (dono: "o sistema escolher mais mesas básicas para os jogadores não se cansarem rápido das desenhadas"): de cada 3
-// jogos, 2 numa básica (lisa ou de textura) e 1 numa desenhada, nunca duas desenhadas seguidas (como o servidor faz na mesa
-// rápida). Quem marcar "Sempre nesta mesa" no Personalizar fica na mesa que escolheu.
-// 09/12 (dono): as básicas do sorteio são a Vermelha, a Azul, a Rio Solimões, a Floresta e a Black Piano. A Madeira, a Açaí e
-// a Mesa Básica saíram do sorteio: só aparecem quando a pessoa escolhe.
-const MESAS_BASICAS = ['garantido', 'caprichoso', 'solimoes', 'floresta', 'pianoblack'];
-const ehBasica = id => MESAS_BASICAS.includes(id);
-const foraDoSorteio = id => id === 'madeira' || id === 'roxoacai' || /^bas/.test(id || '');
+// 15/12 (dono: "voltar o sorteio das mesas como era antes. Todas as mesas"): passa por todas as mesas liberadas antes de
+// repetir, como era até 09/12. Quem marcar "Sempre nesta mesa" no Personalizar continua na mesa que escolheu.
 const MESA_FIXA = 'dmz-mesa-fixa';
 function mesaDaVez() {
   try {
     if (mesaFixaUmaVez) { mesaFixaUmaVez = false; return; }
     if (mesaAlheia() || store.get(MESA_FIXA)) return;
-    const todas = MESAS.filter(m => parteVisivel(m) && mesaLivre(m)).map(m => m.id), sorteaveis = todas.filter(id => !foraDoSorteio(id));
-    const livres = sorteaveis.length ? sorteaveis : todas;
-    let st = {}; try { st = JSON.parse(store.get(RODIZIO) || '{}'); } catch (e) {}
-    if (!st || typeof st !== 'object' || Array.isArray(st)) st = {};   // o formato antigo (uma fila só) recomeça
-    const atual = mesaEscolhida().id, bas = livres.filter(ehBasica), des = livres.filter(id => !ehBasica(id));
-    const seg = ehBasica(atual) ? Math.max(1, st.seg || 1) : 0;   // quantas básicas seguidas, contando a de agora
-    const querDes = seg >= 2 && des.some(id => id !== atual);
-    const grupo = querDes ? des : bas.length ? bas : livres, k = querDes ? 'fd' : 'fb';
-    let fila = (Array.isArray(st[k]) ? st[k] : []).filter(id => grupo.includes(id) && id !== atual);
-    if (!fila.length) fila = grupo.filter(id => id !== atual).sort(() => Math.random() - .5);   // passa por todas do grupo antes de repetir
-    const prox = fila.shift(); st[k] = fila; st.seg = querDes ? 0 : seg + 1;
-    store.set(RODIZIO, JSON.stringify(st));
+    const livres = MESAS.filter(m => parteVisivel(m) && mesaLivre(m)).map(m => m.id);
+    let fila = []; try { fila = JSON.parse(store.get(RODIZIO) || '[]'); } catch (e) {}
+    fila = (Array.isArray(fila) ? fila : []).filter(id => livres.includes(id));   // o formato de 09/12 (duas filas) recomeça
+    const atual = mesaEscolhida().id;
+    fila = fila.filter(id => id !== atual);   // nunca repete a mesa em que acabou de jogar
+    if (!fila.length) fila = livres.filter(id => id !== atual).sort(() => Math.random() - .5);
+    const prox = fila.shift();
+    store.set(RODIZIO, JSON.stringify(fila));
     if (prox && prox !== atual) { if (prox === 'madeira') store.del(MCKEY); else store.set(MCKEY, prox); aplicarMesa(); }
   } catch (e) {}
 }
@@ -20137,6 +20150,15 @@ function renderBoard() {
       mesaMemoUso = { B: mesaBordas, slots: l.slots };   // as pontas para soltar a pedra partem desta mesa
       const sujo = x => !!x.dentro && k < 1.5;   // 08/12: braço voltando para o meio não serve (até a mesa já ter se afastado bastante)
       let cabe = !l.fora && !sujo(l) && (!querZonas || dropZones().every(z => naBorda(z.pos, mesaBordas)));
+      // 15/12 (dono: "depois ela muda bruscamente e o jogador acaba ficando perdido nas pontas"): antes de arrumar a mesa toda,
+      // mexe só na ponta que cresceu (as últimas 1 a 4 pedras dela). Simulação de 1.800 mãos: mudanças grandes na mesa caem
+      // pela metade e a mão inteira no tamanho cheio passa de 91% para 95% (tela alta) e de 71% para 82% (tela baixa)
+      if (!cabe && comMemo) {
+        const serveZ = x => { mesaMemoUso = { B: mesaBordas, slots: x.slots }; return !x.fora && !sujo(x) && (!querZonas || dropZones().every(z => naBorda(z.pos, mesaBordas))); };
+        const lp = arrumarPonta(G, mesaBordas, mesaMemo, serveZ);
+        if (lp) { l = lp; cabe = true; mesaMemoUso = { B: mesaBordas, slots: l.slots }; }
+        else mesaMemoUso = { B: mesaBordas, slots: l.slots };
+      }
       // 02/12 (dono: "percebi uma diminuição das pedras"; escolheu "Rearrumar antes"): com as pedras paradas no lugar, a nova não
       // coube; antes de afastar a mesa, arruma todas de novo neste mesmo tamanho (elas mudam de lugar uma vez, sem encolher)
       if (!cabe && comMemo) {
@@ -20774,7 +20796,7 @@ try { if ('ResizeObserver' in window && $('#boardWrap')) new ResizeObserver(en =
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && screen === 'game' && G) requestAnimationFrame(() => { try { renderBoard(); } catch (e) {} }); });
 
 // ---- Começo ----
-const APP_BUILD = '3.62.80-cb26ac0c';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
+const APP_BUILD = '3.62.81-8bb029bb';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') saveGame(); });
 window.addEventListener('pagehide', saveGame);
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {

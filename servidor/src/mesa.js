@@ -103,22 +103,9 @@ const TEMAS_FORA = ['manaus357', 'branca', 'anavilhanas'];   // mesas que saíra
 // 18/11 (Natal): de 1º a 25/12, a mesa de Natal é de graça e entra no sorteio; fora disso, não vale
 const temasAgora = () => TEMAS.concat(natalNoAr() ? ['natal'] : [], reveillonNoAr() ? ['reveillon'] : []);   // 25/11: e a do Réveillon
 const temasGratis = () => TEMAS_GRATIS.concat(mesasDoDia(), natalNoAr() ? ['natal'] : [], reveillonNoAr() ? ['reveillon'] : []);
-// 09/12 (dono: "o sistema escolher mais mesas básicas"): de cada 3 partidas, 2 numa básica (lisa ou de textura) e 1 numa
-// desenhada, nunca duas desenhadas seguidas (m.basSeg: quantas básicas seguidas, contando a de agora). Na mesa nova, 1/3 de chance.
-// 09/12 (dono): as básicas do sorteio são a Vermelha, a Azul, a Rio Solimões, a Floresta e a Black Piano; a Madeira, a Açaí e a
-// Mesa Básica não entram no sorteio (só quando o dono da mesa escolhe).
-const BASICAS = ['garantido', 'caprichoso', 'solimoes', 'floresta', 'pianoblack'];
-const ehBasica = t => BASICAS.includes(t);
-const foraDoSorteio = t => t === 'madeira' || t === 'roxoacai' || /^bas/.test(t || '');
-const sortearTema = (atual, so, m) => {
-  const base = (so || temasAgora()).filter(t => t !== atual), l0 = base.filter(t => !foraDoSorteio(t)), l = l0.length ? l0 : base;
-  const bas = l.filter(ehBasica), des = l.filter(t => !ehBasica(t));
-  let querDes;
-  if (m) { const seg = atual && !ehBasica(atual) ? 0 : Math.max(1, m.basSeg || 1); querDes = seg >= 2 && des.length > 0; m.basSeg = querDes ? 0 : seg + 1; }
-  else querDes = des.length > 0 && Math.random() < 1 / 3;
-  const g = querDes ? des : bas.length ? bas : l;
-  return g[Math.floor(Math.random() * g.length)];
-};
+// 15/12 (dono: "voltar o sorteio das mesas como era antes. Todas as mesas"): a mesa nova e cada partida nova sorteiam entre
+// todas as mesas liberadas, sem repetir a de agora (como era até 09/12)
+const sortearTema = (atual, so) => { const l = (so || temasAgora()).filter(t => t !== atual); return l[Math.floor(Math.random() * l.length)]; };
 const limpa = (v, max) => String(v == null ? '' : v).replace(/[\u0000-\u001F\u007F]/g, '').replace(/\s+/g, ' ').trim().slice(0, max);
 
 // Ranking (3.29; 3.37): quem conta na partida que acabou — só quem jogou a partida inteira (sem robô no lugar). Para os
@@ -1441,7 +1428,7 @@ export class Mesa {
     if (m.quinta && r && r.gameWinner != null) return this.quintaFim(r.gameWinner, null);   // 08/12: fim da disputa da Quinta
     if (r && r.matchWinner != null && this.tirarApelidosRuins() === 'vazia') { await this.apagar(); return; }
     if (r && r.matchWinner != null && !m.quinta && this.tirarSemRevanche(revOk) === 'vazia' && (m.publica || !(m.fila || []).some(c => this.conectadoId(c.id)))) { await this.apagar(); return; }   // 02/12: Revanche
-    if (r && r.matchWinner != null && !m.temaDono) { m.tema = sortearTema(m.tema, this.temasDoDono(), m); m.temaSorteado = true; }   // 28/10: partida nova, mesa sorteada
+    if (r && r.matchWinner != null && !m.temaDono) { m.tema = sortearTema(m.tema, this.temasDoDono()); m.temaSorteado = true; }   // 28/10: partida nova, mesa sorteada
     // planos (28/10): na mesa rápida, quem fechou a partida de hoje sai (03/11: era 5); a cadeira fica com a turma do bairro
     if (r && r.matchWinner != null && m.publica && this.tirarSemPartida(false)) {
       if (!m.cad.some(c => c && !c.bot)) { await this.apagar(); return; }
