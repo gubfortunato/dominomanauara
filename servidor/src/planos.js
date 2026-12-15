@@ -22,7 +22,7 @@ export const natalNoAr = (agora) => { if (natalTeste) return true; const d = new
 export const reveillonNoAr = (agora) => { const d = new Date((agora || Date.now()) - 4 * 3600000).toISOString().slice(5, 10); return d >= '12-26' || d <= '01-01'; };
 // 24/11 (dono: "volte as 5 partidas grátis para quem não tem o plano" e "o bônus de 2, ok"): mesa rápida de novo com 5 por
 // dia e mesas com os amigos com 2
-export const LIMITE = { mesas: 1, get partidas() { return 2; }, partidasSocio: 3, get publicas() { return 5; }, desafios: 2, get intervalo() { return 2 * this.publicas; } };
+export const LIMITE = { mesas: 1, get partidas() { return 2; }, partidasSocio: 3, get publicas() { return 5; }, desafios: 2, get intervalo() { return this.publicas; } };   // 15/12 (dono, depois da auditoria): no Intervalo da Facul, 5 à parte (eram 10)
 // 01/12 (pedido do dono): no Intervalo da Facul (terça, das 20h às 23h; 08/12, dono: era até as 22h), a partida da mesa rápida vai até 100 e quem não é
 // sócio tem o dobro de partidas nela (10), contadas à parte: não gastam as do dia e as já usadas no dia não tiram nada delas
 // (dono: "quero as dobradas independente das que foram usadas ao longo do dia"). INTERVALO_TESTE = '1' liga agora (teste local).

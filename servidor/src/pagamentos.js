@@ -460,7 +460,11 @@ async function planoIrmao(req, env, aparelho, nome) {
     }
     if (mesma) certos.push(p);
   }
-  return certos.length === 1 ? certos[0] : null;
+  if (certos.length !== 1) return null;
+  // 15/12 (auditoria do dono): alguém da mesma casa, com apelido parecido, podia puxar o plano do sócio para o próprio celular.
+  // Agora só leva sozinho se o celular onde o plano está ficou 7 dias sem abrir o jogo; com ele em uso, só pelo código do plano
+  const ult = await um(env, 'SELECT MAX(COALESCE((SELECT ultimo FROM jogadores WHERE aparelho = ?), 0), COALESCE((SELECT visto_em FROM presenca WHERE aparelho = ?), 0)) AS u', certos[0].aparelho, certos[0].aparelho);
+  return !ult || ult.u > Date.now() - 7 * DIA ? null : certos[0];   // sem conseguir conferir, não leva
 }
 // GET /plano/irmao?aparelho=&nome= -> { achou, ate } (nada do outro aparelho: nem apelido, nem código)
 export async function irmaoVer(req, env, origin, h, url) {

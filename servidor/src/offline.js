@@ -7,7 +7,7 @@ import { bloqueado, bloqueioPorBurla, pegaPeloApelido } from './bloqueio.js';
 import { limitePessoa } from './pessoa.js';
 
 const idOk = v => /^[a-z0-9-]{8,40}$/i.test(String(v || ''));
-export const OFFLINE_POR_DIA = 5;   // o app soma +1 de quem cumpre as missões do dia
+export const OFFLINE_POR_DIA = 3;   // o app soma +1 de quem cumpre as missões do dia. 15/12 (dono, depois da auditoria): eram 5
 
 export async function conferir(req, env, origin, h) {
   const b = await req.json().catch(() => null);
