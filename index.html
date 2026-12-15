@@ -4212,6 +4212,7 @@ body.papo-aberto{overflow:hidden}
 .som-tg i::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.35);transition:transform .2s}
 .som-tg[aria-pressed="true"] i{background:var(--ok)}
 .som-tg[aria-pressed="true"] i::after{transform:translateX(20px)}
+.menu-conf{margin-top:14px}.menu-conf span{display:flex;flex-direction:column;gap:2px}.menu-conf small{font-size:13px;font-weight:500;color:var(--muted);line-height:1.3}   /* 15/12 */
 .som-ouvir{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .som-ouvir button{width:100%;margin:0;padding:11px 8px;font-size:15px;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 .som-ouvir button.tocando{background:color-mix(in srgb,var(--glow) 30%,var(--bg));border-color:var(--glow)}
@@ -5921,6 +5922,7 @@ const TURMA = 'a turma do bairro';
 // ---- Versões ----
 // A cada publicação: acrescente a nova versão no topo. O build usa este número e o celular de todo mundo se atualiza sozinho.
 const NOVIDADES = [
+  { v: '3.62.84', data: '15/12/2026', itens: ['"Confirmar a jogada" agora também fica no menu da partida, para ligar ou desligar sem sair da mesa. E é a dica do dia de amanhã.'] },
   { v: '3.62.83', data: '15/12/2026', itens: ['Mesa com os amigos: quem criou (sócio) agora escolhe o tempo por jogada: 15, 20 ou 30 segundos. A mesa rápida continua com 30 s.', 'Seu parceiro saiu no meio da partida e a turma jogou no lugar dele? Se a dupla perder, a derrota não conta pra você no ranking nem no seu histórico.', 'Novo em Mais › Jeito de jogar: "Confirmar a jogada". Ligado, a pedra que você arrasta até a mesa fica levantada e só vai quando você toca na ponta. E um toque em que o dedo escorrega um pouquinho não joga mais a pedra sem querer.', 'A pedra Dourada ficou mais clara: as pintas aparecem melhor na mesa.', 'No cartão da dupla na mesa rápida, fica claro que as partidas grátis são as mesmas da mesa rápida, não outras.'] },
   { v: '3.62.82', data: '15/12/2026', itens: ['Segurança: proteções extras no servidor para as notificações, a pesquisa de opinião e a mesa online.', 'Achamos o seu plano: para levar o plano sozinho para este celular, agora o jogo precisa ver a mesma internet em 2 dias diferentes. Sem isso, use o código que aparece em "Sócio da Calçada" ou fale com a gente.'] },
   { v: '3.62.81', data: '15/12/2026', itens: ['Mesa: quando a pedra nova não cabe com tudo parado, o jogo mexe só na ponta que cresceu (as últimas pedras dela) e o resto da mesa fica no lugar. A mesa se rearruma inteira bem menos vezes e as pedras ficam no tamanho cheio em mais mãos.', 'Mesas: o sorteio voltou a ser como antes de 09/12, passando por todas as mesas liberadas antes de repetir (offline, mesa com os amigos e mesa rápida). Quem marcar "Sempre nesta mesa" no Personalizar continua na mesa escolhida.', 'Quem só assiste uma mesa não vê mais o aviso "Voltando antes de a partida acabar, não conta derrota" quando a internet cai.'] },
@@ -20766,11 +20768,15 @@ function showMenu() {
     <button type="button" class="primary" id="closeMenu">Voltar à mesa</button>
     <div class="menu-row"><button type="button" class="secondary" id="homeBtn">Voltar ao início</button><button type="button" class="secondary" id="resetBtn">Recomeçar jogo</button><button type="button" class="secondary danger" id="quitBtn">Desistir do jogo</button></div>
   </div>
+  ${typeof confirmarJogada === 'function' ? `<button type="button" class="som-tg menu-conf" id="menuConfirma" aria-pressed="${confirmarJogada()}"><span>Confirmar a jogada<small>Ligado: a pedra arrastada até a mesa só vai quando você toca na ponta</small></span><i aria-hidden="true"></i></button>` : ''}
   <div style="margin-top:22px">${RULES_HTML}</div>
   <button type="button" class="secondary" id="closeMenu2" style="width:100%;margin-top:6px">Voltar à mesa</button>
   ${CONFIG.api || CONFIG.whats ? '<button type="button" class="menu-fb" id="menuFb">Achou um erro? Fale com a gente</button>' : ''}
   ${typeof podePedirApoio === 'function' && podePedirApoio(true) ? '<button type="button" class="menu-fb" id="menuApoio">★ Gosta do jogo? Seja Sócio da Calçada</button>' : ''}
   <p class="note menu-ver">Dominó Manauara · versão ${APP_VERSION}</p>`);
+  // 15/12 (dono: "o Jeito de jogar em outro lugar, para o jogador achar mais rápido"): também no menu da partida
+  const mc = $('#menuConfirma');
+  if (mc) mc.addEventListener('click', () => { const v = !confirmarJogada(); try { if (v) store.set(CONFKEY, '1'); else store.del(CONFKEY); } catch (x) {} mc.setAttribute('aria-pressed', String(v)); toast(v ? 'Pronto: a pedra arrastada só vai quando você toca na ponta.' : 'Pronto: soltou na mesa, a pedra vai pra ponta.'); track('confirmar-jogada-menu-' + (v ? 'liga' : 'desliga')); });
   const ma = $('#menuApoio');
   if (ma) ma.addEventListener('click', () => { closeSheet(); leaveGame(); abrirApoio('home'); toast('Jogo guardado. Para voltar, toque em "Continuar de onde parou".'); });
   const mf = $('#menuFb');
@@ -20821,7 +20827,7 @@ try { if ('ResizeObserver' in window && $('#boardWrap')) new ResizeObserver(en =
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && screen === 'game' && G) requestAnimationFrame(() => { try { renderBoard(); } catch (e) {} }); });
 
 // ---- Começo ----
-const APP_BUILD = '3.62.83-fe43fa12';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
+const APP_BUILD = '3.62.84-61f5397f';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') saveGame(); });
 window.addEventListener('pagehide', saveGame);
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
@@ -23846,6 +23852,8 @@ addEventListener('resize', () => { try { dcVvCaber(); } catch (e) {} });
 // com os planos valendo), 'socio' (só sócio). ate: some depois dessa data. ir: o botão que leva até lá.
 const DICAS_DIA = [
   // 09/12 (dono: "coloque na próxima dica do dia essa feature"): primeira da lista = a próxima dica de todo mundo
+  // 15/12 (dono: "o jogador achar mais rápido"): Confirmar a jogada
+  { id: 'confirmar', t: 'Pedra foi pra mesa sem querer?', x: 'Ligue "Confirmar a jogada": a pedra que você arrasta até a mesa fica levantada e só vai quando você toca na ponta. Fica em Mais › Jeito de jogar e também no menu da partida.', ir: 'jogada' },
   { id: 'carrocas', t: 'Regra das carroças', x: 'A regra da calçada chegou ao jogo, como opção: quem tem 4 carroças anuncia e, jogando as 4 sem passar, ganha 40. Com 5 ou mais, escolhe misturar de novo ou ficar com 50. Vale no jogo offline e na mesa com os amigos (lá, se os 4 aceitarem).', ir: 'carrocas', ir2: 'carrocasAmigos' },
   { id: 'rapida', t: 'Mesa rápida', x: 'Em "Jogar com quem estiver online", o jogo junta você com quem está na calçada agora. Se faltar gente, a turma do bairro completa a mesa.', para: 'adulto', ir: 'calcada' },
   { id: 'offline', t: 'Jogo offline', x: 'Você e um parceiro contra dois da turma do bairro, todos no mesmo nível e sem pressa. Funciona até sem internet.', ir: 'offline' },
@@ -23914,7 +23922,7 @@ const DICA_IR = {
   carrocasAmigos: ['Ligar na mesa com os amigos', () => { ON.carrocasAuto = Date.now(); show('sala'); setTimeout(() => toast('Crie a mesa: a regra das carroças já entra ligada, e quem sentar escolhe se aceita.'), 400); }],
   aprender: ['Aprender a jogar', () => abrirAprender()], regras: ['Ver as regras', () => $('#howBtn').click()], missoes: ['Ver as missões', () => abrirMissoes()],
   nivel: ['Ver o meu nível', () => abrirNivel()], conquistas: ['Ver as conquistas', () => abrirConquistas('home')], estante: ['Ver a minha estante', () => abrirEstante()],
-  turma: ['Ver as Turmas', () => abrirTurma()], campeoes: ['Ver o Hall da Fama', () => abrirCampeoes()], som: ['Som e vibração', () => abrirSom()],
+  turma: ['Ver as Turmas', () => abrirTurma()], campeoes: ['Ver o Hall da Fama', () => abrirCampeoes()], som: ['Som e vibração', () => abrirSom()], jogada: ['Ligar agora', () => abrirJogada()],
   fale: ['Fale com a gente', () => abrirFale('home')], socio: ['Ver os passes', () => abrirApoio('home')],
   estilo: ['Personalizar', () => { irAba('profile'); setTimeout(() => { const b = $('#goEstilo'); if (b) b.click(); }, 120); }]
 };
