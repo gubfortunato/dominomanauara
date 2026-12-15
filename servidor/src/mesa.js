@@ -40,6 +40,7 @@ function pensaRobo(G, p) {
   if (((G.hands && G.hands[p]) || []).length <= 2) ms += 800;
   return ms;
 }
+const VEZ_OPCOES = [15, 20, 30];   // 15/12: segundos por jogada que quem criou a mesa com os amigos pode escolher
 const TEMPO = {
   jogada: 3000,      // robô: espera antes de jogar (igual ao jogo offline). 24/11 (sugestão de jogador, aprovada pelo dono): era 4,5 s
   torneio: 30000,    // modo torneio: tempo de cada jogada; passou, o robô joga pela pessoa (08/12: era 20 s)
@@ -116,6 +117,9 @@ export function quemContaNoRanking(m, vencedor) {
   const quem = [];
   m.cad.forEach((c, p) => {
     if (!inteiro(p)) return;
+    // 15/12 (NPS): o parceiro começou a partida e saiu (ou a turma jogou por ele): se a dupla perdeu, a derrota não conta pra quem ficou
+    const q = (p + 2) % 4;
+    if (p % 2 !== vencedor && m.naPartida && m.naPartida[q] && !inteiro(q)) return;
     const ops = [0, 1, 2, 3].filter(q => q % 2 !== p % 2 && inteiro(q)).map(q => m.cad[q].id).sort();
     quem.push({ id: c.id, nome: c.nome, av: c.av, nv: c.nv, menor: !!c.menor, ganhou: p % 2 === vencedor, gente: ops.length > 0, oponente: ops[0] || null });
   });
@@ -1012,9 +1016,11 @@ export class Mesa {
     if (m.fase !== 'espera' || m.publica || this.mesaDesafio()) return;
     if (this.temasDoDono()) { this.enviar(ws, { t: 'erro', cod: 'formato-socio' }); return; }   // dono sem plano (com os limites valendo)
     const alvo = [100, 150, 200].includes(+msg.alvo) ? +msg.alvo : (m.alvo || 200), vence = [1, 2, 3].includes(+msg.vence) ? +msg.vence : (m.vence || 2);
-    if (alvo === (m.alvo || 200) && vence === (m.vence || 2)) return;
+    const vez = VEZ_OPCOES.includes(+msg.vez) ? +msg.vez : (m.vezS || 30);   // 15/12 (NPS): o tempo da jogada
+    if (alvo === (m.alvo || 200) && vence === (m.vence || 2) && vez === (m.vezS || 30)) return;
     if (alvo === 200) delete m.alvo; else m.alvo = alvo;
     if (vence === 2) delete m.vence; else m.vence = vence;
+    if (vez === 30) delete m.vezS; else m.vezS = vez;
     m.ultimo = Date.now();
     await this.salvar(); this.espalhar();
   }
@@ -2161,7 +2167,17 @@ export class Mesa {
 
   // ---------- Conexões e envio ----------
   // 18/11: limite da vez de uma pessoa: 20 s conectada; 10 s sem conexão (o robô joga por ela)
-  limiteVez(p) { return this.conectado(p) ? this.T.vez : Math.min(this.T.ausente, this.T.vez); }
+  // 15/12 (NPS: "30 s é exagero", "20 s por jogador"): na mesa com os amigos, quem criou (sócio) escolhe 15, 20 ou 30 s por jogada.
+  // A mesa rápida, a Quinta e o desafio entre Turmas ficam com os 30 s
+  vezDaMesa() { const m = this.m; return m && m.vezS && !m.publica && !m.quinta && !this.mesaDesafio() ? Math.round(m.vezS * 1000 * this.T.vez / TEMPO.vez) : this.T.vez; }
+  limiteVez(p) { const vez = this.vezDaMesa(); return this.conectado(p) ? vez : Math.min(this.T.ausente, vez); }
+  // 15/12 (NPS: "parceiro sai e eu tenho que jogar até o final"): o parceiro começou a partida e não a terminou na cadeira
+  // (saiu, caiu e não voltou, ou a turma jogou por ele mais vezes do que o tolerado)
+  parceiroSaiu(p) {
+    const m = this.m, q = (p + 2) % 4, c = m && m.cad[q];
+    if (!m || p < 0 || !m.naPartida || !m.naPartida[q]) return false;
+    return !(c && !c.bot && !c.saiu && c.id && m.naPartida[q] === c.id && !(m.robo && m.robo.partida[q]));
+  }
   conectado(p) {
     const c = this.m.cad[p];
     if (!c || c.bot || !c.id) return false;
@@ -2200,9 +2216,10 @@ export class Mesa {
       rev: this.revancheVista(),   // 02/12: no fim da partida, quem já tocou em Revanche e quem falta
       vezMs: G && G.phase === 'play' && m.cad[G.turn] && !m.cad[G.turn].bot ? this.limiteVez(G.turn) : null,   // 18/11: limite da vez de quem joga
       naFila, espera, esperaFim: espera >= 0 && this.fechadaConfronto(), fila: (m.fila || []).map(c => ({ nome: c.nome, av: c.av, foto: c.menor ? null : c.foto || null, on: this.conectadoId(c.id) })), fica: m.fica || null, troca: m.troca || null,
-      tema: m.tema || null, temaSorteado: !!m.temaSorteado, daSocio: this.mesaDeSocio(), paraDupla: m.paraDupla || false, quarta: !m.publica && this.socioArg() === 'livre', meuUso: this.meuUso(id), vs: this.mesaDesafio() ? m.vs : null, torneio: !!m.torneio, alvo: m.alvo || 200, vence: m.vence || 2, desafio: m.desafio || null, turnoDesde: m.turnoDesde || null, porTempo: !!m.porTempo, publica: !!m.publica, papo: m.publica ? null : { aberto: this.papoAberto(), escreve: this.podeEscrever(id), voz: this.podeVoz(id), vozLigada: !!this.env.AI }, minGente: m.publica ? 1 : this.minAmigos(), iniciaEm: m.fase === 'espera' && m.iniciaEm ? m.iniciaEm : null,
+      tema: m.tema || null, temaSorteado: !!m.temaSorteado, daSocio: this.mesaDeSocio(), paraDupla: m.paraDupla || false, quarta: !m.publica && this.socioArg() === 'livre', meuUso: this.meuUso(id), vs: this.mesaDesafio() ? m.vs : null, torneio: !!m.torneio, alvo: m.alvo || 200, vence: m.vence || 2, vezS: m.vezS || 30, desafio: m.desafio || null, turnoDesde: m.turnoDesde || null, porTempo: !!m.porTempo, publica: !!m.publica, papo: m.publica ? null : { aberto: this.papoAberto(), escreve: this.podeEscrever(id), voz: this.podeVoz(id), vozLigada: !!this.env.AI }, minGente: m.publica ? 1 : this.minAmigos(), iniciaEm: m.fase === 'espera' && m.iniciaEm ? m.iniciaEm : null,
       cad: m.cad.map((c, p) => c ? { nome: c.nome, av: c.av, bairro: c.bot || !id ? null : c.bairro || null, bot: !!c.bot, saiu: !!c.saiu, apoiador: !!c.apoiador && !c.saiu, f: !!c.f && !c.bot || undefined, rei: !!c.rei && !c.saiu && !c.bot, campeao: !!c.campeao && !c.saiu && !c.bot, campea: !!c.campea && !c.saiu && !c.bot, dourada: !!c.dourada && !c.saiu && !c.bot, sabado: !!c.sabado && !c.saiu && !c.bot, doador: c.saiu ? 0 : (c.doador || 0), foto: c.saiu || c.bot || c.menor ? null : (c.foto || null), turma: c.bot ? null : (c.turma || null), nv: c.nv || 1, est: c.bot ? null : (c.est || null), on: c.bot ? true : this.conectado(p), sub: !!(c.bot && c.lugarDe) } : null),   // 28/10: sub = robô no lugar de quem saiu (etiqueta "robô")
       robo: minha >= 0 && m.robo ? { mao: !!m.robo.mao[minha], partida: !!m.robo.partida[minha] } : { mao: false, partida: false },
+      parceiroSaiu: minha >= 0 && this.parceiroSaiu(minha),   // 15/12: a derrota não conta pra quem ficou
       noMeio: minha >= 0 && m.fase === 'jogo' && !!m.naPartida && !!id && m.naPartida[minha] !== id,   // 08/12 (auditoria): entrou no meio, a partida não conta no ranking
       tempos: minha >= 0 && m.tempos ? m.tempos[minha] || 0 : 0, tolerado: TEMPO_TOLERADO, seguidos: minha >= 0 && m.seguidos ? m.seguidos[minha] || 0 : 0, seguidosMax: TEMPO_SEGUIDOS,   // 03/11
       jogo, agora: Date.now(), assistindo: this.quantosAssistem(),
