@@ -58,6 +58,16 @@ export async function npsQuestionario(env, b) {
   } catch (e) { return { erro: 'banco' }; }
   return { ok: true };
 }
+// 15/12 (auditoria: as versões não somavam o total): as 7 mais novas e o resto junto em "Anteriores"
+const verN = v => String(v || '').split('.').map(n => +n || 0).reduce((s, n) => s * 1000 + n, 0);
+function porVersao(l) {
+  const m = {}; for (const x of l) { const k = x.versao || '—'; (m[k] = m[k] || []).push(x); }
+  const ks = Object.keys(m).sort((a, b) => verN(b) - verN(a));
+  const linha = (k, v) => Object.assign({ k }, calc(v));
+  const out = ks.slice(0, 7).map(k => linha(k, m[k]));
+  if (ks.length > 7) out.push(linha('Anteriores', ks.slice(7).flatMap(k => m[k])));
+  return out;
+}
 const calc = l => { const n = l.length; if (!n) return { nps: null, n: 0, p: 0, ne: 0, d: 0 }; const p = l.filter(x => x.nota >= 9).length, d = l.filter(x => x.nota <= 6).length; return { nps: Math.round(100 * (p - d) / n), n, p, ne: n - p - d, d }; };
 const semanaDe = t => { const d = new Date(t - MANAUS), volta = (d.getUTCDay() + 6) % 7; return new Date(d.getTime() - volta * DIA).toISOString().slice(0, 10); };   // a segunda-feira
 // o painel do dono (Área do dono › Satisfação)
@@ -92,17 +102,18 @@ export async function npsPainel(env) {
   const escritos = [];
   for (const x of todas) {
     let q = null; try { q = x.q ? JSON.parse(x.q) : null; } catch (e) {}
-    if (!q) continue;
+    q = q || {};
     const textos = Object.keys(ROT).filter(k => q[k]).map(k => ({ r: ROT[k], tx: q[k] }));
-    if (!textos.length && !(q.p10 === 'sim' && q.p10nome)) continue;
-    escritos.push({ c: x.chave, t: x.criado, nota: x.nota, socio: !!x.socio, g: x.gatilho, textos, nome: q.p10 === 'sim' ? (q.p10nome || null) : null, pode: !!x.pode, status: x.status || 'nova', obs: x.obs || '', resp: x.respondido || null });
+    // 15/12 (auditoria): nota até 8 sem texto também entra para tratar (antes sumia do painel)
+    if (!textos.length && !(q.p10 === 'sim' && q.p10nome) && !(typeof x.nota === 'number' && x.nota <= 8)) continue;
+    escritos.push({ c: x.chave, t: x.criado, v: x.versao || null, nota: x.nota, socio: !!x.socio, g: x.gatilho, textos, nome: q.p10 === 'sim' ? (q.p10nome || null) : null, pode: !!x.pode, status: x.status || 'nova', obs: x.obs || '', resp: x.respondido || null });
     if (escritos.length >= 300) break;
   }
   return {
     escritos, novas: escritos.filter(e => e.status === 'nova').length,
     geral30: calc(l30), geral: calc(l), mostradas, mostradas30,
     questionarios: qs.length, completos: l.filter(x => x.completo).length,
-    porSocio: grupo(l, x => x.socio ? 'Sócio' : 'Não sócio'), porGatilho: grupo(l, x => x.gatilho), porVersao: grupo(l, x => x.versao).slice(0, 8),
+    porSocio: grupo(l, x => x.socio ? 'Sócio' : 'Não sócio'), porGatilho: grupo(l, x => x.gatilho), porVersao: porVersao(l),
     semanas, cont, abertas, outros, conversar, porque
   };
 }

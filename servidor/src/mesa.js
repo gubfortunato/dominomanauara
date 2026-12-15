@@ -967,7 +967,10 @@ export class Mesa {
     const dia = diaBR();
     for (const [p, c] of m.cad.entries()) {
       if (!c || c.bot || c.saiu || !c.id || c.apoiador) continue;
-      if (m.naPartida && m.naPartida[p] !== c.id && await meioLivre(this.env, c.id, dia)) continue;   // 09/12: entrou depois da 1ª mão (1 vez por dia)
+      // 09/12: entrou depois da 1ª mão (1 vez por dia). 15/12: também a partida que não contou pra ela (a turma jogou por ela
+      // mais de 3 vezes): a primeira do dia não gasta a partida grátis; da segunda em diante, gasta (ninguém joga sem limite assim)
+      const naoContou = (m.naPartida && m.naPartida[p] !== c.id) || (m.robo && m.robo.partida[p]);
+      if (naoContou && await meioLivre(this.env, c.id, dia)) continue;
       const campo = G.intervalo ? 'intervalo' : 'publicas', lim = G.intervalo ? LIMITE.intervalo : LIMITE.publicas;   // 01/12: a partida do intervalo conta à parte
       c.uso = c.uso && c.uso.dia === dia ? Object.assign({}, c.uso, { [campo]: (c.uso[campo] || 0) + 1 }) : { dia, partidas: 0, publicas: 0, [campo]: 1 };
       try { await somarUso(this.env, c.id, campo, dia); if (c.uso[campo] >= lim) await anotarLimite(this.env, c.rede, campo, c.id, c.nome); } catch (e) {}
@@ -1965,13 +1968,12 @@ export class Mesa {
     if (agora - m.turnoDesde >= limite - 50) {
       // 03/11 (pedido do dono): quem está conectado e só passou do tempo perde a experiência daquela mão, mas a partida
       // continua valendo (ranking e bônus), até TEMPO_TOLERADO vezes na partida. Quem caiu ou saiu: como antes.
-      let soMao = false;
       this.contarTempo(this.conectado(p) ? 'esgotou' : 'sem_conexao');   // 03/12
-      if (this.conectado(p)) {
-        const t = m.tempos || (m.tempos = [0, 0, 0, 0]);
-        t[p] = (t[p] || 0) + 1;
-        soMao = t[p] <= TEMPO_TOLERADO;
-      }
+      // 15/12 (dono: "o jogador não pode ser prejudicado"): a queda de internet conta como o tempo esgotado. Somando as
+      // duas, até TEMPO_TOLERADO vezes na partida ela segue valendo; antes, uma queda só já fazia a partida não contar
+      const t = m.tempos || (m.tempos = [0, 0, 0, 0]);
+      t[p] = (t[p] || 0) + 1;
+      const soMao = t[p] <= TEMPO_TOLERADO;
       this.marcarRobo(p, soMao);
       applyMove(G, p, this.jogadaDaVez(G, p));   // 11/12: a pedra que a pessoa levantou, se levantou
       if (G.pedido) pedirPonto(G, p, true);

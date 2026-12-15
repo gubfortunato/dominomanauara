@@ -2976,6 +2976,9 @@ html[data-mesa="pordosol"] .table.wood{--wood-1:#3a0703;--wood-2:#3a0703;--wood-
 @keyframes abaVivoPulsa{0%{box-shadow:0 0 0 2px var(--bg-2),0 0 0 2px rgba(229,72,77,.6)}70%{box-shadow:0 0 0 2px var(--bg-2),0 0 0 8px rgba(229,72,77,0)}100%{box-shadow:0 0 0 2px var(--bg-2),0 0 0 2px rgba(229,72,77,0)}}
 @media (prefers-reduced-motion:reduce){.aba-vivo.pulsa{animation:none}}
 body.com-abas{--panel-pb:100px}
+/* 15/12 (auditoria): no celular, o Começar ficava abaixo da dobra (a regra das carroças empurrou); agora fica preso no pé, acima das abas */
+#startOffline{position:sticky;bottom:calc(12px - var(--panel-pb,30px));z-index:4;box-shadow:0 6px 18px rgba(40,26,14,.28)}   /* o pé do painel já desconta o padding */
+body.com-abas #startOffline{bottom:calc(78px - var(--panel-pb,100px))}
 body.com-abas #profileBack{display:none}
 .so-mais{display:none!important}
 @media (orientation: landscape) and (max-height: 560px){
@@ -5885,6 +5888,7 @@ const TURMA = 'a turma do bairro';
 // ---- Versões ----
 // A cada publicação: acrescente a nova versão no topo. O build usa este número e o celular de todo mundo se atualiza sozinho.
 const NOVIDADES = [
+  { v: '3.62.77', data: '15/12/2026', itens: ['Mesa online: se a sua internet cair, a turma joga por você e a partida continua valendo, como no tempo esgotado: somando os dois, até 3 vezes na partida. Antes, uma queda só já fazia a partida não contar.', 'Missões e moral: só a jogada que a turma fez por você fica de fora. As suas jogadas na mesma mão contam (antes, a mão inteira deixava de contar).', 'Mesa rápida: a primeira partida do dia que não contou pra você não gasta a partida grátis.', 'Início: os cartões dizem quando a partida grátis conta (mesa rápida: no fim da partida; offline: ao começar).', 'Jogo offline: quando nenhuma pedra sua encaixa, a vez passa mesmo com uma janela aberta. Antes, às vezes ficava parado em "Sua vez".', 'Monte a mesa: no celular, o botão Começar fica sempre à vista, logo acima das abas.', 'Mesa com os amigos: o cartão do início avisa quando a sua mesa do dia já foi criada.', 'Início: se o nome ainda não carregou, aparece "Fala, turma".', 'Voltar para a mesa: se a sua cadeira foi ocupada enquanto você estava fora, o jogo avisa e leva para a Calçada, em vez de abrir a tela de criar mesa.'] },
   { v: '3.62.76', data: '11/12/2026', itens: ['Mesa online: a pedra que você levanta vai na hora para o servidor; se o tempo acabar, a turma joga essa pedra (antes, com internet lenta, saía outra).', 'Mesa online: se a conexão com a mesa morre sem avisar (app em segundo plano, troca de wi-fi para 4G), o jogo percebe em até 20 s, ou em 4 s ao voltar para o app, e reconecta sozinho, em vez de deixar a tela parada.', 'Se a distribuição das pedras travar, ela termina sozinha e a mesa segue.'] },
   { v: '3.62.75', data: '10/12/2026', itens: ['O app esquecia o sexo escolhido no perfil toda vez que abria (e o Rapidinho voltava a perguntar); agora guarda. Também guarda o avatar de quem usa foto.', 'Mesa rápida: depois de assistir e entrar, o seu nome embaixo da mesa aparece na hora (antes ficava o de quem estava na cadeira).', 'Partidas grátis: depois das 23h, o aviso diz Amanhã, às 23h, tem mais (antes dizia Às 23h).', 'Na sua vez, na mesa online, a conta das pontas fecha nos últimos 10 s, como a mesa ampliada.', 'O aviso de troca de jogador no topo fica mais tempo na tela.', 'Na mesa online, quem já deixou o tempo acabar antes vê nos últimos 10 s um aviso no topo contando os segundos, até jogar.', 'Jogo offline: recomeçar antes de jogar a primeira pedra não gasta partida grátis (até 3 vezes por dia).'] },
   { v: '3.62.74', data: '10/12/2026', itens: ['Dica da Regra das carroças: dois botões, Ligar no jogo offline (já marca a chave) e Ligar na mesa com os amigos (a mesa que você criar já começa com a regra ligada; quem sentar escolhe se aceita).'] },
@@ -7127,7 +7131,8 @@ $('#saveProfile').addEventListener('click', () => {
 
 // ---- Início ----
 function renderHome() {
-  $('#homeName').textContent = me;
+  if (!me && profile && profile.name) me = profile.name;   // 15/12 (auditoria: "Fala, null")
+  $('#homeName').textContent = me || 'turma';
   $('#meChipFace').innerHTML = faceImg(myFaceURI(), 'chipface');
   renderResume(); renderMyTreino(); renderInstall(); renderSponsor(); readySlides();
   $('#fbCard').hidden = !(CONFIG.api || CONFIG.whats);
@@ -7137,7 +7142,7 @@ function renderHome() {
   // 3.37.3 (ideia do dono): no lugar da etiqueta "Apoiador ♥", uma estrela ao lado do nome enquanto for Apoiador; depois
   // que o tempo acaba, fica o selo de doador ♥ (para sempre). Os dois parados, como na mesa online. Tocar abre o Apoie o jogo.
   const plano = typeof temPlano === 'function' && temPlano();
-  $('#homeName').innerHTML = esc(me) + (plano ? '<button type="button" class="nome-selo nome-estrela" data-selo="apoio" aria-label="Você é Sócio da Calçada">' + seloEstrela() + '</button>'
+  $('#homeName').innerHTML = esc(me || 'turma') + (plano ? '<button type="button" class="nome-selo nome-estrela" data-selo="apoio" aria-label="Você é Sócio da Calçada">' + seloEstrela() + '</button>'
     : nv ? `<button type="button" class="nome-selo nome-coracao" data-selo="apoio" aria-label="Sócio de coração">${seloCoracao(nv)}</button>` : '');
 }
 $('#meChip').addEventListener('click', () => openProfile('home'));
@@ -8275,11 +8280,25 @@ $('#aviso').addEventListener('click', () => { if (avisoAcao) avisoFechar(); });
 function autoPassMe() {
   if (!G || mode !== 'off' || dealing || G.phase !== 'play' || G.turn !== 0 || !G.chain.length || legalMoves(G, 0).length) return;
   clearTimeout(timer);
-  aviso('Você passou', 'Nenhuma pedra sua encaixa nas pontas', 4500, () => {
-    if (!G || G.phase !== 'play' || G.turn !== 0 || legalMoves(G, 0).length || sheetKind) return;
-    applyPass(G, 0); announce(); proceed();
-  });
+  aviso('Você passou', 'Nenhuma pedra sua encaixa nas pontas', 4500, passarMe);
 }
+// 15/12 (auditoria: "Sua vez" parado sem pedra que encaixe): com uma folha aberta na hora do passe, ele esperava para sempre.
+// Agora espera a folha fechar e passa; e um vigia passa a vez se ela ficar parada mais de 6 s sem aviso na tela.
+function passarMe() {
+  if (!G || mode !== 'off' || G.phase !== 'play' || G.turn !== 0 || !G.chain.length || legalMoves(G, 0).length) return;
+  if (sheetKind || dealing || (typeof ZV !== 'undefined' && ZV.pausa != null)) { schedule(passarMe, 800); return; }
+  applyPass(G, 0); announce(); proceed();
+}
+let passeParadoDesde = 0;
+setInterval(() => {
+  try {
+    const parado = G && mode === 'off' && screen === 'game' && !dealing && G.phase === 'play' && G.turn === 0 && G.chain.length && !legalMoves(G, 0).length
+      && !sheetKind && ZV.pausa == null && !avisoAcao && document.visibilityState === 'visible';
+    if (!parado) { passeParadoDesde = 0; return; }
+    if (!passeParadoDesde) { passeParadoDesde = Date.now(); return; }
+    if (Date.now() - passeParadoDesde > 6000) { passeParadoDesde = 0; autoPassMe(); }
+  } catch (e) {}
+}, 1500);
 
 // ---- Mesa ampliada, com lupa: toque numa pedra para aumentar ali, arraste para mover, dois dedos para zoom ----
 (function () {
@@ -9259,6 +9278,11 @@ function receberOnline(m) {
   }
   if (m.t === 'erro') {
     if (ERROS_MESA[m.cod]) {
+      // 15/12 (auditoria A5: "Voltar para a mesa" caía em "Jogar com os amigos" com "Essa mesa já está cheia"):
+      // voltando pelo cartão e a cadeira já ocupada, o jogo diz o que houve e leva para a Calçada
+      const vt = ON.voltandoA; ON.voltandoA = null;
+      const perdeuLugar = m.cod === 'cheia' && vt && Date.now() - vt.em < 20000;
+      if (perdeuLugar) { sairDaMesa(); toast('Sua cadeira foi ocupada enquanto você estava fora: a partida seguiu sem você. Bora outra mesa?'); if (screen === 'game') leaveGameBase(); irCalcada(); return; }
       if (m.cod === 'bloqueado') { store.set(BLOQKEY, '1'); if (m.burla) { store.set(BLOQBURLA, '1'); setTimeout(avisoBloqueado, 500); } }   // 11/11: bloqueado também no offline (26/11: por burla, o convite)
       sairDaMesa();
       { const fe = $('#festa'); if (fe && !fe.hidden) fe.hidden = true; }   // 02/12: a festa do fim da partida não fica por cima do início
@@ -9362,6 +9386,7 @@ function aplicarJogo(m) {
   if (pulou) { ON.otimista = null; setFeed(); render(); }
   else {
     announce(); render();
+    ON.roboAgora = m.porRobo != null && posDe(m.porRobo) === 0;   // 15/12: esta jogada foi da turma por você
     trackOffline();   // histórico neste celular (você é sempre a cadeira 0)
     if (G.events.some(e => e.type === 'pass' && e.p === 0)) aviso('Você passou', 'Nenhuma pedra sua encaixa nas pontas', 3500);
     // Só quem caiu fica sabendo que o robô jogou por ele; os outros seguem o jogo normal, sem aviso de robô
@@ -9369,7 +9394,7 @@ function aplicarJogo(m) {
     if (m.porRobo != null && posDe(m.porRobo) === 0) {
       const n = m.tempos || 0, lim = m.tolerado || 3;
       ZOOM_BLOQ = Date.now() + 1500;   // 08/12
-      toast(!m.porTempo ? 'Você ficou sem conexão e a turma jogou por você. Esta partida não conta pra você.'
+      toast(!m.porTempo ? (n <= lim ? 'Você ficou sem conexão e a turma jogou essa por você. A partida continua valendo.' : 'Você ficou sem conexão e a turma jogou por você de novo. Esta partida não conta mais pra você.')   // 15/12
         : m.seguidosMax && m.seguidos === m.seguidosMax - 1 ? 'O tempo acabou de novo e a turma jogou por você. Mais uma vez seguida e um robô da turma assume a sua cadeira.'   // 24/11
         : !n ? 'Passou dos 30 segundos: a turma jogou essa por você.'
         : n < lim ? 'O tempo acabou e a turma jogou essa por você. A partida continua valendo.'
@@ -9631,6 +9656,7 @@ async function criarMesa() {
     if (r.status === 201 && j.codigo) { track('mesa-online-criada'); ON.vista = null; conectar(j.codigo); renderSala(); return; }
     if (r.status === 409 && j.erro === 'outra-mesa' && j.mesa) { track('uma-mesa'); avisoOutraMesa('nova', String(j.mesa), !!j.publica, !!j.mesmo); return; }   // 24/11
     if (r.status === 403 && j.erro === 'apelido') { pedirOutroApelido(); return; }   // 3.41
+    if (j.erro === 'limite-mesa') { try { const g = usoGuardado(); g.mesas = Math.max(1, g.mesas || 0); store.set(USO_KEY, JSON.stringify(g)); } catch (e) {} }   // 15/12
     if (r.status === 403 && /^limite/.test(j.erro || '') && typeof convitePlano === 'function') { if (j.pessoa) { LIM_PESSOA.em = Date.now(); LIM_PESSOA.parecido = !!j.parecido; } convitePlano(j.erro); return; }   // 28/10: planos (12/11: pessoa)
     if (r.status === 403 && j.erro === 'bloqueado') { store.set(BLOQKEY, '1'); if (j.burla) { store.set(BLOQBURLA, '1'); avisoBloqueado(); return; } }   // 11/11 (26/11: por burla, o convite)
     toast(r.status === 403 && j.erro === 'bloqueado' ? ERROS_MESA.bloqueado : r.status === 429 ? 'Muitas mesas criadas agora. Tente de novo daqui a pouco.' : 'Não deu para criar a mesa. Tente de novo.');
@@ -9697,6 +9723,7 @@ function voltarMesa() {
     if (ON.vista.fase === 'jogo' && ON.vista.minha >= 0) entrarNoJogoOnline(ON.vista, false); else show('sala');
     return;
   }
+  ON.voltandoA = { cod, em: Date.now() };   // 15/12 (auditoria A5)
   ON.vista = null; conectar(cod); show('sala');
 }
 function conviteTexto(cod) {
@@ -14537,18 +14564,18 @@ const misPremios = () => [['mis3', 3], ['mis7', 7], ['mis15', 15]].map(([id, n])
 const misPartidaExtra = () => { try { return misEstado().completo ? 1 : 0; } catch (e) { return 0; } };
 // O que cada jogada vale para as missões (você é sempre a cadeira 0, offline e online). G.events traz o que aconteceu
 // na última jogada; no fim da mão, G.result.
-function misSoma(evs, R, rb) {
+function misSoma(evs, R, rb, daTurma) {
   const soma = {}, mais = (id, n) => { soma[id] = (soma[id] || 0) + (n || 1); };
   const marcou = pts => { mais('pts5'); if (pts >= 15) mais('pts15x3'); if (pts >= 20) mais('pts20'); if (pts >= 30) mais('pts30'); if (pts >= 40) mais('pts40'); ['pts60', 'pts120', 'pts200'].forEach(k => mais(k, pts)); };
   for (const ev of evs) {
-    if (ev.type === 'play' && ev.p === 0) {
+    if (ev.type === 'play' && ev.p === 0 && !daTurma) {
       if (ev.pts && !ev.pedir) marcou(ev.pts);
       if (ev.side === 'U' || ev.side === 'D') { mais('bucho2'); mais('bucho4'); }
       if (ev.t && ev.t[0] === ev.t[1]) mais('carr3');
     }
-    if (ev.type === 'ponto' && ev.p === 0) marcou(ev.pts);
-    if (ev.type === 'galo' && ev.p === 0) { mais('galo1'); mais('galo2'); mais('galo3'); }
-    if (ev.type === 'batida' && ev.p === 0) { mais('bat2'); mais('bat4'); if (ev.carroca) { mais('carroca'); mais('carroca2'); } }
+    if (ev.type === 'ponto' && ev.p === 0 && !daTurma) marcou(ev.pts);
+    if (ev.type === 'galo' && ev.p === 0 && !daTurma) { mais('galo1'); mais('galo2'); mais('galo3'); }
+    if (ev.type === 'batida' && ev.p === 0 && !daTurma) { mais('bat2'); mais('bat4'); if (ev.carroca) { mais('carroca'); mais('carroca2'); } }
     if (ev.type === 'batida' && ev.p === 2) mais('parc');
     if (ev.type === 'batida' && ev.team === 0) mais('dupla3');
     if (ev.type === 'garagem' && ev.team === 0) { if (ev.pts >= 15) mais('garagem'); if (ev.pts >= 25) mais('garagem25'); }
@@ -14571,8 +14598,9 @@ function contarMissoes() {
   misVistos.add(evs);
   if (typeof ON !== 'undefined' && ON.assistindo) return;   // quem só está assistindo não cumpre missão
   const rb = typeof roboAjudou === 'function' ? roboAjudou() : { mao: false, partida: false };   // 3.25: robô jogou por você: não conta
-  if (rb.mao) return;
-  const s = misEstado(), lista = missoesDoDia(s.dia, s), desafio = desafioDoDia(s.dia), soma = misSoma(evs, G.result, rb);
+  // 15/12 (dono: "o jogador não pode ser prejudicado"): só a jogada que a turma fez por você fica de fora; antes, a mão inteira
+  const daTurma = mode === 'on' && !!ON.roboAgora;
+  const s = misEstado(), lista = missoesDoDia(s.dia, s), desafio = desafioDoDia(s.dia), soma = misSoma(evs, G.result, rb, daTurma);
   const novas = [], andou = [];
   for (const m of lista.concat(desafio)) {
     if (!soma[m.id]) continue;
@@ -14656,7 +14684,7 @@ function abrirMissoes() {
     <div class="mis-resumo"><div><b>🔥 ${s.seguidos}</b><small>${s.seguidos === 1 ? 'dia seguido' : 'dias seguidos'}</small></div><div><b>${total}</b><small>${total === 1 ? 'dia completo' : 'dias completos'}</small></div></div>
     <p class="note">Cada missão cumprida dá moral na hora. Cumprir as três vale <b>+50</b>${extra ? ' e <b>+1 partida no jogo offline hoje</b>' : ''}, e o desafio do dia vale <b>+60</b>. ${s.troca ? '' : 'Não gostou de uma? Dá para trocar uma por dia. '}${prox ? `Com ${prox.n} dias completos você ganha uma comida nova para o avatar: ${esc(prox.nome)} (faltam ${prox.n - total}).` : 'Você já ganhou todas as comidas das missões.'}</p>
     <p class="note">As missões mudam à meia-noite e valem no jogo offline e no online. Cumpra as três no mesmo dia para contar um dia completo; dias seguidos aumentam o foguinho.</p>
-    <p class="note">Na mesa online, a mão em que a turma jogou por você não conta. E a partida não conta se você entrou no meio dela, ficou sem conexão ou se o tempo acabou mais de 3 vezes nela.</p>
+    <p class="note">Na mesa online, a jogada que a turma fez por você não conta; as suas contam. E a partida não conta se você entrou depois da 1ª mão ou se a turma jogou por você mais de 3 vezes nela (tempo esgotado ou sem conexão).</p>
     <button type="button" class="primary" id="misJogar" style="width:100%">Jogar agora</button>
     <button type="button" class="secondary" id="misFechar" style="width:100%;margin-top:8px">Fechar</button>`);
   $('#misFolha').addEventListener('click', e => {
@@ -14760,12 +14788,11 @@ function contarXP() {
   const evs = G && G.events;
   if (!evs || !evs.length || nvVistos.has(evs) || seatMe !== 0) return;
   nvVistos.add(evs);
-  const rb = roboAjudou();
-  if (rb.mao) return;
+  const rb = roboAjudou(), daTurma = mode === 'on' && !!ON.roboAgora;   // 15/12: só a jogada da turma por você fica de fora
   let pts = 0;
   for (const ev of evs) {
-    if (ev.type === 'galo' && ev.p === 0) pts += 10;
-    if (ev.type === 'batida' && ev.p === 0) pts += ev.carroca ? 15 : 10;
+    if (ev.type === 'galo' && ev.p === 0 && !daTurma) pts += 10;
+    if (ev.type === 'batida' && ev.p === 0 && !daTurma) pts += ev.carroca ? 15 : 10;
   }
   const r = G.result;
   if (G.phase === 'handEnd' && r && evs.some(e => e.type === 'batida' || e.type === 'fechado')) {
@@ -14818,7 +14845,7 @@ function naoContouTexto() {
   const v = ON.vista, rb = v.robo || {};
   if (v.noMeio) return `Você entrou depois da 1ª mão desta partida, então ela não contou pra você no ranking${rb.partida ? ' nem nas missões' : ''}. A próxima conta normal.`;
   if (!rb.partida) return '';
-  return ((v.tempos || 0) > (v.tolerado || 3) ? `O tempo acabou mais de ${v.tolerado || 3} vezes e a turma jogou por você` : 'A turma jogou por você enquanto você estava sem conexão')
+  return ((v.tempos || 0) > (v.tolerado || 3) ? `A turma jogou por você mais de ${v.tolerado || 3} vezes (tempo esgotado ou sem conexão)` : 'Um robô da turma assumiu a sua cadeira')   // 15/12
     + ', então esta partida não contou pra você no ranking nem nas missões. A próxima conta normal.';
 }
 // Bolinha do nível nos cartões da mesa (offline: robôs com nível fixo; online: o nível que cada um mandou)
@@ -18659,9 +18686,11 @@ function avisoPromoSocio(forcar, motivo) {
     ${motivo ? '<button type="button" class="secondary" id="prTrazer" style="width:100%;margin-top:8px">Já sou sócio em outro aparelho</button>' : ''}
     <button type="button" class="linkbtn" id="prFechar" style="width:100%;margin-top:8px" disabled>Agora não (10)</button></div>`);   // 12/11: "Agora não" sempre o menor, no fim
   track('promo-socio-aviso');
-  promoAte = Date.now() + 10000;
-  const x = $('#sheet .folha-x'); if (x) { x.disabled = true; x.classList.add('pr-travado'); }
-  const bt = $('#prFechar');
+  // 15/12 (auditoria; dono): quando o motivo é a mesa do dia já criada, a pessoa só quer saber por que não pode criar: sem trava
+  const semTrava = motivo === 'limite-mesa';
+  promoAte = semTrava ? 0 : Date.now() + 10000;
+  const x = $('#sheet .folha-x'); if (x && !semTrava) { x.disabled = true; x.classList.add('pr-travado'); }
+  const bt = $('#prFechar'); if (semTrava) { bt.disabled = false; bt.textContent = 'Agora não'; }
   const tic = setInterval(() => {
     const f = Math.ceil((promoAte - Date.now()) / 1000);
     if (!bt.isConnected) { clearInterval(tic); return; }
@@ -20713,7 +20742,7 @@ try { if ('ResizeObserver' in window && $('#boardWrap')) new ResizeObserver(en =
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && screen === 'game' && G) requestAnimationFrame(() => { try { renderBoard(); } catch (e) {} }); });
 
 // ---- Começo ----
-const APP_BUILD = '3.62.76-a01bd9dc';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
+const APP_BUILD = '3.62.77-d85f1505';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') saveGame(); });
 window.addEventListener('pagehide', saveGame);
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
@@ -23053,13 +23082,13 @@ function cotaCartoes() {
     el.hidden = false;
     let t;
     if (id === 'duplaCota') t = ivAgora() === 'agora' ? cotaTexto(g.intervalo || 0, limRapida(), 'Intervalo', 'Conta como mesa rápida.') : cotaTexto(g.rapida || 0, limRapida(), 'Hoje', 'Conta como mesa rápida.');
-    else if (id === 'rapidaCota') t = ivAgora() === 'agora' ? cotaTexto(g.intervalo || 0, limRapida(), 'Intervalo', 'No Intervalo da Facul, à parte das de hoje.') : cotaTexto(g.rapida || 0, limRapida(), 'Hoje');
+    else if (id === 'rapidaCota') t = ivAgora() === 'agora' ? cotaTexto(g.intervalo || 0, limRapida(), 'Intervalo', 'No Intervalo da Facul, à parte das de hoje.') : cotaTexto(g.rapida || 0, limRapida(), 'Hoje', 'Conta no fim de cada partida.');   // 15/12
     else if (id === 'amigosCota') {
       const n = g.amigos || 0, de = limAmigos();
       t = n >= de && n < AMIGOS_SOCIO ? { fim: false, html: `${cotaPts(de, de)}<span><b>Hoje: ${de} de ${de}</b> partidas grátis</span><small>Na mesa de um sócio ainda dá ${AMIGOS_SOCIO - n === 1 ? '1' : AMIGOS_SOCIO - n}. Sócio joga sem limite.</small>` }
-        : cotaTexto(n >= AMIGOS_SOCIO ? de : n, de, 'Hoje', n >= AMIGOS_SOCIO ? '' : `Na mesa de um sócio, até ${AMIGOS_SOCIO}.`);
+        : cotaTexto(n >= AMIGOS_SOCIO ? de : n, de, 'Hoje', n >= AMIGOS_SOCIO ? '' : (g.mesas || 0) >= 1 ? 'Sua mesa de hoje já foi criada: dá para jogar na de um amigo.' : `1 mesa por dia. Na mesa de um sócio, até ${AMIGOS_SOCIO}.`);   // 15/12 (auditoria): o limite de criar aparece
     } else if (offConferindo()) t = { fim: false, html: `${cotaPts(0, offPorDia())}<span><b>Hoje: conferindo…</b></span><small>Sócio joga sem limite.</small>` };   // 09/12
-    else t = cotaTexto(offlineUsoHoje(), offPorDia(), 'Hoje');
+    else t = cotaTexto(offlineUsoHoje(), offPorDia(), 'Hoje', 'Conta ao começar a partida.');   // 15/12
     el.className = 'cd cd-cota' + (t.fim ? ' cota-fim' : '');
     el.innerHTML = t.html;
   }
@@ -23088,7 +23117,7 @@ async function usoSincronizar() {
     const r = await fetch(CONFIG.api + '/uso?aparelho=' + encodeURIComponent(meuId())); if (!r.ok) return;
     const j = await r.json(); if (!j || j.dia !== diaBRLocal()) return;
     const g = usoGuardado(); let mudou = false;
-    for (const k of ['rapida', 'amigos', 'intervalo']) if (typeof j[k] === 'number' && j[k] > (g[k] || 0)) { g[k] = j[k]; mudou = true; }
+    for (const k of ['rapida', 'amigos', 'intervalo', 'mesas']) if (typeof j[k] === 'number' && j[k] > (g[k] || 0)) { g[k] = j[k]; mudou = true; }
     if (mudou) { try { store.set(USO_KEY, JSON.stringify(g)); } catch (e) {} if (screen === 'home') cotaCartoes(); }
   } catch (e) {}
 }
@@ -24408,10 +24437,11 @@ function npsEscritos(lista, filtro) {
   fl.innerHTML = [...NPS_ST.map(([k, t]) => [k, `${t} (${conta(k)})`]), ['todas', `Todas (${lista.length})`]].map(([k, t]) => `<button type="button" data-f="${k}" aria-pressed="${k === filtro}">${t}</button>`).join('');
   fl.onclick = e => { const b = e.target.closest('button[data-f]'); if (b) npsEscritos(lista, b.dataset.f); };
   const data = t => { const d = new Date(t); return `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}`; };
+  const hora = t => { const d = new Date(t); return `${data(t)}, ${String(d.getHours()).padStart(2, '0')}h${String(d.getMinutes()).padStart(2, '0')}`; };   // 15/12
   const ver = lista.filter(e => filtro === 'todas' || e.status === filtro);
   box.innerHTML = ver.length ? ver.map(e => `<li class="np-r" data-c="${e.c}">
-      <p class="np-r-cab"><b>Nota ${e.nota}</b> · ${e.socio ? 'Sócio' : 'Não sócio'} · ${esc(NPS_ROT.gatilho[e.g] || e.g || '')} · ${data(e.t)}</p>
-      ${e.textos.map(x => `<p class="np-r-tx"><small>${esc(x.r)}</small>${esc(x.tx)}</p>`).join('')}
+      <p class="np-r-cab"><b>Nota ${e.nota}</b> · ${e.socio ? 'Sócio' : 'Não sócio'} · ${esc(NPS_ROT.gatilho[e.g] || e.g || '')} · ${hora(e.t)}${e.v ? ' · v' + esc(e.v) : ''}</p>
+      ${e.textos.length ? e.textos.map(x => `<p class="np-r-tx"><small>${esc(x.r)}</small>${esc(x.tx)}</p>`).join('') : '<p class="np-r-tx"><small>Sem texto</small>Deu a nota e não escreveu o porquê.</p>'}
       ${e.nome ? `<p class="np-r-tx"><small>Topa conversar</small>${esc(e.nome)} (nome no jogo)</p>` : ''}
       <div class="np-st" role="group" aria-label="Status">${NPS_ST.map(([k, t]) => `<button type="button" data-s="${k}" aria-pressed="${e.status === k}">${t}</button>`).join('')}</div>
       <input class="nps-tx np-obs" maxlength="300" placeholder="Nota interna (só você vê)" value="${esc(e.obs)}">

@@ -760,7 +760,7 @@ export default {
         const ap = url.searchParams.get('aparelho');
         if (!/^[a-z0-9-]{8,40}$/i.test(String(ap || ''))) return json({ erro: 'aparelho' }, 400, origin);
         const u = await usoDoDia(env, ap);
-        return json({ dia: u.dia, rapida: u.publicas || 0, amigos: u.partidas || 0, intervalo: u.intervalo || 0 }, 200, origin);
+        return json({ dia: u.dia, rapida: u.publicas || 0, amigos: u.partidas || 0, intervalo: u.intervalo || 0, mesas: u.mesas || 0 }, 200, origin);   // 15/12: mesas criadas hoje
       }
       if (url.pathname === '/precos' && req.method === 'GET') return await precos(env, origin, H, url);   // 28/10: preços de agora (promoção)
       if (url.pathname === '/plano/trazer' && req.method === 'POST') return await trazerPlano(req, env, origin, H);
