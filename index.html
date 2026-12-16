@@ -2043,8 +2043,8 @@ html.natal .caixa-btn .natal-sino{display:block;width:25px;height:auto;margin-to
 html.natal .caixa-btn .natal-sino{position:relative;z-index:1}
 /* 01/12 (dono: "tire os enfeites de Natal nessa tela durante os eventos especiais"): na Calçada e na mesa vestidas de evento
    (Segunda, Intervalo, Quarta, Sexta, Domingão), o Natal sai: sem neve, pisca-pisca, sino, caneca e gorros (os gorros, no JS) */
-body:is(.calc-sol,.calc-noite,.calc-hhf,.jogo-sol,.jogo-noite,.jogo-hh) #neve,body:is(.calc-sol,.calc-noite,.calc-hhf,.jogo-sol,.jogo-noite,.jogo-hh) .abas .pisca,body:is(.calc-sol,.calc-noite,.calc-hhf,.jogo-sol,.jogo-noite,.jogo-hh) .natal-aba,html.natal body:is(.calc-sol,.calc-noite,.calc-hhf,.jogo-sol,.jogo-noite,.jogo-hh) .caixa-btn .natal-sino{display:none}
-html.natal body:is(.calc-sol,.calc-noite,.calc-hhf,.jogo-sol,.jogo-noite,.jogo-hh) .caixa-btn > svg{display:inline}
+body:is(.calc-sol,.calc-noite,.calc-hhf,.calc-intervalo,.jogo-sol,.jogo-noite,.jogo-hh) #neve,body:is(.calc-sol,.calc-noite,.calc-hhf,.calc-intervalo,.jogo-sol,.jogo-noite,.jogo-hh) .abas .pisca,body:is(.calc-sol,.calc-noite,.calc-hhf,.calc-intervalo,.jogo-sol,.jogo-noite,.jogo-hh) .natal-aba,html.natal body:is(.calc-sol,.calc-noite,.calc-hhf,.calc-intervalo,.jogo-sol,.jogo-noite,.jogo-hh) .caixa-btn .natal-sino{display:none}
+html.natal body:is(.calc-sol,.calc-noite,.calc-hhf,.calc-intervalo,.jogo-sol,.jogo-noite,.jogo-hh) .caixa-btn > svg{display:inline}
 .nv-faixa{position:relative}
 .nv-faixa .natal-laco{right:16px;top:-22px;width:46px}
 .natal-laco{position:absolute;right:14px;top:-19px;width:48px;height:auto;transform:rotate(10deg);pointer-events:none;z-index:2;filter:drop-shadow(0 3px 4px rgba(0,0,0,.25))}
@@ -2076,7 +2076,7 @@ html.natal #scrWho .entry-head{margin-top:34px}
 .natal-aba{position:absolute;right:0;top:0;height:54px;width:auto;pointer-events:none;filter:drop-shadow(0 4px 6px rgba(0,0,0,.25))}
 /* 08/12 (dono, com foto do Android: a caneca em cima do "s" de "Sábado dos Torneios"): com o enfeite no canto, o título não
    passa por baixo dele (quebra a linha antes) */
-body:not(.calc-sol):not(.calc-noite):not(.calc-hhf):not(.jogo-sol):not(.jogo-noite):not(.jogo-hh) .aba-cab:has(> .natal-aba) .aba-tit{padding-right:62px}
+body:not(.calc-sol):not(.calc-noite):not(.calc-hhf):not(.calc-intervalo):not(.jogo-sol):not(.jogo-noite):not(.jogo-hh) .aba-cab:has(> .natal-aba) .aba-tit{padding-right:62px}
 @media (prefers-reduced-motion:reduce){#neve{display:none}.abas .pisca,.abas .pisca::after,.natal-bolas span{animation:none}}
 .natal-gorro{display:block;margin:-6px auto 12px;background:none;border:0;color:var(--muted,#8a8a8a);font:inherit;font-size:13px;font-weight:600;text-decoration:underline;text-underline-offset:3px;padding:6px 10px;cursor:pointer}
 /* 14/11 (pedido do dono): Encontro das Águas com a ilustração nova; a imagem fica um pouco maior e puxada para a direita,
@@ -3587,20 +3587,32 @@ body.jogo-noite.jogo-segunda #scrGame{--bg:#1a0c10;--bg-2:#2a141a;--muted:#d6b5b
 #scrGame .mesa-noite .mn-neon.no-lugar{visibility:visible}
 /* 01/12 (pedido do dono): Intervalo da Facul = a sala de aula da facul à noite (quadro branco desenhado a pincel, relógio do sinal,
    ar-condicionado), o placar na folha do caderno, o aviso num post-it e o título no marca-texto. Para todos, terça das 20h às 23h (08/12: era até as 22h) */
-body.calc-noite.calc-intervalo{--bg:#0f1828;--bg-2:#1a2539;--fg:#eef4ff;--muted:#aab8d2;--line:rgba(170,200,255,.16);
-  background:radial-gradient(90% 26% at 50% 0%,rgba(222,238,255,.2),transparent 72%),linear-gradient(180deg,#1d2a45 0,#162139 45%,#0e1626 100%),#0f1828;background-attachment:fixed}
-body.calc-noite.calc-intervalo #scrCalcada .aba-tit{font-size:min(36px,calc((100vw - 56px) / 9.7));white-space:nowrap;justify-self:start;color:#1d2a44;text-shadow:none;padding:3px 10px 1px;margin-left:-4px;border-radius:3px 8px 4px 9px;background:#ffd84d;box-shadow:0 6px 16px -8px rgba(0,0,0,.6);transform:rotate(-1deg)}
-body.calc-intervalo #calcCorpo .vivo-mesa{box-shadow:0 0 0 1px rgba(170,200,255,.2),0 10px 26px rgba(0,0,0,.3)}
+body.calc-intervalo{--bg:#fbf7e6;--bg-2:#fffdf6;--fg:#1d2a44;--muted:#56627d;--line:rgba(29,42,68,.14);background:#fbf7e6;color:var(--fg)}
+/* 16/12 (dono: "a parte de cima azul e logo abaixo do título uma folha de papel"): a parede (arte) em cima e a folha pautada embaixo,
+   com a margem vermelha e os furos do fichário; a folha rola junto com a tela */
+body.calc-intervalo #scrCalcada{background:linear-gradient(180deg,#1f2c4d 0 var(--iv-parede,0px),transparent 0),
+  radial-gradient(circle,#e3dcc6 3px,transparent 3.6px) 0 0/14px 26px repeat-y,
+  linear-gradient(90deg,transparent 12px,rgba(224,82,90,.45) 12px 13.5px,transparent 13.5px),
+  repeating-linear-gradient(180deg,transparent 0 25px,rgba(64,118,210,.17) 25px 26px),#fbf7e6;background-attachment:local}
+body.calc-intervalo #scrCalcada > .arte-fundo::after{content:'';position:absolute;left:0;right:0;top:100%;height:12px;background:linear-gradient(180deg,rgba(15,24,45,.28),transparent)}
+body.calc-intervalo #scrCalcada .aba-cab{padding-top:var(--iv-ceu,0px)}
+body.calc-intervalo #scrCalcada .aba-cab .kicker{color:#e4ecff;text-shadow:0 1px 6px rgba(8,14,30,.7)}
+body.calc-intervalo #calcSub{margin-top:26px;color:#3e4a64}
+body.calc-intervalo #scrCalcada .aba-tit{font-size:min(36px,calc((100vw - 56px) / 9.7));white-space:nowrap;justify-self:start;color:#1d2a44;text-shadow:none;padding:3px 10px 1px;margin-left:-4px;border-radius:3px 8px 4px 9px;background:#ffd84d;box-shadow:0 6px 16px -8px rgba(0,0,0,.6);transform:rotate(-1deg)}
+body.calc-intervalo #calcCorpo .vivo-mesa{box-shadow:0 0 0 1px rgba(29,42,68,.13),0 8px 20px -10px rgba(29,42,68,.4)}
 body.calc-intervalo #calcCorpo .vivo-mesa.livre{background:linear-gradient(180deg,rgba(255,214,51,.10),rgba(255,214,51,.03)),var(--bg-2)}
-#scrCalcada .iv-arte{display:block;flex:none;width:calc(100% + 32px);height:88px;min-height:88px;margin:-8px -16px -6px;overflow:visible}
-.calc-sexta.calc-iv{background:linear-gradient(180deg,#fff3a6,#ffe46b);color:#2b2508;border-radius:6px 6px 6px 20px;box-shadow:0 14px 24px -10px rgba(0,0,0,.6);transform:rotate(-.6deg)}
+.calc-sexta.calc-iv{background:linear-gradient(180deg,#fff3a6,#ffe46b);color:#2b2508;border-radius:6px 6px 6px 20px;box-shadow:0 12px 20px -10px rgba(29,42,68,.45);transform:rotate(-.6deg)}
 .calc-sexta.calc-iv .cs-tx small{opacity:.9}.calc-sexta.calc-iv .cs-relogio small{opacity:.85}.calc-sexta.calc-iv .cs-relogio b{color:#b8241b}
 .calc-sexta.calc-iv .iv-ico{display:block;width:44px;height:44px}
 .calc-sexta.calc-iv .cs-jogar{background:#1d2a44;color:#fffdf2}
 .iv-placar{--bg-2:#fbf8ef;--fg:#1d2a44;--muted:#56627d;--line:rgba(29,42,68,.14);position:relative;border:0;color:#1d2a44;border-radius:6px 16px 16px 6px;padding:16px 14px 14px 46px;
   background:radial-gradient(circle,var(--bg) 3.6px,transparent 4.2px) 9px 12px/18px 22px repeat-y,linear-gradient(90deg,transparent 36px,rgba(224,82,90,.6) 36px 37.5px,transparent 37.5px),
     repeating-linear-gradient(180deg,transparent 0 25px,rgba(64,118,210,.2) 25px 26px),#fbf8ef;box-shadow:0 12px 26px -12px rgba(0,0,0,.45)}
-.iv-placar .sxp-tit{flex-wrap:wrap;row-gap:4px}.iv-placar .sxp-tit b{white-space:nowrap;color:#1d2a44;text-shadow:none;padding:0 3px;background:linear-gradient(180deg,transparent 52%,rgba(255,214,51,.8) 52% 92%,transparent 92%)}
+.iv-placar::before{content:'';display:block;margin:-16px -14px 4px -46px;border-radius:6px 16px 0 0;aspect-ratio:1100/340;background:#1f2d4d url(intervalo/ranking.webp) right center/cover no-repeat;box-shadow:0 6px 10px -6px rgba(15,24,45,.35)}
+#ivPlacar.ev-destaque::before{margin:-18px -18px 4px}
+#scrRanking #ivPlacar .sxp-tit,#ivPlacar .sxp-tit{position:absolute;top:0;left:0;width:54%;aspect-ratio:1.75;box-sizing:border-box;padding:8px 6px 10px 16px;margin:0;flex-direction:column;justify-content:center;align-items:flex-start;gap:7px}
+#scrRanking #ivPlacar .sxp-tit b,#ivPlacar .sxp-tit b{font-family:var(--font-display);font-weight:400;font-size:min(27px,6.6vw);line-height:1.08;color:#1d2a44;text-shadow:none;white-space:normal;text-wrap:balance;padding:3px 9px 2px;border-radius:3px 8px 4px 9px;background:#ffd84d;box-shadow:0 6px 14px -8px rgba(0,0,0,.6);transform:rotate(-1deg)}
+#scrRanking #ivPlacar .sxp-tit small,#ivPlacar .sxp-tit small{font-size:13.5px;white-space:normal;color:#e4ecff;text-shadow:0 1px 6px rgba(8,14,30,.8)}
 .iv-placar li{background:transparent}.iv-placar li.eu{background:rgba(255,214,51,.5);box-shadow:none}
 .iv-placar .sxp-n{color:#2453c9}.iv-placar .sxp-n b{color:#173a9c}
 #scrRanking:not([data-seg="hoje"]) #ivPlacar{display:none}
@@ -3614,7 +3626,7 @@ body.calc-intervalo #calcCorpo .vivo-mesa.livre{background:linear-gradient(180de
 /* 01/12 (dono: "esse botão precisa ter contraste"): nas noites de evento da Calçada (parede escura), o botão de abrir a mesa fica
    claro, com o texto escuro (antes, laranja escuro com texto escuro) */
 body.calc-noite .calc-abrir{background:#e5a650;color:#1a1208}
-body.calc-noite.calc-intervalo .calc-abrir{background:#ffd84d;color:#1d2a44}
+body.calc-intervalo .calc-abrir{background:#ffd84d;color:#1d2a44}
 .ev-card.quinta{--wood-1:#1f6f6a;--wood-2:#0b2e2b;--wood-edge:#4fa39c}
 .calc-sexta.calc-qn{grid-template-columns:minmax(0,1fr) auto;background:linear-gradient(135deg,#1f6f6a,#0b2e2b);color:#eafaf7;box-shadow:0 0 0 1px rgba(79,163,156,.5),0 8px 24px rgba(11,46,43,.3)}   /* 15/12: a Quinta na Calçada */
 .calc-sexta.calc-qn .cs-relogio b{color:#bff3ea}.calc-sexta.calc-qn .cs-jogar{background:#eafaf7;color:#0b2e2b}   /* 08/12: Quinta das Duplas (a cor da dupla) */
@@ -3635,14 +3647,16 @@ body.calc-noite.calc-intervalo .calc-abrir{background:#ffd84d;color:#1d2a44}
 .qn-placar small{grid-column:3;grid-row:2;opacity:.75}
 .qn-placar li > :nth-child(2){grid-row:1 / span 2}
 .qn-placar .qp-pos{grid-row:1 / span 2}
-.ev-card.intervalo{--wood-1:#1a2539;--wood-2:#0f1828;padding-top:100px;padding-left:48px;color:#1d2a44;
-  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 88' preserveAspectRatio='xMidYMid meet'%3E%3Cg transform='translate(20 4) scale(.9)'%3E%3Cg fill='none' stroke='%23dfe7f5' stroke-opacity='.8' stroke-width='2.2' stroke-linecap='round'%3E%3Cpath d='M22 20 Q17 25 17 31'/%3E%3Cpath d='M15 13 Q8 20 8 30'/%3E%3Cpath d='M82 20 Q87 25 87 31'/%3E%3Cpath d='M89 13 Q96 20 96 30'/%3E%3C/g%3E%3Csvg x='22' y='12' width='60' height='60' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='28' fill='%23f6f3ea' stroke='%232b3954' stroke-width='5'/%3E%3Cg stroke='%232b3954' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M32.0 14.5 L32.0 10.0'/%3E%3Cpath d='M41.8 15.1 L43.0 12.9'/%3E%3Cpath d='M48.9 22.2 L51.1 21.0'/%3E%3Cpath d='M49.5 32.0 L54.0 32.0'/%3E%3Cpath d='M48.9 41.8 L51.1 43.0'/%3E%3Cpath d='M41.8 48.9 L43.0 51.1'/%3E%3Cpath d='M32.0 49.5 L32.0 54.0'/%3E%3Cpath d='M22.3 48.9 L21.0 51.1'/%3E%3Cpath d='M15.1 41.8 L12.9 43.0'/%3E%3Cpath d='M14.5 32.0 L10.0 32.0'/%3E%3Cpath d='M15.1 22.2 L12.9 21.0'/%3E%3Cpath d='M22.2 15.1 L21.0 12.9'/%3E%3C/g%3E%3Cpath d='M32 32 L32 19' stroke='%231d2a44' stroke-width='3.6' stroke-linecap='round' transform='rotate(245 32 32)'/%3E%3Cpath d='M32 32 L32 12.5' stroke='%231d2a44' stroke-width='2.4' stroke-linecap='round' transform='rotate(60 32 32)'/%3E%3Ccircle cx='32' cy='32' r='2.6' fill='%23e0525a'/%3E%3C/svg%3E%3Crect x='108' y='5' width='226' height='63' rx='3' fill='%23f6f8fb' stroke='%23aeb8c6' stroke-width='3.5'/%3E%3Cpath d='M268 8 L296 8 L258 65 L230 65 Z' fill='%23ffffff' fill-opacity='.6'/%3E%3Crect x='120' y='28' width='34' height='17' rx='3' fill='%23f6f8fb' stroke='%232453c9' stroke-width='2.3'/%3E%3Cpath d='M137 31 V42' stroke='%232453c9' stroke-width='1.9' stroke-linecap='round'/%3E%3Cg fill='%232453c9'%3E%3Ccircle cx='124.8' cy='32.8' r='1.6'/%3E%3Ccircle cx='128.5' cy='32.8' r='1.6'/%3E%3Ccircle cx='132.2' cy='32.8' r='1.6'/%3E%3Ccircle cx='124.8' cy='40.2' r='1.6'/%3E%3Ccircle cx='128.5' cy='40.2' r='1.6'/%3E%3Ccircle cx='132.2' cy='40.2' r='1.6'/%3E%3Ccircle cx='141.8' cy='32.8' r='1.6'/%3E%3Ccircle cx='145.5' cy='36.5' r='1.6'/%3E%3Ccircle cx='149.2' cy='40.2' r='1.6'/%3E%3C/g%3E%3Crect x='156' y='28' width='34' height='17' rx='3' fill='%23f6f8fb' stroke='%232453c9' stroke-width='2.3'/%3E%3Cpath d='M173 31 V42' stroke='%232453c9' stroke-width='1.9' stroke-linecap='round'/%3E%3Cg fill='%232453c9'%3E%3Ccircle cx='160.8' cy='32.8' r='1.6'/%3E%3Ccircle cx='164.5' cy='36.5' r='1.6'/%3E%3Ccircle cx='168.2' cy='40.2' r='1.6'/%3E%3Ccircle cx='177.8' cy='32.8' r='1.6'/%3E%3Ccircle cx='185.2' cy='32.8' r='1.6'/%3E%3Ccircle cx='181.5' cy='36.5' r='1.6'/%3E%3Ccircle cx='177.8' cy='40.2' r='1.6'/%3E%3Ccircle cx='185.2' cy='40.2' r='1.6'/%3E%3C/g%3E%3Crect x='192' y='19.5' width='17' height='34' rx='3' fill='%23f6f8fb' stroke='%232453c9' stroke-width='2.3'/%3E%3Cpath d='M195 36.5 H206' stroke='%232453c9' stroke-width='1.9' stroke-linecap='round'/%3E%3Cg fill='%232453c9'%3E%3Ccircle cx='196.8' cy='24.3' r='1.6'/%3E%3Ccircle cx='196.8' cy='31.7' r='1.6'/%3E%3Ccircle cx='200.5' cy='28.0' r='1.6'/%3E%3Ccircle cx='204.2' cy='24.3' r='1.6'/%3E%3Ccircle cx='204.2' cy='31.7' r='1.6'/%3E%3Ccircle cx='196.8' cy='41.3' r='1.6'/%3E%3Ccircle cx='196.8' cy='48.7' r='1.6'/%3E%3Ccircle cx='200.5' cy='45.0' r='1.6'/%3E%3Ccircle cx='204.2' cy='41.3' r='1.6'/%3E%3Ccircle cx='204.2' cy='48.7' r='1.6'/%3E%3C/g%3E%3Crect x='211' y='28' width='34' height='17' rx='3' fill='%23f6f8fb' stroke='%232453c9' stroke-width='2.3'/%3E%3Cpath d='M228 31 V42' stroke='%232453c9' stroke-width='1.9' stroke-linecap='round'/%3E%3Cg fill='%232453c9'%3E%3Ccircle cx='215.8' cy='32.8' r='1.6'/%3E%3Ccircle cx='223.2' cy='32.8' r='1.6'/%3E%3Ccircle cx='219.5' cy='36.5' r='1.6'/%3E%3Ccircle cx='215.8' cy='40.2' r='1.6'/%3E%3Ccircle cx='223.2' cy='40.2' r='1.6'/%3E%3Ccircle cx='236.5' cy='36.5' r='1.6'/%3E%3C/g%3E%3Cellipse cx='200.5' cy='36.5' rx='15' ry='24' fill='none' stroke='%23d23a32' stroke-width='2' transform='rotate(8 200.5 36.5)'/%3E%3Cg fill='none' stroke='%232453c9' stroke-width='2.3' stroke-linejoin='round' stroke-linecap='round'%3E%3Cpath d='M276 41 V48 Q292 55 308 48 V41'/%3E%3Cpath d='M260 35 L292 23 L324 35 L292 47 Z'/%3E%3Cpath d='M292 35 L317 39 V51'/%3E%3C/g%3E%3Cpath d='M314 51 H320 L318.5 57 H315.5 Z' fill='%232453c9'/%3E%3Crect x='126' y='68' width='190' height='5' rx='2' fill='%239aa5b5'/%3E%3Crect x='146' y='61' width='28' height='8' rx='2' fill='%233b4658'/%3E%3Crect x='146' y='66.5' width='28' height='2.5' fill='%23c9ced6'/%3E%3Crect x='250' y='63.5' width='22' height='5' rx='2.5' fill='%232453c9'/%3E%3Crect x='250' y='63.5' width='7' height='5' rx='2' fill='%23173a9c'/%3E%3Crect x='276' y='63.5' width='22' height='5' rx='2.5' fill='%23d23a32'/%3E%3Crect x='276' y='63.5' width='7' height='5' rx='2' fill='%239e241d'/%3E%3Cg transform='translate(344 8)'%3E%3Crect x='0' y='0' width='54' height='20' rx='6' fill='%23eef2f7' stroke='%23c4ccd8' stroke-width='1.5'/%3E%3Cpath d='M5 14 H49' stroke='%23b7c0cd' stroke-width='1.5'/%3E%3Cpath d='M7 17 H47' stroke='%23b7c0cd' stroke-width='1.2'/%3E%3Ccircle cx='45' cy='6' r='1.6' fill='%233bd16f'/%3E%3C/g%3E%3Cg fill='none' stroke='%23bfe3ff' stroke-opacity='.55' stroke-width='1.6' stroke-linecap='round'%3E%3Cpath d='M356 34 Q359 40 356 46'/%3E%3Cpath d='M371 34 Q374 40 371 46'/%3E%3Cpath d='M386 34 Q389 40 386 46'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E") center 2px/100% 88px no-repeat,linear-gradient(180deg,#1b2740 0 92px,transparent 92px),
-    radial-gradient(circle,var(--bg) 3.6px,transparent 4.2px) 9px 104px/18px 22px repeat-y,linear-gradient(90deg,transparent 37px,rgba(224,82,90,.6) 37px 38.5px,transparent 38.5px),
+.ev-card.intervalo{--wood-1:#1a2539;--wood-2:#0f1828;padding-top:100px;padding-left:48px;color:#1d2a44;   /* 16/12 (dono): a faixa da sala é a arte nova */
+  background:url(intervalo/cartao.webp) center top/auto 92px no-repeat,linear-gradient(180deg,#1f2d4d 0 92px,transparent 92px),
+    radial-gradient(circle,var(--bg) 3.6px,transparent 4.2px) 9px 104px/18px 22px repeat-y,linear-gradient(90deg,transparent 37px,rgba(224,82,90,.6) 37px 38.5px,transparent 38.5px) 0 92px/100% 100% no-repeat,
     repeating-linear-gradient(180deg,transparent 0 23px,rgba(64,118,210,.22) 23px 24px) 0 100px,#fbf8ef;
   box-shadow:0 10px 30px -14px var(--shadow)}
 .ev-card.intervalo .ck{color:#2453c9}.ev-card.intervalo .ct{color:#1d2a44}.ev-card.intervalo .cd{color:#36425c;opacity:1}.ev-card.intervalo .vivo-ponto{--bg-2:#fbf8ef}
 .ev-card .ct-iv{display:inline-block;width:.95em;height:.95em;vertical-align:-.12em;margin-right:.3em}
 body.jogo-noite.jogo-intervalo{background:radial-gradient(90% 26% at 50% 0%,rgba(222,238,255,.2),transparent 72%),linear-gradient(180deg,#1d2a45 0,#162139 45%,#0e1626 100%),#0f1828;background-attachment:fixed}
+#scrGame .mesa-noite .mesa-relogio{position:absolute;left:0;top:0;width:40px;aspect-ratio:1;transform:translate(-50%,-50%);visibility:hidden;background:url(intervalo/relogio.webp) center/contain no-repeat;filter:drop-shadow(0 3px 6px rgba(0,0,0,.4))}
+#scrGame .mesa-noite .mesa-relogio.no-lugar{visibility:visible}
 body.jogo-noite.jogo-intervalo #scrGame{--bg:#0f1828;--bg-2:#1a2539;--muted:#b3c1da;--line:rgba(170,200,255,.18)}
 /* 17/11 (pedido do dono): Happy Hour da sexta, 17h às 20h: só quem não é sócio vê (joga sem limite). Copos brindando, dourado com bolhinhas */
 /* 15/12 (dono): o fundo do Happy Hour na Calçada (happy/fundo.webp): as luzinhas e as taças em cima, o caramelo escurecendo embaixo */
@@ -5993,6 +6007,7 @@ const TURMA = 'a turma do bairro';
 // ---- Versões ----
 // A cada publicação: acrescente a nova versão no topo. O build usa este número e o celular de todo mundo se atualiza sozinho.
 const NOVIDADES = [
+  { v: '3.62.97', data: '16/12/2026', itens: ['Intervalo da Facul com arte nova: na Calçada, a parede da sala com o quadro, o relógio e o ar-condicionado em cima, com o título; logo abaixo começa a folha do caderno.', 'O cartão do Intervalo no início e o Placar do Intervalo no Ranking também ganharam a sala nova; na mesa do jogo, o relógio da sala aparece pequeno no alto.'] },
   { v: '3.62.96', data: '16/12/2026', itens: ['Sexta da Calçada com arte nova: céu noturno com lua cheia na Calçada, no cartão do início, no Placar da Sexta, na mesa do jogo e na imagem do resumo da noite.'] },
   { v: '3.62.95', data: '16/12/2026', itens: ['Happy Hour no estilo letreiro de neon: na Calçada, no cartão do início e na mesa do jogo, com o título Happy Hour em neon azul e rosa.', 'Placar do Happy Hour: das 17h às 20h de sexta, cada vitória online entra no placar, na aba Happy Hour do Ranking e no resumo da Calçada.', 'Mesa do jogo com as artes novas da Sexta da Calçada, do Happy Hour e do Domingo.'] },
   { v: '3.62.94', data: '15/12/2026', itens: ['Cartões dos eventos no início: o toque leva para a Calçada, antes ou durante o evento.', 'Quinta das Duplas: na hora, a Calçada tem o cartão da Quinta com o botão Entrar na Quinta das Duplas.'] },
@@ -6571,7 +6586,7 @@ function natalNoAr() { const d = new Date(Date.now() - 4 * 3600000).toISOString(
 function gorrosLigados() { try { return !store.get(NATAL_GORRO_OFF); } catch (e) { return true; } }
 const comGorro = a => !semGorro && !!a && !a.coroa && natalNoAr() && gorrosLigados() && !natalPausa();   // 01/12: sem gorro nos eventos
 // 01/12 (dono): a Calçada ou a mesa com o tema de um evento (as classes só ficam no body enquanto a tela é a do evento)
-function natalPausa() { const c = document.body && document.body.classList; return !!c && (c.contains('calc-sol') || c.contains('calc-noite') || c.contains('calc-hhf') || c.contains('jogo-hh') || c.contains('jogo-sol') || c.contains('jogo-noite')); }
+function natalPausa() { const c = document.body && document.body.classList; return !!c && (c.contains('calc-sol') || c.contains('calc-noite') || c.contains('calc-hhf') || c.contains('calc-intervalo') || c.contains('jogo-hh') || c.contains('jogo-sol') || c.contains('jogo-noite')); }
 const GORRO_SVG = '<path d="M33 35.5C32 22 40 14 51.5 13.6C61.5 13.3 69.5 17.5 75.5 27L71.6 30.4C69 26.6 66.8 25 65 24.8C67 28 68 31.6 67.6 35.5Z" fill="#d42a2a"/>'
   + '<path d="M65 24.8C67 28 68 31.6 67.6 35.5L62.4 35.5C62.8 30.6 61.2 27 58.6 24.4C60.8 24 63.2 24.2 65 24.8Z" fill="#a51d1d" opacity=".6"/>'
   + '<path d="M37.2 31C37.6 23.6 42 18.6 48.4 17.2" stroke="#ef6156" stroke-width="2.2" fill="none" stroke-linecap="round" opacity=".75"/>'
@@ -15640,7 +15655,7 @@ function calcArte(tipo, src, corte, cor) {
   let a = sc.querySelector(':scope > .arte-fundo');
   if (!src) { if (a && a.dataset.t === tipo) { a.remove(); sc.classList.remove('com-arte'); } return; }
   if (!a) { sc.insertAdjacentHTML('afterbegin', '<div class="arte-fundo" aria-hidden="true"><i></i></div>'); a = sc.firstElementChild; }
-  sc.classList.add('com-arte'); a.dataset.t = tipo;
+  sc.classList.add('com-arte'); a.dataset.t = tipo; a.style.aspectRatio = tipo === 'iv' ? '672/486' : '';
   const w = Math.min(sc.clientWidth || innerWidth, 600);
   a.style.backgroundImage = `url(${src})`; a.style.marginTop = -Math.round(w * 2.1667 * corte) + 'px'; a.firstElementChild.style.background = cor;
   calcArteVeu();
@@ -20968,7 +20983,7 @@ try { if ('ResizeObserver' in window && $('#boardWrap')) new ResizeObserver(en =
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && screen === 'game' && G) requestAnimationFrame(() => { try { renderBoard(); } catch (e) {} }); });
 
 // ---- Começo ----
-const APP_BUILD = '3.62.96-47c134dd';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
+const APP_BUILD = '3.62.97-250529e6';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') saveGame(); });
 window.addEventListener('pagehide', saveGame);
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
@@ -22318,7 +22333,22 @@ function neonLugar() {
 }
 addEventListener('resize', () => { try { neonLugar(); } catch (e) {} });
 const renderNeon = render;
-render = function () { const r = renderNeon.apply(this, arguments); if ($('#scrGame .mn-neon')) requestAnimationFrame(() => { try { neonLugar(); } catch (e) {} }); return r; };
+render = function () { const r = renderNeon.apply(this, arguments); if ($('#scrGame .mn-neon')) requestAnimationFrame(() => { try { neonLugar(); } catch (e) {} }); if ($('#scrGame .mesa-relogio')) requestAnimationFrame(() => { try { relogioLugar(); } catch (e) {} }); return r; };
+// 16/12: no Intervalo, o relógio da sala fica no maior vão do alto (entre o placar e o meio), do tamanho que cabe; sem vão, some
+function relogioLugar() {
+  const n = $('#scrGame .mesa-relogio'), g = $('#scrGame'), h = $('#scrGame header.score'); if (!n || !g || !h || screen !== 'game') return;
+  const texto = el => { if (!el || el.offsetParent === null || getComputedStyle(el).visibility === 'hidden') return null; const r = document.createRange(); r.selectNodeContents(el); const b = r.getBoundingClientRect(); return b.width ? b : el.getBoundingClientRect(); };
+  const caixa = els => els.map(texto).filter(Boolean).reduce((a, b) => a ? { left: Math.min(a.left, b.left), right: Math.max(a.right, b.right) } : { left: b.left, right: b.right }, null);
+  const mb = $('#menuBtn'), mr = mb && mb.offsetParent !== null ? mb.getBoundingClientRect() : null;   // o botão inteiro (a pílula), não só o texto
+  const L = caixa([$('#tL'), $('#sL')]), M0 = caixa([$('#ptLbl'), $('#srLbl'), mb]), M = M0 && mr ? { left: Math.min(M0.left, mr.left), right: Math.max(M0.right, mr.right) } : M0, Rr = caixa([$('#tR'), $('#sR')]), G = g.getBoundingClientRect(), H = h.getBoundingClientRect();
+  if (!L || !M || !Rr) { n.classList.remove('no-lugar'); return; }
+  const v = [{ a: L.right, b: M.left }, { a: M.right, b: Rr.left }].map(x => ({ ...x, w: x.b - x.a })).sort((x, y) => y.w - x.w)[0];
+  const w = Math.min(42, v.w - 14, H.bottom - H.top - 6);
+  if (w < 26) { n.classList.remove('no-lugar'); return; }
+  Object.assign(n.style, { width: w + 'px', left: ((v.a + v.b) / 2 - G.left) + 'px', top: ((H.top + H.bottom) / 2 - G.top) + 'px' });
+  n.classList.add('no-lugar');
+}
+addEventListener('resize', () => { try { relogioLugar(); } catch (e) {} });
 // ---- Happy Hour: a regra nos cartões de jogar e na sala (só quem não é sócio) ----
 const HH_TX = '🎉 Happy Hour: até as 20h, você joga sem limite.';
 function hhAvisos() {
@@ -22766,12 +22796,16 @@ function intervaloSala() {
   const on = screen === 'calcada' && ivAgora() === 'agora';
   document.body.classList.toggle('calc-intervalo', on);
   const cab = document.querySelector('#scrCalcada .aba-cab'); if (!cab) return;
-  let fx = $('#calcIv'); const arte = $('#scrCalcada .iv-arte');
-  if (!on) { if (fx) fx.hidden = true; if (arte) arte.remove(); return; }
-  document.body.classList.add('calc-noite');
-  if (!arte) cab.insertAdjacentHTML('beforebegin', ivSala());
+  let fx = $('#calcIv'); const arte = $('#scrCalcada .iv-arte'); if (arte) arte.remove();
+  if (!on) { if (fx) fx.hidden = true; calcArte('iv', null); cab.style.removeProperty('--iv-ceu'); return; }
   const tit = cab.querySelector('.aba-tit'); if (tit) tit.textContent = 'Intervalo da Facul';
   cab.classList.add('sexta');
+  // 16/12 (dono): a sala de aula pintada (parede azul, quadro branco, relógio e ar-condicionado) com o título na parede, logo abaixo
+  // do quadro; dali para baixo, a folha do caderno
+  const sc = $('#scrCalcada'), w = Math.min(sc.clientWidth || innerWidth, 600), H = Math.round(w * 486 / 672);
+  cab.style.removeProperty('--iv-ceu'); sc.style.setProperty('--iv-parede', H + 'px');
+  calcArte('iv', 'intervalo/parede.webp', 0, '#1f2c4d');
+  if (tit) { const fim = tit.getBoundingClientRect().bottom - sc.getBoundingClientRect().top + sc.scrollTop; cab.style.setProperty('--iv-ceu', Math.max(0, Math.round(H - 16 - fim)) + 'px'); }
   if (!fx) { cab.insertAdjacentHTML('afterend', '<div class="calc-sexta calc-iv" id="calcIv" role="status"></div>'); fx = $('#calcIv'); }
   fx.hidden = false;
   fx.innerHTML = `<span class="cs-fogo" aria-hidden="true">${ivRelogio('iv-ico')}</span><span class="cs-tx"><b>Partida do intervalo valendo</b><small>${ivDobro() ? 'A mesa rápida vai até 100 pontos e você tem 5 partidas nela, sem gastar as do dia.' : 'A mesa rápida vai até 100 pontos.'} Cada vitória online até as 23h entra no Placar do Intervalo.</small></span><span class="cs-relogio"><small>o sinal toca em</small><b>${faltaAte(23)}</b></span>`
@@ -22800,7 +22834,7 @@ function intervaloPlacarDesenhar() {
     box.hidden = false;
     const d = j.dia.slice(8, 10) + '/' + j.dia.slice(5, 7), med = ['🥇', '🥈', '🥉'];
     const lin = (j.top || []).map((q, i) => `<li${j.eu && j.eu.pos === i + 1 ? ' class="eu"' : ''}><span class="sxp-pos">${med[i] || (i + 1) + 'º'}</span><span class="sxp-nome sxp-rosto"><span class="rk-face">${rkRosto(q.av, q.nome, q.foto)}</span><b>${q.socio ? `<span class="nome-selo rk-socio" title="Sócio da Calçada">${seloEstrela()}</span>` : ''}${esc(q.nome)}</b></span><span class="sxp-n"><b>${q.vitorias}</b> ${q.vitorias === 1 ? 'vitória' : 'vitórias'}${q.galos ? ` · ${q.galos} ${q.galos === 1 ? 'galo' : 'galos'}` : ''}</span></li>`).join('');
-    const htmlNovo = `<p class="sxp-tit"><b>📚 Placar do Intervalo</b><small>${j.aoVivo ? '<span class="vivo-ponto vivo-ponto-p" aria-hidden="true"></span>ao vivo · mesas online' : 'resultado de ' + d}</small></p>`
+    const htmlNovo = `<p class="sxp-tit"><b>Placar do Intervalo</b><small>${j.aoVivo ? '<span class="vivo-ponto vivo-ponto-p" aria-hidden="true"></span>ao vivo · mesas online' : 'resultado de ' + d}</small></p>`
       + (lin ? `<ol>${lin}</ol>` : `<p class="sxp-vazio">${j.aoVivo ? 'Ninguém venceu partida ainda: a primeira vitória aparece aqui.' : 'Ninguém pontuou nesse Intervalo.'}</p>`)
       + (j.eu && j.eu.pos > (j.top || []).length ? `<p class="sxp-eu">Você: ${j.eu.pos}º · ${j.eu.vitorias} ${j.eu.vitorias === 1 ? 'vitória' : 'vitórias'}</p>` : '');
     if (box.dataset.h !== htmlNovo) { box.innerHTML = htmlNovo; box.dataset.h = htmlNovo; }   // 02/12 (dono: "essa bolinha não tá piscando"): só quando muda;
@@ -22826,7 +22860,8 @@ mesaNoite = function () {
   document.body.classList.add('jogo-noite', 'jogo-intervalo'); document.body.classList.remove('jogo-quarta', 'jogo-segunda');
   const g = $('#scrGame'); if (!g) return;
   let v = $('#mesaNoite'); if (v && v.dataset.t !== 'iv') { v.remove(); v = null; }
-  if (!v) g.insertAdjacentHTML('afterbegin', `<div class="mesa-noite" id="mesaNoite" data-t="iv" aria-hidden="true"></div>`);
+  if (!v) g.insertAdjacentHTML('afterbegin', `<div class="mesa-noite" id="mesaNoite" data-t="iv" aria-hidden="true"><i class="mesa-relogio"></i></div>`);   // 16/12: o relógio da sala no alto
+  requestAnimationFrame(() => { try { relogioLugar(); } catch (e) {} });
 };
 // ---- o convite do WhatsApp ----
 const conviteGanchoIv = conviteGancho;
