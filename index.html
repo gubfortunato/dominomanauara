@@ -3388,6 +3388,13 @@ body.jogo-noite.jogo-quarta #scrGame{--bg:#14241d;--bg-2:#1e3329;--muted:#bccdc1
 .turma-ic{display:inline-block;flex:none;width:28px;height:20px;background:currentColor;-webkit-mask:url(icons/turma.png) center/contain no-repeat;mask:url(icons/turma.png) center/contain no-repeat}
 .ev-convite{background:color-mix(in srgb,currentColor 7%,transparent);color:var(--fg);box-shadow:inset 0 0 0 1px color-mix(in srgb,currentColor 20%,transparent)}
 .ev-convite .turma-ic{width:36px;height:26px}
+/* 16/12 (dono: "ainda tem botões no jogo no modelo antigo"): todos os botões de WhatsApp no mesmo modelo: translúcidos, na cor do
+   texto, com o ícone da turma no lugar do logo (os de mandar para si mesmo, sem ícone) */
+.share-wa,.invite,.mytreino .mt-share,.ca-zap{background:color-mix(in srgb,currentColor 9%,transparent)!important;color:var(--fg)!important;box-shadow:inset 0 0 0 1px color-mix(in srgb,currentColor 22%,transparent)!important}
+.share-wa{display:flex;align-items:center;justify-content:center;gap:8px}
+.share-wa svg,.invite svg,.mytreino .mt-share svg,.ca-zap svg{display:none!important}
+.share-wa:not(.carta-wa)::before,.invite::before,.mytreino .mt-share::before,.ca-zap:not(#caZap)::before{content:'';display:block;flex:none;width:28px;height:20px;background:currentColor;-webkit-mask:url(icons/turma.png) center/contain no-repeat;mask:url(icons/turma.png) center/contain no-repeat}
+.invite::before,.ca-zap::before{width:38px;height:27px}
 #rnkConvite{margin-top:0}
 /* 17/11 (pedido do dono): confrontos do Desafio no alto da Calçada, etiqueta ⚔️ na mesa e a Hora do Desafio */
 #calcCorpo .calc-dcvivo[hidden]{display:none}
@@ -6047,6 +6054,7 @@ const TURMA = 'a turma do bairro';
 // ---- Versões ----
 // A cada publicação: acrescente a nova versão no topo. O build usa este número e o celular de todo mundo se atualiza sozinho.
 const NOVIDADES = [
+  { v: '3.63.5', data: '16/12/2026', itens: ['Todos os botões de WhatsApp no modelo novo, translúcidos e com o ícone da turma: o Chamar os amigos do início e os das janelas (convite da Quarta, mesa com os amigos, Turmas, resumo da Sexta).', 'O cartão do Natal no Largo saiu do início; a mesa de Natal continua liberada para todo mundo até o dia 25, em Perfil › Personalizar.'] },
   { v: '3.63.4', data: '16/12/2026', itens: ['Botões de chamar a turma (nos cartões dos eventos na Calçada e o Convidar amigos do Ranking): agora translúcidos, na cor de cada cartão, com o ícone da turma no lugar do verde e do logo do WhatsApp.'] },
   { v: '3.63.3', data: '16/12/2026', itens: ['Quinta das Duplas com arte nova: duas pedras em pé, encostadas como parceiras, sob a luz, no verde-petróleo. Na Calçada, as pedras no alto e o título logo abaixo; o cartão do início, o Placar da Quinta e a mesa do jogo no mesmo estilo.'] },
   { v: '3.63.2', data: '16/12/2026', itens: ['Cartões dos eventos no início: durante o evento, o toque leva para a Calçada; antes, só avisa a hora em que começa (como era antes).'] },
@@ -13426,6 +13434,7 @@ openSheet = function (kind) { const r = openSheetDesafio.apply(this, arguments);
 // 18/11 (Natal): de 1º a 25/12, um cartão no alto do início: a mesa de Natal liberada para todos, e os gorros
 function cardNatal() {
   ['#natalCard', '#natalGorro'].forEach(q => { const v = $(q); if (v) v.remove(); });
+  return;   // 16/12 (dono: "retire o card Natal no Largo do menu principal"); a mesa de Natal continua livre em Perfil › Personalizar
   const natal = MESAS.find(x => x.id === 'natal');
   if (!natal || !naEpoca(natal) || !profile) return;
   const dia = +diaManaus().slice(8, 10), falta = 25 - dia;
@@ -21038,7 +21047,7 @@ try { if ('ResizeObserver' in window && $('#boardWrap')) new ResizeObserver(en =
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && screen === 'game' && G) requestAnimationFrame(() => { try { renderBoard(); } catch (e) {} }); });
 
 // ---- Começo ----
-const APP_BUILD = '3.63.4-06362081';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
+const APP_BUILD = '3.63.5-f610938b';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') saveGame(); });
 window.addEventListener('pagehide', saveGame);
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
@@ -24181,7 +24190,7 @@ const DICAS_DIA = [
   { id: 'estante', t: 'Sua estante de troféus', x: 'No Perfil fica a sua estante, com os troféus de partidas, vitórias, batidas e galos. Na mesa online, toque no avatar de alguém pra ver a dele.', ir: 'estante' },
   { id: 'turma', t: 'Monte a sua Turma', x: 'Junte os amigos numa Turma, com nome e código pra chamar a galera. No Desafio das Confrarias, cada vitória de vocês conta ponto pra Turma.', ir: 'turma', ate: '2026-12-20' },
   { id: 'horadesafio', t: 'Hora do Desafio', x: 'Todo dia, das 21h às 22h, cada vitória contra outra Turma vale 1 ponto a mais no Desafio das Confrarias.', ir: 'turma', ate: '2026-12-20' },
-  { id: 'natal', t: 'Natal no Largo', x: 'Até o dia 25, a mesa de Natal, com o Teatro Amazonas iluminado, é de todo mundo. Toque no cartão de Natal no início e jogue!', ate: '2026-12-25' },
+  { id: 'natal', t: 'Natal no Largo', x: 'Até o dia 25, a mesa de Natal, com o Teatro Amazonas iluminado, é de todo mundo: escolha ela em Perfil › Personalizar e jogue!', ate: '2026-12-25' },
   { id: 'segunda', t: 'Segunda é de Lei', x: 'Toda segunda, das 20h às 23h, cada vitória online entra no Placar da Segunda, ao vivo na Calçada. Começa a semana na calçada!', ir: 'calcada' },
   { id: 'intervalo', t: 'Intervalo da Facul', x: 'Toda terça, das 20h às 23h, a mesa rápida vai até 100 pontos, do tamanho do intervalo. Cada vitória entra no Placar do Intervalo.', ir: 'calcada' },
   { id: 'quarta', t: 'Quarta dos Amigos', x: 'Toda quarta, das 20h às 23h, na mesa com os amigos de um sócio, todo mundo joga sem limite. Já combina com a turma!', ir: 'amigos' },
