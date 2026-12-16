@@ -6025,6 +6025,7 @@ const TURMA = 'a turma do bairro';
 // ---- Versões ----
 // A cada publicação: acrescente a nova versão no topo. O build usa este número e o celular de todo mundo se atualiza sozinho.
 const NOVIDADES = [
+  { v: '3.63.2', data: '16/12/2026', itens: ['Cartões dos eventos no início: durante o evento, o toque leva para a Calçada; antes, só avisa a hora em que começa (como era antes).'] },
   { v: '3.63.1', data: '16/12/2026', itens: ['Domingo com o jogo normal: o Domingão da Calçada fica desligado por enquanto (sem cartão, sem a arte e sem o sol na Calçada e na mesa), e a Calçada se chama "Domingo na calçada" o dia todo.'] },
   { v: '3.63.0', data: '16/12/2026', itens: ['Sábado dos Torneios agora vai das 10h às 17h: o placar conta até as 17h e o Campeão do Sábado sai às 17h.'] },
   { v: '3.62.99', data: '16/12/2026', itens: ['Quarta dos Amigos com arte nova: o quadro-negro pintado, com a contagem de pontos e as pedras a giz no alto da Calçada e o título logo abaixo, no mesmo tamanho dos outros eventos.', 'O cartão da Quarta no início, as Duplas da Quarta no Ranking e a mesa do jogo no mesmo quadro, sem a moldura de madeira.'] },
@@ -19196,12 +19197,10 @@ function evCardCriar(id) {
   b.addEventListener('click', () => {
     const ir = b.dataset.ir; track('evento-cartao-' + ir);
     if (ir === 'copa') abrirCopa();
-    else { irAba('calcada'); return; }   // 15/12 (dono: "os cards dos eventos, quando tocados, devem levar pra calçada"), antes ou durante
-    if (ir === 'rapida') mesaRapida();
-    else if (ir === 'amigos') { const g = $('#goOnline'); if (g && !g.hidden) g.click(); }   // 12/11
+    // 16/12 (dono: "só deve ir para a calçada quando tocado durante o evento; antes, só a hora que começa, como era antes")
+    else if (ir === 'calcada' || ir === 'rapida' || ir === 'amigos') irAba('calcada');
     else if (ir === 'quarta') toast('A Quarta dos Amigos começa às 20h. Até lá!');
     else if (ir === 'domingo') toast('O Domingão da Calçada começa às 8h. Até lá!');   // 14/11
-    else if (ir === 'calcada') irAba('calcada');   // 13/11: na hora da Sexta, o cartão leva para as mesas jogando
     else toast('A Sexta da Calçada começa às 20h. Até lá!');   // 13/11 (dono): antes das 20h, o toque só avisa a hora (não abre o WhatsApp)
   });
   return b;
@@ -21013,7 +21012,7 @@ try { if ('ResizeObserver' in window && $('#boardWrap')) new ResizeObserver(en =
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && screen === 'game' && G) requestAnimationFrame(() => { try { renderBoard(); } catch (e) {} }); });
 
 // ---- Começo ----
-const APP_BUILD = '3.63.1-8dfde1c0';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
+const APP_BUILD = '3.63.2-fc4cddf7';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') saveGame(); });
 window.addEventListener('pagehide', saveGame);
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
@@ -22224,7 +22223,7 @@ document.addEventListener('click', e => {   // antes da hora, o toque só avisa 
   const b = e.target.closest && e.target.closest('.ev-card'); if (!b) return;
   const ir = b.dataset.ir;
   if (ir !== 'hh' && ir !== 'segunda') return;
-  irAba('calcada');   // 15/12 (dono): o cartão leva para a Calçada (antes só avisava a hora)
+  toast(ir === 'hh' ? 'O Happy Hour começa às 17h. Até lá!' : 'A Segunda é de Lei começa às 20h. Até lá!');   // 16/12 (dono): antes da hora, só avisa (na hora, o cartão leva para a Calçada)
   e.preventDefault(); e.stopImmediatePropagation(); track('evento-cartao-' + ir);
 }, true);
 // ---- Calçada: a faixa do Happy Hour (só quem não é sócio) ----
@@ -22626,7 +22625,7 @@ evCardPintar = function (b, v) {   // o cartão do torneio leva a ilustração d
 };
 document.addEventListener('click', e => {
   const b = e.target.closest && e.target.closest('.ev-card'); if (!b || b.dataset.ir !== 'sabado') return;
-  e.preventDefault(); e.stopImmediatePropagation(); track('evento-cartao-sabado'); irAba('calcada');   // 15/12 (dono): leva para a Calçada
+  e.preventDefault(); e.stopImmediatePropagation(); track('evento-cartao-sabado'); toast('O Sábado dos Torneios começa às 10h. Até lá!');   // 16/12 (dono): antes da hora, só avisa
 }, true);
 // ---- Calçada: bandeirinhas, o título e a faixa do torneio ----
 function sabadoFaixa() {
@@ -22824,7 +22823,7 @@ evCardPintar = function (b, v) {
 };
 document.addEventListener('click', e => {   // antes das 20h, o toque só avisa quando começa
   const b = e.target.closest && e.target.closest('.ev-card'); if (!b || b.dataset.ir !== 'intervalo') return;
-  e.preventDefault(); e.stopImmediatePropagation(); track('evento-cartao-intervalo'); irAba('calcada');   // 15/12 (dono): leva para a Calçada
+  e.preventDefault(); e.stopImmediatePropagation(); track('evento-cartao-intervalo'); toast('O Intervalo da Facul começa às 20h. Até lá!');   // 16/12 (dono): antes da hora, só avisa
 }, true);
 // ---- Calçada: a sala de aula, o post-it com a partida do intervalo e quanto falta para o sinal ----
 function intervaloSala() {
@@ -24407,7 +24406,8 @@ evCardExtra = function (v) { if (v && v.tipo === 'quinta') return evAntesQn; ret
 document.addEventListener('click', e => {
   const b = e.target.closest && e.target.closest('.ev-card'); if (!b || !/^quinta/.test(b.dataset.ir || '')) return;
   e.preventDefault(); e.stopImmediatePropagation(); track('evento-cartao-' + b.dataset.ir);
-  irAba('calcada');   // 15/12 (dono): leva para a Calçada; lá, na hora, o cartão da Quinta tem o botão de entrar
+  if (b.dataset.ir === 'quinta-hoje') { toast('A Quinta das Duplas começa às 20h. Até lá!'); return; }   // 16/12 (dono): antes da hora, só avisa
+  irAba('calcada');   // na hora, leva para a Calçada (lá, o cartão da Quinta tem o botão de entrar)
 }, true);
 // 09/12 (dono): na Quinta das Duplas (quinta, das 20h às 23h), o título da Calçada vira "Quinta das Duplas" (só o título)
 const calcCabSextaQn = calcCabSexta;
