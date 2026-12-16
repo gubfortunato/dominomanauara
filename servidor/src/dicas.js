@@ -9,7 +9,7 @@ export const DICAS = [
   { t: 'Chame a turma pro dominó', x: 'Em "Jogar com os amigos", crie a mesa e mande o convite pelo WhatsApp. Cada um joga no seu celular, de onde estiver.', u: '/?abrir=amigos' },
   // 01/12 (dono): as novas, intercaladas com as de antes; a de Natal só de 1º a 25/12
   { t: 'Natal no Largo', x: 'Até o dia 25, a mesa de Natal, com o Teatro Amazonas iluminado, é de todo mundo. Toque no cartão de Natal no início e jogue online!', u: '/', de: '12-01', ate: '12-25' },
-  { t: 'Intervalo da Facul', x: 'Toda terça, das 20h às 23h, a mesa rápida vai até 100 pontos e quem não é sócio ganha 10 partidas à parte. Cada vitória entra no Placar do Intervalo.', u: '/?abrir=calcada' },
+  { t: 'Intervalo da Facul', x: 'Toda terça, das 20h às 23h, a mesa rápida vai até 100 pontos e quem não é sócio ganha 5 partidas à parte. Cada vitória entra no Placar do Intervalo.', u: '/?abrir=calcada' },
   // 02/12 (dono): a Revanche
   { t: 'Revanche!', x: 'No fim da partida online, toque em Revanche e jogue de novo com a mesma turma. Quem não tocar em 30 segundos sai da mesa e alguém da turma do bairro senta no lugar.', u: '/?abrir=calcada' },
   { t: 'Mesa Básica na sua cor', x: 'Sócio tem a Mesa Básica: escolha entre 12 cores. Na mesa online que você criar, a turma toda joga na sua cor.', u: socio('mesas') },

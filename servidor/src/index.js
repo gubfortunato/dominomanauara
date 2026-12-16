@@ -257,7 +257,7 @@ async function mesaRapida(req, env, origin) {
     } }
   if (limitesAgora(env) && !(await temPlano(env, b && b.id))) {   // 17/11: fora do Happy Hour
     const uso = await usoDoDia(env, b && b.id);
-    const tr = tipoRapida(env), lr = limiteRapida(env);   // 01/12: no Intervalo da Facul, as 10 partidas à parte
+    const tr = tipoRapida(env), lr = limiteRapida(env);   // 01/12: no Intervalo da Facul, as partidas à parte (5 desde 15/12)
     if ((uso[tr] || 0) >= lr) return json({ erro: 'limite-rapida', limite: lr }, 403, origin);
     { const lp = await limitePessoa(env, { rede, tipo: tr, aparelho: b && b.id, nome: b && b.nome, proprio: uso[tr] || 0, limite: lr });   // 12/11: por pessoa
       if (lp.barrar) return json({ erro: 'limite-rapida', limite: lr, pessoa: true, parecido: lp.via === 'parecido' || undefined }, 403, origin); }

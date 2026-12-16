@@ -195,8 +195,8 @@ export const TEXTOS = {
   // 01/12 (pedido do dono): Intervalo da Facul (para todos), ao meio-dia e às 20h, quando começa
   intervalo12: { titulo: 'Hoje tem Intervalo da Facul! 📚', texto: 'Das 20h às 23h, a mesa rápida vai até 100 pontos e cada vitória online entra no Placar do Intervalo. Chama a turma da facul!', url: '/' },
   intervalo20: { titulo: 'Bateu o sinal! Começou o Intervalo da Facul 📚', texto: 'Até as 23h, partida rápida até 100 pontos, e cada vitória conta no Placar do Intervalo. Bora pra mesa?', url: '/' },
-  intervalo12Todos: { titulo: 'Hoje tem Intervalo da Facul! 📚', texto: 'Das 20h às 23h, a mesa rápida vai até 100 pontos e você tem 10 partidas nela, sem gastar as do dia. Chama a turma da facul!', url: '/' },
-  intervalo20Todos: { titulo: 'Bateu o sinal! Começou o Intervalo da Facul 📚', texto: 'Até as 23h, partida rápida até 100 pontos e 10 partidas na mesa rápida, sem gastar as do dia. Bora pra mesa?', url: '/' },
+  intervalo12Todos: { titulo: 'Hoje tem Intervalo da Facul! 📚', texto: 'Das 20h às 23h, a mesa rápida vai até 100 pontos e você tem 5 partidas nela, sem gastar as do dia. Chama a turma da facul!', url: '/' },
+  intervalo20Todos: { titulo: 'Bateu o sinal! Começou o Intervalo da Facul 📚', texto: 'Até as 23h, partida rápida até 100 pontos e 5 partidas na mesa rápida, sem gastar as do dia. Bora pra mesa?', url: '/' },
   sexta20: { titulo: 'Começou a Sexta da Calçada!', texto: 'Até as 23h, sócio ganha moral em dobro: o nível sobe duas vezes mais rápido. Bora pra mesa?', url: '/' },
   // 14/11 (pedido do dono): Domingão da Calçada, às 10h (um texto para o sócio e outro para quem não é)
   domingoSocio: { titulo: '☀️ Hoje é Domingão da Calçada!', texto: 'Das 8h às 17h tem sol, churrasco e pagode na mesa. Chama a turma e bora jogar!', url: '/' },
