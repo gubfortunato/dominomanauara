@@ -1,6 +1,6 @@
 // Dominó Manauara: guarda o jogo no celular para abrir rápido e funcionar sem internet.
 // Ao publicar uma versão nova, troque o número abaixo para os celulares baixarem tudo de novo.
-const CACHE = 'dominomanauara-3.63.5-f610938b';
+const CACHE = 'dominomanauara-3.63.6-11b9c7ca';
 const FILES = [
   './',
   './index.html',
@@ -15,15 +15,131 @@ const FILES = [
   './icons/badge-96.png'
 ];
 
+// 16/12 (fluidez): as ilustrações (mesas, medalhas, taças, Natal) saíram do index.html e ficam em arte/. O nome do arquivo
+// muda quando a imagem muda, então elas ficam guardadas numa caixa própria que passa de uma versão para outra (não baixa de novo)
+const ARTE = 'dmz-arte-1';
+const ARTE_FILES = [
+  './arte/i-0a1b7f4ad0.webp',
+  './arte/i-0ce77f1932.webp',
+  './arte/i-0ecd36c7a8.webp',
+  './arte/i-0f0bcd9741.webp',
+  './arte/i-145e8e67c5.webp',
+  './arte/i-14a4610be7.webp',
+  './arte/i-156e57a5bf.webp',
+  './arte/i-167ecc27b4.webp',
+  './arte/i-168445701d.webp',
+  './arte/i-16dc7da0b1.webp',
+  './arte/i-2763d48305.webp',
+  './arte/i-2a3b95a453.webp',
+  './arte/i-2f9b6a777d.webp',
+  './arte/i-31c2540a54.webp',
+  './arte/i-31e319c9ee.webp',
+  './arte/i-32adf0a097.webp',
+  './arte/i-519607c550.webp',
+  './arte/i-55413be138.webp',
+  './arte/i-58364551b1.webp',
+  './arte/i-6094b6804f.webp',
+  './arte/i-6500d2d46d.webp',
+  './arte/i-6bad4fd560.webp',
+  './arte/i-6ec06f0b4f.webp',
+  './arte/i-7259cc4fde.webp',
+  './arte/i-737e8fde16.webp',
+  './arte/i-768a10b4fa.webp',
+  './arte/i-7a720b2fe6.webp',
+  './arte/i-81b88cecd4.webp',
+  './arte/i-840d609fd9.webp',
+  './arte/i-8700745815.webp',
+  './arte/i-8a3559758c.webp',
+  './arte/i-8aac7e0c2e.webp',
+  './arte/i-8c3e216310.webp',
+  './arte/i-8c46f5ebe8.webp',
+  './arte/i-8c67bd7eca.webp',
+  './arte/i-921d0d550c.webp',
+  './arte/i-9587dc201f.webp',
+  './arte/i-9ebe231268.webp',
+  './arte/i-a3e329d117.webp',
+  './arte/i-ab22152a72.webp',
+  './arte/i-aebf73a481.webp',
+  './arte/i-ba2e7562e0.webp',
+  './arte/i-bc1599fb97.webp',
+  './arte/i-bd6cc15c5c.webp',
+  './arte/i-be80863fbb.webp',
+  './arte/i-c1f99cd779.webp',
+  './arte/i-c730b08e44.webp',
+  './arte/i-c83a36f460.webp',
+  './arte/i-cbed67a51f.webp',
+  './arte/i-dad1301a93.webp',
+  './arte/i-eba2255714.webp',
+  './arte/i-ec636491e6.webp',
+  './arte/i-edfc6a0317.webp',
+  './arte/i-f5a2fe2ce8.webp',
+  './arte/i-f82328926d.webp',
+  './arte/i-f96ace3ee3.webp',
+  './arte/i-fa4273ff67.webp',
+  './arte/m-alfandega-b1a8065081.webp',
+  './arte/m-arara-92f0ad8824.webp',
+  './arte/m-araraazul-2d47b15547.webp',
+  './arte/m-arena-7f9efbb214.webp',
+  './arte/m-aruma-533c7c530c.webp',
+  './arte/m-barco-d82571fcdc.webp',
+  './arte/m-beiradao-948221d26c.webp',
+  './arte/m-boto-5d06e5ce2f.webp',
+  './arte/m-cachoeira-c2882a1f58.webp',
+  './arte/m-calcadao-e864820edc.webp',
+  './arte/m-catedral-ac31801b2a.webp',
+  './arte/m-centro-14e09e8c77.webp',
+  './arte/m-chamine-f4e379004d.webp',
+  './arte/m-cuias-ee0cf0c34e.webp',
+  './arte/m-cupuacu-c0015f2814.webp',
+  './arte/m-encontro-7bde551410.webp',
+  './arte/m-flutuantes-e5e0522d70.webp',
+  './arte/m-guarana-8b6634786d.webp',
+  './arte/m-igreja-aa1539db17.webp',
+  './arte/m-justica-1e77d290d2.webp',
+  './arte/m-mercado-bf14d25604.webp',
+  './arte/m-metropole-b02d969338.webp',
+  './arte/m-musa-d0d0f80eca.webp',
+  './arte/m-natal-c0f483a5e5.webp',
+  './arte/m-onca-78c8a7551b.webp',
+  './arte/m-palacete-cdd5bcde02.webp',
+  './arte/m-palacio-0976bb9f18.webp',
+  './arte/m-peixeboi-56c8b36ff4.webp',
+  './arte/m-pirarucu-6ad810cd76.webp',
+  './arte/m-pontanegra-8ab8484227.webp',
+  './arte/m-ponte-ddfa685fce.webp',
+  './arte/m-pordosol-b2bc244058.webp',
+  './arte/m-pupunha-90b0c915ce.webp',
+  './arte/m-relogio-e4eab1b227.webp',
+  './arte/m-reveillon-edbabd3bb7.webp',
+  './arte/m-rionegro-be09c08601.webp',
+  './arte/m-sauim-fc6382e06f.webp',
+  './arte/m-skylinenoite-cfe29db6e9.webp',
+  './arte/m-tacaca-0310f9052e.webp',
+  './arte/m-tambaqui-c2ab3e9e90.webp',
+  './arte/m-teatro-035977d692.webp',
+  './arte/m-tucano-b588a1f878.webp',
+  './arte/m-tucuma-58f252d35e.webp',
+  './arte/m-tucunare-a20e856a8d.webp',
+  './arte/m-vitoria-7b5285e004.webp'
+];
+function guardarArte() {
+  return caches.open(ARTE).then(async c => {
+    const falta = [];
+    for (const u of ARTE_FILES) if (!(await c.match(u))) falta.push(u);
+    // de 6 em 6, e sem travar a instalação se alguma falhar (ela vem depois, quando aparecer na tela)
+    for (let i = 0; i < falta.length; i += 6) await Promise.all(falta.slice(i, i + 6).map(u => c.add(u).catch(() => {})));
+  }).catch(() => {});
+}
+
 self.addEventListener('install', e => {
   // cache: 'reload' busca direto no servidor, sem pegar cópia velha guardada pelo navegador
-  e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES.map(u => new Request(u, { cache: 'reload' })))).then(() => self.skipWaiting()));
+  e.waitUntil(Promise.all([caches.open(CACHE).then(c => c.addAll(FILES.map(u => new Request(u, { cache: 'reload' })))), guardarArte()]).then(() => self.skipWaiting()));
 });
 
 self.addEventListener('activate', e => {
   e.waitUntil(
     caches.keys()
-      .then(keys => Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k))))
+      .then(keys => Promise.all(keys.filter(k => k !== CACHE && k !== ARTE).map(k => caches.delete(k))))
       .then(() => self.clients.claim())
   );
 });
@@ -58,6 +174,11 @@ self.addEventListener('fetch', e => {
     return;
   }
 
+  // as ilustrações (arte/): da caixa própria, que não é apagada a cada versão
+  if (new URL(req.url).pathname.includes('/arte/')) {
+    e.respondWith(caches.match(req).then(hit => hit || fetch(req).then(res => { if (res && res.ok && res.type === 'basic') { const copy = res.clone(); caches.open(ARTE).then(c => c.put(req, copy)); } return res; })));
+    return;
+  }
   // Fontes, ícones e o resto: o que já está guardado abre na hora.
   e.respondWith(caches.match(req).then(hit => hit || fetch(req).then(res => putInCache(req, res))));
 });
