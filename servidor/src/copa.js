@@ -185,36 +185,36 @@ export function sextaAgora(agora) {
 const hm = ms => { const d = new Date(ms - MANAUS); return { dia: d.toISOString().slice(0, 10), sem: d.getUTCDay(), h: d.getUTCHours() }; };
 const ddmm = ms => { const d = new Date(ms - MANAUS); return String(d.getUTCDate()).padStart(2, '0') + '/' + String(d.getUTCMonth() + 1).padStart(2, '0'); };
 export const TEXTOS = {
-  vemAi: e => ({ titulo: `Vem aí a ${e.nome}! 🏆`, texto: `De ${ddmm(e.inicio)} (sexta, 20h) a ${ddmm(e.fim)} (domingo, 22h). Só sócios pontuam: o campeão leva o troféu na carteira e a mesa do campeão.`, url: '/?abrir=copa' }),
-  sexta12: { titulo: 'Hoje tem Sexta da Calçada! 🌙', texto: 'Das 20h às 23h, sócio ganha moral em dobro: o nível sobe duas vezes mais rápido. Chama a turma e bora pra mesa!', url: '/' },
+  vemAi: e => ({ titulo: `Vem aí a ${e.nome}!`, texto: `De ${ddmm(e.inicio)} (sexta, 20h) a ${ddmm(e.fim)} (domingo, 22h). Só sócios pontuam: o campeão leva o troféu na carteira e a mesa do campeão.`, url: '/?abrir=copa' }),
+  sexta12: { titulo: 'Hoje tem Sexta da Calçada!', texto: 'Das 20h às 23h, sócio ganha moral em dobro: o nível sobe duas vezes mais rápido. Chama a turma.', url: '/' },
   // 17/11 (pedido do dono): Happy Hour da sexta (só para quem não é sócio) e Segunda é de Lei (para todos)
-  hh12: { titulo: 'Hoje tem Happy Hour na Calçada! 🎉', texto: 'Das 17h às 20h, você joga sem limite: mesa rápida, mesa com os amigos e offline. E às 20h começa a Sexta da Calçada. Bora?', url: '/' },
-  hh17: { titulo: 'Começou o Happy Hour! 🎉', texto: 'Até as 20h, você joga sem limite: mesa rápida, mesa com os amigos e offline. Chama a turma e bora pra mesa!', url: '/' },
-  segunda12: { titulo: 'Hoje é Segunda é de Lei! 🏆', texto: 'Das 20h às 23h, cada vitória online entra no Placar da Segunda, ao vivo na Calçada. Chama a turma e bora pra mesa!', url: '/' },
-  segunda20: { titulo: 'Começou a Segunda é de Lei! 🏆', texto: 'Até as 23h, cada vitória online conta no Placar da Segunda. Bora pra mesa?', url: '/' },
+  hh12: { titulo: 'Hoje tem Happy Hour na Calçada!', texto: 'Das 17h às 20h, você joga sem limite: mesa rápida, mesa com os amigos e offline. E às 20h começa a Sexta da Calçada. Bora?', url: '/' },
+  hh17: { titulo: 'Começou o Happy Hour!', texto: 'Até as 20h, você joga sem limite: mesa rápida, mesa com os amigos e offline. Chama a turma.', url: '/' },
+  segunda12: { titulo: 'Hoje é Segunda é de Lei!', texto: 'Das 20h às 23h, cada vitória online entra no Placar da Segunda, ao vivo na Calçada. Chama a turma.', url: '/' },
+  segunda20: { titulo: 'Começou a Segunda é de Lei!', texto: 'Até as 23h, cada vitória online conta no Placar da Segunda. Bora pra mesa?', url: '/' },
   // 01/12 (pedido do dono): Intervalo da Facul (para todos), ao meio-dia e às 20h, quando começa
-  intervalo12: { titulo: 'Hoje tem Intervalo da Facul! 📚', texto: 'Das 20h às 23h, a mesa rápida vai até 100 pontos e cada vitória online entra no Placar do Intervalo. Chama a turma da facul!', url: '/' },
-  intervalo20: { titulo: 'Bateu o sinal! Começou o Intervalo da Facul 📚', texto: 'Até as 23h, partida rápida até 100 pontos, e cada vitória conta no Placar do Intervalo. Bora pra mesa?', url: '/' },
-  intervalo12Todos: { titulo: 'Hoje tem Intervalo da Facul! 📚', texto: 'Das 20h às 23h, a mesa rápida vai até 100 pontos e você tem 5 partidas nela, sem gastar as do dia. Chama a turma da facul!', url: '/' },
-  intervalo20Todos: { titulo: 'Bateu o sinal! Começou o Intervalo da Facul 📚', texto: 'Até as 23h, partida rápida até 100 pontos e 5 partidas na mesa rápida, sem gastar as do dia. Bora pra mesa?', url: '/' },
+  intervalo12: { titulo: 'Hoje tem Intervalo da Facul!', texto: 'Das 20h às 23h, a mesa rápida vai até 100 pontos e cada vitória online entra no Placar do Intervalo. Chama a turma da facul.', url: '/' },
+  intervalo20: { titulo: 'Bateu o sinal! Começou o Intervalo da Facul', texto: 'Até as 23h, partida rápida até 100 pontos, e cada vitória conta no Placar do Intervalo. Bora pra mesa?', url: '/' },
+  intervalo12Todos: { titulo: 'Hoje tem Intervalo da Facul!', texto: 'Das 20h às 23h, a mesa rápida vai até 100 pontos e você tem 5 partidas nela, sem gastar as do dia. Chama a turma da facul.', url: '/' },
+  intervalo20Todos: { titulo: 'Bateu o sinal! Começou o Intervalo da Facul', texto: 'Até as 23h, partida rápida até 100 pontos e 5 partidas na mesa rápida, sem gastar as do dia. Bora pra mesa?', url: '/' },
   sexta20: { titulo: 'Começou a Sexta da Calçada!', texto: 'Até as 23h, sócio ganha moral em dobro: o nível sobe duas vezes mais rápido. Bora pra mesa?', url: '/' },
   // 14/11 (pedido do dono): Domingão da Calçada, às 10h (um texto para o sócio e outro para quem não é)
-  domingoSocio: { titulo: '☀️ Hoje é Domingão da Calçada!', texto: 'Das 8h às 17h tem sol, churrasco e pagode na mesa. Chama a turma e bora jogar!', url: '/' },
+  domingoSocio: { titulo: 'Hoje é Domingão da Calçada!', texto: 'Das 8h às 17h tem sol, churrasco e pagode na mesa. Chama a turma.', url: '/' },
   // 24/11 (dono): no domingo da Copa, o sócio recebe o do último dia da Copa (o Domingão vem junto)
-  domingoCopa: { titulo: '🏆 Último dia da Copa dos Sócios!', texto: 'Vai até as 22h e cada vitória online ainda conta ponto. Bora!', url: '/?abrir=copa' },
-  domingoTodos: { titulo: '☀️ Hoje é Domingão da Calçada!', texto: 'Das 8h às 17h a calçada fica cheia. Chama a turma! E se quiser jogar sem limite o dia todo, seja Sócio da Calçada.', url: '/' },
-  copa12: e => ({ titulo: `Hoje começa a ${e.nome}! 🏆`, texto: 'Às 20h começa a Copa e a Sexta da Calçada, com moral em dobro para os sócios. Só sócios pontuam na Copa.', url: '/?abrir=copa' }),
-  copa20: e => ({ titulo: `Começou a ${e.nome}! 🏆`, texto: `Vai até domingo, 22h. Cada vitória online conta ponto para os sócios. E hoje o sócio tem moral em dobro até as 23h.`, url: '/?abrir=copa' }),
-  ultimas: e => ({ titulo: `Últimas horas da ${e.nome}!`, texto: 'A Copa termina hoje às 22h. Ainda dá tempo de subir no ranking: bora pra mesa!', url: '/?abrir=copa' }),
-  campeaoTodos: e => ({ titulo: `Temos campeão da ${e.nome}! 🏆`, texto: 'Veja quem levou o troféu. A próxima Copa já tem data: seja sócio e venha disputar.', url: '/?abrir=copa' }),
-  campeaoEu: e => ({ titulo: 'Você é o campeão da Copa dos Sócios! 🏆', texto: `O troféu da ${e.nome} já está na sua carteira, e a mesa do campeão é sua até a próxima Copa.`, url: '/?abrir=copa' }),
-  podioEu: (e, pos) => ({ titulo: `${pos}º lugar na ${e.nome}! ${pos === 2 ? '🥈' : '🥉'}`, texto: 'A sua medalha já está na carteira de sócio. Parabéns! Na próxima, o troféu pode ser seu.', url: '/?abrir=copa' }),
+  domingoCopa: { titulo: 'Último dia da Copa dos Sócios!', texto: 'Vai até as 22h e cada vitória online ainda conta ponto.', url: '/?abrir=copa' },
+  domingoTodos: { titulo: 'Hoje é Domingão da Calçada!', texto: 'Das 8h às 17h a calçada fica cheia. Chama a turma. E se quiser jogar sem limite o dia todo, seja Sócio da Calçada.', url: '/' },
+  copa12: e => ({ titulo: `Hoje começa a ${e.nome}!`, texto: 'Às 20h começa a Copa e a Sexta da Calçada, com moral em dobro para os sócios. Só sócios pontuam na Copa.', url: '/?abrir=copa' }),
+  copa20: e => ({ titulo: `Começou a ${e.nome}!`, texto: `Vai até domingo, 22h. Cada vitória online conta ponto para os sócios. E hoje o sócio tem moral em dobro até as 23h.`, url: '/?abrir=copa' }),
+  ultimas: e => ({ titulo: `Últimas horas da ${e.nome}!`, texto: 'A Copa termina hoje às 22h. Ainda dá tempo de subir no ranking.', url: '/?abrir=copa' }),
+  campeaoTodos: e => ({ titulo: `Temos campeão da ${e.nome}!`, texto: 'Veja quem levou o troféu. A próxima Copa já tem data: seja sócio e venha disputar.', url: '/?abrir=copa' }),
+  campeaoEu: e => ({ titulo: 'Você é o campeão da Copa dos Sócios!', texto: `O troféu da ${e.nome} já está na sua carteira, e a mesa do campeão é sua até a próxima Copa.`, url: '/?abrir=copa' }),
+  podioEu: (e, pos) => ({ titulo: `${pos}º lugar na ${e.nome}!`, texto: 'A sua medalha já está na carteira de sócio. Parabéns. Na próxima, o troféu pode ser seu.', url: '/?abrir=copa' }),
   // 12/11: Quarta dos Amigos (quarta.js): um texto para o sócio e outro para quem não é. 13/11: às 12h e às 20h, quando começa
-  quartaSocio: { titulo: '🤝 Hoje tem Quarta dos Amigos!', texto: 'Das 20h às 23h, a sua mesa fica liberada: quem você chamar joga sem limite, mesmo sem ser sócio. E você ganha moral em dobro. Já combina com a turma!', url: '/?abrir=amigos' },
-  quarta20Socio: { titulo: 'Começou a Quarta dos Amigos! 🤝', texto: 'Até as 23h, quem você chamar joga sem limite na sua mesa. Crie a mesa e mande o convite para a turma!', url: '/?abrir=amigos' },
-  quarta20Todos: { titulo: 'Começou a Quarta dos Amigos! 🤝', texto: 'Até as 23h, na mesa de um amigo sócio você joga sem limite. Bora pra mesa?', url: '/?abrir=amigos' },
-  quartaTodos: { titulo: '🤝 Hoje tem Quarta dos Amigos!', texto: 'Das 20h às 23h, na mesa de um amigo sócio você joga sem limite. Combine com a turma e bora pra mesa!', url: '/?abrir=amigos' },
-  casa: m => ({ titulo: m === 12 ? '1 ano de sócio! 🥇' : `${m} meses de sócio! ${m === 3 ? '🥉' : '🥈'}`, texto: `Sua carteira de sócio ganhou a marca de ${m === 12 ? '1 ano' : m + ' meses'}. Obrigado por manter a calçada viva!`, url: '/?abrir=carteira' })
+  quartaSocio: { titulo: 'Hoje tem Quarta dos Amigos!', texto: 'Das 20h às 23h, a sua mesa fica liberada: quem você chamar joga sem limite, mesmo sem ser sócio. E você ganha moral em dobro. Já combina com a turma.', url: '/?abrir=amigos' },
+  quarta20Socio: { titulo: 'Começou a Quarta dos Amigos!', texto: 'Até as 23h, quem você chamar joga sem limite na sua mesa. Crie a mesa e mande o convite para a turma.', url: '/?abrir=amigos' },
+  quarta20Todos: { titulo: 'Começou a Quarta dos Amigos!', texto: 'Até as 23h, na mesa de um amigo sócio você joga sem limite. Bora pra mesa?', url: '/?abrir=amigos' },
+  quartaTodos: { titulo: 'Hoje tem Quarta dos Amigos!', texto: 'Das 20h às 23h, na mesa de um amigo sócio você joga sem limite. Combine com a turma.', url: '/?abrir=amigos' },
+  casa: m => ({ titulo: m === 12 ? '1 ano de sócio!' : `${m} meses de sócio!`, texto: `Sua carteira de sócio ganhou a marca de ${m === 12 ? '1 ano' : m + ' meses'}. Obrigado por manter a calçada viva.`, url: '/?abrir=carteira' })
 };
 export async function avisosAgendados(env, agora) {
   agora = agora || agoraDe(env);

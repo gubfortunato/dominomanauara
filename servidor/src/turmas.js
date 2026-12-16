@@ -373,7 +373,7 @@ export async function avisarConfronto(env, cf, sentados) {
   if (!lista.length) return { ok: 0 };
   const st = env.DB.prepare('INSERT OR IGNORE INTO avisos_ev (aviso, chave, em) VALUES (?, ?, ?)');
   await env.DB.batch(lista.map(x => st.bind(x.id, chave, agora)));   // anota antes: ninguém recebe duas vezes
-  const titulo = `⚔️ Ao vivo: ${nomeSeguro(cf.a)} × ${nomeSeguro(cf.b)}`, url = `/?abrir=aovivo&ver=${cf.ver}`;
+  const titulo = `Ao vivo: ${nomeSeguro(cf.a)} × ${nomeSeguro(cf.b)}`, url = `/?abrir=aovivo&ver=${cf.ver}`;
   let ok = 0;
   for (const s of lista) {
     const msg = { titulo, url, texto: membros.has(s.aparelho) ? 'A sua Turma está jogando agora no Desafio das Confrarias. Toque para assistir e torcer!'
@@ -391,8 +391,8 @@ export async function avisarConfronto(env, cf, sentados) {
 const nomeT = n => /^turma\b/i.test(String(n || '').trim()) ? n : 'Turma ' + n;
 // as chamadas do Desafio para todo mundo (às 19h do dia), uma vez cada
 const DIVULGA = {
-  '2026-11-11': { titulo: '⚔️ Desafio das Confrarias: monte a sua Turma!', texto: 'Junte os amigos, desafie as outras Turmas de Manaus e leve a estrela de campeã. Os confrontos agora passam ao vivo na Calçada. Vale até 20/12.', url: '/?abrir=turma' },
-  '2026-11-28': { titulo: '⚔️ Sua Turma já está no Desafio?', texto: 'Faltam 3 semanas para o fim do Desafio das Confrarias. Cada vitória online contra outra Turma vale ponto. Monte a sua e chame a turma!', url: '/?abrir=turma' }
+  '2026-11-11': { titulo: 'Desafio das Confrarias: monte a sua Turma!', texto: 'Junte os amigos, desafie as outras Turmas de Manaus e leve a estrela de campeã. Os confrontos agora passam ao vivo na Calçada. Vale até 20/12.', url: '/?abrir=turma' },
+  '2026-11-28': { titulo: 'Sua Turma já está no Desafio?', texto: 'Faltam 3 semanas para o fim do Desafio das Confrarias. Cada vitória online contra outra Turma vale ponto. Monte a sua e chame a turma.', url: '/?abrir=turma' }
 };
 export async function avisosDesafio(env, agora) {
   const e = edicao(env, agora); if (!e.aberto) return [];
@@ -402,12 +402,12 @@ export async function avisosDesafio(env, agora) {
   if (h === 19 && DIVULGA[dia]) return [{ chave: `ds:${dia}:divulga`, para: 'todos', caixa: true, msg: DIVULGA[dia] }];
   // 17/11: começou a Hora do Desafio (às 21h), para quem é de Turma, uma vez por dia
   if (h === HORA.ini) return [{ chave: `ds:${dia}:hora`, para: 'turmas',
-    msg: { titulo: '⏰ Começou a Hora do Desafio!', texto: `Até as ${HORA.fim}h, cada vitória online contra outra Turma vale 1 ponto a mais. Bora pra mesa rápida!`, url: '/?abrir=turma' } }];
+    msg: { titulo: '⏰ Começou a Hora do Desafio!', texto: `Até as ${HORA.fim}h, cada vitória online contra outra Turma vale 1 ponto a mais.`, url: '/?abrir=turma' } }];
   if (h !== 18) return [];
   if (dia === dd(RETA.dia - 1)) return [{ chave: `ds:${e.ano}:vespera`, para: 'todos', caixa: true,
-    msg: { titulo: 'Amanhã começa a reta final do Desafio! 🔥', texto: `De ${RETA.dia}/12 a 20/12, a vitória contra outra Turma com sócio na dupla vale ${RETA.mult} pontos. Ainda não tem Turma? Monte a sua e chame os amigos.`, url: '/?abrir=turma' } }];
+    msg: { titulo: 'Amanhã começa a reta final do Desafio!', texto: `De ${RETA.dia}/12 a 20/12, a vitória contra outra Turma com sócio na dupla vale ${RETA.mult} pontos. Ainda não tem Turma? Monte a sua e chame os amigos.`, url: '/?abrir=turma' } }];
   if (dia === dd(20)) return [{ chave: `ds:${e.ano}:ultimo`, para: 'turmas',
-    msg: { titulo: 'Último dia do Desafio das Confrarias! ⚔️', texto: `Hoje até meia-noite, a vitória contra outra Turma com sócio na dupla ainda vale ${RETA.mult} pontos. Bora fechar com chave de ouro!`, url: '/?abrir=turma' } }];
+    msg: { titulo: 'Último dia do Desafio das Confrarias!', texto: `Hoje até meia-noite, a vitória contra outra Turma com sócio na dupla ainda vale ${RETA.mult} pontos.`, url: '/?abrir=turma' } }];
   const rk = await ranking(env, e.ano, 50), out = [];
   const { results } = await env.DB.prepare('SELECT turma, pos FROM desafio_pos WHERE edicao = ?').bind(e.ano).all();
   const antes = new Map((results || []).map(r => [r.turma, r.pos]));
@@ -415,8 +415,8 @@ export async function avisosDesafio(env, agora) {
     for (let i = 0; i < rk.length; i++) {
       const r = rk[i], pos = i + 1, ant = antes.get(r.codigo);
       let msg = null;
-      if (pos <= 3 && (!ant || ant > 3)) msg = { titulo: `${nomeT(nomeSeguro(r.nome))} no pódio! 🏆`, texto: `Vocês estão em ${pos}º lugar no Desafio das Confrarias, com ${r.pontos} pontos. Segura essa posição!`, url: '/?abrir=turma' };
-      else if (ant && pos > ant && ant <= 10 && i > 0) msg = { titulo: `A ${nomeT(nomeSeguro(rk[i - 1].nome))} passou vocês! ⚔️`, texto: `A ${nomeT(nomeSeguro(r.nome))} caiu para ${pos}º no Desafio das Confrarias. Faltam ${rk[i - 1].pontos - r.pontos + 1} ${rk[i - 1].pontos - r.pontos + 1 === 1 ? 'ponto' : 'pontos'} para recuperar. Bora pra mesa?`, url: '/?abrir=turma' };
+      if (pos <= 3 && (!ant || ant > 3)) msg = { titulo: `${nomeT(nomeSeguro(r.nome))} no pódio!`, texto: `Vocês estão em ${pos}º lugar no Desafio das Confrarias, com ${r.pontos} pontos. Segura essa posição.`, url: '/?abrir=turma' };
+      else if (ant && pos > ant && ant <= 10 && i > 0) msg = { titulo: `A ${nomeT(nomeSeguro(rk[i - 1].nome))} passou vocês!`, texto: `A ${nomeT(nomeSeguro(r.nome))} caiu para ${pos}º no Desafio das Confrarias. Faltam ${rk[i - 1].pontos - r.pontos + 1} ${rk[i - 1].pontos - r.pontos + 1 === 1 ? 'ponto' : 'pontos'} para recuperar. Bora pra mesa?`, url: '/?abrir=turma' };
       if (!msg) continue;
       const { results: ms } = await env.DB.prepare('SELECT aparelho FROM turma_membros WHERE turma = ?').bind(r.codigo).all();
       const aps = (ms || []).map(x => x.aparelho);
@@ -527,7 +527,7 @@ export async function pedir(req, env, origin, h) {
   const nome = apelidoOk(b.apelido);
   const r = await env.DB.prepare("INSERT INTO turma_pedidos (turma, aparelho, nome, em, estado) VALUES (?, ?, ?, ?, 'aberto')").bind(t.codigo, b.aparelho, nome, agora).run();
   const id = r && r.meta ? r.meta.last_row_id : null;
-  try { const d = await decisor(env, t); if (d) await pushPara(env, d.aparelho, `tp:${id}:dec`, { titulo: `🙋 ${nome} quer entrar na ${nomeT(nomeSeguro(t.nome))}`, texto: 'Toque para aceitar ou recusar. O pedido vence em 3 dias.', url: '/?abrir=turma' }); } catch (e) {}
+  try { const d = await decisor(env, t); if (d) await pushPara(env, d.aparelho, `tp:${id}:dec`, { titulo: `${nome} quer entrar na ${nomeT(nomeSeguro(t.nome))}`, texto: 'Toque para aceitar ou recusar. O pedido vence em 3 dias.', url: '/?abrir=turma' }); } catch (e) {}
   return h.json(await resumo(env, b.aparelho), 200, origin);
 }
 // POST /turma/pedido/cancelar {aparelho}
@@ -556,7 +556,7 @@ export async function responderPedido(req, env, origin, h) {
     await env.DB.prepare('INSERT INTO turma_membros (aparelho, turma, nome, entrou) VALUES (?, ?, ?, ?)').bind(p.aparelho, t.codigo, apelidoOk(p.nome), agora).run();
     await env.DB.prepare("UPDATE turma_pedidos SET estado = 'aceito', decidido = ? WHERE id = ?").bind(agora, p.id).run();
     try { await env.DB.prepare('DELETE FROM turma_fora WHERE turma = ? AND aparelho = ?').bind(t.codigo, p.aparelho).run(); } catch (e) {}
-    try { await pushPara(env, p.aparelho, `tp:${p.id}:res`, { titulo: `✅ Você entrou na ${nomeTu}!`, texto: 'Seu pedido foi aceito. Bora jogar com a Turma e somar pontos no Desafio das Confrarias!', url: '/?abrir=turma' }); } catch (e) {}
+    try { await pushPara(env, p.aparelho, `tp:${p.id}:res`, { titulo: `Você entrou na ${nomeTu}!`, texto: 'Seu pedido foi aceito. Agora é jogar com a Turma e somar pontos no Desafio das Confrarias.', url: '/?abrir=turma' }); } catch (e) {}
   } else {
     await env.DB.prepare("UPDATE turma_pedidos SET estado = 'recusado', decidido = ? WHERE id = ?").bind(agora, p.id).run();
     try { await pushPara(env, p.aparelho, `tp:${p.id}:res`, { titulo: 'Seu pedido de Turma', texto: `Desta vez a ${nomeTu} não aceitou. Tem outras Turmas esperando por você: toque para ver.`, url: '/?abrir=turma' }); } catch (e) {}

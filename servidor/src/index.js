@@ -465,7 +465,7 @@ function msgSumido(env, agora) {
     semEvento, 'Hoje tem Sexta da Calçada, das 20h às 23h.', sab][dow];
   return { titulo: 'Sentimos sua falta na calçada!', texto: `${ev} Bora uma partida?`, url: '/' };
 }
-const MSG_ABANDONOU = { titulo: 'A calçada tá com saudade', texto: 'Faz um mês que a turma não te vê por aqui. Tem mesa nova, torneio no sábado e muita partida rolando. Sua cadeira tá guardada!', url: '/' };
+const MSG_ABANDONOU = { titulo: 'A calçada tá com saudade', texto: 'Faz um mês que a turma não te vê por aqui. Tem mesa nova, torneio no sábado e muita partida rolando. Sua cadeira tá guardada.', url: '/' };
 // 24/11 (dono: "Atualize os termos de privacidade"): o que ainda não tinha prazo passa a ter o prazo escrito na Privacidade.
 // Placares dos eventos e Duplas da Quarta: 13 meses. Convites pelo link e conversa do suporte: 12 meses. Vigia de burla:
 // 30 dias depois do fim (a que virou bloqueio fica enquanto ele durar; a com perdão do dono, até o fim do perdão).
@@ -537,15 +537,15 @@ export const EVENTO_POR_RODADA = { manha: 45, tarde: 15 };   // à tarde: + plan
 const MANAUS_MS = 4 * 3600000;
 const diaManaus = t => new Date(t - MANAUS_MS).toISOString().slice(0, 10);
 const diaMesDe = t => { const d = new Date(t - MANAUS_MS); return String(d.getUTCDate()).padStart(2, '0') + '/' + String(d.getUTCMonth() + 1).padStart(2, '0'); };
-export const AVISO_REI = { titulo: 'Você é o Rei da Calçada! 👑', texto: 'Você foi o 1º da semana. A coroa fica no seu avatar na mesa online até domingo. Bora defender?', url: '/?abrir=campeoes' };
+export const AVISO_REI = { titulo: 'Você é o Rei da Calçada!', texto: 'Você foi o 1º da semana. A coroa fica no seu avatar na mesa online até domingo. Bora defender?', url: '/?abrir=campeoes' };
 export async function eventoDoDia(env, agora) {
   const hoje = diaManaus(agora);
   if (DATAS[hoje]) return { tipo: 'data', msg: Object.assign({ url: '/' }, DATAS[hoje]) };
   const ed = turmas.edicao(env, agora);
-  if (diaManaus(ed.inicio) === hoje) return { tipo: 'desafio', msg: { titulo: 'Começou o Desafio das Confrarias!', texto: `Até ${diaMesDe(ed.fim - 1)}, cada vitória online contra outra Turma vale ponto para a sua. Junte a turma e bora!`, url: '/?abrir=turma' } };
+  if (diaManaus(ed.inicio) === hoje) return { tipo: 'desafio', msg: { titulo: 'Começou o Desafio das Confrarias!', texto: `Até ${diaMesDe(ed.fim - 1)}, cada vitória online contra outra Turma vale ponto para a sua. Junte a turma.`, url: '/?abrir=turma' } };
   if (new Date(agora - MANAUS_MS).getUTCDay() === 1) {
     let rei = null; try { rei = await rk.reiDaSemana(env); } catch (e) {}
-    if (rei) return { tipo: 'rei', rei, msg: { titulo: `👑 ${rei.nome} é o Rei da Calçada!`, texto: 'Levou a coroa da semana e joga com ela na mesa online até domingo. Ganhe partidas online e a próxima pode ser sua.', url: '/?abrir=campeoes' } };   // 24/11: com o nome do Rei
+    if (rei) return { tipo: 'rei', rei, msg: { titulo: `${rei.nome} é o Rei da Calçada!`, texto: 'Levou a coroa da semana e joga com ela na mesa online até domingo. Ganhe partidas online e a próxima pode ser sua.', url: '/?abrir=campeoes' } };   // 24/11: com o nome do Rei
   }
   return null;
 }
@@ -594,7 +594,7 @@ async function lembretesPlano(env) {
     ORDER BY p.ate LIMIT 6`).bind(agora, agora - DIA).all();
   const lf = fim || [];
   for (const s of lf) await env.DB.prepare('INSERT OR IGNORE INTO lembretes_plano_fim (aparelho, ate, enviado_em) VALUES (?, ?, ?)').bind(s.aparelho, s.ate, agora).run();
-  const r2 = await mandarPara(lf, () => ({ titulo: 'Seu tempo de sócio acabou', texto: 'Renove para voltar às partidas sem limite, ao ranking completo e aos extras de sócio. A tradição agradece!', url: '/?apoio=renovar' }), env);
+  const r2 = await mandarPara(lf, () => ({ titulo: 'Seu tempo de sócio acabou', texto: 'Renove para voltar às partidas sem limite, ao ranking completo e aos extras de sócio. A tradição agradece.', url: '/?apoio=renovar' }), env);
   return { ok: r1.ok + r2.ok, falhas: r1.falhas + r2.falhas, fim: r2.ok };
 }
 // 10/11 (pedido do dono: tudo automático): avisos da Sexta da Calçada, da Copa dos Sócios e do tempo de casa. O copa.js

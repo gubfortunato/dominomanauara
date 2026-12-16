@@ -125,8 +125,8 @@ export async function avisosCampeoes(env, agora) {
       const c = await campeaoDoMes(env);
       if (c && c.aparelho) {
         const m = mesNome(c.mes), prox = mesNome('M' + new Date(inicioPeriodo(c.mes) + 40 * DIA - MANAUS).toISOString().slice(0, 7));
-        out.push({ chave: `cm:${c.mes}:eu`, msg: { titulo: 'Você é o Campeão do Mês! 🥇', texto: `Você foi o sócio mais bem colocado de ${m}. A pedra Dourada é sua em ${prox} inteiro, e todo mundo vê.`, url: '/?abrir=campeoes' }, para: { aparelhos: [c.aparelho] }, caixa: false });
-        out.push({ chave: `cm:${c.mes}:todos`, msg: { titulo: `🥇 ${c.nome} é o Campeão de ${m}!`, texto: `Ficou em 1º no ranking do mês e joga ${prox} com a pedra Dourada. O próximo pode ser você!`, url: '/?abrir=campeoes' }, para: 'todos', caixa: true, menos: [c.aparelho] });
+        out.push({ chave: `cm:${c.mes}:eu`, msg: { titulo: 'Você é o Campeão do Mês!', texto: `Você foi o sócio mais bem colocado de ${m}. A pedra Dourada é sua em ${prox} inteiro, e todo mundo vê.`, url: '/?abrir=campeoes' }, para: { aparelhos: [c.aparelho] }, caixa: false });
+        out.push({ chave: `cm:${c.mes}:todos`, msg: { titulo: `${c.nome} é o Campeão de ${m}!`, texto: `Ficou em 1º no ranking do mês e joga ${prox} com a pedra Dourada. O próximo pode ser você.`, url: '/?abrir=campeoes' }, para: 'todos', caixa: true, menos: [c.aparelho] });
       }
     } catch (e) {}
   }

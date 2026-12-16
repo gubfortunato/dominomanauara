@@ -52,5 +52,5 @@ export function avisosDicas(agora) {
   const m = new Date(agora - 4 * 3600000), h = m.getUTCHours();
   if (m.getUTCDay() !== 5 || h < 9 || h >= 12) return [];
   const d = dicaDaSemana(agora); if (!d) return [];
-  return [{ chave: 'dica:' + m.toISOString().slice(0, 10), para: 'todos', caixa: true, msg: { titulo: '💡 Dica da semana: ' + d.t, texto: d.x, url: d.u } }];
+  return [{ chave: 'dica:' + m.toISOString().slice(0, 10), para: 'todos', caixa: true, msg: { titulo: 'Dica da semana: ' + d.t, texto: d.x, url: d.u } }];
 }

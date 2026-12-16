@@ -839,11 +839,11 @@ export async function donoApoiadores(req, env, origin, h) {
 // com o "até" de antes (para desfazer) e não entra na conta de sócios pagantes. O jogador recebe um aviso no celular.
 const PRESENTE = { hoje: 0, d7: 7, d30: 30, d365: 365, vitalicio: 3650 };
 const PRESENTE_AVISO = {
-  hoje: ['🎁 Presente pra você!', 'Hoje você joga sem limite até a meia-noite. Bora pra mesa?'],
-  d7: ['🎁 Você ganhou 7 dias de sócio!', 'Partidas sem limite e todas as vantagens do Sócio da Calçada por 7 dias. Aproveita!'],
-  d30: ['🎁 Você ganhou 30 dias de sócio!', 'Partidas sem limite e todas as vantagens do Sócio da Calçada por 30 dias. Aproveita!'],
-  d365: ['🎁 Você ganhou 1 ano de sócio!', 'Partidas sem limite e todas as vantagens do Sócio da Calçada por 1 ano. Aproveita!'],
-  vitalicio: ['🎁 Agora você é sócio para sempre!', 'Partidas sem limite e todas as vantagens do Sócio da Calçada, para sempre. Obrigado por fazer parte!']
+  hoje: ['Presente pra você!', 'Hoje você joga sem limite até a meia-noite. Bora pra mesa?'],
+  d7: ['Você ganhou 7 dias de sócio!', 'Partidas sem limite e todas as vantagens do Sócio da Calçada por 7 dias. Aproveita.'],
+  d30: ['Você ganhou 30 dias de sócio!', 'Partidas sem limite e todas as vantagens do Sócio da Calçada por 30 dias. Aproveita.'],
+  d365: ['Você ganhou 1 ano de sócio!', 'Partidas sem limite e todas as vantagens do Sócio da Calçada por 1 ano. Aproveita.'],
+  vitalicio: ['Agora você é sócio para sempre!', 'Partidas sem limite e todas as vantagens do Sócio da Calçada, para sempre. Obrigado por fazer parte.']
 };
 const fimDoDiaManaus = t => { const d = new Date(t - 4 * 3600000); return Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate() + 1) + 4 * 3600000; };
 // GET /dono/presente/buscar?q=apelido: quem usou esse apelido (no app agora, na mesa online ou no ranking), com o plano

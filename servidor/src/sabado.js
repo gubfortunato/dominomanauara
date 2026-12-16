@@ -122,16 +122,16 @@ export async function avisosSabado(env, agora) {
   const d = manaus(agora), h = d.getUTCHours(), dia = diaM(agora), out = [];
   if (d.getUTCDay() === 6 && (h === 10 || h === 11) && semCopa(agora)) {
     const t = temaDoSabado(dia);
-    out.push({ chave: `sb:${dia}`, msg: { titulo: `Hoje é Sábado dos Torneios: ${t.nome}! 🏅`, texto: `Das 10h às 17h, toda partida online conta: vitória vale 3 e ${t.regra}. O sócio mais bem colocado vira o Campeão do Sábado.`, url: '/?abrir=ranking' }, para: 'todos', caixa: false });
+    out.push({ chave: `sb:${dia}`, msg: { titulo: `Hoje é Sábado dos Torneios: ${t.nome}!`, texto: `Das 10h às 17h, toda partida online conta: vitória vale 3 e ${t.regra}. O sócio mais bem colocado vira o Campeão do Sábado.`, url: '/?abrir=ranking' }, para: 'todos', caixa: false });
   }
   if (d.getUTCDay() === 0 && h >= 9 && h < 12) {
     const ontem = diaM(agora - DIA);
     if (semCopa(Date.parse(ontem + 'T15:00:00-04:00'))) {
       const c = await campeaoDoSabado(env, agora);
-      if (c && c.aparelho && c.dia === ontem) out.push({ chave: `sb:${ontem}:campeao`, msg: { titulo: 'Você é o Campeão do Sábado! 🏅', texto: `Você foi o sócio mais bem colocado no ${temaDoSabado(ontem).nome}. O selo 🏅 fica com você na mesa até o próximo sábado.`, url: '/?abrir=ranking' }, para: { aparelhos: [c.aparelho] }, caixa: false });
+      if (c && c.aparelho && c.dia === ontem) out.push({ chave: `sb:${ontem}:campeao`, msg: { titulo: 'Você é o Campeão do Sábado!', texto: `Você foi o sócio mais bem colocado no ${temaDoSabado(ontem).nome}. O selo fica com você na mesa até o próximo sábado.`, url: '/?abrir=ranking' }, para: { aparelhos: [c.aparelho] }, caixa: false });
       try {
         const r = await env.DB.prepare('SELECT lider FROM sabado_campeao WHERE dia = ?').bind(ontem).first();
-        if (r && r.lider) out.push({ chave: `sb:${ontem}:quase`, msg: { titulo: 'Você ficou em 1º no torneio de sábado! 🏅', texto: 'O título de Campeão do Sábado é dos sócios. Seja Sócio da Calçada e, no próximo, o selo 🏅 é seu.', url: '/?abrir=ranking' }, para: { aparelhos: [r.lider] }, caixa: false });
+        if (r && r.lider) out.push({ chave: `sb:${ontem}:quase`, msg: { titulo: 'Você ficou em 1º no torneio de sábado!', texto: 'O título de Campeão do Sábado é dos sócios. Seja Sócio da Calçada e, no próximo, o selo é seu.', url: '/?abrir=ranking' }, para: { aparelhos: [r.lider] }, caixa: false });
       } catch (e) {}
     }
   }

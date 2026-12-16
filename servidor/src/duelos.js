@@ -75,7 +75,7 @@ export async function desafiar(req, env, origin, h) {
     const r = await env.DB.prepare("INSERT INTO duelos (de, para, de_nome, mesa, frase, em, estado) VALUES (?, ?, ?, ?, ?, ?, 'aberto')").bind(ap, alvo, nome, mesa, frase, agora).run();
     id = r && r.meta && r.meta.last_row_id;
   } catch (e) { return h.json({ erro: 'banco' }, 500, origin); }
-  try { await pushPara(env, alvo, 'duelo:' + id, { titulo: `⚔️ ${nome} te desafiou pra um duelo!`, texto: `“${FRASES[frase]}” A mesa tá esperando: toque aqui pra entrar.`, url: '/?abrir=duelo' }); } catch (e) {}
+  try { await pushPara(env, alvo, 'duelo:' + id, { titulo: `${nome} te desafiou pra um duelo!`, texto: `“${FRASES[frase]}” A mesa tá esperando: toque aqui pra entrar.`, url: '/?abrir=duelo' }); } catch (e) {}
   return h.json({ ok: true, id, vence: agora + DUELO.vence, placar: pl }, 201, origin);
 }
 
