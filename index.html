@@ -5970,6 +5970,7 @@ const TURMA = 'a turma do bairro';
 // ---- Versões ----
 // A cada publicação: acrescente a nova versão no topo. O build usa este número e o celular de todo mundo se atualiza sozinho.
 const NOVIDADES = [
+  { v: '3.62.93', data: '15/12/2026', itens: ['Happy Hour para todo mundo, das 17h às 20h de sexta: o cartão do início, o fundo da Calçada e o título Happy Hour também aparecem para o sócio.'] },
   { v: '3.62.92', data: '15/12/2026', itens: ['Domingo na Calçada: embaixo do título, a frase "As mesas jogando agora estão aqui, com lugar vago primeiro: toque numa e entre."'] },
   { v: '3.62.91', data: '15/12/2026', itens: ['Domingão da Calçada agora é das 8h às 17h.', 'Domingo com arte nova: céu azul com sol na Calçada, no cartão do início e no cartão da Calçada, com o título Domingo e a frase "Domingo é dia de dominó. Bora uma partida?". Ao rolar, o céu clareia para não atrapalhar a leitura.', 'Happy Hour: o fundo do cartão da Calçada cobre o cartão inteiro.'] },
   { v: '3.62.90', data: '15/12/2026', itens: ['Sexta da Calçada: o título subiu, logo abaixo da mesa de dominó da arte.', 'Sexta e Happy Hour: ao rolar a Calçada, a arte do fundo vai escurecendo para não atrapalhar a leitura dos cartões.'] },
@@ -15512,8 +15513,7 @@ async function quartaPlacarBuscar() {
 // começar o próximo evento: o Happy Hour de sexta às 17h (quem não é sócio) ou a Sexta da Calçada às 20h (sócio)
 function quartaResultado(t) {
   const d = manausDe(t || Date.now()), dw = d.getUTCDay(), h = d.getUTCHours();
-  let hh = false; try { hh = hhPara(); } catch (e) {}
-  return (dw === 3 && h >= 23) || dw === 4 || (dw === 5 && h < (hh ? 17 : 20));
+  return (dw === 3 && h >= 23) || dw === 4 || (dw === 5 && h < 17);   // 15/12: o Happy Hour (17h) agora é para todos
 }
 // 24/11 (o dono: "pode fazer"): o mesmo para a Segunda (até quarta 20h) e a Sexta (até sábado 10h, quando começa o torneio)
 function segundaResultado(t) { const d = manausDe(t || Date.now()), dw = d.getUTCDay(), h = d.getUTCHours(); return (dw === 1 && h >= 23) || (dw === 2 && h < 20); }   // 01/12: até terça 20h (o Intervalo da Facul)
@@ -20926,7 +20926,7 @@ try { if ('ResizeObserver' in window && $('#boardWrap')) new ResizeObserver(en =
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && screen === 'game' && G) requestAnimationFrame(() => { try { renderBoard(); } catch (e) {} }); });
 
 // ---- Começo ----
-const APP_BUILD = '3.62.92-d5c33f62';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
+const APP_BUILD = '3.62.93-08ed1d52';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') saveGame(); });
 window.addEventListener('pagehide', saveGame);
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
@@ -22095,7 +22095,11 @@ function faltaAte(h) {   // até a hora h (Manaus) de hoje
   return m >= 60 ? `${Math.floor(m / 60)}h${String(m % 60).padStart(2, '0')}` : `${m} min`;
 }
 // ---- cartão da tela inicial ----
+// 15/12 (dono: "o Happy Hour para todos, inclusive o sócio; só não quero que o sócio veja que quem não é sócio joga à vontade")
 function hhCartao(hh) {
+  if (!hhPara()) return hh === 'agora'
+    ? { tipo: 'hh', ir: 'calcada', ck: 'Agora · até as 20h', vivo: true, ct: 'Happy Hour na Calçada', ico: 'copos', cd: 'Até as 20h é Happy Hour na calçada. Chama a turma e bora pra mesa!' }
+    : { tipo: 'hh', ir: 'hh', ck: 'Hoje · das 17h às 20h', ct: 'Happy Hour na Calçada', ico: 'copos', cd: 'Das 17h às 20h é Happy Hour na calçada: chama a turma pra jogar! E às 20h começa a Sexta da Calçada.' };
   if (hh === 'agora') return { tipo: 'hh', ir: 'calcada', ck: 'Agora · até as 20h', vivo: true, ct: 'Happy Hour na Calçada', ico: 'copos', cd: 'Até as 20h você joga sem limite: mesa rápida, mesa com os amigos e offline. Bora pra mesa!' };
   return { tipo: 'hh', ir: 'hh', ck: 'Hoje · das 17h às 20h', ct: 'Happy Hour na Calçada', ico: 'copos', cd: 'Das 17h às 20h você joga sem limite: mesa rápida, mesa com os amigos e offline. E às 20h começa a Sexta da Calçada.' };
 }
@@ -22111,7 +22115,7 @@ const evCardDadosEv = evCardDados;
 evCardDados = function () {
   const v = evCardDadosEv.apply(this, arguments); evAntes = null;
   if (v && v.tipo === 'copa' && csAgora().fase === 'agora') return v;   // a Copa ao vivo continua na frente
-  const hh = hhPara() ? hhAgora() : null, sg = sgAgora(), novo = hh ? hhCartao(hh) : sg ? segundaCartao(sg) : null;
+  const hh = hhAgora(), sg = sgAgora(), novo = hh ? hhCartao(hh) : sg ? segundaCartao(sg) : null;   // 15/12: o Happy Hour para todos
   if (!novo) return v;
   evAntes = v; return novo;
 };
@@ -22140,14 +22144,14 @@ document.addEventListener('click', e => {   // antes da hora, o toque só avisa 
 const HH_COMECO = .25;   // 15/12: a Calçada começa logo abaixo das taças do fundo
 function hhFaixa() {
   const cab = document.querySelector('#scrCalcada .aba-cab'); let fx = $('#calcHH');
-  const on = screen === 'calcada' && hhPara() && hhAgora() === 'agora';
+  const on = screen === 'calcada' && hhAgora() === 'agora', livre = hhPara();   // 15/12: para todos; "jogue sem limite" só para quem não é sócio
   document.body.classList.toggle('calc-hhf', !!on && !!cab);
   if (on) { const t = document.querySelector('#scrCalcada .aba-tit'); if (t) t.textContent = 'Happy Hour'; }   // 15/12 (dono): o título da Calçada no Happy Hour
   if (cab) { cab.style.removeProperty('--hh-ceu'); if (on) { const sc = $('#scrCalcada'), w = Math.min(sc.clientWidth || innerWidth, 600), topo = cab.getBoundingClientRect().top - sc.getBoundingClientRect().top + sc.scrollTop; cab.style.setProperty('--hh-ceu', Math.max(0, Math.round(w * 2.1667 * HH_COMECO - topo)) + 'px'); calcArte('hh', 'happy/fundo.webp', 0, '#1c0c07'); } else calcArte('hh', null); }
   if (!on || !cab) { if (fx) fx.hidden = true; return; }
   if (!fx) { cab.insertAdjacentHTML('afterend', '<div class="calc-sexta calc-hh" id="calcHH" role="status"></div>'); fx = $('#calcHH'); }
   fx.hidden = false;
-  fx.innerHTML = `<span class="cs-fogo" aria-hidden="true">${COPOS_SVG}</span><span class="cs-tx"><b>Happy Hour: jogue sem limite</b><small>Até as 20h, mesa rápida, mesa com os amigos e offline: quantas partidas quiser.</small></span><span class="cs-relogio"><small>termina em</small><b>${faltaAte(20)}</b></span>`
+  fx.innerHTML = `<span class="cs-fogo" aria-hidden="true">${COPOS_SVG}</span><span class="cs-tx">${livre ? '<b>Happy Hour: jogue sem limite</b><small>Até as 20h, mesa rápida, mesa com os amigos e offline: quantas partidas quiser.</small>' : '<b>Happy Hour na calçada</b><small>Até as 20h a calçada tá cheia. Chama a turma!</small>'}</span><span class="cs-relogio"><small>termina em</small><b>${faltaAte(20)}</b></span>`
     + '<button type="button" class="cs-chamar cs-jogar" id="hhJogar">Jogar agora na mesa rápida</button>'
     + `<button type="button" class="cs-chamar" id="hhChamar">${WA_IC}Chamar a turma pro Happy Hour</button>`;
   $('#hhJogar').addEventListener('click', () => { track('hh-jogar-calcada'); const b = $('#goRapida'); if (b && !b.hidden) b.click(); else show('home'); });
@@ -22305,7 +22309,7 @@ renderHome = function () {
 let hhEstado = '';
 setInterval(() => {
   try {
-    const est = (hhPara() ? hhAgora() || '' : '') + '|' + (sgAgora() || '');
+    const est = (hhAgora() || '') + '|' + (hhPara() ? 1 : 0) + '|' + (sgAgora() || '');   // 15/12: o Happy Hour para todos
     if (screen === 'calcada' && (sgAgora() === 'agora' || hhAgora() === 'agora' || document.body.classList.contains('calc-segunda') || ($('#calcHH') && !$('#calcHH').hidden))) calcCabSexta();
     if (screen === 'game' && hhPara() && hhAgora() === 'agora') hhMarcar();
     if (est !== hhEstado) { const antes = hhEstado; hhEstado = est; if (antes && screen === 'home') { desenharEvCard(); hhAvisos(); } }
