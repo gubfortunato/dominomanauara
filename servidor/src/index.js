@@ -25,6 +25,7 @@ import { relatorioDiario, donoRelatorio, alertas, sugerirResposta, sugestaoDono 
 import { donoRobo, donoRoboVoltar } from './robo.js';   // 13/11: robô que treina toda noite
 import { segundaPlacar } from './segunda.js';
 import { intervaloPlacar } from './intervalo.js';
+import { hhPlacar } from './hh.js';   // 16/12
 import { quintaValendo, quintaPlacar } from './quinta.js';
 import { npsVisto, npsNota, npsQuestionario, npsPainel, npsCsv, npsTratar, npsResponder } from './nps.js';   // 08/12: NPS   // 08/12: Quinta das Duplas   // 01/12: Intervalo da Facul
 import { sabadoPlacar, avisosSabado, temaDoSabado } from './sabado.js';   // 17/11: Sábado dos Torneios   // 17/11: Placar da Segunda (Segunda é de Lei)
@@ -747,6 +748,7 @@ export default {
       if (url.pathname === '/sexta/placar' && req.method === 'GET') return await sextaPlacar(env, url, H, origin);   // 13/11
       if (url.pathname === '/segunda/placar' && req.method === 'GET') return await segundaPlacar(env, url, H, origin);   // 17/11
       if (url.pathname === '/intervalo/placar' && req.method === 'GET') return await intervaloPlacar(env, url, H, origin);   // 01/12: Intervalo da Facul
+      if (url.pathname === '/hh/placar' && req.method === 'GET') return await hhPlacar(env, url, H, origin);   // 16/12: Placar do Happy Hour
       if (url.pathname === '/sabado/placar' && req.method === 'GET') return await sabadoPlacar(env, url, H, origin);   // 17/11: Sábado dos Torneios
       if (url.pathname === '/quarta/placar' && req.method === 'GET') return await quartaPlacar(env, url, H, origin);   // 13/11: Duplas da Quarta
       if (url.pathname === '/suporte' && req.method === 'GET') return await suporteDoAparelho(req, env, origin, H, url);   // 12/11: conversa com o suporte

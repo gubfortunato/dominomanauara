@@ -23,6 +23,7 @@ import { quartaValendo, contarQuarta, anotarConvite, anotarQuarta } from './quar
 import { pesosRobo } from './robo.js';   // 13/11: robô treinado toda noite
 import { segundaValendo, anotarSegunda } from './segunda.js';
 import { intervaloValendo, anotarIntervalo, INTERVALO_ALVO } from './intervalo.js';   // 01/12: Intervalo da Facul
+import { hhValendo, anotarHH } from './hh.js';   // 16/12: Placar do Happy Hour
 import { sabadoValendo, anotarSabado, campeaoDoSabado } from './sabado.js';   // 17/11: Sábado dos Torneios   // 17/11: Segunda é de Lei
 import { sextaValendo, anotarSexta } from './sexta.js';
 import { QUINTA, quintaValendo, chaveDupla, quintaAlarme, quintaEntrar, quintaStatus, quintaSair, quintaResultado, quintaFechou } from './quinta.js';   // 08/12: Quinta das Duplas   // 13/11: Placar da Sexta   // 12/11: Quarta dos Amigos
@@ -2069,6 +2070,7 @@ export class Mesa {
     if (quem.length && sextaValendo(this.env)) { try { await anotarSexta(this.env, m, quem); } catch (e) {} }   // 13/11: Placar da Sexta
     if (quem.length && segundaValendo(this.env)) { try { await anotarSegunda(this.env, m, quem); } catch (e) {} }   // 17/11: Placar da Segunda
     if (quem.length && intervaloValendo(this.env)) { try { await anotarIntervalo(this.env, m, quem); } catch (e) {} }   // 01/12: Placar do Intervalo
+    if (quem.length && hhValendo(this.env)) { try { await anotarHH(this.env, m, quem); } catch (e) {} }   // 16/12: Placar do Happy Hour
     if (quem.length && sabadoValendo(this.env)) { try { await anotarSabado(this.env, m, quem); } catch (e) {} }   // 17/11: Sábado dos Torneios
     if (quem.length && !m.publica && quartaValendo(this.env)) { try { await anotarQuarta(this.env, m, quem); } catch (e) {} }   // 13/11: Duplas da Quarta
     if (quem.length >= 2 && !m.publica) { try { await anotarDuelo(this.env, m.codigo, quem); } catch (e) {} }   // 25/11: o placar do Duelo entre sócios

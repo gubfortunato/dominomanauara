@@ -401,6 +401,9 @@ CREATE INDEX IF NOT EXISTS vinculos_b ON vinculos (b);
 -- vitórias e galos das partidas online inteiras. Apagado depois de 13 meses (como os outros placares).
 CREATE TABLE IF NOT EXISTS intervalo_placar (dia TEXT NOT NULL, aparelho TEXT NOT NULL, nome TEXT, partidas INTEGER NOT NULL DEFAULT 0, vitorias INTEGER NOT NULL DEFAULT 0, galos INTEGER NOT NULL DEFAULT 0, em INTEGER, PRIMARY KEY (dia, aparelho));
 CREATE INDEX IF NOT EXISTS intervalo_placar_dia ON intervalo_placar (dia, vitorias);
+-- 16/12: Placar do Happy Hour (sexta, das 17h às 20h)
+CREATE TABLE IF NOT EXISTS hh_placar (dia TEXT NOT NULL, aparelho TEXT NOT NULL, nome TEXT, partidas INTEGER NOT NULL DEFAULT 0, vitorias INTEGER NOT NULL DEFAULT 0, galos INTEGER NOT NULL DEFAULT 0, em INTEGER, PRIMARY KEY (dia, aparelho));
+CREATE INDEX IF NOT EXISTS hh_placar_dia ON hh_placar (dia, vitorias);
 -- 01/12 (pedido do dono): as partidas da mesa rápida no Intervalo da Facul (terça, 20h às 22h), contadas à parte das do dia
 -- (quem não é sócio tem 10 ali). Só o código do aparelho e quantas; apagado depois de 7 dias.
 CREATE TABLE IF NOT EXISTS intervalo_uso (dia TEXT NOT NULL, aparelho TEXT NOT NULL, n INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (dia, aparelho));
