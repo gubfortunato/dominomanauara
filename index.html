@@ -3195,7 +3195,6 @@ body.calc-sol #scrCalcada.com-arte .dm-arte{display:none}
 body.calc-sol #scrCalcada .aba-tit{text-shadow:0 1px 0 rgba(255,255,255,.7),0 0 14px rgba(255,255,255,.55)}
 #calcDom.calc-sexta.calc-dom{grid-template-columns:minmax(0,1fr);background:#79c2ea url(domingo/cartao.webp) right top/cover no-repeat;color:#0b2b45;box-shadow:0 0 0 1px rgba(255,255,255,.55),0 8px 24px rgba(40,110,160,.22)}
 #calcDom.calc-dom .cs-fogo{display:none}#calcDom.calc-dom .cs-tx{max-width:62%}#calcDom.calc-dom .cs-tx small{color:#1d4a6b;opacity:1}#calcDom.calc-dom .cs-tx b{color:#111;text-shadow:none}
-body.calc-sol #calcSub{display:none}   /* 15/12 (dono): no Domingo, sem a frase embaixo do título (ela está no cartão) */
 #calcDom.calc-dom .cs-relogio{display:flex;gap:6px;align-items:baseline;justify-self:start;color:#1d4a6b}#calcDom.calc-dom .cs-relogio b{font-size:18px;color:#0b5e9a}
 .card.ev-card.domingo{background:#6fbde8 url(domingo/cartao.webp) right center/cover no-repeat}
 .card.ev-card.domingo .ck{color:#0d4a73}.card.ev-card.domingo .ct{color:#b5420e;text-shadow:0 1px 0 rgba(255,255,255,.7),0 0 14px rgba(255,255,255,.55)}.card.ev-card.domingo .cd{color:#16405e}
@@ -5971,6 +5970,7 @@ const TURMA = 'a turma do bairro';
 // ---- Versões ----
 // A cada publicação: acrescente a nova versão no topo. O build usa este número e o celular de todo mundo se atualiza sozinho.
 const NOVIDADES = [
+  { v: '3.62.92', data: '15/12/2026', itens: ['Domingo na Calçada: embaixo do título, a frase "As mesas jogando agora estão aqui, com lugar vago primeiro: toque numa e entre."'] },
   { v: '3.62.91', data: '15/12/2026', itens: ['Domingão da Calçada agora é das 8h às 17h.', 'Domingo com arte nova: céu azul com sol na Calçada, no cartão do início e no cartão da Calçada, com o título Domingo e a frase "Domingo é dia de dominó. Bora uma partida?". Ao rolar, o céu clareia para não atrapalhar a leitura.', 'Happy Hour: o fundo do cartão da Calçada cobre o cartão inteiro.'] },
   { v: '3.62.90', data: '15/12/2026', itens: ['Sexta da Calçada: o título subiu, logo abaixo da mesa de dominó da arte.', 'Sexta e Happy Hour: ao rolar a Calçada, a arte do fundo vai escurecendo para não atrapalhar a leitura dos cartões.'] },
   { v: '3.62.89', data: '15/12/2026', itens: ['Happy Hour com arte nova: das 17h às 20h, a Calçada ganha o fundo das luzinhas e das taças e o título Happy Hour, e o cartão do início e o da Calçada usam o mesmo desenho.'] },
@@ -15563,10 +15563,10 @@ function domingoSol() {
   const cab = document.querySelector('#scrCalcada .aba-cab'); if (!cab) return;
   let fx = $('#calcDom'), arte = $('#scrCalcada .dm-arte');
   const sub = $('#calcSub');
-  if (!on) { calcArte('dom', null); cab.style.removeProperty('--dm-ceu'); if (sub && sub.textContent === DM_SUB) sub.textContent = 'As mesas jogando agora. Toque numa mesa rápida com lugar vago e entre na partida.'; if (fx) fx.hidden = true; if (arte) arte.remove(); return; }
+  if (!on) { calcArte('dom', null); cab.style.removeProperty('--dm-ceu'); if (sub && cab.dataset.dm) { delete cab.dataset.dm; if (!vivoDetalhes()) sub.textContent = 'As mesas jogando agora. Toque numa mesa rápida com lugar vago e entre na partida.'; } if (fx) fx.hidden = true; if (arte) arte.remove(); return; }
   { cab.style.removeProperty('--dm-ceu'); const sc = $('#scrCalcada'), w = Math.min(sc.clientWidth || innerWidth, 600), topo = cab.getBoundingClientRect().top - sc.getBoundingClientRect().top + sc.scrollTop;
     calcArte('dom', 'domingo/fundo.webp', DM_CORTE, '#fff1d6'); cab.style.setProperty('--dm-ceu', Math.max(0, Math.round(w * 2.1667 * (DM_COMECO - DM_CORTE) - topo)) + 'px'); }
-  if (sub && !vivoDetalhes()) sub.textContent = DM_SUB;
+  cab.dataset.dm = '1'; if (sub && !vivoDetalhes()) sub.textContent = 'As mesas jogando agora estão aqui, com lugar vago primeiro: toque numa e entre.';   // 15/12 (dono): a frase da Sexta embaixo do título
   if (arte && arte.dataset.f !== f) { arte.remove(); arte = null; }
   if (!arte) cab.insertAdjacentHTML('beforebegin', DM_ARTES[f]);
   const tit = cab.querySelector('.aba-tit'); if (tit) tit.textContent = 'Domingo';   // 15/12 (dono): o título da Calçada no Domingão
@@ -20926,7 +20926,7 @@ try { if ('ResizeObserver' in window && $('#boardWrap')) new ResizeObserver(en =
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && screen === 'game' && G) requestAnimationFrame(() => { try { renderBoard(); } catch (e) {} }); });
 
 // ---- Começo ----
-const APP_BUILD = '3.62.91-c678fecc';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
+const APP_BUILD = '3.62.92-d5c33f62';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') saveGame(); });
 window.addEventListener('pagehide', saveGame);
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
