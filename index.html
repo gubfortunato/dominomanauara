@@ -6025,6 +6025,7 @@ const TURMA = 'a turma do bairro';
 // ---- Versões ----
 // A cada publicação: acrescente a nova versão no topo. O build usa este número e o celular de todo mundo se atualiza sozinho.
 const NOVIDADES = [
+  { v: '3.63.1', data: '16/12/2026', itens: ['Domingo com o jogo normal: o Domingão da Calçada fica desligado por enquanto (sem cartão, sem a arte e sem o sol na Calçada e na mesa), e a Calçada se chama "Domingo na calçada" o dia todo.'] },
   { v: '3.63.0', data: '16/12/2026', itens: ['Sábado dos Torneios agora vai das 10h às 17h: o placar conta até as 17h e o Campeão do Sábado sai às 17h.'] },
   { v: '3.62.99', data: '16/12/2026', itens: ['Quarta dos Amigos com arte nova: o quadro-negro pintado, com a contagem de pontos e as pedras a giz no alto da Calçada e o título logo abaixo, no mesmo tamanho dos outros eventos.', 'O cartão da Quarta no início, as Duplas da Quarta no Ranking e a mesa do jogo no mesmo quadro, sem a moldura de madeira.'] },
   { v: '3.62.98', data: '16/12/2026', itens: ['Segunda é de Lei com arte nova: um decreto de cartório. Na Calçada, a folha antiga com o carimbo da pedra, o selo de cera e a caneta no alto e o título em vinho; o cartão do início, o Placar da Segunda e a mesa do jogo no mesmo estilo.', 'Os desenhos do alto da Calçada no mesmo tamanho em todos os eventos: o letreiro do Happy Hour ficou menor e o título sobe para logo abaixo dele.'] },
@@ -15846,7 +15847,7 @@ function calcCabSexta() {
   const tit = document.querySelector('#scrCalcada .aba-tit'), sub = $('#calcSub'); if (!tit) return;
   const ev = typeof sxAgora === 'function' && sxAgora() === 'agora';
   const qa = !ev && typeof quaAgora === 'function' && quaAgora() === 'agora';   // 12/11: Quarta dos Amigos
-  tit.textContent = ev ? 'Sexta da Calçada' : qa ? 'Quarta dos Amigos' : 'Agora na calçada';   // 13/11 (dono): sem o foguinho no título (o 🤝 da Quarta fica na faixa)
+  tit.textContent = ev ? 'Sexta da Calçada' : qa ? 'Quarta dos Amigos' : manausDe(Date.now()).getUTCDay() === 0 ? 'Domingo na calçada' : 'Agora na calçada';   // 16/12 (dono): no domingo, "Domingo na calçada"   // 13/11 (dono): sem o foguinho no título (o 🤝 da Quarta fica na faixa)
   tit.closest('.aba-cab').classList.toggle('sexta', ev || qa);
   try { sextaNoite(ev); } catch (e) {}
   try { domingoSol(); } catch (e) {}   // 14/11: Domingão da Calçada, das 10h às 18h   // 13/11: a Calçada vira rua à noite, com o varal de lâmpadas e o relógio
@@ -18996,7 +18997,10 @@ function souCampeao() { const p = planoLocal(); return !!(p && temPlano() && p.c
 // --- Sexta da Calçada ---
 function sxAgora(t) { const d = manausDe(t || Date.now()); if (d.getUTCDay() !== 5) return null; const h = d.getUTCHours(); return h >= 20 && h < 23 ? 'agora' : h < 20 ? 'hoje' : null; }
 // --- 14/11 (pedido do dono): Domingão da Calçada, todo domingo das 10h às 18h (08/12, dono: era até as 22h). Só o clima (sol, churrasco e pagode), sem vantagem.
-function dmAgora(t) { const d = manausDe(t || Date.now()); if (d.getUTCDay() !== 0) return null; const h = d.getUTCHours(); return h >= 8 && h < 17 ? 'agora' : h < 8 ? 'hoje' : null; }   // 15/12 (dono): das 8h às 17h
+// 16/12 (dono: "não quero nada no domingo por enquanto; deixe o jogo normal, com o estilo original"): o Domingão fica desligado
+// (sem cartão, sem a arte e sem o sol na Calçada e na mesa); no domingo, só o título da Calçada muda. Para religar: DOMINGAO = true
+const DOMINGAO = false;
+function dmAgora(t) { if (!DOMINGAO) return null; const d = manausDe(t || Date.now()); if (d.getUTCDay() !== 0) return null; const h = d.getUTCHours(); return h >= 8 && h < 17 ? 'agora' : h < 8 ? 'hoje' : null; }   // 15/12 (dono): das 8h às 17h
 function domingoCartao(dm) {
   const f = dm === 'agora' ? dmFase() : 'sol';   // 17/11: o cartão acompanha a hora (sol, pôr do sol, lua)
   const base = { sol: 'Sol, churrasco e pagode na mesa até as 17h.', tarde: 'Sol, churrasco e pagode na mesa até as 17h.', noite: 'Noite de domingo na calçada: dominó com a turma.' }[f];
@@ -21009,7 +21013,7 @@ try { if ('ResizeObserver' in window && $('#boardWrap')) new ResizeObserver(en =
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && screen === 'game' && G) requestAnimationFrame(() => { try { renderBoard(); } catch (e) {} }); });
 
 // ---- Começo ----
-const APP_BUILD = '3.63.0-816d98b2';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
+const APP_BUILD = '3.63.1-8dfde1c0';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') saveGame(); });
 window.addEventListener('pagehide', saveGame);
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
@@ -24158,7 +24162,6 @@ const DICAS_DIA = [
   { id: 'quarta', t: 'Quarta dos Amigos', x: 'Toda quarta, das 20h às 23h, na mesa com os amigos de um sócio, todo mundo joga sem limite. Já combina com a turma!', ir: 'amigos' },
   { id: 'sexta', t: 'Sexta da Calçada', x: 'Toda sexta, das 20h às 23h, o sócio ganha moral em dobro, e o Placar da Sexta conta as vitórias e os galos da noite.', ir: 'calcada' },
   { id: 'sabado', t: 'Sábado dos Torneios', x: 'Todo sábado, das 10h às 17h, tem torneio com tema: cada partida online conta ponto, e o sócio mais bem colocado vira Campeão do Sábado.', ir: 'ranking' },
-  { id: 'domingo', t: 'Domingão da Calçada', x: 'Todo domingo, das 8h às 17h, a Calçada vira festa: sol, churrasco e pagode na mesa. Chama a turma!', ir: 'calcada' },
   { id: 'placares', t: 'O placar da noite', x: 'Nas noites de evento, cada vitória online entra no placar da noite, ao vivo na Calçada. O resultado fica lá até o próximo evento.', ir: 'calcada' },
   { id: 'hh', t: 'Happy Hour da sexta', x: 'Toda sexta, das 17h às 20h, você joga sem limite: mesa rápida, mesa com os amigos e offline. E às 20h começa a Sexta da Calçada.', para: 'naoSocio' },
   { id: 'copa', t: 'Copa dos Sócios', x: 'A cada 3 meses, no último fim de semana de fevereiro, maio, agosto e novembro, tem a Copa dos Sócios. O campeão leva o troféu na carteira.', para: 'adulto' },
