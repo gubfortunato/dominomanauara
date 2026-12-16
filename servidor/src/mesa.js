@@ -97,7 +97,8 @@ const TEMAS = ['madeira', 'garantido', 'caprichoso', 'encontro', 'feltro', 'pont
   'justica',   // 18/11: Palácio da Justiça
   'pupunha',   // 25/11: Pupunha
   'cachoeira', 'catedral', 'tacaca', 'sauim', 'cuias', 'alfandega', 'aruma',   // 09/12: 7 mesas novas dos sócios (ilustrações do dono)
-  'palco'];   // 16/12: Palco do Teatro (o Teatro Amazonas por dentro)
+  'palco',   // 16/12: Palco do Teatro (o Teatro Amazonas por dentro)
+  'sumauma', 'palafitas', 'anavilhanas'];   // 16/12: mais 3 mesas dos sócios (ilustrações do dono)
 // 28/10 (regras do dono): a partir de 5/11, a mesa com os amigos de quem não é sócio só usa as mesas grátis (Madeira,
 // Vermelha e Azul): no sorteio e na troca. Na mesa rápida o sorteio continua entre todas.
 export const TEMAS_GRATIS = ['madeira', 'garantido', 'caprichoso'];
