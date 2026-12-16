@@ -3598,7 +3598,9 @@ body.calc-intervalo #calcCorpo .vivo-mesa.livre{background:linear-gradient(180de
    claro, com o texto escuro (antes, laranja escuro com texto escuro) */
 body.calc-noite .calc-abrir{background:#e5a650;color:#1a1208}
 body.calc-noite.calc-intervalo .calc-abrir{background:#ffd84d;color:#1d2a44}
-.ev-card.quinta{--wood-1:#1f6f6a;--wood-2:#0b2e2b;--wood-edge:#4fa39c}   /* 08/12: Quinta das Duplas (a cor da dupla) */
+.ev-card.quinta{--wood-1:#1f6f6a;--wood-2:#0b2e2b;--wood-edge:#4fa39c}
+.calc-sexta.calc-qn{grid-template-columns:minmax(0,1fr) auto;background:linear-gradient(135deg,#1f6f6a,#0b2e2b);color:#eafaf7;box-shadow:0 0 0 1px rgba(79,163,156,.5),0 8px 24px rgba(11,46,43,.3)}   /* 15/12: a Quinta na Calçada */
+.calc-sexta.calc-qn .cs-relogio b{color:#bff3ea}.calc-sexta.calc-qn .cs-jogar{background:#eafaf7;color:#0b2e2b}   /* 08/12: Quinta das Duplas (a cor da dupla) */
 #scrSala.para-quinta #salaConvite,#scrSala.para-quinta #salaDupla,#scrSala.para-quinta #salaComecar,#scrSala.para-quinta #salaSozinho{display:none!important}
 .sala-quinta{display:grid;gap:12px;padding:18px 16px;border-radius:18px;background:var(--bg-2);box-shadow:0 0 0 1px var(--line);text-align:center}
 .sala-quinta[hidden]{display:none}
@@ -5970,6 +5972,7 @@ const TURMA = 'a turma do bairro';
 // ---- Versões ----
 // A cada publicação: acrescente a nova versão no topo. O build usa este número e o celular de todo mundo se atualiza sozinho.
 const NOVIDADES = [
+  { v: '3.62.94', data: '15/12/2026', itens: ['Cartões dos eventos no início: o toque leva para a Calçada, antes ou durante o evento.', 'Quinta das Duplas: na hora, a Calçada tem o cartão da Quinta com o botão Entrar na Quinta das Duplas.'] },
   { v: '3.62.93', data: '15/12/2026', itens: ['Happy Hour para todo mundo, das 17h às 20h de sexta: o cartão do início, o fundo da Calçada e o título Happy Hour também aparecem para o sócio.'] },
   { v: '3.62.92', data: '15/12/2026', itens: ['Domingo na Calçada: embaixo do título, a frase "As mesas jogando agora estão aqui, com lugar vago primeiro: toque numa e entre."'] },
   { v: '3.62.91', data: '15/12/2026', itens: ['Domingão da Calçada agora é das 8h às 17h.', 'Domingo com arte nova: céu azul com sol na Calçada, no cartão do início e no cartão da Calçada, com o título Domingo e a frase "Domingo é dia de dominó. Bora uma partida?". Ao rolar, o céu clareia para não atrapalhar a leitura.', 'Happy Hour: o fundo do cartão da Calçada cobre o cartão inteiro.'] },
@@ -19111,7 +19114,8 @@ function evCardCriar(id) {
   b.addEventListener('click', () => {
     const ir = b.dataset.ir; track('evento-cartao-' + ir);
     if (ir === 'copa') abrirCopa();
-    else if (ir === 'rapida') mesaRapida();
+    else { irAba('calcada'); return; }   // 15/12 (dono: "os cards dos eventos, quando tocados, devem levar pra calçada"), antes ou durante
+    if (ir === 'rapida') mesaRapida();
     else if (ir === 'amigos') { const g = $('#goOnline'); if (g && !g.hidden) g.click(); }   // 12/11
     else if (ir === 'quarta') toast('A Quarta dos Amigos começa às 20h. Até lá!');
     else if (ir === 'domingo') toast('O Domingão da Calçada começa às 8h. Até lá!');   // 14/11
@@ -20926,7 +20930,7 @@ try { if ('ResizeObserver' in window && $('#boardWrap')) new ResizeObserver(en =
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && screen === 'game' && G) requestAnimationFrame(() => { try { renderBoard(); } catch (e) {} }); });
 
 // ---- Começo ----
-const APP_BUILD = '3.62.93-08ed1d52';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
+const APP_BUILD = '3.62.94-e6be9b19';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') saveGame(); });
 window.addEventListener('pagehide', saveGame);
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
@@ -22135,9 +22139,8 @@ evCardPintar = function (b, v) {
 document.addEventListener('click', e => {   // antes da hora, o toque só avisa quando começa
   const b = e.target.closest && e.target.closest('.ev-card'); if (!b) return;
   const ir = b.dataset.ir;
-  if (ir === 'hh') toast('O Happy Hour começa às 17h. Até lá!');
-  else if (ir === 'segunda') toast('A Segunda é de Lei começa às 20h. Até lá!');
-  else return;
+  if (ir !== 'hh' && ir !== 'segunda') return;
+  irAba('calcada');   // 15/12 (dono): o cartão leva para a Calçada (antes só avisava a hora)
   e.preventDefault(); e.stopImmediatePropagation(); track('evento-cartao-' + ir);
 }, true);
 // ---- Calçada: a faixa do Happy Hour (só quem não é sócio) ----
@@ -22491,7 +22494,7 @@ evCardPintar = function (b, v) {   // o cartão do torneio leva a ilustração d
 };
 document.addEventListener('click', e => {
   const b = e.target.closest && e.target.closest('.ev-card'); if (!b || b.dataset.ir !== 'sabado') return;
-  e.preventDefault(); e.stopImmediatePropagation(); track('evento-cartao-sabado'); toast('O Sábado dos Torneios começa às 10h. Até lá!');
+  e.preventDefault(); e.stopImmediatePropagation(); track('evento-cartao-sabado'); irAba('calcada');   // 15/12 (dono): leva para a Calçada
 }, true);
 // ---- Calçada: bandeirinhas, o título e a faixa do torneio ----
 function sabadoFaixa() {
@@ -22689,8 +22692,7 @@ evCardPintar = function (b, v) {
 };
 document.addEventListener('click', e => {   // antes das 20h, o toque só avisa quando começa
   const b = e.target.closest && e.target.closest('.ev-card'); if (!b || b.dataset.ir !== 'intervalo') return;
-  toast('O Intervalo da Facul começa às 20h. Até lá!');
-  e.preventDefault(); e.stopImmediatePropagation(); track('evento-cartao-intervalo');
+  e.preventDefault(); e.stopImmediatePropagation(); track('evento-cartao-intervalo'); irAba('calcada');   // 15/12 (dono): leva para a Calçada
 }, true);
 // ---- Calçada: a sala de aula, o post-it com a partida do intervalo e quanto falta para o sinal ----
 function intervaloSala() {
@@ -24251,7 +24253,7 @@ renderSala = function () {
 // fila. Sem robôs (a disputa só começa com as 4 pessoas) e quem não é sócio joga livre. O servidor cuida da fila (quinta.js).
 function qnAgora(t) { const d = manausDe(t || Date.now()); if (d.getUTCDay() !== 4) return null; const h = d.getUTCHours(); return h >= 20 && h < 23 ? 'agora' : h < 20 ? 'hoje' : null; }
 function quintaCartao(q) {
-  if (q === 'agora') return { tipo: 'quinta', ir: 'quinta', ck: 'Agora · até as 23h', vivo: true, ct: 'Quinta das Duplas', cd: 'Dupla contra dupla, melhor de 3 até 100: quem ganha fica na mesa. Toque, chame o seu parceiro e entrem na fila!' };
+  if (q === 'agora') return { tipo: 'quinta', ir: 'quinta', ck: 'Agora · até as 23h', vivo: true, ct: 'Quinta das Duplas', cd: 'Dupla contra dupla, melhor de 3 até 100: quem ganha fica na mesa. Chame o seu parceiro e entrem pela Calçada!' };
   return { tipo: 'quinta', ir: 'quinta-hoje', ck: 'Hoje · das 20h às 23h', ct: 'Quinta das Duplas', cd: 'Dupla contra dupla, melhor de 3 até 100, e quem ganha fica na mesa. Combine com o seu parceiro: começa às 20h!' };
 }
 let evAntesQn = null;
@@ -24267,17 +24269,30 @@ evCardExtra = function (v) { if (v && v.tipo === 'quinta') return evAntesQn; ret
 document.addEventListener('click', e => {
   const b = e.target.closest && e.target.closest('.ev-card'); if (!b || !/^quinta/.test(b.dataset.ir || '')) return;
   e.preventDefault(); e.stopImmediatePropagation(); track('evento-cartao-' + b.dataset.ir);
-  if (b.dataset.ir === 'quinta-hoje') { toast('A Quinta das Duplas começa às 20h. Até lá!'); return; }
-  quintaComecar();
+  irAba('calcada');   // 15/12 (dono): leva para a Calçada; lá, na hora, o cartão da Quinta tem o botão de entrar
 }, true);
 // 09/12 (dono): na Quinta das Duplas (quinta, das 20h às 23h), o título da Calçada vira "Quinta das Duplas" (só o título)
 const calcCabSextaQn = calcCabSexta;
 calcCabSexta = function () {
   calcCabSextaQn.apply(this, arguments);
   try { if (qnAgora() === 'agora' && !menorDeIdade()) { const tit = document.querySelector('#scrCalcada .aba-tit'); if (tit) tit.textContent = 'Quinta das Duplas'; } } catch (e) {}
+  try { quintaFaixa(); } catch (e) {}
 };
+function quintaFaixa() {
+  const cab = document.querySelector('#scrCalcada .aba-cab'); let fx = $('#calcQn');
+  const on = screen === 'calcada' && qnAgora() === 'agora' && !menorDeIdade();
+  if (!on || !cab) { if (fx) fx.hidden = true; return; }
+  if (!fx) {
+    cab.insertAdjacentHTML('afterend', '<div class="calc-sexta calc-qn" id="calcQn" role="status"></div>'); fx = $('#calcQn');
+    fx.addEventListener('click', e => { if (e.target.closest('#qnEntrar')) { track('quinta-calcada'); quintaComecar(); } });
+  }
+  fx.hidden = false;
+  const h = `<span class="cs-tx"><b>Quinta das Duplas</b><small>Dupla contra dupla, melhor de 3 até 100: quem ganha fica na mesa.</small></span><span class="cs-relogio"><small>termina em</small><b>${faltaAte(23)}</b></span>`
+    + '<button type="button" class="cs-chamar cs-jogar" id="qnEntrar">Entrar na Quinta das Duplas</button>';
+  if (fx.__h !== h) { fx.innerHTML = h; fx.__h = h; }
+}
 let qnCabEstado = '';
-setInterval(() => { try { const est = qnAgora() || ''; if (screen === 'calcada' && est !== qnCabEstado) calcCabSexta(); qnCabEstado = est; } catch (e) {} }, 30000);   // na virada (20h e 23h)
+setInterval(() => { try { const est = qnAgora() || ''; if (screen === 'calcada' && est !== qnCabEstado) calcCabSexta(); else if (screen === 'calcada' && est === 'agora') quintaFaixa(); qnCabEstado = est; } catch (e) {} }, 30000);   // na virada (20h e 23h)
 const QN = { fila: false, t: null, j: null, salaT: null, ateEm: 0 };
 function quintaComecar() {
   if (!onlineAtivo()) { toast('A Quinta das Duplas precisa de internet.'); return; }
