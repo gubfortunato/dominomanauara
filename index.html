@@ -3213,7 +3213,11 @@ body.calc-noite #calcCorpo .vivo-mesa{box-shadow:0 0 0 1px rgba(255,190,110,.22)
 /* 15/12 (dono: "uma calçada de uma rua típica de Manaus com uma mesa e pessoas jogando dominó à noite"): a arte da Sexta.
    A rua fica em cima, de ponta a ponta da tela, e a Calçada começa logo abaixo da mesa de dominó */
 body.calc-noite.calc-sx{--bg:#161326;--bg-2:#221d38;background:#161326}
-body.calc-sx #scrCalcada{background:#161326 url(sexta/fundo.webp) center top/min(100%,600px) auto no-repeat local}   /* rola junto com a Calçada */
+body.calc-sx #scrCalcada{background:#161326}
+/* 15/12 (dono): a arte do evento atrás da Calçada, rolando junto. Ao rolar, um véu escuro vai cobrindo a arte para não atrapalhar a leitura */
+#scrCalcada.com-arte{position:relative;isolation:isolate}
+#scrCalcada > .arte-fundo{position:absolute;top:0;left:50%;width:min(100%,600px);aspect-ratio:672/1456;transform:translateX(-50%);z-index:-1;pointer-events:none;background:center top/100% auto no-repeat}
+#scrCalcada > .arte-fundo > i{position:absolute;inset:0;opacity:0;will-change:opacity}
 body.calc-sx #scrCalcada .varal{display:none}
 body.calc-sx #scrCalcada .aba-cab{padding-top:var(--sx-ceu,0px)}
 body.calc-sx #scrCalcada .aba-tit,body.calc-sx #calcSub{text-shadow:0 2px 10px rgba(10,8,22,.9),0 0 2px rgba(10,8,22,.9)}
@@ -3613,7 +3617,7 @@ body.jogo-noite.jogo-intervalo #scrGame{--bg:#0f1828;--bg-2:#1a2539;--muted:#b3c
 /* 17/11 (pedido do dono): Happy Hour da sexta, 17h às 20h: só quem não é sócio vê (joga sem limite). Copos brindando, dourado com bolhinhas */
 /* 15/12 (dono): o fundo do Happy Hour na Calçada (happy/fundo.webp): as luzinhas e as taças em cima, o caramelo escurecendo embaixo */
 body.calc-hhf{--bg:#1c0c07;--bg-2:#2e160c;--fg:#fff3e2;--muted:#e6c6a4;--line:rgba(255,200,140,.2);background:#1c0c07;color:var(--fg)}
-body.calc-hhf #scrCalcada{background:#1c0c07 url(happy/fundo.webp) center top/min(100%,600px) auto no-repeat local}
+body.calc-hhf #scrCalcada{background:#1c0c07}
 body.calc-hhf #scrCalcada .aba-cab{padding-top:var(--hh-ceu,0px)}
 body.calc-hhf #scrCalcada .aba-tit{color:#fff6e6;text-shadow:0 2px 12px rgba(60,20,0,.6)}
 body.calc-hhf #scrCalcada :is(.kicker,#calcSub){color:#ffe7c9;text-shadow:0 1px 8px rgba(60,20,0,.5)}
@@ -5955,6 +5959,7 @@ const TURMA = 'a turma do bairro';
 // ---- Versões ----
 // A cada publicação: acrescente a nova versão no topo. O build usa este número e o celular de todo mundo se atualiza sozinho.
 const NOVIDADES = [
+  { v: '3.62.90', data: '15/12/2026', itens: ['Sexta da Calçada: o título subiu, logo abaixo da mesa de dominó da arte.', 'Sexta e Happy Hour: ao rolar a Calçada, a arte do fundo vai escurecendo para não atrapalhar a leitura dos cartões.'] },
   { v: '3.62.89', data: '15/12/2026', itens: ['Happy Hour com arte nova: das 17h às 20h, a Calçada ganha o fundo das luzinhas e das taças e o título Happy Hour, e o cartão do início e o da Calçada usam o mesmo desenho.'] },
   { v: '3.62.88', data: '15/12/2026', itens: ['Sexta da Calçada com arte nova: a rua de bairro de Manaus à noite, com a turma jogando dominó na calçada. Aparece na Calçada, no cartão do início, no Placar da Sexta e na imagem do resumo da noite.', 'Placar da Sexta: o título fica no céu, ao lado do desenho, do mesmo tamanho ao vivo e no resultado.', 'Dica da Revanche corrigida: o tempo para tocar em Revanche é de 45 segundos.'] },
   { v: '3.62.87', data: '15/12/2026', itens: ['Fale com a gente: as respostas ficaram mais certeiras, sabendo o que mudou no jogo nos últimos dias.'] },
@@ -15571,14 +15576,27 @@ function sxFalta() {   // até as 23h (Manaus) de hoje
   const m = Math.max(0, Math.ceil((fim - Date.now()) / 60000));
   return m >= 60 ? `${Math.floor(m / 60)}h${String(m % 60).padStart(2, '0')}` : `${m} min`;
 }
-const SX_COMECO = .5;   // a Calçada começa a 50% da altura da arte
+// 15/12: a arte do evento atrás da Calçada (tipo: 'sx' ou 'hh'); corte = o pedaço de cima que fica de fora. Só tira a arte do mesmo tipo.
+function calcArte(tipo, src, corte, cor) {
+  const sc = $('#scrCalcada'); if (!sc) return;
+  let a = sc.querySelector(':scope > .arte-fundo');
+  if (!src) { if (a && a.dataset.t === tipo) { a.remove(); sc.classList.remove('com-arte'); } return; }
+  if (!a) { sc.insertAdjacentHTML('afterbegin', '<div class="arte-fundo" aria-hidden="true"><i></i></div>'); a = sc.firstElementChild; }
+  sc.classList.add('com-arte'); a.dataset.t = tipo;
+  const w = Math.min(sc.clientWidth || innerWidth, 600);
+  a.style.backgroundImage = `url(${src})`; a.style.marginTop = -Math.round(w * 2.1667 * corte) + 'px'; a.firstElementChild.style.background = cor;
+  calcArteVeu();
+}
+function calcArteVeu() { const sc = $('#scrCalcada'), v = sc && sc.querySelector(':scope > .arte-fundo > i'); if (v) v.style.opacity = Math.min(.7, sc.scrollTop / 300 * .7).toFixed(3); }
+try { let raf = 0; $('#scrCalcada').addEventListener('scroll', () => { if (raf) return; raf = requestAnimationFrame(() => { raf = 0; calcArteVeu(); }); }, { passive: true }); } catch (e) {}
+const SX_COMECO = .48, SX_CORTE = .1;   // a Calçada começa a 48% da altura da arte; os 10% de cima (só céu) ficam de fora
 function sextaNoite(ev) {
   document.body.classList.toggle('calc-noite', !!ev && screen === 'calcada');
   document.body.classList.toggle('calc-sx', !!ev && screen === 'calcada');   // 15/12: a arte da rua à noite
   const cab = document.querySelector('#scrCalcada .aba-cab'); if (!cab) return;
-  if (ev) { cab.style.removeProperty('--sx-ceu'); const sc = $('#scrCalcada'), w = Math.min(sc.clientWidth || innerWidth, 600), topo = cab.getBoundingClientRect().top - sc.getBoundingClientRect().top + sc.scrollTop; cab.style.setProperty('--sx-ceu', Math.max(0, Math.round(w * 2.1667 * SX_COMECO - topo)) + 'px'); }
+  if (ev) { cab.style.removeProperty('--sx-ceu'); const sc = $('#scrCalcada'), w = Math.min(sc.clientWidth || innerWidth, 600), topo = cab.getBoundingClientRect().top - sc.getBoundingClientRect().top + sc.scrollTop; calcArte('sx', 'sexta/fundo.webp', SX_CORTE, '#161326'); cab.style.setProperty('--sx-ceu', Math.max(0, Math.round(w * 2.1667 * (SX_COMECO - SX_CORTE) - topo)) + 'px'); }
   let fx = $('#calcSexta');
-  if (!ev) { if (fx) fx.hidden = true; const v = $('#scrCalcada .varal'); if (v) v.remove(); return; }
+  if (!ev) { calcArte('sx', null); if (fx) fx.hidden = true; const v = $('#scrCalcada .varal'); if (v) v.remove(); return; }
   if (!$('#scrCalcada .varal')) cab.insertAdjacentHTML('beforebegin', VARAL);
   if (!fx) { cab.insertAdjacentHTML('afterend', '<div class="calc-sexta" id="calcSexta" role="status"></div>'); fx = $('#calcSexta'); }
   fx.hidden = false;
@@ -20889,7 +20907,7 @@ try { if ('ResizeObserver' in window && $('#boardWrap')) new ResizeObserver(en =
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && screen === 'game' && G) requestAnimationFrame(() => { try { renderBoard(); } catch (e) {} }); });
 
 // ---- Começo ----
-const APP_BUILD = '3.62.89-62742b97';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
+const APP_BUILD = '3.62.90-6c73109f';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') saveGame(); });
 window.addEventListener('pagehide', saveGame);
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
@@ -22106,7 +22124,7 @@ function hhFaixa() {
   const on = screen === 'calcada' && hhPara() && hhAgora() === 'agora';
   document.body.classList.toggle('calc-hhf', !!on && !!cab);
   if (on) { const t = document.querySelector('#scrCalcada .aba-tit'); if (t) t.textContent = 'Happy Hour'; }   // 15/12 (dono): o título da Calçada no Happy Hour
-  if (cab) { cab.style.removeProperty('--hh-ceu'); if (on) { const sc = $('#scrCalcada'), w = Math.min(sc.clientWidth || innerWidth, 600), topo = cab.getBoundingClientRect().top - sc.getBoundingClientRect().top + sc.scrollTop; cab.style.setProperty('--hh-ceu', Math.max(0, Math.round(w * 2.1667 * HH_COMECO - topo)) + 'px'); } }
+  if (cab) { cab.style.removeProperty('--hh-ceu'); if (on) { const sc = $('#scrCalcada'), w = Math.min(sc.clientWidth || innerWidth, 600), topo = cab.getBoundingClientRect().top - sc.getBoundingClientRect().top + sc.scrollTop; cab.style.setProperty('--hh-ceu', Math.max(0, Math.round(w * 2.1667 * HH_COMECO - topo)) + 'px'); calcArte('hh', 'happy/fundo.webp', 0, '#1c0c07'); } else calcArte('hh', null); }
   if (!on || !cab) { if (fx) fx.hidden = true; return; }
   if (!fx) { cab.insertAdjacentHTML('afterend', '<div class="calc-sexta calc-hh" id="calcHH" role="status"></div>'); fx = $('#calcHH'); }
   fx.hidden = false;
