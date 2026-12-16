@@ -55,7 +55,7 @@ async function hall(env, agora) {
     semana: sem.map(r => ({ ap: r.aparelho, nome: r.nome, av: r.av, pontos: r.pontos, quando: `semana de ${ddmm(ini(r.periodo))} a ${ddmm(ini(r.periodo) + 6 * DIA)}`, desde: ini(r.periodo) + 7 * DIA })),
     mes: mes.map(r => ({ ap: r.aparelho, nome: r.nome, av: r.av, pontos: r.pontos, quando: `${mesNome(r.periodo)} de ${r.periodo.slice(1, 5)}`, desde: ini('M' + new Date(ini(r.periodo) + 40 * DIA - MANAUS).toISOString().slice(0, 7)) })),
     copa: copa.map(r => ({ ap: r.aparelho, codigo: r.codigo, nome: r.nome, pontos: r.pontos, quando: `${r.n}ª Copa dos Sócios · ${mesNome('M' + r.edicao.slice(1))} de ${r.edicao.slice(1, 5)}`, n: r.n })),
-    sabado: sab.map(r => ({ ap: r.aparelho, nome: r.nome, pontos: r.pontos, quando: `${temaDoSabado(r.dia).nome} · ${r.dia.slice(8, 10)}/${r.dia.slice(5, 7)}`, desde: Date.parse(r.dia + 'T22:00:00-04:00'), dia: r.dia }))
+    sabado: sab.map(r => ({ ap: r.aparelho, nome: r.nome, pontos: r.pontos, quando: `${temaDoSabado(r.dia).nome} · ${r.dia.slice(8, 10)}/${r.dia.slice(5, 7)}`, desde: Date.parse(r.dia + 'T17:00:00-04:00'), dia: r.dia }))
   };
   // o rosto (foto do sócio ou avatar) de quem aparece
   const aps = [...new Set(['semana', 'mes', 'copa', 'sabado'].flatMap(k => dados[k].slice(0, 30).map(x => x.ap)))].filter(Boolean);

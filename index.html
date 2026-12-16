@@ -4787,7 +4787,7 @@ html.gira-celular body{overflow:hidden}
         <div class="ap-cmp-l" role="row"><b role="rowheader">Quarta dos Amigos (20h às 23h)</b><span role="cell" class="ap-cmp-g">Sem limite só na mesa de um sócio</span><span role="cell" class="ap-cmp-s">Sua mesa liberada para a turma, e moral em dobro</span></div>
         <div class="ap-cmp-l" role="row"><b role="rowheader">Intervalo da Facul (terça, 20h às 23h)</b><span role="cell" class="ap-cmp-g">5 partidas na mesa rápida, à parte das do dia</span><span role="cell" class="ap-cmp-s">Sem limite</span></div>   <!-- 01/12 -->
         <!-- 17/11 (pedido do dono): o Sábado dos Torneios e a Copa dos Sócios -->
-        <div class="ap-cmp-l" role="row"><b role="rowheader">Sábado dos Torneios (10h às 22h)</b><span role="cell" class="ap-cmp-g">Joga e pontua no placar do torneio</span><span role="cell" class="ap-cmp-s">Pode ser o Campeão do Sábado, com o selo 🏅</span></div>
+        <div class="ap-cmp-l" role="row"><b role="rowheader">Sábado dos Torneios (10h às 17h)</b><span role="cell" class="ap-cmp-g">Joga e pontua no placar do torneio</span><span role="cell" class="ap-cmp-s">Pode ser o Campeão do Sábado, com o selo 🏅</span></div>
         <div class="ap-cmp-l" role="row"><b role="rowheader">Copa dos Sócios (a cada 3 meses)</b><span role="cell" class="ap-cmp-g"><span class="ap-nao" aria-label="não">—</span></span><span role="cell" class="ap-cmp-s">Disputa o troféu e a mesa do campeão</span></div>
         <div class="ap-cmp-l" role="row" id="apCmpDesafio"><b role="rowheader">Desafio das Confrarias: reta final (14 a 20/12)</b><span role="cell" class="ap-cmp-g">1 ponto por vitória, ou 2 com um sócio na dupla</span><span role="cell" class="ap-cmp-s">2 pontos por vitória para a Turma</span></div>
         <div class="ap-cmp-l" role="row"><b role="rowheader">Ranking</b><span role="cell" class="ap-cmp-g">Pontua e vê o Rei e os 3 primeiros da semana</span><span role="cell" class="ap-cmp-s">Completo, da semana e do mês, com a sua posição</span></div>
@@ -6025,7 +6025,8 @@ const TURMA = 'a turma do bairro';
 // ---- Versões ----
 // A cada publicação: acrescente a nova versão no topo. O build usa este número e o celular de todo mundo se atualiza sozinho.
 const NOVIDADES = [
-  { v: '3.62.99', data: '16/12/2026', itens: ['Quarta dos Amigos com arte nova: o quadro-negro pintado, com a contagem de pontos e as pedras a giz no alto da Calçada e o título logo abaixo, no mesmo tamanho dos outros eventos.', 'O cartão do Quarta no início, as Duplas da Quarta no Ranking e a mesa do jogo no mesmo quadro, sem a moldura de madeira.'] },
+  { v: '3.63.0', data: '16/12/2026', itens: ['Sábado dos Torneios agora vai das 10h às 17h: o placar conta até as 17h e o Campeão do Sábado sai às 17h.'] },
+  { v: '3.62.99', data: '16/12/2026', itens: ['Quarta dos Amigos com arte nova: o quadro-negro pintado, com a contagem de pontos e as pedras a giz no alto da Calçada e o título logo abaixo, no mesmo tamanho dos outros eventos.', 'O cartão da Quarta no início, as Duplas da Quarta no Ranking e a mesa do jogo no mesmo quadro, sem a moldura de madeira.'] },
   { v: '3.62.98', data: '16/12/2026', itens: ['Segunda é de Lei com arte nova: um decreto de cartório. Na Calçada, a folha antiga com o carimbo da pedra, o selo de cera e a caneta no alto e o título em vinho; o cartão do início, o Placar da Segunda e a mesa do jogo no mesmo estilo.', 'Os desenhos do alto da Calçada no mesmo tamanho em todos os eventos: o letreiro do Happy Hour ficou menor e o título sobe para logo abaixo dele.'] },
   { v: '3.62.97', data: '16/12/2026', itens: ['Intervalo da Facul com arte nova: na Calçada, a parede da sala com o quadro, o relógio e o ar-condicionado em cima, com o título; logo abaixo começa a folha do caderno.', 'O cartão do Intervalo no início e o Placar do Intervalo no Ranking também ganharam a sala nova; na mesa do jogo, o relógio da sala aparece pequeno no alto.'] },
   { v: '3.62.96', data: '16/12/2026', itens: ['Sexta da Calçada com arte nova: céu noturno com lua cheia na Calçada, no cartão do início, no Placar da Sexta, na mesa do jogo e na imagem do resumo da noite.'] },
@@ -21008,7 +21009,7 @@ try { if ('ResizeObserver' in window && $('#boardWrap')) new ResizeObserver(en =
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && screen === 'game' && G) requestAnimationFrame(() => { try { renderBoard(); } catch (e) {} }); });
 
 // ---- Começo ----
-const APP_BUILD = '3.62.99-7cb91e26';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
+const APP_BUILD = '3.63.0-816d98b2';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') saveGame(); });
 window.addEventListener('pagehide', saveGame);
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
@@ -22553,7 +22554,7 @@ for (const [nome, f] of [['sx', sextaPlacarBuscar], ['qa', quartaPlacarBuscar], 
 })();
 
 // ===== 17/11 (pedido do dono): Sábado dos Torneios =====
-// Todo sábado, das 10h às 22h, um torneio com tema (em rodízio): toda partida online conta pontos (vitória vale 3, mais o
+// Todo sábado, das 10h às 17h (16/12, dono; antes até as 22h), um torneio com tema (em rodízio): toda partida online conta pontos (vitória vale 3, mais o
 // bônus do tema). Todo mundo aparece no placar; o título de Campeão do Sábado é do sócio mais bem colocado, com o selo 🏅
 // na mesa até o próximo sábado. No fim de semana da Copa dos Sócios, não tem torneio. Quem conta é o servidor (sabado.js).
 // 17/11 (dono): o torneio leva o nome (e a ilustração) de uma mesa de Manaus, em rodízio; a regra do bônus também roda
@@ -22598,13 +22599,13 @@ function sbLimpar(el) { if (el) ['--sb-img', '--sb-tam', '--sb-mtam', '--sb-x', 
 function sbAgora(t) {
   const d = manausDe(t || Date.now()); if (d.getUTCDay() !== 6) return null;
   try { if (csAgora().fase === 'agora') return null; } catch (e) {}   // sábado da Copa dos Sócios: sem torneio
-  const h = d.getUTCHours(); return h >= 10 && h < 22 ? 'agora' : h < 10 ? 'hoje' : null;
+  const h = d.getUTCHours(); return h >= 10 && h < 17 ? 'agora' : h < 10 ? 'hoje' : null;
 }
 const sbFim = () => temPlano() ? 'O sócio mais bem colocado vira o Campeão do Sábado.' : 'O título de Campeão do Sábado é dos sócios.';
 function sabadoCartao(sb) {
   const t = sbTema();
-  if (sb === 'agora') return { tipo: 'sabado', ir: 'calcada', ck: 'Agora · até as 22h', vivo: true, ct: '🏅 ' + t.nome, cd: `Toda partida online conta: vitória vale 3 e ${t.regra}. ${sbFim()}` };
-  return { tipo: 'sabado', ir: 'sabado', ck: 'Hoje · das 10h às 22h', ct: '🏅 ' + t.nome, cd: `Das 10h às 22h, toda partida online conta: vitória vale 3 e ${t.regra}. ${sbFim()}` };
+  if (sb === 'agora') return { tipo: 'sabado', ir: 'calcada', ck: 'Agora · até as 17h', vivo: true, ct: '🏅 ' + t.nome, cd: `Toda partida online conta: vitória vale 3 e ${t.regra}. ${sbFim()}` };
+  return { tipo: 'sabado', ir: 'sabado', ck: 'Hoje · das 10h às 17h', ct: '🏅 ' + t.nome, cd: `Das 10h às 17h, toda partida online conta: vitória vale 3 e ${t.regra}. ${sbFim()}` };
 }
 const evCardDadosSb = evCardDados;
 evCardDados = function () {
@@ -22634,7 +22635,7 @@ function sabadoFaixa() {
   cab.classList.add('sexta');
   if (!fx) { cab.insertAdjacentHTML('afterend', '<div class="calc-sexta calc-sab" id="calcSab" role="status"></div>'); fx = $('#calcSab'); }
   fx.hidden = false; sbAplicar(fx, t, 16 / 9, .68);
-  fx.innerHTML = `<span class="sb-foto" aria-hidden="true"></span><b class="sb-nome"><span aria-hidden="true">🏅</span> ${t.nome}</b><span class="cs-tx sb-tx"><small>Vitória vale 3 e ${t.regra}. ${sbFim()}</small></span><span class="cs-relogio"><small>termina em</small><b>${faltaAte(22)}</b></span>`
+  fx.innerHTML = `<span class="sb-foto" aria-hidden="true"></span><b class="sb-nome"><span aria-hidden="true">🏅</span> ${t.nome}</b><span class="cs-tx sb-tx"><small>Vitória vale 3 e ${t.regra}. ${sbFim()}</small></span><span class="cs-relogio"><small>termina em</small><b>${faltaAte(17)}</b></span>`
     + '<button type="button" class="cs-chamar cs-jogar" id="sbJogar">Jogar na mesa rápida</button>'
     + `<button type="button" class="cs-chamar" id="sbChamar">${WA_IC}Chamar a turma pro torneio</button>`;
   $('#sbJogar').addEventListener('click', () => { track('sabado-jogar-calcada'); const b = $('#goRapida'); if (b && !b.hidden) b.click(); else show('home'); });
@@ -22675,7 +22676,7 @@ function sabadoPlacarDesenhar() {
     const pode = typeof podeVirarSocio === 'function' && podeVirarSocio() && !temPlano();
     const lider1 = j.aoVivo && j.eu && j.eu.pos === 1 && !temPlano();
     const htmlNovo = `<p class="sxp-tit"><b>🏅 ${esc(t.nome)}</b><small>${j.aoVivo ? '<span class="vivo-ponto vivo-ponto-p" aria-hidden="true"></span>ao vivo · mesas online' : 'resultado de ' + d}</small></p>`
-      + `<p class="sb-regra">Vitória vale 3 e ${t.regra}.${j.aoVivo ? ' Vai até as 22h. O 🏅 marca o sócio que leva o título de Campeão do Sábado.' : ''}</p>`
+      + `<p class="sb-regra">Vitória vale 3 e ${t.regra}.${j.aoVivo ? ' Vai até as 17h. O 🏅 marca o sócio que leva o título de Campeão do Sábado.' : ''}</p>`
       + (j.campeao ? `<p class="sb-campeao">🏅 Campeão do Sábado: <b>${esc(j.campeao.nome)}</b>${j.campeao.eu ? ' (você!)' : ''}. O selo fica na mesa até o próximo sábado.</p>` : '')
       + (lin ? `<ol>${lin}</ol>` : `<p class="sxp-vazio">${j.aoVivo ? 'Ninguém pontuou ainda: a primeira vitória aparece aqui.' : 'Ninguém pontuou nesse sábado.'}</p>`)
       + (j.eu && j.eu.pos > (j.top || []).length ? `<p class="sxp-eu">Você: ${j.eu.pos}º · ${pts(j.eu.pontos)}</p>` : '')
@@ -22707,7 +22708,7 @@ function conviteGancho(tipo) {
     case 'sexta': return [ag(sxAgora()) ? '🌙 Tá rolando a Sexta da Calçada, até as 23h!' : '🌙 Hoje tem Sexta da Calçada, das 20h às 23h!', 'sexta'];
     case 'quarta': return [ag(quaAgora()) ? '🤝 Hoje é Quarta dos Amigos, até as 23h!' : '🤝 Hoje é Quarta dos Amigos, das 20h às 23h!', 'quarta'];
     case 'segunda': return [`🏆 Hoje é Segunda é de Lei: ${ag(sgAgora()) ? 'até as 23h' : 'das 20h às 23h'}, cada vitória online vale no Placar da Segunda!`, 'segunda'];
-    case 'sabado': { const t = sbTema(); return [`🏅 Hoje é Sábado dos Torneios: ${t.nome}, ${ag(sbAgora()) ? 'até as 22h' : 'das 10h às 22h'}!`, 'sabado']; }
+    case 'sabado': { const t = sbTema(); return [`🏅 Hoje é Sábado dos Torneios: ${t.nome}, ${ag(sbAgora()) ? 'até as 17h' : 'das 10h às 17h'}!`, 'sabado']; }
     case 'domingo': return [`${ag(dmAgora()) ? DM_EMOJI[dmFase()] : '☀️'} Hoje é Domingão da Calçada, ${ag(dmAgora()) ? 'até as 17h' : 'das 8h às 17h'}!`, 'domingo'];
     case 'hh': return ['🎉 Hoje, até as 20h, é Happy Hour no Dominó Manauara!', 'hh'];   // sem falar de limite (a mensagem pode chegar num sócio)
     case 'copa': { const c = csAgora(); return [c.fase === 'agora' ? `🏆 Tá rolando a ${c.ed.nome}, até domingo às 22h!` : `🏆 Vem aí a ${c.ed.nome}!`, 'copa']; }
@@ -24156,7 +24157,7 @@ const DICAS_DIA = [
   { id: 'intervalo', t: 'Intervalo da Facul', x: 'Toda terça, das 20h às 23h, a mesa rápida vai até 100 pontos, do tamanho do intervalo. Cada vitória entra no Placar do Intervalo.', ir: 'calcada' },
   { id: 'quarta', t: 'Quarta dos Amigos', x: 'Toda quarta, das 20h às 23h, na mesa com os amigos de um sócio, todo mundo joga sem limite. Já combina com a turma!', ir: 'amigos' },
   { id: 'sexta', t: 'Sexta da Calçada', x: 'Toda sexta, das 20h às 23h, o sócio ganha moral em dobro, e o Placar da Sexta conta as vitórias e os galos da noite.', ir: 'calcada' },
-  { id: 'sabado', t: 'Sábado dos Torneios', x: 'Todo sábado, das 10h às 22h, tem torneio com tema: cada partida online conta ponto, e o sócio mais bem colocado vira Campeão do Sábado.', ir: 'ranking' },
+  { id: 'sabado', t: 'Sábado dos Torneios', x: 'Todo sábado, das 10h às 17h, tem torneio com tema: cada partida online conta ponto, e o sócio mais bem colocado vira Campeão do Sábado.', ir: 'ranking' },
   { id: 'domingo', t: 'Domingão da Calçada', x: 'Todo domingo, das 8h às 17h, a Calçada vira festa: sol, churrasco e pagode na mesa. Chama a turma!', ir: 'calcada' },
   { id: 'placares', t: 'O placar da noite', x: 'Nas noites de evento, cada vitória online entra no placar da noite, ao vivo na Calçada. O resultado fica lá até o próximo evento.', ir: 'calcada' },
   { id: 'hh', t: 'Happy Hour da sexta', x: 'Toda sexta, das 17h às 20h, você joga sem limite: mesa rápida, mesa com os amigos e offline. E às 20h começa a Sexta da Calçada.', para: 'naoSocio' },

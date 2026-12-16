@@ -1,4 +1,4 @@
-// 17/11 (pedido do dono): Sábado dos Torneios. Todo sábado, das 10h às 22h (Manaus), um torneio com tema: toda partida
+// 17/11 (pedido do dono): Sábado dos Torneios. Todo sábado, das 10h às 17h (Manaus; 16/12, dono: antes até as 22h), um torneio com tema: toda partida
 // online jogada inteira conta pontos (vitória vale 3, mais o bônus do tema da semana). Todo mundo aparece no placar, mas
 // o título de Campeão do Sábado é só de sócio: o sócio mais bem colocado leva, com o selo 🏅 na mesa até o próximo
 // torneio. No fim de semana da Copa dos Sócios não tem torneio. Quem conta é o servidor; menor de 18 não aparece.
@@ -8,7 +8,7 @@ const MANAUS = 4 * 3600000, DIA = 86400000, SEMANA = 7 * DIA;
 const manaus = t => new Date(t - MANAUS);
 const diaM = t => manaus(t).toISOString().slice(0, 10);
 const idOk = v => /^[a-z0-9-]{8,40}$/i.test(String(v || ''));
-export const SABADO_HORA = { inicio: 10, fim: 22 };
+export const SABADO_HORA = { inicio: 10, fim: 17 };
 // 17/11 (dono): cada sábado o torneio leva o nome de uma mesa de Manaus (e a ilustração dela), em rodízio; a regra do bônus
 // também roda (galo, carroça, maratona). O primeiro sábado, 21/11/2026, é o Torneio Teatro Amazonas, com o bônus do galo (24/11, dono: os nomes sem "do/da").
 // O app tem as mesmas listas.
@@ -52,12 +52,12 @@ export async function anotarSabado(env, m, quem) {
 }
 const ORDEM = 'ORDER BY pontos DESC, vitorias DESC, partidas ASC, em ASC';
 const socioAgora = async (env, ap) => { try { const p = await env.DB.prepare('SELECT ate FROM planos WHERE aparelho = ?').bind(ap).first(); return !!(p && p.ate > Date.now()); } catch (e) { return false; } };
-// o último sábado em que o torneio já terminou (22h) e o campeão dele (o sócio mais bem colocado). Fica guardado.
+// o último sábado em que o torneio já terminou (17h) e o campeão dele (o sócio mais bem colocado). Fica guardado.
 const CAMP = { em: 0, dados: null, chave: '' };
 function ultimoSabado(agora) {
   const d = manaus(agora); let k = (d.getUTCDay() + 1) % 7;   // dias desde o último sábado (sábado = 0)
   let dia = new Date(agora - MANAUS - k * DIA).toISOString().slice(0, 10);
-  if (Date.parse(dia + 'T22:00:00-04:00') > agora) dia = new Date(Date.parse(dia + 'T12:00:00Z') - SEMANA).toISOString().slice(0, 10);
+  if (Date.parse(dia + 'T17:00:00-04:00') > agora) dia = new Date(Date.parse(dia + 'T12:00:00Z') - SEMANA).toISOString().slice(0, 10);
   return dia;
 }
 export async function campeaoDoSabado(env, agora) {
@@ -80,7 +80,7 @@ export async function campeaoDoSabado(env, agora) {
   CAMP.em = agora; CAMP.chave = dia; CAMP.dados = dados;
   return dados;
 }
-// GET /sabado/placar?id=: no sábado (das 10h), o de hoje (ao vivo até as 22h); no domingo e na segunda até as 20h (24/11: até a
+// GET /sabado/placar?id=: no sábado (das 10h), o de hoje (ao vivo até as 17h); no domingo e na segunda até as 20h (24/11: até a
 // Segunda, o próximo evento com placar), o de sábado, com o campeão
 export async function sabadoPlacar(env, url, h, origin) {
   const agora = Number(env && env.COPA_AGORA) || Date.now(), d = manaus(agora), ws = d.getUTCDay(), hr = d.getUTCHours();
@@ -100,7 +100,7 @@ export async function sabadoPlacar(env, url, h, origin) {
     const id = url.searchParams.get('id') || '';
     if (aoVivo) { const i = top.findIndex(x => x.socio); titulo = i >= 0 ? i + 1 : null; }   // quem levaria o título agora (o sócio mais bem colocado)
     else {
-      const c = await campeaoDoSabado(env, Date.parse(dia + 'T22:00:00-04:00') + 60000);
+      const c = await campeaoDoSabado(env, Date.parse(dia + 'T17:00:00-04:00') + 60000);
       if (c && c.aparelho) { campeao = { nome: c.nome, pontos: c.pontos, eu: idOk(id) && c.aparelho === id }; const i = l.findIndex(x => x.aparelho === c.aparelho); titulo = i >= 0 ? i + 1 : null; }
       quase = idOk(id) && !!l[0] && l[0].aparelho === id && !(c && c.aparelho === id);   // ficou em 1º sem ser sócio
     }
@@ -122,7 +122,7 @@ export async function avisosSabado(env, agora) {
   const d = manaus(agora), h = d.getUTCHours(), dia = diaM(agora), out = [];
   if (d.getUTCDay() === 6 && (h === 10 || h === 11) && semCopa(agora)) {
     const t = temaDoSabado(dia);
-    out.push({ chave: `sb:${dia}`, msg: { titulo: `Hoje é Sábado dos Torneios: ${t.nome}! 🏅`, texto: `Das 10h às 22h, toda partida online conta: vitória vale 3 e ${t.regra}. O sócio mais bem colocado vira o Campeão do Sábado.`, url: '/?abrir=ranking' }, para: 'todos', caixa: false });
+    out.push({ chave: `sb:${dia}`, msg: { titulo: `Hoje é Sábado dos Torneios: ${t.nome}! 🏅`, texto: `Das 10h às 17h, toda partida online conta: vitória vale 3 e ${t.regra}. O sócio mais bem colocado vira o Campeão do Sábado.`, url: '/?abrir=ranking' }, para: 'todos', caixa: false });
   }
   if (d.getUTCDay() === 0 && h >= 9 && h < 12) {
     const ontem = diaM(agora - DIA);

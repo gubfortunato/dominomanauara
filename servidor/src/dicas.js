@@ -31,7 +31,7 @@ export const DICAS = [
   { t: 'Cada mesa tem uma história', x: 'Ao trocar a mesa, toque em "Conheça a história das mesas": o Teatro, a Ponte, o Rio Solimões, o tucumã... cada uma conta um pedaço de Manaus.', u: '/' },
   { t: 'Quarta dos Amigos', x: 'Toda quarta, das 20h às 23h, a sua mesa com os amigos fica liberada: quem você chamar joga sem limite. Já combina com a turma!', u: '/?abrir=amigos' },
   { t: 'Sua estante de troféus', x: 'No Perfil fica a sua estante: troféus de bronze, prata e ouro com 100, 500 e 1.000. Na mesa online, toque no avatar de alguém pra ver a dele.', u: '/' },
-  { t: 'Sábado dos Torneios', x: 'Todo sábado, das 10h às 22h, tem torneio com tema: cada partida online conta ponto, e o sócio mais bem colocado vira Campeão do Sábado.', u: '/?abrir=ranking&apoio=dica' },
+  { t: 'Sábado dos Torneios', x: 'Todo sábado, das 10h às 17h, tem torneio com tema: cada partida online conta ponto, e o sócio mais bem colocado vira Campeão do Sábado.', u: '/?abrir=ranking&apoio=dica' },
   { t: 'Trocou de celular?', x: 'O plano e o progresso do sócio ficam guardados. No celular novo, o app acha o seu plano sozinho ou use o código em "Já sou sócio em outro aparelho".', u: socio('nuvem') },
   { t: 'Hall da Fama', x: 'Em Mais › Hall da Fama ficam os campeões da Calçada: Rei da semana, Campeão do Mês, Copa e Sábado. E quem está na disputa agora.', u: '/?abrir=campeoes' },
   { t: 'Treine de cabeça', x: 'No jogo offline, ligue o Modo torneio: 30 segundos por jogada e sem o contador das pontas. Ótimo treino pra mesa online.', u: '/' }

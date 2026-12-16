@@ -459,7 +459,7 @@ function msgSumido(env, agora) {
   const d = new Date(agora - 4 * 3600000), dow = d.getUTCDay(), dia = d.toISOString().slice(0, 10);
   let desafio = false; try { desafio = turmas.edicao(env).aberto; } catch (e) {}
   let sab = 'Fim de semana na calçada: a turma tá toda lá.';
-  try { if (!copaAgora(agora).ativa) sab = `Hoje tem o ${temaDoSabado(dia).nome}, até as 22h.`; } catch (e) {}
+  try { if (!copaAgora(agora).ativa) sab = `Hoje tem o ${temaDoSabado(dia).nome}, até as 17h.`; } catch (e) {}
   const semEvento = desafio ? 'Hoje às 21h tem a Hora do Desafio das Turmas.' : 'A turma do bairro tá te esperando.';
   const ev = ['Hoje tem Domingão da Calçada, até as 17h.', 'Hoje é Segunda é de Lei, das 20h às 23h.', 'Hoje tem Intervalo da Facul, das 20h às 23h.', 'Hoje é Quarta dos Amigos, das 20h às 23h.',
     semEvento, 'Hoje tem Sexta da Calçada, das 20h às 23h.', sab][dow];
