@@ -67,6 +67,11 @@ const QUADRO = { validade: 30 * 60000, guarda: 3 * 3600000, max: 80, renova: 5 *
 const SILENCIO = 50000;
 const TEMPO_SEGUIDOS = 3;   // 24/11 (sugestão de jogadores, aprovada pelo dono): 3 vezes seguidas sem jogar e um robô da turma assume a cadeira
 const CINCO_MS = 20000;   // 09/12 (regra das carroças): quem tirou 5 carroças tem 20 s para escolher; sem escolha, mistura de novo
+// 16/12 (jogador: "joguei fazendo branco pro parceiro, depois o jogo mudou minha pedra pra 3 dizendo que demorei"): o relógio do
+// celular chega atrasado (o tempo da internet na ida do aviso) e a jogada também leva um tempo para chegar; quem jogava no último
+// segundo do relógio dele chegava depois do fim aqui, e a turma já tinha jogado. O servidor espera mais um pouco depois do zero do
+// relógio que aparece (o relógio continua mostrando 30 s)
+const FOLGA_VEZ = 2500;
 const TEMPO_TOLERADO = 3;   // 03/11: quantas vezes por partida quem está conectado pode passar dos 30 s (08/12; eram 20 s) sem a partida deixar de contar
 const REACAO = { intervalo: 2000, porMinuto: 8, maior: 57 };   // 08/12: +2 frases do dono (eram até 55).   // 02/12: +5 falas do Luiz (eram até 50). 01/12: +4 falas de Natal (eram até 46). 25/11: +2 frases do dono (eram até 44). 24/11: 12 reações novas (eram até 33)   // reações: só o número de uma frase pronta, nunca texto              // sem sinal do celular há 50 s: conta como desconectado
 const VIDA = 24 * 60 * 60 * 1000;    // a mesa some 24 h depois da última ação
@@ -1880,7 +1885,7 @@ export class Mesa {
       let espera;
       if (c.bot) espera = tem ? this.roboEspera(G, p) : this.T.passe;   // 03/12: o robô pensa como gente (pensaRobo)
       else if (!tem) espera = this.T.semPedra;
-      else espera = Math.max(0, m.turnoDesde + this.limiteVez(p) - agora);   // 3.41: 20 s; 18/11: 10 s para quem está sem conexão
+      else espera = Math.max(0, m.turnoDesde + this.limiteVez(p) + FOLGA_VEZ - agora);   // 3.41: 20 s; 18/11: 10 s para quem está sem conexão
       m.proximo = m.turnoEm = agora + espera + (extra || 0);
       // 28/10: quem ficou sem conexão: confere quando passar o tempo (o robô da turma entra no lugar). Só agenda se
       // ainda vai passar, ou se tem mais alguém conectado (senão não há troca e o alarme ficaria batendo à toa)
@@ -1969,7 +1974,7 @@ export class Mesa {
     if (!moves.length) { applyPass(G, p); await this.depoisDaAcao(null); return this.reacaoDosRobos(); }
     // 3.41: passou dos 20 s (em qualquer mesa online, não só no modo torneio), o robô joga pela pessoa (e pede o ponto)
     const limite = this.limiteVez(p);   // 18/11: 10 s se a pessoa está sem conexão
-    if (agora - m.turnoDesde >= limite - 50) {
+    if (agora - m.turnoDesde >= limite + FOLGA_VEZ - 50) {   // 16/12: a folga para a jogada do último segundo chegar
       // 03/11 (pedido do dono): quem está conectado e só passou do tempo perde a experiência daquela mão, mas a partida
       // continua valendo (ranking e bônus), até TEMPO_TOLERADO vezes na partida. Quem caiu ou saiu: como antes.
       this.contarTempo(this.conectado(p) ? 'esgotou' : 'sem_conexao');   // 03/12
