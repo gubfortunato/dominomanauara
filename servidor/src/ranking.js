@@ -242,6 +242,7 @@ export async function ranking(req, env, origin, h, url) {
   const eu = fora ? null : ap, reiAp = rei && rei.aparelho;
   const completo = !limitesValem(env) || (!!ap && await temPlano(env, ap));
   let reiFoto = null; if (rei) { try { reiFoto = (await fotosDe(env, [rei.aparelho])).get(rei.aparelho) || null; } catch (e) {} }
+  let reiF = false; if (rei) { try { const r = await env.DB.prepare('SELECT sx FROM perfil_sexo WHERE aparelho = ?').bind(rei.aparelho).first(); reiF = !!r && r.sx === 'f'; } catch (e) {} }   // 16/12: Rainha
   let camp = null; try { camp = await campeaoDoMes(env); } catch (e) {}   // 13/11: Campeão do Mês
   let campFoto = null; if (camp) { try { campFoto = (await fotosDe(env, [camp.aparelho])).get(camp.aparelho) || null; } catch (e) {} }
   const semana = await lista(env, p.sem, p.fimSem, eu, reiAp);
@@ -251,7 +252,7 @@ export async function ranking(req, env, origin, h, url) {
   const mes = completo ? mesL : { top: [], eu: mesL.eu, fim: p.fimMes, pontos: mesL.pontos, trancado: true, borrado: Math.min(TOP, mesL.top.length) };
   if (!completo) { semana.borrado = Math.max(0, Math.min(TOP, semana.top.length) - TOP_GRATIS); semana.top = semana.top.slice(0, TOP_GRATIS); semana.trancado = true; }
   return h.json({ semana, mes, fora, completo, topGratis: TOP_GRATIS,
-    rei: rei ? { nome: rei.nome, av: rei.av, nv: rei.nv, foto: reiFoto, eu: !!ap && ap === reiAp } : null, quaseRei: !!ap && REI.quase === ap,
+    rei: rei ? { nome: rei.nome, av: rei.av, nv: rei.nv, foto: reiFoto, eu: !!ap && ap === reiAp, f: reiF || undefined } : null, quaseRei: !!ap && REI.quase === ap,
     campeao: camp ? { nome: camp.nome, av: camp.av, nv: camp.nv, foto: campFoto, mes: camp.mes, eu: !!ap && ap === camp.aparelho } : null, quaseCampeao: !!ap && CAMP.quase === ap,
     regras: { pontosDesde: pontosDesde(env), ...PTS, roboPorDia: ROBO_POR_DIA, parPorDia: PAR_POR_DIA } }, 200, origin);
 }

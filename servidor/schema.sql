@@ -425,3 +425,8 @@ CREATE TABLE IF NOT EXISTS funil_uso (dia TEXT NOT NULL, passo TEXT NOT NULL, mo
 -- 03/12 (dono: reavaliar os 20 s da vez): quantas vezes o tempo acabou e o robô jogou por alguém, por dia (esgotou: conectado;
 -- sem_conexao: caiu; troca: 3 seguidas e o robô assumiu a cadeira). Sem quem e sem a mesa. 120 dias.
 CREATE TABLE IF NOT EXISTS tempo_uso (dia TEXT NOT NULL, k TEXT NOT NULL, n INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (dia, k));
+-- 16/12 (dono: "É rainha da calçada"): os avisos já guardados na caixa do app com "X é o Rei da Calçada!" passam para
+-- "a Rainha" quando a campeã daquela semana marcou Feminino no perfil (sem nomes aqui: confere pela tabela dos campeões)
+UPDATE caixa SET titulo = SUBSTR(titulo, 1, LENGTH(titulo) - LENGTH(' é o Rei da Calçada!')) || ' é a Rainha da Calçada!'
+  WHERE chave LIKE 'ev:%:rei' AND titulo LIKE '% é o Rei da Calçada!'
+  AND EXISTS (SELECT 1 FROM campeoes c JOIN perfil_sexo s ON s.aparelho = c.aparelho AND s.sx = 'f' WHERE c.tipo = 'semana' AND c.nome || ' é o Rei da Calçada!' = caixa.titulo);

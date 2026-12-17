@@ -538,6 +538,9 @@ const MANAUS_MS = 4 * 3600000;
 const diaManaus = t => new Date(t - MANAUS_MS).toISOString().slice(0, 10);
 const diaMesDe = t => { const d = new Date(t - MANAUS_MS); return String(d.getUTCDate()).padStart(2, '0') + '/' + String(d.getUTCMonth() + 1).padStart(2, '0'); };
 export const AVISO_REI = { titulo: 'Você é o Rei da Calçada!', texto: 'Você foi o 1º da semana. A coroa fica no seu avatar na mesa online até domingo. Bora defender?', url: '/?abrir=campeoes' };
+// 16/12 (dono: "É rainha da calçada"): quem marcou Feminino no perfil recebe o aviso no feminino, e o aviso para os outros também
+export const AVISO_RAINHA = { titulo: 'Você é a Rainha da Calçada!', texto: 'Você foi a 1ª da semana. A coroa fica no seu avatar na mesa online até domingo. Bora defender?', url: '/?abrir=campeoes' };
+async function ehFem(env, ap) { try { const r = await env.DB.prepare('SELECT sx FROM perfil_sexo WHERE aparelho = ?').bind(ap).first(); return !!r && r.sx === 'f'; } catch (e) { return false; } }
 export async function eventoDoDia(env, agora) {
   const hoje = diaManaus(agora);
   if (DATAS[hoje]) return { tipo: 'data', msg: Object.assign({ url: '/' }, DATAS[hoje]) };
@@ -545,7 +548,8 @@ export async function eventoDoDia(env, agora) {
   if (diaManaus(ed.inicio) === hoje) return { tipo: 'desafio', msg: { titulo: 'Começou o Desafio das Confrarias!', texto: `Até ${diaMesDe(ed.fim - 1)}, cada vitória online contra outra Turma vale ponto para a sua. Junte a turma.`, url: '/?abrir=turma' } };
   if (new Date(agora - MANAUS_MS).getUTCDay() === 1) {
     let rei = null; try { rei = await rk.reiDaSemana(env); } catch (e) {}
-    if (rei) return { tipo: 'rei', rei, msg: { titulo: `${rei.nome} é o Rei da Calçada!`, texto: 'Levou a coroa da semana e joga com ela na mesa online até domingo. Ganhe partidas online e a próxima pode ser sua.', url: '/?abrir=campeoes' } };   // 24/11: com o nome do Rei
+    const f = rei ? await ehFem(env, rei.aparelho) : false;
+    if (rei) return { tipo: 'rei', rei, f, msg: { titulo: `${rei.nome} é ${f ? 'a Rainha' : 'o Rei'} da Calçada!`, texto: 'Levou a coroa da semana e joga com ela na mesa online até domingo. Ganhe partidas online e a próxima pode ser sua.', url: '/?abrir=campeoes' } };   // 24/11: com o nome do Rei
   }
   return null;
 }
@@ -560,7 +564,7 @@ async function lembreteDaData(env, limite, agora) {
     // o Rei primeiro (todos os aparelhos dele que ligaram os lembretes), com o aviso dele
     const { results } = await env.DB.prepare(`SELECT a.id, a.endpoint, a.p256dh, a.auth FROM avisos a JOIN avisos_id i ON i.endpoint = a.endpoint
       WHERE i.aparelho = ? AND COALESCE(a.ultimo_envio, 0) < ? LIMIT 3`).bind(ev.rei.aparelho, inicio).all();
-    const r = await mandarPara(results || [], () => AVISO_REI, env);
+    const r = await mandarPara(results || [], () => ev.f ? AVISO_RAINHA : AVISO_REI, env);
     ok += r.ok; falhas += r.falhas; limite -= (results || []).length;
   }
   const { results } = ev.tipo === 'rei'
