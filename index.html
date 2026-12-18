@@ -6191,6 +6191,7 @@ const TURMA = 'a turma do bairro';
 // ---- Versões ----
 // A cada publicação: acrescente a nova versão no topo. O build usa este número e o celular de todo mundo se atualiza sozinho.
 const NOVIDADES = [
+  { v: '3.63.19', data: '17/12/2026', itens: ['Placar da Quinta: a folha sobe suave, já do tamanho certo. Antes ela subia com "Carregando…" e dava um solavanco quando o placar chegava.'] },
   { v: '3.63.18', data: '17/12/2026', itens: ['Ranking: o Placar da Quinta das Duplas aparece na aba Quinta, ao vivo das 20h às 23h e depois com o resultado até o Happy Hour de sexta.', 'Quinta das Duplas: a dupla sozinha na fila pode tocar em Jogar agora contra a turma do bairro. Os dois vão juntos para a mesa rápida (conta como mesa rápida e não entra no Placar da Quinta) e continuam na fila: se chegar outra dupla, vão para a disputa quando a partida acabar.'] },
   { v: '3.63.17', data: '17/12/2026', itens: ['Quinta das Duplas: o botão Entrar na Quinta das Duplas abre a escolha. Um cria a mesa da dupla e manda o número; o parceiro que recebeu o número entra por ali mesmo. Antes, o botão já criava uma mesa nova e não dava para digitar o número da mesa do parceiro.'] },
   { v: '3.63.16', data: '16/12/2026', itens: ['Mesa online: a jogada feita no último segundo do relógio vale. Com a internet lenta, ela chegava depois do fim no servidor e a turma já tinha jogado outra por você; agora o servidor espera um pouco mais depois do zero.'] },
@@ -21264,7 +21265,7 @@ try { if ('ResizeObserver' in window && $('#boardWrap')) new ResizeObserver(en =
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && screen === 'game' && G) requestAnimationFrame(() => { try { renderBoard(); } catch (e) {} }); });
 
 // ---- Começo ----
-const APP_BUILD = '3.63.18-054f750e';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
+const APP_BUILD = '3.63.19-9d7beeeb';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') saveGame(); });
 window.addEventListener('pagehide', saveGame);
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
@@ -24903,6 +24904,7 @@ renderSala = function () {
     $('#sqTx').textContent = j.pos ? `${j.mesas ? `${j.mesas} ${j.mesas === 1 ? 'mesa jogando' : 'mesas jogando'}. ` : ''}Quando chegar a vez de vocês, o app leva os dois para a mesa sozinho. Pode deixar o app aberto.`
       : j.fora ? (j.aberta === false ? 'A Quinta das Duplas é toda quinta, das 20h às 23h. Valeu, turma!' : 'Para entrar de novo, toque no cartão da Quinta no início e chame o seu parceiro.') : '';
     $('#sqSair').textContent = QN.fila ? 'Sair da fila' : 'Voltar ao início';
+    try { quintaPlacarBuscar(); } catch (e) {}   // 17/12: o placar já fica pronto para a folha subir inteira
     const so = !!(QN.fila && j.pos === 1 && j.duplas === 1 && !j.turma && !j.minhaTurma);   // 17/12: sozinhos na fila
     $('#sqTurma').hidden = !so; $('#sqTurmaTx').hidden = !so;
     if (so) $('#sqTx').textContent = 'Ainda não chegou outra dupla. Quando chegar, o app leva os dois para a mesa sozinho.';
@@ -24928,6 +24930,7 @@ renderSala = function () {
     };
     pinta(); QN.salaT = setInterval(pinta, 1000);
     $$('#salaMesa .sala-cad.vazia').forEach(c => { c.disabled = true; c.style.pointerEvents = 'none'; const t = c.querySelector('b'), sm = c.querySelector('small'); if (t) t.textContent = 'Próxima dupla'; if (sm) sm.textContent = 'Vem da fila'; });   // na Quinta ninguém troca de cadeira
+    try { quintaPlacarBuscar(); } catch (e) {}   // 17/12: o placar já fica pronto para a folha subir inteira
     if (!$('#salaQnPlacar')) { $('#salaFaltam').insertAdjacentHTML('afterend', '<button type="button" class="linkbtn" id="salaQnPlacar">Ver o Placar da Quinta</button>'); $('#salaQnPlacar').addEventListener('click', quintaPlacarAbrir); }
   } catch (e) {}
   return r;
@@ -24959,21 +24962,34 @@ receberOnline = function (m) {
   if (m && m.t === 'quinta') { quintaFimMsg(m); return; }
   return receberOnlineQuinta.apply(this, arguments);
 };
-async function quintaPlacarAbrir() {
-  const cab = '<div class="folha-alca" aria-hidden="true"></div><button type="button" class="folha-x" aria-label="Fechar">×</button><div class="qn-arte"><p class="eyebrow">Quinta das Duplas</p><h2 id="sheetTitle">Placar da Quinta</h2></div>';   // 16/12: as pedras ao lado do título
-  openSheet('quintaPlacar', cab + '<p class="note">Carregando…</p>'); track('quinta-placar');
-  const fx = $('#sheet .folha-x'); if (fx) fx.addEventListener('click', closeSheet);
-  let j = null; try { j = await (await fetch(CONFIG.api + '/quinta/placar?id=' + encodeURIComponent(meuId()), { cache: 'no-store' })).json(); } catch (e) {}
-  if (sheetKind !== 'quintaPlacar') return;
-  const l = (j && j.lista) || [], quando = j && !j.hoje && j.semana ? ` da quinta ${j.semana.slice(8, 10)}/${j.semana.slice(5, 7)}` : '';
-  const pl = n => `${n} ${n === 1 ? 'vitória' : 'vitórias'}`;
-  $('#sheet').innerHTML = cab.replace('Placar da Quinta', 'Placar da Quinta' + quando)
-    + (l.length ? `<ol class="qn-placar">${l.map(x => `<li${x.eu ? ' class="eu"' : ''}><span class="qp-pos">${x.pos}º</span>${rkRosto(x.av, x.nome)}<b>${esc(x.nome)}${x.eu ? ' (você)' : ''}</b><small>${pl(x.vitorias)} · melhor sequência: ${x.maxseq}</small></li>`).join('')}</ol>`
-      : `<p class="note">${j ? 'Nenhuma disputa vencida ainda. A sua dupla pode ser a primeira.' : 'Não deu para carregar agora. Tente de novo daqui a pouco.'}</p>`)
+// 17/12 (dono: "essa tela não está subindo suave, dá um solavanco"): a folha subia com "Carregando…" e crescia no meio da subida
+// quando a lista chegava. Agora ela sobe já com o placar (buscado antes, quando a fila ou o Ranking aparecem) ou, sem ele, com
+// o mesmo tamanho do placar vazio; a troca só acontece depois que a folha terminou de subir
+function quintaPlacarCorpo(j) {
+  const l = (j && j.lista) || [], pl = n => `${n} ${n === 1 ? 'vitória' : 'vitórias'}`;
+  return (l.length ? `<ol class="qn-placar">${l.map(x => `<li${x.eu ? ' class="eu"' : ''}><span class="qp-pos">${x.pos}º</span>${rkRosto(x.av, x.nome)}<b>${esc(x.nome)}${x.eu ? ' (você)' : ''}</b><small>${pl(x.vitorias)} · melhor sequência: ${x.maxseq}</small></li>`).join('')}</ol>`
+      : `<p class="note">${j ? 'Nenhuma disputa vencida ainda. A sua dupla pode ser a primeira.' : 'Carregando o placar da Quinta. Num instante a lista aparece aqui.'}</p>`)
     + (j && j.eu ? `<p class="note">Você: ${pl(j.eu.vitorias)} em ${j.eu.disputas} ${j.eu.disputas === 1 ? 'disputa' : 'disputas'} · melhor sequência: ${j.eu.maxseq}.</p>` : '')
     + '<p class="note">Conta as disputas vencidas e a maior sequência de vitórias seguidas. Recomeça a cada quinta.</p><button type="button" class="secondary" id="qpFechar" style="width:100%">Fechar</button>';
-  $('#qpFechar').addEventListener('click', closeSheet);
-  const fx2 = $('#sheet .folha-x'); if (fx2) fx2.addEventListener('click', closeSheet);
+}
+function quintaPlacarCab(j) {
+  const quando = j && !j.hoje && j.semana ? ` da quinta ${j.semana.slice(8, 10)}/${j.semana.slice(5, 7)}` : '';
+  return '<div class="qn-arte"><p class="eyebrow">Quinta das Duplas</p><h2 id="sheetTitle">Placar da Quinta' + quando + '</h2></div>';   // 16/12: as pedras ao lado do título
+}
+function quintaPlacarLigar() { const f = $('#qpFechar'); if (f) f.addEventListener('click', closeSheet); }   // a alça e o X vêm da folha
+async function quintaPlacarAbrir() {
+  const fresco = !!(QNP.j && Date.now() - QNP.em < 120000);
+  openSheet('quintaPlacar', quintaPlacarCab(fresco ? QNP.j : null) + quintaPlacarCorpo(fresco ? QNP.j : null)); track('quinta-placar');
+  quintaPlacarLigar();
+  if (fresco) return;
+  const abriuEm = Date.now();
+  let j = null; try { j = await (await fetch(CONFIG.api + '/quinta/placar?id=' + encodeURIComponent(meuId()), { cache: 'no-store' })).json(); QNP.j = j; QNP.em = Date.now(); } catch (e) {}
+  const falta = 340 - (Date.now() - abriuEm); if (falta > 0) await new Promise(r => setTimeout(r, falta));
+  if (sheetKind !== 'quintaPlacar') return;
+  const sh = $('#sheet'); if (!sh) return;
+  [...sh.children].forEach(e => { if (!e.matches('.folha-alca, .folha-x')) e.remove(); });   // a alça e o X ficam (sem piscar)
+  sh.insertAdjacentHTML('beforeend', quintaPlacarCab(j) + (j ? quintaPlacarCorpo(j) : quintaPlacarCorpo(null).replace('Carregando o placar da Quinta. Num instante a lista aparece aqui.', 'Não deu para carregar agora. Tente de novo daqui a pouco.')));
+  quintaPlacarLigar();
 }
 // ===== 08/12 (auditoria: "Bati!", o "+10" e o aviso de lance da mão ou da partida anterior continuavam na tela) =====
 // A cada mão nova (online e offline) e ao entrar numa mesa, a mesa começa limpa. E o balão que passou da hora (o celular
