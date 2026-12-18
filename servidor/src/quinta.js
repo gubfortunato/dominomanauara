@@ -117,7 +117,8 @@ export async function quintaTurma(o, b) {
     const q = await estado(o), agora = Date.now(), d = q.fila.find(x => x.ids.includes(id));
     if (!d) return { erro: 'fila' };
     if (d.turma && agora - d.turma.t < TURMA_SALA) return { codigo: d.turma.codigo };
-    if (q.fila.length > 1) return { erro: 'tem-dupla' };
+    // 17/12 (dono: "não conseguimos nem ter a opção de jogar com a turma do bairro"): vale para quem está esperando na fila,
+    // sozinho ou não (se desse para casar com outra dupla, a fila já teria chamado)
     d.turma = { codigo: sala, por: id, t: agora }; d.jogando = agora;
     await o.ctx.storage.put('qq', q);
     return { codigo: sala };

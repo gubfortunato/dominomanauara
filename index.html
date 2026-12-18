@@ -6192,6 +6192,7 @@ const TURMA = 'a turma do bairro';
 // ---- Versões ----
 // A cada publicação: acrescente a nova versão no topo. O build usa este número e o celular de todo mundo se atualiza sozinho.
 const NOVIDADES = [
+  { v: '3.63.23', data: '17/12/2026', itens: ['Sala da dupla (Quinta das Duplas e mesa rápida em dupla): o parceiro que chega já senta na frente de quem criou a mesa.', 'Quinta das Duplas: o botão Jogar agora contra a turma do bairro aparece para qualquer dupla esperando na fila, não só quando ela está sozinha.'] },
   { v: '3.63.22', data: '17/12/2026', itens: ['Início: a borda dourada do cartão da Quinta das Duplas fica por dentro do cartão, do mesmo tamanho dos outros cartões.'] },
   { v: '3.63.21', data: '17/12/2026', itens: ['Início: o cartão da Quinta das Duplas ganhou a borda dourada do Placar da Quinta.'] },
   { v: '3.63.20', data: '17/12/2026', itens: ['Ranking: o placar de cada evento fica só até começar o próximo. O resultado da Quarta dos Amigos sai às 20h de quinta, quando começa a Quinta das Duplas.', 'Ranking: na hora da Quinta das Duplas, a aba Quinta vem primeiro, em destaque, e o convite fica "Convidar amigos pra Quinta".'] },
@@ -21269,7 +21270,7 @@ try { if ('ResizeObserver' in window && $('#boardWrap')) new ResizeObserver(en =
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && screen === 'game' && G) requestAnimationFrame(() => { try { renderBoard(); } catch (e) {} }); });
 
 // ---- Começo ----
-const APP_BUILD = '3.63.22-830d0e15';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
+const APP_BUILD = '3.63.23-99fb1cfa';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') saveGame(); });
 window.addEventListener('pagehide', saveGame);
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
@@ -24878,7 +24879,7 @@ async function quintaTurmaJogar() {
   if (j && j.codigo && String(j.codigo) !== sala) { QN.turmaFoi = String(j.codigo); sairDaMesa(); ON.vista = null; conectar(String(j.codigo)); show('sala'); renderSala(); return; }   // o parceiro tocou primeiro
   if (!j || j.erro) {
     sairDaMesa(); quintaFilaAbrir(null);
-    toast(j && j.erro === 'tem-dupla' ? 'Chegou outra dupla na fila: a disputa da Quinta já vai começar.' : 'Não deu agora. Tente de novo.');
+    toast(j && (j.erro === 'tem-dupla' || j.erro === 'fila') ? 'Chegou outra dupla: a disputa da Quinta já vai começar.' : 'Não deu agora. Tente de novo.');
   }
 }
 async function quintaSairDaFila() {
@@ -24911,9 +24912,9 @@ renderSala = function () {
       : j.fora ? (j.aberta === false ? 'A Quinta das Duplas é toda quinta, das 20h às 23h. Valeu, turma!' : 'Para entrar de novo, toque no cartão da Quinta no início e chame o seu parceiro.') : '';
     $('#sqSair').textContent = QN.fila ? 'Sair da fila' : 'Voltar ao início';
     try { quintaPlacarBuscar(); } catch (e) {}   // 17/12: o placar já fica pronto para a folha subir inteira
-    const so = !!(QN.fila && j.pos === 1 && j.duplas === 1 && !j.turma && !j.minhaTurma);   // 17/12: sozinhos na fila
+    const so = !!(QN.fila && j.pos >= 1 && !j.turma && !j.minhaTurma);   // 17/12: esperando na fila (o dono: "caso a gente queira")
     $('#sqTurma').hidden = !so; $('#sqTurmaTx').hidden = !so;
-    if (so) $('#sqTx').textContent = 'Ainda não chegou outra dupla. Quando chegar, o app leva os dois para a mesa sozinho.';
+    if (so && j.duplas === 1) $('#sqTx').textContent = 'Ainda não chegou outra dupla. Quando chegar, o app leva os dois para a mesa sozinho.';
     $('#scrSala').classList.remove('para-quinta', 'para-dupla');
     return;
   }

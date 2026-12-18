@@ -1106,6 +1106,9 @@ export class Mesa {
     const m = this.m, gd = m.guarda && m.guarda.ate > Date.now() ? m.guarda.p : -1;   // 08/12: a cadeira guardada para o parceiro da dupla
     const livre = i => (!m.cad[i] || m.cad[i].bot) && i !== gd;
     if (lado != null) { const i = [1, 2, 3, 0].find(i => i % 2 === lado && livre(i)); if (i != null) return i; }   // 17/11
+    // 17/12 (dono: "quando eu e o meu parceiro entramos na mesa pra jogar em dupla, ele não começa posicionado na minha frente"):
+    // na sala da dupla (mesa rápida em dupla e Quinta das Duplas), quem chega senta na frente de quem criou
+    if (m.paraDupla && lado == null) { const d = m.cad.findIndex(c => c && !c.bot && c.id === m.dono), f = d >= 0 ? (d + 2) % 4 : 2; if (livre(f)) return f; }
     return [1, 2, 3, 0].find(livre);
   }
   // Mesa rápida: a turma do bairro vai chegando em momentos sorteados da espera (ex.: faltando 15, 12 e 7 s),
