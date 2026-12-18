@@ -6191,6 +6191,7 @@ const TURMA = 'a turma do bairro';
 // ---- Versões ----
 // A cada publicação: acrescente a nova versão no topo. O build usa este número e o celular de todo mundo se atualiza sozinho.
 const NOVIDADES = [
+  { v: '3.63.20', data: '17/12/2026', itens: ['Ranking: o placar de cada evento fica só até começar o próximo. O resultado da Quarta dos Amigos sai às 20h de quinta, quando começa a Quinta das Duplas.', 'Ranking: na hora da Quinta das Duplas, a aba Quinta vem primeiro, em destaque, e o convite fica "Convidar amigos pra Quinta".'] },
   { v: '3.63.19', data: '17/12/2026', itens: ['Placar da Quinta: a folha sobe suave, já do tamanho certo. Antes ela subia com "Carregando…" e dava um solavanco quando o placar chegava.'] },
   { v: '3.63.18', data: '17/12/2026', itens: ['Ranking: o Placar da Quinta das Duplas aparece na aba Quinta, ao vivo das 20h às 23h e depois com o resultado até o Happy Hour de sexta.', 'Quinta das Duplas: a dupla sozinha na fila pode tocar em Jogar agora contra a turma do bairro. Os dois vão juntos para a mesa rápida (conta como mesa rápida e não entra no Placar da Quinta) e continuam na fila: se chegar outra dupla, vão para a disputa quando a partida acabar.'] },
   { v: '3.63.17', data: '17/12/2026', itens: ['Quinta das Duplas: o botão Entrar na Quinta das Duplas abre a escolha. Um cria a mesa da dupla e manda o número; o parceiro que recebeu o número entra por ali mesmo. Antes, o botão já criava uma mesa nova e não dava para digitar o número da mesa do parceiro.'] },
@@ -15823,7 +15824,7 @@ async function quartaPlacarBuscar() {
 // começar o próximo evento: o Happy Hour de sexta às 17h (quem não é sócio) ou a Sexta da Calçada às 20h (sócio)
 function quartaResultado(t) {
   const d = manausDe(t || Date.now()), dw = d.getUTCDay(), h = d.getUTCHours();
-  return (dw === 3 && h >= 23) || dw === 4 || (dw === 5 && h < 17);   // 15/12: o Happy Hour (17h) agora é para todos
+  return (dw === 3 && h >= 23) || (dw === 4 && h < 20);   // 17/12 (dono: "o placar de quarta precisa sair quando iniciar a Quinta das Duplas. Isso serve pra todos os eventos"): até quinta 20h
 }
 // 24/11 (o dono: "pode fazer"): o mesmo para a Segunda (até quarta 20h) e a Sexta (até sábado 10h, quando começa o torneio)
 function segundaResultado(t) { const d = manausDe(t || Date.now()), dw = d.getUTCDay(), h = d.getUTCHours(); return (dw === 1 && h >= 23) || (dw === 2 && h < 20); }   // 01/12: até terça 20h (o Intervalo da Facul)
@@ -21265,7 +21266,7 @@ try { if ('ResizeObserver' in window && $('#boardWrap')) new ResizeObserver(en =
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && screen === 'game' && G) requestAnimationFrame(() => { try { renderBoard(); } catch (e) {} }); });
 
 // ---- Começo ----
-const APP_BUILD = '3.63.19-9d7beeeb';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
+const APP_BUILD = '3.63.20-6a76368b';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') saveGame(); });
 window.addEventListener('pagehide', saveGame);
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
@@ -23023,6 +23024,7 @@ function conviteGancho(tipo) {
   switch (tipo) {
     case 'sexta': return [ag(sxAgora()) ? 'Tá rolando a Sexta da Calçada, até as 23h!' : 'Hoje tem Sexta da Calçada, das 20h às 23h!', 'sexta'];
     case 'quarta': return [ag(quaAgora()) ? 'Hoje é Quarta dos Amigos, até as 23h!' : 'Hoje é Quarta dos Amigos, das 20h às 23h!', 'quarta'];
+    case 'quinta': return [ag(qnAgora()) ? 'Tá rolando a Quinta das Duplas, até as 23h. Bora ser minha dupla?' : 'Hoje tem Quinta das Duplas, das 20h às 23h. Bora ser minha dupla?', 'quinta'];   // 17/12
     case 'segunda': return [`Hoje é Segunda é de Lei: ${ag(sgAgora()) ? 'até as 23h' : 'das 20h às 23h'}, cada vitória online vale no Placar da Segunda!`, 'segunda'];
     case 'sabado': { const t = sbTema(); return [`Hoje é Sábado dos Torneios: ${t.nome}, ${ag(sbAgora()) ? 'até as 17h' : 'das 10h às 17h'}!`, 'sabado']; }
     case 'domingo': return [`Hoje é Domingão da Calçada, ${ag(dmAgora()) ? 'até as 17h' : 'das 8h às 17h'}!`, 'domingo'];
@@ -23034,7 +23036,7 @@ function conviteGancho(tipo) {
 }
 function conviteTextoEvento(tipo) { const [g, ref] = conviteGancho(tipo); return `${g}\n${CONVITE_JOGO} Entra pelo link e joga comigo: https://dominomanauara.com.br/?ref=${ref}`; }
 function convidarEvento(tipo) { window.open('https://wa.me/?text=' + encodeURIComponent(conviteTextoEvento(tipo)), '_blank', 'noopener'); }
-const CONVITE_PARA = { sexta: 'pra Sexta', quarta: 'pra Quarta', segunda: 'pra Segunda', sabado: 'pro torneio', domingo: 'pro Domingão', hh: 'pro Happy Hour', copa: 'pra Copa', ranking: 'pro ranking' };
+const CONVITE_PARA = { sexta: 'pra Sexta', quarta: 'pra Quarta', quinta: 'pra Quinta', segunda: 'pra Segunda', sabado: 'pro torneio', domingo: 'pro Domingão', hh: 'pro Happy Hour', copa: 'pra Copa', ranking: 'pro ranking' };
 const conviteHTML = t => `${TURMA_IC}<span><b>Convidar amigos ${CONVITE_PARA[t] || 'pro jogo'}</b><small>Chame quem ainda não joga: a mensagem explica o jogo e leva o link.</small></span>`;
 // no início: logo abaixo do(s) cartão(ões) do evento
 function evConviteTipo() {
@@ -23078,7 +23080,7 @@ function rnkConvitePintar() {
     b.addEventListener('click', () => { track('convite-evento-' + b.dataset.t + '-ranking'); convidarEvento(b.dataset.t); });
   }
   const vis = id => { const el = $('#' + id); return !!el && !el.hidden; };
-  const t = RNK.seg === 'hoje' ? (vis('sbPlacar') ? 'sabado' : vis('sgPlacar') ? 'segunda' : vis('sxPlacar') ? 'sexta' : vis('qaPlacar') ? 'quarta' : vis('ivPlacar') ? 'intervalo' : vis('hhPlacar') ? 'hh' : 'ranking') : RNK.seg === 'copa' ? 'copa' : 'ranking';
+  const t = RNK.seg === 'hoje' ? (vis('sbPlacar') ? 'sabado' : vis('sgPlacar') ? 'segunda' : vis('sxPlacar') ? 'sexta' : vis('qnPlacar') ? 'quinta' : vis('qaPlacar') ? 'quarta' : vis('ivPlacar') ? 'intervalo' : vis('hhPlacar') ? 'hh' : 'ranking') : RNK.seg === 'copa' ? 'copa' : 'ranking';
   if (b.dataset.t !== t) { b.dataset.t = t; b.innerHTML = conviteHTML(t); }
 }
 const rnkAbasPintarCv = rnkAbasPintar;
@@ -23968,6 +23970,7 @@ const EV_RNK = [
   { ag: () => ivAgora(), placar: 'ivPlacar', aba: 'Intervalo' },
   { ag: () => hhAgora(), placar: 'hhPlacar', aba: 'Happy Hour' },
   { ag: () => quaAgora(), placar: 'qaPlacar', aba: 'Quarta' },
+  { ag: () => menorDeIdade() ? null : qnAgora(), placar: 'qnPlacar', aba: 'Quinta' },   // 17/12: Quinta das Duplas (só maiores de 18)
   { ag: () => sxAgora(), placar: 'sxPlacar', aba: 'Sexta' },
   { ag: () => sbAgora(), placar: 'sbPlacar', aba: 'Sábado' },
 ];
