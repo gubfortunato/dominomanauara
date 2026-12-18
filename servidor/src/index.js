@@ -713,7 +713,14 @@ export default {
       if (url.pathname === '/quinta/entrar' && req.method === 'POST') return await quintaEntrarRota(req, env, origin);
       if (url.pathname === '/quinta/status' && req.method === 'GET') {
         const id = String(url.searchParams.get('id') || '');
-        const r = await env.MESA.get(env.MESA.idFromName('quinta')).fetch('https://mesa/quinta/status?id=' + encodeURIComponent(id));
+        const r = await env.MESA.get(env.MESA.idFromName('quinta')).fetch('https://mesa/quinta/status?id=' + encodeURIComponent(id) + (url.searchParams.get('jogando') === '1' ? '&jogando=1' : ''));
+        return json(await r.json(), 200, origin);
+      }
+      if (url.pathname === '/quinta/turma' && req.method === 'POST') {   // 17/12: a dupla sozinha na fila joga com a turma enquanto espera
+        let b = null; try { b = await req.json(); } catch (e) {}
+        if (!/^[a-z0-9-]{8,40}$/i.test(String((b && b.id) || '')) || !/^\d{5}$/.test(String((b && b.sala) || ''))) return json({ erro: 'dados' }, 400, origin);
+        if (await bloqueado(env, b.id)) return json({ erro: 'bloqueado' }, 403, origin);
+        const r = await env.MESA.get(env.MESA.idFromName('quinta')).fetch('https://mesa/quinta/turma', { method: 'POST', body: JSON.stringify({ id: b.id, sala: b.sala }) });
         return json(await r.json(), 200, origin);
       }
       if (url.pathname === '/quinta/sair' && req.method === 'POST') {

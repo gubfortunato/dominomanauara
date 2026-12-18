@@ -3363,6 +3363,15 @@ body.jogo-noite.jogo-quarta #scrGame{--bg:#14241d;--bg-2:#1e3329;--muted:#bccdc1
 #scrRanking #sxPlacar .sxp-tit small,#sxPlacar .sxp-tit small{font-size:14px;white-space:normal;color:#e3d6f5}
 #qaPlacar::before{height:auto;aspect-ratio:5/2;margin:-16px -18px 4px;border-radius:16px 16px 0 0;background:url(quarta/ranking.webp) center/cover no-repeat}   /* 16/12: o quadro pintado */
 #qaPlacar.ev-destaque::before{margin:-18px -18px 4px}
+/* 17/12: o Placar da Quinta no Ranking: as duas pedras pintadas, o título no vão à esquerda (o mesmo padrão dos outros) */
+.qn-placar-r{position:relative;background:#0e2526;box-shadow:0 0 0 1px rgba(200,230,220,.16),0 8px 24px rgba(0,0,0,.25);border:0;padding:16px 18px;--fg:#eef3ee;--muted:#a9c3bd;color:var(--fg)}
+#qnPlacar::before{content:'';display:block;height:auto;aspect-ratio:5/2;margin:-16px -18px 4px;border-radius:16px 16px 0 0;background:url(quinta/ranking.webp) center/cover no-repeat}
+#qnPlacar.ev-destaque::before{margin:-18px -18px 4px}
+#scrRanking #qnPlacar .sxp-tit,#qnPlacar .sxp-tit{position:absolute;top:0;left:0;width:56%;aspect-ratio:1.4;box-sizing:border-box;padding:10px 6px 12px 18px;margin:0;flex-direction:column;justify-content:center;align-items:flex-start;gap:6px}
+#scrRanking #qnPlacar .sxp-tit b,#qnPlacar .sxp-tit b{font-family:var(--font-display);font-weight:400;font-size:min(31px,7.4vw);line-height:1.06;color:#f3efe2;text-wrap:balance}
+#scrRanking #qnPlacar .sxp-tit small,#qnPlacar .sxp-tit small{font-size:14px;white-space:normal;color:#a9c3bd}
+.qn-placar-r li{background:rgba(238,243,238,.06)}.qn-placar-r li.eu{box-shadow:inset 0 0 0 1.5px #e9c46a}
+.qn-placar-r .sxp-nome{white-space:normal;line-height:1.2}
 #sgPlacar::before{height:auto;aspect-ratio:1100/409;margin:-14px -16px 2px;border-radius:16px 16px 0 0;background:url(segunda/ranking.webp) center/cover no-repeat}   /* 16/12: o carimbo e o selo (antes, o neon) */
 #sgPlacar.ev-destaque::before{margin:-18px -18px 2px}
 /* 17/11 (pedido do dono): Sábado dos Torneios = a ilustração da mesa que dá nome ao torneio e a medalha 🏅 (o título é do sócio) */
@@ -3596,7 +3605,7 @@ html.leve .rvl{opacity:1;translate:none;scale:none}
 #scrRanking #rkCard > .rk-cab{display:none}
 #scrRanking #rkMeu{order:-1}
 #scrRanking:not([data-seg="semana"]):not([data-seg="mes"]) #rkCard,#scrRanking:not([data-seg="copa"]) #csCard,#scrRanking:not([data-seg="turmas"]) #dcCard,
-#scrRanking:not([data-seg="hoje"]) #sxPlacar,#scrRanking:not([data-seg="hoje"]) #qaPlacar,#scrRanking:not([data-seg="hoje"]) #sgPlacar{display:none}
+#scrRanking:not([data-seg="hoje"]) #sxPlacar,#scrRanking:not([data-seg="hoje"]) #qaPlacar,#scrRanking:not([data-seg="hoje"]) #sgPlacar,#scrRanking:not([data-seg="hoje"]) #qnPlacar{display:none}
 /* na Calçada, o resumo: os 3 primeiros (na noite de evento, os do placar ao vivo) e o botão para a aba */
 .rk-resumo{gap:8px}
 .rr-ol{list-style:none;margin:0;padding:0;display:grid;gap:6px}
@@ -6182,6 +6191,7 @@ const TURMA = 'a turma do bairro';
 // ---- Versões ----
 // A cada publicação: acrescente a nova versão no topo. O build usa este número e o celular de todo mundo se atualiza sozinho.
 const NOVIDADES = [
+  { v: '3.63.18', data: '17/12/2026', itens: ['Ranking: o Placar da Quinta das Duplas aparece na aba Quinta, ao vivo das 20h às 23h e depois com o resultado até o Happy Hour de sexta.', 'Quinta das Duplas: a dupla sozinha na fila pode tocar em Jogar agora contra a turma do bairro. Os dois vão juntos para a mesa rápida (conta como mesa rápida e não entra no Placar da Quinta) e continuam na fila: se chegar outra dupla, vão para a disputa quando a partida acabar.'] },
   { v: '3.63.17', data: '17/12/2026', itens: ['Quinta das Duplas: o botão Entrar na Quinta das Duplas abre a escolha. Um cria a mesa da dupla e manda o número; o parceiro que recebeu o número entra por ali mesmo. Antes, o botão já criava uma mesa nova e não dava para digitar o número da mesa do parceiro.'] },
   { v: '3.63.16', data: '16/12/2026', itens: ['Mesa online: a jogada feita no último segundo do relógio vale. Com a internet lenta, ela chegava depois do fim no servidor e a turma já tinha jogado outra por você; agora o servidor espera um pouco mais depois do zero.'] },
   { v: '3.63.15', data: '16/12/2026', itens: ['Rainha da Calçada: quando a campeã da semana marcou Feminino no perfil, o aviso diz "é a Rainha da Calçada" (para todos e para ela: "Você é a Rainha da Calçada"). O aviso de 14/12 que já está nas notificações também foi corrigido.', 'Quarta dos Amigos: os risquinhos de giz do placar já aparecem parados no lugar certo, sem dar uma mexida no começo.', 'Eventos: o fundo vai até as bordas da tela, por baixo da barra do relógio, na Calçada e na mesa (antes ficava uma faixa sem a arte em cima e dos lados).'] },
@@ -21254,7 +21264,7 @@ try { if ('ResizeObserver' in window && $('#boardWrap')) new ResizeObserver(en =
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && screen === 'game' && G) requestAnimationFrame(() => { try { renderBoard(); } catch (e) {} }); });
 
 // ---- Começo ----
-const APP_BUILD = '3.63.17-49488dbe';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
+const APP_BUILD = '3.63.18-054f750e';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') saveGame(); });
 window.addEventListener('pagehide', saveGame);
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
@@ -22727,7 +22737,7 @@ const RNK = { seg: 'semana', auto: true, pedido: false, assin: '' };
 function rnkSegs() {
   const vis = id => { const el = $('#' + id); return !!el && !el.hidden; };
   const l = [{ id: 'semana', nome: 'Semana' }, { id: 'mes', nome: 'Mês' }];
-  const ev = vis('sbPlacar') ? ['Sábado', SBP.j] : vis('sgPlacar') ? ['Segunda', SGP.j] : vis('sxPlacar') ? ['Sexta', SXP.j] : vis('qaPlacar') ? ['Quarta', QAP.j] : vis('ivPlacar') ? ['Intervalo', IVP.j] : vis('hhPlacar') ? ['Happy Hour', HHP.j] : null;
+  const ev = vis('sbPlacar') ? ['Sábado', SBP.j] : vis('sgPlacar') ? ['Segunda', SGP.j] : vis('sxPlacar') ? ['Sexta', SXP.j] : vis('qnPlacar') ? ['Quinta', { aoVivo: qnAgora() === 'agora' }] : vis('qaPlacar') ? ['Quarta', QAP.j] : vis('ivPlacar') ? ['Intervalo', IVP.j] : vis('hhPlacar') ? ['Happy Hour', HHP.j] : null;
   if (ev) l.push({ id: 'hoje', nome: ev[0], vivo: !!(ev[1] && ev[1].aoVivo) });
   if (vis('csCard')) l.push({ id: 'copa', nome: 'Copa' });
   if (vis('dcCard')) l.push({ id: 'turmas', nome: 'Turmas' });
@@ -22752,6 +22762,38 @@ function rnkPlacares() {
   if (sxAgora() === 'agora' || sextaResultado()) sextaPlacarDesenhar(); else if ($('#sxPlacar')) $('#sxPlacar').hidden = true;   // 24/11: até sábado 10h
   if (quaAgora() === 'agora' || quartaResultado()) quartaPlacarDesenhar(); else if ($('#qaPlacar')) $('#qaPlacar').hidden = true;   // 18/11: até o próximo evento
   if ((dw === 1 && h >= 20) || segundaResultado()) segundaPlacarDesenhar(); else if ($('#sgPlacar')) $('#sgPlacar').hidden = true;   // 24/11: até quarta 20h
+  try { if (!menorDeIdade() && (qnAgora() === 'agora' || quintaResultado2())) quintaPlacarRank(); else if ($('#qnPlacar')) $('#qnPlacar').hidden = true; } catch (e) {}   // 17/12: Quinta das Duplas
+}
+// 17/12 (dono: "o ranking de quinta não tá aparecendo"): o Placar da Quinta no Ranking, como o dos outros eventos: ao vivo na Quinta
+// (20h às 23h) e depois o resultado até o próximo evento (o Happy Hour de sexta, às 17h)
+function quintaResultado2(t) { const d = manausDe(t || Date.now()), dw = d.getUTCDay(), h = d.getUTCHours(); return (dw === 4 && h >= 23) || (dw === 5 && h < 17); }
+const QNP = { em: 0, j: null };
+async function quintaPlacarBuscar() {
+  if (!CONFIG.api || Date.now() - QNP.em < 55000) return QNP.j;
+  QNP.em = Date.now();
+  try { QNP.j = await (await fetch(CONFIG.api + '/quinta/placar?id=' + encodeURIComponent(meuId()), { cache: 'no-store' })).json(); } catch (e) {}
+  return QNP.j;
+}
+function quintaPlacarRank() {
+  const cab = $('#rnkAncora'); if (!cab) return;
+  let box = $('#qnPlacar');
+  const pinta = j => {
+    const vivo = qnAgora() === 'agora', l = ((j && j.lista) || []).slice(0, 10);
+    if (!j || (!vivo && !l.length)) { if (box) box.hidden = true; return; }
+    if (!box || !box.isConnected) box = $('#qnPlacar'); $$('#qnPlacar').forEach((e, i) => { if (i) e.remove(); });
+    if (!box) { cab.insertAdjacentHTML('afterend', '<section class="sx-placar qn-placar-r" id="qnPlacar" aria-label="Quinta das Duplas"></section>'); box = $('#qnPlacar'); }
+    else if (box.previousElementSibling !== cab) cab.insertAdjacentElement('afterend', box);
+    box.hidden = false;
+    const sem = j.semana || '', d = sem ? sem.slice(8, 10) + '/' + sem.slice(5, 7) : '', pl = n => `${n} ${n === 1 ? 'vitória' : 'vitórias'}`;
+    const lin = l.map(x => `<li${x.eu ? ' class="eu"' : ''}><span class="sxp-pos">${x.pos}º</span><span class="sxp-nome">${esc(x.nome)}${x.maxseq > 1 ? `<small class="qa-galos"> · ${x.maxseq} seguidas</small>` : ''}</span><span class="sxp-n">${pl(x.vitorias)}</span></li>`).join('');
+    const htmlNovo = `<p class="sxp-tit"><b>Quinta das Duplas</b><small>${vivo ? '<span class="vivo-ponto vivo-ponto-p" aria-hidden="true"></span>ao vivo' : 'resultado de ' + d}</small></p>`
+      + (lin ? `<ol>${lin}</ol>` : `<p class="sxp-vazio">Nenhuma disputa vencida ainda. A primeira dupla que vencer aparece aqui.</p>`)
+      + (j.eu && !l.some(x => x.eu) ? `<p class="sxp-eu">Você: ${pl(j.eu.vitorias)} em ${j.eu.disputas} ${j.eu.disputas === 1 ? 'disputa' : 'disputas'}</p>` : '')
+      + '<p class="sxp-eu">Conta as disputas vencidas entre duplas de gente, das 20h às 23h. Recomeça a cada quinta.</p>';
+    if (box.dataset.h !== htmlNovo) { box.innerHTML = htmlNovo; box.dataset.h = htmlNovo; }
+  };
+  pinta(QNP.j);
+  quintaPlacarBuscar().then(pinta);
 }
 function rnkAtualizar(forcar) {
   try { rkBuscar(forcar); } catch (e) {}
@@ -24788,19 +24830,49 @@ function quintaFilaAbrir(j) {
 async function quintaFilaTique(j0) {
   if (!QN.fila) { clearInterval(QN.t); return; }
   let j = j0 || null;
-  if (!j) { try { j = await (await fetch(CONFIG.api + '/quinta/status?id=' + encodeURIComponent(meuId()), { cache: 'no-store' })).json(); } catch (e) { return; } }
+  if (!j) { try { j = await (await fetch(CONFIG.api + '/quinta/status?id=' + encodeURIComponent(meuId()) + (quintaJogandoTurma() ? '&jogando=1' : ''), { cache: 'no-store' })).json(); } catch (e) { return; } }
   if (!QN.fila || !j) return;
   QN.j = j;
   if (j.codigo) {   // chegou a vez: a mesa da Quinta
     QN.fila = false; clearInterval(QN.t); track('quinta-mesa');
     if (navigator.vibrate) try { navigator.vibrate([60, 40, 60]); } catch (e) {}
     toast('Chegou a vez de vocês. Entrando na mesa da Quinta…');
+    let saiu = false; try { if (ON.ativo && ON.cod && ON.cod !== String(j.codigo)) { sairDaMesa(); saiu = true; } } catch (e) {}   // 17/12: saindo da partida com a turma (já acabou)
     ON.vista = null; conectar(String(j.codigo));
-    if (screen !== 'game') show('sala');
+    if (saiu || screen !== 'game') show('sala');
     renderSala(); return;
+  }
+  // 17/12: o parceiro tocou em "Jogar agora contra a turma do bairro": vai para a sala da dupla dele
+  if (j.turma && QN.turmaFoi !== j.turma && !(ON.ativo && ON.cod === String(j.turma))) {
+    QN.turmaFoi = j.turma; track('quinta-turma-parceiro');
+    toast('Seu parceiro chamou para jogar com a turma do bairro. Entrando…');
+    try { if (ON.ativo && ON.cod) sairDaMesa(); } catch (e) {}
+    ON.vista = null; conectar(String(j.turma)); show('sala'); renderSala(); return;
   }
   if (j.fora) { QN.fila = false; clearInterval(QN.t); QN.mostrarFim = true; }
   if (screen === 'sala') renderSala();
+}
+// 17/12 (dono: "se a dupla quiser jogar logo e não tiver parceiros, dar a opção de jogar com a turma do bairro contra eles"): a dupla
+// sozinha na fila joga na mesa rápida, os dois juntos (gasta como a mesa rápida; não conta no Placar da Quinta). Ela continua
+// na fila: se chegar outra dupla, a fila espera a partida acabar e leva os dois para a disputa.
+function quintaJogandoTurma() {
+  try {
+    if (!(ON.ativo && ON.cod) || (ON.vista && ON.vista.quinta)) return false;
+    return !(G && G.phase === 'handEnd' && G.result && G.result.matchWinner != null);   // a partida acabou: a fila pode chamar
+  } catch (e) { return false; }
+}
+async function quintaTurmaJogar() {
+  if (QN.turmaCriando || !QN.fila) return;
+  QN.turmaCriando = true; track('quinta-turma');
+  try { ON.duplaPedido = true; await criarMesa(); } catch (e) {} finally { ON.duplaPedido = false; QN.turmaCriando = false; }
+  if (!(ON.ativo && ON.cod)) return;   // não criou (o limite da mesa rápida, a internet): o aviso já apareceu
+  const sala = String(ON.cod);
+  let j = null; try { j = await (await fetch(CONFIG.api + '/quinta/turma', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ id: meuId(), sala }) })).json(); } catch (e) {}
+  if (j && j.codigo && String(j.codigo) !== sala) { QN.turmaFoi = String(j.codigo); sairDaMesa(); ON.vista = null; conectar(String(j.codigo)); show('sala'); renderSala(); return; }   // o parceiro tocou primeiro
+  if (!j || j.erro) {
+    sairDaMesa(); quintaFilaAbrir(null);
+    toast(j && j.erro === 'tem-dupla' ? 'Chegou outra dupla na fila: a disputa da Quinta já vai começar.' : 'Não deu agora. Tente de novo.');
+  }
 }
 async function quintaSairDaFila() {
   QN.fila = false; clearInterval(QN.t); track('quinta-sair-fila');
@@ -24812,10 +24884,13 @@ async function quintaSairDaFila() {
   ref.insertAdjacentHTML('afterend', `<div class="sala-quinta" id="salaQuinta" hidden>
     <p class="sq-k">Quinta das Duplas</p><p class="sq-pos" id="sqPos"></p><p class="note sq-tx" id="sqTx"></p>
     <ul class="sq-regras"><li>Dupla contra dupla, melhor de 3, cada partida até 100.</li><li>Quem ganha fica na mesa; quem perde volta para o fim da fila.</li><li>Sem robôs. Sair da partida, ou cair e não voltar em 60 s, é W.O.</li></ul>
+    <button type="button" class="primary sq-turma" id="sqTurma" hidden>Jogar agora contra a turma do bairro</button>
+    <p class="note sq-turma-tx" id="sqTurmaTx" hidden>Vocês dois juntos na mesa rápida enquanto esperam. Conta como mesa rápida e não entra no Placar da Quinta. Se chegar outra dupla, vocês vão para a disputa quando a partida acabar.</p>
     <button type="button" class="linkbtn" id="sqPlacar">Ver o Placar da Quinta</button>
     <button type="button" class="secondary" id="sqSair">Sair da fila</button></div>`);
   $('#sqSair').addEventListener('click', () => { QN.mostrarFim = false; if (QN.fila) quintaSairDaFila(); else show('home'); });
   $('#sqPlacar').addEventListener('click', quintaPlacarAbrir);
+  $('#sqTurma').addEventListener('click', quintaTurmaJogar);
 })();
 const renderSalaQuinta = renderSala;
 renderSala = function () {
@@ -24828,6 +24903,9 @@ renderSala = function () {
     $('#sqTx').textContent = j.pos ? `${j.mesas ? `${j.mesas} ${j.mesas === 1 ? 'mesa jogando' : 'mesas jogando'}. ` : ''}Quando chegar a vez de vocês, o app leva os dois para a mesa sozinho. Pode deixar o app aberto.`
       : j.fora ? (j.aberta === false ? 'A Quinta das Duplas é toda quinta, das 20h às 23h. Valeu, turma!' : 'Para entrar de novo, toque no cartão da Quinta no início e chame o seu parceiro.') : '';
     $('#sqSair').textContent = QN.fila ? 'Sair da fila' : 'Voltar ao início';
+    const so = !!(QN.fila && j.pos === 1 && j.duplas === 1 && !j.turma && !j.minhaTurma);   // 17/12: sozinhos na fila
+    $('#sqTurma').hidden = !so; $('#sqTurmaTx').hidden = !so;
+    if (so) $('#sqTx').textContent = 'Ainda não chegou outra dupla. Quando chegar, o app leva os dois para a mesa sozinho.';
     $('#scrSala').classList.remove('para-quinta', 'para-dupla');
     return;
   }

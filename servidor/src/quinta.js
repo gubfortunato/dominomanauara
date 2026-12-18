@@ -28,10 +28,18 @@ const mesaDO = (o, cod) => o.env.MESA.get(o.env.MESA.idFromName(cod));
 // um pedido de cada vez (como a fila da mesa rápida)
 export function quintaVez(o, fn) { const vez = (o.qVez || Promise.resolve()).then(fn); o.qVez = vez.catch(() => {}); return vez; }
 
+// 17/12 (dono: "se a dupla quiser jogar logo e não tiver parceiros, dar a opção de jogar com a turma do bairro contra eles"): a dupla
+// sozinha na fila pode jogar na mesa rápida, os dois juntos, enquanto espera. Enquanto ela está jogando (o celular avisa a cada
+// consulta), a fila não a chama: quando a partida acaba, ela vai para a disputa da Quinta.
+const TURMA_JOGANDO = 15000, TURMA_SALA = 180000;
+const ocupada = (d, agora) => !!d.jogando && agora - d.jogando < TURMA_JOGANDO;
 function statusDe(q, id) {
   const c = q.onde[id]; if (c) return { codigo: c.codigo };
   const i = q.fila.findIndex(d => d.ids.includes(id));
-  if (i >= 0) return { pos: i + 1, duplas: q.fila.length, mesas: Object.keys(q.mesas).length };
+  if (i >= 0) {
+    const d = q.fila[i], t = d.turma && Date.now() - d.turma.t < TURMA_SALA ? d.turma : null;
+    return { pos: i + 1, duplas: q.fila.length, mesas: Object.keys(q.mesas).length, turma: t && t.por !== id ? t.codigo : undefined, minhaTurma: t && t.por === id ? t.codigo : undefined };
+  }
   return { fora: true, mesas: Object.keys(q.mesas).length };
 }
 function limpar(q, agora) {
@@ -47,7 +55,7 @@ async function casar(o, q) {
   const bloq = (a, b) => (q.encontros[encontro(a, b)] || 0) > agora - QUINTA.revanche;
   for (const [cod, me] of Object.entries(q.mesas)) {
     if (!me.livre || !me.reis) continue;
-    const i = q.fila.findIndex(d => !bloq(d.k, me.reis));
+    const i = q.fila.findIndex(d => !bloq(d.k, me.reis) && !ocupada(d, agora));   // 17/12: quem está jogando com a turma termina a partida
     if (i < 0) continue;
     const d = q.fila[i];
     let r = null; try { r = await mesaDO(o, cod).fetch('https://mesa/quinta/desafiantes', { method: 'POST', body: JSON.stringify({ pess: d.pess }) }); } catch (e) {}
@@ -56,7 +64,7 @@ async function casar(o, q) {
   }
   while (q.fila.length >= 2 && Object.keys(q.mesas).length < QUINTA.mesas) {
     let par = null;
-    for (let i = 0; i < q.fila.length && !par; i++) for (let j = i + 1; j < q.fila.length && !par; j++) if (!bloq(q.fila[i].k, q.fila[j].k)) par = [i, j];
+    for (let i = 0; i < q.fila.length && !par; i++) for (let j = i + 1; j < q.fila.length && !par; j++) if (!bloq(q.fila[i].k, q.fila[j].k) && !ocupada(q.fila[i], agora) && !ocupada(q.fila[j], agora)) par = [i, j];
     if (!par) break;
     const a = q.fila[par[0]], b = q.fila[par[1]];
     let ok = null;
@@ -93,9 +101,27 @@ export async function quintaEntrar(o, b) {
     return statusDe(q, pess[0].id);
   });
 }
-export async function quintaStatus(o, id) {
+export async function quintaStatus(o, id, jogando) {
+  if (jogando && idOk(id)) {   // 17/12: a dupla está jogando com a turma: a fila espera a partida acabar
+    await quintaVez(o, async () => { const q = await estado(o), d = q.fila.find(x => x.ids.includes(id)); if (d) { d.jogando = Date.now(); await o.ctx.storage.put('qq', q); } });
+  }
   const q = await estado(o);
   return Object.assign(idOk(id) ? statusDe(q, id) : { fora: true }, { aberta: quintaValendo(o.env) });
+}
+// 17/12: a dupla sozinha na fila vai jogar com a turma: guarda a sala da dupla para o parceiro entrar (o primeiro que tocou vale)
+export async function quintaTurma(o, b) {
+  return quintaVez(o, async () => {
+    const id = String((b && b.id) || ''), sala = String((b && b.sala) || '');
+    if (!idOk(id) || !/^\d{5}$/.test(sala)) return { erro: 'dados' };
+    if (!quintaValendo(o.env)) return { erro: 'fechada' };
+    const q = await estado(o), agora = Date.now(), d = q.fila.find(x => x.ids.includes(id));
+    if (!d) return { erro: 'fila' };
+    if (d.turma && agora - d.turma.t < TURMA_SALA) return { codigo: d.turma.codigo };
+    if (q.fila.length > 1) return { erro: 'tem-dupla' };
+    d.turma = { codigo: sala, por: id, t: agora }; d.jogando = agora;
+    await o.ctx.storage.put('qq', q);
+    return { codigo: sala };
+  });
 }
 export async function quintaSair(o, id) {
   return quintaVez(o, async () => { const q = await estado(o); q.fila = q.fila.filter(d => !d.ids.includes(String(id || ''))); await o.ctx.storage.put('qq', q); return { ok: true }; });

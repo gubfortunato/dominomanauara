@@ -26,7 +26,7 @@ import { intervaloValendo, anotarIntervalo, INTERVALO_ALVO } from './intervalo.j
 import { hhValendo, anotarHH } from './hh.js';   // 16/12: Placar do Happy Hour
 import { sabadoValendo, anotarSabado, campeaoDoSabado } from './sabado.js';   // 17/11: Sábado dos Torneios   // 17/11: Segunda é de Lei
 import { sextaValendo, anotarSexta } from './sexta.js';
-import { QUINTA, quintaValendo, chaveDupla, quintaAlarme, quintaEntrar, quintaStatus, quintaSair, quintaResultado, quintaFechou } from './quinta.js';   // 08/12: Quinta das Duplas   // 13/11: Placar da Sexta   // 12/11: Quarta dos Amigos
+import { QUINTA, quintaValendo, chaveDupla, quintaAlarme, quintaEntrar, quintaStatus, quintaSair, quintaResultado, quintaFechou, quintaTurma } from './quinta.js';   // 08/12: Quinta das Duplas   // 13/11: Placar da Sexta   // 12/11: Quarta dos Amigos
 // 3.38.2: na Calçada, apelido que o filtro passou a barrar (de quem entrou antes) aparece como "Jogador"
 const nomeVisivel = c => !c.bot && nomeOfensivo(c.nome) ? 'Jogador' : c.nome;
 
@@ -207,7 +207,8 @@ export class Mesa {
     if (url.pathname === '/fila' && req.method === 'POST') return this.naFila(await req.json());
     // 08/12: Quinta das Duplas (a fila é a Mesa de nome "quinta"; cada mesa da Quinta é uma Mesa com m.quinta)
     if (url.pathname === '/quinta/entrar' && req.method === 'POST') return Response.json(await quintaEntrar(this, await req.json()));
-    if (url.pathname === '/quinta/status') return Response.json(await quintaStatus(this, url.searchParams.get('id')));
+    if (url.pathname === '/quinta/status') return Response.json(await quintaStatus(this, url.searchParams.get('id'), url.searchParams.get('jogando') === '1'));
+    if (url.pathname === '/quinta/turma' && req.method === 'POST') return Response.json(await quintaTurma(this, await req.json()));   // 17/12
     if (url.pathname === '/quinta/sair' && req.method === 'POST') return Response.json(await quintaSair(this, (await req.json()).id));
     if (url.pathname === '/quinta/resultado' && req.method === 'POST') return Response.json(await quintaResultado(this, await req.json()));
     if (url.pathname === '/quinta/fechou' && req.method === 'POST') return Response.json(await quintaFechou(this, await req.json()));
