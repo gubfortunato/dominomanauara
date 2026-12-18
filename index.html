@@ -3700,6 +3700,7 @@ body.jogo-noite.jogo-qn{background:radial-gradient(90% 26% at 50% 0%,rgba(233,19
 body.jogo-noite.jogo-qn #scrGame{--bg:#0f2627;--bg-2:#163638;--muted:#a9c6c1;--line:rgba(234,250,247,.16)}
 .calc-sexta.calc-qn{grid-template-columns:minmax(0,1fr) auto;background:linear-gradient(135deg,#1f6f6a,#0b2e2b);color:#eafaf7;box-shadow:0 0 0 1px rgba(79,163,156,.5),0 8px 24px rgba(11,46,43,.3)}   /* 15/12: a Quinta na Calçada */
 .calc-sexta.calc-qn .cs-relogio b{color:#bff3ea}.calc-sexta.calc-qn .cs-jogar{background:#eafaf7;color:#0b2e2b}   /* 08/12: Quinta das Duplas (a cor da dupla) */
+#scrSala.qn-escolha .sala-seguro,#scrSala.qn-escolha #salaPlano{display:none}   /* 17/12: na escolha da Quinta (sem robôs), sem a frase da turma do bairro */
 #scrSala.para-quinta #salaConvite,#scrSala.para-quinta #salaDupla,#scrSala.para-quinta #salaComecar,#scrSala.para-quinta #salaSozinho{display:none!important}
 .sala-quinta{display:grid;gap:12px;padding:18px 16px;border-radius:18px;background:var(--bg-2);box-shadow:0 0 0 1px var(--line);text-align:center}
 .sala-quinta[hidden]{display:none}
@@ -6181,6 +6182,7 @@ const TURMA = 'a turma do bairro';
 // ---- Versões ----
 // A cada publicação: acrescente a nova versão no topo. O build usa este número e o celular de todo mundo se atualiza sozinho.
 const NOVIDADES = [
+  { v: '3.63.17', data: '17/12/2026', itens: ['Quinta das Duplas: o botão Entrar na Quinta das Duplas abre a escolha. Um cria a mesa da dupla e manda o número; o parceiro que recebeu o número entra por ali mesmo. Antes, o botão já criava uma mesa nova e não dava para digitar o número da mesa do parceiro.'] },
   { v: '3.63.16', data: '16/12/2026', itens: ['Mesa online: a jogada feita no último segundo do relógio vale. Com a internet lenta, ela chegava depois do fim no servidor e a turma já tinha jogado outra por você; agora o servidor espera um pouco mais depois do zero.'] },
   { v: '3.63.15', data: '16/12/2026', itens: ['Rainha da Calçada: quando a campeã da semana marcou Feminino no perfil, o aviso diz "é a Rainha da Calçada" (para todos e para ela: "Você é a Rainha da Calçada"). O aviso de 14/12 que já está nas notificações também foi corrigido.', 'Quarta dos Amigos: os risquinhos de giz do placar já aparecem parados no lugar certo, sem dar uma mexida no começo.', 'Eventos: o fundo vai até as bordas da tela, por baixo da barra do relógio, na Calçada e na mesa (antes ficava uma faixa sem a arte em cima e dos lados).'] },
   { v: '3.63.14', data: '16/12/2026', itens: ['Quarta dos Amigos: os risquinhos de giz do placar ficam parados. Antes, eles pulavam de um lado para o outro durante a partida.', 'Ranking: o placar da quarta aparece com o nome certo, Quarta dos Amigos.', 'Calçada: saiu o resumo do ranking da tela.', 'Botões de chamar a turma e os amigos sem a palavra WhatsApp ("Chamar a turma", "Convidar os amigos", "Chamar meu parceiro").'] },
@@ -21252,7 +21254,7 @@ try { if ('ResizeObserver' in window && $('#boardWrap')) new ResizeObserver(en =
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && screen === 'game' && G) requestAnimationFrame(() => { try { renderBoard(); } catch (e) {} }); });
 
 // ---- Começo ----
-const APP_BUILD = '3.63.16-0601d4cc';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
+const APP_BUILD = '3.63.17-49488dbe';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') saveGame(); });
 window.addEventListener('pagehide', saveGame);
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
@@ -24727,9 +24729,46 @@ function quintaComecar() {
   if (!profile || profile.idade === 'menor') { toast('A Quinta das Duplas é para maiores de 18.'); return; }
   if (QN.fila) { quintaFilaAbrir(null); return; }
   if (mesaGuardada() && !ON.ativo) { voltarMesa(); return; }
-  track('quinta-dupla'); show('sala'); ON.duplaPedido = 'quinta';
-  Promise.resolve(criarMesa()).finally(() => { ON.duplaPedido = false; });
+  // 17/12 (dono: "quando clico pra entrar na Quinta das Duplas ele já cria a mesa e não me dá a opção de digitar o código de uma
+  // mesa já criada pelo meu parceiro"): o botão abre a escolha: criar a mesa da dupla ou entrar com o número que o parceiro mandou
+  track('quinta-escolha'); QN.escolha = true; show('sala'); renderSala();
 }
+(function () {
+  const b = $('#salaCriar'); if (!b) return;
+  b.removeEventListener('click', criarMesa);
+  b.addEventListener('click', () => {
+    if (!(QN.escolha && screen === 'sala')) { criarMesa(); return; }
+    track('quinta-dupla'); ON.duplaPedido = 'quinta';
+    Promise.resolve(criarMesa()).finally(() => { ON.duplaPedido = false; });
+  });
+})();
+const showQnEsc = show;
+show = function (n) { if (n !== 'sala') QN.escolha = false; return showQnEsc.apply(this, arguments); };
+const QN_TX = { lead: 'Um de vocês cria a mesa da dupla e manda o número para o outro. Quem recebeu o número entra por aqui.',
+  lab: 'Meu parceiro já criou: número da mesa', bt: 'Criar a mesa da dupla' };
+const renderSalaQnEsc = renderSala;
+renderSala = function () {
+  const r = renderSalaQnEsc.apply(this, arguments);
+  try {
+    if (screen !== 'sala') return r;
+    if (ON.ativo && ON.cod) QN.escolha = false;
+    const ent = $('#salaEntrada'), q = !!(QN.escolha && ent && !ent.hidden);
+    $('#scrSala').classList.toggle('qn-escolha', q);
+    const lead = ent && ent.querySelector('.sala-lead'), lab = ent && ent.querySelector('label[for="salaCodigo"]'), b = $('#salaCriar');
+    if (q) {
+      if (lead) { if (lead.dataset.orig == null) lead.dataset.orig = lead.textContent; lead.textContent = QN_TX.lead; }
+      if (lab) { if (lab.dataset.orig == null) lab.dataset.orig = lab.textContent; lab.textContent = QN_TX.lab; }
+      if (b && !b.disabled) { b.textContent = QN_TX.bt; b.classList.add('primary'); b.classList.remove('secondary'); }
+      const l = $('#salaLimite'); if (l) l.hidden = true;   // a Quinta é livre: o limite de 1 mesa por dia não vale aqui
+      $('#salaTitulo').textContent = 'Quinta das Duplas';
+    } else {
+      if (lead && lead.dataset.orig != null && lead.textContent === QN_TX.lead) lead.textContent = lead.dataset.orig;
+      if (lab && lab.dataset.orig != null && lab.textContent === QN_TX.lab) lab.textContent = lab.dataset.orig;
+      if (b && b.textContent === QN_TX.bt) b.textContent = 'Criar uma mesa';
+    }
+  } catch (e) {}
+  return r;
+};
 // quem criou a sala da dupla da Quinta: o parceiro sentou, a dupla entra na fila (o servidor avisa o parceiro)
 async function quintaEntrarFila() {
   const sala = ON.cod; if (!sala) return;
