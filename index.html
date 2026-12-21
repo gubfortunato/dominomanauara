@@ -1766,6 +1766,7 @@ html[data-theme="dark"] .sala-dupla{background:linear-gradient(180deg,#2f9a9f,#1
 .dc-faixa{margin:2px 0 10px;padding:9px 12px;border-radius:12px;background:color-mix(in srgb,var(--glow) 14%,var(--bg));border:1px solid color-mix(in srgb,var(--glow) 45%,var(--line));font-size:14.5px;line-height:1.35;color:var(--ink)}
 .dc-socio{display:inline;padding:0;margin:0 0 0 4px;border:0;background:none;min-height:0;font:inherit;font-weight:800;color:inherit;text-decoration:underline;width:auto}
 .dc-faixa.quente{background:linear-gradient(90deg,#b3261e,#e0662a);border-color:#f3a35e;color:#fff6e6}
+.dc-faixa.campea,.tc-faixa.campea{background:linear-gradient(90deg,#8a5612,#c98a2a);border-color:#f3c063;color:#fff8de}   /* 21/12: a campeã no resultado final */
 .dc-ol{list-style:none;margin:0;padding:0;display:grid;gap:6px}
 .dc-li{display:grid;grid-template-columns:30px 34px minmax(0,1fr) auto;align-items:center;gap:10px;padding:9px 10px;border-radius:14px;background:var(--bg);border:1px solid var(--line)}
 .dc-li.p1{background:color-mix(in srgb,#f3c063 22%,var(--bg));border-color:color-mix(in srgb,#f3c063 70%,var(--line))}
@@ -6192,6 +6193,7 @@ const TURMA = 'a turma do bairro';
 // ---- Versões ----
 // A cada publicação: acrescente a nova versão no topo. O build usa este número e o celular de todo mundo se atualiza sozinho.
 const NOVIDADES = [
+  { v: '3.63.24', data: '21/12/2026', itens: ['Desafio das Confrarias: o resultado final agora aparece depois do encerramento. No Início, na aba Ranking (Turmas) e na folha da Turma ficam a campeã, o pódio, a posição da sua Turma e o resultado completo, até o fim do ano.'] },
   { v: '3.63.23', data: '17/12/2026', itens: ['Sala da dupla (Quinta das Duplas e mesa rápida em dupla): o parceiro que chega já senta na frente de quem criou a mesa.', 'Quinta das Duplas: o botão Jogar agora contra a turma do bairro aparece para qualquer dupla esperando na fila, não só quando ela está sozinha.'] },
   { v: '3.63.22', data: '17/12/2026', itens: ['Início: a borda dourada do cartão da Quinta das Duplas fica por dentro do cartão, do mesmo tamanho dos outros cartões.'] },
   { v: '3.63.21', data: '17/12/2026', itens: ['Início: o cartão da Quinta das Duplas ganhou a borda dourada do Placar da Quinta.'] },
@@ -14272,6 +14274,11 @@ function desafioAgora() {
   const d = diaManaus(), mmdd = d.slice(5);
   return { ano: +d.slice(0, 4), aberto: mmdd >= '11-01' && mmdd <= '12-20', antes: mmdd < '11-01', depois: mmdd > '12-20', ranking: [], campeas: [] };
 }
+// 21/12 (dono: "o desafio das confrarias terminou e não mostrou o placar do resultado final"): depois de 20/12, o Desafio
+// sumia do Ranking (aba Turmas) e do Início virava uma linha de texto. Agora o resultado final fica à vista (campeã, pódio,
+// a posição da sua Turma e o ranking completo) até o fim do ano: em 1º/1 o servidor já passa para a edição seguinte
+const dcResultadoFinal = d => !!(d && d.depois && (d.ranking || []).length);
+const dcCampea = d => d && d.campeas && d.campeas[0] && d.campeas[0].ano === d.ano ? d.campeas[0] : null;
 const nomeTurma = n => /^turma\b/i.test(String(n || '').trim()) ? n : 'Turma ' + n;   // "Turma do Bar" não vira "Turma Turma do Bar"
 const estrelas = t => t ? ' ' + (t >= 3 ? '🏆' : '') + '★'.repeat(Math.min(t, 6)) : '';
 const pts = n => `${n} ${n === 1 ? 'ponto' : 'pontos'}`;
@@ -14428,6 +14435,7 @@ function dcFalta(t, d) {
   alvo.insertAdjacentHTML('afterend', `<button type="button" class="card wood turma-card" id="turmaCard" hidden>
     <span class="ck">Desafio das Confrarias · 1º/11 a 20/12</span><span class="ct" id="turmaCardT">Monte a sua Turma</span><span class="cd" id="turmaCardD"></span></button>`);
   $('#turmaCard').addEventListener('click', e => {
+    if (dcResultadoFinal(desafioAgora()) && !TM.info) { track('desafio-resultado-inicio'); abrirRankingConfrarias(); return; }   // 21/12: sem Turma, o toque abre o resultado completo
     if (e.target.closest('.tc-vivo')) { track('desafio-vivo-inicio'); irAba('calcada'); setTimeout(() => { const c = $('#calcDcVivo'); if (c && !c.hidden) c.scrollIntoView({ block: 'start', behavior: 'smooth' }); }, 450); return; }   // 17/11: os confrontos voltaram para a Calçada   // 10/11
     abrirTurma();
   });
@@ -14439,23 +14447,26 @@ function desenharCartaoTurma() {
   try { desenharDesafioCalcada(); } catch (e) {}
   if (card.hidden) return;
   // 04/11 (dono): com o Desafio valendo, o cartão mostra a Turma, o ranking das 3 primeiras e a chamada (no lugar de sempre)
-  const destaque = !!d.aberto;
+  const fim = !d.aberto && dcResultadoFinal(d), campF = fim ? dcCampea(d) : null;   // 21/12: o resultado final no lugar de sempre
+  const destaque = !!d.aberto || fim;
   card.classList.toggle('destaque', destaque);
   if (destaque) {
     const top = (d.ranking || []).slice(0, 3);
-    card.setAttribute('aria-label', t ? `Desafio das Confrarias: ${nomeTurma(t.nome)}. ${turmaSozinha(t, d) ? 'Só você na Turma: chamar a turma' : 'Desafiar outra Turma'}` : 'Desafio das Confrarias: montar a sua Turma');
-    card.innerHTML = `<span class="tc-cab"><span class="tc-ic" aria-hidden="true"><svg viewBox="0 0 48 48"><defs><linearGradient id="tcOuro" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff3c4"/><stop offset=".45" stop-color="#f3c063"/><stop offset="1" stop-color="#b47519"/></linearGradient><linearGradient id="tcOuro2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#eab552"/><stop offset="1" stop-color="#8a5612"/></linearGradient></defs><path d="M14 11.5H8v3.2c0 5 3.6 8.6 8.4 9" fill="none" stroke="url(#tcOuro2)" stroke-width="3.2" stroke-linecap="round"/><path d="M34 11.5h6v3.2c0 5-3.6 8.6-8.4 9" fill="none" stroke="url(#tcOuro2)" stroke-width="3.2" stroke-linecap="round"/><path d="M12.8 6.5h22.4v10c0 7.4-5 12.8-11.2 12.8S12.8 23.9 12.8 16.5z" fill="url(#tcOuro)" stroke="#8a5612" stroke-width="1"/><path d="M16.8 9.8v6.6c0 3.3 1.3 6.1 3.4 7.6" fill="none" stroke="rgba(255,255,255,.75)" stroke-width="2" stroke-linecap="round"/><path d="M24 11.6l1.6 3.2 3.5.5-2.5 2.5.6 3.5-3.2-1.7-3.2 1.7.6-3.5-2.5-2.5 3.5-.5z" fill="#fff8de"/><path d="M21.4 29h5.2l-.9 5.6h-3.4z" fill="url(#tcOuro2)"/><rect x="16" y="34.4" width="16" height="4.2" rx="1.2" fill="url(#tcOuro)" stroke="#8a5612" stroke-width=".8"/><rect x="12.5" y="38.4" width="23" height="5.6" rx="1.6" fill="#4e2c0e" stroke="#d29a35" stroke-width="1.1"/></svg></span><span class="tc-tit"><span class="ct">Desafio das Confrarias</span><span class="tc-sub">${t ? esc(nomeTurma(t.nome)) + esc(estrelas(t.titulos)) : 'Monte a sua Turma'}</span></span><span class="tc-ate">até 20/12</span></span>
-      ${t ? `<span class="tc-pts"><b>${t.pontos}</b> ${t.pontos === 1 ? 'ponto' : 'pontos'}${t.pos ? ` · ${t.pos}º lugar` : ''}</span>${turmaSozinha(t, d) ? '<span class="tc-solo">👥 Só você na Turma: chame mais 1 para pontuar</span>' : ''}`
+    card.setAttribute('aria-label', fim ? `Desafio das Confrarias: resultado final de ${d.ano}${campF ? `. Campeã: ${nomeTurma(campF.nome)}, com ${pts(campF.pontos)}` : ''}` : t ? `Desafio das Confrarias: ${nomeTurma(t.nome)}. ${turmaSozinha(t, d) ? 'Só você na Turma: chamar a turma' : 'Desafiar outra Turma'}` : 'Desafio das Confrarias: montar a sua Turma');
+    card.innerHTML = `<span class="tc-cab"><span class="tc-ic" aria-hidden="true"><svg viewBox="0 0 48 48"><defs><linearGradient id="tcOuro" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff3c4"/><stop offset=".45" stop-color="#f3c063"/><stop offset="1" stop-color="#b47519"/></linearGradient><linearGradient id="tcOuro2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#eab552"/><stop offset="1" stop-color="#8a5612"/></linearGradient></defs><path d="M14 11.5H8v3.2c0 5 3.6 8.6 8.4 9" fill="none" stroke="url(#tcOuro2)" stroke-width="3.2" stroke-linecap="round"/><path d="M34 11.5h6v3.2c0 5-3.6 8.6-8.4 9" fill="none" stroke="url(#tcOuro2)" stroke-width="3.2" stroke-linecap="round"/><path d="M12.8 6.5h22.4v10c0 7.4-5 12.8-11.2 12.8S12.8 23.9 12.8 16.5z" fill="url(#tcOuro)" stroke="#8a5612" stroke-width="1"/><path d="M16.8 9.8v6.6c0 3.3 1.3 6.1 3.4 7.6" fill="none" stroke="rgba(255,255,255,.75)" stroke-width="2" stroke-linecap="round"/><path d="M24 11.6l1.6 3.2 3.5.5-2.5 2.5.6 3.5-3.2-1.7-3.2 1.7.6-3.5-2.5-2.5 3.5-.5z" fill="#fff8de"/><path d="M21.4 29h5.2l-.9 5.6h-3.4z" fill="url(#tcOuro2)"/><rect x="16" y="34.4" width="16" height="4.2" rx="1.2" fill="url(#tcOuro)" stroke="#8a5612" stroke-width=".8"/><rect x="12.5" y="38.4" width="23" height="5.6" rx="1.6" fill="#4e2c0e" stroke="#d29a35" stroke-width="1.1"/></svg></span><span class="tc-tit"><span class="ct">Desafio das Confrarias</span><span class="tc-sub">${t ? esc(nomeTurma(t.nome)) + esc(estrelas(t.titulos)) : 'Monte a sua Turma'}</span></span><span class="tc-ate">${fim ? 'resultado final' : 'até 20/12'}</span></span>
+      ${fim ? (campF ? `<span class="tc-faixa campea">🏆 Campeã de ${d.ano}: ${esc(nomeTurma(campF.nome))}, com ${pts(campF.pontos)}</span>` : '')
+          + (t ? `<span class="tc-pts">${t.pos ? `A sua terminou em <b>${t.pos}º</b> lugar, com <b>${t.pontos}</b> ${t.pontos === 1 ? 'ponto' : 'pontos'}` : `A sua fez <b>${t.pontos}</b> ${t.pontos === 1 ? 'ponto' : 'pontos'}`}</span>` : '')
+      : t ? `<span class="tc-pts"><b>${t.pontos}</b> ${t.pontos === 1 ? 'ponto' : 'pontos'}${t.pos ? ` · ${t.pos}º lugar` : ''}</span>${turmaSozinha(t, d) ? '<span class="tc-solo">👥 Só você na Turma: chame mais 1 para pontuar</span>' : ''}`
           : `<span class="tc-passos"><span><b>1</b>Junte os amigos numa Turma</span><span><b>2</b>Desafie outra Turma</span><span><b>3</b>Ganhou: +1 ponto</span></span>`}
-      ${(() => { const hr = dcHora(d); return hr.agora ? `<span class="tc-faixa hora agora">⏰ Hora do Desafio: até as ${hr.fim}h, vitória vale 1 ponto a mais</span>`
+      ${fim ? '' : (() => { const hr = dcHora(d); return hr.agora ? `<span class="tc-faixa hora agora">⏰ Hora do Desafio: até as ${hr.fim}h, vitória vale 1 ponto a mais</span>`
           : `<span class="tc-faixa hora">⏰ ${hr.antes ? 'Hoje' : 'Amanhã'}, ${hr.ini}h às ${hr.fim}h: Hora do Desafio, vitória vale +1</span>`; })()}
-      ${(() => { const x = dcDatas(d), ag = Date.now(), dias = Math.ceil((x.fim - ag) / 86400000), dobro = d.dobro || (ag >= x.dobroDesde && ag < x.fim);
+      ${fim ? '' : (() => { const x = dcDatas(d), ag = Date.now(), dias = Math.ceil((x.fim - ag) / 86400000), dobro = d.dobro || (ag >= x.dobroDesde && ag < x.fim);
         return `<span class="tc-faixa${dobro ? ' quente' : ''}">${dobro ? `Reta final: vitória com sócio vale ${x.mult} pontos · ${dias <= 1 ? 'último dia' : `faltam ${dias} dias`}` : `${dias === 1 ? 'Falta 1 dia' : `Faltam ${dias} dias`} · 🔥 de 14/12, vitória com sócio vale ${x.mult}`}</span>`; })()}
       ${top.length ? `<span class="tc-rank">${top.map(r => `<span class="tc-lin${t && r.nome === t.nome ? ' eu' : ''}"><i class="m${r.pos}">${r.pos}º</i>${brasao(r.nome, 24)}<span>${esc(nomeTurma(r.nome))}</span><em class="tc-hoje">${r.hoje ? `+${r.hoje} hoje` : ''}</em><b>${r.pontos}</b></span>`).join('')}</span>`
           : '<span class="tc-vazio">Nenhuma Turma pontuou ainda. A primeira vitória já vale o topo do ranking.</span>'}
-      ${(() => { const n = (typeof VIVO !== 'undefined' && VIVO.mesas || []).filter(v => v.desafio && v.desafio.ver && v.fase === 'jogo').length;
+      ${fim ? '' : (() => { const n = (typeof VIVO !== 'undefined' && VIVO.mesas || []).filter(v => v.desafio && v.desafio.ver && v.fase === 'jogo').length;
         return n ? `<span class="tc-vivo" role="link"><i aria-hidden="true"></i>${n === 1 ? '1 confronto ao vivo agora' : n + ' confrontos ao vivo agora'} · <b>Assistir</b></span>` : ''; })()}
-      <span class="tc-go">${t && t.renomeia ? 'Escolher o novo nome da Turma' : t && turmaSozinha(t, d) ? 'Chamar a turma' : t ? 'Desafiar outra Turma' : 'Montar a minha Turma'}</span>`;
+      <span class="tc-go">${fim ? 'Ver o resultado completo' : t && t.renomeia ? 'Escolher o novo nome da Turma' : t && turmaSozinha(t, d) ? 'Chamar a turma' : t ? 'Desafiar outra Turma' : 'Montar a minha Turma'}</span>`;
     return;
   }
   if (!$('#turmaCardT')) card.innerHTML = '<span class="ck">Desafio das Confrarias · 1º/11 a 20/12</span><span class="ct" id="turmaCardT"></span><span class="cd" id="turmaCardD"></span>';
@@ -14494,7 +14505,7 @@ function abrirTurma(codigo) {
 // 08/12 (dono: "mostrar o ranking completo das confrarias"): a lista inteira das Turmas que pontuaram, numa folha
 async function abrirRankingConfrarias() {
   const d0 = desafioAgora(), t = TM.info;
-  const cab = `<p class="eyebrow">Desafio das Confrarias</p><h2 id="sheetTitle">Ranking completo ${d0.ano || ''}</h2>`;
+  const cab = `<p class="eyebrow">Desafio das Confrarias</p><h2 id="sheetTitle">${d0.depois ? 'Resultado final' : 'Ranking completo'} ${d0.ano || ''}</h2>`;   // 21/12
   // 08/12 (dono, com vídeo: "bug do ranking quando sobe"): a folha subia pequena ("Carregando…") e dava um pulo até o tamanho
   // da lista. Agora ela já sobe do tamanho final, com as linhas em branco, e a lista entra no lugar delas
   openSheet('dcTodas', cab + '<p class="note">Carregando…</p><div class="dc-esq" aria-hidden="true">' + '<i></i>'.repeat(10) + '</div>'); const abriuEm = Date.now();
@@ -14518,7 +14529,8 @@ async function abrirRankingConfrarias() {
 document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-dc-todas]'); if (!b) return; e.preventDefault(); abrirRankingConfrarias(); });
 function rankingHTML(d, minha) {
   if (!d.ranking || !d.ranking.length) return d.antes ? '' : '<p class="note">Ninguém pontuou ainda.</p>';
-  return `<p class="tm-k">Ranking ${d.ano}</p>${d.aberto ? dcFaixa(d) : ''}${dcLista(d, minha, 10)}${d.total > 10 ? `<button type="button" class="linkbtn dc-todas" data-dc-todas="1">Ver o ranking completo · ${d.total} Turmas</button>` : ''}`;   // 10/11: a mesma lista da Calçada
+  const camp = d.depois ? dcCampea(d) : null;   // 21/12: depois de 20/12, o resultado final
+  return `<p class="tm-k">${d.depois ? 'Resultado final' : 'Ranking'} ${d.ano}</p>${d.aberto ? dcFaixa(d) : camp ? `<p class="dc-faixa campea">🏆 <b>Campeã de ${d.ano}: ${esc(nomeTurma(camp.nome))}</b>, com ${pts(camp.pontos)}</p>` : ''}${dcLista(d, minha, 10)}${d.total > 10 ? `<button type="button" class="linkbtn dc-todas" data-dc-todas="1">Ver o ranking completo · ${d.total} Turmas</button>` : ''}`;   // 10/11: a mesma lista da Calçada
 }
 // 10/11: na folha da Turma, o craque (quem mais trouxe pontos) e o confronto com a Turma rival
 function craquesRivalHTML(t, d) {
@@ -14563,7 +14575,7 @@ function desenharTurma() {
     // 11/11 (pedido do dono): Turma de 1 pessoa não pontua; o chamado para a turma vem no alto, com o WhatsApp em destaque
     const so = (d.aberto || d.antes) && turmaSozinha(t, d);
     const solo = so ? `<div class="tm-solo" role="note"><b>👥 Por enquanto, só você na Turma</b><p>No Desafio, a Turma precisa de pelo menos ${d.minimo || 2} pessoas para pontuar. Chame mais 1 amigo e a próxima vitória já vale ponto.${t.pontos ? ' Os pontos que a Turma já fez continuam.' : ''}</p><a class="share-wa tm-zap" id="tmZap" href="${esc(zap)}" target="_blank" rel="noopener">${WA_IC}Chamar a turma</a></div>` : '';
-    const status = d.aberto ? `<b>${pts(t.pontos)}</b>${t.pos ? ` · ${t.pos}º lugar` : ''}${t.hoje ? ` · <span class="dc-hoje">+${t.hoje} hoje</span>` : ''}` : d.antes ? 'Começa em 1º de novembro.' : `Este ano a sua Turma fez ${pts(t.pontos)}.`;
+    const status = d.aberto ? `<b>${pts(t.pontos)}</b>${t.pos ? ` · ${t.pos}º lugar` : ''}${t.hoje ? ` · <span class="dc-hoje">+${t.hoje} hoje</span>` : ''}` : d.antes ? 'Começa em 1º de novembro.' : t.pos ? `A sua Turma terminou em <b>${t.pos}º lugar</b>, com ${pts(t.pontos)}.` : `Este ano a sua Turma fez ${pts(t.pontos)}.`;   // 21/12: e a posição final
     box.innerHTML = `<p class="eyebrow">Desafio das Confrarias</p><h2 id="sheetTitle" class="tm-tit"><span class="tm-tit-br">${brasao(t.nome, 34)}</span>${esc(nomeTurma(t.nome))}${estrelas(t.titulos)}</h2>
       ${t.retirado ? retiradoHTML(t) : ''}
       ${t.campea && d.campea ? `<p class="tm-campea">🏆 <b>${esc(nomeTurma(t.nome))} é a campeã de ${d.campea.ano}!</b> Brasão dourado, a Mesa da Campeã e o selo 🏆 para quem estava na Turma, até ${dataBR(d.campea.ate - 1)}.</p>` : souCampea() ? '<p class="tm-campea">🏆 Você tem a <b>Mesa da Campeã</b> e o selo 🏆 do Desafio das Confrarias.</p>' : ''}
@@ -18574,8 +18586,19 @@ function desenharDesafioCalcada() {
   let box = $('#dcCard'); const ref = $('#rnkAncora'); if (!ref) return;
   const d = desafioAgora(), t = TM.info;
   if (!box) { ref.insertAdjacentHTML('afterend', '<section class="rk dc" id="dcCard" hidden></section>'); box = $('#dcCard'); box.addEventListener('click', e => { const vv = e.target.closest('[data-ver]'); if (vv) { assistirDesafio(vv.dataset.ver); return; } if (e.target.closest('[data-socio]')) { track('desafio-reta-socio'); abrirApoio(screen === 'ranking' ? 'ranking' : 'calcada', 'plano'); return; } if (e.target.closest('#dcDesafiar')) desafiarTurma(); else if (e.target.closest('#dcTurma')) abrirTurma(); }); }
-  box.hidden = !d.aberto || !profile;
+  const fim = !d.aberto && dcResultadoFinal(d);   // 21/12: depois de 20/12, o resultado final (antes, a seção sumia e a aba Turmas junto)
+  box.hidden = !(d.aberto || fim) || !profile;
   if (box.hidden) return;
+  if (fim) {
+    const camp = dcCampea(d);
+    box.innerHTML = `<div class="rk-cab"><h3>⚔️ Desafio das Confrarias</h3><small class="dc-ate">resultado final</small></div>
+    ${camp ? `<p class="dc-faixa campea">🏆 <b>Campeã de ${d.ano}: ${esc(nomeTurma(camp.nome))}</b>, com ${pts(camp.pontos)}</p>` : ''}
+    ${dcLista(d, t, 5)}
+    ${t && t.pos ? `<p class="dc-meu">A ${esc(nomeTurma(t.nome))} terminou em <b>${t.pos}º lugar</b>, com ${pts(t.pontos)}.</p>` : ''}
+    ${d.total > 5 ? `<button type="button" class="linkbtn dc-todas" data-dc-todas="1">Ver o resultado completo · ${d.total} Turmas</button>` : ''}
+    ${t ? '<button type="button" class="secondary" id="dcTurma" style="width:100%">Ver a minha Turma</button>' : ''}`;
+    return;
+  }
   const top = (d.ranking || []).slice(0, 5);
   box.innerHTML = `<div class="rk-cab"><h3>⚔️ Desafio das Confrarias</h3><small class="dc-ate">até 20/12</small></div>
     ${dcFaixa(d)}
@@ -21270,7 +21293,7 @@ try { if ('ResizeObserver' in window && $('#boardWrap')) new ResizeObserver(en =
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && screen === 'game' && G) requestAnimationFrame(() => { try { renderBoard(); } catch (e) {} }); });
 
 // ---- Começo ----
-const APP_BUILD = '3.63.23-99fb1cfa';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
+const APP_BUILD = '3.63.24-5adede74';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') saveGame(); });
 window.addEventListener('pagehide', saveGame);
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
