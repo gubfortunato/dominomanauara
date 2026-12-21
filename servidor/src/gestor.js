@@ -9,6 +9,7 @@
 //    muda o que quiser e toca em "Responder no app".
 import { avisarDono } from './pessoa.js';
 import { LIMITE, bonusValendo, promoAte } from './planos.js';
+import { PRESENTE_SQL } from './natal.js';   // 21/12
 import { contarSocios } from './socios.js';   // 08/12: a conta única de sócios
 
 const MANAUS = 4 * 3600000, DIA = 86400000;
@@ -33,7 +34,7 @@ export async function montarRelatorio(env, dia) {
   const pico = await um(env, 'SELECT hora, maximo FROM pico_hora WHERE dia = ? ORDER BY maximo DESC, em ASC LIMIT 1', dia);
   const vendasL = await todos(env, "SELECT produto, COUNT(*) AS n, SUM(valor) AS total FROM pedidos WHERE status = 'pago' AND pago_em >= ? AND pago_em < ? GROUP BY produto", ini, fim);
   const socios = (await contarSocios(env, agora)).pessoas;   // 08/12: a conta única, na hora em que o relatório é feito (sociosEm)
-  const acabaram = (await um(env, 'SELECT COUNT(*) AS n FROM planos WHERE ate >= ? AND ate < ? AND ate < ? AND aparelho NOT IN (SELECT aparelho FROM cortesias) AND NOT EXISTS (SELECT 1 FROM presentes_dono g WHERE g.aparelho = planos.aparelho AND g.ate = planos.ate AND g.tirado IS NULL AND NOT EXISTS (SELECT 1 FROM pedidos d WHERE d.aparelho = g.aparelho AND d.status = \'pago\'))', ini, fim, agora)).n || 0;
+  const acabaram = (await um(env, 'SELECT COUNT(*) AS n FROM planos WHERE ate >= ? AND ate < ? AND ate < ? AND aparelho NOT IN (SELECT aparelho FROM cortesias) AND NOT EXISTS (SELECT 1 FROM presentes_dono g WHERE g.aparelho = planos.aparelho AND g.ate = planos.ate AND g.tirado IS NULL AND NOT EXISTS (SELECT 1 FROM pedidos d WHERE d.aparelho = g.aparelho AND d.status = \'pago\')) AND NOT ' + PRESENTE_SQL('planos', fim), ini, fim, agora)).n || 0;
   const msgs = (await um(env, "SELECT COUNT(*) AS n FROM mensagens WHERE criado_em >= ? AND criado_em < ? AND tipo <> 'patrocinio'", ini, fim)).n || 0;
   const pendentes = (await um(env, "SELECT COUNT(*) AS n FROM mensagens WHERE status = 'novo' AND tipo <> 'patrocinio'")).n || 0;
   const respondidas = (await um(env, "SELECT COUNT(*) AS n FROM suporte WHERE de = 'd' AND em >= ? AND em < ?", ini, fim)).n || 0;
@@ -125,7 +126,7 @@ function fatos(env) {
     'Pagamento: no cartão o plano liga na hora; no Pix, em poucos minutos, no aparelho em que a pessoa pagou. Se não ligou: Mais > Ajuda e suporte > Paguei e o plano não liberou > Conferir pagamento. Se pagou em outro aparelho, o plano está lá (usar o código).',
     'Progresso (nível, conquistas): para o sócio fica guardado no servidor e volta com o código. Sem plano, fica só no aparelho: apagar o app ou limpar os dados apaga junto (no iPhone, tirar o app da tela de início também apaga).',
     'Bloqueio: acontece quando a mesma pessoa usa vários aparelhos ou apelidos para jogar além do limite grátis, ou por apelido ou foto fora das regras. O suporte confere caso a caso.',
-    'Na mesa: cada jogada tem 30 segundos; na mesa com os amigos, o sócio que criou pode escolher 15, 20 ou 30 s. Se o tempo acaba, a turma do bairro joga por você (a pedra que você levantou, se levantou uma); depois de 3 vezes seguidas, o robô assume a sua cadeira e a partida deixa de contar pra você. Quem sai ou perde a internet é substituído por um robô até voltar. Sair no meio da partida com pessoas na mesa conta como derrota no ranking; mas se o seu parceiro saiu e a dupla perdeu, a derrota não conta pra você. As regras estão em Mais > Regras, e Aprender a jogar tem 5 lições e uma partida treino.',
+    'Na mesa: cada jogada tem 25 segundos; na mesa com os amigos, o sócio que criou pode escolher 15, 20 ou 25 s. Se o tempo acaba, a turma do bairro joga por você (a pedra que você levantou, se levantou uma); depois de 3 vezes seguidas, o robô assume a sua cadeira e a partida deixa de contar pra você. Quem sai ou perde a internet é substituído por um robô até voltar. Sair no meio da partida com pessoas na mesa conta como derrota no ranking; mas se o seu parceiro saiu e a dupla perdeu, a derrota não conta pra você. As regras estão em Mais > Regras, e Aprender a jogar tem 5 lições e uma partida treino.',
     'Jogar: toque na pedra e depois na ponta, ou arraste a pedra até a mesa. Quem quer conferir antes de a pedra ir: Mais > Jeito de jogar > Confirmar a jogada (também fica no menu da partida). Ampliar mostra a mesa grande; Pontas mostra a soma das pontas.',
     'Regra das carroças (opcional, da calçada): no jogo offline (Monte a mesa) e na mesa com os amigos (todos precisam aceitar). Com 4 carroças, anuncia e vale 40; com 5 ou mais, escolhe misturar de novo ou ficar e ganhar 50.',
     'Mesa rápida em dupla: em Jogar, Jogar em dupla com um amigo: chama o parceiro no WhatsApp e vão juntos contra quem estiver online. Gasta das mesmas partidas grátis da mesa rápida.',
@@ -171,8 +172,9 @@ async function contextoAparelho(env, aparelho) {
   const ped = await um(env, 'SELECT produto, status, criado_em, pago_em FROM pedidos WHERE aparelho = ? ORDER BY criado_em DESC LIMIT 1', aparelho);
   const bl = await um(env, 'SELECT motivo FROM bloqueios WHERE aparelho = ?', aparelho);
   const quando = t => t ? new Date(t - MANAUS).toISOString().slice(0, 16).replace('T', ' ') : '';
+  const gn = await um(env, 'SELECT ate, padrinho_nome FROM natal_presente WHERE aparelho = ?', aparelho), noPresente = !!(gn && gn.ate && gn.ate === p.ate);   // 21/12
   return [
-    p.ate ? (p.ate > agora ? `É sócio neste aparelho até ${quando(p.ate).slice(0, 10)}.` : 'O plano deste aparelho já acabou.') : 'Não tem plano neste aparelho.',
+    p.ate ? (p.ate > agora ? `É sócio neste aparelho até ${quando(p.ate).slice(0, 10)}${noPresente ? ' (é o presente de Natal, de 7 dias, e não um plano pago)' : ''}.` : 'O plano deste aparelho já acabou.') : 'Não tem plano neste aparelho.',
     ped.produto ? `Último pedido de pagamento deste aparelho: ${ped.produto}, ${ped.status === 'pago' ? 'pago em ' + quando(ped.pago_em) : 'status ' + ped.status + ', criado em ' + quando(ped.criado_em)}.` : 'Nenhum pedido de pagamento feito por este aparelho.',
     bl.motivo != null ? `Este aparelho está bloqueado (motivo interno: ${String(bl.motivo).slice(0, 80)}).` : 'Não está bloqueado.'
   ].join(' ');

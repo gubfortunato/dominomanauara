@@ -11,7 +11,7 @@ export const DICAS = [
   { t: 'Natal no Largo', x: 'Até o dia 25, a mesa de Natal, com o Teatro Amazonas iluminado, é de todo mundo. Toque no cartão de Natal no início e jogue online!', u: '/', de: '12-01', ate: '12-25' },
   { t: 'Intervalo da Facul', x: 'Toda terça, das 20h às 23h, a mesa rápida vai até 100 pontos e quem não é sócio ganha 5 partidas à parte. Cada vitória entra no Placar do Intervalo.', u: '/?abrir=calcada' },
   // 02/12 (dono): a Revanche
-  { t: 'Revanche!', x: 'No fim da partida online, toque em Revanche e jogue de novo com a mesma turma. Quem não tocar em 30 segundos sai da mesa e alguém da turma do bairro senta no lugar.', u: '/?abrir=calcada' },
+  { t: 'Revanche!', x: 'No fim da partida online, toque em Revanche e jogue de novo com a mesma turma. Quem não tocar em 45 segundos sai da mesa e alguém da turma do bairro senta no lugar.', u: '/?abrir=calcada' },
   { t: 'Mesa Básica na sua cor', x: 'Sócio tem a Mesa Básica: escolha entre 12 cores. Na mesa online que você criar, a turma toda joga na sua cor.', u: socio('mesas') },
   { t: 'Arrume a mão do seu jeito', x: 'Segure uma pedra e arraste pro lado: as outras abrem espaço. Dá pra arrumar até fora da sua vez, enquanto a turma joga.', u: '/' },
   { t: 'Segunda é de Lei', x: 'Toda segunda, das 20h às 23h, cada partida online conta no Placar da Segunda: partidas, vitórias e galos. Começa a semana na calçada!', u: '/?abrir=calcada' },
@@ -34,7 +34,7 @@ export const DICAS = [
   { t: 'Sábado dos Torneios', x: 'Todo sábado, das 10h às 17h, tem torneio com tema: cada partida online conta ponto, e o sócio mais bem colocado vira Campeão do Sábado.', u: '/?abrir=ranking&apoio=dica' },
   { t: 'Trocou de celular?', x: 'O plano e o progresso do sócio ficam guardados. No celular novo, o app acha o seu plano sozinho ou use o código em "Já sou sócio em outro aparelho".', u: socio('nuvem') },
   { t: 'Hall da Fama', x: 'Em Mais › Hall da Fama ficam os campeões da Calçada: Rei da semana, Campeão do Mês, Copa e Sábado. E quem está na disputa agora.', u: '/?abrir=campeoes' },
-  { t: 'Treine de cabeça', x: 'No jogo offline, ligue o Modo torneio: 30 segundos por jogada e sem o contador das pontas. Ótimo treino pra mesa online.', u: '/' }
+  { t: 'Treine de cabeça', x: 'No jogo offline, ligue o Modo torneio: 25 segundos por jogada e sem o contador das pontas. Ótimo treino pra mesa online.', u: '/' }
 ];
 // a dica da semana do dia (de Manaus) de `agora`, ou null antes da primeira
 export function dicaDaSemana(agora) {

@@ -41,11 +41,12 @@ function pensaRobo(G, p) {
   if (((G.hands && G.hands[p]) || []).length <= 2) ms += 800;
   return ms;
 }
-const VEZ_OPCOES = [15, 20, 30];   // 15/12: segundos por jogada que quem criou a mesa com os amigos pode escolher
+const VEZ_PADRAO = 25;   // 21/12 (dono: "reduzir o tempo das jogadas de 30 para 25 segundos"): segundos por jogada (08/12: eram 30)
+const VEZ_OPCOES = [15, 20, VEZ_PADRAO];   // 15/12: segundos por jogada que quem criou a mesa com os amigos pode escolher
 const TEMPO = {
   jogada: 3000,      // robô: espera antes de jogar (igual ao jogo offline). 24/11 (sugestão de jogador, aprovada pelo dono): era 4,5 s
-  torneio: 30000,    // modo torneio: tempo de cada jogada; passou, o robô joga pela pessoa (08/12: era 20 s)
-  vez: 30000,        // 3.41 (pedido do dono): toda jogada online tem o relógio à vista; passou, o robô joga pela pessoa. 08/12 (dono): 30 s (era 20 s)
+  torneio: VEZ_PADRAO * 1000,    // modo torneio: tempo de cada jogada; passou, o robô joga pela pessoa
+  vez: VEZ_PADRAO * 1000,        // 3.41 (pedido do dono): toda jogada online tem o relógio à vista; passou, o robô joga pela pessoa. 21/12 (dono): 25 s (08/12: 30 s)
   passe: 3000,       // robô: espera antes de passar (24/11: era 3 s; 03/12: 2,5 s, com o robô pensando como gente; 08/12: 3 s de novo)
   semPedra: 2600,    // pessoa sem pedra que encaixe: passa sozinha
   distribuir: 4300,  // tempo da animação de embaralhar e distribuir no celular
@@ -70,9 +71,9 @@ const CINCO_MS = 20000;   // 09/12 (regra das carroças): quem tirou 5 carroças
 // 16/12 (jogador: "joguei fazendo branco pro parceiro, depois o jogo mudou minha pedra pra 3 dizendo que demorei"): o relógio do
 // celular chega atrasado (o tempo da internet na ida do aviso) e a jogada também leva um tempo para chegar; quem jogava no último
 // segundo do relógio dele chegava depois do fim aqui, e a turma já tinha jogado. O servidor espera mais um pouco depois do zero do
-// relógio que aparece (o relógio continua mostrando 30 s)
+// relógio que aparece (o relógio mostra 25 s)
 const FOLGA_VEZ = 2500;
-const TEMPO_TOLERADO = 3;   // 03/11: quantas vezes por partida quem está conectado pode passar dos 30 s (08/12; eram 20 s) sem a partida deixar de contar
+const TEMPO_TOLERADO = 3;   // 03/11: quantas vezes por partida quem está conectado pode passar do tempo da jogada sem a partida deixar de contar
 const REACAO = { intervalo: 2000, porMinuto: 8, maior: 57 };   // 08/12: +2 frases do dono (eram até 55).   // 02/12: +5 falas do Luiz (eram até 50). 01/12: +4 falas de Natal (eram até 46). 25/11: +2 frases do dono (eram até 44). 24/11: 12 reações novas (eram até 33)   // reações: só o número de uma frase pronta, nunca texto              // sem sinal do celular há 50 s: conta como desconectado
 const VIDA = 24 * 60 * 60 * 1000;    // a mesa some 24 h depois da última ação
 const ASSISTIR_MAX = 30;           // 3.28: quantas pessoas podem assistir a mesma mesa
@@ -1025,11 +1026,11 @@ export class Mesa {
     if (m.fase !== 'espera' || m.publica || this.mesaDesafio()) return;
     if (this.temasDoDono()) { this.enviar(ws, { t: 'erro', cod: 'formato-socio' }); return; }   // dono sem plano (com os limites valendo)
     const alvo = [100, 150, 200].includes(+msg.alvo) ? +msg.alvo : (m.alvo || 200), vence = [1, 2, 3].includes(+msg.vence) ? +msg.vence : (m.vence || 2);
-    const vez = VEZ_OPCOES.includes(+msg.vez) ? +msg.vez : (m.vezS || 30);   // 15/12 (NPS): o tempo da jogada
-    if (alvo === (m.alvo || 200) && vence === (m.vence || 2) && vez === (m.vezS || 30)) return;
+    const vez = VEZ_OPCOES.includes(+msg.vez) ? +msg.vez : (m.vezS || VEZ_PADRAO);   // 15/12 (NPS): o tempo da jogada
+    if (alvo === (m.alvo || 200) && vence === (m.vence || 2) && vez === (m.vezS || VEZ_PADRAO)) return;
     if (alvo === 200) delete m.alvo; else m.alvo = alvo;
     if (vence === 2) delete m.vence; else m.vence = vence;
-    if (vez === 30) delete m.vezS; else m.vezS = vez;
+    if (vez === VEZ_PADRAO) delete m.vezS; else m.vezS = vez;
     m.ultimo = Date.now();
     await this.salvar(); this.espalhar();
   }
@@ -2180,8 +2181,8 @@ export class Mesa {
 
   // ---------- Conexões e envio ----------
   // 18/11: limite da vez de uma pessoa: 20 s conectada; 10 s sem conexão (o robô joga por ela)
-  // 15/12 (NPS: "30 s é exagero", "20 s por jogador"): na mesa com os amigos, quem criou (sócio) escolhe 15, 20 ou 30 s por jogada.
-  // A mesa rápida, a Quinta e o desafio entre Turmas ficam com os 30 s
+  // 15/12 (NPS: "30 s é exagero", "20 s por jogador"): na mesa com os amigos, quem criou (sócio) escolhe 15, 20 ou 25 s por jogada.
+  // A mesa rápida, a Quinta e o desafio entre Turmas ficam com os 25 s
   vezDaMesa() { const m = this.m; return m && m.vezS && !m.publica && !m.quinta && !this.mesaDesafio() ? Math.round(m.vezS * 1000 * this.T.vez / TEMPO.vez) : this.T.vez; }
   limiteVez(p) { const vez = this.vezDaMesa(); return this.conectado(p) ? vez : Math.min(this.T.ausente, vez); }
   // 15/12 (NPS: "parceiro sai e eu tenho que jogar até o final"): o parceiro começou a partida e não a terminou na cadeira

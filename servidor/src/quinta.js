@@ -1,6 +1,6 @@
 // 08/12 (pedido do dono, com as regras de referência que ele mandou): QUINTA DAS DUPLAS — toda quinta, das 20h às 23h (Manaus).
 // - Só entra quem está em dupla (a sala da dupla, pelo cartão da Quinta no início). Dupla desafia dupla.
-// - Cada disputa é melhor de 3 partidas de 100 pontos, com as regras de sempre (30 s por jogada; passou, a turma joga por você).
+// - Cada disputa é melhor de 3 partidas de 100 pontos, com as regras de sempre (25 s por jogada; passou, a turma joga por você).
 // - Quem ganha fica na mesa até perder; quem perde volta para o fim da fila (a dupla junta). As mesmas 4 pessoas só se
 //   enfrentam de novo depois de 2 minutos: quem chegar na fila nesse tempo desafia primeiro; se ninguém aparecer, vale a revanche.
 // - Sem robôs: a disputa só começa com as 4 pessoas na mesa. Sair da partida, ou cair e não voltar em 60 s, é W.O.: a dupla

@@ -8,6 +8,7 @@ import { parecidos, avisarDono } from './pessoa.js';   // 01/12
 import { motivoBloqueio, liberarQuemPagou } from './bloqueio.js';   // 11/11
 import { casaAoLigar, casaDe, premiosDe, campeaoAte } from './copa.js';
 import { enviarPush } from './webpush.js';
+import { presenteDe, ateNaTroca, levarPresente } from './natal.js';   // 21/12: presente de fim de ano
 import { contarSocios, jaPagaram } from './socios.js';   // 08/12: a conta única de sócios   // 17/11: aviso do presente do dono   // 10/11: tempo de casa e Copa dos Sócios
 const DIA = 86400000;
 export const PRODUTOS = {
@@ -100,7 +101,7 @@ const PEDIDOS_POR_HORA = 12, TROCAS_POR_HORA = 10;
 const idOk = v => /^[a-z0-9-]{8,40}$/i.test(String(v || ''));
 const hex = n => [...crypto.getRandomValues(new Uint8Array(n))].map(b => b.toString(16).padStart(2, '0')).join('');
 // Código para levar o plano para outro celular: 8 letras/números sem os que confundem (0/O, 1/I).
-function novoCodigo() {
+export function novoCodigo() {
   const A = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', b = crypto.getRandomValues(new Uint8Array(8));
   return [...b].map(x => A[x % A.length]).join('');
 }
@@ -130,6 +131,11 @@ async function ligarPlano(env, aparelho, dias) {
   const ate = Math.max(agora, (p && p.ate) || 0) + dias * DIA;
   if (p) await env.DB.prepare('UPDATE planos SET ate = ? WHERE aparelho = ?').bind(ate, aparelho).run();
   else await novaConta(env, aparelho, ate);
+  // 21/12: primeira compra de quem estava no presente de fim de ano: é sócio desde hoje (e não desde o presente)
+  try {
+    const g = p && await presenteDe(env, aparelho);
+    if (g && g.via !== 'passe' && p.ate === g.ate && !(await env.DB.prepare("SELECT 1 AS x FROM pedidos WHERE aparelho = ? AND status = 'pago' AND pago_em < ?").bind(aparelho, g.em).first())) await env.DB.prepare('UPDATE planos SET desde = ? WHERE aparelho = ?').bind(agora, aparelho).run();
+  } catch (e) {}
   await casaAoLigar(env, aparelho, p && p.ate, agora);   // 10/11: tempo de casa (zera se ficou mais de 7 dias vencido)
   await liberarQuemPagou(env, aparelho);   // 11/11: bloqueado por burlar o limite grátis que vira sócio: desbloqueado
   return ate;
@@ -170,7 +176,7 @@ export async function donoCortesia(req, env, origin, h) {
   await casaAoLigar(env, b.aparelho, pl && pl.ate);   // 10/11: tempo de casa
   return h.json(await contaDe(env, b.aparelho), 200, origin);
 }
-async function contaDe(env, aparelho) {
+export async function contaDe(env, aparelho) {
   const p = await planoDe(env, aparelho);
   const conta = { ate: p && p.ate ? p.ate : null, codigo: p ? p.codigo : null, doador: await doadorDe(env, aparelho), renova: await renovaDe(env, aparelho) };
   // 28/10: presente de quem já tinha pago antes do Sócio da Calçada (o app mostra o agradecimento uma vez)
@@ -182,7 +188,17 @@ async function contaDe(env, aparelho) {
   // 08/12 (auditoria: o número mudava, 0336, 0335, 0334): era recontado a cada vez, e caía quando um plano mais antigo saía da
   // conta (teste, estorno). Agora o número fica gravado em socio_numeros: na primeira vez, todos os de hoje ficam com o número
   // que já mostravam; quem chega depois recebe o próximo.
-  if (p && p.ate && p.codigo) {
+  // 21/12: o presente de fim de ano (o app mostra até quando vale, quem deu, e a tela dos planos quando acaba). Quem só tem o
+  // presente não ganha número de carteira: ele vem na primeira compra
+  let soPresente = false;
+  try {
+    const g = p && p.ate ? await presenteDe(env, aparelho) : null;
+    if (g && g.ate === p.ate) {
+      conta.natal = { ate: g.ate, via: g.via, de: g.padrinho_nome || null, desde: g.em, pagoAte: g.via === 'passe' ? g.ate_antes : null };
+      soPresente = !(await env.DB.prepare('SELECT 1 AS x FROM socio_numeros WHERE codigo = ?').bind(p.codigo).first()) && !(await env.DB.prepare("SELECT 1 AS x FROM pedidos WHERE aparelho = ? AND status = 'pago'").bind(aparelho).first());
+    }
+  } catch (e) {}
+  if (p && p.ate && p.codigo && !soPresente) {
     try {
       const eu = await env.DB.prepare('SELECT MIN(desde) AS d FROM planos WHERE codigo = ? AND ate > 0').bind(p.codigo).first();
       if (eu && eu.d) {
@@ -351,9 +367,11 @@ async function levarPlano(env, p, para) {
     // 09/12 (conferência do dono: 2 sócios perderam 6 e 10 dias): quem comprou de novo no celular novo e depois trouxe o plano
     // do antigo ficava só com o maior dos dois. Com tempo valendo nos dois, o que sobra de cada um soma.
     const agora = Date.now(), sobra = x => Math.max(0, (x || 0) - agora);
-    const ate = p.ate > agora && aqui && aqui.ate > agora && aqui.codigo !== codigo ? agora + sobra(p.ate) + sobra(aqui.ate) : Math.max(p.ate, (aqui && aqui.ate) || 0);
+    const lado = { aparelho: b.aparelho, ate: (aqui && aqui.ate) || 0 }, doNatal = await ateNaTroca(env, p, lado, agora);   // 21/12: dois presentes não somam
+    const ate = doNatal != null ? doNatal : p.ate > agora && aqui && aqui.ate > agora && aqui.codigo !== codigo ? agora + sobra(p.ate) + sobra(aqui.ate) : Math.max(p.ate, lado.ate);
     await env.DB.prepare('DELETE FROM planos WHERE aparelho = ?').bind(b.aparelho).run();
     await env.DB.prepare('UPDATE planos SET aparelho = ?, ate = ? WHERE codigo = ?').bind(b.aparelho, ate, codigo).run();
+    try { await levarPresente(env, p, lado); } catch (e) {}   // 21/12
     // as doações vêm junto (o selo ♥ e o avatar do doador acompanham o código)
     await env.DB.prepare('UPDATE pedidos SET aparelho = ? WHERE aparelho = ?').bind(b.aparelho, p.aparelho).run();
     // e a foto da mesa online também
@@ -826,6 +844,8 @@ export async function donoApoiadores(req, env, origin, h) {
       COALESCE((SELECT av FROM presenca WHERE aparelho = a.aparelho AND av IS NOT NULL), (SELECT av FROM jogadores_vistos WHERE aparelho = a.aparelho),
         (SELECT av FROM ranking WHERE aparelho = a.aparelho ORDER BY atualizado DESC LIMIT 1)) AS av
     FROM (SELECT aparelho FROM pedidos WHERE status = 'pago' AND aparelho IS NOT NULL AND aparelho <> '' UNION SELECT aparelho FROM planos) a
+    -- 21/12: quem só tem o presente de fim de ano fica fora daqui (está no quadro do presente)
+    WHERE NOT (EXISTS (SELECT 1 FROM natal_presente np JOIN planos pn ON pn.aparelho = np.aparelho AND pn.ate = np.ate WHERE np.aparelho = a.aparelho) AND NOT EXISTS (SELECT 1 FROM pedidos d WHERE d.aparelho = a.aparelho AND d.status = 'pago'))
     ORDER BY COALESCE(ultimo, desde) DESC LIMIT 2000`).all();
   // 08/12 (dono): o número do topo vem da conta única (antes saía só das 300 linhas mais recentes da lista)
   const agora = Date.now(), soc = await contarSocios(env, agora);

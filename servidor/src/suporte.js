@@ -92,6 +92,7 @@ export async function juntarSuporte(env, mensagens) {
       todos(`SELECT aparelho, motivo, em FROM bloqueios WHERE aparelho IN (${marcas})`),
       todos(`SELECT aparelho FROM avisos_id WHERE aparelho IN (${marcas})`)
     ]);
+    const natal = await todos(`SELECT n.aparelho FROM natal_presente n JOIN planos p ON p.aparelho = n.aparelho AND p.ate = n.ate WHERE n.aparelho IN (${marcas})`);   // 21/12
     for (const ap of aps) ctx[ap] = { socioAte: 0, pedido: null, pagos: 0, bloqueio: null, avisos: false };
     for (const p of planos) ctx[p.aparelho].socioAte = Number(p.ate) || 0;
     for (const p of pedidos) {
@@ -101,6 +102,7 @@ export async function juntarSuporte(env, mensagens) {
     }
     for (const b of bloq) ctx[b.aparelho].bloqueio = { motivo: b.motivo || '', em: b.em };
     for (const a of assin) ctx[a.aparelho].avisos = true;
+    for (const n of natal) ctx[n.aparelho].natal = true;
   }
   return lista.map(m => {
     const ap = apDe[m.id];

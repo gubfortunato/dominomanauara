@@ -2,7 +2,8 @@
 // Caixa de mensagens "Fale com a gente", lembretes para jogar (Web Push), painel do dono e mesa online por convite.
 import { enviarPush } from './webpush.js';
 import { Mesa, chavePessoa, outraMesaDe, liberarEm } from './mesa.js';
-import { pagar, pedido, plano, trazerPlano, irmaoVer, irmaoTrazer, webhook, donoPagamentos, donoDevolver, donoAssinaturas, auditarAssinaturas, manterChaveAsaas, donoCortesia, donoPresenteBuscar, donoPresentear, donoPresenteTirar, guardarProgresso, verProgresso, donoApoiadores, cancelarAssinatura, precos, reajustesPendentes } from './pagamentos.js';
+import { pagar, pedido, plano, trazerPlano, irmaoVer, irmaoTrazer, webhook, donoPagamentos, donoDevolver, donoAssinaturas, auditarAssinaturas, manterChaveAsaas, donoCortesia, donoPresenteBuscar, donoPresentear, donoPresenteTirar, guardarProgresso, verProgresso, donoApoiadores, cancelarAssinatura, precos, reajustesPendentes, contaDe, novoCodigo } from './pagamentos.js';
+import { natal, avisosNatal, publicoNatal, donoNatal, donoNatalPausar, PRESENTE_SQL } from './natal.js';   // 21/12: presente de fim de ano
 import { atuais, imagem, contar, donoLista, donoImagem, donoSalvar, donoApagar } from './patrocinadores.js';
 import * as fotos from './fotos.js';
 import * as turmas from './turmas.js';
@@ -474,6 +475,7 @@ async function faxinaPrivacidade(env) {
   const q = async (sql, ...v) => { try { await env.DB.prepare(sql).bind(...v).run(); } catch (e) {} };
   for (const t of ['sexta_placar', 'segunda_placar', 'intervalo_placar', 'sabado_placar', 'sabado_campeao', 'quarta_duplas', 'quarta_jog']) await q(`DELETE FROM ${t} WHERE dia < ?`, corte);
   await q('DELETE FROM convites WHERE em < ?', agora - 365 * DIA);
+  await q('DELETE FROM natal_presente WHERE em < ?', agora - 365 * DIA); await q('DELETE FROM natal_convite WHERE em < ?', agora - 365 * DIA);   // 21/12
   await q('DELETE FROM suporte_sugestao WHERE em < ?', agora - 365 * DIA);
   await q('DELETE FROM suporte WHERE em < ?', agora - 365 * DIA);
   await q('DELETE FROM mensagens WHERE criado_em < ?', agora - 365 * DIA);
@@ -585,6 +587,7 @@ async function lembretesPlano(env) {
     WHERE p.ate > ? AND p.ate <= ? AND NOT EXISTS (SELECT 1 FROM lembretes_plano l WHERE l.aparelho = p.aparelho AND l.ate = p.ate)
       AND NOT EXISTS (SELECT 1 FROM assinaturas s WHERE s.aparelho = p.aparelho AND s.status = 'ativa')
       AND NOT EXISTS (SELECT 1 FROM presentes_dono g WHERE g.aparelho = p.aparelho AND g.ate = p.ate AND g.tipo = 'hoje' AND g.tirado IS NULL)   -- 17/11: o "sem limite hoje" do dono não tem aviso de fim
+      AND NOT ${PRESENTE_SQL('p', agora)}   -- 21/12: o presente de fim de ano tem os avisos dele (e não passa na frente dos sócios)
     ORDER BY p.ate LIMIT 8`).bind(agora, agora + 3 * DIA).all();
   const lista = results || [];
   for (const s of lista) await env.DB.prepare('INSERT OR IGNORE INTO lembretes_plano (aparelho, ate, enviado_em) VALUES (?, ?, ?)').bind(s.aparelho, s.ate, agora).run();
@@ -595,6 +598,7 @@ async function lembretesPlano(env) {
     WHERE p.ate > 0 AND p.ate <= ? AND p.ate > ? AND NOT EXISTS (SELECT 1 FROM lembretes_plano_fim l WHERE l.aparelho = p.aparelho AND l.ate = p.ate)
       AND NOT EXISTS (SELECT 1 FROM assinaturas s WHERE s.aparelho = p.aparelho AND s.status = 'ativa')
       AND NOT EXISTS (SELECT 1 FROM presentes_dono g WHERE g.aparelho = p.aparelho AND g.ate = p.ate AND g.tipo = 'hoje' AND g.tirado IS NULL)   -- 17/11: o "sem limite hoje" do dono não tem aviso de fim
+      AND NOT ${PRESENTE_SQL('p', agora)}   -- 21/12: o presente de fim de ano tem os avisos dele (e não passa na frente dos sócios)
     ORDER BY p.ate LIMIT 6`).bind(agora, agora - DIA).all();
   const lf = fim || [];
   for (const s of lf) await env.DB.prepare('INSERT OR IGNORE INTO lembretes_plano_fim (aparelho, ate, enviado_em) VALUES (?, ?, ?)').bind(s.aparelho, s.ate, agora).run();
@@ -608,6 +612,7 @@ const EV_POR_RODADA = 400;   // plano pago do Cloudflare: bem abaixo do limite d
 async function avisosDeEvento(env, agora) {
   agora = agora || Date.now();
   const lista = await avisosAgendados(env, agora);
+  try { lista.unshift(...await avisosNatal(env, agora)); } catch (e) {}   // 21/12: presente de fim de ano
   try { lista.push(...await turmas.avisosDesafio(env, agora)); } catch (e) {}   // 10/11: avisos do Desafio das Confrarias
   try { lista.push(...await avisosSabado(env, agora)); } catch (e) {}   // 17/11: Sábado dos Torneios (10h) e o campeão (domingo de manhã)
   try { lista.push(...await campeoes.avisosCampeoes(env, agora)); } catch (e) {}   // 25/11: o Campeão do Mês (dia 1º), para todo mundo
@@ -621,7 +626,9 @@ async function avisosDeEvento(env, agora) {
       const caixa = ev.caixa ? await guardarNaCaixa(env, ev.chave, ev.msg) : null;
       if (!temChave || sobra <= 0) continue;
       let sql, binds;
-      if (ev.para === 'todos') {
+      const pn = typeof ev.para === 'string' && ev.para.startsWith('natal') ? publicoNatal(ev, naoFoi, agora, sobra) : null;   // 21/12
+      if (pn) [sql, binds] = pn;
+      else if (ev.para === 'todos') {
         const menos = ev.menos || [];
         sql = `SELECT a.id, a.endpoint, a.p256dh, a.auth FROM avisos a WHERE ${naoFoi} AND ${ativoSQL('a.endpoint', agora)}`
           + (menos.length ? ` AND a.endpoint NOT IN (SELECT endpoint FROM avisos_id WHERE aparelho IN (${menos.map(() => '?').join(',')}))` : '') + ' ORDER BY a.id LIMIT ?';
@@ -793,6 +800,9 @@ export default {
         const u = await usoDoDia(env, ap);
         return json({ dia: u.dia, rapida: u.publicas || 0, amigos: u.partidas || 0, intervalo: u.intervalo || 0, mesas: u.mesas || 0 }, 200, origin);   // 15/12: mesas criadas hoje
       }
+      if (url.pathname === '/natal' && req.method === 'POST') return await natal(req, env, origin, H, { conta: contaDe, novoCodigo });   // 21/12: presente de fim de ano
+      if (url.pathname === '/dono/natal' && req.method === 'GET') return await donoNatal(req, env, origin, H);
+      if (url.pathname === '/dono/natal/pausar' && req.method === 'POST') return await donoNatalPausar(req, env, origin, H);
       if (url.pathname === '/precos' && req.method === 'GET') return await precos(env, origin, H, url);   // 28/10: preços de agora (promoção)
       if (url.pathname === '/plano/trazer' && req.method === 'POST') return await trazerPlano(req, env, origin, H);
       if (url.pathname === '/plano/irmao' && req.method === 'GET') return await irmaoVer(req, env, origin, H, url);   // 01/12

@@ -430,3 +430,7 @@ CREATE TABLE IF NOT EXISTS tempo_uso (dia TEXT NOT NULL, k TEXT NOT NULL, n INTE
 UPDATE caixa SET titulo = SUBSTR(titulo, 1, LENGTH(titulo) - LENGTH(' é o Rei da Calçada!')) || ' é a Rainha da Calçada!'
   WHERE chave LIKE 'ev:%:rei' AND titulo LIKE '% é o Rei da Calçada!'
   AND EXISTS (SELECT 1 FROM campeoes c JOIN perfil_sexo s ON s.aparelho = c.aparelho AND s.sx = 'f' WHERE c.tipo = 'semana' AND c.nome || ' é o Rei da Calçada!' = caixa.titulo);
+-- 21/12 (dono): presente de fim de ano (7 dias de sócio), quem deu e o "até" de antes; e os convites de cada pessoa (ver src/natal.js)
+CREATE TABLE IF NOT EXISTS natal_presente (aparelho TEXT PRIMARY KEY, via TEXT NOT NULL, padrinho TEXT, padrinho_nome TEXT, ate_antes INTEGER, ate INTEGER NOT NULL, em INTEGER NOT NULL);
+CREATE INDEX IF NOT EXISTS natal_presente_pad ON natal_presente (padrinho);
+CREATE TABLE IF NOT EXISTS natal_convite (codigo TEXT PRIMARY KEY, aparelho TEXT NOT NULL UNIQUE, nome TEXT, tipo TEXT NOT NULL, em INTEGER NOT NULL);
