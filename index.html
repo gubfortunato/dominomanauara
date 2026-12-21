@@ -154,8 +154,10 @@ a.card{text-decoration:none}
 .entry-actions{display:grid;gap:8px;width:100%;max-width:360px;justify-items:center}
 .entry-hint{margin:0;font-size:16px;font-weight:600;color:var(--muted)}
 .train{--g:18px;display:flex;align-items:flex-end;gap:var(--g);height:52px;padding:0 44px 0 0;margin:18px auto 0;border-bottom:2px solid var(--line);cursor:pointer;flex:none}
-.dom{width:20px;aspect-ratio:1/2;transform-origin:100% 100%;filter:drop-shadow(0 2px 2px var(--shadow))}
-.dom svg{width:100%;height:100%;display:block}
+/* 21/12 (dono, com print: a última pedra da entrada partida ao meio): cada pedra tem a camada dela o tempo todo (o iPhone deixava
+   para trás um pedaço da pedra em pé ao trocar de camada) e a sombra fica no desenho, não na pedra que gira */
+.dom{width:20px;aspect-ratio:1/2;transform-origin:100% 100%;will-change:transform;-webkit-backface-visibility:hidden;backface-visibility:hidden}
+.dom svg{width:100%;height:100%;display:block;overflow:visible;filter:drop-shadow(0 2px 2px var(--shadow))}
 .train.go .dom{animation:topple .34s cubic-bezier(.55,0,1,.45) forwards;animation-delay:calc(var(--d0, .9s) + var(--i) * 110ms)}
 .train.go .dom:last-child{animation-name:toppleLast}
 @keyframes topple{to{transform:rotate(26.7deg)}}
@@ -3236,8 +3238,9 @@ body.jogo-sol #scrGame{--bg:#fff1d6;--bg-2:#fff8ea;--fg:#2a1a0c;--muted:#6c5640;
 #scrGame.game > .mesa-arte,#scrGame.game > .mesa-noite,#scrGame.game > .mesa-sol{top:calc(-1 * env(safe-area-inset-top,0px));bottom:calc(-1 * env(safe-area-inset-bottom,0px));left:calc((100% - 100vw) / 2);right:calc((100% - 100vw) / 2)}
 #scrGame > .mesa-arte::after{content:'';position:absolute;inset:0}
 #scrGame > .mesa-arte .mesa-lua{position:absolute;z-index:2;top:calc(env(safe-area-inset-top,0px) + 10px);left:calc(75% - 18px);width:58px;aspect-ratio:240/184;background:url(sexta/lua.webp) center/contain no-repeat}
+#scrGame > .mesa-arte .mesa-lua.letreiro{width:49px;left:calc(75% - 14px);top:calc(env(safe-area-inset-top,0px) + 12px);aspect-ratio:186/140;background-image:url(happy/letreiro.webp)}
 #scrGame > .mesa-arte[data-t="sx"]::after{background:linear-gradient(180deg,rgba(18,14,34,.42),rgba(18,14,34,.62))}
-#scrGame > .mesa-arte[data-t="hh"]::after{background:linear-gradient(180deg,rgba(14,9,31,.25),rgba(14,9,31,.6))}
+#scrGame > .mesa-arte[data-t="hh"]::after{background:linear-gradient(180deg,rgba(14,9,31,.1),rgba(14,9,31,.35))}
 #scrGame > .mesa-arte[data-t="dom"]::after{background:rgba(255,241,214,.12)}
 body.jogo-arte #mesaNoite[data-t="sx"],body.jogo-arte #mesaSol{display:none}
 body.jogo-hh{background:#100a20}
@@ -3810,8 +3813,8 @@ body.calc-hhf #scrCalcada :is(.kicker,#calcSub){color:#e3d6ff;text-shadow:0 1px 
 body.calc-hhf #calcCorpo .vivo-mesa{box-shadow:0 0 0 1px rgba(255,95,216,.25),0 10px 26px rgba(0,0,0,.3)}
 body.calc-hhf .calc-abrir{background:#f2b45a;color:#2a1206}
 .calc-sexta.calc-hh{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 150' preserveAspectRatio='xMidYMid slice'%3E%3Ccircle cx='130' cy='23' r='1.4' fill='none' stroke='%23fff6dc' stroke-opacity='0.20' stroke-width='1.2'/%3E%3Ccircle cx='214' cy='55' r='1.4' fill='none' stroke='%23fff6dc' stroke-opacity='0.38' stroke-width='1.2'/%3E%3Ccircle cx='86' cy='13' r='3.4' fill='none' stroke='%23fff6dc' stroke-opacity='0.20' stroke-width='1.2'/%3E%3Ccircle cx='36' cy='64' r='1.4' fill='none' stroke='%23fff6dc' stroke-opacity='0.39' stroke-width='1.2'/%3E%3Ccircle cx='252' cy='87' r='1.4' fill='none' stroke='%23fff6dc' stroke-opacity='0.31' stroke-width='1.2'/%3E%3Ccircle cx='159' cy='146' r='1.4' fill='none' stroke='%23fff6dc' stroke-opacity='0.30' stroke-width='1.2'/%3E%3Ccircle cx='53' cy='63' r='1.4' fill='none' stroke='%23fff6dc' stroke-opacity='0.31' stroke-width='1.2'/%3E%3Ccircle cx='224' cy='102' r='1.4' fill='none' stroke='%23fff6dc' stroke-opacity='0.31' stroke-width='1.2'/%3E%3Ccircle cx='256' cy='56' r='1.4' fill='none' stroke='%23fff6dc' stroke-opacity='0.30' stroke-width='1.2'/%3E%3Ccircle cx='248' cy='74' r='3.4' fill='none' stroke='%23fff6dc' stroke-opacity='0.35' stroke-width='1.2'/%3E%3Ccircle cx='186' cy='139' r='2.6' fill='none' stroke='%23fff6dc' stroke-opacity='0.25' stroke-width='1.2'/%3E%3Ccircle cx='318' cy='105' r='2' fill='none' stroke='%23fff6dc' stroke-opacity='0.20' stroke-width='1.2'/%3E%3Ccircle cx='120' cy='74' r='2.6' fill='none' stroke='%23fff6dc' stroke-opacity='0.34' stroke-width='1.2'/%3E%3Ccircle cx='115' cy='147' r='1.4' fill='none' stroke='%23fff6dc' stroke-opacity='0.29' stroke-width='1.2'/%3E%3Ccircle cx='66' cy='51' r='3.4' fill='none' stroke='%23fff6dc' stroke-opacity='0.27' stroke-width='1.2'/%3E%3Ccircle cx='385' cy='12' r='2.6' fill='none' stroke='%23fff6dc' stroke-opacity='0.25' stroke-width='1.2'/%3E%3Ccircle cx='140' cy='75' r='3.4' fill='none' stroke='%23fff6dc' stroke-opacity='0.20' stroke-width='1.2'/%3E%3Ccircle cx='37' cy='40' r='1.4' fill='none' stroke='%23fff6dc' stroke-opacity='0.19' stroke-width='1.2'/%3E%3Ccircle cx='281' cy='97' r='3.4' fill='none' stroke='%23fff6dc' stroke-opacity='0.24' stroke-width='1.2'/%3E%3Ccircle cx='154' cy='100' r='1.4' fill='none' stroke='%23fff6dc' stroke-opacity='0.39' stroke-width='1.2'/%3E%3Ccircle cx='142' cy='92' r='3.4' fill='none' stroke='%23fff6dc' stroke-opacity='0.19' stroke-width='1.2'/%3E%3Ccircle cx='307' cy='19' r='2' fill='none' stroke='%23fff6dc' stroke-opacity='0.27' stroke-width='1.2'/%3E%3Ccircle cx='367' cy='74' r='2' fill='none' stroke='%23fff6dc' stroke-opacity='0.28' stroke-width='1.2'/%3E%3Ccircle cx='220' cy='133' r='3.4' fill='none' stroke='%23fff6dc' stroke-opacity='0.37' stroke-width='1.2'/%3E%3Ccircle cx='111' cy='62' r='2.6' fill='none' stroke='%23fff6dc' stroke-opacity='0.33' stroke-width='1.2'/%3E%3Ccircle cx='152' cy='35' r='1.4' fill='none' stroke='%23fff6dc' stroke-opacity='0.22' stroke-width='1.2'/%3E%3Ccircle cx='93' cy='35' r='3.4' fill='none' stroke='%23fff6dc' stroke-opacity='0.36' stroke-width='1.2'/%3E%3Ccircle cx='73' cy='42' r='2' fill='none' stroke='%23fff6dc' stroke-opacity='0.27' stroke-width='1.2'/%3E%3Ccircle cx='148' cy='85' r='2' fill='none' stroke='%23fff6dc' stroke-opacity='0.33' stroke-width='1.2'/%3E%3Ccircle cx='206' cy='93' r='1.4' fill='none' stroke='%23fff6dc' stroke-opacity='0.28' stroke-width='1.2'/%3E%3Ccircle cx='348' cy='143' r='3.4' fill='none' stroke='%23fff6dc' stroke-opacity='0.27' stroke-width='1.2'/%3E%3Ccircle cx='158' cy='72' r='3.4' fill='none' stroke='%23fff6dc' stroke-opacity='0.19' stroke-width='1.2'/%3E%3Ccircle cx='27' cy='31' r='2' fill='none' stroke='%23fff6dc' stroke-opacity='0.20' stroke-width='1.2'/%3E%3Ccircle cx='240' cy='15' r='2' fill='none' stroke='%23fff6dc' stroke-opacity='0.30' stroke-width='1.2'/%3E%3C/svg%3E") center/cover no-repeat,linear-gradient(135deg,#c96d12,#8a3a0c);color:#fffaf0;text-shadow:0 1px 2px rgba(60,20,0,.3);box-shadow:0 0 0 1px rgba(255,235,190,.4),0 8px 24px rgba(200,100,20,.3)}
-.calc-sexta.calc-hh{background:#0e0b22 url(happy/cartao.webp) right top/100% auto no-repeat;color:#f6ecff;box-shadow:0 0 0 1px rgba(255,95,216,.5),0 0 22px rgba(255,47,192,.18)}   /* 15/12 (dono): o mesmo fundo do cartão do início (16/12: o neon) */
-.calc-sexta.calc-hh{grid-template-columns:minmax(0,1fr)}.calc-sexta.calc-hh .cs-fogo{display:none}.calc-sexta.calc-hh .cs-tx{max-width:53%}
+.calc-sexta.calc-hh{background:linear-gradient(180deg,rgba(13,14,36,0) 82px,#0d0e24 122px) right top/100% 100% no-repeat,#0d0e24 url(happy/cartao.webp) right -24px/300px auto no-repeat;color:#f6ecff;box-shadow:0 0 0 1px rgba(255,95,216,.5),0 0 22px rgba(255,47,192,.18)}   /* 15/12 (dono): o mesmo fundo do cartão do início (16/12: o neon) */
+.calc-sexta.calc-hh{grid-template-columns:minmax(0,1fr)}.calc-sexta.calc-hh .cs-tx + .cs-relogio{margin-bottom:2px}.calc-sexta.calc-hh .cs-fogo{display:none}.calc-sexta.calc-hh .cs-tx{max-width:53%}
 .calc-sexta.calc-hh .cs-relogio{display:flex;gap:6px;align-items:baseline;justify-self:start}.calc-sexta.calc-hh .cs-relogio b{font-size:18px}   /* o relógio embaixo do texto: as taças do desenho ficam à direita */
 .calc-sexta.calc-hh .cs-tx small{opacity:1;color:#e3d6ff}.calc-sexta.calc-hh .cs-relogio b{color:#7ff6ff;text-shadow:0 0 10px rgba(31,214,255,.6)}
 .calc-sexta .hh-copos{display:block;width:46px;height:46px;object-fit:contain}
@@ -5822,13 +5825,13 @@ const MESA_JEITOS = [{ fr: 0 }, { pend: 'proxima' }, { pend: 'proxima', fr: 0 },
 // em 80% do tamanho ou menos caíram de 9% para 1,5% (telas altas) e de 26% para 7% (telas baixas); a largura da mesa
 // usada passou de 80% para 84%; nenhuma mão embolada a mais.
 let MESA_CORR = 2.5, MESA_EVITA_MEIO = true, MESA_PEND = false, MESA_PASSO = 1.06;
-const mesmasBordas = (a, b) => !!a && !!b && Math.abs(a.xb - b.xb) < 1e-9 && Math.abs(a.yt - b.yt) < 1e-9 && Math.abs(a.yb - b.yb) < 1e-9;
+const mesmasBordas = (a, b) => !!a && !!b && Math.abs(a.xb - b.xb) < 1e-9 && Math.abs((a.dx || 0) - (b.dx || 0)) < 1e-9 && Math.abs(a.yt - b.yt) < 1e-9 && Math.abs(a.yb - b.yb) < 1e-9;
 function layoutBorda(T, B, jeito) {
   jeito = jeito || {};
   // 15/12 (dono, com print: "as pedras não precisariam estar menores"): arrumar como se a mesa fosse um pouco menor faz as pontas
   // virarem antes; o que cabe na mesa menor cabe na de verdade (a mesma mão que afastava com mais espaço fica no tamanho cheio)
   const memo = mesaMemoUso && mesmasBordas(mesaMemoUso.B, B) ? mesaMemoUso : null;
-  if (jeito.fx || jeito.fy) B = { xb: B.xb * (jeito.fx || 1), yt: B.yt * (jeito.fy || 1), yb: B.yb * (jeito.fy || 1) };
+  if (jeito.fx || jeito.fy) B = { xb: B.xb * (jeito.fx || 1), dx: B.dx || 0, yt: B.yt * (jeito.fy || 1), yb: B.yb * (jeito.fy || 1) };
   const chain = T.chain, center = T.center, bu = T.bucho || {};
   const res = { main: new Array(chain.length), U: [], D: [], fora: false, slots: { R: [], L: [], U: [], D: [] } };
   if (!chain.length) return res;
@@ -5839,15 +5842,15 @@ function layoutBorda(T, B, jeito) {
   // o que fica guardado: o corredor de cada ponta e o primeiro lugar de cada bucho
   // 01/12 (o dono: "pode usar mais as laterais e em cima e embaixo"): o corredor vai até 2,5 pedras antes da borda; ali a
   // ponta comprida pode subir ou descer a lateral inteira (a outra ponta, se crescer depois, vira um pouco antes)
-  const corrX = Math.max(hw, B.xb - MESA_CORR);
-  const reserva = [{ r: [hw, corrX, -1, 1], arm: 'R' }, { r: [-corrX, -hw, -1, 1], arm: 'L' }];
+  const bx0 = (B.dx || 0) - B.xb, bx1 = (B.dx || 0) + B.xb;   // 21/12: a mesa pode ter deslizado um pouco para o lado
+  const reserva = [{ r: [hw, Math.max(hw, bx1 - MESA_CORR), -1, 1], arm: 'R' }, { r: [-Math.max(hw, -bx0 - MESA_CORR), -hw, -1, 1], arm: 'L' }];
   if (pin) reserva.push({ r: [-1, 1, -3, -1], arm: 'U' }, { r: [-1, 1, 1, 3], arm: 'D' });
   const cruza = (a, b, f) => a[0] < b[1] + f && b[0] < a[1] + f && a[2] < b[3] + f && b[2] < a[3] + f;
   // 25/11 (o dono: "a carroça deve ficar centralizada na outra pedra"): as pedras comuns ficam meia pedra longe da borda; a
   // carroça atravessada (centrada na pedra anterior) pode usar essa meia pedra
   const dentro = (r, arm, car, i) => {
     const m = car ? 0 : 0.5;
-    if (r[0] < -B.xb + m - eps || r[1] > B.xb - m + eps || r[2] < -B.yt + m - eps || r[3] > B.yb - m + eps) return false;
+    if (r[0] < bx0 + m - eps || r[1] > bx1 - m + eps || r[2] < -B.yt + m - eps || r[3] > B.yb - m + eps) return false;
     const f = i === 0 ? -eps : (jeito.fr != null ? jeito.fr : folga);
     return !reserva.some(z => z.arm !== arm && cruza(r, z.r, f));
   };
@@ -5896,11 +5899,20 @@ function layoutBorda(T, B, jeito) {
       b.st = m.st; b.feito++;
     }
   }
+  // quantas pedras já ocupam (ou vão ocupar) cada lado para onde a ponta pode virar
+  const nU = pin ? (bu.U || []).length : 0, nD = pin ? (bu.D || []).length : 0;
+  const ladoVazio = (b, d) => {
+    if (!MESA_OP.vazio) return false;
+    const oc = { N: 0, S: 0, E: 0, W: 0 };
+    if (d === 'E' || d === 'W') { oc.N = nU; oc.S = nD; for (const q of rects) if (q.arm !== b.arm && (q.arm === 'R' || q.arm === 'L')) { const cy = (q.r[2] + q.r[3]) / 2; if (cy < -1) oc.N += .6; else if (cy > 1) oc.S += .6; } }
+    else for (const q of rects) if (q.arm !== b.arm && q.arm !== 'C') { const cx = (q.r[0] + q.r[1]) / 2, cy = (q.r[2] + q.r[3]) / 2; if (d === 'S' ? cy < 1 : cy > -1) continue; if (cx < -1) oc.W++; else if (cx > 1) oc.E++; }
+    return oc[VOLTA[d]] + MESA_OP.vazioMin <= oc[GIRA[d]];
+  };
   const postas = new Set([tkey([c.a, c.b])]);   // as pedras já postas (a carroça que já saiu não precisa de lugar guardado)
   for (const b of BR) for (let i = 0; i < b.feito; i++) postas.add(b.tiles[i].key);
   // 2) as novas procuram o caminho: reta; se não der, vira sempre para o mesmo lado (por fora, depois por dentro); por último, para o outro
   for (const b of BR) {
-    let { hx, hy, d, dbl } = b.st;
+    let { hx, hy, d, dbl, esp } = b.st;   // esp: a 1ª virada foi para o outro lado (a ponta segue girando espelhada)
     for (let i = b.feito; i < b.tiles.length; i++) {
       const t = b.tiles[i];
       // 24/11 a carroça que não cabia atravessada ia deitada na linha; 25/11 (jogadora: "induzindo ao erro ao contar pontos"):
@@ -5914,20 +5926,26 @@ function layoutBorda(T, B, jeito) {
       // vazia): antes de afastar, tenta também o braço virar mais cedo, depois de jeito.cedo pedras retas, para o lado vazio
       const ced = jeito.cedoPor ? jeito.cedoPor[b.arm] : jeito.cedo && (jeito.cedoEm || 'UD').includes(b.arm) ? jeito.cedo : 0;
       if (ced && !car && op.length > 1 && d === b.d && i >= ced) op = op.slice(1).concat(op.slice(0, 1));
+      // 21/12 (dono, com print: "as pedras do lado direito não poderiam ter ido pra cima, já que o bucho desceu?"): na primeira virada, a
+      // ponta vai para a metade da mesa que está mais vazia; empatou, gira para o lado de sempre
+      if (op.length > 1) { let volta = MESA_OP.espelha && !!esp; if (d === b.d && !esp) { volta = ladoVazio(b, d); if (jeito.lado && jeito.lado[b.arm]) volta = !volta; } if (volta) { const v = op.filter(o => o.d === VOLTA[d]), g = op.filter(o => o.d === GIRA[d]), r = op.filter(o => o.d === d); op = op[0].d === d ? r.concat(v, g) : v.concat(g, r); } }
       const valida = o => dentro(o.r, b.arm, !!o.dbl, i) && !bate(o.r, b.arm, i);
       // a carroça do número que fica exposto ainda não saiu: prefere o caminho que deixa lugar para ela entrar atravessada
       const prox = b.tiles[i + 1], pend = !car && (jeito.pend === 'proxima' ? !!prox && prox.near === t.far && prox.far === t.far : MESA_PEND && !postas.has(tkey([t.far, t.far])));
       const cabeCar = o => { const cc = reta(o.hx, o.hy, o.d, { near: t.far, far: t.far }); return dentro(cc.r, b.arm, true, i + 1) && !rects.some(q => cruza(cc.r, q.r, folga)); };
       const rumoMeio = o => { const cx = (o.r[0] + o.r[1]) / 2, cy = (o.r[2] + o.r[3]) / 2; return (o.d === 'W' && cx > 1) || (o.d === 'E' && cx < -1) || (o.d === 'N' && cy > 1) || (o.d === 'S' && cy < -1); };
-      const cands = MESA_EVITA_MEIO ? op.slice(0, 1).concat(op.slice(1).filter(o => !rumoMeio(o)), op.slice(1).filter(rumoMeio)) : op;
+      // 21/12: chegou na borda, seguir rente a ela não é 'voltar para o meio' (o meio só conta quando a reta ainda cabia)
+      const naBeira = MESA_OP.beira && !!op[0] && op[0].d === d && !car && !dentro(op[0].r, b.arm, false, i);
+      const cands = naBeira ? op : MESA_EVITA_MEIO ? op.slice(0, 1).concat(op.slice(1).filter(o => !rumoMeio(o)), op.slice(1).filter(rumoMeio)) : op;
       let ok = (pend && cands.find(o => valida(o) && cabeCar(o))) || cands.find(valida);
       if (!ok) { ok = op[0]; res.fora = true; }
       // 08/12 (dono: "os jogos parecem ficar meio embolados"; escolheu o meio-termo): virada por dentro é a que acontece com a
       // reta ainda dentro da mesa (não foi a borda que fez virar) e o braço passa a andar de volta para o meio
-      else if (ok !== op[0]) { const r0 = op[0].r, cx = (ok.r[0] + ok.r[1]) / 2, cy = (ok.r[2] + ok.r[3]) / 2, meio = (ok.d === 'W' && cx > 1) || (ok.d === 'E' && cx < -1) || (ok.d === 'N' && cy > 1) || (ok.d === 'S' && cy < -1); if (meio && r0[0] >= -B.xb + 0.5 - eps && r0[1] <= B.xb - 0.5 + eps && r0[2] >= -B.yt + 0.5 - eps && r0[3] <= B.yb - 0.5 + eps) res.dentro = (res.dentro || 0) + 1; }
+      else if (ok !== op[0]) { const r0 = op[0].r, cx = (ok.r[0] + ok.r[1]) / 2, cy = (ok.r[2] + ok.r[3]) / 2, meio = (ok.d === 'W' && cx > 1) || (ok.d === 'E' && cx < -1) || (ok.d === 'N' && cy > 1) || (ok.d === 'S' && cy < -1); if (meio && r0[0] >= bx0 + 0.5 - eps && r0[1] <= bx1 - 0.5 + eps && r0[2] >= -B.yt + 0.5 - eps && r0[3] <= B.yb - 0.5 + eps) res.dentro = (res.dentro || 0) + 1; }
       rects.push({ r: ok.r, arm: b.arm, i }); b.out(t, ok.pos); postas.add(t.key);
+      if (ok.d !== d && d === b.d && i > 0) esp = ok.d === VOLTA[d];
       hx = ok.hx; hy = ok.hy; d = ok.d; dbl = ok.dbl || null;
-      res.slots[b.arm].push({ key: t.key, r: ok.r, pos: ok.pos, st: { hx, hy, d, dbl } });
+      res.slots[b.arm].push({ key: t.key, r: ok.r, pos: ok.pos, st: { hx, hy, d, dbl, esp } });
     }
   }
   return res;
@@ -5951,8 +5969,64 @@ function arrumarPonta(T, B, memo, serve) {
   }
   return null;
 }
+// 21/12: arruma a mão na mesa em pé e devolve { k, B, l }: o afastamento, as bordas e o lugar de cada pedra. L e A: largura e
+// altura da mesa em unidades; memo: como a mesa estava; K: o afastamento de agora; zonas(B): as pontas para soltar cabem?
+const MESA_OP = { desliza: true, guarda: true, busca: 120, buscaAnda: true, ms: 40, maxDx: 2, maxDy: 2, vazio: true, vazioMin: 1, espelha: true, beira: true };
+function arrumarMesa(T, L, A, memo, K, zonas) {
+  for (let k = K; k <= 2.7; k *= MESA_PASSO) {
+    const wu = L * k, hu = A * k, borda = (dx, dy) => ({ xb: wu / 2, dx, yt: hu / 2 - dy, yb: hu / 2 + dy });
+    const sujo = x => !!x.dentro && k < 1.5;   // 08/12: braço voltando para o meio não serve (até a mesa já ter se afastado bastante)
+    const cabe = (l, B) => { mesaBordas = B; mesaMemoUso = { B, slots: l.slots }; return !l.fora && !sujo(l) && (!zonas || zonas(B)); };   // as pontas para soltar partem desta mesa
+    const tentar = (B, m, jeito) => { mesaMemoUso = m ? { B, slots: m.slots } : null; const l = layoutBorda(T, B, jeito); return cabe(l, B) ? { k, B, l } : null; };
+    const tem = memo && memo.slots && (memo.k === k || MESA_OP.guarda), dx0 = tem && memo.B ? memo.B.dx || 0 : 0, dy0 = tem && memo.B ? (memo.B.yb - memo.B.yt) / 2 : 0;
+    const B0 = borda(dx0, dy0);
+    let r = tentar(B0, tem ? memo : null);
+    if (r) return r;
+    if (tem) {
+      // 21/12 (dono, com print: "esse exemplo poderia ter avançado mais para as laterais"): a ponta não coube por pouco e do outro
+      // lado sobra mesa: a mesa inteira desliza até 2 casas, sem nenhuma pedra trocar de lugar
+      if (MESA_OP.desliza) { r = deslizarMesa(borda, dx0, dy0, memo, tentar); if (r) return r; }
+      const lp = arrumarPonta(T, B0, { B: B0, slots: memo.slots }, l => cabe(l, B0));
+      if (lp) return { k, B: B0, l: lp };
+    }
+    const C = borda(0, 0);
+    for (const B of dx0 || dy0 ? [B0, C] : [C]) { r = tentar(B, null); if (r) return r; for (const j of MESA_JEITOS) { r = tentar(B, null, j); if (r) return r; } }
+    if (MESA_OP.busca) { r = buscarMesa(T, borda, dx0, dy0, memo, tentar); if (r) return r; }
+  }
+  return null;
+}
+function deslizarMesa(borda, dx0, dy0, memo, tentar) {
+  const t = []; for (let x = -MESA_OP.maxDx; x <= MESA_OP.maxDx; x += .5) for (let y = -MESA_OP.maxDy; y <= MESA_OP.maxDy; y += .5) if (x || y) t.push([x, y]);
+  t.sort((a, b) => Math.hypot(...a) - Math.hypot(...b));
+  const rs = []; for (const a of ['R', 'L', 'U', 'D']) for (const m of (memo.slots[a] || [])) rs.push([m.r, m.st && m.st.dbl ? 0 : .5]);
+  for (const [x, y] of t) {
+    if (Math.abs(dx0 + x) > MESA_OP.maxDx || Math.abs(dy0 + y) > MESA_OP.maxDy) continue;
+    const B = borda(dx0 + x, dy0 + y), a = B.dx - B.xb - 1e-6, b = B.dx + B.xb + 1e-6;
+    if (rs.some(([r, m]) => r[0] - m < a || r[1] + m > b || r[2] - m < -B.yt - 1e-6 || r[3] + m > B.yb + 1e-6)) continue;   // nenhuma pedra que já está sai da mesa
+    const res = tentar(B, memo); if (res) return res;
+  }
+  return null;
+}
+// a procura mais larga, antes de encolher as pedras: cada ponta vira mais cedo ou para o outro lado. Fica a que menos muda a mesa
+function buscarMesa(T, borda, dx0, dy0, memo, tentar) {
+  const n = { R: T.chain.length - T.center - 1, L: T.center, U: ((T.bucho || {}).U || []).length, D: ((T.bucho || {}).D || []).length }, br = ['R', 'L', 'U', 'D'].filter(a => n[a] > 1);
+  if (!br.length) return null;
+  let sem = (T.chain.length * 7919 + n.U * 131 + n.D * 17 + n.R) | 0; const acaso = () => { sem = (sem + 0x6D2B79F5) | 0; let t = Math.imul(sem ^ (sem >>> 15), 1 | sem); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+  const fim = performance.now() + MESA_OP.ms, onde = {}; for (const a of ['R', 'L', 'U', 'D']) for (const m of ((memo && memo.slots && memo.slots[a]) || [])) onde[m.key] = m.pos;
+  let melhor = null, nota = Infinity;
+  for (let i = 0; i < MESA_OP.busca && performance.now() < fim; i++) {
+    const j = { cedoPor: {}, lado: {} }; for (const a of br) { j.cedoPor[a] = acaso() < .35 ? 0 : 1 + Math.floor(acaso() * Math.min(4, n[a] - 1)); j.lado[a] = acaso() < .4; }
+    if (acaso() < .3) j.fr = 0;
+    const passo = m => (Math.round(acaso() * 4 * m) - 2 * m) / 2, anda = MESA_OP.buscaAnda && acaso() < .6;
+    const r = tentar(anda ? borda(passo(MESA_OP.maxDx), passo(MESA_OP.maxDy)) : borda(dx0, dy0), null, j); if (!r) continue;
+    let v = 0; for (const a of ['R', 'L', 'U', 'D']) for (const m of r.l.slots[a]) { const q = onde[m.key]; if (!q || q.o !== m.pos.o || Math.abs(q.x - m.pos.x) + Math.abs(q.y - m.pos.y) > .01) v++; }
+    if (v < nota) { nota = v; melhor = r; }
+  }
+  if (melhor) { mesaBordas = melhor.B; mesaMemoUso = { B: melhor.B, slots: melhor.l.slots }; }
+  return melhor;
+}
 // a pedra (posição do layout) está dentro das bordas?
-const naBorda = (p, B) => { if (!p) return true; const w = p.o === 'h' ? 1 : .5, h = p.o === 'h' ? .5 : 1; return p.x - w >= -B.xb - 1e-6 && p.x + w <= B.xb + 1e-6 && p.y - h >= -B.yt - 1e-6 && p.y + h <= B.yb + 1e-6; };
+const naBorda = (p, B) => { if (!p) return true; const w = p.o === 'h' ? 1 : .5, h = p.o === 'h' ? .5 : 1; return p.x - w >= (B.dx || 0) - B.xb - 1e-6 && p.x + w <= (B.dx || 0) + B.xb + 1e-6 && p.y - h >= -B.yt - 1e-6 && p.y + h <= B.yb + 1e-6; };
 function layoutTable(T, Xmax) {
   if (mesaBordas) return layoutBorda(T, mesaBordas);   // 24/11: mesa em pé
   const chain = T.chain, center = T.center, bu = T.bucho || {};
@@ -6251,6 +6325,7 @@ const TURMA = 'a turma do bairro';
 // ---- Versões ----
 // A cada publicação: acrescente a nova versão no topo. O build usa este número e o celular de todo mundo se atualiza sozinho.
 const NOVIDADES = [
+  { v: '3.63.27', data: '21/12/2026', itens: ['Mesa: as pedras ficam no tamanho cheio até o fim da mão. Quando uma ponta não cabe por pouco, a mesa desliza para o lado em vez de encolher, e cada ponta vira para a metade mais vazia.', 'Happy Hour: o letreiro aparece inteiro na Calçada, no cartão e na mesa, sem ficar embaixo do recorte do celular.', 'Entrada: corrigida a última pedra da fileira, que podia aparecer cortada em alguns iPhones.'] },
   { v: '3.63.26', data: '21/12/2026', itens: ['Tempo por jogada: agora são 25 segundos (eram 30), na mesa online e no modo torneio. Na mesa com os amigos, o sócio que criou escolhe 15, 20 ou 25 segundos.', 'Ajustes internos e pequenas melhorias para as mesas do fim de ano.'] },
   { v: '3.63.25', data: '21/12/2026', itens: ['Início: a borda dourada do cartão da Segunda é de Lei ficou mais fina, da mesma espessura da borda dos outros cartões.'] },
   { v: '3.63.24', data: '21/12/2026', itens: ['Início: o cartão da Segunda é de Lei ganhou a mesma borda dourada do cartão da Quinta das Duplas.'] },
@@ -15981,9 +16056,9 @@ function mesaArte() {
   if (!t) { if (a) a.remove(); return; }
   if (a && a.dataset.t === t) return;
   if (a) a.remove();
-  const src = { sx: 'sexta/ceu.webp', hh: 'happy/mesa.webp', dom: 'domingo/fundo.webp' }[t];   // 16/12: na mesa, o letreiro grande de antes
+  const src = { sx: 'sexta/ceu.webp', hh: 'happy/ceu.webp', dom: 'domingo/fundo.webp' }[t];   // 16/12: na mesa, o letreiro grande de antes
   // 16/12 (dono): na Sexta, o céu sem a lua atrás da mesa e a lua com as nuvens pequena, no espaço livre do alto (entre o Menu e o placar Eles)
-  g.insertAdjacentHTML('afterbegin', `<div class="mesa-arte" data-t="${t}" aria-hidden="true" style="background-image:url(${src})">${t === 'sx' ? '<i class="mesa-lua"></i>' : ''}</div>`);
+  g.insertAdjacentHTML('afterbegin', `<div class="mesa-arte" data-t="${t}" aria-hidden="true" style="background-image:url(${src})">${t === 'sx' ? '<i class="mesa-lua"></i>' : t === 'hh' ? '<i class="mesa-lua letreiro"></i>' : ''}</div>`);   // 21/12 (dono: "os desenhos não ficaram bem enquadrados"): o letreiro inteiro, pequeno, no alto
 }
 setInterval(() => { try { if (screen === 'calcada' && (dmAgora() === 'agora' || document.body.classList.contains('calc-sol'))) calcCabSexta(); mesaSol(); } catch (e) {} }, 30000);
 function sxFalta() {   // até as 23h (Manaus) de hoje
@@ -15992,14 +16067,14 @@ function sxFalta() {   // até as 23h (Manaus) de hoje
   return m >= 60 ? `${Math.floor(m / 60)}h${String(m % 60).padStart(2, '0')}` : `${m} min`;
 }
 // 15/12: a arte do evento atrás da Calçada (tipo: 'sx' ou 'hh'); corte = o pedaço de cima que fica de fora. Só tira a arte do mesmo tipo.
-function calcArte(tipo, src, corte, cor) {
+function calcArte(tipo, src, corte, cor, desce, corTopo) {   // 21/12: desce = quanto o desenho desce (recorte do iPhone); o céu continua até a borda de cima
   const sc = $('#scrCalcada'); if (!sc) return;
   let a = sc.querySelector(':scope > .arte-fundo');
   if (!src) { if (a && a.dataset.t === tipo) { a.remove(); sc.classList.remove('com-arte'); } return; }
   if (!a) { sc.insertAdjacentHTML('afterbegin', '<div class="arte-fundo" aria-hidden="true"><i></i></div>'); a = sc.firstElementChild; }
   sc.classList.add('com-arte'); a.dataset.t = tipo; a.style.aspectRatio = ({ iv: '672/486', sg: '600/520', qa: '672/760', qn: '672/520' })[tipo] || '';
   const w = Math.min(sc.clientWidth || innerWidth, 600);
-  a.style.backgroundImage = `url(${src})`; a.style.marginTop = -Math.round(w * 2.1667 * corte) + 'px'; a.firstElementChild.style.background = cor;
+  a.style.backgroundImage = `url(${src})`; const m = Math.round((desce || 0) - w * 2.1667 * corte); a.style.marginTop = Math.min(0, m) + 'px'; a.style.backgroundPosition = m > 0 ? `center ${m}px` : ''; a.style.backgroundColor = corTopo || ''; a.firstElementChild.style.background = cor;
   calcArteVeu();
 }
 function calcArteVeu() { const sc = $('#scrCalcada'), v = sc && sc.querySelector(':scope > .arte-fundo > i'); if (v) v.style.opacity = Math.min(.7, sc.scrollTop / 300 * .7).toFixed(3); }
@@ -20671,53 +20746,15 @@ function renderBoard() {
     const c0 = G.chain[G.center], sigMao = [mode, ON.cod || '', G.partida, G.handNo, c0 ? tkey([c0.a, c0.b]) : '', W, H].join('|');
     if (nT <= 1 || !mesaMemo || mesaMemo.sig !== sigMao) { escalaMao = 1; mesaMemo = { sig: sigMao, k: 0, B: null, slots: null }; }
     const querZonas = !!(drag && drag.moved && !drag.soArrumar) || !!pedraEscolhida();
-    for (let k = escalaMao; ; k *= MESA_PASSO) {
-      const wu = W / u * k, hu = hUtil / u * k;
-      mesaBordas = { xb: wu / 2, yt: hu / 2, yb: hu / 2 };   // 01/12: a carroça atravessada vai até a borda; as comuns ficam a meia pedra (era 0,3 a mais)
-      mesaMemoUso = mesaMemo.slots && mesaMemo.k === k ? mesaMemo : null;   // afastou: arruma a mão de novo nessa escala
-      const comMemo = !!mesaMemoUso;
-      let l = layoutBorda(G, mesaBordas);
-      mesaMemoUso = { B: mesaBordas, slots: l.slots };   // as pontas para soltar a pedra partem desta mesa
-      const sujo = x => !!x.dentro && k < 1.5;   // 08/12: braço voltando para o meio não serve (até a mesa já ter se afastado bastante)
-      let cabe = !l.fora && !sujo(l) && (!querZonas || dropZones().every(z => naBorda(z.pos, mesaBordas)));
-      // 15/12 (dono: "depois ela muda bruscamente e o jogador acaba ficando perdido nas pontas"): antes de arrumar a mesa toda,
-      // mexe só na ponta que cresceu (as últimas 1 a 4 pedras dela). Simulação de 1.800 mãos: mudanças grandes na mesa caem
-      // pela metade e a mão inteira no tamanho cheio passa de 91% para 95% (tela alta) e de 71% para 82% (tela baixa)
-      if (!cabe && comMemo) {
-        const serveZ = x => { mesaMemoUso = { B: mesaBordas, slots: x.slots }; return !x.fora && !sujo(x) && (!querZonas || dropZones().every(z => naBorda(z.pos, mesaBordas))); };
-        const lp = arrumarPonta(G, mesaBordas, mesaMemo, serveZ);
-        if (lp) { l = lp; cabe = true; mesaMemoUso = { B: mesaBordas, slots: l.slots }; }
-        else mesaMemoUso = { B: mesaBordas, slots: l.slots };
-      }
-      // 02/12 (dono: "percebi uma diminuição das pedras"; escolheu "Rearrumar antes"): com as pedras paradas no lugar, a nova não
-      // coube; antes de afastar a mesa, arruma todas de novo neste mesmo tamanho (elas mudam de lugar uma vez, sem encolher)
-      if (!cabe && comMemo) {
-        mesaMemoUso = null;
-        const l2 = layoutBorda(G, mesaBordas);
-        mesaMemoUso = { B: mesaBordas, slots: l2.slots };
-        if (!l2.fora && !sujo(l2) && (!querZonas || dropZones().every(z => naBorda(z.pos, mesaBordas)))) { l = l2; cabe = true; }
-        else mesaMemoUso = { B: mesaBordas, slots: l.slots };
-      }
-      // 02/12 (dono, com print de quem assistia: "dava pro jogo ter seguido um pouco mais pra esquerda sem diminuir as pedras"):
-      // ainda sem caber, antes de afastar tenta mais 3 arrumações neste mesmo tamanho (MESA_JEITOS). Simulação de 1.200 mãos
-      // em 5 tamanhos de celular em pé: a mão inteira no tamanho cheio passou de 69–81% para 73–88% das mãos e a mesa se afasta
-      // ~35% menos vezes; a mão do print fica no tamanho cheio até o fim (antes, afastou 3 vezes)
-      for (const jeito of MESA_JEITOS) {
-        if (cabe) break;
-        mesaMemoUso = null;
-        const l3 = layoutBorda(G, mesaBordas, jeito);
-        mesaMemoUso = { B: mesaBordas, slots: l3.slots };
-        // 08/12 (dono: "os jogos parecem ficar meio embolados"; escolheu o meio-termo): o jeito extra só vale se nenhum braço virar
-        // por dentro (de volta para o meio). Sem jeito limpo, a mesa se afasta um pouco, como antes do 02/12
-        if (!l3.fora && !sujo(l3) && (!querZonas || dropZones().every(z => naBorda(z.pos, mesaBordas)))) { l = l3; cabe = true; }
-      }
-      if (!cabe) mesaMemoUso = { B: mesaBordas, slots: l.slots };
-      if (cabe) { escalaMao = k; mesaMemo = { sig: sigMao, k, B: mesaBordas, slots: l.slots }; const Hr = (wrap.clientHeight || H) / u * k, Wr = (wrap.clientWidth || W) / u * k;
-        // 15/12: com o tamanho de antes, nenhuma pedra pode ficar cortada na borda da mesa de agora; se ficar, refaz no tamanho de agora
-        if (usouRef) { const fora = r => r && (r[0] < -Wr / 2 - 1e-6 || r[1] > Wr / 2 + 1e-6 || r[2] < -Hr / 2 - 1e-6 || r[3] > Hr / 2 + 1e-6); if (Object.values(l.slots || {}).some(a => a.some(x => fora(x.r)))) { mesaTam = { W: wrap.clientWidth, H: wrap.clientHeight }; return renderBoard(); } }
-        vbFixo = { x: -Wr / 2, y: -Hr / 2, w: Wr, h: Hr, a, Xmax }; break; }   // 15/12: a vista no tamanho de verdade da mesa (mesma escala)
-      if (k > 2.6) { mesaBordas = null; mesaMemoUso = null; break; }   // garantia: se nem assim couber, usa a mesa de antes (nunca uma pedra por cima da outra)
-    }
+    // 21/12: a arrumação inteira mora em arrumarMesa (a simulação usa a mesma função)
+    const arr = arrumarMesa(G, W / u, hUtil / u, mesaMemo, escalaMao, querZonas ? B => dropZones().every(z => naBorda(z.pos, B)) : null);
+    if (arr) {
+      const { k, B, l } = arr; mesaBordas = B; mesaMemoUso = { B, slots: l.slots };
+      escalaMao = k; mesaMemo = { sig: sigMao, k, B, slots: l.slots }; const Hr = (wrap.clientHeight || H) / u * k, Wr = (wrap.clientWidth || W) / u * k, dx = B.dx || 0, dy = (B.yb - B.yt) / 2;
+      // 15/12: com o tamanho de antes, nenhuma pedra pode ficar cortada na borda da mesa de agora; se ficar, refaz no tamanho de agora
+      if (usouRef) { const fora = r => r && (r[0] < dx - Wr / 2 - 1e-6 || r[1] > dx + Wr / 2 + 1e-6 || r[2] < dy - Hr / 2 - 1e-6 || r[3] > dy + Hr / 2 + 1e-6); if (Object.values(l.slots || {}).some(a => a.some(x => fora(x.r)))) { mesaTam = { W: wrap.clientWidth, H: wrap.clientHeight }; return renderBoard(); } }
+      vbFixo = { x: dx - Wr / 2, y: dy - Hr / 2, w: Wr, h: Hr, a, Xmax };   // 15/12: a vista no tamanho de verdade da mesa (mesma escala)
+    } else { mesaBordas = null; mesaMemoUso = null; }   // garantia: se nem assim couber, usa a mesa de antes (nunca uma pedra por cima da outra)
   }   // 3.25: fileiras longas e retas, viram só perto da borda (3.40.1: no celular em pé, 2 pedras de cada lado antes de virar, em vez de 3: a mesa fica mais estreita e as pedras maiores)
   mesaA = a; Xmax = xmaxMelhor(W, H, a, Xmax);   // a mesma largura a mão inteira (a mesa não se rearruma no meio)
   let lay = layoutTable(G, Xmax);
@@ -21343,7 +21380,7 @@ try { if ('ResizeObserver' in window && $('#boardWrap')) new ResizeObserver(en =
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && screen === 'game' && G) requestAnimationFrame(() => { try { renderBoard(); } catch (e) {} }); });
 
 // ---- Começo ----
-const APP_BUILD = '3.63.26-253a365f';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
+const APP_BUILD = '3.63.27-592d51bc';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') saveGame(); });
 window.addEventListener('pagehide', saveGame);
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
@@ -22581,7 +22618,7 @@ document.addEventListener('click', e => {   // antes da hora, o toque só avisa 
   e.preventDefault(); e.stopImmediatePropagation(); track('evento-cartao-' + ir);
 }, true);
 // ---- Calçada: a faixa do Happy Hour (só quem não é sócio) ----
-const HH_COMECO = .294;   // 16/12 (dono: "proporcional aos outros eventos"): o letreiro menor; o título a 55% da largura   // 16/12: logo abaixo do letreiro de neon e dos prédios   // 15/12: a Calçada começa logo abaixo das taças do fundo
+const HH_COMECO = .275;   // 16/12 (dono: "proporcional aos outros eventos"): o letreiro menor; o título a 55% da largura   // 16/12: logo abaixo do letreiro de neon e dos prédios   // 15/12: a Calçada começa logo abaixo das taças do fundo
 // 16/12 (dono): Placar do Happy Hour: vitórias e galos nas mesas online, contados pelo servidor (sexta, das 17h às 20h)
 var HHP = { em: 0, j: null };
 async function hhPlacarBuscar() {
@@ -22615,7 +22652,8 @@ function hhFaixa() {
   const on = screen === 'calcada' && hhAgora() === 'agora', livre = hhPara();   // 15/12: para todos; "jogue sem limite" só para quem não é sócio
   document.body.classList.toggle('calc-hhf', !!on && !!cab);
   if (on) { const t = document.querySelector('#scrCalcada .aba-tit'); if (t && !t.querySelector('.neon-hh')) t.innerHTML = HH_NEON; }   // 16/12: em neon   // 15/12 (dono): o título da Calçada no Happy Hour
-  if (cab) { cab.style.removeProperty('--hh-ceu'); if (on) { const sc = $('#scrCalcada'), w = Math.min(sc.clientWidth || innerWidth, 600), topo = cab.getBoundingClientRect().top - sc.getBoundingClientRect().top + sc.scrollTop; cab.style.setProperty('--hh-ceu', Math.max(0, Math.round(w * 2.1667 * (HH_COMECO - .04) - topo)) + 'px'); calcArte('hh', 'happy/fundo.webp', .04, '#100a20'); } else calcArte('hh', null); }
+  if (cab) { cab.style.removeProperty('--hh-ceu'); if (on) { const sc = $('#scrCalcada'), w = Math.min(sc.clientWidth || innerWidth, 600), topo = cab.getBoundingClientRect().top - sc.getBoundingClientRect().top + sc.scrollTop; const rec = Math.min(70, Math.max(0, parseFloat(getComputedStyle(sc).paddingTop) - 22)), desce = rec > 24 ? rec - 7 : 0;   // 21/12 (dono, com print: "ficou muito em cima e o recorte do iphone atrapalhou"): o letreiro começa abaixo do recorte
+    cab.style.setProperty('--hh-ceu', Math.max(0, Math.round(w * 2.1667 * (HH_COMECO - .04) - topo + desce * .62)) + 'px'); calcArte('hh', 'happy/fundo2.webp', .04, '#100a20', desce, '#0e102f'); } else calcArte('hh', null); }
   if (!on || !cab) { if (fx) fx.hidden = true; return; }
   if (!fx) { cab.insertAdjacentHTML('afterend', '<div class="calc-sexta calc-hh" id="calcHH" role="status"></div>'); fx = $('#calcHH'); }
   fx.hidden = false;
