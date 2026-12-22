@@ -3982,6 +3982,7 @@ button.dn-ag:active{transform:scale(.98)}
 /* 3.33 (pedido do dono): "Mesa oferecida por" e a logo do patrocinador mais visíveis na mesa (antes, 32% de opacidade) */
 .mesa-patro{opacity:.85;padding:3px 10px 3px 6px;border-radius:999px;background:rgba(0,0,0,.32);font-size:13.5px;bottom:6px}
 .mesa-patro img{max-height:24px;filter:none}
+#scrGame .mesa-patro .mp-pedra{position:static;inset:auto;display:block;width:14px;height:27px;flex:none;margin:-1px 3px -1px 8px;transform:rotate(14deg)}   /* 22/12 (dono): "Anuncie no Dominó Manauara" */
 /* 3.35: mesa na sala, esperando começar (só o administrador vê) */
 .vivo-mesa.espera{opacity:.86;border-style:dashed}
 .vivo-sala{font-size:13px;font-weight:700;color:var(--muted)}
@@ -5080,7 +5081,7 @@ html.perfil-menor .card.ev-card.hh{background-image:url(happy/cartao2-m.webp)}
   <section class="screen panel" id="scrPatro" hidden>
     <button type="button" class="backbtn" id="ptBack">← Voltar</button>
     <div><p class="kicker">Área do administrador</p><h2 class="brand" style="font-size:30px">Anunciantes</h2></div>
-    <p class="note pt-ajuda">Quem está no ar aparece nos espaços escolhidos. Se mais de um dividir o mesmo espaço, eles se revezam. Espaço sem anunciante mostra os anúncios da casa (alug+, L3 Travel e a chamada "Sua marca nesta mesa"), um de cada.</p>
+    <p class="note pt-ajuda">Quem está no ar aparece nos espaços escolhidos. Se mais de um dividir o mesmo espaço, eles se revezam. Espaço sem anunciante mostra os anúncios da casa (alug+, L3 Travel e a chamada para anunciar), um de cada. Na mesa, a chamada também aparece junto com os anunciantes, em no máximo 1 de cada 4 mãos.</p>
     <div class="dn-seg" id="ptDias" role="group" aria-label="Período dos números"><button type="button" data-d="7" aria-pressed="false">7 dias</button><button type="button" data-d="30" aria-pressed="true">30 dias</button><button type="button" data-d="90" aria-pressed="false">90 dias</button></div>
     <button type="button" class="primary" id="ptNovo">+ Novo anunciante</button>
     <button type="button" class="secondary" id="ptConvidar">Convidar uma empresa</button>
@@ -6550,7 +6551,7 @@ const CONFIG = {
         { src: 'patrocinio/l3travel-banner-1.jpg', ms: 3800, alt: 'L3 Travel: quer viajar barato?' },
         { src: 'patrocinio/l3travel-banner.jpg', ms: 5200, alt: 'L3 Travel: aqui, sonhos se realizam' }
       ] },
-    // 21/12 (dono: "deixar mais à mostra para quem quiser anunciar"): a chamada do próprio jogo, só nos banners (soBanner)
+    // 21/12 (dono: "deixar mais à mostra para quem quiser anunciar"): a chamada do próprio jogo (soBanner: na mesa ela tem texto próprio, veja patroMesa)
     { id: -3, soBanner: true, nome: 'Sua marca nesta mesa', texto: 'Anuncie no Dominó Manauara', alt: 'Espaço para anunciante: a sua marca nesta mesa. Anuncie no Dominó Manauara.',
       link: '#anuncie', banner: 'patrocinio/anuncie-banner.jpg', banners: [{ src: 'patrocinio/anuncie-banner.jpg', ms: 4200, alt: 'Sua marca nesta mesa: anuncie no Dominó Manauara' }] }
   ],
@@ -6571,6 +6572,7 @@ const TURMA = 'a turma do bairro';
 // ---- Versões ----
 // A cada publicação: acrescente a nova versão no topo. O build usa este número e o celular de todo mundo se atualiza sozinho.
 const NOVIDADES = [
+  { v: '3.63.43', data: '22/12/2026', itens: ['Na mesa, o espaço do "Mesa oferecida por" agora também mostra a chamada "Anuncie no Dominó Manauara", sorteada junto com os anunciantes.'] },
   { v: '3.63.42', data: '22/12/2026', itens: ['A mesa Metrópole da Amazônia ganhou desenho novo.'] },
   { v: '3.63.41', data: '22/12/2026', itens: ['Quinta das Duplas: um vídeo de 50 segundos mostra como jogar. Está no cartão da Quinta, na Calçada, e em Aprender a jogar.', 'A mesa Centro Histórico ganhou desenho novo.'] },
   { v: '3.63.40', data: '22/12/2026', itens: ['Quatro mesas com desenho novo: Onça-pintada, Barco regional, Arara-Vermelha e Tucano.', 'Meu progresso, em Mais: nível, conquistas e histórico ficam guardados com a gente. Se você trocar de celular, o código traz tudo de volta (18 anos ou mais).', 'Quem já jogava em outro celular pode trazer o progresso logo na tela de abertura.'] },
@@ -12327,12 +12329,24 @@ document.addEventListener('click', e => { const a = e.target.closest && e.target
   e.preventDefault(); if (a.hasAttribute('data-anuncie')) e.stopImmediatePropagation(); track('anuncie-pelo-anuncio'); abrirAnuncie(screen); }, true);
 document.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches && e.target.matches('[data-anuncie]')) { e.preventDefault(); e.target.click(); } });
 // Mesa: "Mesa oferecida por" — escolhido a cada mão distribuída (cada mão conta uma vista)
+// 22/12 (dono): sorteado, sem repetir o da mão anterior, e a chamada "Anuncie no Dominó Manauara" (com uma pedra) entra junto.
+// Com patrocinador do painel no ar, a chamada aparece em no máximo 1 de cada 4 mãos: o espaço é de quem pagou
+let mesaUltimo = null;
+function patroMesa() {
+  const pagos = PATROS.lista.filter(p => (p.espacos || []).includes('mesa')), chamada = anuncieAtivo() ? (CONFIG.casa || []).find(p => p.soBanner) : null;
+  const casa = casaLista().filter(p => !p.soBanner); let l = pagos.length ? pagos : casa;
+  if (chamada && (!l.length || (pagos.length ? mesaUltimo !== chamada.id && Math.random() < .25 : true))) l = pagos.length ? [chamada] : l.concat(chamada);
+  if (l.length > 1) l = l.filter(p => p.id !== mesaUltimo);
+  const p = l[Math.floor(Math.random() * l.length)] || null; mesaUltimo = p ? p.id : null; return p;
+}
+const marcaMesaHtml = p => p.soBanner ? `<svg class="mp-pedra" viewBox="-0.06 -0.06 1.12 2.16">${tileSVG({ x: .5, y: 1, o: 'v', v1: 6, v2: 4 }, '', false)}</svg><span>Anuncie no <b>Dominó Manauara</b></span>`
+  : `${p.logo ? `<img src="${esc(p.logo)}" alt="">` : ''}<span>Mesa oferecida por <b>${esc(p.nome)}</b></span>`;
 function marcaDaMesa(contar) {
-  const p = patroPara('mesa');
+  const p = patroMesa();
   let el = $('.mesa-patro');
   if (!p) { if (el) el.remove(); return; }
   if (!el) { $('#boardWrap').insertAdjacentHTML('afterbegin', '<div class="mesa-patro" aria-hidden="true"></div>'); el = $('.mesa-patro'); }
-  el.innerHTML = `${p.logo ? `<img src="${esc(p.logo)}" alt="">` : ''}<span>Mesa oferecida por <b>${esc(p.nome)}</b></span>`;
+  el.innerHTML = marcaMesaHtml(p);
   if (contar) contarPatro(p.id, 'mesa');
 }
 const runDealPatro = runDeal;
@@ -21996,7 +22010,7 @@ try { if ('ResizeObserver' in window && $('#boardWrap')) new ResizeObserver(en =
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && screen === 'game' && G) requestAnimationFrame(() => { try { renderBoard(); } catch (e) {} }); });
 
 // ---- Começo ----
-const APP_BUILD = '3.63.42-fa805031';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
+const APP_BUILD = '3.63.43-7fd4100a';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') saveGame(); });
 window.addEventListener('pagehide', saveGame);
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
