@@ -1,4 +1,4 @@
-# 21/12: conferência da auditoria (2). Só SELECT, só totais (nenhum nome, código ou aparelho sai). Sai criptografado.
+# 21/12: como terminou o Desafio das Confrarias. Só SELECT. Sai criptografado.
 import json, subprocess, sys, time
 OUT = sys.argv[1]; L = []
 def q(sql):
@@ -6,13 +6,11 @@ def q(sql):
     try: return json.loads(r.stdout)[0]['results']
     except Exception: return [{'erro': (r.stderr or r.stdout or '')[-300:]}]
 def add(t, v): L.append('== ' + t); L.append(json.dumps(v, ensure_ascii=False))
-A = int(time.time() * 1000); D = 86400000
-add('gente por hora, 20h a 22h', q("SELECT dia, hora, COUNT(*) AS n FROM acessos_hora WHERE dia IN ('2026-12-10','2026-12-15','2026-12-16','2026-12-17','2026-12-18') AND hora BETWEEN 20 AND 22 GROUP BY dia, hora ORDER BY dia, hora"))
-add('funil 17/12', q("SELECT dia, passo, modo, n FROM funil_uso WHERE dia IN ('2026-12-16','2026-12-17') AND passo LIKE '%fim%' ORDER BY dia, passo, modo"))
-SEM = "NOT EXISTS (SELECT 1 FROM assinaturas s WHERE s.aparelho = p.aparelho AND s.status = 'ativa')"
-AV = "EXISTS (SELECT 1 FROM avisos_id i WHERE i.aparelho = p.aparelho)"
-base = f"FROM planos p WHERE p.ate > {A} AND p.aparelho NOT IN (SELECT aparelho FROM cortesias) AND p.aparelho NOT IN (SELECT aparelho FROM dono_aparelhos) AND {SEM}"
-add('vencem sem renovar sozinho', q(f"SELECT SUM(p.ate <= {A + 7*D}) AS em_7, SUM(p.ate <= {A + 7*D} AND NOT {AV}) AS em_7_sem_aviso, SUM(p.ate <= {A + 15*D}) AS em_15, SUM(p.ate <= {A + 30*D}) AS em_30, SUM(p.ate <= {A + 30*D} AND NOT {AV}) AS em_30_sem_aviso, COUNT(*) AS total {base}"))
-add('quem venceu nos ultimos 30 dias: tinha aviso?', q(f"SELECT COUNT(*) AS n, SUM({AV}) AS com_aviso FROM planos p WHERE p.ate <= {A} AND p.ate > {A - 30*D} AND p.aparelho NOT LIKE 'teste-%'"))
-add('renovacao: venceram ou renovaram em 30 dias', q(f"SELECT COUNT(DISTINCT aparelho) AS pagaram_2_vezes_ou_mais FROM (SELECT aparelho FROM pedidos WHERE status = 'pago' GROUP BY aparelho HAVING COUNT(*) >= 2)"))
+A = int(time.time() * 1000)
+add('campeã', q("SELECT c.edicao, c.pontos, datetime((c.fechada_em - 14400000) / 1000, 'unixepoch') AS fechou, t.nome, t.titulos, (SELECT COUNT(*) FROM turma_membros m WHERE m.turma = c.turma) AS membros, (SELECT COUNT(*) FROM desafio_campeas_membros x WHERE x.edicao = c.edicao) AS com_selo FROM desafio_campeas c LEFT JOIN turmas t ON t.codigo = c.turma"))
+add('placar final', q("SELECT t.nome, p.pontos, (SELECT COUNT(*) FROM turma_membros m WHERE m.turma = p.turma) AS membros FROM desafio_pontos p JOIN turmas t ON t.codigo = p.turma WHERE p.edicao = 2026 AND p.pontos > 0 ORDER BY p.pontos DESC, p.ultimo LIMIT 10"))
+add('números', q("SELECT (SELECT COUNT(*) FROM desafio_pontos WHERE edicao = 2026 AND pontos > 0) AS turmas_que_pontuaram, (SELECT SUM(pontos) FROM desafio_pontos WHERE edicao = 2026) AS pontos, (SELECT SUM(n) FROM desafio_jogos WHERE edicao = 2026) AS vitorias, (SELECT COUNT(*) FROM desafio_membros WHERE edicao = 2026 AND pontos > 0) AS pessoas_que_pontuaram"))
+add('craques da campeã', q("SELECT m.pontos, tm.nome FROM desafio_membros m LEFT JOIN turma_membros tm ON tm.aparelho = m.aparelho WHERE m.edicao = 2026 AND m.turma = (SELECT turma FROM desafio_campeas WHERE edicao = 2026) ORDER BY m.pontos DESC LIMIT 6"))
+add('caixa de avisos desde 20/12', q("SELECT substr(chave, 1, 60) AS chave, titulo, texto, datetime((em - 14400000) / 1000, 'unixepoch') AS em FROM caixa WHERE em > 1797739200000 AND (texto LIKE '%onfraria%' OR titulo LIKE '%onfraria%' OR texto LIKE '%Turma%') ORDER BY em DESC LIMIT 8"))
+add('membros da campeã: quantos abriram o jogo desde 21/12', q("SELECT COUNT(*) AS n, SUM(EXISTS (SELECT 1 FROM avisos_id i WHERE i.aparelho = m.aparelho)) AS com_aviso, SUM(EXISTS (SELECT 1 FROM pessoa_dia d WHERE d.aparelho = m.aparelho AND d.dia >= '2026-12-21')) AS abriram FROM desafio_campeas_membros m WHERE m.edicao = 2026"))
 open(OUT, 'a', encoding='utf-8').write('\n'.join(L) + '\n')
