@@ -1169,6 +1169,14 @@ body{touch-action:manipulation}
 .festa-rev-nota{margin:0;max-width:340px;font-size:14.5px;line-height:1.4;color:#c9d3da}
 .festa-rev-nota b{color:#fff}
 @media (prefers-reduced-motion:reduce){.festa-trofeu,.festa-card{animation:none}}
+/* 22/12 (dono: "como o jogador novo vai saber que tem partidas on-line?"): o convite no fim da partida offline */
+.festa-on{display:grid;grid-template-columns:1fr auto;align-items:center;gap:12px;width:100%;max-width:340px;margin-top:10px;padding:13px 16px 13px 18px;border:1.5px solid rgba(150,196,201,.5);border-radius:16px;background:rgba(150,196,201,.1);color:#f2e7d5;text-align:left;font:inherit;cursor:pointer}
+.festa-on:active{transform:scale(.985)}
+.festa-on b{display:block;font-size:18px;font-weight:800;line-height:1.2}
+.festa-on small{display:block;text-wrap:balance;margin-top:2px;font-size:14.5px;line-height:1.35;color:#d9c7a8}
+.festa-on>em{font-style:normal;font-size:24px;line-height:1;color:#96c4c9}
+.festa.tem-on .festa-sena,.festa.tem-on .xp-seq{display:none}
+@media (max-height:700px){.festa.tem-on .festa-trofeu{font-size:64px}.festa.tem-on .festa-derrota{width:150px}.festa.tem-on .festa-t{font-size:clamp(28px,8.6vw,38px)}.festa.tem-on .festa-p{margin:4px 0 2px}.festa.tem-on .primary{margin-top:8px;padding:14px}}
 /* Sem barra de rolagem aparecendo na lateral */
 .panel,.sheet,.zoom-area{scrollbar-width:none;-ms-overflow-style:none}
 .panel::-webkit-scrollbar,.sheet::-webkit-scrollbar{display:none;width:0;height:0}
@@ -6696,6 +6704,7 @@ const TURMA = 'a turma do bairro';
 // ---- Versões ----
 // A cada publicação: acrescente a nova versão no topo. O build usa este número e o celular de todo mundo se atualiza sozinho.
 const NOVIDADES = [
+  { v: '3.63.62', data: '22/12/2026', itens: ['Fim da partida offline: quem está começando e ainda não jogou online vê o convite "Agora jogue online", que leva direto para a Mesa rápida.', 'Início: o cartão das Turmas não aparece mais para menor de 18.'] },
   { v: '3.63.61', data: '22/12/2026', itens: ['Início mais simples para quem está chegando: o Jogar fica no alto da tela.'] },
   { v: '3.63.60', data: '22/12/2026', itens: ['Início: o botão Agora na calçada ficou com o Ao vivo e a bolinha em cima do título, como na Calçada.', 'Início: o Seja Sócio da Calçada fica sempre no alto para quem ainda não é sócio, em cima do Jogar.'] },
   { v: '3.63.59', data: '22/12/2026', itens: ['Entrada como era antes: Começar abre o cadastro (apelido e idade) e, depois de salvar, você cai no Início.', 'A neve da mesa da entrada agora acompanha os cantos da mesa em qualquer tamanho de tela.', 'Na mesa online, o tempo de quem está na vez saiu de cima do rosto: fica embaixo do nome, e o contorno do cartão esvazia junto, vermelho nos últimos 10 segundos. O nível continua aparecendo na vez da pessoa.', 'O aviso da última pedra não aparece mais cortado.'] },
@@ -15248,7 +15257,7 @@ function desenharCartaoTurma() { desenharCartaoTurmaBase(); try { desenharFaltaT
 function desenharCartaoTurmaBase() {
   const card = $('#turmaCard'); if (!card) return;
   const t = TM.info, d = desafioAgora(), mes = +diaManaus().slice(5, 7);
-  card.hidden = !onlineAtivo() || !profile || !(t || mes >= 10) || !!campeaFinal();   // 21/12 (dono: "melhor ficar só no ranking"): acabou o Desafio, a campeã fica na tela Ranking
+  card.hidden = !onlineAtivo() || !profile || menorDeIdade() || !(t || mes >= 10) || !!campeaFinal();   // 21/12 (dono: "melhor ficar só no ranking"): acabou o Desafio, a campeã fica na tela Ranking
   try { desenharDesafioCalcada(); } catch (e) {}
   if (card.hidden) return;
   // 04/11 (dono): com o Desafio valendo, o cartão mostra a Turma, o ranking das 3 primeiras e a chamada (no lugar de sempre)
@@ -16213,6 +16222,31 @@ festa = function () {
   // 08/12 (auditoria: venceu 205 × 60 e ficou com 0, sem saber por quê): quando a partida não contou pra você, o resultado diz
   try { const c = $('#festaCard'), tx = naoContouTexto() || parceiroSaiuTexto(); if (c) c.querySelectorAll('.festa-nc').forEach(x => x.remove()); if (c && tx) $('#festaOk').insertAdjacentHTML('beforebegin', `<p class="festa-cq festa-nc">${tx}</p>`); } catch (e) {}
   try { const c = $('#festaCard'), tx = eventoFimTexto(); if (c) c.querySelectorAll('.festa-ev').forEach(x => x.remove()); if (c && tx) $('#festaOk').insertAdjacentHTML('beforebegin', `<p class="festa-cq festa-ev">${tx}</p>`); } catch (e) {}   // 21/12
+};
+// 22/12 (dono: "como que o jogador novo vai saber que tem partidas on-line?"): no fim da partida offline, o convite para a Mesa rápida. Só para
+// maior de 18, conta nova (até 10 partidas) que ainda não terminou nenhuma online, e no máximo 3 vezes
+const JOGOU_ON = 'dmz-jogou-online', CONV_ON = 'dmz-convite-online';
+function podeConvidarOnline() {
+  if (mode === 'on' || (typeof TREINO !== 'undefined' && TREINO && TREINO.on) || !G || !G.result || G.result.matchWinner == null) return false;
+  if (!onlineAtivo() || !profile || menorDeIdade() || store.get(BLOQKEY) || mesaGuardada()) return false;
+  const u = usoGuardado(); if (store.get(JOGOU_ON) || u.rapida || u.amigos || u.intervalo) return false;
+  return (loadHist().partidas || 0) <= 10 && (Number(store.get(CONV_ON)) || 0) < 3;
+}
+const festaConvOn = festa;
+festa = function () {
+  const r = festaConvOn.apply(this, arguments);
+  try {
+    const el = $('#festa'), v = $('#festaOn'); if (v) v.remove(); el.classList.remove('tem-on');
+    if (mode === 'on') { if (!ON.assistindo) store.set(JOGOU_ON, '1'); }
+    else if (podeConvidarOnline()) {
+      store.set(CONV_ON, String((Number(store.get(CONV_ON)) || 0) + 1)); el.classList.add('tem-on'); track('convite-online-visto');
+      $('#festaOk').insertAdjacentHTML('afterend', '<button type="button" class="festa-on" id="festaOn"><span><b>Agora jogue online</b><small>A gente junta você com outros jogadores</small></span><em aria-hidden="true">›</em></button>');
+      $('#festaOn').addEventListener('click', () => {
+        track('convite-online'); cancelAnimationFrame(confeteRAF); el.hidden = true; leaveGame(); mesaRapida();
+      });
+    }
+  } catch (e) {}
+  return r;
 };
 // 21/12 (auditoria: "o fim da partida não diz se a vitória contou para a Segunda"): quem diz é o servidor, só para quem entrou no placar
 function eventoFimTexto() {
@@ -22347,7 +22381,7 @@ try { if ('ResizeObserver' in window && $('#boardWrap')) new ResizeObserver(en =
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && screen === 'game' && G) requestAnimationFrame(() => { try { renderBoard(); } catch (e) {} }); });
 
 // ---- Começo ----
-const APP_BUILD = '3.63.61-43c854af';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
+const APP_BUILD = '3.63.62-910aa94f';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') saveGame(); });
 window.addEventListener('pagehide', saveGame);
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
