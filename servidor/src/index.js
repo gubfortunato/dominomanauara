@@ -466,6 +466,7 @@ async function faxinaPrivacidade(env) {
   await q('DELETE FROM campeoes WHERE em < ?', agora - 400 * DIA);   // 24/11: Hall da Fama, 13 meses
   await q('DELETE FROM turma_pedidos WHERE em < ?', agora - 30 * DIA);   // 25/11: pedidos para entrar numa Turma, 30 dias
   await q('DELETE FROM duelos WHERE em < ?', agora - 30 * DIA);   // 25/11: os desafios do Duelo entre sócios, 30 dias (o placar fica)
+  await q('DELETE FROM progresso WHERE atualizado < ? AND aparelho NOT IN (SELECT aparelho FROM planos)', agora - 400 * DIA); await q('DELETE FROM progresso_codigos WHERE em < ? AND aparelho NOT IN (SELECT aparelho FROM progresso)', agora - 400 * DIA);   // 22/12: quem não é sócio, 13 meses sem jogar
   await q('DELETE FROM turma_fora WHERE em < ?', agora - 400 * DIA);   // 25/11: quem foi tirado de uma Turma, 13 meses
 }
 async function lembretesDoDia(env) {

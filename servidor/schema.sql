@@ -447,3 +447,5 @@ CREATE TABLE IF NOT EXISTS codigos_unidos (codigo TEXT NOT NULL, de TEXT NOT NUL
 INSERT OR IGNORE INTO apelidos_hist (aparelho, nome, em) SELECT aparelho, nome, em FROM jogadores_nome WHERE nome IS NOT NULL AND nome <> '';
 -- 21/12 (dono): a Quinta das Duplas nova (na mesa rápida, sem fila): as duplas de gente com mais vitórias juntas na noite
 CREATE TABLE IF NOT EXISTS quinta_duplas (dia TEXT NOT NULL, chave TEXT NOT NULL, a TEXT, b TEXT, nome_a TEXT, nome_b TEXT, partidas INTEGER NOT NULL DEFAULT 0, vitorias INTEGER NOT NULL DEFAULT 0, reais INTEGER NOT NULL DEFAULT 0, galos INTEGER NOT NULL DEFAULT 0, em INTEGER, PRIMARY KEY (dia, chave));
+-- 22/12 (dono): a cópia do progresso vale para todo mundo com 18 anos ou mais; o código de quem não é sócio, para trocar de celular
+CREATE TABLE IF NOT EXISTS progresso_codigos (codigo TEXT PRIMARY KEY, aparelho TEXT NOT NULL UNIQUE, em INTEGER NOT NULL);

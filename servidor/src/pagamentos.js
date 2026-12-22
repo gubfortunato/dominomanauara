@@ -322,11 +322,20 @@ export function progressoMenor(novo, guardado) {
 export async function guardarProgresso(req, env, origin, h) {
   let b; try { b = await req.json(); } catch (e) { return h.json({ erro: 'formato' }, 400, origin); }
   if (!b || !idOk(b.aparelho) || !b.dados || typeof b.dados !== 'object') return h.json({ erro: 'dados' }, 400, origin);
-  if (!(await apoia(env, b.aparelho))) return h.json({ erro: 'so-apoiador' }, 403, origin);
+  // 22/12 (dono): todo mundo com 18 anos ou mais. Quem não é sócio: só aparelho que o servidor já conhece, nunca menor, sem a foto,
+  // até 60 KB e no máximo uma gravação a cada 20 s
+  const socio = await apoia(env, b.aparelho);
+  if (!socio) {
+    if (!(await env.DB.prepare('SELECT 1 AS x FROM jogadores WHERE aparelho = ?').bind(b.aparelho).first())) return h.json({ erro: 'novo' }, 403, origin);
+    const m = await env.DB.prepare('SELECT menor FROM jogadores_nome WHERE aparelho = ?').bind(b.aparelho).first();
+    if ((m && m.menor) || lerJ(b.dados, 'dmz-perfil').idade !== 'maior') return h.json({ erro: 'idade' }, 403, origin);
+    const u = await env.DB.prepare('SELECT atualizado FROM progresso WHERE aparelho = ?').bind(b.aparelho).first();
+    if (u && Date.now() - u.atualizado < 20000) return h.json({ erro: 'cedo' }, 429, origin);
+  }
   const dados = {};
-  for (const k of PROGRESSO_CHAVES) if (typeof b.dados[k] === 'string') dados[k] = b.dados[k];
+  for (const k of PROGRESSO_CHAVES) if (typeof b.dados[k] === 'string' && (socio || k !== 'dmz-foto')) dados[k] = b.dados[k];
   const txt = JSON.stringify(dados);
-  if (txt.length > PROGRESSO_MAX) return h.json({ erro: 'grande' }, 413, origin);
+  if (txt.length > (socio ? PROGRESSO_MAX : 60 * 1024)) return h.json({ erro: 'grande' }, 413, origin);
   // 12/11 (o dono reinstalou o app no iPhone e o progresso vazio da instalação nova foi gravado por cima do guardado):
   // um progresso menor não substitui um maior. O servidor mantém o que tem e devolve para o app restaurar.
   if (b.forcar !== true) {
@@ -335,7 +344,36 @@ export async function guardarProgresso(req, env, origin, h) {
   }
   await env.DB.prepare('INSERT INTO progresso (aparelho, dados, atualizado) VALUES (?, ?, ?) ON CONFLICT(aparelho) DO UPDATE SET dados = excluded.dados, atualizado = excluded.atualizado')
     .bind(b.aparelho, txt, Date.now()).run();
-  return h.json({ ok: true }, 200, origin);
+  return h.json(Object.assign({ ok: true }, socio ? {} : { codigo: await codigoProgresso(env, b.aparelho) }), 200, origin);
+}
+// 22/12 (dono): o código do progresso de quem não é sócio (o do sócio é o código do plano)
+async function codigoProgresso(env, ap) {
+  const ja = await env.DB.prepare('SELECT codigo FROM progresso_codigos WHERE aparelho = ?').bind(ap).first();
+  if (ja) return ja.codigo;
+  for (let i = 0; i < 4; i++) {
+    const c = novoCodigo();
+    if (await env.DB.prepare('SELECT 1 AS x FROM planos WHERE codigo = ?').bind(c).first()) continue;
+    await env.DB.prepare('INSERT OR IGNORE INTO progresso_codigos (codigo, aparelho, em) VALUES (?, ?, ?)').bind(c, ap, Date.now()).run();
+    const r = await env.DB.prepare('SELECT codigo FROM progresso_codigos WHERE aparelho = ?').bind(ap).first();
+    if (r) return r.codigo;
+  }
+  return null;
+}
+// O código digitado não é de plano: se for de um progresso, ele vem para este aparelho e o código passa a ser daqui. Os dois
+// aparelhos ficam ligados por 7 dias, para dividirem o limite grátis do dia (trazer o progresso não dá partida a mais)
+async function trazerProgresso(env, codigo, para) {
+  const c = await env.DB.prepare('SELECT aparelho FROM progresso_codigos WHERE codigo = ?').bind(codigo).first();
+  const prog = c && await progressoDe(env, c.aparelho);
+  if (!prog) return null;
+  if (c.aparelho !== para) {
+    const aqui = await progressoDe(env, para);
+    if (!aqui || !progressoMenor(prog.dados, aqui.dados)) await env.DB.prepare('INSERT INTO progresso (aparelho, dados, atualizado) VALUES (?, ?, ?) ON CONFLICT(aparelho) DO UPDATE SET dados = excluded.dados, atualizado = excluded.atualizado').bind(para, JSON.stringify(prog.dados), Date.now()).run();
+    await env.DB.prepare('DELETE FROM progresso_codigos WHERE aparelho = ?').bind(para).run();
+    await env.DB.prepare('UPDATE progresso_codigos SET aparelho = ? WHERE codigo = ?').bind(para, codigo).run();
+    const [a, b] = [c.aparelho, para].sort();
+    try { await env.DB.prepare('INSERT INTO vinculos (a, b, em) VALUES (?, ?, ?) ON CONFLICT (a, b) DO UPDATE SET em = excluded.em').bind(a, b, Date.now()).run(); } catch (e) {}
+  }
+  return { soProgresso: true, codigo, progresso: prog };
 }
 // GET /progresso?aparelho= -> o progresso guardado deste aparelho
 export async function verProgresso(env, origin, h, url) {
@@ -355,7 +393,7 @@ export async function trazerPlano(req, env, origin, h) {
   if (t && t.n >= TROCAS_POR_HORA) return h.json({ erro: 'muitas' }, 429, origin);
   await env.DB.prepare("INSERT INTO tentativas (marca, tipo, criado_em) VALUES (?, 'trazer', ?)").bind(marca, Date.now()).run();
   const p = await env.DB.prepare('SELECT aparelho, ate, desde, codigo FROM planos WHERE codigo = ?').bind(codigo).first();   // 01/12: o código vai junto (sem ele, trazer pelo código dava erro desde a 3.62.8)
-  if (!p) return h.json({ erro: 'codigo' }, 404, origin);
+  if (!p) { const pg = await trazerProgresso(env, codigo, b.aparelho); return pg ? h.json(pg, 200, origin) : h.json({ erro: 'codigo' }, 404, origin); }   // 22/12
   if (p.aparelho !== b.aparelho) await levarPlano(env, p, b.aparelho);
   const conta = await contaDe(env, b.aparelho), prog = await progressoDe(env, b.aparelho);
   return h.json(Object.assign(conta, prog ? { progresso: prog } : {}), 200, origin);
@@ -394,6 +432,7 @@ async function levarPlano(env, p, para) {
     if (await env.DB.prepare('SELECT 1 FROM progresso WHERE aparelho = ?').bind(p.aparelho).first()) {
       await env.DB.prepare('DELETE FROM progresso WHERE aparelho = ?').bind(b.aparelho).run();
       await env.DB.prepare('UPDATE progresso SET aparelho = ? WHERE aparelho = ?').bind(b.aparelho, p.aparelho).run();
+      try { await env.DB.prepare('DELETE FROM progresso_codigos WHERE aparelho = ?').bind(b.aparelho).run(); await env.DB.prepare('UPDATE progresso_codigos SET aparelho = ? WHERE aparelho = ?').bind(b.aparelho, p.aparelho).run(); } catch (e) {}   // 22/12
     }
   }
   if (p.aparelho !== b.aparelho) await levarIdentidade(env, p.aparelho, b.aparelho);

@@ -1,6 +1,6 @@
 // Dominó Manauara: guarda o jogo no celular para abrir rápido e funcionar sem internet.
 // Ao publicar uma versão nova, troque o número abaixo para os celulares baixarem tudo de novo.
-const CACHE = 'dominomanauara-3.63.39-aa7f8513';
+const CACHE = 'dominomanauara-3.63.40-4abd630e';
 const FILES = [
   './',
   './index.html',
@@ -131,11 +131,11 @@ const ARTE_FILES = [
   './arte/i-f96ace3ee3.webp',
   './arte/i-fa4273ff67.webp',
   './arte/m-alfandega-b1a8065081.webp',
-  './arte/m-arara-92f0ad8824.webp',
+  './arte/m-arara-c33f203b36.webp',
   './arte/m-araraazul-2d47b15547.webp',
   './arte/m-arena-d6f7a8e810.webp',
   './arte/m-aruma-533c7c530c.webp',
-  './arte/m-barco-d82571fcdc.webp',
+  './arte/m-barco-b7d4b7bd47.webp',
   './arte/m-beiradao-13f406dede.webp',
   './arte/m-boto-5d06e5ce2f.webp',
   './arte/m-cachoeira-c2882a1f58.webp',
@@ -154,7 +154,7 @@ const ARTE_FILES = [
   './arte/m-metropole-b02d969338.webp',
   './arte/m-musa-1a3956f858.webp',
   './arte/m-natal-1e95b39e50.webp',
-  './arte/m-onca-78c8a7551b.webp',
+  './arte/m-onca-780322e197.webp',
   './arte/m-palacete-0cc705616a.webp',
   './arte/m-palacio-0976bb9f18.webp',
   './arte/m-peixeboi-56c8b36ff4.webp',
@@ -171,7 +171,7 @@ const ARTE_FILES = [
   './arte/m-tacaca-0310f9052e.webp',
   './arte/m-tambaqui-7cc21a7661.webp',
   './arte/m-teatro-a3e1e680ae.webp',
-  './arte/m-tucano-b588a1f878.webp',
+  './arte/m-tucano-c69d66c6b8.webp',
   './arte/m-tucuma-bde86a773a.webp',
   './arte/m-tucunare-1a17bab138.webp',
   './arte/m-vitoria-b4ccb96c94.webp'
