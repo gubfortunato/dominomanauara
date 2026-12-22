@@ -1145,7 +1145,8 @@ body{touch-action:manipulation}
 .festa-derrota{display:none}
 .festa.deles{background:radial-gradient(ellipse at 50% 40%,rgba(36,44,52,.97) 0%,rgba(12,15,19,.98) 70%)}
 .festa.deles .festa-trofeu{display:none}
-.festa.deles .festa-derrota{display:block;width:clamp(120px,36vw,170px);opacity:.92;animation:derrotaIn .9s ease-out}
+.festa-derrota img{display:block;width:100%;height:auto}
+.festa.deles .festa-derrota{display:block;width:clamp(170px,50vw,230px);animation:derrotaIn .9s ease-out}
 .festa.deles .festa-card{animation:festaCalmo .5s ease-out}
 .festa.deles .festa-t{color:#c9d3da;text-shadow:none}
 .festa.deles .festa-k{color:#9aa7b0}
@@ -6693,6 +6694,7 @@ const TURMA = 'a turma do bairro';
 // ---- Versões ----
 // A cada publicação: acrescente a nova versão no topo. O build usa este número e o celular de todo mundo se atualiza sozinho.
 const NOVIDADES = [
+  { v: '3.63.56', data: '22/12/2026', itens: ['Fim da partida: quando a sua dupla perde, as duas pedras agora são realistas, em madrepérola.'] },
   { v: '3.63.55', data: '22/12/2026', itens: ['Quinta das Duplas: arte nova, com as duas pedras em pintura realista, no Início, na Calçada, no Ranking e na mesa.'] },
   { v: '3.63.54', data: '22/12/2026', itens: ['Intervalo da Facul: arte nova, com livros, caderno, calculadora, régua e dominó, no Início, na Calçada e no Ranking.', 'Calçada: o título e a caixa do Intervalo no mesmo tamanho e formato dos outros eventos.'] },
   { v: '3.63.53', data: '22/12/2026', itens: ['Mesa Manaus Skyline: ilustração nova, com os prédios de Manaus acesos à noite.'] },
@@ -9459,7 +9461,7 @@ function mudarLaterais(on) {
     <canvas id="confete" aria-hidden="true"></canvas>
     <div class="festa-card" id="festaCard">
       <div class="festa-trofeu" aria-hidden="true">🏆</div>
-      <div class="festa-derrota" aria-hidden="true"><svg viewBox="0 0 120 80"><g transform="rotate(-14 40 46)"><rect x="18" y="22" width="44" height="24" rx="5" fill="#cfc6b6"/><path d="M40 24V44" stroke="#9a907f" stroke-width="1.6"/><circle cx="29" cy="34" r="2.6" fill="#5a5248"/><circle cx="51" cy="29" r="2.6" fill="#5a5248"/><circle cx="51" cy="39" r="2.6" fill="#5a5248"/></g><g transform="rotate(10 82 50)"><rect x="60" y="36" width="44" height="24" rx="5" fill="#b9b0a0"/><path d="M82 38V58" stroke="#8a8070" stroke-width="1.6"/><circle cx="71" cy="48" r="2.6" fill="#4a4238"/><circle cx="93" cy="48" r="2.6" fill="#4a4238"/></g></svg></div>
+      <div class="festa-derrota" aria-hidden="true"><img src="arte/derrota-614ed68461.webp" width="620" height="341" alt="" decoding="async"></div>
       <p class="festa-k" id="festaK"></p>
       <h2 class="festa-t" id="festaT"></h2>
       <p class="festa-n" id="festaN"></p>
@@ -9539,7 +9541,7 @@ function festa(r, depois) {
   $('#festaK').textContent = jogo ? `Fim do jogo · série ${r.series[L]} × ${r.series[R]}` : `Fim da partida ${r.partida}`;
   $('#festaT').textContent = jogo ? (nos ? 'Vocês ganharam o jogo!' : 'Não foi dessa vez') : (nos ? 'Vocês venceram a partida!' : 'Eles levaram essa');
   $('#festaN').textContent = nos ? nomes + ' · ' + sorteia(['Chibata!', 'Chibata, é nós!', 'Vô mermo!'])
-    : `${nomes} ${jogo ? 'ganharam o jogo' : 'venceram a partida'} · ` + sorteia(['bora virar na próxima!', 'leseira… bora virar na próxima!', 'fica pra próxima.']);
+    : `${nomes} ${jogo ? 'ganharam o jogo' : 'venceram a partida'}\u00a0· ` + sorteia(['bora virar na próxima!', 'leseira… bora virar na próxima!', 'fica pra próxima.']);
   $('#festaP').innerHTML = `<span class="nos">Nós <b>${r.score[L]}</b></span> <i>×</i> <span class="eles"><b>${r.score[R]}</b> Eles</span>`;
   const el = $('#festa'); el.classList.remove('sumindo'); el.classList.toggle('deles', !nos); el.classList.toggle('jogo', jogo);
   el.hidden = false;
@@ -22389,7 +22391,7 @@ try { if ('ResizeObserver' in window && $('#boardWrap')) new ResizeObserver(en =
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && screen === 'game' && G) requestAnimationFrame(() => { try { renderBoard(); } catch (e) {} }); });
 
 // ---- Começo ----
-const APP_BUILD = '3.63.55-b0c8ee9b';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
+const APP_BUILD = '3.63.56-3d31250d';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') saveGame(); });
 window.addEventListener('pagehide', saveGame);
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
