@@ -4784,6 +4784,20 @@ html.perfil-menor .card.ev-card.hh{background-image:url(happy/cartao2-m.webp)}
 .card.ev-card.sabado::after{display:block!important;content:'';position:absolute;z-index:-1;inset:2px;aspect-ratio:auto;border-radius:16px;filter:none;clip-path:none}
 .card.ev-card.sabado::after,.calc-sab .sb-topo{background:linear-gradient(180deg,rgba(15,53,88,0) 70%,#0f3558),linear-gradient(90deg,#0b2542 0,rgba(11,37,66,.96) 38%,rgba(11,37,66,.55) 56%,rgba(11,37,66,0) 78%),var(--sb-img,none) right var(--sb-y,0)/var(--sb-f,64%) auto no-repeat,#0f3558}
 .card.ev-card.sabado .ck{margin:0;font-size:min(12px,3.1vw);letter-spacing:.03em;white-space:nowrap}.card.ev-card.sabado .cd{min-height:0;margin:0}
+/* 22/12 (dono: "diminuir um pouco os cards dos eventos no menu"): a arte 15% menor (cartao3, com o mesmo desenho inteiro), o texto em 2 linhas */
+.card.ev-card:is(.segunda,.intervalo,.quarta,.quinta,.hh,.sexta,.sabado){gap:4px;padding:calc(24.5% + 8px) 18px 14px}
+.card.ev-card:is(.segunda,.intervalo,.quarta,.quinta,.hh,.sexta,.sabado) .cd{min-height:2.8em;font-size:15.5px;line-height:1.4}
+.card.ev-card.segunda{background:url(segunda/cartao3.webp) center top/100% auto no-repeat,#f2e6cc}
+.card.ev-card.quarta{background:url(quarta/cartao3.webp) center top/100% auto no-repeat,#22392c}
+.card.ev-card.quinta{background:url(quinta/cartao3.webp) center top/100% auto no-repeat,#0e2526}
+.card.ev-card.hh{background:url(happy/cartao3.webp) center top/100% auto no-repeat,#0e0b22}
+html.perfil-menor .card.ev-card.hh{background-image:url(happy/cartao3-m.webp)}
+.card.ev-card.sexta{background:url(sexta/cartao3.webp) center top/100% auto no-repeat,#121026}
+.card.ev-card.intervalo{padding-left:48px;background:url(intervalo/cartao.webp) center top/auto calc(22vw + 1px) no-repeat,linear-gradient(180deg,#1f2d4d 0 22vw,transparent 22vw),
+  radial-gradient(circle,var(--bg) 3.6px,transparent 4.2px) 9px calc(22vw + 12px)/18px 22px repeat-y,linear-gradient(90deg,transparent 37px,rgba(224,82,90,.6) 37px 38.5px,transparent 38.5px) 0 22vw/100% 100% no-repeat,
+  repeating-linear-gradient(180deg,transparent 0 23px,rgba(64,118,210,.22) 23px 24px) 0 calc(22vw + 8px),#fbf8ef}
+.card.ev-card.sabado{gap:5px;padding:14px calc(50% + 2px) 14px 18px;min-height:calc(22.5vw + 114px)}
+.card.ev-card.sabado .ct{font-size:min(20px,5.1vw)}.card.ev-card.sabado .cd{min-height:0;font-size:14.5px;line-height:1.35}
 .calc-sexta.calc-sab{box-shadow:0 0 0 2px #f3c063,0 8px 24px rgba(15,61,102,.3);background:#0f3558}
 .calc-sab .sb-topo{grid-column:1/-1;margin:-12px -14px 0;aspect-ratio:1.42;border-radius:16px 16px 0 0;display:flex;align-items:center}
 .calc-sab .sb-lado{width:50%;padding-left:18px;box-sizing:border-box;display:grid;gap:12px;justify-items:start}
@@ -6641,6 +6655,7 @@ const TURMA = 'a turma do bairro';
 // ---- Versões ----
 // A cada publicação: acrescente a nova versão no topo. O build usa este número e o celular de todo mundo se atualiza sozinho.
 const NOVIDADES = [
+  { v: '3.63.49', data: '22/12/2026', itens: ['Início: os cartões dos eventos da semana ficaram mais baixos, com o mesmo desenho e o texto mais curto. Os jeitos de jogar aparecem mais perto do topo.'] },
   { v: '3.63.48', data: '22/12/2026', itens: ['Mesa: as marcas que oferecem a mesa agora aparecem uma de cada vez, em ordem, e trocam a cada mão e a cada mesa em que você entra.', 'Início: o convite para entrar numa Turma só aparece quando tem Desafio valendo.'] },
   { v: '3.63.47', data: '22/12/2026', itens: ['Início mais enxuto: a Mesa rápida em destaque e os outros jeitos de jogar em linhas curtas, com menos texto e sem botões repetidos.', 'Calçada: o botão Jogar agora fica no alto e leva você para uma mesa com gente e lugar vago.', 'Missões do dia agora ocupam uma linha no Início. Toque para abrir.'] },
   { v: '3.63.46', data: '22/12/2026', itens: ['Sócio sem Turma: o Início mostra as Turmas com vaga e gente ativa na semana. É só tocar em Pedir para entrar.', 'Pedido para entrar numa Turma chega para quem decide de verdade. Se passar 1 dia sem resposta, qualquer pessoa da Turma maior de 18 pode aceitar.', 'A lista de Turmas mostra quantas pessoas estão ativas na semana, e as paradas ficam de fora.'] },
@@ -20407,7 +20422,7 @@ function casaInfo() {
 // 12/11 (pedido do dono): o cartão da Sexta da Calçada sozinho, para aparecer junto quando a Copa ocupa o cartão principal
 function sextaCartao(sx) {
   // 13/11 (dono): na hora da Sexta o cartão continua o mesmo; só a linha de cima vira "Agora na Calçada", com a bolinha do ao vivo
-  const cd = temPlano() ? 'Você ganha moral em dobro em todas as partidas: o nível sobe duas vezes mais rápido.' : 'Os sócios ganham moral em dobro em todas as partidas da noite.';   // 21/12: no máximo 3 linhas, como os outros
+  const cd = temPlano() ? 'Você ganha moral em dobro em todas as partidas da noite.' : 'Os sócios ganham moral em dobro em todas as partidas da noite.';   // 22/12: no máximo 2 linhas, como os outros
   if (sx === 'agora') return { tipo: 'sexta', ir: 'calcada', ck: 'Agora · até as 23h', vivo: true, ct: 'Sexta da Calçada', cd };
   if (sx === 'hoje') return { tipo: 'sexta', ir: 'sexta', ck: 'Hoje · das 20h às 23h', ct: 'Sexta da Calçada', cd };
   return null;
@@ -20417,10 +20432,10 @@ function sextaCartao(sx) {
 function quartaCartao(qa) {
   const socio = temPlano();
   if (qa === 'agora') return { tipo: 'quarta', ir: 'amigos', ck: 'Agora · até as 23h', vivo: true, ct: 'Quarta dos Amigos',
-    cd: socio ? 'Quem você chamar para a sua mesa joga sem limite, e você ganha moral em dobro.'
-      : 'Na mesa com os amigos de um sócio, você joga sem limite. Chame o seu amigo sócio.' };
+    cd: socio ? 'Quem você chamar joga sem limite, e você ganha moral em dobro.'
+      : 'Na mesa de um sócio, você joga sem limite. Chame o seu amigo sócio.' };
   if (qa === 'hoje') return { tipo: 'quarta', ir: 'quarta', ck: 'Hoje · das 20h às 23h', ct: 'Quarta dos Amigos',
-    cd: socio ? 'A sua mesa fica liberada: quem você chamar joga sem limite. Já combina com a turma.' : 'Na mesa de um amigo sócio, você joga sem limite. Já combina com a turma.' };
+    cd: socio ? 'A sua mesa fica liberada: quem você chamar joga sem limite.' : 'Na mesa de um amigo sócio, você joga sem limite. Já combina com a turma.' };
   return null;
 }
 function evCardExtra(v) { const sx = sxAgora(), qa = quaAgora(), t = v && String(v.tipo || '').split(' ')[0]; if (v && t !== 'sexta' && sx) return sextaCartao(sx); if (v && t !== 'quarta' && qa) return quartaCartao(qa); const dm = dmAgora(); return v && t !== 'domingo' && dm ? domingoCartao(dm) : null; }   // 15/12 (dono: "card duplicado"): à tarde o Domingão vira 'domingo tarde' e aparecia duas vezes   // 14/11: e o Domingão junto da Copa
@@ -22260,7 +22275,7 @@ try { if ('ResizeObserver' in window && $('#boardWrap')) new ResizeObserver(en =
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && screen === 'game' && G) requestAnimationFrame(() => { try { renderBoard(); } catch (e) {} }); });
 
 // ---- Começo ----
-const APP_BUILD = '3.63.48-fc6fa14d';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
+const APP_BUILD = '3.63.49-66bfc919';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') saveGame(); });
 window.addEventListener('pagehide', saveGame);
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
@@ -24137,11 +24152,11 @@ var IVP = { em: 0, j: null };
 function intervaloCartao(iv) {
   const eu = IVP.j && IVP.j.aoVivo && IVP.j.eu;
   if (iv === 'agora') return { tipo: 'intervalo', ir: 'rapida', ck: 'Agora · até as 23h', vivo: true, ct: 'Intervalo da Facul',
-    cd: eu ? `Você está em ${eu.pos}º no Placar do Intervalo. A mesa rápida vai até 100 pontos.`
-      : ivDobro() ? 'Mesa rápida até 100 pontos, com 5 partidas à parte das do dia. Cada vitória entra no placar.'
-      : 'Mesa rápida até 100 pontos, do tamanho do intervalo. Cada vitória entra no placar.' };
+    cd: eu ? `Você está em ${eu.pos}º no Placar do Intervalo. Partidas até 100 pontos.`
+      : ivDobro() ? 'Mesa rápida até 100 pontos, com 5 partidas à parte das do dia.'
+      : 'Mesa rápida até 100 pontos. Cada vitória entra no placar.' };
   return { tipo: 'intervalo', ir: 'intervalo', ck: 'Hoje · das 20h às 23h', ct: 'Intervalo da Facul',
-    cd: ivDobro() ? 'Mesa rápida até 100 pontos, com 5 partidas à parte das do dia. Cada vitória entra no placar.' : 'Mesa rápida até 100 pontos, do tamanho do intervalo. Cada vitória entra no placar.' };
+    cd: ivDobro() ? 'Mesa rápida até 100 pontos, com 5 partidas à parte das do dia.' : 'Mesa rápida até 100 pontos. Cada vitória entra no placar.' };
 }
 const evCardDadosIv = evCardDados;
 evCardDados = function () {
@@ -25769,8 +25784,8 @@ renderSala = function () {
 // contra a turma do bairro. Quem está sozinho ganha um parceiro. Partida até 100. As regras ficam no servidor (quinta.js, mesa.js).
 function qnAgora(t) { const d = manausDe(t || Date.now()); if (d.getUTCDay() !== 4) return null; const h = d.getUTCHours(); return h >= 20 && h < 23 ? 'agora' : h < 20 ? 'hoje' : null; }
 function quintaCartao(q) {
-  if (q === 'agora') return { tipo: 'quinta', ir: 'quinta', ck: 'Agora · até as 23h', vivo: true, ct: 'Quinta das Duplas', cd: 'Chame o seu parceiro de sempre e joguem juntos: a partida começa na hora, sem fila.' };
-  return { tipo: 'quinta', ir: 'quinta-hoje', ck: 'Hoje · das 20h às 23h', ct: 'Quinta das Duplas', cd: 'Combine com o seu parceiro de sempre: vocês dois juntos contra outras duplas, em partidas até 100.' };
+  if (q === 'agora') return { tipo: 'quinta', ir: 'quinta', ck: 'Agora · até as 23h', vivo: true, ct: 'Quinta das Duplas', cd: 'Chame o seu parceiro e joguem juntos: a partida começa na hora.' };
+  return { tipo: 'quinta', ir: 'quinta-hoje', ck: 'Hoje · das 20h às 23h', ct: 'Quinta das Duplas', cd: 'Combine com o seu parceiro: vocês dois contra outras duplas.' };
 }
 let evAntesQn = null;
 const evCardDadosQn = evCardDados;
