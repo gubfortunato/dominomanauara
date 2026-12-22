@@ -7,11 +7,14 @@ def q(sql):
     except Exception: return [{'erro': (r.stderr or r.stdout or '')[-300:]}]
 def add(t, v): L.append('== ' + t); L.append(json.dumps(v, ensure_ascii=False))
 A = int(time.time() * 1000)
-H = "(m.criado_em - 14400000) / 1000"
-add('mensagens dos últimos 3 dias', q("SELECT m.id, m.nome, substr(m.texto, 1, 400) AS texto, datetime((m.criado_em - 14400000) / 1000, 'unixepoch') AS em FROM mensagens m WHERE m.criado_em > %d ORDER BY m.criado_em DESC LIMIT 25" % (A - 3 * 86400000)))
-add('colunas de mensagens', q("SELECT name FROM pragma_table_info('mensagens')"))
-add('linga: aparelhos', q("SELECT substr(j.aparelho, 1, 6) AS ap, datetime((j.em - 14400000) / 1000, 'unixepoch') AS nome_em, (SELECT datetime((primeiro - 14400000) / 1000, 'unixepoch') FROM jogadores g WHERE g.aparelho = j.aparelho) AS primeiro, (SELECT datetime((ultimo - 14400000) / 1000, 'unixepoch') FROM jogadores g WHERE g.aparelho = j.aparelho) AS ultimo, EXISTS (SELECT 1 FROM planos p WHERE p.aparelho = j.aparelho AND p.ate > %d) AS plano, EXISTS (SELECT 1 FROM progresso p WHERE p.aparelho = j.aparelho) AS copia, (SELECT COUNT(DISTINCT dia) FROM pessoa_dia d WHERE d.aparelho = j.aparelho) AS dias, (SELECT COUNT(*) FROM pessoa_dia d WHERE d.aparelho = j.aparelho AND d.dia = '2026-12-21') AS hoje FROM jogadores_nome j WHERE lower(j.nome) LIKE 'linga%%' OR lower(j.nome) LIKE '%%linga' ORDER BY j.em DESC LIMIT 12" % A))
-add('mesmo nome e mesma rede no mesmo dia, em aparelhos diferentes (perfil refeito?), por dia', q("SELECT dia, COUNT(*) AS casos FROM (SELECT dia, nome, marca, COUNT(DISTINCT aparelho) AS k FROM pessoa_dia WHERE dia >= '2026-12-08' GROUP BY dia, nome, marca HAVING k > 1) GROUP BY dia ORDER BY dia"))
-add('pessoas por dia', q("SELECT dia, COUNT(DISTINCT aparelho) AS ap, COUNT(DISTINCT nome) AS nomes FROM pessoa_dia WHERE dia >= '2026-12-08' GROUP BY dia ORDER BY dia"))
-add('vendas de 20 e 21/12', q("SELECT produto, valor, status, datetime((pago_em - 14400000) / 1000, 'unixepoch') AS pago FROM pedidos WHERE pago_em > %d ORDER BY pago_em DESC LIMIT 20" % (A - 2 * 86400000)))
+LG = "(SELECT aparelho FROM jogadores_nome WHERE nome = 'Linga')"
+add('linga: jogos', q("SELECT partidas, maos, jogou, informou, semente FROM jogadores WHERE aparelho = " + LG))
+add('linga: conversa', q("SELECT de, substr(texto, 1, 300) AS texto, datetime((em - 14400000) / 1000, 'unixepoch') AS em FROM suporte WHERE aparelho = (SELECT aparelho FROM mensagens WHERE id = 209) ORDER BY em DESC LIMIT 8"))
+add('linga: o aparelho da mensagem é o mesmo?', q("SELECT aparelho = " + LG + " AS mesmo, versao, tipo FROM mensagens WHERE id = 209"))
+add('linga: ranking', q("SELECT periodo, ganhas, jogadas, aparelho = " + LG + " AS mesmo FROM ranking WHERE lower(nome) LIKE '%linga%' ORDER BY periodo DESC LIMIT 8"))
+add('linga: turma, vistos', q("SELECT (SELECT COUNT(*) FROM turma_membros WHERE lower(nome) LIKE '%linga%') AS turma, (SELECT COUNT(*) FROM jogadores_vistos WHERE lower(nome) LIKE '%linga%') AS vistos"))
+add('nível guardado para todos?', q("SELECT COUNT(*) AS copias FROM progresso"))
+add('tempo guardado em pessoa_dia', q("SELECT MIN(dia) AS de, MAX(dia) AS ate FROM pessoa_dia"))
+add('perfil refeito em 3 dias: mesmo nome e rede, aparelho novo criado depois do antigo', q("SELECT COUNT(*) AS n, SUM(EXISTS (SELECT 1 FROM planos p WHERE p.aparelho = b.aparelho OR p.aparelho = a.aparelho)) AS socios FROM (SELECT DISTINCT nome, marca, aparelho FROM pessoa_dia) a JOIN (SELECT DISTINCT nome, marca, aparelho FROM pessoa_dia) b ON b.nome = a.nome AND b.marca = a.marca AND b.aparelho <> a.aparelho JOIN jogadores ja ON ja.aparelho = a.aparelho JOIN jogadores jb ON jb.aparelho = b.aparelho WHERE jb.primeiro > ja.primeiro"))
+add('caixa: últimos 30 dias', q("SELECT id, chave, titulo, substr(texto, 1, 230) AS texto, datetime((em - 14400000) / 1000, 'unixepoch') AS em FROM caixa ORDER BY id DESC LIMIT 32"))
 open(OUT, 'a', encoding='utf-8').write('\n'.join(L) + '\n')
