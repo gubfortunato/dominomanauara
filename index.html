@@ -1348,18 +1348,19 @@ html.recarregando body{opacity:0;transition:opacity .25s ease-in}
 @keyframes relogioPouco{to{transform:scale(1.07)}}
 /* 3.41: relógio da vez de quem está jogando (mesa online): anel que esvazia em volta do avatar e os segundos no canto */
 .table .seat.relogio .av{position:relative}
-/* 28/10: o anel é um elemento próprio (.seat-anel): o ::after do avatar já é a etiqueta do nível ("Nv 3"), e os dois
-   juntos viravam uma elipse amarela fora do lugar */
-.table .seat.relogio .av[data-nv]::after{display:none}   /* na vez, os segundos ficam no lugar do nível */
-.seat-anel{position:absolute;inset:-6px;border-radius:50%;pointer-events:none;z-index:2;
-  background:conic-gradient(#ffd877 calc(var(--resto,1) * 360deg),rgba(255,255,255,.14) 0);
-  -webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 3.5px),#000 calc(100% - 3px));mask:radial-gradient(farthest-side,transparent calc(100% - 3.5px),#000 calc(100% - 3px))}
-.table .seat.relogio.pouco .seat-anel{background:conic-gradient(#ff5a4f calc(var(--resto,1) * 360deg),rgba(255,255,255,.14) 0)}
-.table .seat:not(.relogio) .seat-anel{display:none}
-.seat-relogio{position:absolute;right:-9px;bottom:-7px;z-index:4;min-width:20px;height:20px;padding:0 4px;border-radius:999px;background:#1d1611;color:#ffd877;border:1.5px solid #ffd877;
-  font:800 11px/17px var(--font,inherit);font-style:normal;text-align:center;font-variant-numeric:tabular-nums}
-.table .seat:not(.relogio) .seat-relogio{display:none}
-.table .seat.relogio.pouco .seat-relogio{color:#fff;background:#c0392b;border-color:#ff8a80}
+/* 22/12 (dono, com foto: o "22" tapava o rosto e encostava no "jogando"): na vez de alguém, o contorno do cartão esvazia e os
+   segundos ficam embaixo do nome, depois da estrela e do coração. O título, o nível e o rosto não são mais cobertos */
+.table .seat.relogio .av{z-index:2}
+.seat-volta{position:absolute;inset:-3px;z-index:0;border-radius:999px;padding:3.5px;pointer-events:none;background:conic-gradient(#9bdce6 calc(var(--resto,1) * 360deg),rgba(255,255,255,.18) 0);
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
+.table .seat.nos .seat-volta{background:conic-gradient(#ffd877 calc(var(--resto,1) * 360deg),rgba(255,255,255,.18) 0)}
+.table .seat:not(.relogio) .seat-volta{display:none}
+.table .seat.relogio.pouco .seat-volta{background:conic-gradient(#ff5a4f calc(var(--resto,1) * 360deg),rgba(255,255,255,.2) 0)}
+#scrGame .table .seat.turn.relogio{box-shadow:none;border-color:transparent}
+#scrGame .table .seat.turn.relogio::after{display:none}
+.table .seat .sc .sc-t{font-weight:800;font-size:1.22em;line-height:1;color:#ffd877;font-variant-numeric:tabular-nums}
+.table .seat.pouco .sc .sc-t{color:#ff9d92}
+@media (max-width:379px){body:not(.laterais) #scrGame .table .seat .sc{font-size:10px;letter-spacing:-.01em}#scrGame .table .seat .sc .sc-t{font-size:1.2em;word-spacing:-.14em}}
 @media (prefers-reduced-motion:reduce){.relogio-vez.pouco{animation:none}}
 /* Menu do jogo: cada botão com a sua cor, para não confundir */
 .menu-row #homeBtn{background:#2f6f8f;border-color:#2f6f8f;color:#fff}
@@ -2086,6 +2087,7 @@ html.natal body:is(.calc-sol,.calc-noite,.calc-hhf,.calc-intervalo,.calc-segunda
 @keyframes bolaBalanca{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(4deg)}}
 /* 01/12, 2ª folha (dono: "use o Natal de NY como inspiração"): a tela de entrada com a guirlanda no alto, neve acumulada na
    mesa e no botão, a árvore e os presentes ao lado da mesa; neve acumulada no cartão do sócio e no de Natal; um enfeite em cada aba */
+html.sem-perfil #caixaBtn{display:none}html.sem-perfil #scrProfile h2{padding-right:52px}
 html.natal #scrWho{position:relative}
 .natal-guirlanda{position:absolute;left:0;right:0;top:-8px;height:clamp(44px,13vw,60px);background:var(--guirlanda) center top/auto 100% repeat-x;pointer-events:none;filter:drop-shadow(0 4px 6px rgba(0,0,0,.22));z-index:1}
 html.natal #scrWho .entry-head{margin-top:34px}
@@ -2102,8 +2104,8 @@ html.natal #scrWho .entry-head{margin-top:34px}
 .natal-presentes{animation-delay:.7s}
 @keyframes natalPulsa{0%,100%{scale:1}50%{scale:1.035}}
 @keyframes natalChega{from{opacity:0;transform:translateY(12px) scale(.9)}to{opacity:1;transform:none}}
-.natal-neve-mesa{position:absolute;left:7%;width:86%;top:calc(7% - 19px);height:auto;aspect-ratio:383.3 / 55;pointer-events:none;z-index:1;filter:drop-shadow(0 3px 3px rgba(0,0,0,.18))}
-.natal-arvore{position:absolute;right:-40px;bottom:-52px;height:46%;width:auto;pointer-events:none;z-index:1;filter:drop-shadow(0 6px 8px rgba(0,0,0,.3))}
+.natal-neve-mesa{position:absolute;left:7%;top:7%;width:86%;height:40px;overflow:visible;pointer-events:none;z-index:1;filter:drop-shadow(0 2px 2px rgba(0,0,0,.28))}
+.natal-arvore{position:absolute;right:-40px;bottom:-28px;height:42%;width:auto;pointer-events:none;z-index:1;filter:drop-shadow(0 6px 8px rgba(0,0,0,.3))}
 .natal-presentes{position:absolute;left:-46px;bottom:-8px;width:27%;height:auto;pointer-events:none;z-index:1;filter:drop-shadow(0 6px 8px rgba(0,0,0,.3))}
 .natal-neve-topo{position:absolute;left:0;right:0;top:-16px;width:100%;aspect-ratio:612.5 / 55;height:auto;pointer-events:none;z-index:1;filter:drop-shadow(0 3px 3px rgba(0,0,0,.2))}
 .natal-card .natal-bolas{top:6px}
@@ -4953,9 +4955,7 @@ html.mesa-off:not(.treino) #scrGame .table .seat:not(.nos)::before{content:'Turm
       <svg class="rt-center" id="rtCenter" viewBox="-3.4 -2.2 6.8 4.4" aria-hidden="true"></svg>
     </div>
     <div class="entry-actions">
-      <button type="button" class="primary" id="enterBtn">Jogar agora</button>
-      <p class="ent-nota" id="entNota" hidden>Sem cadastro, contra a turma do bairro</p>
-      <div class="ent-links"><button type="button" class="linkbtn ent-traz" id="entAprender" hidden>Aprender a jogar</button><button type="button" class="linkbtn ent-traz" id="entTrazer" hidden>Já jogava em outro celular?</button></div>
+      <button type="button" class="primary" id="enterBtn">Começar</button>
     </div>
     <div class="train go" id="train" role="button" tabindex="0" aria-label="Derrubar as pedras de novo"></div>
     <p class="entry-frase">O dominó das calçadas de Manaus, agora para todo o Brasil.</p>   <!-- 03/12 (dono): no plural -->
@@ -6696,6 +6696,7 @@ const TURMA = 'a turma do bairro';
 // ---- Versões ----
 // A cada publicação: acrescente a nova versão no topo. O build usa este número e o celular de todo mundo se atualiza sozinho.
 const NOVIDADES = [
+  { v: '3.63.59', data: '22/12/2026', itens: ['Entrada como era antes: Começar abre o cadastro (apelido e idade) e, depois de salvar, você cai no Início.', 'A neve da mesa da entrada agora acompanha os cantos da mesa em qualquer tamanho de tela.', 'Na mesa online, o tempo de quem está na vez saiu de cima do rosto: fica embaixo do nome, e o contorno do cartão esvazia junto, vermelho nos últimos 10 segundos. O nível continua aparecendo na vez da pessoa.', 'O aviso da última pedra não aparece mais cortado.'] },
   { v: '3.63.58', data: '22/12/2026', itens: ['Ranking: o anúncio do patrocinador fica sempre no fim da tela.'] },
   { v: '3.63.57', data: '22/12/2026', itens: ['Sexta da Calçada: arte nova, com a mesa de dominó na calçada, o varal de luzes e a lua, no Início, na Calçada e no Ranking.', 'Sócio da Calçada: a comparação Grátis ou Sócio mostra também as Turmas, o duelo entre sócios e o tempo por jogada.', 'Termos de uso e Privacidade atualizados com o que mudou no jogo.'] },
   { v: '3.63.56', data: '22/12/2026', itens: ['Fim da partida: quando a sua dupla perde, as duas pedras agora são realistas, em madrepérola.'] },
@@ -7713,7 +7714,7 @@ function myFaceURI() {
     if (typeof fotoPode !== 'function' || fotoPode()) return photo;
     try { const b = avatarDe(avBaseDe(profile)); if (b) return avatarURI(b); } catch (e) {}
   }
-  const a = profile ? avatarDe(profile.av) : PC.av && avatarDe(PC.av);
+  const a = profile && avatarDe(profile.av);
   return avatarURI(avatarLivre(a) ? a : AVATARS[0]);   // plano acabou: volta para o avatar comum
 }
 // Jogo guardado ou mesa de antes da troca de nomes ("Seu Raimundo", "Dona Socorro", "Mundico"): acha o mesmo rosto
@@ -7902,7 +7903,7 @@ function renderEntry() {
   if (!profile) { const m = $('#meSeat .fn'); if (m) m.textContent = 'Você'; }
   entTextos();
 }
-$('#roundTable').addEventListener('click', e => { if (e.target.closest('#meSeat')) { if (profile) openProfile('who'); else $('#enterBtn').click(); } });
+$('#roundTable').addEventListener('click', e => { if (e.target.closest('#meSeat')) openProfile('who'); });
 $('#enterBtn').addEventListener('click', () => {
   // quem está no navegador do celular instala primeiro (dá para pular)
   const perguntar = typeof deveMostrarInstalar === 'function' && deveMostrarInstalar();
@@ -7910,75 +7911,18 @@ $('#enterBtn').addEventListener('click', () => {
   // quem voltou ao jogo e ainda joga pelo navegador: uma pergunta rápida no início (no máximo 1 vez por semana)
   if (perguntar) JN.instalar = true;   // 22/12: entra na fila do Início, depois do evento ao vivo e antes da dica
 });
-// ===== 22/12 (dono, auditoria: "encurtar o caminho do novo até a 1ª mão") =====
-// De cada 10 novos que saíam sem jogar, 8 saíam na tela de entrada. Agora o "Jogar agora" abre uma partida offline na hora, com mesa
-// e turma sorteadas. O apelido e a idade vêm depois da 1ª mão, e sempre antes de qualquer mesa online. Quem chegou pelo convite
-// de uma mesa ou pelo convite de Natal faz o cadastro antes: ele vai direto para a mesa online (ou ganha os dias de sócio)
-const PC = { av: null, salvando: false, onde: null, depois: false };
-const avNovo = () => { if (!PC.av) { const l = AVATARS.filter(a => avatarComum(a) && /^y/.test(a.id)); PC.av = l[Math.floor(Math.random() * l.length)].id; } return PC.av; };
+// ===== 22/12 (dono): de manhã, quem chegava jogava uma partida antes do cadastro. À tarde ele testou no Android e mandou voltar:
+// Começar abre o perfil (apelido e idade) e o perfil leva ao Início, como antes =====
 const jaJogouMao = () => { try { return loadHist().maos > 0; } catch (e) { return false; } };
 const partidaMeio = () => { const g = loadSavedGame(); return g && !(g.phase === 'handEnd' && g.result && g.result.matchWinner != null) ? g : null; };
-function cadastroAntes() { try { return !!(store.get(CONVITE) || store.get(NX_COD) || ((jaJogouMao() || offlineUsoHoje() > 0) && !partidaMeio())); } catch (e) { return false; } }
-function entTextos() {
-  const novo = !profile, meio = novo && !!partidaMeio(), antes = novo && !meio && cadastroAntes();
-  $('#enterBtn').textContent = profile ? `Entrar como ${me}` : meio ? 'Continuar de onde parou' : antes ? 'Começar' : 'Jogar agora';
-  const n = $('#entNota'), a = $('#entAprender'); if (n) n.hidden = !novo || meio || antes; if (a) a.hidden = !novo;
-}
-// começa (ou continua) uma partida offline direto, sem passar pelo "Monte a mesa"
+function entTextos() { document.documentElement.classList.toggle('sem-perfil', !profile); $('#enterBtn').textContent = profile ? `Entrar como ${me}` : 'Começar'; }
+// começa (ou continua) uma partida offline direto, sem passar pelo "Monte a mesa" (o Jogar do Início de quem está chegando)
 function jogarJa() {
-  if (!profile) { me = 'Você'; avNovo(); }
+  if (!profile) { openProfile('who'); return; }
   if (partidaMeio()) { $('#goResume').click(); return; }
   setupFill(); mesaManual = false; try { mesaDaVez(); } catch (e) {}
   track('jogar-ja'); $('#startOffline').click();   // o Começar de sempre: confere o limite do dia e o bloqueio
 }
-// o cadastro curto: só o apelido e a faixa de idade, com o botão logo abaixo. O avatar sai do sorteio; sexo e bairro ficam no Perfil
-function perfilCurto(onde) {
-  if (profile) return;
-  PC.onde = onde; const mao = onde === 'mao';
-  const nome = ($('#pcNome') || {}).value || '';
-  openSheet('perfilcurto', `<p class="eyebrow">${{ mao: 'Primeira mão jogada', fim: 'Partida jogada', saiu: 'A sua partida está guardada' }[onde] || 'Antes de começar'}</p><h2 id="sheetTitle">Como a turma te chama?</h2>
-    <div class="pc-eu"><img src="${avatarURI(avatarDe(avNovo()))}" alt=""><input id="pcNome" type="text" maxlength="14" autocomplete="nickname" autocapitalize="words" enterkeyhint="done" spellcheck="false" placeholder="Seu nome ou apelido" aria-label="Seu nome ou apelido" value="${esc(nome)}"></div>
-    <p class="pm-k" id="pcIdLbl">Sua idade</p>
-    <div class="dn-seg idade" id="pcIdade" role="radiogroup" aria-labelledby="pcIdLbl"><button type="button" role="radio" data-i="maior" aria-checked="false">18 anos ou mais</button><button type="button" role="radio" data-i="menor" aria-checked="false">Menos de 18</button></div>
-    <button type="button" class="primary" id="pcOk">${onde === 'entrada' ? 'Entrar' : 'Continuar'}</button>
-    <p class="note pc-nota">O avatar você troca quando quiser, no Perfil. Ao continuar, você aceita os <a href="termos.html" target="_blank" rel="noopener">Termos de uso</a> e a <a href="privacidade.html" target="_blank" rel="noopener">Privacidade</a>.</p>
-    ${mao ? '<button type="button" class="linkbtn pc-depois" id="pcDepois">Agora não, quero jogar</button>' : ''}`);
-  track('perfil-curto-' + onde);
-  let idade = null;
-  $('#pcIdade').addEventListener('click', e => { const b = e.target.closest('[data-i]'); if (!b) return; idade = b.dataset.i; $$('#pcIdade button').forEach(x => x.setAttribute('aria-checked', String(x === b))); });
-  $('#pcNome').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); e.target.blur(); } });
-  if ($('#pcDepois')) $('#pcDepois').addEventListener('click', () => { track('perfil-curto-depois'); PC.depois = true; perfilCurtoSegue(); });
-  $('#pcOk').addEventListener('click', () => {
-    draft = { name: $('#pcNome').value, av: avNovo(), photo: null, idade, sexo: null, bairro: '', avBase: null };
-    $('#nameInput').value = draft.name; PC.salvando = true;
-    try { $('#saveProfile').click(); } finally { PC.salvando = false; }
-    if (!profile) { const n = $('#pcNome'); if (n && (!n.value.trim() || idade)) { n.focus(); n.select(); } return; }   // o aviso diz o que falta
-    track('perfil-curto-salvo');
-    try { if (G && G.names) { G.names[0] = me; saveGame(); render(); } } catch (e) {}
-    perfilCurtoSegue();
-  });
-}
-function perfilCurtoSegue() {
-  const onde = PC.onde; PC.onde = null;
-  if (onde === 'entrada') { closeSheet(); if (profile) show('home'); return; }
-  if (onde === 'saiu') { closeSheet(); show(profile ? 'home' : 'who'); return; }
-  if (!G || mode !== 'off') { closeSheet(); return; }
-  if (G.phase === 'handEnd' && G.result && G.result.matchWinner != null) { showResult(); return; }   // fim de partida: o resultado volta, com o botão da próxima
-  if (G.phase !== 'handEnd') { closeSheet(); proceed(); return; }
-  closeSheet(); nextHand(G); saveGame(); runDeal(() => { announce(); proceed(); });
-}
-// fechou no X ou arrastando: na mesa, a partida segue; saindo da mesa, volta para a entrada
-function perfilCurtoFechou() { if (PC.onde === 'mao') PC.depois = true; else if (PC.onde === 'fim') { PC.onde = null; showResult(); return; } perfilCurtoSegue(); }
-// sem cadastro, depois da 1ª mão: "Próxima mão" pede o apelido (dá para deixar para depois até o fim da partida)
-addEventListener('click', e => {
-  if (profile || mode !== 'off' || (TREINO && TREINO.on)) return;
-  const t = e.target.closest && e.target.closest('#sheet #nextBtn, #sheet #resHome, #sheet #homeBtn'); if (!t || !G) return;
-  const fim = !!(G.result && G.result.matchWinner != null && G.phase === 'handEnd');
-  if (t.id === 'nextBtn' && PC.depois && !fim) return;
-  e.preventDefault(); e.stopImmediatePropagation();
-  if (t.id === 'nextBtn') { perfilCurto(fim ? 'fim' : 'mao'); return; }
-  closeSheet(); leaveGame(); show('who'); if (jaJogouMao()) setTimeout(() => { if (screen === 'who' && !sheetKind) perfilCurto('saiu'); }, 250);
-}, true);
 // 1ª partida sem "Monte a mesa": qualquer caminho para o offline começa direto; a partir da 2ª, a pessoa monta a mesa
 addEventListener('click', e => {
   const t = e.target.closest && e.target.closest('#goOffline'); if (!t || (TREINO && TREINO.on)) return;
@@ -7988,7 +7932,7 @@ addEventListener('click', e => {
   e.preventDefault(); e.stopImmediatePropagation(); jogarJa();
 }, true);
 function entrarNoJogo() {
-  if (!profile) { if (cadastroAntes()) perfilCurto('entrada'); else jogarJa(); return; }   // 22/12: joga primeiro
+  if (!profile) { openProfile('who'); return; }
   // Perfis de antes da pergunta de idade: falta só ela.
   if (!profile.idade) { openProfile('who'); toast('Falta só uma coisa: escolha a sua faixa de idade.'); return; }
   show('home');
@@ -8112,9 +8056,9 @@ $('#saveProfile').addEventListener('click', () => {
   if (draft.idade === 'maior' && draft.sexo) profile.sexo = draft.sexo;   // 01/12
   setTimeout(() => { try { sexoEnviar(); } catch (e) {} }, 300);
   if (draft.idade === 'menor' && avisosLigados()) desligarAvisos(true);
-  store.set(PKEY, JSON.stringify(profile));
+  store.set(PKEY, JSON.stringify(profile)); document.documentElement.classList.remove('sem-perfil');
   store.del('dmz-apelido-barrado');   // 3.41: apelido novo, liberado
-  if (!PC.salvando) show('home');
+  show('home');
 });
 
 // ---- Início ----
@@ -12834,7 +12778,6 @@ renderDono = function () {
 // O resultado da mão não ganha ×: ele tem os próprios botões (fechar deixaria a mesa parada).
 function fecharFolha() {
   if (sheetKind === 'rules') resumeAfterMenu();
-  else if (sheetKind === 'perfilcurto') perfilCurtoFechou();
   else if (sheetKind === 'fb' && typeof closeFeedback === 'function') closeFeedback();
   else closeSheet();
 }
@@ -14754,18 +14697,27 @@ setInterval(() => {
   // 3.41: na mesa online, um anel que esvazia em volta do avatar de quem está na vez (gente; robô joga rápido). 08/12: o tempo todo
   const vez = mode === 'on' && screen === 'game' && G && G.phase === 'play' && G.turn !== 0 ? G.turn : -1;
   const limVez = (ON.vista && ON.vista.vezMs) || TORNEIO_MS;
+  seatRelogios(vez, limVez);
+}, 250);
+// quem está na vez, na mesa online: o contorno do cartão e os segundos. Roda de 250 em 250 ms e logo depois de cada desenho da mesa
+function seatRelogios(vez, limVez) {
+  if (vez == null) { vez = mode === 'on' && screen === 'game' && G && G.phase === 'play' && G.turn !== 0 ? G.turn : -1; limVez = (ON.vista && ON.vista.vezMs) || TORNEIO_MS; }
   $$('.table .seat').forEach(el => {
     const pos = Number(el.dataset.pos), c = vez === pos && typeof cadDe === 'function' ? cadDe(pos) : null;
     const ms = c && !c.bot ? restanteOnline() : null;   // 08/12 (dono): o tempo todo (28/10: era só nos últimos 10 s)
     el.classList.toggle('relogio', ms != null);
-    if (ms == null) return;
+    const sc = el.querySelector('.sc'); let t = sc.querySelector('.sc-t');
+    if (ms == null) { el.classList.remove('pouco'); if (t) t.remove(); return; }
+    const seg = Math.ceil(ms / 1000);
     el.style.setProperty('--resto', String(Math.min(1, ms / limVez)));
-    el.classList.remove('pouco');
-    const t = el.querySelector('.seat-relogio') || el.querySelector('.av').appendChild(Object.assign(document.createElement('i'), { className: 'seat-relogio' }));
-    if (!el.querySelector('.seat-anel')) el.querySelector('.av').appendChild(Object.assign(document.createElement('i'), { className: 'seat-anel' }));   // 28/10
-    t.textContent = String(Math.ceil(ms / 1000));
+    el.classList.toggle('pouco', seg <= 10);
+    if (!el.querySelector('.seat-volta')) el.appendChild(Object.assign(document.createElement('i'), { className: 'seat-volta' }));
+    if (!t) { [...sc.childNodes].forEach(n => { if (n.nodeType === 3 && n.data.trim()) n.remove(); }); t = sc.appendChild(Object.assign(document.createElement('span'), { className: 'sc-t' })); }   // no lugar do "jogando"
+    if (t.textContent !== seg + ' s') t.textContent = seg + ' s';
   });
-}, 250);
+}
+const renderTempo = render;
+render = function () { const r = renderTempo.apply(this, arguments); try { seatRelogios(); } catch (e) {} return r; };
 // 08/12: o texto do aviso nos últimos 10 s (só no lugar do "Sua vez de jogar!"; "Comece com a carroça de sena" continua)
 function textoQuase(s) { return G && G.chain && G.chain.length && seatMe != null && legalMoves(G, seatMe).length ? `Faltam ${s} s pra sua jogada` : ''; }
 // 09/12 (auditoria; aprovado pelo dono, que preferiu "uma mensagem no topo da tela, tipo as de meta cumprida" a mudar o "Sua
@@ -15912,7 +15864,7 @@ render = function () {
       const p = (base() + pos) % 4, el = $(`.seat[data-pos="${pos}"]`); if (!el) continue;
       const ultima = !dealing && G.phase === 'play' && G.hands[p] && G.hands[p].length === 1;
       el.classList.toggle('ultima', ultima);
-      if (ultima && !(G.turn === p)) { const sc = el.querySelector('.sc'), tags = [...sc.querySelectorAll('.sc-robo, .sc-selo')]; sc.textContent = 'Última pedra!'; tags.reverse().forEach(t => sc.prepend(t, ' ')); }   // 03/11: sem apagar "robô" e o selo
+      if (ultima && !(G.turn === p)) { const sc = el.querySelector('.sc'), tags = [...sc.querySelectorAll('.sc-robo, .sc-selo')]; sc.textContent = 'Última!'; tags.reverse().forEach(t => sc.prepend(t, ' ')); }   // 03/11: sem apagar "robô" e o selo
     }
     const minha = !dealing && G.phase === 'play' && seatMe != null && G.hands[seatMe] && G.hands[seatMe].length === 1;
     const h = $('#hand'); if (h) h.classList.toggle('ultima', minha);
@@ -20178,7 +20130,6 @@ function nuvemRestaurar(p, doServidor) {
 }
 
 // 22/12: na abertura, quem ainda não tem perfil neste aparelho pode trazer o progresso
-try { const b = $('#entTrazer'); if (b && CONFIG.api) { b.hidden = !!profile; entradaEncaixar(); b.addEventListener('click', e => { e.stopPropagation(); abrirTrazerProgresso(); }); } } catch (e) {}
 
 // ===== Carta de boas-vindas para quem vira sócio (3.39; 03/11: era o agradecimento de quem apoiava) =====
 // Uma vez por aparelho, na primeira vez que o app vê o tempo de Apoiador ativo: um obrigado do criador do jogo, o que o
@@ -22395,7 +22346,7 @@ try { if ('ResizeObserver' in window && $('#boardWrap')) new ResizeObserver(en =
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && screen === 'game' && G) requestAnimationFrame(() => { try { renderBoard(); } catch (e) {} }); });
 
 // ---- Começo ----
-const APP_BUILD = '3.63.58-02cb71e7';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
+const APP_BUILD = '3.63.59-b00a4e22';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') saveGame(); });
 window.addEventListener('pagehide', saveGame);
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
@@ -24398,6 +24349,18 @@ function natalMarca() {
     el.insertBefore(sp, resto);
   }
 }
+// 22/12 (dono, com foto do Android: "a neve não tá encaixada na mesa"): antes era um desenho pronto, reto embaixo, esticado por cima
+// da mesa. Agora ela é desenhada na largura da mesa, contorna os cantos redondos e escorre por cima da borda
+function neveNaMesa() {
+  const n = $('.natal-neve-mesa'), m = $('#roundTable .rt'); if (!n || !m) return;
+  const W = m.offsetWidth; if (!W || n.__w === W) return; n.__w = W;
+  const cima = [[-3, 25], [-3.5, 13], [2, 1], [13, -6], [W * .15, -11], [W * .27, -8], [W * .39, -11], [W * .5, -9], [W * .61, -11], [W * .74, -8], [W * .86, -12], [W - 12, -6], [W - 1, 2], [W + 3.5, 13], [W + 3, 27]];
+  const baixo = [[W - 1, 32], [W - 5, 25], [W - 9, 14], [W - 19, 9], [W * .85, 16], [W * .79, 10], [W * .7, 13], [W * .6, 9], [W * .5, 11], [W * .4, 9], [W * .3, 14], [W * .22, 9], [W * .15, 17], [W * .1, 10], [10, 13], [6, 24], [1, 30]];
+  const curva = p => { const k = p.length, q = i => p[(i + k) % k]; let d = `M${p[0][0].toFixed(1)} ${p[0][1].toFixed(1)}`; for (let i = 0; i < k; i++) { const a = q(i - 1), b = q(i), c = q(i + 1), e = q(i + 2); d += `C${(b[0] + (c[0] - a[0]) / 6).toFixed(1)} ${(b[1] + (c[1] - a[1]) / 6).toFixed(1)} ${(c[0] - (e[0] - b[0]) / 6).toFixed(1)} ${(c[1] - (e[1] - b[1]) / 6).toFixed(1)} ${c[0].toFixed(1)} ${c[1].toFixed(1)}`; } return d + 'Z'; };
+  const d = curva(cima.concat(baixo)); n.setAttribute('viewBox', `0 0 ${W} 40`);
+  n.innerHTML = `<defs><clipPath id="nvm"><path d="${d}"/></clipPath></defs><path d="${d}" fill="#cfdfef"/><g clip-path="url(#nvm)"><path d="${d}" fill="#fff" transform="translate(0 -3.5)"/></g>`;
+}
+try { if ('ResizeObserver' in window) new ResizeObserver(() => { try { neveNaMesa(); } catch (e) {} }).observe($('#roundTable')); else addEventListener('resize', neveNaMesa); } catch (e) {}
 // 02/12 (dono: "tire a neve caindo do app. Volte ela somente 00h de 24 e retire 23:59 do dia 25"), horário de Manaus
 function neveNoAr(t) { const d = manausDe(t || Date.now()); return d.getUTCMonth() === 11 && (d.getUTCDate() === 24 || d.getUTCDate() === 25); }
 function natalNeve() {
@@ -24436,7 +24399,8 @@ function natalEnfeites() {
   // a tela de entrada: guirlanda no alto, neve só na mesa (dono), a árvore e os presentes ao lado da mesa
   const who = $('#scrWho'), rt = $('#roundTable');
   if (who && on && !who.querySelector('.natal-guirlanda')) who.insertAdjacentHTML('afterbegin', '<div class="natal-guirlanda" aria-hidden="true"></div>');
-  if (rt && on && !rt.querySelector('.natal-neve-mesa')) rt.insertAdjacentHTML('beforeend', `<div class="natal-mesa-box" aria-hidden="true"><img class="natal-neve-mesa" src="${NATAL_ART.neve_mesa.uri}" alt=""></div><img class="natal-arvore" src="${NATAL_ART.arvore.uri}" alt="" aria-hidden="true"><img class="natal-presentes" src="${NATAL_ART.presentes.uri}" alt="" aria-hidden="true">`);
+  if (rt && on && !rt.querySelector('.natal-neve-mesa')) rt.insertAdjacentHTML('beforeend', `<div class="natal-mesa-box" aria-hidden="true"><svg class="natal-neve-mesa"></svg></div><img class="natal-arvore" src="${NATAL_ART.arvore.uri}" alt="" aria-hidden="true"><img class="natal-presentes" src="${NATAL_ART.presentes.uri}" alt="" aria-hidden="true">`);
+  if (on) try { neveNaMesa(); } catch (e) {}
   if (!on) document.querySelectorAll('.natal-guirlanda,.natal-mesa-box,.natal-neve-mesa,.natal-arvore,.natal-presentes,.natal-aba,.natal-neve-topo').forEach(x => x.remove());
   // um enfeite em cada aba: o chocolate quente na Calçada, o quebra-nozes no Ranking, as bengalas no Mais e (02/12, dono:
   // "essa tela precisa de 1 enfeite de Natal igual às outras") a meia no Perfil
@@ -26555,9 +26519,7 @@ receberOnline = function (m) {
 
 const showSemPerfil = show;
 show = function (name) { return showSemPerfil.call(this, name === 'home' && !profile ? 'who' : name); };
-const openProfileCurto = openProfile;
-openProfile = function (from) { if (!profile) { perfilCurto('entrada'); return; } return openProfileCurto.apply(this, arguments); };
-try { $('#entAprender').addEventListener('click', e => { e.stopPropagation(); me = me || 'Você'; avNovo(); track('entrada-aprender'); try { funil('bv-aprender'); } catch (x) {} comecarLicao(0); }); addEventListener('DOMContentLoaded', () => { try { entTextos(); entradaEncaixar(); } catch (x) {} }); entTextos(); } catch (e) {}
+try { addEventListener('DOMContentLoaded', () => { try { entTextos(); entradaEncaixar(); } catch (x) {} }); entTextos(); } catch (e) {}
 const openSheetJanela = openSheet;
 openSheet = function () { if (Date.now() - JN.cand < 120) { JN.usada = true; JN.cand = 0; } return openSheetJanela.apply(this, arguments); };
 const convitePlanoJanela = convitePlano;
