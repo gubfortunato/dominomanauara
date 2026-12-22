@@ -6696,6 +6696,7 @@ const TURMA = 'a turma do bairro';
 // ---- Versões ----
 // A cada publicação: acrescente a nova versão no topo. O build usa este número e o celular de todo mundo se atualiza sozinho.
 const NOVIDADES = [
+  { v: '3.63.61', data: '22/12/2026', itens: ['Início mais simples para quem está chegando: o Jogar fica no alto da tela.'] },
   { v: '3.63.60', data: '22/12/2026', itens: ['Início: o botão Agora na calçada ficou com o Ao vivo e a bolinha em cima do título, como na Calçada.', 'Início: o Seja Sócio da Calçada fica sempre no alto para quem ainda não é sócio, em cima do Jogar.'] },
   { v: '3.63.59', data: '22/12/2026', itens: ['Entrada como era antes: Começar abre o cadastro (apelido e idade) e, depois de salvar, você cai no Início.', 'A neve da mesa da entrada agora acompanha os cantos da mesa em qualquer tamanho de tela.', 'Na mesa online, o tempo de quem está na vez saiu de cima do rosto: fica embaixo do nome, e o contorno do cartão esvazia junto, vermelho nos últimos 10 segundos. O nível continua aparecendo na vez da pessoa.', 'O aviso da última pedra não aparece mais cortado.'] },
   { v: '3.63.58', data: '22/12/2026', itens: ['Ranking: o anúncio do patrocinador fica sempre no fim da tela.'] },
@@ -22346,7 +22347,7 @@ try { if ('ResizeObserver' in window && $('#boardWrap')) new ResizeObserver(en =
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && screen === 'game' && G) requestAnimationFrame(() => { try { renderBoard(); } catch (e) {} }); });
 
 // ---- Começo ----
-const APP_BUILD = '3.63.60-7943d268';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
+const APP_BUILD = '3.63.61-43c854af';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') saveGame(); });
 window.addEventListener('pagehide', saveGame);
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
@@ -25553,7 +25554,7 @@ renderHome = function () { const x = renderHomeHub.apply(this, arguments); try {
   $('#hubJogar').addEventListener('click', () => { track('inicio-jogar-offline'); if ((loadHist().partidas || 0) >= 3) $('#goOffline').click(); else jogarJa(); });   // da 4ª em diante, abre o Monte a mesa
 })();
 // 22/12 (dono): quem não tem plano vê o Jogar no alto até terminar as partidas grátis de um dia, em qualquer modo, ou completar 10
-// partidas no total; aí o cartão do offline volta para a lista. O Seja Sócio fica sempre em cima (veja hubJogar)
+// partidas no total. Só aí o Seja Sócio aparece, no lugar dele, de vez, e o cartão do offline volta para a lista
 const TOPO_SOCIO = 'dmz-topo-socio', TOPO_PARTIDAS = 10;
 const topoOferta = () => typeof pagamentosAtivos === 'function' && pagamentosAtivos() && !!profile && !menorDeIdade() && !temPlano();
 function topoSocio() {
@@ -25572,8 +25573,9 @@ function hubJogar() {
   // com o cartão do offline escondido, a conta do dia fica aqui
   let hoje = ''; try { if (oferta && (loadHist().partidas || 0) && offlineLimitado() && !hhOff() && !offConferindo()) hoje = `Offline · hoje ${Math.min(offlineUsoHoje(), offPorDia())} de ${offPorDia()} grátis`; } catch (e) {}
   $('#hubJogarTx').textContent = hoje || 'Contra a turma do bairro';
-  // 22/12, 17h (dono: "o banner seja sócio na conta gratuita colocar em cima do botão jogar fixo"): sempre no alto; o Jogar vem embaixo
-  const bn = $('#apBanner'); if (bn && b.previousElementSibling !== bn) b.before(bn);
+  // 22/12, 18h (dono: "as contas gratuitas novas sem o banner de sócio até completar as partidas grátis"): até lá, só o Jogar no alto e
+  // nenhum banner na tela; depois, o Seja Sócio entra no lugar do Jogar, de vez
+  const bn = $('#apBanner'); if (bn) { if (b.previousElementSibling !== bn) b.before(bn); bn.classList.toggle('hub-oculto', oferta && !subiu); }
 }
 // 08/12 (dono): nome de Turma comprido ("CERVEJETARIANOS-PRIME") passava da borda do cartão do confronto. A letra diminui
 // (até 12 px) até a palavra mais comprida caber na metade do cartão; se nem assim couber, a palavra quebra. Só mede o que está à vista.
