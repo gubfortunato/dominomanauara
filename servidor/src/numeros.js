@@ -176,12 +176,13 @@ export async function donoCrescimento(req, env, origin, h, url) {
   const porAp = new Map(); for (const p of pagos) { if (!porAp.has(p.aparelho)) porAp.set(p.aparelho, []); porAp.get(p.aparelho).push(p); }
   for (const [ap, l] of porAp) {
     primeiroPago.set(ap, l[0].pago_em);
-    let ini = null, fim = 0;
+    let ini = null, fim = 0, ult = null;   // 21/12: ult = o último plano pago da faixa (o motivo da saída)
     for (const p of l) {
       if (ini != null && p.pago_em <= fim) fim += durDe(p.produto, p.valor) * DIA;
-      else { if (ini != null) faixas.push([ini, fim]); ini = p.pago_em; fim = p.pago_em + durDe(p.produto, p.valor) * DIA; }
+      else { if (ini != null) faixas.push([ini, fim, ult, ap]); ini = p.pago_em; fim = p.pago_em + durDe(p.produto, p.valor) * DIA; }
+      ult = p.produto;
     }
-    if (ini != null) faixas.push([ini, fim]);
+    if (ini != null) faixas.push([ini, fim, ult, ap]);
   }
   const sociosEm = t => faixas.reduce((n, f) => n + (f[0] <= t && f[1] > t ? 1 : 0), 0);
 
@@ -198,6 +199,17 @@ export async function donoCrescimento(req, env, origin, h, url) {
     const fimDia = Math.min(inicio(d) + DIA - 1, agora);
     return { d, novos: novosM[d] || 0, ativos: ativosM[d] || 0, socios: sociosEm(fimDia), entraram: (entraramM[d] || 0) + (voltouM[d] || 0), sairam: sairamM[d] || 0, receita: receitaM[d] || 0 };
   });
+
+  // 21/12 (auditoria): por que entraram e por que saíram, no período. Saiu = o tempo pago acabou sem outro pagamento. O plano que
+  // renova sozinho: "cancelou" se a pessoa parou a renovação; senão, a cobrança não passou
+  const cancelou = new Set((await todos('SELECT DISTINCT aparelho FROM assinaturas WHERE cancelada_em IS NOT NULL')).map(x => x.aparelho));
+  const motM = {}, ini0 = inicio(lista[0]);
+  for (const f of faixas) if (f[1] < agora && f[1] >= ini0) {
+    const k = ['apm', 'ap3', 'ap12'].includes(f[2]) ? (cancelou.has(f[3]) ? 'cancelou' : 'cobranca') : ['ap1', 'aps', 'apq', 'ap3u', 'ap12u'].includes(f[2]) ? f[2] : 'outros';
+    motM[k] = (motM[k] || 0) + 1;
+  }
+  const somaDe = m => lista.reduce((n, d) => n + (m[d] || 0), 0);
+  const motivos = { novos: somaDe(entraramM), voltaram: somaDe(voltouM), sairam: Object.entries(motM).map(([k, n]) => ({ k, n })).sort((a, b) => b.n - a.n) };
 
   // turma de novos de cada semana
   const atM = Object.fromEntries(semanasAt.map(x => [x.w, x]));
@@ -256,7 +268,7 @@ export async function donoCrescimento(req, env, origin, h, url) {
     sociosTotal: primeiroPago.size
   };
   const comeco = await todos('SELECT MIN(dia) AS d FROM acessos_hora');
-  const dados = { agora, hoje, n: N, dias, semanas, funil, resumo, contagemDesde: (comeco[0] && comeco[0].d) || null };
+  const dados = { agora, hoje, n: N, dias, motivos, semanas, funil, resumo, contagemDesde: (comeco[0] && comeco[0].d) || null };
   CRESC.t = agora; CRESC.chave = String(N); CRESC.dados = dados;
   return h.json(dados, 200, origin);
 }

@@ -2,6 +2,8 @@
 // Espaços: inicio (banner na tela inicial), mesa ("Mesa oferecida por" no meio da mesa), fim (tela do resultado
 // quando uma partida termina) e montar (tela "Monte a mesa"). Imagens ficam no próprio banco, já reduzidas no celular.
 export const ESPACOS = ['inicio', 'mesa', 'fim', 'montar'];
+// 21/12: anúncios da casa (index.html, CONFIG.patrocinio e CONFIG.casa), contados com número negativo
+export const CASA = [{ id: -1, nome: 'alug+' }, { id: -2, nome: 'L3 Travel' }];
 const MIMES = ['image/jpeg', 'image/png', 'image/webp'];
 const MAX_IMG = 700000;   // base64 (≈ 500 KB de imagem)
 const hojeManaus = () => new Date(Date.now() - 4 * 3600000).toISOString().slice(0, 10);
@@ -52,7 +54,7 @@ export async function contar(req, env, origin, h) {
   let b; try { b = JSON.parse(await req.text()); } catch (e) { return h.json({ erro: 'formato' }, 400, origin); }
   const itens = (Array.isArray(b && b.itens) ? b.itens : []).slice(0, 20);
   if (!itens.length) return h.json({ ok: true }, 200, origin);
-  const ids = new Set(((await env.DB.prepare('SELECT id FROM patrocinadores').all()).results || []).map(x => x.id));
+  const ids = new Set(((await env.DB.prepare('SELECT id FROM patrocinadores').all()).results || []).map(x => x.id).concat(CASA.map(x => x.id)));
   const dia = hojeManaus();
   const st = env.DB.prepare('INSERT INTO patro_contagem (patro, dia, espaco, vistas, cliques) VALUES (?, ?, ?, ?, ?) ON CONFLICT (patro, dia, espaco) DO UPDATE SET vistas = vistas + excluded.vistas, cliques = cliques + excluded.cliques');
   let n = 0;
@@ -72,6 +74,12 @@ async function numeros(env, id, dias) {
   for (const r of results || []) out[r.espaco] = { vistas: r.vistas || 0, cliques: r.cliques || 0 };
   return out;
 }
+// 21/12: aparições e toques por dia, do mais novo para o mais antigo
+async function porDia(env, id, dias) {
+  const desde = diaManaus(Date.now() - (dias - 1) * 86400000);
+  const { results } = await env.DB.prepare('SELECT dia, SUM(vistas) AS v, SUM(cliques) AS c FROM patro_contagem WHERE patro = ? AND dia >= ? GROUP BY dia ORDER BY dia DESC LIMIT 60').bind(id, desde).all();
+  return (results || []).map(r => ({ dia: r.dia, v: r.v || 0, c: r.c || 0 }));
+}
 // GET /dono/patrocinadores?dias=30 -> todos (no ar, pausados e vencidos) com os números
 export async function donoLista(req, env, origin, h, url) {
   if (!(await h.ehDono(req, env))) return h.json({ erro: 'nao-autorizado' }, 401, origin);
@@ -81,10 +89,12 @@ export async function donoLista(req, env, origin, h, url) {
   const lista = [];
   for (const p of results || []) {
     const o = publico(p, base);
-    Object.assign(o, { ativo: !!p.ativo, inicio: p.inicio, fim: p.fim, logoId: p.logo, numeros: await numeros(env, p.id, dias) });
+    Object.assign(o, { ativo: !!p.ativo, inicio: p.inicio, fim: p.fim, logoId: p.logo, numeros: await numeros(env, p.id, dias), porDia: await porDia(env, p.id, dias) });
     lista.push(o);
   }
-  return h.json({ patrocinadores: lista, dias }, 200, origin);
+  const casa = [];
+  for (const c of CASA) casa.push({ id: c.id, nome: c.nome, espacos: ESPACOS, numeros: await numeros(env, c.id, dias), porDia: await porDia(env, c.id, dias) });
+  return h.json({ patrocinadores: lista, casa, dias }, 200, origin);
 }
 // POST /dono/patro-img {dados (base64), mime} -> {id}
 export async function donoImagem(req, env, origin, h) {

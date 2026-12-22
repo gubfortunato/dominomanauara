@@ -296,6 +296,7 @@ textarea.nps-outro{min-height:96px}
 .zoom-vez{position:absolute;top:calc(env(safe-area-inset-top,0px) + 12px);left:50%;transform:translateX(-50%);z-index:3;margin:0;padding:7px 16px;border-radius:999px;background:var(--glow);color:#2a1a08;font-weight:800;font-size:15px;white-space:nowrap;box-shadow:0 4px 14px rgba(0,0,0,.35);font-variant-numeric:tabular-nums}
 .zoom-vez.quase{background:#ffb347}
 .zoom-vez[hidden]{display:none}
+@keyframes ganhoNome{0%{opacity:0;transform:translateY(7px)}14%{opacity:1;transform:none}82%{opacity:1;transform:none}100%{opacity:0;transform:translateY(-5px)}}
 @keyframes floatUp{0%{opacity:0;transform:translateY(8px)}15%{opacity:1}100%{opacity:0;transform:translateY(-16px)}}
 .table{position:relative;min-height:0;display:grid;grid-template-rows:auto minmax(0,1fr) auto;padding:10px;border-radius:20px}
 .seats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;position:relative;z-index:2}
@@ -309,6 +310,7 @@ textarea.nps-outro{min-height:96px}
 .sn{font-weight:700;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 .sc{font-size:12px;color:var(--wood-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 .seat.turn .sc{color:var(--glow)}
+.seat.turn-ja .sc{visibility:hidden}
 .table .seat .sc{min-height:1.3em}   /* 08/12: a linha fica reservada (sem a contagem de pedras, o nome não pula quando aparece "jogando") */
 .seat.turn{background:rgba(243,192,99,.14);box-shadow:0 0 0 1.5px var(--glow)}
 .bubble{position:absolute;left:50%;top:calc(100% + 6px);transform:translateX(-50%) scale(.9);white-space:nowrap;background:var(--tile);color:var(--pip);font-weight:700;font-size:13px;padding:4px 9px;border-radius:10px;opacity:0;pointer-events:none;transition:opacity .2s, transform .2s;box-shadow:0 4px 12px var(--shadow)}
@@ -788,6 +790,8 @@ body{touch-action:manipulation}
 .nome-estrela{font-size:.95em}
 .nome-coracao{font-size:.8em}
 .festa-nc{background:rgba(201,138,43,.14);border-radius:10px;padding:8px 10px;line-height:1.35}
+.festa-nc .nc-l{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;margin-top:5px;font-size:15px;text-align:left}
+.festa-nc .nc-l i{font-style:normal;font-weight:700;min-width:6.9em}
 /* 3.40.1: estrela e coração desenhados (iguais aos da mesa online), na mesma cor dourada */
 .nome-selo .selo-estrela{fill:#c98a2b;stroke:#c98a2b}
 .nome-selo .selo-coracao{fill:#c98a2b}
@@ -1551,8 +1555,13 @@ html.recarregando body{opacity:0;transition:opacity .25s ease-in}
   body.assistindo #scrGame .score .meta .menubtn{display:none}
   body.assistindo #scrGame .score .meta .sr{grid-column:1 / -1}
   /* os pontos que sobem ("+20") saem do canto de fora, acima do nome, para não passar por cima do Menu */
-  body:not(.assistindo) #scrGame .team.L .float{left:0;right:auto;top:-30px}
-  body:not(.assistindo) #scrGame .team.R .float{right:0;left:auto;top:-30px}
+  /* 21/12 (auditoria): antes eles subiam para fora da tela e começavam por cima do nome; agora aparecem na linha do nome, que dá lugar */
+  #scrGame .team.L .float{left:0;right:auto;top:0}
+  #scrGame .team.R .float{right:0;left:auto;top:0}
+  #scrGame .team .float{font-size:20px;line-height:1;white-space:nowrap}
+  #scrGame .team .float.go{animation-name:ganhoNome}
+  #scrGame .team.com-mais .tlabel{opacity:0}
+  #scrGame .team .tlabel{transition:opacity .18s}
   #scrGame .score{grid-template-columns:minmax(0,1fr) fit-content(46%) minmax(0,1fr)}
   #scrGame .score .meta .pt{white-space:normal;text-align:center;text-wrap:balance;line-height:1.2}
   body.assistindo #scrGame .score .tlabel{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;letter-spacing:.06em}
@@ -1880,7 +1889,7 @@ a.tm-zap.secondary{color:var(--ink)}
 .patro-onde b{font-size:17.5px}
 .patro-onde span{font-size:15.5px;line-height:1.4;color:var(--muted)}
 .patro-form .field label,.patro-lbl{font-size:18px}
-.patro-form .field label small{font-weight:600;color:var(--muted)}
+.patro-form .field label small{font-weight:600;color:var(--muted);opacity:1}
 .patro-form input[type=text],.patro-form input[type=tel],.patro-form input[type=email],.patro-form textarea{width:100%;font:inherit;font-size:18px;font-weight:600;padding:13px 14px;border-radius:12px;border:1px solid var(--line);background:var(--bg-2);color:var(--fg)}
 .patro-form textarea{font-weight:500;resize:vertical;min-height:84px;line-height:1.4}
 .patro-form input:focus,.patro-form textarea:focus{outline:none;box-shadow:inset 0 0 0 2px var(--glow)}
@@ -1891,7 +1900,7 @@ a.tm-zap.secondary{color:var(--ink)}
 .patro-chips button[aria-pressed="true"]{background:var(--nos);border-color:var(--nos);color:var(--bg)}
 .patro-aceite{display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:start;font-size:16.5px;line-height:1.45;cursor:pointer}
 .patro-aceite input{width:26px;height:26px;margin:1px 0 0;accent-color:var(--nos)}
-.patro-aceite a{color:var(--nos)}
+.patro-aceite a{color:color-mix(in srgb, var(--nos) 78%, var(--fg))}
 .patro-ok{display:grid;gap:12px;padding:20px 18px}
 .patro-ok .ck{font-size:13.5px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--glow)}
 .patro-ok p{margin:0;font-size:18px;line-height:1.5;color:var(--wood-ink)}
@@ -2588,7 +2597,7 @@ html[data-mesa="palacio"] .table.wood{--wood-1:#14306e;--wood-2:#0b1c44;--wood-e
 .ap-lead{display:grid;gap:8px}
 .ap-lead p{margin:0;font-size:17px;line-height:1.45;color:var(--fg)}
 .ap-lead p:first-child{font-size:18px;font-weight:600}
-.ap-lead .ap-lead-k{font-weight:700;color:var(--nos);margin-top:2px}
+.ap-lead .ap-lead-k{font-weight:700;color:color-mix(in srgb, var(--nos) 78%, var(--fg));margin-top:2px}
 
 /* 3.39: carta de agradecimento para quem apoia */
 .carta-cod{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:4px 0 0;padding:12px 16px;border-radius:14px;border:1.5px dashed var(--glow);background:rgba(243,192,99,.08)}
@@ -2930,6 +2939,11 @@ html[data-mesa="pordosol"] .table.wood{--wood-1:#3a0703;--wood-2:#3a0703;--wood-
 .pt-sit.agendado{background:#8fc7cf;color:#10262a}
 .pt-sit.vencido,.pt-sit.pausado{background:rgba(239,226,204,.18)}
 .pt-esp{margin:0;font-size:15.5px;color:var(--wood-ink);opacity:.85}
+.pt-dias summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}
+.pt-dias table{width:100%;border-collapse:collapse;font-size:15px;font-variant-numeric:tabular-nums}
+.pt-dias :is(th,td){text-align:right;padding:6px 4px;border-bottom:1px solid rgba(255,255,255,.12)}
+.pt-dias :is(th,td):first-child{text-align:left}
+.pt-casa-k{margin:16px 2px 4px}
 .pt-nums{list-style:none;margin:0;padding:0;display:grid;gap:6px}
 .pt-nums li{display:grid;gap:1px;padding:8px 10px;border-radius:10px;background:rgba(0,0,0,.18)}
 .pt-nums span{font-size:13.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--glow)}
@@ -3265,6 +3279,7 @@ body.calc-sx #scrCalcada{background:#120c22}   /* 16/12 (dono): o céu com a lua
 body.calc-sx #scrCalcada,body.calc-quarta #scrCalcada,body.calc-segunda #scrCalcada,body.calc-intervalo #scrCalcada,body.calc-qnf #scrCalcada,body.calc-hhf #scrCalcada{margin-top:calc(-1 * env(safe-area-inset-top,0px));padding-top:calc(22px + env(safe-area-inset-top,0px));height:calc(100% + env(safe-area-inset-top,0px) + env(safe-area-inset-bottom,0px))}
 #scrCalcada > .arte-fundo{position:absolute;top:0;left:50%;width:min(100%,600px);aspect-ratio:672/1456;transform:translateX(-50%);z-index:-1;pointer-events:none;background:center top/100% auto no-repeat}
 #scrCalcada > .arte-fundo > i{position:absolute;inset:0;opacity:0;will-change:opacity}
+@media(min-width:640px){#scrCalcada > .arte-fundo{-webkit-mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent);mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent)}}   /* 21/12: no tablet, a arte se mistura com a página dos lados */
 body.calc-sx #scrCalcada .varal{display:none}
 body.calc-sx #scrCalcada .aba-cab{padding-top:var(--sx-ceu,0px)}
 body.calc-sx #scrCalcada .aba-tit,body.calc-sx #calcSub{text-shadow:0 2px 10px rgba(10,8,22,.9),0 0 2px rgba(10,8,22,.9)}
@@ -3609,6 +3624,10 @@ html.nx-so :is(#vivoPresLista,#dnNoAppLista) li:not([data-nx]){display:none}
 .dn-graf .g-pt{stroke:#2a1b11;stroke-width:2}
 .dn-graf .g-fim{font-size:11px;font-weight:700;font-variant-numeric:tabular-nums}
 .dn-cr-funil{display:grid;gap:7px;margin:2px 0 4px}
+.dn-cr-mot ul{list-style:none;margin:0 0 12px;padding:0;display:grid;gap:4px}
+.dn-cr-mot li{display:flex;justify-content:space-between;gap:12px;font-size:14.5px;line-height:1.35;padding:6px 0;border-bottom:1px solid rgba(255,255,255,.1)}
+.dn-cr-mot li b{font-variant-numeric:tabular-nums}
+.dn-cr-mk{margin:8px 0 2px;font-size:13.5px;font-weight:800}
 .dn-cr-fl{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;align-items:baseline;font-size:13.5px}
 .dn-cr-fl span{color:var(--wood-ink)}
 .dn-cr-fl b{font-variant-numeric:tabular-nums;color:var(--wood-ink)}
@@ -3800,6 +3819,11 @@ body.jogo-noite.jogo-intervalo{background:radial-gradient(90% 26% at 50% 0%,rgba
 #scrGame .mesa-noite .mesa-relogio.no-lugar{visibility:visible}
 body.jogo-noite.jogo-intervalo #scrGame{--bg:#0f1828;--bg-2:#1a2539;--muted:#b3c1da;--line:rgba(170,200,255,.18)}
 /* 17/11 (pedido do dono): Happy Hour da sexta, 17h às 20h: só quem não é sócio vê (joga sem limite). Copos brindando, dourado com bolhinhas */
+/* 21/12: para menor de 18, o letreiro do Happy Hour é só de dominó (sem as canecas e a garrafa) */
+html.perfil-menor #scrGame > .mesa-arte .mesa-lua.letreiro{background-image:url(happy/letreiro-m.webp)}
+html.perfil-menor #hhPlacar::before{background-image:linear-gradient(180deg,rgba(18,11,34,0) 60%,#120b22 100%),url(happy/ranking-m.webp)}
+html.perfil-menor .calc-sexta.calc-hh{background-image:linear-gradient(180deg,rgba(13,14,36,0) 82px,#0d0e24 122px),url(happy/cartao-m.webp)}
+html.perfil-menor .ev-card.hh{background-image:url(happy/cartao-m.webp)}
 /* 15/12 (dono): o fundo do Happy Hour na Calçada (happy/fundo.webp): as luzinhas e as taças em cima, o caramelo escurecendo embaixo */
 /* 16/12 (dono): o Happy Hour no estilo letreiro de neon; o título "Happy Hour" em neon azul e rosa, com a letra do jogo */
 .neon-hh{font-family:var(--font-display);font-weight:400;letter-spacing:.01em;white-space:nowrap}
@@ -5006,7 +5030,7 @@ html.gira-celular body{overflow:hidden}
     <details class="ap-trazer" id="apTrazerBox">
       <summary>Já sou sócio em outro celular</summary>
       <p class="note">Digite o código que aparece no outro celular, em "Sócio da Calçada". Ele traz o seu tempo de sócio e o selo ♥.</p>
-      <div class="sala-cod"><input type="text" id="apTrazerCod" maxlength="9" placeholder="ABCD-2345" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-describedby="apTrazerDica"><button type="button" class="secondary" id="apTrazer">Trazer</button></div>
+      <div class="sala-cod"><input type="text" id="apTrazerCod" aria-label="Código do plano" maxlength="9" placeholder="ABCD-2345" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-describedby="apTrazerDica"><button type="button" class="secondary" id="apTrazer">Trazer</button></div>
       <p class="trz-dica" id="apTrazerDica" role="status" hidden></p>
     </details>
   </section>
@@ -5181,6 +5205,7 @@ html.gira-celular body{overflow:hidden}
         <figure class="dn-graf"><figcaption>Pessoas por dia: ativas e novas</figcaption><div class="dn-cr-leg" id="dnCrLeg1"></div><p class="dn-tip" id="dnCrTip1" aria-live="polite"></p><div id="dnCrG1"></div></figure>
         <figure class="dn-graf"><figcaption>Sócios pagantes</figcaption><p class="dn-tip" id="dnCrTip2" aria-live="polite"></p><div id="dnCrG2"></div></figure>
         <figure class="dn-graf"><figcaption>Entraram e saíram do plano</figcaption><div class="dn-cr-leg" id="dnCrLeg3"></div><p class="dn-tip" id="dnCrTip3" aria-live="polite"></p><div id="dnCrG3"></div></figure>
+        <div class="dn-cr-mot" id="dnCrMot"></div>
       </div>
       <div class="mytreino wood">
         <span class="ck">Funil dos novos · 30 dias</span>
@@ -5228,7 +5253,7 @@ html.gira-celular body{overflow:hidden}
     </div>
     <div class="dn-list wood dn-pag" id="dnPag" hidden>
       <span class="ck">Sócios e planos</span>
-      <div class="mt-nums dn-3"><div><b id="dnPagMes">R$ 0</b><small>este mês</small></div><div><b id="dnPagAtivos">0</b><small>sócios ativos</small></div><div><b id="dnPagTotal">R$ 0</b><small>desde o início</small></div></div>
+      <div class="mt-nums dn-3"><div><b id="dnPagMes">R$ 0</b><small>este mês</small></div><div><b id="dnPagAtivos">0</b><small>sócios pagantes</small></div><div><b id="dnPagTotal">R$ 0</b><small>desde o início</small></div></div>
       <ul class="dn-paglista" id="dnPagLista"></ul>
       <p class="dn-assin" id="dnPagAssin" hidden></p>
       <p class="dn-pagaviso" id="dnPagAviso" hidden>Pagamentos desligados: falta cadastrar a chave do Asaas (ASAAS_API_KEY) nos segredos do GitHub.</p>
@@ -5848,8 +5873,16 @@ function layoutBorda(T, B, jeito) {
   const cruza = (a, b, f) => a[0] < b[1] + f && b[0] < a[1] + f && a[2] < b[3] + f && b[2] < a[3] + f;
   // 25/11 (o dono: "a carroça deve ficar centralizada na outra pedra"): as pedras comuns ficam meia pedra longe da borda; a
   // carroça atravessada (centrada na pedra anterior) pode usar essa meia pedra
-  const dentro = (r, arm, car, i) => {
-    const m = car ? 0 : 0.5;
+  // 21/12 (dono, com print: "esse lado da direita poderia ter subido reto até o limite e depois virado"): a ponta que já anda
+  // encostada na borda segue reto por ela até o fim. antes: a pedra anterior da ponta; dir: para onde esta anda
+  const naFaixa = (r, q, dir) => !!q && (dir === 'N' || dir === 'S' ? r[0] >= q[0] - eps && r[1] <= q[1] + eps : r[2] >= q[2] - eps && r[3] <= q[3] + eps);
+  const dentro = (r, arm, car, i, antes, dir) => {
+    if (!car && !jeito.rente && MESA_OP.segue && naFaixa(r, antes, dir)) {
+      const v = dir === 'N' || dir === 'S', mx = v ? 0 : .5, my = v ? .5 : 0;
+      if (r[0] < bx0 + mx - eps || r[1] > bx1 - mx + eps || r[2] < -B.yt + my - eps || r[3] > B.yb - my + eps) return false;
+      return !reserva.some(z => z.arm !== arm && cruza(r, z.r, i === 0 ? -eps : (jeito.fr != null ? jeito.fr : folga)));
+    }
+    const m = car || jeito.rente ? 0 : 0.5;   // 21/12: rente: a pedra comum também pode encostar na borda (só quando sem isso a ponta viraria longe dela)
     if (r[0] < bx0 + m - eps || r[1] > bx1 - m + eps || r[2] < -B.yt + m - eps || r[3] > B.yb - m + eps) return false;
     const f = i === 0 ? -eps : (jeito.fr != null ? jeito.fr : folga);
     return !reserva.some(z => z.arm !== arm && cruza(r, z.r, f));
@@ -5929,15 +5962,17 @@ function layoutBorda(T, B, jeito) {
       // 21/12 (dono, com print: "as pedras do lado direito não poderiam ter ido pra cima, já que o bucho desceu?"): na primeira virada, a
       // ponta vai para a metade da mesa que está mais vazia; empatou, gira para o lado de sempre
       if (op.length > 1) { let volta = MESA_OP.espelha && !!esp; if (d === b.d && !esp) { volta = ladoVazio(b, d); if (jeito.lado && jeito.lado[b.arm]) volta = !volta; } if (volta) { const v = op.filter(o => o.d === VOLTA[d]), g = op.filter(o => o.d === GIRA[d]), r = op.filter(o => o.d === d); op = op[0].d === d ? r.concat(v, g) : v.concat(g, r); } }
-      const valida = o => dentro(o.r, b.arm, !!o.dbl, i) && !bate(o.r, b.arm, i);
+      const antes = i ? (rects.find(q => q.arm === b.arm && q.i === i - 1) || {}).r : null;
+      const valida = o => dentro(o.r, b.arm, !!o.dbl, i, antes, o.d) && !bate(o.r, b.arm, i);
       // a carroça do número que fica exposto ainda não saiu: prefere o caminho que deixa lugar para ela entrar atravessada
       const prox = b.tiles[i + 1], pend = !car && (jeito.pend === 'proxima' ? !!prox && prox.near === t.far && prox.far === t.far : MESA_PEND && !postas.has(tkey([t.far, t.far])));
       const cabeCar = o => { const cc = reta(o.hx, o.hy, o.d, { near: t.far, far: t.far }); return dentro(cc.r, b.arm, true, i + 1) && !rects.some(q => cruza(cc.r, q.r, folga)); };
       const rumoMeio = o => { const cx = (o.r[0] + o.r[1]) / 2, cy = (o.r[2] + o.r[3]) / 2; return (o.d === 'W' && cx > 1) || (o.d === 'E' && cx < -1) || (o.d === 'N' && cy > 1) || (o.d === 'S' && cy < -1); };
       // 21/12: chegou na borda, seguir rente a ela não é 'voltar para o meio' (o meio só conta quando a reta ainda cabia)
-      const naBeira = MESA_OP.beira && !!op[0] && op[0].d === d && !car && !dentro(op[0].r, b.arm, false, i);
+      const naBeira = MESA_OP.beira && !!op[0] && op[0].d === d && !car && !dentro(op[0].r, b.arm, false, i, antes, d);
+      const aperta = MESA_OP.segue === 2 && !car && op[0].d === d && !postas.has(tkey([t.far, t.far])) && valida(op[0]) && !dentro(op[0].r, b.arm, false, i);
       const cands = naBeira ? op : MESA_EVITA_MEIO ? op.slice(0, 1).concat(op.slice(1).filter(o => !rumoMeio(o)), op.slice(1).filter(rumoMeio)) : op;
-      let ok = (pend && cands.find(o => valida(o) && cabeCar(o))) || cands.find(valida);
+      let ok = ((pend || aperta) && cands.find(o => valida(o) && cabeCar(o))) || cands.find(valida);
       if (!ok) { ok = op[0]; res.fora = true; }
       // 08/12 (dono: "os jogos parecem ficar meio embolados"; escolheu o meio-termo): virada por dentro é a que acontece com a
       // reta ainda dentro da mesa (não foi a borda que fez virar) e o braço passa a andar de volta para o meio
@@ -5971,7 +6006,7 @@ function arrumarPonta(T, B, memo, serve) {
 }
 // 21/12: arruma a mão na mesa em pé e devolve { k, B, l }: o afastamento, as bordas e o lugar de cada pedra. L e A: largura e
 // altura da mesa em unidades; memo: como a mesa estava; K: o afastamento de agora; zonas(B): as pontas para soltar cabem?
-const MESA_OP = { desliza: true, guarda: true, busca: 120, buscaAnda: true, ms: 40, maxDx: 2, maxDy: 2, vazio: true, vazioMin: 1, espelha: true, beira: true };
+const MESA_OP = { desliza: true, guarda: true, busca: 120, buscaAnda: true, ms: 40, maxDx: 2, maxDy: 2, vazio: true, vazioMin: 1, espelha: true, beira: true, rente: true, segue: 1 };
 function arrumarMesa(T, L, A, memo, K, zonas) {
   for (let k = K; k <= 2.7; k *= MESA_PASSO) {
     const wu = L * k, hu = A * k, borda = (dx, dy) => ({ xb: wu / 2, dx, yt: hu / 2 - dy, yb: hu / 2 + dy });
@@ -5983,27 +6018,33 @@ function arrumarMesa(T, L, A, memo, K, zonas) {
     let r = tentar(B0, tem ? memo : null);
     if (r) return r;
     if (tem) {
-      // 21/12 (dono, com print: "esse exemplo poderia ter avançado mais para as laterais"): a ponta não coube por pouco e do outro
-      // lado sobra mesa: a mesa inteira desliza até 2 casas, sem nenhuma pedra trocar de lugar
-      if (MESA_OP.desliza) { r = deslizarMesa(borda, dx0, dy0, memo, tentar); if (r) return r; }
+      // 21/12 (dono, com print: "esse exemplo poderia ter avançado mais para as laterais"; "só faltava a direita ir mais pra borda"):
+      // a ponta não coube por pouco e do outro lado sobra mesa: a mesa inteira desliza até 2 casas, sem nenhuma pedra trocar de
+      // lugar; se ainda faltar, as pedras comuns também podem encostar na borda (rente)
+      if (MESA_OP.desliza) {
+        r = deslizarMesa(borda, dx0, dy0, memo, tentar); if (r) return r;
+        if (MESA_OP.rente) { r = tentar(B0, memo, { rente: 1 }) || deslizarMesa(borda, dx0, dy0, memo, tentar, { rente: 1 }); if (r) return r; }
+      }
       const lp = arrumarPonta(T, B0, { B: B0, slots: memo.slots }, l => cabe(l, B0));
       if (lp) return { k, B: B0, l: lp };
     }
     const C = borda(0, 0);
-    for (const B of dx0 || dy0 ? [B0, C] : [C]) { r = tentar(B, null); if (r) return r; for (const j of MESA_JEITOS) { r = tentar(B, null, j); if (r) return r; } }
+    for (const B of dx0 || dy0 ? [B0, C] : [C]) { r = tentar(B, null); if (r) return r; }
+    if (MESA_OP.rente) for (const j of [null, { rente: 1 }]) for (const x of [0, .5, -.5, 1, -1]) { if (!j && !x) continue; r = tentar(borda(x, 0), null, j); if (r) return r; }
+    for (const B of dx0 || dy0 ? [B0, C] : [C]) for (const j of MESA_JEITOS) { r = tentar(B, null, j); if (r) return r; }
     if (MESA_OP.busca) { r = buscarMesa(T, borda, dx0, dy0, memo, tentar); if (r) return r; }
   }
   return null;
 }
-function deslizarMesa(borda, dx0, dy0, memo, tentar) {
+function deslizarMesa(borda, dx0, dy0, memo, tentar, jeito) {
   const t = []; for (let x = -MESA_OP.maxDx; x <= MESA_OP.maxDx; x += .5) for (let y = -MESA_OP.maxDy; y <= MESA_OP.maxDy; y += .5) if (x || y) t.push([x, y]);
   t.sort((a, b) => Math.hypot(...a) - Math.hypot(...b));
-  const rs = []; for (const a of ['R', 'L', 'U', 'D']) for (const m of (memo.slots[a] || [])) rs.push([m.r, m.st && m.st.dbl ? 0 : .5]);
+  const rs = []; for (const a of ['R', 'L', 'U', 'D']) for (const m of (memo.slots[a] || [])) rs.push([m.r, (m.st && m.st.dbl) || (jeito && jeito.rente) ? 0 : .5]);
   for (const [x, y] of t) {
     if (Math.abs(dx0 + x) > MESA_OP.maxDx || Math.abs(dy0 + y) > MESA_OP.maxDy) continue;
     const B = borda(dx0 + x, dy0 + y), a = B.dx - B.xb - 1e-6, b = B.dx + B.xb + 1e-6;
     if (rs.some(([r, m]) => r[0] - m < a || r[1] + m > b || r[2] - m < -B.yt - 1e-6 || r[3] + m > B.yb + 1e-6)) continue;   // nenhuma pedra que já está sai da mesa
-    const res = tentar(B, memo); if (res) return res;
+    const res = tentar(B, memo, jeito); if (res) return res;
   }
   return null;
 }
@@ -6016,7 +6057,7 @@ function buscarMesa(T, borda, dx0, dy0, memo, tentar) {
   let melhor = null, nota = Infinity;
   for (let i = 0; i < MESA_OP.busca && performance.now() < fim; i++) {
     const j = { cedoPor: {}, lado: {} }; for (const a of br) { j.cedoPor[a] = acaso() < .35 ? 0 : 1 + Math.floor(acaso() * Math.min(4, n[a] - 1)); j.lado[a] = acaso() < .4; }
-    if (acaso() < .3) j.fr = 0;
+    if (acaso() < .3) j.fr = 0; if (MESA_OP.rente && acaso() < .4) j.rente = 1;
     const passo = m => (Math.round(acaso() * 4 * m) - 2 * m) / 2, anda = MESA_OP.buscaAnda && acaso() < .6;
     const r = tentar(anda ? borda(passo(MESA_OP.maxDx), passo(MESA_OP.maxDy)) : borda(dx0, dy0), null, j); if (!r) continue;
     let v = 0; for (const a of ['R', 'L', 'U', 'D']) for (const m of r.l.slots[a]) { const q = onde[m.key]; if (!q || q.o !== m.pos.o || Math.abs(q.x - m.pos.x) + Math.abs(q.y - m.pos.y) > .01) v++; }
@@ -6287,6 +6328,7 @@ const CONFIG = {
   // Área do dono: o link do painel do Umami, cifrado. Só abre com a senha do dono (nunca fica no código).
   dono: {it: 600000, salt: 'Rsv+TFmbGp/qqRK3SjZflA==', iv: 'rbh9acXT08e5qqKS', data: 'pGUT+l1pDLcf1hbMgRRqvf36nSmWePJDvuuU7kFRbuuuHqmguqUMq8Q+aZdHQiAH9kIlbTbE1cDAdtlo97Q7q+oPJOoiPQl2MWKiWe/dBx7kDWxvEDUhoBz1Dknq9aX+fenYQUMD1il6Py4DJY/+qphQmQrKnwGP9KLGLwQeEQ=='},
   patrocinio: {
+    id: -1,   // 21/12: número do anúncio da casa na contagem (negativo: não se mistura com os cadastrados no painel)
     nome: 'alug+', texto: 'Baixe agora grátis · alugmaisapp.com',
     alt: 'alug+: baixe agora grátis. alugmaisapp.com. Sem taxa por imóvel, imóveis ilimitados.',
     link: 'https://alugmaisapp.com/?utm_source=dominomanauara&utm_medium=patrocinio&utm_campaign=mesa',
@@ -6301,7 +6343,7 @@ const CONFIG = {
   // depois as do outro, cada uma com o link do seu anunciante) e no "Mesa oferecida por" (a cada mão).
   // Patrocinador cadastrado no painel continua tendo preferência no espaço dele.
   casa: [
-    { nome: 'L3 Travel', texto: 'Quer viajar barato? Aqui, sonhos se realizam',
+    { id: -2, nome: 'L3 Travel', texto: 'Quer viajar barato? Aqui, sonhos se realizam',
       alt: 'L3 Travel: quer viajar barato? Aqui, sonhos se realizam.',
       link: 'https://br.onertravel.com/l3travel/home',
       logo: 'patrocinio/l3travel-logo.png', banner: 'patrocinio/l3travel-banner.jpg',
@@ -6325,6 +6367,7 @@ const TURMA = 'a turma do bairro';
 // ---- Versões ----
 // A cada publicação: acrescente a nova versão no topo. O build usa este número e o celular de todo mundo se atualiza sozinho.
 const NOVIDADES = [
+  { v: '3.63.28', data: '21/12/2026', itens: ['Mesa: as pedras vão até a borda dos dois lados, seguem reto por ela até o limite e só então viram. Mudam menos de lugar durante a mão.', 'Eventos na Calçada: os desenhos ficam inteiros, abaixo do recorte do celular e longe dos botões do alto, com o título na mesma altura em todos.', 'Fim da partida: quando ela não conta inteira pra você, a tela diz o que contou no ranking, nas missões e na partida grátis.', 'Jogo offline: com uma partida guardada pela metade, o jogo pergunta antes de começar outra.', 'Tela do jogo: os avisos aparecem embaixo do placar, os pontos ganhos no lugar do nome da dupla, e a vez muda quando a pedra pousa.', 'Sócios: aviso ao abrir o jogo quando o plano está acabando e, na tela do sócio, o botão para ligar os avisos no celular.', 'Privacidade: seção nova com os seus direitos e como pedir para ver, corrigir ou apagar os seus dados.'] },
   { v: '3.63.27', data: '21/12/2026', itens: ['Mesa: as pedras ficam no tamanho cheio até o fim da mão. Quando uma ponta não cabe por pouco, a mesa desliza para o lado em vez de encolher, e cada ponta vira para a metade mais vazia.', 'Happy Hour: o letreiro aparece inteiro na Calçada, no cartão e na mesa, sem ficar embaixo do recorte do celular.', 'Entrada: corrigida a última pedra da fileira, que podia aparecer cortada em alguns iPhones.'] },
   { v: '3.63.26', data: '21/12/2026', itens: ['Tempo por jogada: agora são 25 segundos (eram 30), na mesa online e no modo torneio. Na mesa com os amigos, o sócio que criou escolhe 15, 20 ou 25 segundos.', 'Ajustes internos e pequenas melhorias para as mesas do fim de ano.'] },
   { v: '3.63.25', data: '21/12/2026', itens: ['Início: a borda dourada do cartão da Segunda é de Lei ficou mais fina, da mesma espessura da borda dos outros cartões.'] },
@@ -7400,6 +7443,12 @@ const speed = 'normal';
 let timer = null, freshKey = null, Xmax = 5, sheetKind = null, armedReset = false;
 const bubbleTimers = {};
 function schedule(fn, ms) { clearTimeout(timer); timer = setTimeout(fn, ms); }
+// 21/12 (auditoria: "toasts cobrindo o placar"): no jogo, em pé, o aviso do topo aparece logo abaixo do placar
+function avisoTopo() {
+  if (screen !== 'game' || innerWidth > innerHeight) return '';
+  const p = $('#scrGame .score'), r = p && p.getBoundingClientRect();
+  return r && r.height && r.bottom > 0 && r.bottom < innerHeight / 3 ? Math.round(r.bottom + 6) + 'px' : '';
+}
 function toast(msg) {
   const el = $('#toast'); el.textContent = msg; el.hidden = false;
   clearTimeout(toast.t); toast.t = setTimeout(() => { el.hidden = true; }, 4200);
@@ -7711,6 +7760,23 @@ $('#goResume').addEventListener('click', () => {
   if (G.phase === 'handEnd') schedule(showResult, 600); else proceed();
 });
 
+// 21/12 (auditoria: "o offline substitui a partida guardada sem aviso"): com uma partida pela metade guardada, o Começar
+// pergunta antes. Vem antes da conta das partidas do dia (nada é gasto na pergunta)
+let guardadaOk = 0;
+document.addEventListener('click', e => {
+  const t = e.target.closest && e.target.closest('#startOffline'); if (!t) return;
+  const g = loadSavedGame();
+  const comecou = g && !(g.phase === 'handEnd' && g.result && g.result.matchWinner != null) && ((g.chain || []).length || (g.handNo || 1) > 1 || g.score[0] + g.score[1] > 0);
+  if (Date.now() - guardadaOk < 15000 || !comecou) return;   // 15 s: a conferência das partidas do dia toca no Começar de novo
+  e.preventDefault(); e.stopImmediatePropagation();
+  track('offline-guardada');
+  openSheet('info', `<p class="eyebrow">Jogo offline</p><h2 id="sheetTitle">Você tem uma partida guardada</h2>
+    <p>Partida ${g.partida}: Nós <b>${g.score[0]} × ${g.score[1]}</b> Eles. Começar uma nova apaga essa.</p>
+    <button type="button" class="primary" id="gdContinuar" style="width:100%">Continuar a guardada</button>
+    <button type="button" class="secondary" id="gdNova" style="width:100%;margin-top:8px">Apagar e começar uma nova</button>`);
+  $('#gdContinuar').addEventListener('click', () => { track('offline-guardada-continua'); closeSheet(); $('#goResume').click(); });
+  $('#gdNova').addEventListener('click', () => { track('offline-guardada-nova'); closeSheet(); guardadaOk = Date.now(); setTimeout(() => t.click(), 60); });
+}, true);
 // ---- Offline: montar a mesa ----
 const SEL = ['#selPartner', '#selLeft', '#selRight'];
 function setupFill(pick) {
@@ -7890,7 +7956,7 @@ document.addEventListener('click', e => { const a = e.target.closest('.sponsor, 
 // ---- Banner animado: as imagens se alternam com fade ----
 function bannerSlides(p) {
   const list = (p.banners && p.banners.length ? p.banners : [{ src: p.banner }]).filter(b => b && b.src);
-  return `<div class="sp-slides loading">${list.map((b, i) => `<img src="${esc(b.src)}" data-ms="${+b.ms || 4500}"${b.link ? ` data-href="${esc(b.link)}"` : ''} alt="${esc(b.alt || p.alt || p.nome)}" decoding="async"${i ? ' aria-hidden="true"' : ' class="on"'}>`).join('')}</div>`;
+  return `<div class="sp-slides loading">${list.map((b, i) => `<img src="${esc(b.src)}" data-ms="${+b.ms || 4500}"${b.link ? ` data-href="${esc(b.link)}"` : ''}${b.pid ? ` data-pid="${+b.pid}"` : ''} alt="${esc(b.alt || p.alt || p.nome)}" decoding="async"${i ? ' aria-hidden="true"' : ' class="on"'}>`).join('')}</div>`;
 }
 // Mostra o banner só quando todas as imagens já chegaram inteiras (nada de imagem cortada pela metade).
 function readySlides() {
@@ -8235,7 +8301,7 @@ async function dnNumeros() {
     { nome: 'Pessoas diferentes por dia nos últimos 30 dias', col1: 'Dia', col2: 'Pessoas', rotulo: (i, n) => (n - 1 - i) % 7 === 0, padrao: 'A contagem por dia começou em 03/11. Toque numa coluna para ver o número.' });
   const li = (a, b) => `<li><span>${a}</span><b>${b}</b></li>`;
   $('#dnnMais').innerHTML = [
-    li('Sócios da Calçada ativos', `${fmtN(j.socios.n)}${j.socios.aparelhos > j.socios.n ? ` (${fmtN(j.socios.aparelhos)} aparelhos)` : ''}`),
+    li('Sócios pagantes', `${fmtN(j.socios.n)}${j.socios.aparelhos > j.socios.n ? ` (${fmtN(j.socios.aparelhos)} aparelhos)` : ''}`),
     li('Sócios entre quem abriu o app em 30 dias', pct(j.socios.n, j.ativos.d30)),   // 09/12: a conta é sobre quem abriu (ativos), não sobre quem jogou
     li('Partidas terminadas em 7 dias', fmtN(P.semana)),
     li('Galos em 7 dias', fmtN(P.galos7)),
@@ -8418,7 +8484,7 @@ async function dnMsgCarregar() {
   $$('#dnMsgFiltro button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.f === dnMsgFiltro)));
   if (semChave) { $('#dnMsgLista').innerHTML = ''; $('#dnMsgN').textContent = ''; return; }
   try {
-    const j = await dnMsgPedir('/dono/mensagens' + (dnMsgFiltro ? '?status=' + dnMsgFiltro : ''));
+    const j = await dnMsgPedir('/dono/mensagens' + (dnMsgFiltro ? '?status=' + dnMsgFiltro : '')); dnConf('msg', 1);
     $('#dnMsgN').textContent = (j.novas ? `${j.novas} ${j.novas > 1 ? 'novas' : 'nova'}` : 'nenhuma nova') + (j.patrocinios ? ` · ${j.patrocinios} de patrocínio` : '');
     $('#dnMsgLista').innerHTML = (j.mensagens || []).length ? j.mensagens.map(m => `
       <li class="${esc(m.status)}" data-id="${Number(m.id)}">
@@ -8429,6 +8495,7 @@ async function dnMsgCarregar() {
         <div class="m-acoes">${m.status === 'resolvido' ? '<button type="button" data-a="novo">Reabrir</button>' : '<button type="button" data-a="resolvido">Marcar como resolvida</button>'}<button type="button" class="perigo" data-a="apagado">Apagar</button></div>
       </li>`).join('') : `<li class="dn-empty"><span>${dnMsgFiltro === 'patrocinio' ? 'Nenhum pedido de patrocínio ainda.' : dnMsgFiltro ? 'Nenhuma mensagem nova.' : 'Nenhuma mensagem ainda.'}</span></li>`;
   } catch (e) {
+    if (!DN_CONF.msg) dnConf('msg', -1);
     if (e.message === 'sem-chave') { dnMsgCarregar(); return; }
     $('#dnMsgLista').innerHTML = '<li class="dn-empty"><span>Não deu para carregar as mensagens agora. Confira a internet.</span></li>';
   }
@@ -9907,12 +9974,12 @@ function aplicarJogo(m) {
     if (m.porRobo != null && posDe(m.porRobo) === 0) {
       const n = m.tempos || 0, lim = m.tolerado || 3;
       ZOOM_BLOQ = Date.now() + 1500;   // 08/12
-      toast(!m.porTempo ? (n <= lim ? 'Você ficou sem conexão e a turma jogou essa por você. A partida continua valendo.' : 'Você ficou sem conexão e a turma jogou por você de novo. Esta partida não conta mais pra você.')   // 15/12
+      toast(!m.porTempo ? (n <= lim ? 'Você ficou sem conexão e a turma jogou essa por você. A partida continua valendo.' : 'Você ficou sem conexão e a turma jogou por você de novo. Esta partida não conta mais pra você no ranking.')   // 15/12
         : m.seguidosMax && m.seguidos === m.seguidosMax - 1 ? 'O tempo acabou de novo e a turma jogou por você. Mais uma vez seguida e um robô da turma assume a sua cadeira.'   // 24/11
         : !n ? `Passou dos ${(ON.vista && ON.vista.vezS) || VEZ_S} segundos: a turma jogou essa por você.`
         : n < lim ? 'O tempo acabou e a turma jogou essa por você. A partida continua valendo.'
         : n === lim ? 'O tempo acabou e a turma jogou essa por você. Na próxima, a partida deixa de contar pra você.'
-        : 'O tempo acabou de novo e a turma jogou por você. Esta partida não conta mais pra você.');
+        : 'O tempo acabou de novo e a turma jogou por você. Esta partida não conta mais pra você no ranking.');
     }
   }
   if (G.phase === 'handEnd') schedule(showResult, pulou ? 700 : SPEEDS[speed].end);
@@ -11527,8 +11594,10 @@ function dnApoiadoresMostrar() {
   const socio = x => x.ate && x.ate > agora;   // 10/11 (pedido do dono): cortesia aparece como sócio na lista
   // 08/12 (dono): o topo vem da conta única do servidor (antes saía só das 300 linhas mais recentes)
   const C = DN_AP.contagem, ativos = C ? C.ativos : l.filter(ativo).length, pagaram = C ? C.jaPagaram : l.filter(x => x.n > 0).length, cort = C ? C.cortesias : l.filter(x => x.cortesia).length;
-  $('#dnApoiadoresK').textContent = `Sócios da Calçada · ${ativos} com plano ativo`;
+  $('#dnApoiadoresK').textContent = `Sócios da Calçada · ${ativos} pagantes`;
   $('#dnApoiadoresR').textContent = `${pagaram} ${pagaram === 1 ? 'aparelho já pagou' : 'aparelhos já pagaram'} alguma vez${cort ? ` · ${cort} de cortesia` : ''}. Sócio aqui é só quem pagou: presentes, cortesias e os aparelhos do administrador ficam de fora.`;
+  { const v = l.filter(socio), c = v.filter(x => x.cortesia).length, g = v.filter(x => !x.cortesia && x.presente).length;   // 21/12: por que a lista tem mais gente que o número de pagantes
+    if (DN_AP.f === 'ativos') $('#dnApoiadoresR').textContent = `${v.length} aparelhos com plano valendo: ${v.length - c - g} de planos pagos ou do administrador, ${c} de cortesia e ${g} de presente. O número de pagantes conta pessoas, sem os do administrador.`; }
   const busca = (($('#dnApBusca') || {}).value || '').trim().toLowerCase();   // 10/11: achar um sócio pelo nome
   const vis = l.filter(x => (DN_AP.f === 'ativos' ? socio(x) : DN_AP.f === 'antigos' ? !socio(x) && x.n > 0 : true) && (!busca || String(x.nome || '').toLowerCase().includes(busca)));
   $('#dnApoiadoresLista').innerHTML = vis.length ? vis.map(x => {
@@ -11748,6 +11817,10 @@ setTimeout(() => { conferirPlano(true); conferirPendente(); }, 1500);
 const PEDIDOKEY = 'dmz-apoio-pedido';
 const MARCOS = [5, 20, 50, 100, 200];
 function menorDeIdade() { return !!(profile && profile.idade === 'menor'); }
+// 21/12: a página sabe quando o perfil é de menor de 18 (para o desenho do Happy Hour)
+const perfilMenorPintar = () => document.documentElement.classList.toggle('perfil-menor', menorDeIdade());
+setTimeout(perfilMenorPintar, 0);
+{ const showMenor = show; show = function () { try { perfilMenorPintar(); } catch (e) {} return showMenor.apply(this, arguments); }; }
 function doouRecente() { const d = store.get(AKEY); return !!d && (Date.now() - Date.parse(d)) < 60 * 86400000; }
 function podePedirApoio(discreto) {
   if (!pagamentosAtivos() || menorDeIdade() || temPlano()) return false;
@@ -11932,11 +12005,11 @@ function patroCasa(espaco) {
   // banner: começa pelo da vez e passa pelos outros; cada imagem leva o link do seu anunciante
   const ordem = l.slice(i).concat(l.slice(0, i));
   const banners = [].concat(...ordem.map(q => (q.banners && q.banners.length ? q.banners : q.banner ? [{ src: q.banner }] : [])
-    .map(b => Object.assign({ link: q.link, alt: q.alt || q.nome }, b))));
+    .map(b => Object.assign({ link: q.link, alt: q.alt || q.nome, pid: q.id }, b))));
   return Object.assign({ casa: true }, p, { banners, banner: banners[0] ? banners[0].src : null });
 }
 const temBanner = p => !!(p && ((p.banners && p.banners.length) || p.banner));
-const atrPatro = (p, espaco) => p && p.id && !p.casa ? ` data-patro="${p.id}" data-espaco="${espaco}"` : '';
+const atrPatro = (p, espaco) => p && p.id ? ` data-patro="${p.id}" data-espaco="${espaco}"` : '';
 
 // ---------- Contagem ----------
 let contagem = (() => { try { return JSON.parse(store.get(CONTKEY) || '{}') || {}; } catch (e) { return {}; } })();
@@ -11969,23 +12042,40 @@ document.addEventListener('visibilitychange', () => {
 });
 document.addEventListener('click', e => {
   const a = e.target.closest('[data-patro]');
-  if (a) contarPatro(Number(a.dataset.patro), a.dataset.espaco, true);
+  if (a) contarPatro(patroNaTela(a), a.dataset.espaco, true);
 });
+// 21/12 (auditoria: "contador de impressões e toques por dia"): uma aparição só conta quando o anúncio está mesmo à vista (pelo
+// menos metade dele, por 1 segundo), no máximo uma a cada 30 s por anúncio e espaço (2 min no fim da partida). No banner que
+// reveza, conta para o anunciante da imagem que está na tela. Vale para os da casa e para os cadastrados no painel
+const patroNaTela = a => { const im = a.querySelector('.sp-slides img.on'); return Number((im && im.dataset.pid) || a.dataset.patro); };
+const patroVisto = {};
+function patroOlhar() {
+  if (document.hidden) return;
+  const agora = Date.now(), fe = $('#festa'), cima = fe && !fe.hidden ? '#festa' : sheetKind ? '#sheet' : null;   // o que está por cima esconde o de trás
+  for (const a of $$('[data-patro]')) {
+    if (cima && !a.closest(cima)) { a.__olho = null; continue; }
+    if (a.offsetParent === null || a.closest('[hidden]') || a.querySelector('.sp-slides.loading')) { a.__olho = null; continue; }
+    const r = a.getBoundingClientRect(), v = Math.min(r.bottom, innerHeight) - Math.max(r.top, 0), k = patroNaTela(a) + '|' + a.dataset.espaco;
+    if (!r.height || v < r.height / 2) { a.__olho = null; continue; }
+    if (a.__olho !== k) { a.__olho = k; continue; }
+    if (agora - (patroVisto[k] || 0) < (a.dataset.espaco === 'fim' ? 120000 : 30000)) continue;
+    patroVisto[k] = agora; contarPatro(Number(k.split('|')[0]), a.dataset.espaco);
+  }
+}
+setInterval(() => { try { patroOlhar(); } catch (e) {} }, 1000);
 
 // ---------- Espaços ----------
-let vistaInicioEm = 0;
 renderSponsor = function (semBanner) {
   const el = $('#sponsor'), p = patroPara('inicio');
   el.onclick = null; delete el.dataset.patro; delete el.dataset.espaco;
   if (!p) { el.hidden = true; return; }
   el.hidden = false; el.setAttribute('role', 'link');
   if (p.link) { el.href = p.link; el.target = '_blank'; } else el.removeAttribute('href');
-  if (p.id && !p.casa) { el.dataset.patro = p.id; el.dataset.espaco = 'inicio'; }
+  if (p.id) { el.dataset.patro = p.id; el.dataset.espaco = 'inicio'; }
   const banner = !semBanner && temBanner(p);
   el.classList.toggle('has-banner', banner);
   el.innerHTML = banner ? `<span class="sp-k">Patrocínio</span>${bannerSlides(p)}`
     : `<span class="sp-k">Patrocínio</span>${p.logo ? `<img class="sp-logo" src="${esc(p.logo)}" alt="">` : ''}<b>${esc(p.nome)}</b><span>${esc(p.texto || '')}</span>`;
-  if (!p.casa && Date.now() - vistaInicioEm > 30000) { vistaInicioEm = Date.now(); contarPatro(p.id, 'inicio'); }
 };
 // Mesa: "Mesa oferecida por" — escolhido a cada mão distribuída (cada mão conta uma vista)
 function marcaDaMesa(contar) {
@@ -11994,12 +12084,11 @@ function marcaDaMesa(contar) {
   if (!p) { if (el) el.remove(); return; }
   if (!el) { $('#boardWrap').insertAdjacentHTML('afterbegin', '<div class="mesa-patro" aria-hidden="true"></div>'); el = $('.mesa-patro'); }
   el.innerHTML = `${p.logo ? `<img src="${esc(p.logo)}" alt="">` : ''}<span>Mesa oferecida por <b>${esc(p.nome)}</b></span>`;
-  if (contar && !p.casa) contarPatro(p.id, 'mesa');
+  if (contar) contarPatro(p.id, 'mesa');
 }
 const runDealPatro = runDeal;
 runDeal = function (after) { marcaDaMesa(true); return runDealPatro(after); };
 // Fim de partida (o resultado chama sponsorResult quando uma partida de 200 termina)
-const vistosFim = new WeakSet();
 sponsorResult = function () {
   // 3.33: a festa (vitória/derrota) e o resumo mostram o mesmo patrocinador da partida
   if (G && G.result && G.result.patroHtml != null) return G.result.patroHtml;
@@ -12009,7 +12098,6 @@ sponsorResult = function () {
 };
 function sponsorResultEscolhe() {
   const p = patroPara('fim'); if (!p) return '';
-  if (!p.casa && G && G.result && !vistosFim.has(G.result)) { vistosFim.add(G.result); contarPatro(p.id, 'fim'); }
   const href = p.link ? ` href="${esc(p.link)}" target="_blank" rel="noopener"` : '';
   if (temBanner(p)) return `<a class="res-patro has-banner"${href}${atrPatro(p, 'fim')}><span class="sp-k">Oferecimento</span>${bannerSlides(p)}</a>`;
   return `<a class="res-patro"${href}${atrPatro(p, 'fim')}>${p.logo ? `<img src="${esc(p.logo)}" alt="">` : ''}<span>Oferecimento <b>${esc(p.nome)}</b>${p.texto ? ` · ${esc(p.texto)}` : ''}</span></a>`;
@@ -12017,7 +12105,6 @@ function sponsorResultEscolhe() {
 // Tela "Monte a mesa"
 function htmlPatroMontar() {
   const p = patroPara('montar'); if (!p) return '';
-  if (!p.casa) contarPatro(p.id, 'montar');
   const href = p.link ? ` href="${esc(p.link)}" target="_blank" rel="noopener"` : '';
   return `<a class="sponsor${temBanner(p) ? ' has-banner' : ''}"${href}${atrPatro(p, 'montar')}><span class="sp-k">Patrocínio</span>${temBanner(p) ? bannerSlides(p) : `<b>${esc(p.nome)}</b><span>${esc(p.texto || '')}</span>`}</a>`;
 }
@@ -12031,7 +12118,6 @@ function patroAba(id) {
   const href = p.link ? ` href="${esc(p.link)}" target="_blank" rel="noopener"` : '';
   box.innerHTML = `<a class="sponsor${temBanner(p) ? ' has-banner' : ''}"${href}${atrPatro(p, 'inicio')}><span class="sp-k">Patrocínio</span>${temBanner(p) ? bannerSlides(p)
     : `${p.logo ? `<img class="sp-logo" src="${esc(p.logo)}" alt="">` : ''}<b>${esc(p.nome)}</b><span>${esc(p.texto || '')}</span>`}</a>`;
-  if (!p.casa && Date.now() - vistaInicioEm > 30000) { vistaInicioEm = Date.now(); contarPatro(p.id, 'inicio'); }
 }
 const PATRO_ABA = { calcada: 'calcPatro', mais: 'maisPatro', profile: 'perfilPatro' };
 const showPatro = show;
@@ -12044,7 +12130,7 @@ marcaDaMesa(false);
 setTimeout(() => buscarPatros(true), 1200);
 
 // ===== Painel de patrocinadores (Área do administrador) =====
-let ptDias = 30, ptLista = [], ptEdit = null, ptApagarArmado = false;
+let ptDias = 30, ptCasa = [], ptLista = [], ptEdit = null, ptApagarArmado = false;
 const fmt = n => Number(n || 0).toLocaleString('pt-BR');
 const dataBRp = ms => ms ? new Date(ms).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric', timeZone: 'America/Manaus' }) : '';
 async function ptPedir(path, opts) {
@@ -12062,6 +12148,11 @@ function situacao(p) {
   if (p.inicio && p.inicio > agora) return [`Começa em ${dataBRp(p.inicio)}`, 'agendado'];
   if (p.fim && p.fim < agora) return ['Período acabou', 'vencido'];
   return ['No ar', 'noar'];
+}
+// 21/12: aparições e toques de cada dia (os dias sem nada não aparecem)
+function patroPorDia(l) {
+  if (!(l || []).length) return '';
+  return `<details class="pt-dias"><summary>Por dia</summary><table><thead><tr><th>Dia</th><th>Aparições</th><th>Toques</th></tr></thead><tbody>${l.map(x => `<tr><td>${dnDM(x.dia)}</td><td>${fmt(x.v)}</td><td>${fmt(x.c)}</td></tr>`).join('')}</tbody></table></details>`;
 }
 function linhaNumeros(e, n) {
   if (e === 'mesa') return `${fmt(n.vistas)} ${n.vistas === 1 ? 'mão jogada' : 'mãos jogadas'} com a marca`;
@@ -12085,10 +12176,17 @@ async function ptCarregar() {
         <div class="pt-top">${p.logo ? `<img src="${esc(p.logo)}" alt="">` : '<span class="pt-semlogo" aria-hidden="true">★</span>'}
           <div><b>${esc(p.nome)}</b><span class="pt-sit ${cls}">${sit}</span></div></div>
         <p class="pt-esp">${p.espacos.map(e => ESPACO_NOME[e]).join(' · ')}${p.fim ? ` · até ${dataBRp(p.fim)}` : ''}</p>
-        <ul class="pt-nums">${p.espacos.map(e => `<li><span>${ESPACO_NOME[e]}</span><b>${linhaNumeros(e, p.numeros[e])}</b></li>`).join('')}</ul>
+        <ul class="pt-nums">${p.espacos.map(e => `<li><span>${ESPACO_NOME[e]}</span><b>${linhaNumeros(e, p.numeros[e])}</b></li>`).join('')}</ul>${patroPorDia(p.porDia)}
         <div class="pt-acoes"><button type="button" data-a="editar">Editar</button><button type="button" data-a="pausar">${p.ativo ? 'Pausar' : 'Pôr no ar'}</button><button type="button" data-a="relatorio">Copiar relatório</button></div>
       </article>`;
     }).join('') : '<p class="note pt-vazio">Nenhum patrocinador ainda. Enquanto isso, os espaços mostram o alug+ e a L3 Travel, um de cada.</p>';
+    // 21/12: os anúncios da casa, com os mesmos números
+    ptCasa = j.casa || [];
+    if (ptCasa.length) $('#ptLista').insertAdjacentHTML('beforeend', `<p class="note pt-casa-k">Anúncios da casa. A contagem deles começou na versão 3.63.28; uma aparição conta quando pelo menos metade do anúncio fica à vista por 1 segundo.</p>` + ptCasa.map(p => `<article class="pt-card wood" data-casa="${p.id}">
+        <div class="pt-top"><span class="pt-semlogo" aria-hidden="true">★</span><div><b>${esc(p.nome)}</b><span class="pt-sit noar">No ar</span></div></div>
+        <ul class="pt-nums">${p.espacos.map(e => `<li><span>${ESPACO_NOME[e]}</span><b>${linhaNumeros(e, p.numeros[e])}</b></li>`).join('')}</ul>${patroPorDia(p.porDia)}
+        <div class="pt-acoes"><button type="button" data-a="relatorio">Copiar relatório</button></div>
+      </article>`).join(''));
     const noar = ptLista.filter(p => situacao(p)[1] === 'noar').length;
     $('#dnPatroTx').textContent = noar ? `${noar} no ar · ver números e cadastrar` : 'Cadastrar e ver os números';
   } catch (e) {
@@ -12105,7 +12203,7 @@ $('#ptBack').addEventListener('click', () => show('dono'));
 $('#dnPatroCard').addEventListener('click', () => show('patro'));
 $('#ptLista').addEventListener('click', async e => {
   const b = e.target.closest('button[data-a]'); if (!b) return;
-  const p = ptLista.find(x => x.id === Number(b.closest('[data-id]').dataset.id)); if (!p) return;
+  const cx = b.closest('[data-id],[data-casa]'), p = cx.dataset.casa ? ptCasa.find(x => x.id === Number(cx.dataset.casa)) : ptLista.find(x => x.id === Number(cx.dataset.id)); if (!p) return;
   if (b.dataset.a === 'editar') abrirFormPatro(p);
   if (b.dataset.a === 'relatorio') {
     const txt = relatorioTexto(p);
@@ -12342,7 +12440,7 @@ openSheet = function (kind, html) {
 toast = function (msg) {
   const el = $('#toast');
   clearTimeout(toast.t); clearTimeout(el.__sumir); el.classList.remove('sumindo');
-  el.textContent = msg;
+  el.textContent = msg; el.style.top = avisoTopo();
   if (el.hidden) { el.hidden = false; el.classList.remove('entrando'); void el.offsetWidth; el.classList.add('entrando'); }
   toast.t = setTimeout(() => sumir(el, 220), 4200);
 };
@@ -12632,13 +12730,14 @@ async function dnFotosCarregar() {
   if (box.hidden) return;
   try {
     const r = await fetch(CONFIG.api + '/dono/fotos', { headers: { 'x-admin-key': dono.admin } });
+    dnConf('fotos', r.ok ? 1 : -1);
     if (!r.ok) { box.hidden = true; return; }
     const j = await r.json(), l = j.fotos || [];
     $('#dnFotosTx').textContent = (l.length ? `${l.length} ${l.length === 1 ? 'foto esperando' : 'fotos esperando'} você.` : 'Nenhuma foto esperando.') + ` ${j.aprovadas} ${j.aprovadas === 1 ? 'aprovada' : 'aprovadas'} no ar.`
       + (j.ia ? ` IA em 30 dias: ${j.iaAprovou || 0} aprovadas, ${j.iaRecusou || 0} recusadas. Aqui só as duvidosas e as denunciadas.` : ' A IA de fotos está desligada: aprove aqui.');
     $('#dnFotosLista').innerHTML = l.map(f => `<li><img src="${esc(f.img)}" alt=""><span>${f.status === 'denunciada' ? `<b class="dn-den">Denunciada${f.denuncias > 1 ? ` ${f.denuncias} vezes` : ''}</b>` : '<b>Nova</b>'}<small>${dataBR(f.criado_em)}</small></span>
       <span class="dn-fotobt"><button type="button" class="primary" data-pub="${esc(f.pub)}" data-a="aprovar">Aprovar</button><button type="button" class="linkbtn" data-pub="${esc(f.pub)}" data-a="recusar">Recusar</button></span></li>`).join('');
-  } catch (e) { box.hidden = true; }
+  } catch (e) { box.hidden = true; if (!DN_CONF.fotos) dnConf('fotos', -1); }
 }
 $('#dnFotosLista').addEventListener('click', async e => {
   const b = e.target.closest('[data-a]'); if (!b || !dono || !dono.admin) return;
@@ -15202,7 +15301,7 @@ function misChip(html, tipo, ms) {
   el.innerHTML = html; el.className = 'mis-chip' + (tipo ? ' ' + tipo : '');
   // se o aviso comum (toast) estiver na tela, o da missão aparece logo abaixo dele, sem ficar um por cima do outro
   const t = $('#toast'), tr = t && !t.hidden ? t.getBoundingClientRect() : null;
-  el.style.top = tr && tr.height ? Math.round(tr.bottom + 8) + 'px' : '';
+  el.style.top = tr && tr.height ? Math.round(tr.bottom + 8) + 'px' : avisoTopo();
   el.hidden = false; void el.offsetWidth; el.classList.add('go');
   if (tipo === 'ok') { try { tocar('ponto', 0); } catch (e) {} try { haptico([16, 50, 16]); } catch (e) {} }
   clearTimeout(misChipT); misChipT = setTimeout(() => { el.classList.remove('go'); setTimeout(() => { if (!el.classList.contains('go')) el.hidden = true; }, 320); }, ms || 2200);
@@ -15405,13 +15504,18 @@ function parceiroSaiuTexto() {
   const v = ON.vista; if (!v.parceiroSaiu || v.noMeio || (v.robo && v.robo.partida)) return '';
   return 'Seu parceiro saiu no meio da partida e a turma jogou no lugar dele, então esta derrota não conta pra você no ranking.';
 }
+// 21/12 (auditoria: "a tela diz que não contou nem nas missões, mas as missões avançam"): o porquê e, item por item, o que
+// contou (ranking, missões e a partida grátis do dia). A regra é a mesma de antes; o servidor diz se gastou (v.cotaFim)
 function naoContouTexto() {
   if (mode !== 'on' || !ON.vista || ON.assistindo || !G || (G.alvo && G.alvo < 200 && !G.intervalo)) return '';
   const v = ON.vista, rb = v.robo || {};
-  if (v.noMeio) return `Você entrou depois da 1ª mão desta partida, então ela não contou pra você no ranking${rb.partida ? ' nem nas missões' : ''}. A próxima conta normal.`;
-  if (!rb.partida) return '';
-  return ((v.tempos || 0) > (v.tolerado || 3) ? `A turma jogou por você mais de ${v.tolerado || 3} vezes (tempo esgotado ou sem conexão)` : 'Um robô da turma assumiu a sua cadeira')   // 15/12
-    + ', então esta partida não contou pra você no ranking nem nas missões. A próxima conta normal.';
+  if (!v.noMeio && !rb.partida) return '';
+  const venceu = !!(G.result && G.result.matchWinner === 0);
+  const porque = v.noMeio && !rb.partida ? 'Você entrou depois da 1ª mão.'
+    : (v.tempos || 0) > (v.tolerado || 3) ? `A turma jogou por você mais de ${v.tolerado || 3} vezes.` : 'Um robô da turma assumiu a sua cadeira.';   // 15/12
+  const mis = !rb.partida ? 'contaram' : venceu ? 'as suas jogadas contaram; a vitória, não' : 'as suas jogadas contaram';
+  const cota = v.cotaFim === 'livre' ? 'não gastou (a 1ª do dia assim é por nossa conta)' : v.cotaFim === 'gastou' ? 'gastou 1 (só a 1ª do dia assim não gasta)' : '';
+  return `<b>${porque}</b> O que contou pra você:<span class="nc-l"><i>Ranking</i>não contou</span><span class="nc-l"><i>Missões</i>${mis}</span>${cota ? `<span class="nc-l"><i>Partida grátis</i>${cota}</span>` : ''}`;
 }
 // Bolinha do nível nos cartões da mesa (offline: robôs com nível fixo; online: o nível que cada um mandou)
 const renderNv = render;
@@ -15935,7 +16039,6 @@ function tracosGiz(n) {
   }
   return `<svg class="qa-tr" viewBox="0 0 ${g * 26} 20" width="${Math.round(g * 23)}" height="18" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">${d}</g></svg>`;
 }
-const QA_COMECO = .46;   // 16/12: o título começa a 52% da largura, como nos outros eventos
 function quartaNoite(qa) {
   document.body.classList.toggle('calc-quarta', !!qa && screen === 'calcada');
   if (qa && screen === 'calcada') document.body.classList.add('calc-noite');
@@ -15944,9 +16047,7 @@ function quartaNoite(qa) {
   const v = $('#scrCalcada .giz.qa'); if (v) v.remove();
   if (!qa) { if (fx) fx.hidden = true; calcArte('qa', null); cab.style.removeProperty('--qa-ceu'); return; }
   // 16/12 (dono): o quadro-negro pintado; o título logo abaixo da contagem e das pedras a giz (no mesmo tamanho dos outros eventos)
-  { const sc = $('#scrCalcada'), w = Math.min(sc.clientWidth || innerWidth, 600); cab.style.removeProperty('--qa-ceu');
-    const topo = cab.getBoundingClientRect().top - sc.getBoundingClientRect().top + sc.scrollTop;
-    calcArte('qa', 'quarta/fundo.webp', 0, '#22392c'); cab.style.setProperty('--qa-ceu', Math.max(0, Math.round(w * 760 / 672 * QA_COMECO - topo)) + 'px'); }
+  cab.style.removeProperty('--qa-ceu'); cab.style.setProperty('--qa-ceu', arteNoAlto(cab, 'qa', 'quarta/fundo.webp', '#22392c'));
   if (!fx) { cab.insertAdjacentHTML('afterend', '<div class="calc-sexta quarta" id="calcQuarta" role="status"></div>'); fx = $('#calcQuarta'); }
   fx.hidden = false;
   const socio = temPlano();
@@ -16066,25 +16167,34 @@ function sxFalta() {   // até as 23h (Manaus) de hoje
   const m = Math.max(0, Math.ceil((fim - Date.now()) / 60000));
   return m >= 60 ? `${Math.floor(m / 60)}h${String(m % 60).padStart(2, '0')}` : `${m} min`;
 }
+// 21/12 (dono, com print da Segunda: "o desenho ficou muito próximo do recorte do iPhone; revise todos os eventos"): as artes do alto
+// da Calçada têm céu de sobra em cima (ARTE_FOLGA, em larguras). No celular com recorte a arte desce o tamanho dele: o desenho começa
+// logo abaixo e longe do sino; o título fica na mesma altura em todos os eventos (ARTE_TITULO). Devolve onde o título começa
+const ARTE_FOLGA = .19, ARTE_TITULO = .46;
+function arteNoAlto(cab, tipo, src, cor) {
+  const sc = $('#scrCalcada'), w = Math.min(sc.clientWidth || innerWidth, 600), topo = cab.getBoundingClientRect().top - sc.getBoundingClientRect().top + sc.scrollTop;
+  const rec = Math.min(70, Math.max(0, (parseFloat(getComputedStyle(sc).paddingTop) || 0) - 22));
+  calcArte(tipo, src, ARTE_FOLGA / 2.1667, cor, rec);
+  return Math.max(0, Math.round(rec + w * ARTE_TITULO - topo)) + 'px';
+}
 // 15/12: a arte do evento atrás da Calçada (tipo: 'sx' ou 'hh'); corte = o pedaço de cima que fica de fora. Só tira a arte do mesmo tipo.
 function calcArte(tipo, src, corte, cor, desce, corTopo) {   // 21/12: desce = quanto o desenho desce (recorte do iPhone); o céu continua até a borda de cima
   const sc = $('#scrCalcada'); if (!sc) return;
   let a = sc.querySelector(':scope > .arte-fundo');
   if (!src) { if (a && a.dataset.t === tipo) { a.remove(); sc.classList.remove('com-arte'); } return; }
   if (!a) { sc.insertAdjacentHTML('afterbegin', '<div class="arte-fundo" aria-hidden="true"><i></i></div>'); a = sc.firstElementChild; }
-  sc.classList.add('com-arte'); a.dataset.t = tipo; a.style.aspectRatio = ({ iv: '672/486', sg: '600/520', qa: '672/760', qn: '672/520' })[tipo] || '';
+  sc.classList.add('com-arte'); a.dataset.t = tipo; a.style.aspectRatio = ({ iv: '900/752', sg: '900/1170', qa: '900/1170', qn: '900/1170', sx: '900/1950' })[tipo] || '';
   const w = Math.min(sc.clientWidth || innerWidth, 600);
   a.style.backgroundImage = `url(${src})`; const m = Math.round((desce || 0) - w * 2.1667 * corte); a.style.marginTop = Math.min(0, m) + 'px'; a.style.backgroundPosition = m > 0 ? `center ${m}px` : ''; a.style.backgroundColor = corTopo || ''; a.firstElementChild.style.background = cor;
   calcArteVeu();
 }
 function calcArteVeu() { const sc = $('#scrCalcada'), v = sc && sc.querySelector(':scope > .arte-fundo > i'); if (v) v.style.opacity = Math.min(.7, sc.scrollTop / 300 * .7).toFixed(3); }
 try { let raf = 0; $('#scrCalcada').addEventListener('scroll', () => { if (raf) return; raf = requestAnimationFrame(() => { raf = 0; calcArteVeu(); }); }, { passive: true }); } catch (e) {}
-const SX_COMECO = .215, SX_CORTE = 0;   // 16/12 (dono): a lua e as nuvens menores; a Calçada começa logo abaixo delas   // 16/12: o céu com a lua; a Calçada começa logo abaixo da lua   // a Calçada começa a 48% da altura da arte; os 10% de cima (só céu) ficam de fora
 function sextaNoite(ev) {
   document.body.classList.toggle('calc-noite', !!ev && screen === 'calcada');
   document.body.classList.toggle('calc-sx', !!ev && screen === 'calcada');   // 15/12: a arte da rua à noite
   const cab = document.querySelector('#scrCalcada .aba-cab'); if (!cab) return;
-  if (ev) { cab.style.removeProperty('--sx-ceu'); const sc = $('#scrCalcada'), w = Math.min(sc.clientWidth || innerWidth, 600), topo = cab.getBoundingClientRect().top - sc.getBoundingClientRect().top + sc.scrollTop; calcArte('sx', 'sexta/fundo.webp', SX_CORTE, '#120c22'); cab.style.setProperty('--sx-ceu', Math.max(0, Math.round(w * 2.1667 * (SX_COMECO - SX_CORTE) - topo)) + 'px'); }
+  if (ev) { cab.style.removeProperty('--sx-ceu'); cab.style.setProperty('--sx-ceu', arteNoAlto(cab, 'sx', 'sexta/fundo.webp', '#120c22')); }
   let fx = $('#calcSexta');
   if (!ev) { calcArte('sx', null); if (fx) fx.hidden = true; const v = $('#scrCalcada .varal'); if (v) v.remove(); return; }
   if (!$('#scrCalcada .varal')) cab.insertAdjacentHTML('beforebegin', VARAL);
@@ -16692,12 +16802,12 @@ async function dnRoboCarregar() {
   box.hidden = !CONFIG.api || !souAdmin();
   if (box.hidden) return;
   try {
-    const j = await dnMsgPedir('/dono/robos'), l = j.suspeitos || [];
+    const j = await dnMsgPedir('/dono/robos'), l = j.suspeitos || []; dnConf('robo', 1);
     $('#dnRoboTx').textContent = (j.medidos ? `Últimos 7 dias: ${j.medidos} ${j.medidos === 1 ? 'jogador medido' : 'jogadores medidos'} na mesa online${j.tipico ? `, ${seg(j.tipico)} por jogada no ritmo típico` : ''}. ` : '')
       + (l.length ? 'Estes jogaram de um jeito que não parece de gente. Confira antes de bloquear.' : 'Ninguém com jeito de robô: todo mundo jogou pelo app e no ritmo de gente.');
     $('#dnRoboLista').innerHTML = l.map(x => `<li class="${x.bloq ? 'bloq' : ''}"><span class="dn-jog-t"><b>${esc(x.nome || 'Sem apelido')}</b><small>${esc(x.motivos.map(dnRoboMotivo).join(' · '))}${x.jogadas ? ` · ${x.jogadas} ${x.jogadas === 1 ? 'jogada' : 'jogadas'}` : ''}</small></span>
       ${x.bloq ? `<span class="dn-jog-acoes"><span class="dn-jog-st">bloqueado</span><button type="button" class="linkbtn dn-jog-b" data-desbloq="${esc(x.aparelho)}">Desbloquear</button></span>` : `<button type="button" class="linkbtn dn-jog-b" data-robobloq="${esc(x.aparelho)}">Bloquear</button>`}</li>`).join('');
-  } catch (e) { $('#dnRoboTx').textContent = 'Não deu para carregar agora.'; }
+  } catch (e) { $('#dnRoboTx').textContent = 'Não deu para carregar agora.'; if (!DN_CONF.robo) dnConf('robo', -1); }
 }
 document.addEventListener('click', async e => {
   const b = e.target.closest && e.target.closest('#dnRobo [data-robobloq]'); if (!b) return;
@@ -18123,7 +18233,7 @@ async function dnPapoCarregar() {
   box.hidden = !CONFIG.api || !souAdmin();
   if (box.hidden) return;
   try {
-    const l = (await dnMsgPedir('/dono/papo')).lista || [];
+    const l = (await dnMsgPedir('/dono/papo')).lista || []; dnConf('papo', 1);
     $('#dnPapoTx').textContent = l.length ? 'Denunciadas no papo de mesa, com o que veio antes. Ofensa ou golpe: Bloquear.' : 'Nenhuma denúncia no papo de mesa.';
     $('#dnPapoLista').innerHTML = l.map(x => {
       const antes = (x.contexto || []).slice(0, -1).map(c => `<span class="${c.autor ? 'dp-autor' : ''}"><b>${esc(c.nome || '?')}:</b> ${esc(c.txt != null ? c.txt : (REACOES[c.k] || ''))}</span>`).join('');
@@ -18135,7 +18245,7 @@ async function dnPapoCarregar() {
         ${x.voz ? `<button type="button" class="linkbtn dn-jog-b" data-papovoz ${chave}>Ouvir o áudio</button>` : ''}
         <button type="button" class="linkbtn dn-jog-b" data-papook ${chave}>Já olhei</button></span></li>`;
     }).join('');
-  } catch (e) { $('#dnPapoTx').textContent = 'Não deu para carregar agora.'; }
+  } catch (e) { $('#dnPapoTx').textContent = 'Não deu para carregar agora.'; if (!DN_CONF.papo) dnConf('papo', -1); }
 }
 document.addEventListener('click', async e => {
   const b = e.target.closest && e.target.closest('#dnPapo [data-papobloq], #dnPapo [data-papook]'); if (!b) return;
@@ -18847,6 +18957,9 @@ function dnGrupoAbrir(gi, abrir, guardar) {
     alvo.classList.remove('dn-pisca'); void alvo.offsetWidth; alvo.classList.add('dn-pisca');
   });
 })();
+// 21/12 (auditoria: 'mostra "Tudo em dia" enquanto carrega'): só diz "Tudo em dia" depois que as cinco listas responderam
+const DN_CONF = { msg: 0, papo: 0, fotos: 0, robo: 0, nps: 0 };   // 0 = conferindo, 1 = respondeu, -1 = não deu
+function dnConf(k, v) { DN_CONF[k] = v; try { dnPendencias(); } catch (e) {} }
 function dnPendencias() {
   const box = $('#dnPend'); if (!box) return;
   const n = sel => $$(sel).length;
@@ -18861,7 +18974,9 @@ function dnPendencias() {
   const total = itens.reduce((a, x) => a + x[1], 0);
   box.innerHTML = itens.length
     ? `<span class="dn-pend-k">Pendências</span>${itens.map(([id, k, um, varios]) => `<button type="button" class="dn-pend-i" data-alvo="${id}"><b>${k}</b> ${k === 1 ? um : varios}</button>`).join('')}`
-    : '<span class="dn-pend-ok">✓ Tudo em dia: nenhuma pendência</span>';
+    : Object.values(DN_CONF).some(v => !v) ? '<span class="dn-pend-k">Conferindo as pendências…</span>'
+      : Object.values(DN_CONF).some(v => v < 0) ? '<span class="dn-pend-k">Não deu para conferir tudo agora</span>'
+        : '<span class="dn-pend-ok">✓ Tudo em dia: nenhuma pendência</span>';
   const gn = $('#dnGrupo0 .dn-grupo-n'); if (gn) { gn.hidden = !total; gn.textContent = total > 9 ? '9+' : String(total); }
 }
 // Filas do ganha-chama: cada mesa com os amigos que tem gente esperando, na ordem da fila
@@ -18968,7 +19083,7 @@ async function dnAgora(forca) {
     if (top) li.innerHTML = `🥇 Líder da semana: <b>${esc(top.nome)}</b> · ${dnN(top.ganhas, 'vitória', 'vitórias')}`;
     const mes = ($('#dnPagMes') || {}).textContent || '', at = ($('#dnPagAtivos') || {}).textContent || '', din = $('#dnAgDin');
     din.hidden = !CONFIG.pagamentos || !mes;
-    if (!din.hidden) din.innerHTML = `💰 Planos este mês: <b>${esc(mes)}</b>${at ? ` · ${esc(at)} ${at === '1' ? 'plano ativo' : 'planos ativos'}` : ''}`;
+    if (!din.hidden) din.innerHTML = `💰 Planos este mês: <b>${esc(mes)}</b>${at ? ` · ${esc(at)} ${at === '1' ? 'sócio pagante' : 'sócios pagantes'}` : ''}`;
     const agora = new Date();
     $('#dnAgUpd').textContent = `atualizado ${String(agora.getHours()).padStart(2, '0')}:${String(agora.getMinutes()).padStart(2, '0')}`;
   } catch (e) {}
@@ -20502,6 +20617,8 @@ function announce() {
 }
 function floatPts(team, text) {
   const el = $('#f' + side(team)); el.textContent = text; el.classList.remove('go'); void el.offsetWidth; el.classList.add('go');
+  // 21/12 (auditoria: "+N sobre ELES"): enquanto o ganho aparece, o nome do lado dá lugar a ele (em pé, os dois disputavam a mesma linha)
+  const tm = el.closest('.team'); if (tm) { tm.classList.add('com-mais'); clearTimeout(tm.__mais); tm.__mais = setTimeout(() => tm.classList.remove('com-mais'), 1450); }
 }
 function bubble(p, text, galo) {
   const pos = (p - base() + 4) % 4; if (!pos) return;
@@ -20848,6 +20965,21 @@ const VOOS = new Set();
 const pousarVoos = () => { try { [...VOOS].forEach(f => f()); } catch (e) {} };
 document.addEventListener('visibilitychange', () => { if (document.hidden) pousarVoos(); });
 window.addEventListener('offline', pousarVoos);
+// 21/12 (auditoria: "o aviso de vez muda antes da pedra pousar"): enquanto a pedra voa, ninguém está "jogando"; o destaque da
+// cadeira e o "Sua vez de jogar!" entram no pouso (meio segundo). O relógio e o que dá para jogar não mudam
+function vezEspera(quem) {
+  try {
+    $$('.seat.turn').forEach(e => { e.classList.remove('turn'); e.classList.add('turn-ja'); });
+    const pr = $('#prompt'); if (pr && pr.classList.contains('you') && quem !== seatMe) { pr.classList.remove('you'); pr.textContent = `Vez de ${who(quem)}`; }
+  } catch (e) {}
+}
+function vezSolta() {
+  try {
+    if (flying) return;
+    $$('.seat.turn-ja').forEach(e => { e.classList.remove('turn-ja'); const p = (base() + Number(e.dataset.pos)) % 4; if (G && !dealing && G.phase === 'play' && G.turn === p) e.classList.add('turn'); });
+    if (G && !dealing && myTurnNow() && !$('#prompt').classList.contains('you')) renderPrompt();
+  } catch (e) {}
+}
 function flyIn(pf) {
   const g = $('#board .tk' + pf.key);
   const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -20883,6 +21015,7 @@ function flyIn(pf) {
   const T = (x, y, sc) => `translate(${(x - tr.width / 2).toFixed(1)}px, ${(y - tr.height / 2).toFixed(1)}px) scale(${sc})`;
   el.style.transform = T(sx, sy, s0); if (!mine) el.style.opacity = '0';   // 09/12: antes do 1º quadro, já no ponto de saída (não no canto)
   flying = { key: pf.key }; g.classList.add('incoming'); g.classList.remove('fresh');
+  vezEspera(pf.p);
   // 17/11 (dono: "mais suave, direto"): a sua pedra vai reta do dedo até o lugar, girando e encolhendo junto; a dos outros mantém o arco
   // 25/11: a sombra do voo (pedra no alto) vai baixando e some no pouso, onde fica só a sombra da pedra na mesa
   // 15/12 (dono: "a pedra dá um solavanco antes de encaixar"): o voo anima só a posição e a transparência, que o celular desenha
@@ -20905,6 +21038,7 @@ function flyIn(pf) {
     if (flying && flying.key === pf.key) flying = null;
     const real = $('#board .tk' + pf.key);
     if (real) real.classList.remove('incoming');
+    vezSolta();
   };
   a.onfinish = land; a.oncancel = land; VOOS.add(land);
   setTimeout(() => { if (document.body.contains(el)) land(); }, dur + 400);
@@ -21380,7 +21514,7 @@ try { if ('ResizeObserver' in window && $('#boardWrap')) new ResizeObserver(en =
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && screen === 'game' && G) requestAnimationFrame(() => { try { renderBoard(); } catch (e) {} }); });
 
 // ---- Começo ----
-const APP_BUILD = '3.63.27-592d51bc';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
+const APP_BUILD = '3.63.28-47ad4c05';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') saveGame(); });
 window.addEventListener('pagehide', saveGame);
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
@@ -22584,8 +22718,8 @@ function hhCartao(hh) {
 function segundaCartao(sg) {
   const eu = SGP.j && SGP.j.aoVivo && SGP.j.eu;
   if (sg === 'agora') return { tipo: 'segunda', ir: 'calcada', ck: 'Agora na Calçada · até as 23h', vivo: true, ct: 'Segunda é de Lei', ico: 'neon',
-    cd: eu ? `Você está em ${eu.pos}º no Placar da Segunda. Cada vitória online até as 23h conta.` : 'Cada vitória online até as 23h entra no Placar da Segunda, ao vivo na Calçada. Chama a turma.' };
-  return { tipo: 'segunda', ir: 'segunda', ck: 'Hoje · das 20h às 23h', ct: 'Segunda é de Lei', ico: 'neon', cd: 'Das 20h às 23h, cada vitória online entra no Placar da Segunda, ao vivo na Calçada. Chama a turma.' };
+    cd: eu ? `Você está em ${eu.pos}º no Placar da Segunda. Cada vitória online até as 23h conta.` : 'Cada vitória online até as 23h entra no Placar da Segunda, ao vivo no Ranking. Chama a turma.' };
+  return { tipo: 'segunda', ir: 'segunda', ck: 'Hoje · das 20h às 23h', ct: 'Segunda é de Lei', ico: 'neon', cd: 'Das 20h às 23h, cada vitória online entra no Placar da Segunda, ao vivo no Ranking. Chama a turma.' };
 }
 // o Happy Hour (ou a Segunda) fica na frente; o cartão que estava lá (a Sexta, a Copa) desce para o segundo lugar
 let evAntes = null;
@@ -22653,7 +22787,7 @@ function hhFaixa() {
   document.body.classList.toggle('calc-hhf', !!on && !!cab);
   if (on) { const t = document.querySelector('#scrCalcada .aba-tit'); if (t && !t.querySelector('.neon-hh')) t.innerHTML = HH_NEON; }   // 16/12: em neon   // 15/12 (dono): o título da Calçada no Happy Hour
   if (cab) { cab.style.removeProperty('--hh-ceu'); if (on) { const sc = $('#scrCalcada'), w = Math.min(sc.clientWidth || innerWidth, 600), topo = cab.getBoundingClientRect().top - sc.getBoundingClientRect().top + sc.scrollTop; const rec = Math.min(70, Math.max(0, parseFloat(getComputedStyle(sc).paddingTop) - 22)), desce = rec > 24 ? rec - 7 : 0;   // 21/12 (dono, com print: "ficou muito em cima e o recorte do iphone atrapalhou"): o letreiro começa abaixo do recorte
-    cab.style.setProperty('--hh-ceu', Math.max(0, Math.round(w * 2.1667 * (HH_COMECO - .04) - topo + desce * .62)) + 'px'); calcArte('hh', 'happy/fundo2.webp', .04, '#100a20', desce, '#0e102f'); } else calcArte('hh', null); }
+    cab.style.setProperty('--hh-ceu', Math.max(0, Math.round(w * 2.1667 * (HH_COMECO - .04) - topo + desce * .62)) + 'px'); calcArte('hh', menorDeIdade() ? 'happy/fundo2-m.webp' : 'happy/fundo2.webp', .04, '#100a20', desce, '#0e102f'); } else calcArte('hh', null); }
   if (!on || !cab) { if (fx) fx.hidden = true; return; }
   if (!fx) { cab.insertAdjacentHTML('afterend', '<div class="calc-sexta calc-hh" id="calcHH" role="status"></div>'); fx = $('#calcHH'); }
   fx.hidden = false;
@@ -22667,7 +22801,6 @@ function hhFaixa() {
   });
 }
 // ---- Calçada: Segunda é de Lei ----
-const SG_COMECO = .635;   // 16/12 (dono: "proporcional aos outros eventos"): os desenhos menores; o título começa a 55% da largura, como nos outros
 function segundaNeon() {
   const on = screen === 'calcada' && sgAgora() === 'agora';
   document.body.classList.toggle('calc-segunda', on);
@@ -22677,14 +22810,10 @@ function segundaNeon() {
   const tit = cab.querySelector('.aba-tit'); if (tit) tit.textContent = 'Segunda é de Lei';
   cab.classList.add('sexta');
   // 16/12 (dono): o decreto de cartório: a folha antiga com o carimbo, o selo e a caneta no alto; o título logo abaixo
-  const sc = $('#scrCalcada'), w = Math.min(sc.clientWidth || innerWidth, 600);
-  cab.style.removeProperty('--sg-ceu');
-  const topo = cab.getBoundingClientRect().top - sc.getBoundingClientRect().top + sc.scrollTop;
-  calcArte('sg', 'segunda/fundo.webp', 0, '#f2e6cc');
-  cab.style.setProperty('--sg-ceu', Math.max(0, Math.round(w * 520 / 600 * SG_COMECO - topo)) + 'px');
+  cab.style.removeProperty('--sg-ceu'); cab.style.setProperty('--sg-ceu', arteNoAlto(cab, 'sg', 'segunda/fundo.webp', '#f2e6cc'));
   if (!fx) { cab.insertAdjacentHTML('afterend', '<div class="calc-sexta calc-seg" id="calcSeg" role="status"></div>'); fx = $('#calcSeg'); }
   fx.hidden = false;
-  fx.innerHTML = `<span class="cs-fogo" aria-hidden="true"><i class="sg-ico"></i></span><span class="cs-tx"><b>Placar da Segunda valendo</b><small>Cada vitória online até as 23h entra no placar, ao vivo aqui na Calçada.</small></span><span class="cs-relogio"><small>termina em</small><b>${faltaAte(23)}</b></span>`
+  fx.innerHTML = `<span class="cs-fogo" aria-hidden="true"><i class="sg-ico"></i></span><span class="cs-tx"><b>Placar da Segunda valendo</b><small>Cada vitória online até as 23h entra no placar, ao vivo no Ranking.</small></span><span class="cs-relogio"><small>termina em</small><b>${faltaAte(23)}</b></span>`
     + `<button type="button" class="cs-chamar" id="sgChamar">${TURMA_IC}Chamar a turma pra Segunda</button>`;
   $('#sgChamar').addEventListener('click', () => {
     track('segunda-convite-calcada');
@@ -23266,9 +23395,9 @@ function intervaloSala() {
   cab.classList.add('sexta');
   // 16/12 (dono): a sala de aula pintada (parede azul, quadro branco, relógio e ar-condicionado) com o título na parede, logo abaixo
   // do quadro; dali para baixo, a folha do caderno
-  const sc = $('#scrCalcada'), w = Math.min(sc.clientWidth || innerWidth, 600), H = Math.round(w * 486 / 672);
-  cab.style.removeProperty('--iv-ceu'); sc.style.setProperty('--iv-parede', H + 'px');
-  calcArte('iv', 'intervalo/parede.webp', 0, '#1f2c4d');
+  const sc = $('#scrCalcada'), w = Math.min(sc.clientWidth || innerWidth, 600);
+  cab.style.removeProperty('--iv-ceu'); arteNoAlto(cab, 'iv', 'intervalo/parede.webp', '#1f2c4d');
+  const pa = sc.querySelector(':scope > .arte-fundo'), H = Math.round(pa.offsetHeight + (parseFloat(pa.style.marginTop) || 0)); sc.style.setProperty('--iv-parede', H + 'px');
   if (tit) { const fim = tit.getBoundingClientRect().bottom - sc.getBoundingClientRect().top + sc.scrollTop; cab.style.setProperty('--iv-ceu', Math.max(0, Math.round(H - 16 - fim)) + 'px'); }
   if (!fx) { cab.insertAdjacentHTML('afterend', '<div class="calc-sexta calc-iv" id="calcIv" role="status"></div>'); fx = $('#calcIv'); }
   fx.hidden = false;
@@ -23611,6 +23740,13 @@ function dnCrDesenhar() {
   // 3. entradas (para cima) e saídas (para baixo) do plano
   $('#dnCrLeg3').innerHTML = `<span><i class="q" style="--c:${CR_COR.entrou}"></i>Entraram (primeiro plano ou voltaram)</span><span><i class="q" style="--c:${CR_COR.saiu}"></i>Saíram (o plano acabou)</span>`;
   dnDiverge($('#dnCrG3'), $('#dnCrTip3'), D, { rotulo: rot });
+  // 21/12 (auditoria: "quebre entradas e saídas de sócios por motivo")
+  { const M = j.motivos, box = $('#dnCrMot');
+    const NM = { ap1: 'O mês avulso acabou', aps: 'O passe de 7 dias acabou', apq: 'O passe de 15 dias acabou', ap3u: 'Os 3 meses avulsos acabaram', ap12u: 'O ano avulso acabou',
+      cancelou: 'Cancelou a renovação automática', cobranca: 'A cobrança do cartão não passou', outros: 'Planos antigos que acabaram' };
+    const lin = (t, v) => `<li><span>${t}</span><b>${fmtN(v)}</b></li>`;
+    box.innerHTML = M ? `<p class="dn-cr-mk">Entraram em ${j.n} dias · ${fmtN(M.novos + M.voltaram)}</p><ul>${lin('Primeiro plano', M.novos)}${lin('Voltaram depois de ficar sem plano', M.voltaram)}</ul>
+      <p class="dn-cr-mk">Saíram em ${j.n} dias · ${fmtN(M.sairam.reduce((a, x) => a + x.n, 0))}</p><ul>${M.sairam.map(x => lin(NM[x.k] || x.k, x.n)).join('') || lin('Ninguém', 0)}</ul>` : ''; }
   // funil dos novos
   const etapas = [['Chegaram (abriram o app)', f.novos], ['Jogaram uma partida', f.jogaram], ['Voltaram outro dia', f.voltaram],
     ['Ficaram 7 dias', f.ficaram, f.podiamFicar], ['Abriram o pagamento', f.pediram], ['Viraram sócios', f.pagaram]];
@@ -24156,19 +24292,30 @@ renderApBanner = function () {
   } catch (e) {}
   return r;
 };
+// 21/12 (auditoria: quem não tem a notificação só sabe pelo cartão do início): nos últimos 3 dias, a mesma folha de renovar,
+// uma vez, e de novo no último dia. Só para quem não renova sozinho; sem presente, cortesia nem menor de 18
+const RENOVA_ANTES_KEY = 'dmz-renova-antes';
+function planoAcabando() {
+  if (!pagamentosAtivos() || !profile || menorDeIdade() || !temPlano() || renovaSozinho()) return null;
+  const p = planoLocal(); if (!p || !p.ate || p.renova || presenteDono() || presenteNatal()) return null;
+  const d = diaNum(p.ate) - diaNum(Date.now()); if (d < 0 || d > 3) return null;
+  return { p, antes: true, chave: p.ate + (d <= 1 ? ':fim' : ':3'), quando: d === 0 ? 'hoje' : d === 1 ? 'amanhã' : `em ${d} dias` };
+}
 function renovaFimFolha() {
-  const a = planoAcabou(7);
-  if (!a || screen !== 'home' || sheetKind != null || store.get(RENOVA_FIM_KEY) === String(a.p.ate)) return;
-  store.set(RENOVA_FIM_KEY, String(a.p.ate));
-  track('renova-fim-folha');
+  const a = planoAcabou(7) || planoAcabando();
+  if (!a || screen !== 'home' || sheetKind != null) return;
+  if (a.antes ? store.get(RENOVA_ANTES_KEY) === a.chave : store.get(RENOVA_FIM_KEY) === String(a.p.ate)) return;
+  if (a.antes && Date.now() - janelaAutoEm < 60000) return;   // uma janela automática por vez
+  if (a.antes) { store.set(RENOVA_ANTES_KEY, a.chave); janelaAutoEm = Date.now(); } else store.set(RENOVA_FIM_KEY, String(a.p.ate));
+  track(a.antes ? 'renova-antes-folha' : 'renova-fim-folha');
   // o 1 ano em destaque (quanto sai por mês e quanto economiza), os 3 meses e o 1 mês, com o preço de cada pessoa
   const nome = profile && profile.name ? ', ' + esc(profile.name) : '';
   const so = a.p.socio && a.p.socio.numero ? a.p.socio : null;
   const u1 = precoDe('ap1'), u3 = precoDe('ap3u'), u12 = precoDe('ap12u');
   const eco = Math.round((12 * u1.valor - u12.valor) * 100) / 100, rs = v => brl(v).replace(' ', '&nbsp;');   // o R$ não quebra longe do número
   openSheet('info', `<p class="eyebrow">${so ? `Sócio nº ${so.numero}${so.desde ? ' · desde ' + esc(mesAno(so.desde)) : ''}` : 'Sócio da Calçada'}</p>
-    <h2 id="sheetTitle">Sua cadeira de sócio tá guardada${nome}</h2>
-    <p>Seu plano acabou ${a.quando}. Renove e tenha <b>diversão garantida 24 horas por dia, 7 dias por semana</b>, sem limite, por menos que um tacacá por mês:</p>
+    <h2 id="sheetTitle">${a.antes ? `Seu plano acaba ${a.quando}${nome}` : `Sua cadeira de sócio tá guardada${nome}`}</h2>
+    <p>${a.antes ? 'Renovando agora, o tempo novo soma aos dias que faltam. Continue com' : `Seu plano acabou ${a.quando}. Renove e tenha`} <b>diversão garantida 24 horas por dia, 7 dias por semana</b>, sem limite, por menos que um tacacá por mês:</p>
     <ul class="rn-lista">
       <li>Partidas sem limite na mesa rápida, com os amigos e no offline</li>
       <li>Ranking completo e a chance de ser o Rei da Calçada</li>
@@ -24192,8 +24339,8 @@ function renovaFimFolha() {
     $('#rnFimSim').innerHTML = `Renovar por ${rs(valorDe[k])}`;
   };
   marcar(sel);
-  $$('.rn-op').forEach(bt => bt.addEventListener('click', e => { marcar(e.currentTarget.dataset.p); track('renova-fim-escolheu-' + sel); }));
-  $('#rnFimSim').addEventListener('click', e => { track('renova-fim-' + sel); store.set('dmz-socio-origem', 'renova-fim-' + sel); pagarProduto(sel, e.currentTarget); });
+  $$('.rn-op').forEach(bt => bt.addEventListener('click', e => { marcar(e.currentTarget.dataset.p); track((a.antes ? 'renova-antes' : 'renova-fim') + '-escolheu-' + sel); }));
+  $('#rnFimSim').addEventListener('click', e => { track((a.antes ? 'renova-antes-' : 'renova-fim-') + sel); store.set('dmz-socio-origem', (a.antes ? 'renova-antes-' : 'renova-fim-') + sel); pagarProduto(sel, e.currentTarget); });
   $('#rnFimNao').addEventListener('click', closeSheet);
 }
 const renderHomeRenovaFim = renderHome;
@@ -24587,12 +24734,12 @@ const DICAS_DIA = [
   { id: 'turma', t: 'Monte a sua Turma', x: 'Junte os amigos numa Turma, com nome e código pra chamar a galera. No Desafio das Confrarias, cada vitória de vocês conta ponto pra Turma.', ir: 'turma', ate: '2026-12-20' },
   { id: 'horadesafio', t: 'Hora do Desafio', x: 'Todo dia, das 21h às 22h, cada vitória contra outra Turma vale 1 ponto a mais no Desafio das Confrarias.', ir: 'turma', ate: '2026-12-20' },
   { id: 'natal', t: 'Natal no Largo', x: 'Até o dia 25, a mesa de Natal, com o Teatro Amazonas iluminado, é de todo mundo: escolha ela em Perfil › Personalizar.', ate: '2026-12-25' },
-  { id: 'segunda', t: 'Segunda é de Lei', x: 'Toda segunda, das 20h às 23h, cada vitória online entra no Placar da Segunda, ao vivo na Calçada.', ir: 'calcada' },
+  { id: 'segunda', t: 'Segunda é de Lei', x: 'Toda segunda, das 20h às 23h, cada vitória online entra no Placar da Segunda, ao vivo no Ranking.', ir: 'ranking' },
   { id: 'intervalo', t: 'Intervalo da Facul', x: 'Toda terça, das 20h às 23h, a mesa rápida vai até 100 pontos, do tamanho do intervalo. Cada vitória entra no Placar do Intervalo.', ir: 'calcada' },
   { id: 'quarta', t: 'Quarta dos Amigos', x: 'Toda quarta, das 20h às 23h, na mesa com os amigos de um sócio, todo mundo joga sem limite. Já combina com a turma.', ir: 'amigos' },
   { id: 'sexta', t: 'Sexta da Calçada', x: 'Toda sexta, das 20h às 23h, o sócio ganha moral em dobro, e o Placar da Sexta conta as vitórias e os galos da noite.', ir: 'calcada' },
   { id: 'sabado', t: 'Sábado dos Torneios', x: 'Todo sábado, das 10h às 17h, tem torneio com tema: cada partida online conta ponto, e o sócio mais bem colocado vira Campeão do Sábado.', ir: 'ranking' },
-  { id: 'placares', t: 'O placar da noite', x: 'Nas noites de evento, cada vitória online entra no placar da noite, ao vivo na Calçada. O resultado fica lá até o próximo evento.', ir: 'calcada' },
+  { id: 'placares', t: 'O placar da noite', x: 'Nas noites de evento, cada vitória online entra no placar da noite, ao vivo no Ranking. O resultado fica lá até o próximo evento.', ir: 'ranking' },
   { id: 'hh', t: 'Happy Hour da sexta', x: 'Toda sexta, das 17h às 20h, você joga sem limite: mesa rápida, mesa com os amigos e offline. E às 20h começa a Sexta da Calçada.', para: 'naoSocio' },
   { id: 'copa', t: 'Copa dos Sócios', x: 'A cada 3 meses, no último fim de semana de fevereiro, maio, agosto e novembro, tem a Copa dos Sócios. O campeão leva o troféu na carteira.', para: 'adulto' },
   { id: 'hall', t: 'Hall da Fama', x: 'Em Mais › Hall da Fama ficam os campeões da Calçada: Rei da semana, Campeão do Mês, Copa e Sábado. E quem está na disputa agora.', ir: 'campeoes' },
@@ -24849,15 +24996,12 @@ calcCabSexta = function () {
   try { quintaFaixa(); } catch (e) {}
 };
 // 16/12 (dono): na Quinta, as duas pedras sob a luz no alto da Calçada; o título logo abaixo, no tamanho dos outros eventos
-const QN_COMECO = .685;
 function quintaArte() {
   const cab = document.querySelector('#scrCalcada .aba-cab'); if (!cab) return;
   const on = screen === 'calcada' && qnAgora() === 'agora' && !menorDeIdade();
   document.body.classList.toggle('calc-qnf', on);
   if (!on) { calcArte('qn', null); cab.style.removeProperty('--qn-ceu'); return; }
-  const sc = $('#scrCalcada'), w = Math.min(sc.clientWidth || innerWidth, 600); cab.style.removeProperty('--qn-ceu');
-  const topo = cab.getBoundingClientRect().top - sc.getBoundingClientRect().top + sc.scrollTop;
-  calcArte('qn', 'quinta/fundo.webp', 0, '#0f2627'); cab.style.setProperty('--qn-ceu', Math.max(0, Math.round(w * 520 / 672 * QN_COMECO - topo)) + 'px');
+  cab.style.removeProperty('--qn-ceu'); cab.style.setProperty('--qn-ceu', arteNoAlto(cab, 'qn', 'quinta/fundo.webp', '#0f2627'));
 }
 function quintaFaixa() {
   const cab = document.querySelector('#scrCalcada .aba-cab'); let fx = $('#calcQn');
@@ -25370,7 +25514,7 @@ async function npsPainelAbrir() {
     <p class="np-k">Evolução por semana (últimas 12)</p>${barras(j.semanas)}
     ${qsHtml}
     <p class="np-k" id="npEscritosK">Respostas escritas · para tratar</p>
-    <p class="note np-escritos-nota">Aqui ficam só as respostas com texto escrito (${(j.escritos || []).length}). As que deram só a nota entram na conta do NPS acima, mas não aparecem nesta lista.</p>
+    <p class="note np-escritos-nota">Aqui ficam as respostas com texto escrito e as notas de 0 a 8, mesmo sem texto (${(j.escritos || []).length}). As notas 9 e 10 sem texto entram na conta do NPS acima, mas não aparecem nesta lista.</p>
     <div class="np-filtro" role="group" aria-label="Filtrar as respostas"></div>
     <ul class="np-rs" id="npRs"></ul>
     <button type="button" class="primary" id="npCsv" style="width:100%;margin-top:12px">Exportar (CSV)</button>
@@ -25399,7 +25543,7 @@ function npsEscritos(lista, filtro) {
   const ver = lista.filter(e => filtro === 'todas' || e.status === filtro);
   box.innerHTML = ver.length ? ver.map(e => `<li class="np-r" data-c="${e.c}">
       <p class="np-r-cab"><b>Nota ${e.nota}</b> · ${e.socio ? 'Sócio' : 'Não sócio'} · ${esc(NPS_ROT.gatilho[e.g] || e.g || '')} · ${hora(e.t)}${e.v ? ' · v' + esc(e.v) : ''}</p>
-      ${e.textos.length ? e.textos.map(x => `<p class="np-r-tx"><small>${esc(x.r)}</small>${esc(x.tx)}</p>`).join('') : '<p class="np-r-tx"><small>Sem texto</small>Deu a nota e não escreveu o porquê.</p>'}
+      ${e.textos.length ? e.textos.map(x => `<p class="np-r-tx"><small>${esc(x.r)}</small>${esc(x.tx)}</p>`).join('') : '<p class="np-r-tx"><small>Só a nota</small>Não escreveu o porquê.</p>'}
       ${e.nome ? `<p class="np-r-tx"><small>Topa conversar</small>${esc(e.nome)} (nome no jogo)</p>` : ''}
       <div class="np-st" role="group" aria-label="Status">${NPS_ST.map(([k, t]) => `<button type="button" data-s="${k}" aria-pressed="${e.status === k}">${t}</button>`).join('')}</div>
       ${e.status === 'teste' ? '<button type="button" class="secondary np-apagar">Apagar de vez</button>' : ''}
@@ -25465,7 +25609,7 @@ let npsResumoEm = 0;
 async function npsResumoCarregar() {
   if (!souAdmin() || Date.now() - npsResumoEm < 30000) return;
   npsResumoEm = Date.now();
-  try { const r = await fetch(CONFIG.api + '/dono/nps', { cache: 'no-store', headers: { 'x-admin-key': dono.admin } }); if (r.ok) npsResumoPintar(await r.json()); } catch (e) {}
+  try { const r = await fetch(CONFIG.api + '/dono/nps', { cache: 'no-store', headers: { 'x-admin-key': dono.admin } }); if (r.ok) npsResumoPintar(await r.json()); dnConf('nps', r.ok ? 1 : -1); } catch (e) { if (!DN_CONF.nps) dnConf('nps', -1); }
 }
 // 09/12 (dono: "o botão tirar o gorro dos avatares coloque na tela personalizar"): a chave fica no Personalizar, de 1º a 25/12
 function esGorroPintar() {
@@ -25501,28 +25645,38 @@ function avisoPlanoTexto(e, ate) {
 }
 function avisoPlanoHTML(ate) {
   const e = avisoPlanoEstado(); if (!e || e === 'ligado') return '';
-  return `<div class="av-plano" id="avPlano"><b>🔔 Aviso antes do plano acabar</b><span>${esc(avisoPlanoTexto(e, ate))}</span>${e === 'ligar' ? '<button type="button" class="primary" id="avPlanoSim">Ligar os avisos</button>' : ''}</div>`;
+  return `<div class="av-plano" data-ate="${ate || ''}"><b>Aviso antes do plano acabar</b><span>${esc(avisoPlanoTexto(e, ate))}</span>${e === 'ligar' ? '<button type="button" class="primary av-sim">Ligar os avisos</button>' : ''}</div>`;
 }
-function avisoPlanoLigar(ate) {
-  const b = $('#avPlanoSim'); if (!b) return;
-  b.addEventListener('click', async () => {
-    b.disabled = true; track('aviso-plano-ligar');
-    await ligarAvisos(false, true);
-    const box = $('#avPlano'); if (!box) return;
-    if (avisosLigados()) { track('aviso-plano-ligado'); box.innerHTML = '<b>🔔 Avisos ligados</b><span>A gente te avisa antes do plano acabar. Também chegam os lembretes de jogar (no máximo um a cada 3 dias) e as noites de evento; dá para desligar no seu perfil.</span>'; }
-    else { const h = avisoPlanoHTML(ate); if (h) { box.outerHTML = h; avisoPlanoLigar(ate); } else box.remove(); }
-  });
+// 21/12: um toque só para todos os lugares (depois do pagamento, a tela do sócio e a carta), mesmo com dois na página
+document.addEventListener('click', async ev => {
+  const b = ev.target.closest && ev.target.closest('.av-plano .av-sim'); if (!b) return;
+  const box = b.closest('.av-plano'), ate = Number(box.dataset.ate) || null;
+  b.disabled = true; track('aviso-plano-ligar');
+  await ligarAvisos(false, true);
+  if (avisosLigados()) { track('aviso-plano-ligado'); box.innerHTML = '<b>Avisos ligados</b><span>A gente te avisa antes do plano acabar. Também chegam os lembretes de jogar (no máximo um a cada 3 dias) e as noites de evento; dá para desligar no seu perfil.</span>'; }
+  else { const h = avisoPlanoHTML(ate); if (h) box.outerHTML = h; else box.remove(); }
+});
+function avisoPlanoLigar() {}   // 21/12: o toque é tratado acima
+// 21/12 (auditoria: 152 de 268 sócios não renovam sozinhos nem têm a notificação): enquanto os avisos estiverem desligados, o
+// convite fica também na tela do sócio, embaixo de "Você é Sócio da Calçada até..."
+function avisoPlanoNaTela() {
+  const at = $('#apAte'); if (!at) return;
+  let box = $('#apAviso'); if (!box) { at.insertAdjacentHTML('afterend', '<div id="apAviso"></div>'); box = $('#apAviso'); }
+  const p = planoLocal(), vale = temPlano() && p && p.ate && !renovaSozinho() && !presenteNatal() && !(p.ate - Date.now() > 400 * 864e5) && !menorDeIdade();
+  const h = vale ? avisoPlanoHTML(null) : ''; if (box.__h !== h) { box.innerHTML = h; box.__h = h; }
 }
+const renderApoioTelaAviso = renderApoioTela;
+renderApoioTela = function () { const r = renderApoioTelaAviso.apply(this, arguments); try { avisoPlanoNaTela(); } catch (e) {} return r; };
 const AVP_DICA = 'dmz-aviso-plano-dica';
 function avisoPlanoDica(hoje) {
   if (!(typeof temPlano === 'function' && temPlano()) || renovaSozinho() || (typeof menorDeIdade === 'function' && menorDeIdade())) return false;
   const p = planoLocal(); if (!p || !p.ate || presenteNatal()) return false;
   const e = avisoPlanoEstado(); if (e !== 'ligar' && e !== 'instalar') return false;
-  const perto = p.ate - Date.now() <= 7 * 864e5, fase = (perto ? 'perto|' : 'uma|') + p.ate;
+  const perto = p.ate - Date.now() <= 7 * 864e5, fase = (perto ? 'perto|' : 'uma|') + p.ate, faz = Date.now() - (Number((() => { try { return (JSON.parse(store.get(AVP_DICA) || '{}') || {}).em; } catch (x) { return 0; } })()) || 0);
   let feito = {}; try { feito = JSON.parse(store.get(AVP_DICA) || '{}') || {}; } catch (x) {}
-  if (feito.uma && !perto) return false;   // uma vez enquanto o plano tem folga; e de novo na última semana
-  if (feito[fase]) return false;
-  feito[fase] = 1; if (!perto) feito.uma = 1; store.set(AVP_DICA, JSON.stringify(feito)); store.set(DICA_DIA_KEY, hoje);
+  // 21/12: enquanto os avisos estiverem desligados, volta a cada 15 dias (antes, uma vez só); e uma vez na última semana
+  if (perto ? feito[fase] : (feito.uma && faz < 15 * 864e5)) return false;
+  feito[fase] = 1; feito.em = Date.now(); if (!perto) feito.uma = 1; store.set(AVP_DICA, JSON.stringify(feito)); store.set(DICA_DIA_KEY, hoje);
   track('aviso-plano-dica');
   openSheet('dica', `<p class="eyebrow">★ Sócio da Calçada</p><h2 id="sheetTitle">Quer um aviso antes do plano acabar?</h2>
     <p class="pr-lead">${esc(avisoPlanoTexto(e, p.ate))}</p>

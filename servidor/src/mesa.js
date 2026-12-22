@@ -970,7 +970,7 @@ export class Mesa {
   async contarPublicas() {
     const m = this.m, G = m.G, r = G && G.result;
     if (!m.publica || !G || G.phase !== 'handEnd' || !r || r.matchWinner == null || r.limite || !limitesAgora(this.env)) return;
-    r.limite = true;
+    r.limite = true; m.cotaFim = [null, null, null, null];   // 21/12: o que o fim da partida diz a cada um (gastou ou não a partida grátis)
     if (!(await this.conferirSocios())) return;   // 10/11: banco fora do ar: não conta (ninguém sai por engano)
     const dia = diaBR();
     for (const [p, c] of m.cad.entries()) {
@@ -978,7 +978,8 @@ export class Mesa {
       // 09/12: entrou depois da 1ª mão (1 vez por dia). 15/12: também a partida que não contou pra ela (a turma jogou por ela
       // mais de 3 vezes): a primeira do dia não gasta a partida grátis; da segunda em diante, gasta (ninguém joga sem limite assim)
       const naoContou = (m.naPartida && m.naPartida[p] !== c.id) || (m.robo && m.robo.partida[p]);
-      if (naoContou && await meioLivre(this.env, c.id, dia)) continue;
+      if (naoContou && await meioLivre(this.env, c.id, dia)) { m.cotaFim[p] = 'livre'; continue; }
+      m.cotaFim[p] = 'gastou';
       const campo = G.intervalo ? 'intervalo' : 'publicas', lim = G.intervalo ? LIMITE.intervalo : LIMITE.publicas;   // 01/12: a partida do intervalo conta à parte
       c.uso = c.uso && c.uso.dia === dia ? Object.assign({}, c.uso, { [campo]: (c.uso[campo] || 0) + 1 }) : { dia, partidas: 0, publicas: 0, [campo]: 1 };
       try { await somarUso(this.env, c.id, campo, dia); if (c.uso[campo] >= lim) await anotarLimite(this.env, c.rede, campo, c.id, c.nome); } catch (e) {}
@@ -2069,7 +2070,7 @@ export class Mesa {
   }
   // Ranking (3.29): quem estava em cada cadeira quando a partida começou (só conta quem jogou a partida inteira)
   inicioDePartida() {
-    const m = this.m; m.naPartida = m.cad.map(c => c && !c.bot && c.id ? c.id : null); m.sxG = [0, 0, 0, 0]; m.sxC = [0, 0, 0, 0];   // 13/11 (17/11: carroças)
+    const m = this.m; delete m.cotaFim; m.naPartida = m.cad.map(c => c && !c.bot && c.id ? c.id : null); m.sxG = [0, 0, 0, 0]; m.sxC = [0, 0, 0, 0];   // 13/11 (17/11: carroças)
     m.naPartidaInfo = m.cad.map(c => c && !c.bot && c.id ? { nome: c.nome, av: c.av || null, nv: c.nv || 1, menor: !!c.menor } : null);   // 10/11: para quem abandonar
   }
   async contarRanking() {
@@ -2233,6 +2234,7 @@ export class Mesa {
       tema: m.tema || null, temaSorteado: !!m.temaSorteado, daSocio: this.mesaDeSocio(), paraDupla: m.paraDupla || false, quarta: !m.publica && this.socioArg() === 'livre', meuUso: this.meuUso(id), vs: this.mesaDesafio() ? m.vs : null, torneio: !!m.torneio, alvo: m.alvo || 200, vence: m.vence || 2, vezS: m.vezS || 30, desafio: m.desafio || null, turnoDesde: m.turnoDesde || null, porTempo: !!m.porTempo, publica: !!m.publica, papo: m.publica ? null : { aberto: this.papoAberto(), escreve: this.podeEscrever(id), voz: this.podeVoz(id), vozLigada: !!this.env.AI }, minGente: m.publica ? 1 : this.minAmigos(), iniciaEm: m.fase === 'espera' && m.iniciaEm ? m.iniciaEm : null,
       cad: m.cad.map((c, p) => c ? { nome: c.nome, av: c.av, bairro: c.bot || !id ? null : c.bairro || null, bot: !!c.bot, saiu: !!c.saiu, apoiador: !!c.apoiador && !c.saiu, f: !!c.f && !c.bot || undefined, rei: !!c.rei && !c.saiu && !c.bot, campeao: !!c.campeao && !c.saiu && !c.bot, campea: !!c.campea && !c.saiu && !c.bot, dourada: !!c.dourada && !c.saiu && !c.bot, sabado: !!c.sabado && !c.saiu && !c.bot, doador: c.saiu ? 0 : (c.doador || 0), foto: c.saiu || c.bot || c.menor ? null : (c.foto || null), turma: c.bot ? null : (c.turma || null), nv: c.nv || 1, est: c.bot ? null : (c.est || null), on: c.bot ? true : this.conectado(p), sub: !!(c.bot && c.lugarDe) } : null),   // 28/10: sub = robô no lugar de quem saiu (etiqueta "robô")
       robo: minha >= 0 && m.robo ? { mao: !!m.robo.mao[minha], partida: !!m.robo.partida[minha] } : { mao: false, partida: false },
+      cotaFim: minha >= 0 && m.cotaFim ? m.cotaFim[minha] || null : null,   // 21/12
       parceiroSaiu: minha >= 0 && this.parceiroSaiu(minha),   // 15/12: a derrota não conta pra quem ficou
       noMeio: minha >= 0 && m.fase === 'jogo' && !!m.naPartida && !!id && m.naPartida[minha] !== id,   // 08/12 (auditoria): entrou no meio, a partida não conta no ranking
       tempos: minha >= 0 && m.tempos ? m.tempos[minha] || 0 : 0, tolerado: TEMPO_TOLERADO, seguidos: minha >= 0 && m.seguidos ? m.seguidos[minha] || 0 : 0, seguidosMax: TEMPO_SEGUIDOS,   // 03/11
