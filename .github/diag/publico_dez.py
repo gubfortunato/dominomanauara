@@ -15,7 +15,5 @@ def pega(u):
 H0 = "date((pago_em - 14400000) / 1000, 'unixepoch') = '2026-12-21'"
 
 
-add('tabelas', q("SELECT name FROM sqlite_master WHERE type='table' AND name LIKE 'patro%'"))
-add('patrocinadores', q("SELECT id, ativo, inicio, fim, espacos FROM patrocinadores ORDER BY id DESC LIMIT 20"))
-add('vistas na mesa por dia', q("SELECT * FROM patro_dia WHERE espaco = 'mesa' ORDER BY dia DESC LIMIT 15"))
+add('caixa', q("SELECT id, substr(chave,1,40) AS k, titulo, texto, url, strftime('%d/%m %H:%M', em/1000-14400, 'unixepoch') AS d FROM caixa ORDER BY id DESC LIMIT 70"))
 open(OUT, 'a', encoding='utf-8').write('\n'.join(L) + '\n')
