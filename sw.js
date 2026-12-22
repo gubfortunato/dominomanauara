@@ -1,6 +1,6 @@
 // Dominó Manauara: guarda o jogo no celular para abrir rápido e funcionar sem internet.
 // Ao publicar uma versão nova, troque o número abaixo para os celulares baixarem tudo de novo.
-const CACHE = 'dominomanauara-3.63.37-c68ac42c';
+const CACHE = 'dominomanauara-3.63.38-aec5f04e';
 const FILES = [
   './',
   './index.html',
@@ -136,7 +136,7 @@ const ARTE_FILES = [
   './arte/m-arena-d6f7a8e810.webp',
   './arte/m-aruma-533c7c530c.webp',
   './arte/m-barco-d82571fcdc.webp',
-  './arte/m-beiradao-341ab0981e.webp',
+  './arte/m-beiradao-13f406dede.webp',
   './arte/m-boto-5d06e5ce2f.webp',
   './arte/m-cachoeira-c2882a1f58.webp',
   './arte/m-calcadao-f64646018e.webp',
@@ -147,8 +147,8 @@ const ARTE_FILES = [
   './arte/m-cupuacu-5cc1c742b5.webp',
   './arte/m-encontro-95611847b3.webp',
   './arte/m-flutuantes-8540438ebe.webp',
-  './arte/m-guarana-9ba71df0ff.webp',
-  './arte/m-igreja-ababda9bdf.webp',
+  './arte/m-guarana-79110b6713.webp',
+  './arte/m-igreja-fbea3fc7d9.webp',
   './arte/m-justica-1e77d290d2.webp',
   './arte/m-mercado-326dfbd06d.webp',
   './arte/m-metropole-b02d969338.webp',
@@ -162,7 +162,7 @@ const ARTE_FILES = [
   './arte/m-pontanegra-accbcf5f72.webp',
   './arte/m-ponte-ddfa685fce.webp',
   './arte/m-pordosol-b2bc244058.webp',
-  './arte/m-pupunha-af13eeb30f.webp',
+  './arte/m-pupunha-772edbf87f.webp',
   './arte/m-relogio-9c0fad1a86.webp',
   './arte/m-reveillon-edbabd3bb7.webp',
   './arte/m-rionegro-241ee52abb.webp',
