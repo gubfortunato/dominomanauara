@@ -3084,7 +3084,10 @@ body.com-abas #profileBack{display:none}
 /* 25/11 (dono: "a opção de abrir uma nova mesa precisa ser mais visível"): botão cheio, como os de entrar */
 .calc-abrir{border:0;background:var(--nos);color:var(--nos-ink);min-height:58px;padding:14px 18px;box-shadow:0 10px 22px -14px rgba(0,0,0,.55)}
 .calc-abrir .ca-tx{color:inherit;opacity:.88;font-weight:600}
-.calc-abrir .ca-go{color:inherit;font-size:17.5px}
+.calc-abrir[hidden]{display:none}
+.calc-abrir{flex-direction:column;align-items:flex-start;justify-content:center;gap:3px;padding:14px 20px}
+.calc-abrir .ca-go{color:inherit;font-family:var(--font-display);font-weight:400;font-size:23px;line-height:1.1}
+.calc-abrir .ca-go > span{font-family:var(--font-body);font-size:17px;margin-right:4px;vertical-align:2px}
 /* 01/12: com vaga nas mesas da lista, o "Abrir uma mesa nova" fica discreto (o Entrar de cada mesa vem primeiro) */
 /* 03/12 (dono: "muitas mesas abertas"): com vaga, o botão é "Entrar numa mesa com gente" (cheio, como o de abrir); abrir uma mesa nova
    fica no link pequeno embaixo */
@@ -4826,6 +4829,26 @@ html.perfil-menor .card.ev-card.hh{background-image:url(happy/cartao2-m.webp)}
 .hub-jogar{display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto auto;column-gap:14px;align-items:center;width:100%;padding:16px 20px;border:0;border-radius:18px;background:var(--nos);color:var(--nos-ink,#fff);font:inherit;text-align:left;cursor:pointer;box-shadow:0 12px 24px -14px rgba(0,0,0,.6)}.hub-jogar[hidden]{display:none}
 .hub-jogar span{grid-row:1/3;display:grid;place-items:center;width:46px;height:46px;border-radius:50%;background:rgba(255,255,255,.2);font-size:18px;padding-left:4px}.hub-jogar b{font-family:var(--font-display);font-weight:400;font-size:28px;line-height:1}.hub-jogar small{font-size:15.5px;font-weight:600;line-height:1.25;opacity:.95}.hub-jogar:active{transform:scale(.99)}
 #scrHome > .hub-jogar{grid-column:1/-1}
+/* 22/12 (dono: "muita informação nessa tela"): Início enxuto: a Mesa rápida grande e os outros três jeitos de jogar em linhas finas */
+#goRapida .ct{font-size:29px}
+#goRapida .rv-pt{display:inline-block;width:9px;height:9px;margin-right:7px;border-radius:50%;background:#ff5a4f;vertical-align:1px}
+.card.hub-fino{grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:0 12px;padding:14px 16px}
+.card.hub-fino > *{grid-column:1}
+.card.hub-fino .ck{display:none}
+.card.hub-fino .ct{font-size:19.5px}
+.card.hub-fino .cd{margin-top:3px;font-size:14.5px;line-height:1.35}
+.card.hub-fino::after{content:'›';grid-column:2;grid-row:1/9;align-self:center;font-size:26px;line-height:1;color:var(--glow);opacity:.85}
+.card.hub-fino .cd.cd-cota{margin:4px 0 0;padding:0;border:0;background:none}
+.card.hub-fino .cd.cd-cota:not(.cota-fim) small{display:none}
+.cd-cota em{flex-basis:100%;font-style:normal;font-size:13px;font-weight:600;line-height:1.3;color:#eadbbd}
+.hub-oculto{display:none!important}
+#scrHome .calc-aviso,#scrHome #nvCq{display:none}
+#scrHome #misCard{grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:0 12px;padding:14px 16px}
+#scrHome #misCard .mis-lista{display:none}
+#scrHome #misCard .ck{letter-spacing:.08em}
+#scrHome #misCard .ct{margin-top:4px;font-size:19.5px}
+#scrHome #misCard > *{grid-column:1}
+#scrHome #misCard::after{content:'›';grid-column:2;grid-row:1/9;align-self:center;font-size:26px;line-height:1;color:var(--glow);opacity:.85}
 html.mesa-off:not(.treino) #scrGame .table .seat:not(.nos)::before{content:'Turma do bairro';text-transform:none;letter-spacing:0;font-size:10.5px;top:-9px;padding:2px 7px}
 .ent-traz{display:block;margin:-4px auto -10px;min-height:44px;border:0;background:none;text-decoration:underline;text-underline-offset:3px;font-size:15.5px;font-weight:600;color:var(--fg);opacity:.85}.ent-traz[hidden]{display:none}
 /* com o link na abertura, a mesa encolhe um pouco antes de encostar no título */
@@ -4968,24 +4991,24 @@ html.mesa-off:not(.treino) #scrGame .table .seat:not(.nos)::before{content:'Turm
       <span class="rc-go" aria-hidden="true">›</span>
     </button>
     <button type="button" class="card wood" id="goRapida" hidden>
-      <span class="ck">Mesa rápida · online</span><span class="ct">Jogar com quem estiver online</span>
-      <span class="cd">A gente junta você com outros jogadores. Se faltar gente, a turma do bairro completa a mesa.</span>
+      <span class="ck">Online</span><span class="ct">Mesa rápida</span>
+      <span class="cd" id="rapidaVivo">Com quem estiver online. Se faltar gente, a turma do bairro completa.</span>
     </button>
-    <button type="button" class="card wood" id="goDupla" hidden>
-      <span class="ck">Mesa rápida · em dupla</span><span class="ct">Jogar em dupla com um amigo</span>
-      <span class="cd">Chame o seu parceiro e vão juntos pra mesa rápida, contra quem estiver online.</span>
+    <button type="button" class="card wood hub-fino" id="goDupla" hidden>
+      <span class="ck">Mesa rápida · em dupla</span><span class="ct">Em dupla com um amigo</span>
+      <span class="cd">Vocês dois juntos na mesa rápida</span>
     </button>
     <button type="button" class="card wood mesa-volta" id="goMesa" hidden>
       <span class="ck">Mesa online · <span id="goMesaNum"></span></span><span class="ct">Voltar para a mesa</span>
       <span class="cd" id="goMesaD">Seu lugar está guardado.</span>
     </button>
-    <button type="button" class="card wood" id="goOnline">
-      <span class="ck">Mesa online</span><span class="ct">Jogar com os amigos</span>
-      <span class="cd">Cada um no seu celular. Crie a mesa e chame a turma, ou entre com o número que um amigo mandou.</span>
+    <button type="button" class="card wood hub-fino" id="goOnline">
+      <span class="ck">Mesa online</span><span class="ct">Mesa com os amigos</span>
+      <span class="cd">Crie a mesa ou entre com o número</span>
     </button>
-    <button type="button" class="card wood" id="goOffline">
-      <span class="ck" id="offlineK">Jogo offline</span><span class="ct">Você contra a turma do bairro</span>
-      <span class="cd">Você e um parceiro contra dois adversários, todos no mesmo nível e sem pressa. Funciona até sem internet.</span>
+    <button type="button" class="card wood hub-fino" id="goOffline">
+      <span class="ck" id="offlineK">Jogo offline</span><span class="ct">Contra a turma do bairro</span>
+      <span class="cd">Offline, funciona até sem internet</span>
     </button>
     <button type="button" class="card wood" id="goResume" hidden>
       <span class="ck">Jogo offline guardado</span><span class="ct">Continuar de onde parou</span>
@@ -5044,8 +5067,8 @@ html.mesa-off:not(.treino) #scrGame .table .seat:not(.nos)::before{content:'Turm
       <h2 class="aba-tit">Agora na calçada</h2>
       <p class="aba-sub" id="calcSub">As mesas jogando agora. Toque numa mesa rápida com lugar vago e entre na partida.</p>
     </header>
+    <button type="button" class="calc-abrir" id="calcAbrir"><span class="ca-go"><span aria-hidden="true">▶</span> Jogar agora</span><span class="ca-tx" id="calcAbrirTx">Abre uma mesa nova</span></button>
     <div id="calcCorpo"></div>
-    <button type="button" class="calc-abrir" id="calcAbrir"><span class="ca-tx" id="calcAbrirTx">Nenhuma mesa com lugar vago agora.</span><span class="ca-go"><span aria-hidden="true">▶</span> Abrir uma mesa e jogar agora</span></button>
     <button type="button" class="linkbtn calc-nova" id="calcNova" hidden>ou abrir uma mesa nova</button>
     <p class="aba-nota" id="calcNota">Na mesa com os amigos, só entra quem tem o número da mesa.</p>
     <div class="aba-patro" id="calcPatro"></div>
@@ -6618,6 +6641,7 @@ const TURMA = 'a turma do bairro';
 // ---- Versões ----
 // A cada publicação: acrescente a nova versão no topo. O build usa este número e o celular de todo mundo se atualiza sozinho.
 const NOVIDADES = [
+  { v: '3.63.47', data: '22/12/2026', itens: ['Início mais enxuto: a Mesa rápida em destaque e os outros jeitos de jogar em linhas curtas, com menos texto e sem botões repetidos.', 'Calçada: o botão Jogar agora fica no alto e leva você para uma mesa com gente e lugar vago.', 'Missões do dia agora ocupam uma linha no Início. Toque para abrir.'] },
   { v: '3.63.46', data: '22/12/2026', itens: ['Sócio sem Turma: o Início mostra as Turmas com vaga e gente ativa na semana. É só tocar em Pedir para entrar.', 'Pedido para entrar numa Turma chega para quem decide de verdade. Se passar 1 dia sem resposta, qualquer pessoa da Turma maior de 18 pode aceitar.', 'A lista de Turmas mostra quantas pessoas estão ativas na semana, e as paradas ficam de fora.'] },
   { v: '3.63.45', data: '22/12/2026', itens: ['Começar ficou mais rápido: toque em Jogar agora e a primeira mão já vem. O apelido e a idade ficam para depois.', 'Início mais simples para quem está chegando: um botão grande para jogar e menos janelas na frente.', 'Quem já jogava em outro celular encontra o atalho para trazer o progresso logo na entrada.'] },
   { v: '3.63.44', data: '22/12/2026', itens: ['Perfil: três botões novos, Avatar, Mesa e Pedras. Cada um abre direto o que você quer mudar.', 'Monte a sua mesa e Monte a sua pedra ficaram fáceis de achar: escolha a cor, veja como fica e jogue. A Mesa Básica agora se chama Do meu jeito.', 'A mesa que o sócio monta fica valendo no jogo offline e nas mesas que ele cria, sem trocar sozinha.'] },
@@ -10940,7 +10964,7 @@ const renderHomeAnuncie = renderHome;
 renderHome = function () {
   renderHomeAnuncie();
   const on = anuncieAtivo();
-  $('#anuncieLink').hidden = !on; $('#footAnuncie').hidden = !on;
+  $('#anuncieLink').hidden = !on; $('#footAnuncie').hidden = !on; $('#anuncieLink').classList.add('so-mais');   // 22/12: o convite já está no espaço do anúncio e na aba Mais
   // sem patrocinador: o espaço vazio também leva para o formulário
   const sp = $('#sponsor');
   if (on && !(CONFIG.patrocinio && CONFIG.patrocinio.nome)) {
@@ -17638,16 +17662,21 @@ function abasVivo() {
   const ab = $('#calcAbrir');
   if (ab) {
     const temVaga = ms.some(v => v.publica !== false && v.livres > 0 && !v.fechada);   // 25/11: mesa com confronto rolando não conta
-    ab.hidden = false;   // 01/12 (dono): sempre dá para abrir uma mesa nova; com vaga nas outras, mais discreto
+    ab.hidden = [...$$('#scrCalcada .cs-jogar')].some(b => b.offsetParent);   // 22/12: na hora do evento, o Jogar é o do evento (um só na tela)
     ab.classList.toggle('com-vaga', temVaga);
-    const go = ab.querySelector('.ca-go'); if (go) go.innerHTML = temVaga ? '<span aria-hidden="true">▶</span> Entrar numa mesa com gente' : '<span aria-hidden="true">▶</span> Abrir uma mesa e jogar agora';   // 03/12 (dono): com vaga, junta com quem já está jogando
+    const go = ab.querySelector('.ca-go'); if (go) go.innerHTML = '<span aria-hidden="true">▶</span> Jogar agora';   // 22/12 (dono: "esse botão na Calçada"): no alto da lista. 03/12: com vaga, junta com quem já está jogando
     const nv = $('#calcNova'); if (nv) nv.hidden = !temVaga;
-    const tx = $('#calcAbrirTx'); if (tx) { tx.hidden = !ms.length; tx.textContent = temVaga ? 'Tem gente jogando com lugar vago.' : 'Nenhuma mesa com lugar vago agora.'; }   // lista vazia: o cartão já diz que não tem ninguém
-    ab.classList.toggle('so-acao', !ms.length);
+    const tx = $('#calcAbrirTx'); if (tx) tx.textContent = temVaga ? 'Numa mesa com gente e lugar vago' : 'Abre uma mesa nova';
   }
   const vagas = ms.filter(v => v.publica !== false && v.livres > 0 && !v.fechada);
   // 3.31 (pedido do dono): a bolinha só aparece com mesa jogando agora (e pulsa)
   const bol = $('#abaVivo'); if (bol) { bol.hidden = !(vivoMostra() && ms.length > 0); bol.classList.add('pulsa'); }
+  const rv = $('#rapidaVivo');   // 22/12: "5 mesas jogando agora" dentro do cartão (antes, uma faixa à parte no Início)
+  if (rv) {
+    const nl = vagas.reduce((n, v) => n + (v.livres || 0), 0), tem = vivoMostra() && ms.length;
+    const h = tem ? `<i class="rv-pt" aria-hidden="true"></i>${ms.length} ${ms.length === 1 ? 'mesa' : 'mesas'} agora${nl ? ` · ${nl} ${nl === 1 ? 'lugar vago' : 'lugares vagos'}` : ''}` : 'Com quem estiver online. Se faltar gente, a turma do bairro completa.';
+    if (rv.__h !== h) { rv.__h = h; rv.innerHTML = h; }
+  }
   const av = $('#calcAviso'); if (!av) return;
   av.hidden = !(vivoMostra() && ms.length);
   if (av.hidden) return;
@@ -22222,7 +22251,7 @@ try { if ('ResizeObserver' in window && $('#boardWrap')) new ResizeObserver(en =
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && screen === 'game' && G) requestAnimationFrame(() => { try { renderBoard(); } catch (e) {} }); });
 
 // ---- Começo ----
-const APP_BUILD = '3.63.46-8a8440f7';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
+const APP_BUILD = '3.63.47-fbab9544';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') saveGame(); });
 window.addEventListener('pagehide', saveGame);
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
@@ -24768,6 +24797,7 @@ function cotaCartoes() {
         : cotaTexto(n >= AMIGOS_SOCIO ? de : n, de, 'Hoje', n >= AMIGOS_SOCIO ? '' : (g.mesas || 0) >= 1 ? 'Sua mesa de hoje já foi criada: dá para jogar na de um amigo.' : `1 mesa por dia. Na mesa de um sócio, até ${AMIGOS_SOCIO}.`);   // 15/12 (auditoria): o limite de criar aparece
     } else if (offConferindo()) t = { fim: false, html: `${cotaPts(0, offPorDia())}<span><b>Hoje: conferindo…</b></span><small>Sócio joga sem limite.</small>` };   // 09/12
     else t = cotaTexto(offlineUsoHoje(), offPorDia(), 'Hoje', 'Conta ao começar, porque o servidor não vê o fim da partida offline.');   // 15/12
+    if (id === 'duplaCota' && !t.fim) t.html = t.html.replace('<small>', '<em>As mesmas da mesa rápida</em><small>');   // 22/12
     el.className = 'cd cd-cota' + (t.fim ? ' cota-fim' : '');
     el.innerHTML = t.html;
   }
@@ -25317,17 +25347,6 @@ render = function () { const r = renderFimLeve.apply(this, arguments); try { con
 // Quem é sócio vê o plano funcionando: "★ Sócio: sem limite" nos três cartões de jogar do Início, a linha "daqui pra baixo,
 // só sócio vê" no ranking, uma linha "★ Sócio" nas mesas e pedras do Personalizar e o topo do Perfil com a cara da carteira de sócio.
 const socioVe = () => { try { return temPlano() || souAdmin(); } catch (e) { return false; } };
-function socioCartoes() {
-  const s = socioVe();
-  for (const id of ['#goRapida', '#goDupla', '#goOnline', '#goOffline']) {   // 09/12 (dono): a dupla também
-    const b = $(id); if (!b) continue;
-    let el = b.querySelector('.cd-socio');
-    if (!s) { if (el) el.remove(); continue; }
-    if (!el) { b.insertAdjacentHTML('beforeend', '<span class="cd-socio">★ Sócio: sem limite</span>'); }
-  }
-}
-const renderHomeSocioVe = renderHome;
-renderHome = function () { const r = renderHomeSocioVe.apply(this, arguments); try { socioCartoes(); } catch (e) {} return r; };
 // ranking: quem vê mais que os 3 primeiros vê por causa do plano; a linha marca onde começa o que só sócio vê
 const rkDesenharSocio = rkDesenhar;
 rkDesenhar = function () {
@@ -25420,13 +25439,21 @@ renderHome = function () { const x = renderHomeHub.apply(this, arguments); try {
   $('#hubJogar').addEventListener('click', () => { const r = hubRapida(); track('inicio-jogar-' + (r ? 'rapida' : 'offline')); if (r) $('#goRapida').click(); else jogarJa(); });
 })();
 const hubRapida = () => !!profile && profile.idade === 'maior' && !$('#goRapida').hidden && navigator.onLine !== false && (loadHist().partidas || 0) >= 3;
+// 22/12 (dono: "muitos botões que levam ao mesmo caminho"): o Jogar grande fica só até a 3ª partida, e nesse tempo o cartão do offline
+// (o mesmo caminho) some; depois, os cartões. O nível desce para junto das missões
 function hubJogar() {
   const b = $('#hubJogar'); if (!b) return;
-  b.hidden = !$('#goMesa').hidden || !$('#goResume').hidden;
-  $('#hubJogarTx').textContent = hubRapida() ? 'Mesa rápida, online' : 'Contra a turma do bairro';
+  b.hidden = !$('#goMesa').hidden || !$('#goResume').hidden || (loadHist().partidas || 0) >= 3;
+  $('#goOffline').classList.toggle('hub-oculto', !b.hidden);
+  $('#hubJogarTx').textContent = 'Contra a turma do bairro';
   const bn = $('#apBanner'), lead = $('#hubJogar'), fim = $('#goOffline'); if (!bn || !lead || !fim) return;
   const desce = !temPlano() && !store.get('dmz-limite-1'), alvo = desce ? fim : lead;
   if (alvo.nextElementSibling !== bn) alvo.after(bn);
+  hubOrdem();
+}
+function hubOrdem() {
+  const nv = $('#nvFaixa'), mi = $('#misCard');
+  if (nv && mi && mi.previousElementSibling !== nv) mi.before(nv);
 }
 // 08/12 (dono): nome de Turma comprido ("CERVEJETARIANOS-PRIME") passava da borda do cartão do confronto. A letra diminui
 // (até 12 px) até a palavra mais comprida caber na metade do cartão; se nem assim couber, a palavra quebra. Só mede o que está à vista.
