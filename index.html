@@ -2971,7 +2971,6 @@ html[data-mesa="pordosol"] .table.wood{--wood-1:#3a0703;--wood-2:#3a0703;--wood-
 /* 04/11 (dono): patrocínio também nas abas Calçada, Perfil e Mais */
 .aba-patro:empty{display:none}
 .aba-patro{margin-top:14px}
-.rk-ol li.rk-patro{display:block;padding:0;margin:4px 0;border:0;background:none;box-shadow:none}.rk-ol .rk-patro .aba-patro{margin:0}
 .aba-patro .sponsor{max-width:560px;width:100%;margin-inline:auto}
 .dn-patro-card{display:grid;grid-template-columns:1fr auto;grid-template-rows:auto auto;column-gap:10px;align-items:center;text-align:left;width:100%;padding:16px 18px;border-radius:18px;border:1.5px solid var(--nos);background:transparent;color:var(--fg);font:inherit;cursor:pointer}
 .dn-patro-card .ck{grid-column:1;font-size:13.5px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--nos)}
@@ -6697,6 +6696,7 @@ const TURMA = 'a turma do bairro';
 // ---- Versões ----
 // A cada publicação: acrescente a nova versão no topo. O build usa este número e o celular de todo mundo se atualiza sozinho.
 const NOVIDADES = [
+  { v: '3.63.58', data: '22/12/2026', itens: ['Ranking: o anúncio do patrocinador fica sempre no fim da tela.'] },
   { v: '3.63.57', data: '22/12/2026', itens: ['Sexta da Calçada: arte nova, com a mesa de dominó na calçada, o varal de luzes e a lua, no Início, na Calçada e no Ranking.', 'Sócio da Calçada: a comparação Grátis ou Sócio mostra também as Turmas, o duelo entre sócios e o tempo por jogada.', 'Termos de uso e Privacidade atualizados com o que mudou no jogo.'] },
   { v: '3.63.56', data: '22/12/2026', itens: ['Fim da partida: quando a sua dupla perde, as duas pedras agora são realistas, em madrepérola.'] },
   { v: '3.63.55', data: '22/12/2026', itens: ['Quinta das Duplas: arte nova, com as duas pedras em pintura realista, no Início, na Calçada, no Ranking e na mesa.'] },
@@ -22395,7 +22395,7 @@ try { if ('ResizeObserver' in window && $('#boardWrap')) new ResizeObserver(en =
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && screen === 'game' && G) requestAnimationFrame(() => { try { renderBoard(); } catch (e) {} }); });
 
 // ---- Começo ----
-const APP_BUILD = '3.63.57-766e242e';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
+const APP_BUILD = '3.63.58-02cb71e7';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') saveGame(); });
 window.addEventListener('pagehide', saveGame);
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
@@ -23964,21 +23964,8 @@ function rankingAbrir(seg) {
   // cada ranking aparece (ou some) quando os dados chegam: as abas de cima acompanham
   try { new MutationObserver(() => { try { rnkAbasPintar(); } catch (e) {} }).observe(corpo, { attributes: true, attributeFilter: ['hidden'], childList: true, subtree: true }); } catch (e) {}
 })();
-// 22/12 (dono: "o patrocinador tem que aparecer também na tela ranking"): na lista comprida (sócio), depois do 5º lugar; na curta e nos
-// placares dos eventos, no fim da tela. É sempre o mesmo elemento, que só muda de lugar (a lista é redesenhada a cada 15 s)
-function rnkPatroLugar() {
-  const p = $('#rnkPatro'), scr = $('#scrRanking'); if (!p || !scr) return;
-  const l = [...document.querySelectorAll('#rkLista .rk-ol > li:not(.rk-divisa):not(.rk-patro)')], lista = $('#rkLista'), oculta = !lista || (e => { while (e && e !== scr) { if (e.hidden) return true; e = e.parentElement; } return false; })(lista), dentro = l.length >= 8 && !oculta;
-  if (dentro) {
-    if (p.parentElement.classList.contains('rk-patro') && p.parentElement.previousElementSibling === l[4]) return;
-    const velho = p.parentElement, li = document.createElement('li'); li.className = 'rk-patro'; l[4].after(li); li.appendChild(p); if (velho.classList.contains('rk-patro')) velho.remove();
-  } else if (p.parentElement !== scr || p.nextElementSibling) { const velho = p.parentElement; scr.appendChild(p); if (velho !== scr) velho.remove(); }
-}
-const rkDesenharPatro = rkDesenhar;
-rkDesenhar = function () { const p = $('#rnkPatro'), scr = $('#scrRanking'); if (p && scr && p.parentElement !== scr) scr.appendChild(p); const r = rkDesenharPatro.apply(this, arguments); try { rnkPatroLugar(); } catch (e) {} return r; };
-const rnkAbasPintarPatro = rnkAbasPintar;
-rnkAbasPintar = function () { const r = rnkAbasPintarPatro.apply(this, arguments); try { rnkPatroLugar(); } catch (e) {} return r; };
-{ const c = $('#rnkCorpo'); let q = 0; if (c) new MutationObserver(() => { cancelAnimationFrame(q); q = requestAnimationFrame(() => { try { rnkPatroLugar(); } catch (e) {} }); }).observe(c, { attributes: true, attributeFilter: ['hidden'], childList: true }); }
+// 22/12 (dono: "o banner do patrocinador deve aparecer no final da tela ranking"): sempre por último, depois do convite
+{ const scr = $('#scrRanking'), p = $('#rnkPatro'); const fim = () => { if (scr && p && scr.lastElementChild !== p) scr.appendChild(p); }; if (scr) { fim(); new MutationObserver(fim).observe(scr, { childList: true }); } }
 const showRnk = show;
 show = function (name) {
   const r = showRnk.apply(this, arguments);
