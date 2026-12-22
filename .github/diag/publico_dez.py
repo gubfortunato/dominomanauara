@@ -7,14 +7,12 @@ def q(sql):
     except Exception: return [{'erro': (r.stderr or r.stdout or '')[-300:]}]
 def add(t, v): L.append('== ' + t); L.append(json.dumps(v, ensure_ascii=False))
 A = int(time.time() * 1000)
-LG = "(SELECT aparelho FROM jogadores_nome WHERE nome = 'Linga')"
-add('linga: jogos', q("SELECT partidas, maos, jogou, informou, semente FROM jogadores WHERE aparelho = " + LG))
-add('linga: conversa', q("SELECT de, substr(texto, 1, 300) AS texto, datetime((em - 14400000) / 1000, 'unixepoch') AS em FROM suporte WHERE aparelho = (SELECT aparelho FROM mensagens WHERE id = 209) ORDER BY em DESC LIMIT 8"))
-add('linga: o aparelho da mensagem é o mesmo?', q("SELECT aparelho = " + LG + " AS mesmo, versao, tipo FROM mensagens WHERE id = 209"))
-add('linga: ranking', q("SELECT periodo, ganhas, jogadas, aparelho = " + LG + " AS mesmo FROM ranking WHERE lower(nome) LIKE '%linga%' ORDER BY periodo DESC LIMIT 8"))
-add('linga: turma, vistos', q("SELECT (SELECT COUNT(*) FROM turma_membros WHERE lower(nome) LIKE '%linga%') AS turma, (SELECT COUNT(*) FROM jogadores_vistos WHERE lower(nome) LIKE '%linga%') AS vistos"))
-add('nível guardado para todos?', q("SELECT COUNT(*) AS copias FROM progresso"))
-add('tempo guardado em pessoa_dia', q("SELECT MIN(dia) AS de, MAX(dia) AS ate FROM pessoa_dia"))
-add('perfil refeito em 3 dias: mesmo nome e rede, aparelho novo criado depois do antigo', q("SELECT COUNT(*) AS n, SUM(EXISTS (SELECT 1 FROM planos p WHERE p.aparelho = b.aparelho OR p.aparelho = a.aparelho)) AS socios FROM (SELECT DISTINCT nome, marca, aparelho FROM pessoa_dia) a JOIN (SELECT DISTINCT nome, marca, aparelho FROM pessoa_dia) b ON b.nome = a.nome AND b.marca = a.marca AND b.aparelho <> a.aparelho JOIN jogadores ja ON ja.aparelho = a.aparelho JOIN jogadores jb ON jb.aparelho = b.aparelho WHERE jb.primeiro > ja.primeiro"))
-add('caixa: últimos 30 dias', q("SELECT id, chave, titulo, substr(texto, 1, 230) AS texto, datetime((em - 14400000) / 1000, 'unixepoch') AS em FROM caixa ORDER BY id DESC LIMIT 32"))
+MB = "(SELECT aparelho FROM mensagens WHERE id = 209)"
+T = "datetime((%s - 14400000) / 1000, 'unixepoch')"
+add('linga: o aparelho da mensagem', q("SELECT " + T % 'primeiro' + " AS primeiro, " + T % 'ultimo' + " AS ultimo, partidas, maos, (SELECT nome FROM jogadores_nome n WHERE n.aparelho = j.aparelho) AS nome, EXISTS (SELECT 1 FROM planos p WHERE p.aparelho = j.aparelho) AS plano FROM jogadores j WHERE aparelho = " + MB))
+add('linga: dias e redes dos dois', q("SELECT dia, nome, substr(aparelho, 1, 4) AS ap, substr(marca, 1, 4) AS rede, " + T % 'em' + " AS em FROM pessoa_dia WHERE aparelho = " + MB + " OR lower(nome) LIKE '%linga%' OR aparelho = (SELECT aparelho FROM jogadores_nome WHERE nome = 'Linga') ORDER BY em"))
+PAR = "(SELECT DISTINCT a.nome AS nome, a.aparelho AS velho, b.aparelho AS novo, ja.ultimo AS vult, ja.primeiro AS vpri, jb.primeiro AS npri, jb.ultimo AS nult, ja.partidas AS vpart, jb.partidas AS npart FROM pessoa_dia a JOIN pessoa_dia b ON b.nome = a.nome AND b.marca = a.marca AND b.aparelho <> a.aparelho JOIN jogadores ja ON ja.aparelho = a.aparelho JOIN jogadores jb ON jb.aparelho = b.aparelho WHERE jb.primeiro > ja.primeiro)"
+add('pares: o velho foi usado de novo depois de o novo nascer?', q("SELECT COUNT(*) AS pares, SUM(vult > npri + 600000) AS os_dois_em_uso, SUM(vult <= npri + 600000) AS velho_abandonado, SUM(npri > %d) AS novo_nasceu_em_3_dias, SUM(npri > %d AND vult <= npri + 600000) AS refeito_agora FROM %s" % (A - 3 * 86400000, A - 3 * 86400000, PAR)))
+add('refeitos agora: quanto tempo parado antes', q("SELECT ROUND((npri - vult) / 3600000.0, 1) AS horas_parado, ROUND((vult - vpri) / 86400000.0, 1) AS dias_de_vida, vpart, npart, EXISTS (SELECT 1 FROM planos p WHERE p.aparelho IN (velho, novo)) AS socio FROM %s WHERE npri > %d AND vult <= npri + 600000 ORDER BY npri DESC LIMIT 25" % (PAR, A - 3 * 86400000)))
+add('aparelhos por apelido no mês (ranking do mês)', q("SELECT k AS aparelhos, COUNT(*) AS apelidos FROM (SELECT lower(nome) AS n, COUNT(DISTINCT aparelho) AS k FROM ranking WHERE periodo = 'M2026-12' GROUP BY lower(nome)) GROUP BY k ORDER BY k"))
 open(OUT, 'a', encoding='utf-8').write('\n'.join(L) + '\n')
