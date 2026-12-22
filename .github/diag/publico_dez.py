@@ -15,5 +15,8 @@ def pega(u):
 H0 = "date((pago_em - 14400000) / 1000, 'unixepoch') = '2026-12-21'"
 
 
-add('caixa', q("SELECT id, substr(chave,1,40) AS k, titulo, texto, url, strftime('%d/%m %H:%M', em/1000-14400, 'unixepoch') AS d FROM caixa ORDER BY id DESC LIMIT 70"))
+SP = "NOT EXISTS (SELECT 1 FROM planos p WHERE p.aparelho = x.aparelho AND p.ate > strftime('%s','now')*1000)"
+U = "(SELECT dia, aparelho, SUM(r) r, SUM(a) a, SUM(o) o FROM (SELECT dia, aparelho, publicas r, partidas a, 0 o FROM limites UNION ALL SELECT dia, aparelho, 0, 0, n FROM offline_uso) GROUP BY dia, aparelho)"
+add('por dia, sem plano: jogou / rapida 5 / amigos 2 / offline 3 / algum / os tres', q(f"SELECT dia, COUNT(*) n, SUM(r>=5) rapida, SUM(a>=2) amigos, SUM(o>=3) offline, SUM(r>=5 OR a>=2 OR o>=3) algum, SUM(r>=5 AND o>=3) rapida_e_offline, SUM(r>=5 AND a>=2 AND o>=3) tres FROM {U} x WHERE (r+a+o)>0 AND {SP} GROUP BY dia ORDER BY dia"))
+add('pessoas nos dias guardados', q(f"SELECT COUNT(*) n, SUM(algum) algum, SUM(rapida) rapida, SUM(offl) offl, SUM(dois) rapida_e_offline, SUM(tres) tres FROM (SELECT aparelho, MAX(r>=5 OR a>=2 OR o>=3) algum, MAX(r>=5) rapida, MAX(o>=3) offl, MAX(r>=5 AND o>=3) dois, MAX(r>=5 AND a>=2 AND o>=3) tres FROM {U} WHERE (r+a+o)>0 GROUP BY aparelho) x WHERE {SP}"))
 open(OUT, 'a', encoding='utf-8').write('\n'.join(L) + '\n')
