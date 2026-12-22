@@ -29,7 +29,8 @@ const { webkit, devices } = require('playwright');
 """
 import os, base64
 os.makedirs('/tmp/wk', exist_ok=True); open('/tmp/wk/t.js', 'w').write(JS)
-r = subprocess.run('cd /tmp/wk && npm init -y >/dev/null 2>&1 && npm i playwright@1.49.1 >/dev/null 2>&1 && npx playwright install --with-deps webkit >/tmp/wk/inst.txt 2>&1; node t.js', shell=True, capture_output=True, text=True, timeout=540)
+r = subprocess.run('cd /tmp/wk && npm init -y >/dev/null 2>&1 && npm i playwright@latest >/dev/null 2>&1 && npx playwright install --with-deps webkit >/tmp/wk/inst.txt 2>&1; node t.js', shell=True, capture_output=True, text=True, timeout=540)
+add('inst', [{'fim': open('/tmp/wk/inst.txt').read()[-500:]}])
 ult = (r.stdout.strip().split('\n') or [''])[-1]
 try: add('webkit', [json.loads(ult)])
 except Exception: add('webkit', [{'saida': (r.stdout + r.stderr)[-600:]}])
