@@ -15,24 +15,12 @@ def pega(u):
 H0 = "date((pago_em - 14400000) / 1000, 'unixepoch') = '2026-12-21'"
 
 
-E = 2026
-MB = "(SELECT turma, COUNT(*) AS n FROM turma_membros GROUP BY turma)"
-SOC = f"EXISTS (SELECT 1 FROM planos p WHERE p.aparelho = m.aparelho AND p.ate > {A})"
 D = lambda k: f"date((strftime('%s','now') - 14400) - {k} * 86400, 'unixepoch')"
-add('turmas por tamanho', q(f"SELECT CASE WHEN n = 1 THEN '1' WHEN n <= 3 THEN '2-3' WHEN n <= 6 THEN '4-6' WHEN n <= 10 THEN '7-10' WHEN n <= 20 THEN '11-20' ELSE '21+' END AS tam, COUNT(*) AS turmas, SUM(n) AS pessoas FROM {MB} GROUP BY tam"))
-add('turmas criadas por mes', q("SELECT strftime('%Y-%m', (criada - 14400000)/1000, 'unixepoch') AS mes, COUNT(*) AS n FROM turmas GROUP BY mes"))
-add('membros e socios', q(f"SELECT COUNT(*) AS membros, SUM({SOC}) AS socios FROM turma_membros m"))
-add('socios no total', q(f"SELECT COUNT(*) AS n, SUM(EXISTS (SELECT 1 FROM turma_membros m WHERE m.aparelho = p.aparelho)) AS em_turma FROM planos p WHERE p.ate > {A}"))
-add('quem pontuou', q(f"SELECT COUNT(DISTINCT turma) AS turmas, COUNT(DISTINCT aparelho) AS pessoas FROM desafio_membros WHERE edicao = {E} AND pontos > 0"))
-add('pontos por posicao', q(f"SELECT ROW_NUMBER() OVER (ORDER BY d.pontos DESC) AS pos, d.pontos, (SELECT COUNT(*) FROM turma_membros m WHERE m.turma = d.turma) AS membros, (SELECT COUNT(*) FROM desafio_membros x WHERE x.edicao = d.edicao AND x.turma = d.turma AND x.pontos > 0) AS pontuaram, (SELECT MAX(pontos) FROM desafio_membros x WHERE x.edicao = d.edicao AND x.turma = d.turma) AS do_craque FROM desafio_pontos d WHERE d.edicao = {E} AND d.pontos > 0 ORDER BY d.pontos DESC LIMIT 15"))
-add('total de pontos', q(f"SELECT COUNT(*) AS turmas, SUM(pontos) AS pontos FROM desafio_pontos WHERE edicao = {E} AND pontos > 0"))
-add('confrontos por semana', q(f"SELECT strftime('%Y-%W', dia) AS semana, MIN(dia) AS de, SUM(n) AS vitorias, COUNT(DISTINCT vencedora) AS turmas_que_ganharam FROM desafio_jogos WHERE edicao = {E} GROUP BY semana ORDER BY semana"))
-add('turmas que pontuaram por dia, media por semana', q(f"SELECT strftime('%Y-%W', dia) AS semana, ROUND(1.0 * COUNT(*) / COUNT(DISTINCT dia), 1) AS turmas_por_dia, SUM(pontos) AS pontos FROM desafio_dia WHERE edicao = {E} GROUP BY semana ORDER BY semana"))
-add('dias ativos em 14 dias: em turma x fora', q(f"SELECT t.em, COUNT(*) AS pessoas, ROUND(AVG(t.dias), 1) AS dias_media FROM (SELECT a.aparelho, COUNT(DISTINCT a.dia) AS dias, EXISTS (SELECT 1 FROM turma_membros m WHERE m.aparelho = a.aparelho) AS em FROM acessos_hora a WHERE a.dia >= {D(14)} AND a.dia < {D(0)} AND a.aparelho NOT LIKE 'teste-%' GROUP BY a.aparelho) t GROUP BY t.em"))
-add('so socios: em turma x fora', q(f"SELECT t.em, COUNT(*) AS pessoas, ROUND(AVG(t.dias), 1) AS dias_media FROM (SELECT p.aparelho, (SELECT COUNT(DISTINCT a.dia) FROM acessos_hora a WHERE a.aparelho = p.aparelho AND a.dia >= {D(14)} AND a.dia < {D(0)}) AS dias, EXISTS (SELECT 1 FROM turma_membros m WHERE m.aparelho = p.aparelho) AS em FROM planos p WHERE p.ate > {A}) t GROUP BY t.em"))
-add('membros ativos por dia', q(f"SELECT a.dia, COUNT(DISTINCT a.aparelho) AS membros_no_app FROM acessos_hora a JOIN turma_membros m ON m.aparelho = a.aparelho WHERE a.dia >= {D(12)} GROUP BY a.dia ORDER BY a.dia"))
-add('turmas com gente ativa em 7 dias', q(f"SELECT CASE WHEN n = 0 THEN '0' WHEN n = 1 THEN '1' WHEN n <= 3 THEN '2-3' WHEN n <= 6 THEN '4-6' ELSE '7+' END AS ativos, COUNT(*) AS turmas FROM (SELECT t.turma, (SELECT COUNT(DISTINCT m.aparelho) FROM turma_membros m JOIN acessos_hora a ON a.aparelho = m.aparelho AND a.dia >= {D(7)} WHERE m.turma = t.turma) AS n FROM {MB} t) GROUP BY ativos"))
-add('viraram socios pela 1a vez depois de entrar na turma (desde 1/11)', q("SELECT COUNT(*) AS n FROM (SELECT m.aparelho, m.entrou, (SELECT MIN(pago_em) FROM pedidos p WHERE p.aparelho = m.aparelho AND p.status = 'pago') AS prim FROM turma_membros m) WHERE prim > entrou AND prim >= 1793505600000"))
-add('primeira compra desde 1/11, todos', q("SELECT COUNT(*) AS n FROM (SELECT aparelho, MIN(pago_em) AS prim FROM pedidos WHERE status = 'pago' AND aparelho IS NOT NULL GROUP BY aparelho) WHERE prim >= 1793505600000"))
-add('dupla da mesma turma nas partidas: tabela', q("SELECT name FROM sqlite_master WHERE type='table' AND (name LIKE 'turma%' OR name LIKE 'desafio%')"))
+S7 = A - 7 * 86400000
+add('pedidos por estado', q(f"SELECT CASE WHEN estado = 'aberto' AND em < {A} - 259200000 THEN 'venceu sem resposta' ELSE estado END AS e, COUNT(*) AS n, COUNT(DISTINCT aparelho) AS pessoas, ROUND(AVG(decidido - em) / 3600000.0, 1) AS horas FROM turma_pedidos GROUP BY e"))
+add('pedidos por semana', q("SELECT strftime('%Y-%W', (em - 14400000)/1000, 'unixepoch') AS semana, COUNT(*) AS n, SUM(estado = 'aceito') AS aceitos FROM turma_pedidos GROUP BY semana ORDER BY semana"))
+add('socios sem turma', q(f"SELECT COUNT(*) AS n, SUM(EXISTS (SELECT 1 FROM jogadores j WHERE j.aparelho = p.aparelho AND j.ultimo > {S7})) AS ativos7, SUM(EXISTS (SELECT 1 FROM avisos_id a WHERE a.aparelho = p.aparelho)) AS com_aviso FROM planos p WHERE p.ate > {A} AND p.aparelho NOT LIKE 'teste-%' AND NOT EXISTS (SELECT 1 FROM turma_membros m WHERE m.aparelho = p.aparelho)"))
+add('turmas com vaga por ativos em 7 dias', q(f"SELECT n AS ativos7, COUNT(*) AS turmas FROM (SELECT t.codigo, (SELECT COUNT(*) FROM turma_membros m JOIN jogadores j ON j.aparelho = m.aparelho AND j.ultimo > {S7} WHERE m.turma = t.codigo) AS n, (SELECT COUNT(*) FROM turma_membros m WHERE m.turma = t.codigo) AS tam FROM turmas t) WHERE tam > 0 AND tam < 40 GROUP BY n ORDER BY n DESC"))
+add('turmas com menor', q("SELECT COUNT(DISTINCT m.turma) AS n FROM turma_membros m JOIN jogadores_nome j ON j.aparelho = m.aparelho AND j.menor = 1"))
+add('criador ainda na turma e ativo em 14 dias', q(f"SELECT COUNT(*) AS turmas, SUM(EXISTS (SELECT 1 FROM turma_membros m JOIN jogadores j ON j.aparelho = m.aparelho AND j.ultimo > {A} - 1209600000 WHERE m.turma = t.codigo AND m.aparelho = t.criador)) AS criador_ativo FROM turmas t WHERE EXISTS (SELECT 1 FROM turma_membros m WHERE m.turma = t.codigo)"))
 open(OUT, 'a', encoding='utf-8').write('\n'.join(L) + '\n')
