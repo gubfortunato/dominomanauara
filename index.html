@@ -6408,6 +6408,7 @@ const TURMA = 'a turma do bairro';
 // ---- Versões ----
 // A cada publicação: acrescente a nova versão no topo. O build usa este número e o celular de todo mundo se atualiza sozinho.
 const NOVIDADES = [
+  { v: '3.63.30', data: '21/12/2026', itens: ['Ranking: a faixa com a Turma campeã do Desafio das Confrarias fica sempre logo abaixo do título, também na hora dos eventos (antes ela ia para o fim da tela).'] },
   { v: '3.63.29', data: '21/12/2026', itens: ['O Desafio das Confrarias terminou: a Turma campeã aparece ao abrir o jogo, com o pódio, e fica no alto da tela Ranking até 31/12. Na aba Turmas está o resultado final.', 'Quem é da Turma campeã joga com o brasão dourado, o selo e a Mesa da Campeã até o fim do próximo Desafio.', 'Em noite de evento, o fim da partida online diz quando ela entrou no placar da noite.', 'A soma das pontas muda quando a pedra pousa na mesa, e a dica do dia espera você parar de tocar na tela.', 'A partida offline que ficou pela metade agora aparece como Jogo offline guardado.'] },
   { v: '3.63.28', data: '21/12/2026', itens: ['Mesa: as pedras vão até a borda dos dois lados, seguem reto por ela até o limite e só então viram. Mudam menos de lugar durante a mão.', 'Eventos na Calçada: os desenhos ficam inteiros, abaixo do recorte do celular e longe dos botões do alto, com o título na mesma altura em todos.', 'Fim da partida: quando ela não conta inteira pra você, a tela diz o que contou no ranking, nas missões e na partida grátis.', 'Jogo offline: com uma partida guardada pela metade, o jogo pergunta antes de começar outra.', 'Tela do jogo: os avisos aparecem embaixo do placar, os pontos ganhos no lugar do nome da dupla, e a vez muda quando a pedra pousa.', 'Sócios: aviso ao abrir o jogo quando o plano está acabando e, na tela do sócio, o botão para ligar os avisos no celular.', 'Privacidade: seção nova com os seus direitos e como pedir para ver, corrigir ou apagar os seus dados.'] },
   { v: '3.63.27', data: '21/12/2026', itens: ['Mesa: as pedras ficam no tamanho cheio até o fim da mão. Quando uma ponta não cabe por pouco, a mesa desliza para o lado em vez de encolher, e cada ponta vira para a metade mais vazia.', 'Happy Hour: o letreiro aparece inteiro na Calçada, no cartão e na mesa, sem ficar embaixo do recorte do celular.', 'Entrada: corrigida a última pedra da fileira, que podia aparecer cortada em alguns iPhones.'] },
@@ -21731,7 +21732,7 @@ try { if ('ResizeObserver' in window && $('#boardWrap')) new ResizeObserver(en =
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && screen === 'game' && G) requestAnimationFrame(() => { try { renderBoard(); } catch (e) {} }); });
 
 // ---- Começo ----
-const APP_BUILD = '3.63.29-fc5eb915';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
+const APP_BUILD = '3.63.30-fbc44ee6';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') saveGame(); });
 window.addEventListener('pagehide', saveGame);
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
@@ -24454,10 +24455,12 @@ function evRnkPintar(ev) {
   const box = $('#rnkAbas'), b = box && box.querySelector('[data-seg="hoje"]');
   if (b) b.classList.toggle('ev-dia', !!ev);
   // na hora, as abas e o placar sobem para logo abaixo do título; fora dela, voltam para o fim
-  const scr = $('#scrRanking'), cabR = scr && scr.querySelector('.aba-cab'), corpo = $('#rnkCorpo');
-  if (scr && cabR && box && corpo) {
-    if (ev) { if (cabR.nextElementSibling !== box) cabR.insertAdjacentElement('afterend', box); if (box.nextElementSibling !== corpo) box.insertAdjacentElement('afterend', corpo); }
-    else if (cabR.nextElementSibling === box) { scr.appendChild(box); scr.appendChild(corpo); }
+  // 21/12 (dono: "a faixa vermelha não apareceu"): a faixa da campeã sobe junto. Antes, na hora do evento, ela ia para o fim da página
+  const scr = $('#scrRanking'), cabR = scr && scr.querySelector('.aba-cab'), corpo = $('#rnkCorpo'), cpa = $('#cpaRnk');
+  if (scr && cabR && box && corpo && cpa) {
+    const pos = (el, antes) => { if (antes.nextElementSibling !== el) antes.insertAdjacentElement('afterend', el); };
+    if (ev) { pos(cpa, cabR); pos(box, cpa); pos(corpo, box); }
+    else if (cabR.nextElementSibling === cpa) { let a = cabR; ['#rnkCampeoes', '#rnkCopa', '#campNovo'].forEach(q => { const e = $(q); if (e) { pos(e, a); a = e; } }); }
   }
   EV_RNK.forEach(e => { const p = $('#' + e.placar); if (p) p.classList.toggle('ev-destaque', !!ev && e.placar === ev.placar); });
   const anc = $('#rnkAncora');
