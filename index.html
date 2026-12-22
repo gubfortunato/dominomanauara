@@ -2649,6 +2649,17 @@ html[data-mesa="palacio"] .table.wood{--wood-1:#14306e;--wood-2:#0b1c44;--wood-e
 .tm-ab-tx small{font-size:13px;color:var(--muted)}
 .tm-ab-bt{padding:7px 14px;font-size:14.5px;min-height:0;width:auto}
 .tm-ab-ver{margin-top:6px;align-self:center}
+.falta-turma{display:grid;gap:10px;padding:16px;border-radius:18px;border:1.5px solid color-mix(in srgb,#c98a3a 60%,var(--line));background:var(--bg-2);text-align:left}
+.falta-turma[hidden]{display:none}
+.falta-turma h3{margin:0;font-family:var(--font-display);font-weight:400;font-size:24px;line-height:1.1}
+.falta-turma p{margin:0;font-size:15.5px;line-height:1.4;color:var(--muted)}
+.falta-turma ul{list-style:none;margin:2px 0 0;padding:0;display:grid;gap:6px}
+.falta-turma .tm-ab-bt{padding:9px 16px}
+.falta-turma .ft-pe{display:flex;justify-content:space-between;gap:10px;align-items:center}
+.falta-turma .ft-pe .linkbtn{min-height:40px}
+.falta-turma .ft-nao{border-color:transparent;color:var(--muted)}
+#scrHome > .falta-turma{grid-column:1/-1}
+#turmaFolha .tm-zap + .tm-k{margin-top:20px}
 .tm-pedido-ok{border-color:color-mix(in srgb,var(--nos) 45%,var(--line))}
 .tm-pedidos{display:grid;gap:4px;margin:10px 0 12px;padding:12px;border-radius:14px;border:1.5px solid color-mix(in srgb,var(--nos) 55%,transparent);background:color-mix(in srgb,var(--nos) 9%,transparent)}
 .tm-pedidos > b{font-size:16px}
@@ -6607,6 +6618,7 @@ const TURMA = 'a turma do bairro';
 // ---- Versões ----
 // A cada publicação: acrescente a nova versão no topo. O build usa este número e o celular de todo mundo se atualiza sozinho.
 const NOVIDADES = [
+  { v: '3.63.46', data: '22/12/2026', itens: ['Sócio sem Turma: o Início mostra as Turmas com vaga e gente ativa na semana. É só tocar em Pedir para entrar.', 'Pedido para entrar numa Turma chega para quem decide de verdade. Se passar 1 dia sem resposta, qualquer pessoa da Turma maior de 18 pode aceitar.', 'A lista de Turmas mostra quantas pessoas estão ativas na semana, e as paradas ficam de fora.'] },
   { v: '3.63.45', data: '22/12/2026', itens: ['Começar ficou mais rápido: toque em Jogar agora e a primeira mão já vem. O apelido e a idade ficam para depois.', 'Início mais simples para quem está chegando: um botão grande para jogar e menos janelas na frente.', 'Quem já jogava em outro celular encontra o atalho para trazer o progresso logo na entrada.'] },
   { v: '3.63.44', data: '22/12/2026', itens: ['Perfil: três botões novos, Avatar, Mesa e Pedras. Cada um abre direto o que você quer mudar.', 'Monte a sua mesa e Monte a sua pedra ficaram fáceis de achar: escolha a cor, veja como fica e jogue. A Mesa Básica agora se chama Do meu jeito.', 'A mesa que o sócio monta fica valendo no jogo offline e nas mesas que ele cria, sem trocar sozinha.'] },
   { v: '3.63.43', data: '22/12/2026', itens: ['Na mesa, o espaço do "Mesa oferecida por" agora também mostra a chamada "Anuncie no Dominó Manauara", sorteada junto com os anunciantes.'] },
@@ -15042,7 +15054,7 @@ function dcDatas(d) {
 const turmaSozinha = (t, d) => !!t && (t.membros || []).length < ((d && d.minimo) || 2);
 function zapTurmaURL(t) {
   const link = `${SITE_URL}#turma=${t.codigo}`;
-  return 'https://wa.me/?text=' + encodeURIComponent(`Entra na minha Turma "${t.nome}" no Dominó Manauara, para o Desafio das Confrarias (1º/11 a 20/12). Código: ${t.codigo}\n${link}`);
+  return 'https://wa.me/?text=' + encodeURIComponent(`Entra na minha Turma "${t.nome}" no Dominó Manauara${desafioAgora().aberto ? ', para o Desafio das Confrarias (1º/11 a 20/12)' : ''}. Código: ${t.codigo}\n${link}`);
 }
 function dcFaixa(d) {
   const x = dcDatas(d), agora = Date.now(), dias = Math.ceil((x.fim - agora) / 86400000), dobro = d.dobro || (agora >= x.dobroDesde && agora < x.fim);
@@ -15105,7 +15117,34 @@ function dcFalta(t, d) {
     abrirTurma();
   });
 })();
-function desenharCartaoTurma() {
+// 22/12 (dono: "precisamos manter essas equipes o ano inteiro"): o sócio sem Turma vê no Início as Turmas com vaga e gente jogando.
+// "Agora não" esconde por 14 dias; quem chegou há menos de 3 dias e menor de 18 não veem
+const FALTA_KEY = 'dmz-falta-turma';
+const turmaLinha = x => `<span class="tm-ab-br">${brasao(x.nome, 30)}</span><span class="tm-ab-tx"><b>${esc(x.nome)}</b><small>${x.membros} ${x.membros === 1 ? 'pessoa' : 'pessoas'}${x.ativos ? ` · ${x.ativos} ${x.ativos === 1 ? 'ativa' : 'ativas'}` : ''}</small></span><button type="button" class="secondary tm-ab-bt" data-pedir="${esc(x.nome)}">Pedir</button>`;
+function desenharFaltaTurma() {
+  let c = $('#faltaTurma'); const tc = $('#turmaCard'); if (!tc) return;
+  const l = TM.abertas || [], p = TM.pedido;
+  const mostra = onlineAtivo() && profile && !menorDeIdade() && temPlano() && TM.desafio && !TM.info && tc.hidden && (p || l.length >= 3)
+    && !(typeof recemChegado === 'function' && recemChegado()) && (p || Date.now() - Number(store.get(FALTA_KEY) || 0) > 14 * 86400000);
+  if (!mostra) { if (c) c.hidden = true; return; }
+  if (!c) {
+    tc.insertAdjacentHTML('beforebegin', '<section class="falta-turma" id="faltaTurma" aria-labelledby="faltaTurmaT"></section>'); c = $('#faltaTurma');
+    c.addEventListener('click', e => {
+      const b = e.target.closest('[data-pedir]');
+      if (b) { track('falta-turma-pedir'); c.querySelectorAll('button').forEach(x => x.disabled = true); tmPedidoAcao('/turma/pedir', { nome: b.dataset.pedir }, j => `Pedido enviado para a ${nomeTurma((j.pedido && j.pedido.turma) || b.dataset.pedir)}.`, 'turma-pediu', true); return; }
+      if (e.target.closest('.ft-ver')) { track('falta-turma-ver'); abrirTurma(); return; }
+      if (e.target.closest('.ft-nao')) { track('falta-turma-nao'); store.set(FALTA_KEY, String(Date.now())); c.hidden = true; }
+    });
+    track('falta-turma-vista');
+  }
+  c.hidden = false;
+  c.innerHTML = p ? `<h3 id="faltaTurmaT">Pedido enviado</h3><p>A ${esc(nomeTurma(p.turma))} recebeu o aviso. O pedido vence ${tmVence(p.vence)}.</p><div class="ft-pe"><button type="button" class="linkbtn ft-ver">Ver o pedido</button></div>`
+    : `<h3 id="faltaTurmaT">Falta a sua Turma</h3><p>Estas têm vaga e gente ativa nesta semana. Toque em Pedir para entrar.</p>
+      <ul class="tm-abertas">${l.slice(0, 3).map(x => `<li>${turmaLinha(x)}</li>`).join('')}</ul>
+      <div class="ft-pe"><button type="button" class="linkbtn ft-ver">${l.length > 3 ? `Ver todas (${l.length})` : 'Ver mais'}</button><button type="button" class="linkbtn ft-nao">Agora não</button></div>`;
+}
+function desenharCartaoTurma() { desenharCartaoTurmaBase(); try { desenharFaltaTurma(); } catch (e) {} }
+function desenharCartaoTurmaBase() {
   const card = $('#turmaCard'); if (!card) return;
   const t = TM.info, d = desafioAgora(), mes = +diaManaus().slice(5, 7);
   card.hidden = !onlineAtivo() || !profile || !(t || mes >= 10) || !!campeaFinal();   // 21/12 (dono: "melhor ficar só no ranking"): acabou o Desafio, a campeã fica na tela Ranking
@@ -15348,12 +15387,13 @@ function desenharTurma() {
     <p class="note tm-regra">Vale de 1º/11 a 20/12, em partida online contra alguém de outra Turma (na mesa rápida também conta, se cair gente de outra Turma do outro lado). Contam até 5 vitórias por dia contra a mesma Turma. Para pontuar, a Turma precisa ter pelo menos 2 pessoas.${planosValem() && !temPlano() ? ' Sem plano: até 2 desafios por dia, além da partida grátis.' : ''}</p>`;
   const campeas = d.campeas && d.campeas.length ? `<p class="tm-k">Campeãs</p><ul class="tm-camp">${d.campeas.map(c => `<li><span>${c.ano}</span><b>${esc(c.nome)}</b></li>`).join('')}</ul>` : '';
   if (!t) {
-    box.innerHTML = `<p class="eyebrow">Desafio das Confrarias</p><h2 id="sheetTitle">Como funciona</h2>${regra}
+    const fora = d.depois && !TM.convite, ped = pedidoHTML();   // 22/12: fora do Desafio, primeiro as Turmas com vaga
+    box.innerHTML = `${fora ? '<p class="eyebrow">Turmas</p><h2 id="sheetTitle">Escolha a sua Turma</h2><p class="tm-status">Um grupo para jogar junto o ano inteiro.</p>' + ped : '<p class="eyebrow">Desafio das Confrarias</p><h2 id="sheetTitle">Como funciona</h2>' + regra}
       <div class="tm-box"><b>Entrar numa Turma</b><small>Peça o código para quem criou.</small>
         <input id="tmCod" maxlength="6" autocapitalize="characters" autocomplete="off" spellcheck="false" placeholder="Código: 6 letras e números" value="${esc(TM.convite || '')}">
         <button type="button" class="primary" id="tmEntrar">Entrar na Turma</button></div>
-      ${pedidoHTML()}
-      <div class="tm-box"><b>Criar uma Turma</b><small>Depois é só mandar o código para os amigos: com 2 pessoas, a Turma já pontua.</small>
+      ${fora ? '' : ped}
+      <div class="tm-box"><b>Criar uma Turma</b><small>${fora ? 'Depois é só mandar o código para os amigos.' : 'Depois é só mandar o código para os amigos: com 2 pessoas, a Turma já pontua.'}</small>
         <input id="tmNome" maxlength="24" autocomplete="off" placeholder="Nome da Turma (ex.: Os do Japiim)">
         <button type="button" class="secondary" id="tmCriar">Criar Turma</button></div>
       ${rankingHTML(d, null)}${campeas}
@@ -15411,20 +15451,21 @@ const TM_AB_MOSTRA = 6;
 function pedidoHTML() {
   if (!profile || profile.idade === 'menor') return '';
   const p = TM.pedido;
-  if (p) return `<div class="tm-box tm-pedido-ok"><b>🙋 Pedido enviado para a ${esc(nomeTurma(p.turma))}</b><small>Quem decide na Turma recebeu o aviso. Se ninguém responder, o pedido vence ${tmVence(p.vence)}.</small>
+  if (p) return `<div class="tm-box tm-pedido-ok"><b>Pedido enviado para a ${esc(nomeTurma(p.turma))}</b><small>Quem decide na Turma recebeu o aviso. Se ninguém responder, o pedido vence ${tmVence(p.vence)}.</small>
     <button type="button" class="secondary" id="tmCancelarPedido">Cancelar o pedido</button></div>`;
   const l = TM.abertas || []; if (!l.length) return '';
-  const it = (x, i) => `<li${i >= TM_AB_MOSTRA ? ' class="tm-ab-mais" hidden' : ''}><span class="tm-ab-br">${brasao(x.nome, 30)}</span><span class="tm-ab-tx"><b>${esc(nomeTurma(x.nome))}</b><small>${x.membros} ${x.membros === 1 ? 'pessoa' : 'pessoas'}${x.pontos ? ' · ' + pts(x.pontos) : ''}</small></span><button type="button" class="secondary tm-ab-bt" data-pedir="${esc(x.nome)}">Pedir</button></li>`;
-  return `<div class="tm-box tm-pedir"><b>Não tem código? Peça para entrar</b><small>${temPlano() ? 'Escolha a Turma: quem decide lá recebe o aviso e aceita ou recusa.' : 'Sócio da Calçada pede para entrar em qualquer Turma. Toque em Pedir e veja como.'}</small>
+  const it = (x, i) => `<li${i >= TM_AB_MOSTRA ? ' class="tm-ab-mais" hidden' : ''}>${turmaLinha(x)}</li>`;
+  return `<div class="tm-box tm-pedir"><b>${desafioAgora().depois && temPlano() ? 'Peça para entrar' : 'Não tem código? Peça para entrar'}</b><small>${temPlano() ? 'Escolha a Turma: quem decide lá recebe o aviso. Se ninguém responder em 1 dia, qualquer pessoa da Turma pode aceitar.' : 'Sócio da Calçada pede para entrar em qualquer Turma. Toque em Pedir e veja como.'}</small>
     <ul class="tm-abertas">${l.map(it).join('')}</ul>${l.length > TM_AB_MOSTRA ? `<button type="button" class="linkbtn tm-ab-ver" id="tmAbVer">Ver todas (${l.length})</button>` : ''}</div>`;
 }
 function pedidosHTML(t) {
-  if (!t.decide || !t.pedidos || !t.pedidos.length) return '';
-  return `<div class="tm-pedidos" role="region" aria-label="Pedidos para entrar"><b>🙋 ${t.pedidos.length === 1 ? 'Pedido para entrar' : `${t.pedidos.length} pedidos para entrar`}</b><small>Você decide quem entra na Turma.</small>
+  if (!t.pedidos || !t.pedidos.length) return '';
+  const n = t.pedidos.length;   // 22/12: depois de 1 dia sem resposta, o pedido aparece para todo mundo da Turma, só com o Aceitar
+  return `<div class="tm-pedidos" role="region" aria-label="Pedidos para entrar"><b>${n === 1 ? 'Pedido para entrar' : `${n} pedidos para entrar`}</b><small>${t.decide ? 'Você decide quem entra na Turma.' : 'Sem resposta há mais de 1 dia: qualquer pessoa da Turma pode aceitar.'}</small>
     <ul>${t.pedidos.map(p => `<li><span class="tp-tx"><b>${esc(p.nome)}</b><small>pediu ${tmHa(p.em)} · vence ${tmVence(p.vence)}</small></span>
-      <span class="tp-bts"><button type="button" class="primary" data-aceitar="${p.id}">Aceitar</button><button type="button" class="secondary" data-recusar="${p.id}">Recusar</button></span></li>`).join('')}</ul></div>`;
+      <span class="tp-bts"><button type="button" class="primary" data-aceitar="${p.id}">Aceitar</button>${t.decide ? `<button type="button" class="secondary" data-recusar="${p.id}">Recusar</button>` : ''}</span></li>`).join('')}</ul></div>`;
 }
-async function tmPedidoAcao(path, extra, ok, ev) {
+async function tmPedidoAcao(path, extra, ok, ev, noInicio) {
   const bt = $$('#turmaFolha button, #sheet .tt-lista button'); bt.forEach(b => b.disabled = true);
   try {
     const r = await turmaApi(path, Object.assign({ aparelho: meuId(), apelido: profile ? profile.name : '', menor: !!(profile && profile.idade === 'menor') }, extra));
@@ -15436,7 +15477,7 @@ async function tmPedidoAcao(path, extra, ok, ev) {
       if (e === 'socio-pedir') { pedirSocio(); return; }
     }
   } catch (er) { toast('Sem internet agora. Tente de novo.'); }
-  if (sheetKind === 'info' && $('#turmaFolha')) desenharTurma(); else abrirTurma();
+  if (sheetKind === 'info' && $('#turmaFolha')) desenharTurma(); else if (!noInicio) abrirTurma();
   if (screen === 'home') desenharCartaoTurma();
 }
 function ligarPedidos() {
@@ -15456,7 +15497,7 @@ function ligarPedidos() {
 }
 function pedirSocio() {
   const pode = typeof pagamentosAtivos === 'function' && pagamentosAtivos() && !(profile && profile.idade === 'menor');
-  openSheet('info', `<p class="eyebrow">Desafio das Confrarias</p><h2 id="sheetTitle">Entre numa Turma</h2>
+  openSheet('info', `<p class="eyebrow">Turmas</p><h2 id="sheetTitle">Entre numa Turma</h2>
     <p>Com o Sócio da Calçada, você escolhe a Turma que quiser e pede para entrar, mesmo sem conhecer ninguém lá. Quem decide na Turma recebe o aviso na hora e pode te aceitar.</p>
     <p class="note">Ainda não é sócio? Sem problema: peça o código para alguém de uma Turma, ou crie a sua e chame os amigos.</p>
     ${pode ? '<button type="button" class="primary" id="pdSocio" style="width:100%">Quero ser sócio</button>' : ''}
@@ -22181,7 +22222,7 @@ try { if ('ResizeObserver' in window && $('#boardWrap')) new ResizeObserver(en =
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && screen === 'game' && G) requestAnimationFrame(() => { try { renderBoard(); } catch (e) {} }); });
 
 // ---- Começo ----
-const APP_BUILD = '3.63.45-6ba25c91';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
+const APP_BUILD = '3.63.46-8a8440f7';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') saveGame(); });
 window.addEventListener('pagehide', saveGame);
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {

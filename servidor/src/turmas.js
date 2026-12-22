@@ -473,21 +473,27 @@ export async function avisosDesafio(env, agora) {
 // Quem decide também tira alguém da Turma: os pontos ficam na Turma, e quem saiu só volta por pedido aceito (depois de 7 dias).
 // Turma com menor de 18 não recebe pedidos, e menor de 18 não pede (ninguém de fora chega até menor por aqui).
 // O código continua igual: quem recebe o código de alguém da Turma entra direto (o código já é o convite).
-const PEDIDO = { vence: 3 * 86400000, porDia: 5, espera: 7 * 86400000, inativo: 14 * 86400000 };
+// 22/12 (conferência: de 33 pedidos, só 6 aceitos e 9 venceram sem ninguém responder): quem decide passa a ser escolhido pela última
+// vez que abriu o app (a presença só vale por 1 dia e zera quando a pessoa fecha o app, então o pedido ia para quem estivesse
+// com o app aberto na hora); depois de 24 horas sem resposta, qualquer pessoa da Turma maior de 18 pode aceitar (como já pode
+// passar o código); e a lista só mostra Turma com gente que abriu o app nos últimos 7 dias
+const PEDIDO = { vence: 3 * 86400000, porDia: 5, espera: 7 * 86400000, inativo: 14 * 86400000, todos: 86400000, viva: 7 * 86400000 };
+const VISTO_SQL = 'MAX(COALESCE((SELECT j.ultimo FROM jogadores j WHERE j.aparelho = m.aparelho), 0), COALESCE((SELECT p.visto_em FROM presenca p WHERE p.aparelho = m.aparelho), 0))';
+const MENOR_SQL = '(EXISTS (SELECT 1 FROM presenca p WHERE p.aparelho = m.aparelho AND p.menor = 1) OR EXISTS (SELECT 1 FROM jogadores_nome jn WHERE jn.aparelho = m.aparelho AND jn.menor = 1))';
 async function chaveMembro(ap) {
   const b = new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode('turma|' + ap)));
   return [...b.slice(0, 6)].map(x => x.toString(16).padStart(2, '0')).join('');
 }
 async function decisor(env, t) {
   const agora = Date.now();
-  const { results } = await env.DB.prepare('SELECT m.aparelho, m.nome, m.entrou, (SELECT p.visto_em FROM presenca p WHERE p.aparelho = m.aparelho) AS visto FROM turma_membros m WHERE m.turma = ? ORDER BY m.entrou').bind(t.codigo).all();
+  const { results } = await env.DB.prepare('SELECT m.aparelho, m.nome, m.entrou, ' + VISTO_SQL + ' AS visto FROM turma_membros m WHERE m.turma = ? ORDER BY m.entrou').bind(t.codigo).all();
   const ms = results || []; if (!ms.length) return null;
   const ativo = m => (m.visto || 0) > agora - PEDIDO.inativo, cri = ms.find(m => m.aparelho === t.criador);
   if (cri && ativo(cri)) return cri;
   return ms.find(ativo) || cri || ms[0];
 }
 async function temMenor(env, codigo) {
-  try { return !!(await env.DB.prepare('SELECT 1 FROM turma_membros m JOIN presenca p ON p.aparelho = m.aparelho WHERE m.turma = ? AND p.menor = 1 LIMIT 1').bind(codigo).first()); }
+  try { return !!(await env.DB.prepare('SELECT 1 FROM turma_membros m WHERE m.turma = ? AND ' + MENOR_SQL + ' LIMIT 1').bind(codigo).first()); }
   catch (e) { return true; }   // na dúvida, não recebe pedido
 }
 export async function ehMenor(env, ap) { try { const r = await env.DB.prepare('SELECT menor FROM presenca WHERE aparelho = ?').bind(ap).first(); return !!(r && r.menor); } catch (e) { return false; } }
@@ -512,15 +518,19 @@ async function pedidoAberto(env, ap) {
 }
 const cancelarPedidos = (env, ap) => env.DB.prepare("UPDATE turma_pedidos SET estado = 'cancelado', decidido = ? WHERE aparelho = ? AND estado = 'aberto'").bind(Date.now(), ap).run().catch(() => {});
 // as Turmas que recebem pedido (com gente, sem menor, com vaga), para quem ainda não tem Turma
-async function abertas(env, ano) {
+async function abertas(env) {
   try {
-    const { results } = await env.DB.prepare(`SELECT t.codigo, t.nome, (SELECT COUNT(*) FROM turma_membros m WHERE m.turma = t.codigo) AS membros,
-      COALESCE((SELECT p.pontos FROM desafio_pontos p WHERE p.turma = t.codigo AND p.edicao = ?), 0) AS pontos FROM turmas t WHERE ${COM_GENTE}
-      AND NOT EXISTS (SELECT 1 FROM turma_membros m JOIN presenca p ON p.aparelho = m.aparelho WHERE m.turma = t.codigo AND p.menor = 1)
-      ORDER BY pontos DESC, membros DESC LIMIT 60`).bind(ano).all();
-    return (results || []).filter(r => r.membros < MAX_MEMBROS && nomeSeguro(r.nome) !== 'Turma sem nome').slice(0, 30).map(r => ({ nome: r.nome, membros: r.membros, pontos: r.pontos }));
+    const { results } = await env.DB.prepare(`SELECT * FROM (SELECT t.codigo, t.nome, (SELECT COUNT(*) FROM turma_membros m WHERE m.turma = t.codigo) AS membros,
+      (SELECT COUNT(*) FROM turma_membros m WHERE m.turma = t.codigo AND ${VISTO_SQL} > ?) AS ativos FROM turmas t WHERE ${COM_GENTE}
+      AND NOT EXISTS (SELECT 1 FROM turma_membros m WHERE m.turma = t.codigo AND ${MENOR_SQL}))
+      WHERE ativos > 0 AND membros < ? ORDER BY ativos DESC, membros DESC LIMIT 60`).bind(Date.now() - PEDIDO.viva, MAX_MEMBROS).all();
+    return (results || []).filter(r => nomeSeguro(r.nome) !== 'Turma sem nome').slice(0, 30).map(r => ({ nome: r.nome, membros: r.membros, ativos: r.ativos }));
   } catch (e) { return []; }
 }
+// 22/12: pedido com mais de 24 horas sem resposta: qualquer pessoa da Turma (maior de 18) aceita
+const liberado = (em, agora) => em < agora - PEDIDO.todos;
+const listaPedidos = async (env, turma, agora) => (await env.DB.prepare("SELECT id, nome, em FROM turma_pedidos WHERE turma = ? AND estado = 'aberto' AND em > ? ORDER BY em LIMIT 20").bind(turma, agora - PEDIDO.vence).all()).results || [];
+const pedidoVista = r => ({ id: r.id, nome: nomeOfensivo(r.nome) ? 'Jogador' : r.nome, em: r.em, vence: r.em + PEDIDO.vence });
 // o que vai no resumo: para quem decide, os pedidos e as chaves de quem está na Turma; para quem não tem Turma, o pedido e as Turmas
 async function pedidosNoResumo(env, ap, t, turma, out) {
   try {
@@ -528,15 +538,16 @@ async function pedidosNoResumo(env, ap, t, turma, out) {
       const d = await decisor(env, t);
       turma.decide = !!(d && d.aparelho === ap); turma.quemDecide = d ? d.nome : null;
       if (turma.decide) {
-        const { results } = await env.DB.prepare("SELECT id, nome, em FROM turma_pedidos WHERE turma = ? AND estado = 'aberto' AND em > ? ORDER BY em LIMIT 20").bind(t.codigo, Date.now() - PEDIDO.vence).all();
-        turma.pedidos = (results || []).map(r => ({ id: r.id, nome: nomeOfensivo(r.nome) ? 'Jogador' : r.nome, em: r.em, vence: r.em + PEDIDO.vence }));
+        turma.pedidos = (await listaPedidos(env, t.codigo, Date.now())).map(pedidoVista);
         const { results: ms } = await env.DB.prepare('SELECT aparelho FROM turma_membros WHERE turma = ? ORDER BY entrou LIMIT ?').bind(t.codigo, MAX_MEMBROS).all();
         turma.membrosK = []; for (const m of ms || []) turma.membrosK.push(m.aparelho === ap ? null : await chaveMembro(m.aparelho));
+      } else if (!(await ehMenor(env, ap))) {   // 22/12: passou de 24 horas sem resposta: aparece para todo mundo da Turma
+        const agora = Date.now(); turma.pedidos = (await listaPedidos(env, t.codigo, agora)).filter(r => liberado(r.em, agora)).map(pedidoVista);
       }
     } else if (idOk(ap)) {
       const p = await pedidoAberto(env, ap);
       out.pedido = p ? { turma: nomeSeguro(p.nome), em: p.em, vence: p.em + PEDIDO.vence } : null;
-      out.abertas = await abertas(env, edicao(env).ano);
+      out.abertas = await abertas(env);
     }
   } catch (e) {}
 }
@@ -566,6 +577,21 @@ export async function pedir(req, env, origin, h) {
   try { const d = await decisor(env, t); if (d) await pushPara(env, d.aparelho, `tp:${id}:dec`, { titulo: `${nome} quer entrar na ${nomeT(nomeSeguro(t.nome))}`, texto: 'Toque para aceitar ou recusar. O pedido vence em 3 dias.', url: '/?abrir=turma' }); } catch (e) {}
   return h.json(await resumo(env, b.aparelho), 200, origin);
 }
+// 22/12: 24 horas sem resposta: um aviso para quem é da Turma e abriu o app nos últimos 14 dias (menos quem decide, que já recebeu).
+// Sai nas rodadas das 9h às 19h (Manaus), uma vez por pedido
+export async function avisosPedidos(env, agora) {
+  agora = agora || Date.now(); const hr = new Date(agora - MANAUS).getUTCHours(); if (hr < 9 || hr >= 20) return [];
+  const { results } = await env.DB.prepare("SELECT p.id, p.turma, p.nome, p.em, t.nome AS tn, t.criador FROM turma_pedidos p JOIN turmas t ON t.codigo = p.turma WHERE p.estado = 'aberto' AND p.em > ? AND p.em < ? ORDER BY p.em LIMIT 20")
+    .bind(agora - PEDIDO.vence, agora - PEDIDO.todos).all();
+  const out = [];
+  for (const p of results || []) {
+    const d = await decisor(env, { codigo: p.turma, criador: p.criador });
+    const { results: ms } = await env.DB.prepare(`SELECT m.aparelho FROM turma_membros m WHERE m.turma = ? AND NOT ${MENOR_SQL} AND ${VISTO_SQL} > ? LIMIT ?`).bind(p.turma, agora - PEDIDO.inativo, MAX_MEMBROS).all();
+    const aps = (ms || []).map(x => x.aparelho).filter(a => !d || a !== d.aparelho); if (!aps.length) continue;
+    out.push({ chave: `tp:${p.id}:todos`, para: { aparelhos: aps }, msg: { titulo: `${nomeOfensivo(p.nome) ? 'Um jogador' : p.nome} quer entrar na ${nomeT(nomeSeguro(p.tn))}`, texto: 'O pedido está sem resposta desde ontem. Qualquer pessoa da Turma pode aceitar.', url: '/?abrir=turma' } });
+  }
+  return out;
+}
 // POST /turma/pedido/cancelar {aparelho}
 export async function cancelarPedido(req, env, origin, h) {
   let b; try { b = await req.json(); } catch (e) { return h.json({ erro: 'formato' }, 400, origin); }
@@ -579,10 +605,11 @@ export async function responderPedido(req, env, origin, h) {
   if (!idOk(b.aparelho) || !Number.isInteger(Number(b.id))) return h.json({ erro: 'formato' }, 400, origin);
   if (await bloqueado(env, b.aparelho)) return h.json({ erro: 'bloqueado' }, 403, origin);
   const t = await turmaDoAparelho(env, b.aparelho); if (!t) return h.json({ erro: 'sem-turma' }, 404, origin);
-  const d = await decisor(env, t); if (!d || d.aparelho !== b.aparelho) return h.json({ erro: 'so-quem-decide' }, 403, origin);
-  const agora = Date.now();
+  const d = await decisor(env, t), agora = Date.now(), decide = !!d && d.aparelho === b.aparelho;
+  if (!decide && (!b.aceitar || await ehMenor(env, b.aparelho))) return h.json({ erro: 'so-quem-decide' }, 403, origin);   // recusar, só quem decide
   const p = await env.DB.prepare("SELECT id, aparelho, nome, em FROM turma_pedidos WHERE id = ? AND turma = ? AND estado = 'aberto' AND em > ?").bind(Number(b.id), t.codigo, agora - PEDIDO.vence).first();
   if (!p) return h.json(Object.assign(await resumo(env, b.aparelho), { aviso: 'pedido-fechado' }), 200, origin);
+  if (!decide && !liberado(p.em, agora)) return h.json({ erro: 'so-quem-decide' }, 403, origin);   // 22/12
   const nomeTu = nomeT(nomeSeguro(t.nome));
   if (b.aceitar) {
     const ja = await turmaDoAparelho(env, p.aparelho);
@@ -592,7 +619,7 @@ export async function responderPedido(req, env, origin, h) {
     await env.DB.prepare('INSERT INTO turma_membros (aparelho, turma, nome, entrou) VALUES (?, ?, ?, ?)').bind(p.aparelho, t.codigo, apelidoOk(p.nome), agora).run();
     await env.DB.prepare("UPDATE turma_pedidos SET estado = 'aceito', decidido = ? WHERE id = ?").bind(agora, p.id).run();
     try { await env.DB.prepare('DELETE FROM turma_fora WHERE turma = ? AND aparelho = ?').bind(t.codigo, p.aparelho).run(); } catch (e) {}
-    try { await pushPara(env, p.aparelho, `tp:${p.id}:res`, { titulo: `Você entrou na ${nomeTu}!`, texto: 'Seu pedido foi aceito. Agora é jogar com a Turma e somar pontos no Desafio das Confrarias.', url: '/?abrir=turma' }); } catch (e) {}
+    try { await pushPara(env, p.aparelho, `tp:${p.id}:res`, { titulo: `Você entrou na ${nomeTu}!`, texto: edicao(env).aberto ? 'Seu pedido foi aceito. Agora é jogar com a Turma e somar pontos no Desafio das Confrarias.' : 'Seu pedido foi aceito. Agora é jogar com a Turma.', url: '/?abrir=turma' }); } catch (e) {}
   } else {
     await env.DB.prepare("UPDATE turma_pedidos SET estado = 'recusado', decidido = ? WHERE id = ?").bind(agora, p.id).run();
     try { await pushPara(env, p.aparelho, `tp:${p.id}:res`, { titulo: 'Seu pedido de Turma', texto: `Desta vez a ${nomeTu} não aceitou. Tem outras Turmas esperando por você: toque para ver.`, url: '/?abrir=turma' }); } catch (e) {}
