@@ -184,6 +184,24 @@ export async function rankingTodo(env, origin, h) {
   let l = []; try { l = await rankingLinhas(env, e, 1000); } catch (er) {}
   return h.json({ ano: e.ano, aberto: e.aberto, total: l.length, ranking: l }, 200, origin);
 }
+// 21/12 (dono: "terminou e não teve nenhuma divulgação boa do campeão"): os números do Desafio que acabou, para a folha da
+// campeã no app: vitórias que valeram ponto, quantas pessoas pontuaram e os 3 que mais pontuaram pela campeã (só o apelido;
+// quem pediu para não aparecer no ranking fica de fora). Não muda mais: guarda por 10 minutos
+let FINAL_G = { ano: 0, em: 0, v: null };
+async function finalDesafio(env, e, campea) {
+  if (!e.depois || !campea) return null;
+  if (FINAL_G.v && FINAL_G.ano === e.ano && Date.now() - FINAL_G.em < 600000) return FINAL_G.v;
+  const n = await env.DB.prepare('SELECT (SELECT COALESCE(SUM(n), 0) FROM desafio_jogos WHERE edicao = ?) AS vitorias, (SELECT COUNT(*) FROM desafio_membros WHERE edicao = ? AND pontos > 0) AS pessoas').bind(e.ano, e.ano).first();
+  let craques = [];
+  try {
+    const { results } = await env.DB.prepare(`SELECT m.nome AS nome, d.pontos AS pontos FROM desafio_membros d JOIN turma_membros m ON m.aparelho = d.aparelho AND m.turma = d.turma
+      WHERE d.edicao = ? AND d.turma = ? AND d.pontos > 0 AND NOT EXISTS (SELECT 1 FROM ranking_fora f WHERE f.aparelho = d.aparelho) AND NOT EXISTS (SELECT 1 FROM bloqueios b WHERE b.aparelho = d.aparelho)
+      ORDER BY d.pontos DESC, d.ultimo ASC LIMIT 3`).bind(e.ano, campea.codigo).all();
+    craques = (results || []).filter(r => r.nome && !nomeOfensivo(r.nome)).map(r => ({ nome: r.nome, pontos: r.pontos }));
+  } catch (er) {}
+  FINAL_G = { ano: e.ano, em: Date.now(), v: { vitorias: (n && n.vitorias) || 0, pessoas: (n && n.pessoas) || 0, craques } };
+  return FINAL_G.v;
+}
 async function resumo(env, ap) {
   try { await fecharDesafio(env); } catch (e) {}
   const e = edicao(env);
@@ -199,6 +217,7 @@ async function resumo(env, ap) {
     campea: campea ? { nome: campea.nome, ano: campea.ano, ate: campea.ate } : null,
     total, ranking: rk.slice(0, 10).map(linha),
     campeas: campeas.filter(c => c.nome).map(c => ({ ano: c.edicao, nome: nomeSeguro(c.nome), pontos: c.pontos })) };
+  if (e.depois) { try { desafio.final = await finalDesafio(env, e, campea); } catch (er) {} }   // 21/12
   let turma = null;
   if (idOk(ap)) {
     const t = await turmaDoAparelho(env, ap);
@@ -394,8 +413,25 @@ const DIVULGA = {
   '2026-11-11': { titulo: 'Desafio das Confrarias: monte a sua Turma!', texto: 'Junte os amigos, desafie as outras Turmas de Manaus e leve a estrela de campeã. Os confrontos agora passam ao vivo na Calçada. Vale até 20/12.', url: '/?abrir=turma' },
   '2026-11-28': { titulo: 'Sua Turma já está no Desafio?', texto: 'Faltam 3 semanas para o fim do Desafio das Confrarias. Cada vitória online contra outra Turma vale ponto. Monte a sua e chame a turma.', url: '/?abrir=turma' }
 };
+// 21/12 (dono): acabou: a notícia da campeã, das 10h às 20h, nos 3 dias depois do fim (cada pessoa recebe uma vez). Quem
+// venceu recebe o seu; para todo mundo, também fica no sino do app
+async function avisosCampea(env, e) {
+  const h = new Date(e.agora - MANAUS).getUTCHours();
+  if (e.agora - e.fim >= 3 * 86400000 || h < 10 || h >= 20) return [];
+  await fecharDesafio(env, e.agora);
+  const c = await campeaAtual(env, e); if (!c || c.ano !== e.ano) return [];
+  const [a, b] = await ranking(env, e.ano, 2); if (!a || a.codigo !== c.codigo) return [];
+  const { results } = await env.DB.prepare('SELECT aparelho FROM desafio_campeas_membros WHERE edicao = ? LIMIT 60').bind(e.ano).all();
+  const aps = (results || []).map(r => r.aparelho), dif = b ? a.pontos - b.pontos : 0, url = '/?abrir=campea';
+  const out = [{ chave: `ds:${e.ano}:campea`, para: 'todos', menos: aps, caixa: true, msg: { titulo: 'O Desafio das Confrarias tem campeã!',
+    texto: `A ${nomeT(c.nome)} venceu com ${a.pontos} pontos${dif > 0 && dif <= 60 ? `, ${dif} a mais que a segunda colocada` : ''}. Veja o pódio e o ranking final.`, url } }];
+  if (aps.length) out.unshift({ chave: `ds:${e.ano}:campea-dela`, para: { aparelhos: aps }, msg: { titulo: 'Vocês são os campeões do Desafio!',
+    texto: `A ${nomeT(c.nome)} venceu com ${a.pontos} pontos. O brasão dourado, o selo e a Mesa da Campeã já são de vocês.`, url } });
+  return out;
+}
 export async function avisosDesafio(env, agora) {
-  const e = edicao(env, agora); if (!e.aberto) return [];
+  const e = edicao(env, agora); if (e.depois) return await avisosCampea(env, e);
+  if (!e.aberto) return [];
   const d = new Date(e.agora - MANAUS), dia = d.toISOString().slice(0, 10), h = d.getUTCHours();
   const dd = n => `${e.ano}-12-${String(n).padStart(2, '0')}`;
   // 10/11 (pedido do dono: "vamos divulgar mais o Desafio"): chamada para todo mundo, com guarda na caixa de mensagens

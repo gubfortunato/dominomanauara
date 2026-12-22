@@ -434,3 +434,6 @@ UPDATE caixa SET titulo = SUBSTR(titulo, 1, LENGTH(titulo) - LENGTH(' é o Rei d
 CREATE TABLE IF NOT EXISTS natal_presente (aparelho TEXT PRIMARY KEY, via TEXT NOT NULL, padrinho TEXT, padrinho_nome TEXT, ate_antes INTEGER, ate INTEGER NOT NULL, em INTEGER NOT NULL);
 CREATE INDEX IF NOT EXISTS natal_presente_pad ON natal_presente (padrinho);
 CREATE TABLE IF NOT EXISTS natal_convite (codigo TEXT PRIMARY KEY, aparelho TEXT NOT NULL UNIQUE, nome TEXT, tipo TEXT NOT NULL, em INTEGER NOT NULL);
+-- 21/12 (auditoria: "o sino diz 30 segundos e o botão mostra 45"; "10 partidas no Intervalo"): as dicas já guardadas no sino com o número antigo
+UPDATE caixa SET texto = replace(texto, 'Quem não tocar em 30 segundos', 'Quem não tocar em 45 segundos') WHERE texto LIKE '%Quem não tocar em 30 segundos%';
+UPDATE caixa SET texto = replace(texto, 'ganha 10 partidas à parte', 'ganha 5 partidas à parte') WHERE texto LIKE '%ganha 10 partidas à parte%';

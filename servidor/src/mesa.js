@@ -2070,7 +2070,7 @@ export class Mesa {
   }
   // Ranking (3.29): quem estava em cada cadeira quando a partida começou (só conta quem jogou a partida inteira)
   inicioDePartida() {
-    const m = this.m; delete m.cotaFim; m.naPartida = m.cad.map(c => c && !c.bot && c.id ? c.id : null); m.sxG = [0, 0, 0, 0]; m.sxC = [0, 0, 0, 0];   // 13/11 (17/11: carroças)
+    const m = this.m; delete m.cotaFim; delete m.evFim; m.naPartida = m.cad.map(c => c && !c.bot && c.id ? c.id : null); m.sxG = [0, 0, 0, 0]; m.sxC = [0, 0, 0, 0];   // 13/11 (17/11: carroças)
     m.naPartidaInfo = m.cad.map(c => c && !c.bot && c.id ? { nome: c.nome, av: c.av || null, nv: c.nv || 1, menor: !!c.menor } : null);   // 10/11: para quem abandonar
   }
   async contarRanking() {
@@ -2086,6 +2086,10 @@ export class Mesa {
     if (quem.length && hhValendo(this.env)) { try { await anotarHH(this.env, m, quem); } catch (e) {} }   // 16/12: Placar do Happy Hour
     if (quem.length && sabadoValendo(this.env)) { try { await anotarSabado(this.env, m, quem); } catch (e) {} }   // 17/11: Sábado dos Torneios
     if (quem.length && !m.publica && quartaValendo(this.env)) { try { await anotarQuarta(this.env, m, quem); } catch (e) {} }   // 13/11: Duplas da Quarta
+    // 21/12 (auditoria): o fim da partida diz a cada um em que placar do evento ela entrou (menor de 18 não entra em placar)
+    const ev = segundaValendo(this.env) ? 'Placar da Segunda' : intervaloValendo(this.env) ? 'Placar do Intervalo' : hhValendo(this.env) ? 'Placar do Happy Hour' : sextaValendo(this.env) ? 'Placar da Sexta'
+      : sabadoValendo(this.env) ? 'Sábado dos Torneios' : null;   // na Quarta, o placar é das duplas de parceiros
+    if (ev) m.evFim = m.cad.map(c => c && quem.some(q => q.id === c.id && !q.menor) ? ev : null);
     if (quem.length >= 2 && !m.publica) { try { await anotarDuelo(this.env, m.codigo, quem); } catch (e) {} }   // 25/11: o placar do Duelo entre sócios
     // 10/11: quem abandonou a partida perde como se tivesse perdido para pessoas; na mesa rápida, conta para a trava do dia
     const sairam = quemAbandonou(m);
@@ -2235,6 +2239,7 @@ export class Mesa {
       cad: m.cad.map((c, p) => c ? { nome: c.nome, av: c.av, bairro: c.bot || !id ? null : c.bairro || null, bot: !!c.bot, saiu: !!c.saiu, apoiador: !!c.apoiador && !c.saiu, f: !!c.f && !c.bot || undefined, rei: !!c.rei && !c.saiu && !c.bot, campeao: !!c.campeao && !c.saiu && !c.bot, campea: !!c.campea && !c.saiu && !c.bot, dourada: !!c.dourada && !c.saiu && !c.bot, sabado: !!c.sabado && !c.saiu && !c.bot, doador: c.saiu ? 0 : (c.doador || 0), foto: c.saiu || c.bot || c.menor ? null : (c.foto || null), turma: c.bot ? null : (c.turma || null), nv: c.nv || 1, est: c.bot ? null : (c.est || null), on: c.bot ? true : this.conectado(p), sub: !!(c.bot && c.lugarDe) } : null),   // 28/10: sub = robô no lugar de quem saiu (etiqueta "robô")
       robo: minha >= 0 && m.robo ? { mao: !!m.robo.mao[minha], partida: !!m.robo.partida[minha] } : { mao: false, partida: false },
       cotaFim: minha >= 0 && m.cotaFim ? m.cotaFim[minha] || null : null,   // 21/12
+      evFim: minha >= 0 && m.evFim && G && G.phase === 'handEnd' ? m.evFim[minha] || undefined : undefined,   // 21/12
       parceiroSaiu: minha >= 0 && this.parceiroSaiu(minha),   // 15/12: a derrota não conta pra quem ficou
       noMeio: minha >= 0 && m.fase === 'jogo' && !!m.naPartida && !!id && m.naPartida[minha] !== id,   // 08/12 (auditoria): entrou no meio, a partida não conta no ranking
       tempos: minha >= 0 && m.tempos ? m.tempos[minha] || 0 : 0, tolerado: TEMPO_TOLERADO, seguidos: minha >= 0 && m.seguidos ? m.seguidos[minha] || 0 : 0, seguidosMax: TEMPO_SEGUIDOS,   // 03/11

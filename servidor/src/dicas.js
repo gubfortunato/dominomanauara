@@ -14,7 +14,7 @@ export const DICAS = [
   { t: 'Revanche!', x: 'No fim da partida online, toque em Revanche e jogue de novo com a mesma turma. Quem não tocar em 45 segundos sai da mesa e alguém da turma do bairro senta no lugar.', u: '/?abrir=calcada' },
   { t: 'Mesa Básica na sua cor', x: 'Sócio tem a Mesa Básica: escolha entre 12 cores. Na mesa online que você criar, a turma toda joga na sua cor.', u: socio('mesas') },
   { t: 'Arrume a mão do seu jeito', x: 'Segure uma pedra e arraste pro lado: as outras abrem espaço. Dá pra arrumar até fora da sua vez, enquanto a turma joga.', u: '/' },
-  { t: 'Segunda é de Lei', x: 'Toda segunda, das 20h às 23h, cada partida online conta no Placar da Segunda: partidas, vitórias e galos. Começa a semana na calçada!', u: '/?abrir=calcada' },
+  { t: 'Segunda é de Lei', x: 'Toda segunda, das 20h às 23h, cada partida online conta no Placar da Segunda: partidas, vitórias e galos. Começa a semana na calçada!', u: '/?abrir=ranking' },
   { t: 'A carteira do Sócio da Calçada', x: 'Sócio tem carteira com número e foto, guardada no Perfil. Mostre pra turma no WhatsApp ou no Instagram!', u: socio('carteira') },
   { t: 'Pedra do seu jeito', x: 'Sócio monta a própria pedra: escolha a cor da pedra e a das bolinhas, qualquer cor. Fica em Personalizar › Pedras.', u: socio('pedras') },
   { t: 'Missões do dia', x: 'Todo dia tem 3 missões novas e o Desafio do dia. Cada uma dá moral pra subir de nível, e quem completa 3, 7 e 15 dias ganha comida pro avatar.', u: '/' },
