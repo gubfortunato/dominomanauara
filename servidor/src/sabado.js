@@ -30,6 +30,7 @@ export function temaDoSabado(dia) {
 }
 // sábado sem Copa dos Sócios no ar (no fim de semana da Copa, o sábado é dela)
 const semCopa = t => { try { return !copaAgora(t).ativa; } catch (e) { return true; } };
+export const torneioDeHoje = env => temaDoSabado(diaM(Number(env && env.COPA_AGORA) || Date.now())).nome;   // 21/12: o evento leva o nome do torneio da semana
 export function sabadoAgora(t) { t = t || Date.now(); const d = manaus(t), h = d.getUTCHours(); return d.getUTCDay() === 6 && h >= SABADO_HORA.inicio && h < SABADO_HORA.fim && semCopa(t); }
 // SABADO_TESTE = '1' liga o torneio agora (só no teste local); COPA_AGORA muda a hora (testes)
 export const sabadoValendo = env => (env && env.SABADO_TESTE === '1') || sabadoAgora(Number(env && env.COPA_AGORA) || Date.now());
@@ -122,7 +123,7 @@ export async function avisosSabado(env, agora) {
   const d = manaus(agora), h = d.getUTCHours(), dia = diaM(agora), out = [];
   if (d.getUTCDay() === 6 && (h === 10 || h === 11) && semCopa(agora)) {
     const t = temaDoSabado(dia);
-    out.push({ chave: `sb:${dia}`, msg: { titulo: `Hoje é Sábado dos Torneios: ${t.nome}!`, texto: `Das 10h às 17h, toda partida online conta: vitória vale 3 e ${t.regra}. O sócio mais bem colocado vira o Campeão do Sábado.`, url: '/?abrir=ranking' }, para: 'todos', caixa: false });
+    out.push({ chave: `sb:${dia}`, msg: { titulo: `Hoje tem o ${t.nome}!`, texto: `Das 10h às 17h, toda partida online conta: vitória vale 3 e ${t.regra}. O sócio mais bem colocado vira o Campeão do Sábado.`, url: '/?abrir=ranking' }, para: 'todos', caixa: false });
   }
   if (d.getUTCDay() === 0 && h >= 9 && h < 12) {
     const ontem = diaM(agora - DIA);

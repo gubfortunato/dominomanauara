@@ -24,7 +24,7 @@ import { pesosRobo } from './robo.js';   // 13/11: robô treinado toda noite
 import { segundaValendo, anotarSegunda } from './segunda.js';
 import { intervaloValendo, anotarIntervalo, INTERVALO_ALVO } from './intervalo.js';   // 01/12: Intervalo da Facul
 import { hhValendo, anotarHH } from './hh.js';   // 16/12: Placar do Happy Hour
-import { sabadoValendo, anotarSabado, campeaoDoSabado } from './sabado.js';   // 17/11: Sábado dos Torneios   // 17/11: Segunda é de Lei
+import { sabadoValendo, anotarSabado, campeaoDoSabado, torneioDeHoje } from './sabado.js';   // 17/11: Sábado dos Torneios   // 17/11: Segunda é de Lei
 import { sextaValendo, anotarSexta } from './sexta.js';
 import { QUINTA, quintaValendo, chaveDupla, quintaAlarme, quintaEntrar, quintaStatus, quintaSair, quintaResultado, quintaFechou, quintaTurma } from './quinta.js';   // 08/12: Quinta das Duplas   // 13/11: Placar da Sexta   // 12/11: Quarta dos Amigos
 // 3.38.2: na Calçada, apelido que o filtro passou a barrar (de quem entrou antes) aparece como "Jogador"
@@ -2088,7 +2088,7 @@ export class Mesa {
     if (quem.length && !m.publica && quartaValendo(this.env)) { try { await anotarQuarta(this.env, m, quem); } catch (e) {} }   // 13/11: Duplas da Quarta
     // 21/12 (auditoria): o fim da partida diz a cada um em que placar do evento ela entrou (menor de 18 não entra em placar)
     const ev = segundaValendo(this.env) ? 'Placar da Segunda' : intervaloValendo(this.env) ? 'Placar do Intervalo' : hhValendo(this.env) ? 'Placar do Happy Hour' : sextaValendo(this.env) ? 'Placar da Sexta'
-      : sabadoValendo(this.env) ? 'Sábado dos Torneios' : null;   // na Quarta, o placar é das duplas de parceiros
+      : sabadoValendo(this.env) ? torneioDeHoje(this.env) : null;   // na Quarta, o placar é das duplas de parceiros
     if (ev) m.evFim = m.cad.map(c => c && quem.some(q => q.id === c.id && !q.menor) ? ev : null);
     if (quem.length >= 2 && !m.publica) { try { await anotarDuelo(this.env, m.codigo, quem); } catch (e) {} }   // 25/11: o placar do Duelo entre sócios
     // 10/11: quem abandonou a partida perde como se tivesse perdido para pessoas; na mesa rápida, conta para a trava do dia
