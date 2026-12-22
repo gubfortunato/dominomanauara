@@ -445,3 +445,5 @@ CREATE INDEX IF NOT EXISTS pagadores_pessoa ON pagadores (pessoa);
 CREATE TABLE IF NOT EXISTS apelidos_hist (aparelho TEXT NOT NULL, nome TEXT NOT NULL, em INTEGER NOT NULL, PRIMARY KEY (aparelho, nome));
 CREATE TABLE IF NOT EXISTS codigos_unidos (codigo TEXT NOT NULL, de TEXT NOT NULL, para TEXT NOT NULL, codigo_novo TEXT, pedido TEXT, em INTEGER NOT NULL);
 INSERT OR IGNORE INTO apelidos_hist (aparelho, nome, em) SELECT aparelho, nome, em FROM jogadores_nome WHERE nome IS NOT NULL AND nome <> '';
+-- 21/12 (dono): a Quinta das Duplas nova (na mesa rápida, sem fila): as duplas de gente com mais vitórias juntas na noite
+CREATE TABLE IF NOT EXISTS quinta_duplas (dia TEXT NOT NULL, chave TEXT NOT NULL, a TEXT, b TEXT, nome_a TEXT, nome_b TEXT, partidas INTEGER NOT NULL DEFAULT 0, vitorias INTEGER NOT NULL DEFAULT 0, reais INTEGER NOT NULL DEFAULT 0, galos INTEGER NOT NULL DEFAULT 0, em INTEGER, PRIMARY KEY (dia, chave));

@@ -1,3 +1,36 @@
+// 21/12 (dono: "as pessoas não entenderam a ideia e ninguém jogou"; "a fila de espera demorava e não saía jogo, o parceiro desistia";
+// "a ideia é o jogador chamar seu amigo e parceiro de costume para jogarem juntos contra outras duplas reais ou contra os robôs"):
+// a QUINTA DAS DUPLAS agora é na mesa rápida, sem fila. Quinta, das 20h às 23h (Manaus):
+// - A pessoa chama o parceiro (a sala da dupla); quando ele senta, os dois vão juntos para uma mesa. Se tem uma dupla (ou alguém)
+//   esperando ou na 1ª mão contra a turma do bairro, sentam do outro lado; senão, a turma completa a mesa em poucos segundos.
+// - A cada partida nova, a dupla que está jogando contra a turma do bairro vai para a mesa de outra dupla, se tiver (mesa.js).
+// - Quem está sozinho entra na mesa rápida e senta de parceiro de quem chegou antes dele.
+// - Partida até 100 (vale no ranking como as de 200) e, para quem não é sócio, 5 partidas à parte, como no Intervalo da Facul.
+// - Placar da Quinta: as duplas de gente com mais vitórias juntas (contra gente ou contra a turma; o desempate é a vitória contra
+//   outra dupla). Só maiores de 18. Recomeça a cada quinta.
+export const QUINTA_ALVO = 100;
+const diaQ = t => new Date((t || Date.now()) - 4 * 3600000).toISOString().slice(0, 10);
+// fim de partida na mesa rápida da Quinta. Devolve, por cadeira de quem venceu: 'conta' (entrou no placar) ou 'turma' (o parceiro
+// era da turma do bairro, ou não jogou a partida inteira)
+export async function anotarDuplas(env, m, quem, venc) {
+  const dia = diaQ(), agora = Date.now(), por = {}, out = [null, null, null, null];
+  for (const q of quem || []) if (/^[a-z0-9-]{8,40}$/i.test(String(q.id || '')) && !q.menor) por[q.id] = q;
+  for (const w of [0, 1]) {
+    const a = m.cad && m.cad[w], b = m.cad && m.cad[w + 2], qa = a && por[a.id], qb = b && por[b.id], ganhou = w === venc;
+    if (!qa || !qb || qa.id === qb.id) { if (ganhou) { if (qa) out[w] = 'turma'; if (qb) out[w + 2] = 'turma'; } continue; }
+    const [x, y] = [qa, qb].sort((u, v) => (u.id < v.id ? -1 : 1));
+    const reais = ganhou && m.naPartida && m.naPartida[1 - w] && m.naPartida[3 - w] ? 1 : 0;   // do outro lado também era dupla de gente
+    const g = m.sxG ? Math.min(6, (m.sxG[w] || 0) + (m.sxG[w + 2] || 0)) : 0;
+    try {
+      await env.DB.prepare(`INSERT INTO quinta_duplas (dia, chave, a, b, nome_a, nome_b, partidas, vitorias, reais, galos, em) VALUES (?, ?, ?, ?, ?, ?, 1, ?, ?, ?, ?)
+        ON CONFLICT (dia, chave) DO UPDATE SET nome_a = excluded.nome_a, nome_b = excluded.nome_b, partidas = partidas + 1, vitorias = vitorias + excluded.vitorias, reais = reais + excluded.reais, galos = galos + excluded.galos, em = excluded.em`)
+        .bind(dia, x.id + '|' + y.id, x.id, y.id, String(x.nome || '').slice(0, 24), String(y.nome || '').slice(0, 24), ganhou ? 1 : 0, reais, g, agora).run();
+      if (ganhou) out[w] = out[w + 2] = 'conta';
+    } catch (e) {}
+  }
+  return out;
+}
+// ===== o formato antigo (8 a 21/12: fila, melhor de 3, "quem ganha fica na mesa"), DESLIGADO: nenhuma rota chega mais aqui =====
 // 08/12 (pedido do dono, com as regras de referência que ele mandou): QUINTA DAS DUPLAS — toda quinta, das 20h às 23h (Manaus).
 // - Só entra quem está em dupla (a sala da dupla, pelo cartão da Quinta no início). Dupla desafia dupla.
 // - Cada disputa é melhor de 3 partidas de 100 pontos, com as regras de sempre (25 s por jogada; passou, a turma joga por você).
@@ -172,16 +205,21 @@ async function placarAnotar(env, venc, perd, woId, seq) {
       .bind(sem, x.id, x.nome, x.av || null).run();
   }
 }
+// GET /quinta/placar?id= -> as duplas da última quinta (na quinta, das 20h às 23h, ao vivo)
 export async function quintaPlacar(env, id) {
-  const sem = semanaQuinta(), hoje = new Date(Date.now() - MANAUS).toISOString().slice(0, 10);
-  let lista = [], eu = null;
+  const dia = semanaQuinta(), ordem = 'vitorias DESC, reais DESC, galos DESC, partidas ASC, em ASC', meu = idOk(id) ? id : '';
+  let top = [], eu = null;
   try {
-    const r = await env.DB.prepare('SELECT aparelho, nome, av, vitorias, maxseq, seq FROM quinta_placar WHERE semana = ? AND vitorias > 0 ORDER BY vitorias DESC, maxseq DESC, nome LIMIT 15').bind(sem).all();
-    lista = (r.results || []).map((x, i) => ({ pos: i + 1, nome: x.nome, av: x.av, vitorias: x.vitorias, maxseq: x.maxseq, eu: !!id && x.aparelho === id }));
-    if (idOk(id)) {
-      const m = await env.DB.prepare('SELECT vitorias, maxseq, seq, disputas FROM quinta_placar WHERE semana = ? AND aparelho = ?').bind(sem, id).first();
-      if (m) eu = { vitorias: m.vitorias, maxseq: m.maxseq, seq: m.seq, disputas: m.disputas };
+    top = ((await env.DB.prepare(`SELECT a, b, nome_a, nome_b, partidas, vitorias, reais FROM quinta_duplas WHERE dia = ? AND vitorias > 0 ORDER BY ${ordem} LIMIT 10`).bind(dia).all()).results || [])
+      .map(x => ({ nomes: [x.nome_a, x.nome_b], vitorias: x.vitorias, reais: x.reais, partidas: x.partidas, eu: !!meu && (x.a === meu || x.b === meu) }));
+    if (meu) {
+      const r = await env.DB.prepare(`SELECT nome_a, nome_b, a, partidas, vitorias, reais, galos, em FROM quinta_duplas WHERE dia = ? AND (a = ? OR b = ?) AND vitorias > 0 ORDER BY ${ordem} LIMIT 1`).bind(dia, meu, meu).first();
+      if (r) {
+        const n = await env.DB.prepare(`SELECT COUNT(*) AS n FROM quinta_duplas WHERE dia = ?1 AND (vitorias > ?2 OR (vitorias = ?2 AND (reais > ?3 OR (reais = ?3 AND (galos > ?4 OR (galos = ?4 AND (partidas < ?5 OR (partidas = ?5 AND em < ?6))))))))`)
+          .bind(dia, r.vitorias, r.reais, r.galos, r.partidas, r.em).first();
+        eu = { pos: ((n && n.n) || 0) + 1, parceiro: r.a === meu ? r.nome_b : r.nome_a, vitorias: r.vitorias, reais: r.reais };
+      }
     }
-  } catch (e) {}
-  return { semana: sem, hoje: sem === hoje, aoVivo: quintaValendo(env), lista, eu };
+  } catch (e) { top = []; }
+  return { semana: dia, hoje: dia === diaQ(), aoVivo: quintaValendo(env), top, eu, lista: [] };
 }

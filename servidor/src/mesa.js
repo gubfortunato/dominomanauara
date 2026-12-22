@@ -26,7 +26,7 @@ import { intervaloValendo, anotarIntervalo, INTERVALO_ALVO } from './intervalo.j
 import { hhValendo, anotarHH } from './hh.js';   // 16/12: Placar do Happy Hour
 import { sabadoValendo, anotarSabado, campeaoDoSabado, torneioDeHoje } from './sabado.js';   // 17/11: Sábado dos Torneios   // 17/11: Segunda é de Lei
 import { sextaValendo, anotarSexta } from './sexta.js';
-import { QUINTA, quintaValendo, chaveDupla, quintaAlarme, quintaEntrar, quintaStatus, quintaSair, quintaResultado, quintaFechou, quintaTurma } from './quinta.js';   // 08/12: Quinta das Duplas   // 13/11: Placar da Sexta   // 12/11: Quarta dos Amigos
+import { anotarDuplas, QUINTA_ALVO, QUINTA, quintaValendo, chaveDupla, quintaAlarme, quintaEntrar, quintaStatus, quintaSair, quintaResultado, quintaFechou, quintaTurma } from './quinta.js';   // 08/12: Quinta das Duplas   // 13/11: Placar da Sexta   // 12/11: Quarta dos Amigos
 // 3.38.2: na Calçada, apelido que o filtro passou a barrar (de quem entrou antes) aparece como "Jogador"
 const nomeVisivel = c => !c.bot && nomeOfensivo(c.nome) ? 'Jogador' : c.nome;
 
@@ -57,6 +57,7 @@ const TEMPO = {
   largou: 90000,     // 28/10: sem conexão por 1 min e meio no meio do jogo: um robô da turma entra no lugar (com aviso)
   conferir: 60000,   // vez de uma pessoa conectada: confere de novo se ela continua lá
   espera: 20000,     // mesa rápida: espera por mais gente antes de começar com robôs
+  esperaDupla: 12000,   // 21/12: Quinta das Duplas: a dupla de amigos espera pouco por outra dupla; depois, a turma do bairro completa
   cheia: 2500,       // mesa rápida completa: começa logo (dá tempo de ver quem sentou)
   sentaRobo: 5000,   // (mesas abertas antes da troca) faltando 5 s, a turma começa a sentar
   entreRobos: 1300,  // (mesas abertas antes da troca) intervalo entre um robô e outro
@@ -207,14 +208,9 @@ export class Mesa {
     if (url.pathname === '/dupla-avisar' && req.method === 'POST') return this.duplaAvisar(await req.json());
     if (url.pathname === '/fila' && req.method === 'POST') return this.naFila(await req.json());
     // 08/12: Quinta das Duplas (a fila é a Mesa de nome "quinta"; cada mesa da Quinta é uma Mesa com m.quinta)
-    if (url.pathname === '/quinta/entrar' && req.method === 'POST') return Response.json(await quintaEntrar(this, await req.json()));
-    if (url.pathname === '/quinta/status') return Response.json(await quintaStatus(this, url.searchParams.get('id'), url.searchParams.get('jogando') === '1'));
-    if (url.pathname === '/quinta/turma' && req.method === 'POST') return Response.json(await quintaTurma(this, await req.json()));   // 17/12
-    if (url.pathname === '/quinta/sair' && req.method === 'POST') return Response.json(await quintaSair(this, (await req.json()).id));
-    if (url.pathname === '/quinta/resultado' && req.method === 'POST') return Response.json(await quintaResultado(this, await req.json()));
-    if (url.pathname === '/quinta/fechou' && req.method === 'POST') return Response.json(await quintaFechou(this, await req.json()));
-    if (url.pathname === '/quinta/abrir' && req.method === 'POST') return this.quintaAbrir(await req.json());
-    if (url.pathname === '/quinta/desafiantes' && req.method === 'POST') return this.quintaDesafiantes(await req.json());
+    // 21/12: a Quinta nova, sem fila: a dupla senta junta na mesa de outra dupla (ou de quem espera gente)
+    if (url.pathname === '/reservar-par' && req.method === 'POST') return this.reservarPar(await req.json());
+    if (url.pathname === '/fila/juntar' && req.method === 'POST') return Response.json(await this.juntarDuplas(await req.json()));
     if (url.pathname === '/fila/status') return Response.json(await this.statusFila());
     if (url.pathname === '/fila/ver') return Response.json(await this.mesaPeloVer(url.searchParams.get('t')));   // 10/11
     if (url.pathname === '/fila/vivo') return Response.json(await this.mesasAoVivo(!!url.searchParams.get('todas')));
@@ -253,6 +249,17 @@ export class Mesa {
   // 25/11 (pedido do dono): mesa rápida com confronto do Desafio das Confrarias rolando: ninguém senta no meio da partida
   fechadaConfronto() { const m = this.m; return !!(m && m.publica && m.fase === 'jogo' && m.G && edicao(this.env).aberto && this.confronto()); }
   jaJa() { return Math.min(this.T.espera, 5000); }   // 25/11: "jogar agora": a mesa rápida começa em até 5 s
+  // 21/12: Quinta das Duplas na mesa rápida
+  naQuinta() { return !!(this.m && this.m.publica && !this.m.quinta && quintaValendo(this.env)); }
+  ehGente(k) { const c = this.m.cad[k]; return !!(c && !c.bot && !c.saiu && c.id); }
+  // o lado w (cadeiras w e w+2) está vazio ou com a turma do bairro, sem cadeira prometida nem guardada para ninguém
+  ladoLivre(w) {
+    const m = this.m, gd = m.guarda && m.guarda.ate > Date.now() ? m.guarda.p : -1;
+    return [w, w + 2].every(k => (!m.cad[k] || (m.cad[k].bot && !m.cad[k].lugarDe)) && !this.reservada(k) && k !== gd);
+  }
+  // quem senta entre uma partida e outra não precisa tocar em Revanche para ficar
+  jaPronto(p) { const m = this.m; if (m.prontosSeq !== m.seq) { m.prontosSeq = m.seq; m.prontos = []; } if (!m.prontos.includes(p)) m.prontos.push(p); }
+  primeiraMao() { const G = this.m && this.m.G; return !!G && ((G.handNo || 1) <= 1 || this.entrePartidas()); }
   entrePartidas() { const G = this.m && this.m.G; return !!(G && G.phase === 'handEnd' && G.result && G.result.matchWinner != null); }
   viva() { return this.m && this.m.ultimo > Date.now() - VIDA ? this.m : null; }
 
@@ -266,10 +273,11 @@ export class Mesa {
     const agora = Date.now();
     this.m = { codigo: limpa(b.codigo, 5), criada: agora, ultimo: agora, fase: 'espera', seq: 0, dono: quem.id,
       cad: [quem, null, null, null], G: null, proximo: null, turnoDesde: agora, porRobo: null,
-      publica: !!b.publica, daSocio: !b.publica && !!b.apoiador, paraDupla: (!b.publica && b.paraDupla) ? (b.paraDupla === 'quinta' ? 'quinta' : true) : undefined, vs: !b.publica && b.desafio ? limpa(b.desafio, 40) : null, iniciaEm: b.publica ? agora + (b.agora ? this.jaJa() : this.T.espera) : null, tema: sortearTema(null, !b.publica && limitesValem(this.env) && !b.apoiador ? temasGratis() : null), temaSorteado: true };   // 28/10
+      publica: !!b.publica, daSocio: !b.publica && !!b.apoiador, paraDupla: (!b.publica && b.paraDupla) ? true : undefined, vs: !b.publica && b.desafio ? limpa(b.desafio, 40) : null, iniciaEm: b.publica ? agora + (b.agora ? this.jaJa() : this.T.espera) : null, tema: sortearTema(null, !b.publica && limitesValem(this.env) && !b.apoiador ? temasGratis() : null), temaSorteado: true };   // 28/10
     // 08/12 (dono, sugestão de jogador: "eu e meu irmão queremos jogar juntos contra outras duplas"): dupla na mesa rápida. Quem
     // criou senta na cadeira 0 e a da frente (2) fica guardada para o parceiro por 1 minuto; as outras duas são de quem chegar
     if (this.m.publica && /^[a-z0-9-]{8,40}$/i.test(String(b.duplaCom || '')) && String(b.duplaCom) !== quem.id) this.m.guarda = { p: 2, id: String(b.duplaCom), ate: agora + 60000 };
+    if (this.m.guarda && quintaValendo(this.env)) this.m.iniciaEm = agora + this.T.esperaDupla;   // 21/12
     if (this.m.publica) this.m.chegadas = this.sortearChegadas(this.m.iniciaEm);
     if (this.m.publica) this.agendar();
     this.papo = []; this.denunciadas = new Set(); await this.ctx.storage.delete('papo');   // 3.42: mesa nova, papo novo
@@ -324,6 +332,11 @@ export class Mesa {
         if (r.status === 200) return fim(b.dupla, false);
       }
     }
+    // 21/12: na Quinta, a dupla de amigos senta do outro lado de quem já está esperando (ou na 1ª mão contra a turma do bairro)
+    if (b.duplaCom && Array.isArray(b.duplaPess) && quintaValendo(this.env)) {
+      const par = await this.acharPar({ pess: b.duplaPess });
+      if (par.codigo) return fim(par.codigo, false);
+    }
     const fases = b.nova ? [] : ['espera', 'jogo'], cands = [];
     for (const x of l) for (const so of fases) cands.push({ x, so });
     cands.sort((a, c) => gente(c.x) - gente(a.x) || fases.indexOf(a.so) - fases.indexOf(c.so));
@@ -347,6 +360,25 @@ export class Mesa {
       if (r.status === 400) return Response.json({ erro: 'dados' }, { status: 400 });
     }
     return Response.json({ erro: 'tente-de-novo' }, { status: 503 });
+  }
+  // 21/12: Quinta das Duplas: acha uma mesa em que a dupla cabe junta, do outro lado de gente. b.soDupla: só se do outro lado
+  // tiver uma dupla inteira (é o caso da dupla que já joga contra a turma do bairro e pode trocar de mesa entre uma partida e outra)
+  juntarDuplas(b) {
+    const vez = (this.filaVez || Promise.resolve()).then(() => this.acharPar(b));
+    this.filaVez = vez.catch(() => {});
+    return vez.catch(() => ({ codigo: null }));
+  }
+  async acharPar(b) {
+    const q = await this.quadro(), agora = Date.now(), acabaram = this.acabaram || new Set();
+    const l = [...q.values()].filter(x => { const j = x.resumo; return x.codigo !== b.codigo && !acabaram.has(x.codigo) && j && j.publica && j.dl && (b.soDupla ? j.dl === 2 : true) && agora - x.t < QUADRO.validade && (j.fase === 'espera' || j.mao1); });
+    l.sort((a, c) => c.resumo.dl - a.resumo.dl || (c.resumo.humanos || 0) - (a.resumo.humanos || 0) || c.t - a.t);
+    for (const x of l.slice(0, 8)) {
+      try {
+        const r = await this.env.MESA.get(this.env.MESA.idFromName(x.codigo)).fetch('https://mesa/reservar-par', { method: 'POST', body: JSON.stringify({ pess: b.pess, soDupla: b.soDupla ? 1 : undefined }) });
+        if (r.status === 200) return { codigo: x.codigo };
+      } catch (e) {}
+    }
+    return { codigo: null };
   }
   // Quantas pessoas estão numa mesa rápida com lugar sobrando (esperando gente ou jogando com robô).
   // Só números, sem nome de ninguém; guardado por alguns segundos para não acordar as mesas a cada pergunta.
@@ -442,12 +474,58 @@ export class Mesa {
     return { fase: m.fase, publica: !!m.publica, humanos: m.cad.filter(c => c && !c.bot).length,
       livres: m.cad.filter((c, k) => !c || (c.bot && !c.saiu && !this.reservada(k))).length,
       mao1: m.fase === 'jogo' && !!m.G && ((m.G.handNo || 1) <= 1 || this.entrePartidas()),   // 09/12: ainda na 1ª mão (ou entre partidas)
+      dl: this.vagaDeDupla() || undefined,   // 21/12: Quinta: cabe uma dupla junta (2 = contra outra dupla de gente; 1 = contra alguém)
       vagaEspera: m.cad.some(c => !c || c.bot), vagaJogo: m.cad.some((c, k) => c && c.bot && !this.reservada(k)) && !this.fechadaConfronto(),   // 25/11: sem a cadeira prometida e sem confronto rolando
       ids: m.cad.filter(c => c && (c.id || c.lugarDe)).map(c => c.id || c.lugarDe).concat(Object.values(m.chegando || {}).map(c => c.id)),   // 25/11: e quem espera a próxima mão   // só para a fila saber quem volta para a própria mesa
       pes: m.cad.filter(c => c && !c.bot && c.pe).map(c => c.pe).concat(Object.values(m.chegando || {}).filter(c => c.pe).map(c => c.pe)),   // 24/11: uma mesa por vez (resumo do apelido + rede do dia)
       // 17/11: as Turmas de quem está em cada lado e se cada lado tem cadeira (vazia ou de robô), para a fila juntar Turmas diferentes
       tl: [0, 1].map(w => [...new Set(m.cad.filter((c, p) => c && !c.bot && c.turma && p % 2 === w).map(c => c.turma))]),
       vl: [0, 1].map(w => m.cad.some((c, p) => p % 2 === w && (!c || (c.bot && (m.fase === 'espera' || !c.lugarDe))))) };
+  }
+  vagaDeDupla() {
+    if (!this.naQuinta() || this.mesaDesafio() || this.fechadaConfronto()) return 0;
+    let v = 0;
+    for (const w of [0, 1]) if (this.ladoLivre(w)) { const n = [1 - w, 3 - w].filter(k => this.ehGente(k)).length; if (n) v = Math.max(v, n); }
+    return v;
+  }
+  // a dupla senta junta, do outro lado de quem já está na mesa
+  async reservarPar(b) {
+    const m = this.viva(), nao = st => Response.json({ erro: 'nao' }, { status: st });
+    if (!m || !this.naQuinta()) return nao(410);
+    if (this.indo && Date.now() - this.indo < 8000) return nao(409);   // esta mesa também está indo para outra
+    if (m.fase !== 'espera' && !(m.fase === 'jogo' && this.primeiraMao())) return nao(409);
+    const pess = (Array.isArray(b && b.pess) ? b.pess : []).map(x => this.pessoa(x));
+    if (pess.length !== 2 || pess.some(x => !x || x.menor) || pess[0].id === pess[1].id) return nao(400);
+    if (m.cad.some(c => c && pess.some(x => x.id === c.id))) return nao(409);
+    const w = [1, 0].find(w => this.ladoLivre(w) && [1 - w, 3 - w].filter(k => this.ehGente(k)).length >= (b.soDupla ? 2 : 1));
+    if (w == null || (m.fase === 'espera' && !this.vagaDeDupla())) return nao(409);
+    const sairam = [];
+    pess.forEach((quem, i) => {
+      const p = w + 2 * i; if (m.cad[p]) sairam.push(m.cad[p].nome);
+      m.cad[p] = null; quem.nome = this.nomeUnico(quem.nome, p); m.cad[p] = quem;
+      if (m.fase === 'jogo') { m.G.names[p] = quem.nome; if (m.seguidos) m.seguidos[p] = 0; if (!this.entrePartidas()) this.entrouNoComeco(p, quem); else this.jaPronto(p); }
+    });
+    if (m.fase === 'espera') { if (m.cad.every(c => c && !c.bot)) m.iniciaEm = Math.min(m.iniciaEm || Infinity, Date.now() + this.T.cheia * 2); }   // o dobro: os dois ainda estão entrando
+    else this.avisarTroca({ entraram: pess.map(x => x.nome), sairam });
+    m.ultimo = Date.now(); this.agendar(); await this.salvar(); this.espalhar();
+    return Response.json({ ok: true }, { status: 200 });
+  }
+  // fim de partida: a dupla que joga contra a turma do bairro vai para a mesa de outra dupla de gente, se tiver uma
+  async irParaOutraDupla() {
+    const m = this.m; if (!this.naQuinta() || this.mesaDesafio()) return false;
+    const w = [0, 1].find(w => [w, w + 2].every(k => this.ehGente(k) && this.conectado(k)));
+    if (w == null || !this.ladoLivre(1 - w) || !m.cad[1 - w] || !m.cad[3 - w]) return false;
+    const pess = [m.cad[w], m.cad[w + 2]].map(c => this.pq(c)), ids = pess.map(x => x.id);
+    this.indo = Date.now(); let cod = null;
+    try { const r = await this.env.MESA.get(this.env.MESA.idFromName('fila')).fetch('https://mesa/fila/juntar', { method: 'POST', body: JSON.stringify({ codigo: m.codigo, pess, soDupla: 1 }) }); cod = (await r.json()).codigo; } catch (e) {}
+    this.indo = 0;
+    if (!/^\d{5}$/.test(String(cod || '')) || this.m !== m) return false;
+    for (const ws of this.ctx.getWebSockets()) {
+      const a = ws.deserializeAttachment() || {}; if (!ids.includes(a.id)) continue;
+      this.enviar(ws, { t: 'dupla', codigo: String(cod), par: true }); a.id = null; ws.serializeAttachment(a);
+    }
+    await this.apagar(true);
+    return true;
   }
   async contarAFila(fim) {
     const m = this.m, codigo = m && m.codigo;
@@ -566,13 +644,19 @@ export class Mesa {
         // na mesa rápida, quem saiu de vez libera a cadeira (o robô que estava no lugar dá a vez)
         p = -1;
         if (b.lado === 0 || b.lado === 1) p = m.cad.findIndex((c, i) => c && c.bot && !c.lugarDe && i % 2 === b.lado && !this.reservada(i));   // 17/11: o lado pedido pela fila (Desafio)
-        if (p < 0) p = m.cad.findIndex((c, i) => c && c.bot && !c.lugarDe && !this.reservada(i));
-        if (p < 0) p = m.cad.findIndex((c, i) => c && c.bot && !this.reservada(i));
+        const qn = this.naQuinta(), gdQ = !gd && qn && m.guarda && m.guarda.ate > Date.now() ? m.guarda.p : -1;   // 21/12
+        if (qn && this.indo && Date.now() - this.indo < 8000) return Response.json({ erro: 'cheia' }, { status: 409 });
+        if (p < 0 && qn) p = m.cad.findIndex((c, i) => c && c.bot && !c.lugarDe && !this.reservada(i) && i !== gdQ && this.ehGente((i + 2) % 4));   // de parceiro de quem está com um robô
+        if (p < 0) p = m.cad.findIndex((c, i) => c && c.bot && !c.lugarDe && !this.reservada(i) && i !== gdQ);
+        if (p < 0) p = m.cad.findIndex((c, i) => c && c.bot && !this.reservada(i) && i !== gdQ);
         if (p < 0) return Response.json({ erro: 'cheia' }, { status: 409 });
         quem.nome = this.nomeUnico(quem.nome, p);
         // 25/11: no meio da mão, a cadeira fica prometida e a pessoa senta quando a mão acabar (com pedras novas)
-        if (m.G && m.G.phase === 'play' && (m.G.chain || []).length) { m.chegando = m.chegando || {}; m.chegando[p] = quem; }
-        else { m.cad[p] = quem; m.G.names[p] = quem.nome; }
+        if (qn && m.G && m.G.phase === 'play' && (m.G.handNo || 1) <= 1) {   // 21/12: na Quinta, quem chega na 1ª mão já joga, com as pedras do robô (sem esperar a próxima mão)
+          const sai = m.cad[p].nome; m.cad[p] = quem; m.G.names[p] = quem.nome; if (m.seguidos) m.seguidos[p] = 0;
+          this.entrouNoComeco(p, quem); this.avisarTroca({ entraram: [quem.nome], sairam: [sai] });
+        } else if (m.G && m.G.phase === 'play' && (m.G.chain || []).length) { m.chegando = m.chegando || {}; m.chegando[p] = quem; }
+        else { m.cad[p] = quem; m.G.names[p] = quem.nome; if (qn && this.entrePartidas()) this.jaPronto(p); }
       }
     }
     if (gd && m.guarda) delete m.guarda;   // 08/12: o parceiro chegou
@@ -584,6 +668,10 @@ export class Mesa {
   // Mesa rápida na hora de começar: quem reservou e não apareceu sai; sem ninguém, a mesa acaba
   async comecarPublica() {
     const m = this.m;
+    // 21/12: Quinta: o parceiro chamado ainda está entrando: espera mais uns segundos, uma vez
+    if (this.naQuinta() && !m.adiou && ((m.guarda && m.guarda.ate > Date.now()) || m.cad.some((c, p) => c && !c.bot && !this.conectado(p)))) {
+      m.adiou = true; m.iniciaEm = Date.now() + this.T.espera * .3; this.agendar(); await this.salvar(); this.espalhar(); return;
+    }
     m.cad = m.cad.map((c, p) => c && !c.bot && !this.conectado(p) ? null : c);
     const humanos = m.cad.filter(c => c && !c.bot);
     if (!humanos.length) { await this.apagar(); return; }
@@ -718,13 +806,12 @@ export class Mesa {
     // planos (28/10; 03/11): sem plano, 1 partida por dia nas mesas com os amigos (mesmo convidado; até 3 na mesa de um sócio) e 3 na mesa rápida
     if (limitesAgora(this.env) && !quem.apoiador && !quem.planoIncerto) {   // 17/11: fora do Happy Hour
       const pubLim = !!m.publica || !!m.paraDupla;   // 08/12: na sala da dupla, o parceiro entra pelo limite da mesa rápida
-      const salaQuinta = m.paraDupla === 'quinta' && quintaValendo(this.env);   // 08/12: na Quinta das Duplas, quem não é sócio joga livre
       quem.uso = await usoDoDia(this.env, quem.id);
       const antes = m.cad.concat(m.fila || []).find(c => c && c.id === quem.id);
       if (antes && antes.uso && antes.uso.dia === quem.uso.dia)
         quem.uso = { dia: quem.uso.dia, partidas: Math.max(quem.uso.partidas || 0, antes.uso.partidas || 0), publicas: Math.max(quem.uso.publicas || 0, antes.uso.publicas || 0), desafios: Math.max(quem.uso.desafios || 0, antes.uso.desafios || 0), intervalo: Math.max(quem.uso.intervalo || 0, antes.uso.intervalo || 0) };
-      const livre = this.socioArg() === 'livre' || salaQuinta;   // 12/11: Quarta dos Amigos, mesa de sócio: sem limite (nenhuma conta de limite)
-      if (!jaEstava && !salaQuinta && !podeJogar(quem, this.env, pubLim, this.socioArg(), this.mesaDesafio())) return this.recusar(ws, pubLim ? 'limite-rapida' : this.mesaDesafio() ? 'limite-desafio' : 'limite');
+      const livre = this.socioArg() === 'livre';   // 12/11: Quarta dos Amigos, mesa de sócio: sem limite (nenhuma conta de limite)
+      if (!jaEstava && !podeJogar(quem, this.env, pubLim, this.socioArg(), this.mesaDesafio())) return this.recusar(ws, pubLim ? 'limite-rapida' : this.mesaDesafio() ? 'limite-desafio' : 'limite');
       // aparelho novo na mesma rede de quem acabou de bater o limite (apagou os dados do app ou trocou de navegador)
       const tipo = pubLim ? tipoRapida(this.env) : 'partidas';   // 01/12: no Intervalo da Facul, o contador à parte
       // 12/11 (pessoa.js): o limite grátis é por pessoa. As partidas dos outros aparelhos dela hoje entram na conta da cadeira.
@@ -1037,7 +1124,7 @@ export class Mesa {
   }
   // 01/12 (pedido do dono): Intervalo da Facul. Na terça, das 20h às 23h (08/12: era até as 22h), a mesa rápida vai até 100 pontos (a partida do
   // intervalo, que conta como as de 200). Vale para cada partida que começa; fora do horário, volta para 200.
-  formatoIntervalo(G) { if (!G) return G; if (intervaloValendo(this.env)) { G.alvo = INTERVALO_ALVO; G.intervalo = true; } else if (G.intervalo) { delete G.alvo; delete G.intervalo; } return G; }
+  formatoIntervalo(G) { if (!G) return G; if (quintaValendo(this.env)) { G.alvo = QUINTA_ALVO; G.intervalo = 'quinta'; } else if (intervaloValendo(this.env)) { G.alvo = INTERVALO_ALVO; G.intervalo = true; } else if (G.intervalo) { delete G.alvo; delete G.intervalo; } return G; }
   formatoNoJogo(G) { const m = this.m; if (m.publica && !this.mesaDesafio()) return this.formatoIntervalo(G); if (m.publica || this.mesaDesafio()) return G; if (m.alvo) G.alvo = m.alvo; if (m.vence) G.vence = m.vence; if (this.carrocasValendo()) G.regraCarrocas = true; return G; }
   // 09/12 (dono: "as regras das carroças não estão no regulamento oficial, mas é uma prática dos jogadores locais. Podemos
   // fazer como opcional se as duas duplas aceitarem"): só na mesa com os amigos. Quem criou liga na sala; cada pessoa
@@ -1111,6 +1198,8 @@ export class Mesa {
     // 17/12 (dono: "quando eu e o meu parceiro entramos na mesa pra jogar em dupla, ele não começa posicionado na minha frente"):
     // na sala da dupla (mesa rápida em dupla e Quinta das Duplas), quem chega senta na frente de quem criou
     if (m.paraDupla && lado == null) { const d = m.cad.findIndex(c => c && !c.bot && c.id === m.dono), f = d >= 0 ? (d + 2) % 4 : 2; if (livre(f)) return f; }
+    // 21/12: na Quinta das Duplas, quem chega sozinho senta de parceiro de quem está sem parceiro
+    if (lado == null && this.naQuinta()) { const d = [2, 3, 0, 1].find(i => livre(i) && this.ehGente((i + 2) % 4)); if (d != null) return d; }
     return [1, 2, 3, 0].find(livre);
   }
   // Mesa rápida: a turma do bairro vai chegando em momentos sorteados da espera (ex.: faltando 15, 12 e 7 s),
@@ -1448,6 +1537,7 @@ export class Mesa {
   async avancar() {
     const m = this.m, G = m.G;
     if (m.fase !== 'jogo' || !G || G.phase !== 'handEnd') return;
+    if (this.indo && Date.now() - this.indo < 8000) return;   // 21/12: procurando outra dupla
     const revOk = m.prontosSeq === m.seq ? (m.prontos || []).slice() : [];   // 02/12: quem tocou em Revanche (antes de apagar)
     delete m.proximaPedida; delete m.prontos; delete m.prontosSeq;
     this.ctx.waitUntil(this.tirarBloqueados().catch(() => {}));   // 11/11: quem foi bloqueado com a partida rolando sai agora
@@ -1462,6 +1552,8 @@ export class Mesa {
       if (!m.cad.some(c => c && !c.bot)) { await this.apagar(); return; }
       this.sentarRobos(); m.cad.forEach((c, p) => { G.names[p] = c.nome; });
     }
+    if (r && r.matchWinner != null && await this.irParaOutraDupla()) return;   // 21/12: Quinta: outra dupla de gente está jogando com a turma
+    if (this.m !== m || G.phase !== 'handEnd') return;
     if (r && r.matchWinner != null && !m.publica && !m.quinta) {
       const w = r.matchWinner;
       m.fica = m.fica && m.fica.team === w ? { team: w, n: m.fica.n + 1 } : { team: w, n: 1 };
@@ -2089,7 +2181,9 @@ export class Mesa {
     // 21/12 (auditoria): o fim da partida diz a cada um em que placar do evento ela entrou (menor de 18 não entra em placar)
     const ev = segundaValendo(this.env) ? 'Placar da Segunda' : intervaloValendo(this.env) ? 'Placar do Intervalo' : hhValendo(this.env) ? 'Placar do Happy Hour' : sextaValendo(this.env) ? 'Placar da Sexta'
       : sabadoValendo(this.env) ? torneioDeHoje(this.env) : null;   // na Quarta, o placar é das duplas de parceiros
-    if (ev) m.evFim = m.cad.map(c => c && quem.some(q => q.id === c.id && !q.menor) ? ev : null);
+    // 21/12: Quinta das Duplas: a vitória conta para a dupla de gente (partida que começou no evento, mesmo que acabe depois das 23h)
+    if (m.publica && G.intervalo === 'quinta') { try { const d = await anotarDuplas(this.env, m, quem, r.matchWinner); if (d.some(Boolean)) m.evFim = d.map(x => x === 'conta' ? 'quinta' : x === 'turma' ? 'quinta-turma' : null); } catch (e) {} }
+    else if (ev) m.evFim = m.cad.map(c => c && quem.some(q => q.id === c.id && !q.menor) ? ev : null);
     if (quem.length >= 2 && !m.publica) { try { await anotarDuelo(this.env, m.codigo, quem); } catch (e) {} }   // 25/11: o placar do Duelo entre sócios
     // 10/11: quem abandonou a partida perde como se tivesse perdido para pessoas; na mesa rápida, conta para a trava do dia
     const sairam = quemAbandonou(m);
@@ -2266,11 +2360,11 @@ export class Mesa {
     }
   }
   async salvar() { if (this.m) { await this.ctx.storage.put('m', this.m); await this.contarAFila(); } }   // 28/10: e conta à fila, se mudou
-  async apagar() {
+  async apagar(calado) {   // 21/12: calado: a dupla foi para outra mesa (os dois já receberam o número dela)
     await this.gravarReacoes();   // 02/12: a conta das frases desta mesa
     await this.gravarTempos();   // 03/12: as vezes que o tempo acabou
     await this.contarAFila(true);   // 28/10: sai do quadro da fila
-    for (const ws of this.ctx.getWebSockets()) { this.enviar(ws, { t: 'erro', cod: 'encerrada' }); try { ws.close(4001, 'encerrada'); } catch (e) {} }
+    for (const ws of this.ctx.getWebSockets()) { const a = calado ? ws.deserializeAttachment() || {} : null; if (!a || a.id || a.so) this.enviar(ws, { t: 'erro', cod: 'encerrada' }); try { ws.close(4001, 'encerrada'); } catch (e) {} }
     this.m = null;
     await this.ctx.storage.deleteAll();
     try { await this.ctx.storage.deleteAlarm(); } catch (e) {}

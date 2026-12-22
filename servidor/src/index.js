@@ -170,8 +170,6 @@ async function novaMesa(req, env, origin) {
     if (!apoia && vs && !hh) {
       uso = await usoDoDia(env, b && b.id);
       if ((uso.desafios || 0) >= LIMITE.desafios) return json({ erro: 'limite-desafio' }, 403, origin);
-    } else if (!apoia && !hh && b && b.dupla === 'quinta' && quintaValendo(env)) {
-      // 08/12 (dono): Quinta das Duplas: quem não é sócio joga livre (a sala da dupla da Quinta não conta nada)
     } else if (!apoia && !hh && b && b.dupla) {
       // 08/12 (dono): a sala da dupla na mesa rápida (botão "Jogar em dupla", no início) não gasta a mesa com os amigos do dia;
       // vale o limite da mesa rápida, onde as partidas da dupla contam
@@ -204,26 +202,6 @@ async function novaMesa(req, env, origin) {
   }
   return json({ erro: 'tente-de-novo' }, 503, origin);
 }
-// ---- 08/12: Quinta das Duplas: quem criou a sala da dupla da Quinta põe a dupla na fila (o parceiro é quem está na sala) ----
-async function quintaEntrarRota(req, env, origin) {
-  let b;
-  try { b = await req.json(); } catch (e) { return json({ erro: 'formato' }, 400, origin); }
-  if (!quintaValendo(env)) return json({ erro: 'fechada' }, 403, origin);
-  if (await bloqueado(env, b && b.id)) return json({ erro: 'bloqueado' }, 403, origin);
-  if (exigeApp(env) && (!origemOk(origin) || !(await appAberto(env, b && b.id)))) return json({ erro: 'app' }, 403, origin);
-  const sala = String((b && b.sala) || '');
-  if (!/^\d{5}$/.test(sala)) return json({ erro: 'dados' }, 400, origin);
-  const s = env.MESA.get(env.MESA.idFromName(sala));
-  const rp = await s.fetch('https://mesa/dupla-parceiro', { method: 'POST', body: JSON.stringify({ id: b.id }) });
-  const jp = await rp.json().catch(() => ({}));
-  if (rp.status !== 200 || !Array.isArray(jp.pess)) return json({ erro: jp.erro || 'dupla' }, 409, origin);
-  for (const x of jp.pess) if (await bloqueado(env, x.id)) return json({ erro: 'bloqueado' }, 403, origin);
-  const rq = await env.MESA.get(env.MESA.idFromName('quinta')).fetch('https://mesa/quinta/entrar', { method: 'POST', body: JSON.stringify({ pess: jp.pess }) });
-  const jq = await rq.json().catch(() => ({}));
-  if (jq.erro) return json(jq, jq.erro === 'fechada' ? 403 : 400, origin);
-  try { await s.fetch('https://mesa/dupla-avisar', { method: 'POST', body: JSON.stringify({ id: jp.id, quinta: true, de: jp.pess[0].nome }) }); } catch (e) {}
-  return json(jq, 200, origin);
-}
 // ---- Mesa rápida: a fila junta quem quer jogar com qualquer um (e cria mesa pública quando precisa) ----
 async function mesaRapida(req, env, origin) {
   let b;
@@ -242,13 +220,13 @@ async function mesaRapida(req, env, origin) {
   const rede = await marcaRede(req.headers.get('cf-connecting-ip'), env);
   // 08/12 (dono): dupla na mesa rápida. Quem criou a mesa com os amigos chama: a sala diz quem é o parceiro, quem chamou sai
   // de lá (trocar) e abre uma mesa rápida nova com a cadeira da frente guardada para o parceiro; depois a sala avisa o parceiro
-  let duplaCom = null, duplaSala = null;
+  let duplaCom = null, duplaSala = null, duplaPess = null;
   if (b && /^\d{5}$/.test(String(b.duplaSala || ''))) {
     duplaSala = String(b.duplaSala);
     const rp = await env.MESA.get(env.MESA.idFromName(duplaSala)).fetch('https://mesa/dupla-parceiro', { method: 'POST', body: JSON.stringify({ id: b.id }) });
     const jp = await rp.json().catch(() => ({}));
     if (!rp.ok || !jp.id) return json({ erro: jp.erro || 'dupla' }, 409, origin);
-    duplaCom = jp.id; b.nova = 1; b.agora = undefined; b.trocar = duplaSala;
+    duplaCom = jp.id; duplaPess = Array.isArray(jp.pess) ? jp.pess : null; b.nova = 1; b.agora = undefined; b.trocar = duplaSala;
   }
   // 24/11 (dono, print do papo: "tava jogando em duas mesas"): uma mesa por vez. Sentado e conectado em outra mesa: o app
   // pergunta se volta para ela ou sai de lá (trocar = o número da mesa de lá)
@@ -268,7 +246,7 @@ async function mesaRapida(req, env, origin) {
   } else if (b && b.id) await aparelhoDesde(env, b.id);
   const res = await env.MESA.get(env.MESA.idFromName('fila')).fetch('https://mesa/fila', { method: 'POST',
     body: JSON.stringify({ id: b.id, nome: b.nome, av: b.av, bairro: b.bairro, nv: b.nv, agora: b && b.agora ? 1 : undefined, nova: b && b.nova ? 1 : undefined,
-      duplaCom: duplaCom || undefined, dupla: /^\d{5}$/.test(String((b && b.dupla) || '')) ? String(b.dupla) : undefined }) });   // 25/11: jogar agora; 01/12: mesa nova; 08/12: dupla
+      duplaCom: duplaCom || undefined, duplaPess: duplaPess || undefined, dupla: /^\d{5}$/.test(String((b && b.dupla) || '')) ? String(b.dupla) : undefined }) });   // 25/11: jogar agora; 01/12: mesa nova; 08/12: dupla
   const j = await res.json().catch(() => ({}));
   if (duplaCom && /^\d{5}$/.test(String(j.codigo || ''))) {   // 08/12: a sala avisa o parceiro
     try { await env.MESA.get(env.MESA.idFromName(duplaSala)).fetch('https://mesa/dupla-avisar', { method: 'POST', body: JSON.stringify({ id: duplaCom, codigo: j.codigo, de: b.nome }) }); } catch (e) {}
@@ -474,7 +452,7 @@ const MSG_ABANDONOU = { titulo: 'A calçada tá com saudade', texto: 'Faz um mê
 async function faxinaPrivacidade(env) {
   const agora = Date.now(), DIA = 86400000, corte = new Date(agora - 400 * DIA - 4 * 3600000).toISOString().slice(0, 10);
   const q = async (sql, ...v) => { try { await env.DB.prepare(sql).bind(...v).run(); } catch (e) {} };
-  for (const t of ['sexta_placar', 'segunda_placar', 'intervalo_placar', 'sabado_placar', 'sabado_campeao', 'quarta_duplas', 'quarta_jog']) await q(`DELETE FROM ${t} WHERE dia < ?`, corte);
+  for (const t of ['sexta_placar', 'segunda_placar', 'intervalo_placar', 'sabado_placar', 'sabado_campeao', 'quarta_duplas', 'quarta_jog', 'quinta_duplas']) await q(`DELETE FROM ${t} WHERE dia < ?`, corte);
   await q('DELETE FROM convites WHERE em < ?', agora - 365 * DIA);
   await q('DELETE FROM natal_presente WHERE em < ?', agora - 365 * DIA); await q('DELETE FROM natal_convite WHERE em < ?', agora - 365 * DIA);   // 21/12
   await q('DELETE FROM suporte_sugestao WHERE em < ?', agora - 365 * DIA);
@@ -663,8 +641,28 @@ async function avisosDeEvento(env, agora) {
   }
   return { eventos: lista.map(x => x.chave), ok, falhas };
 }
+// 21/12 (auditoria: "Sino: avise os eventos do dia"): o evento de hoje fica no sino do app, às 9h, e sai no dia seguinte (só o de
+// hoje aparece). O sino é igual para todo mundo, então o texto é neutro: o Happy Hour não fala de limite (dono: "só não quero que
+// apareça para os sócios") e o app não mostra o item (ev=) para menor de 18
+const EVENTO_NO_SINO = {
+  1: ['segunda', 'Hoje é Segunda é de Lei', 'Das 20h às 23h, cada vitória online entra no Placar da Segunda, ao vivo no Ranking.', 'ranking'],
+  2: ['intervalo', 'Hoje tem Intervalo da Facul', 'Das 20h às 23h, a mesa rápida vai até 100 pontos e cada vitória entra no Placar do Intervalo.', 'ranking'],
+  3: ['quarta', 'Hoje é Quarta dos Amigos', 'Das 20h às 23h, na mesa de um amigo sócio todo mundo joga sem limite. Combine com a turma.', 'ranking'],
+  4: ['quinta', 'Hoje tem Quinta das Duplas', 'Das 20h às 23h, chame o seu parceiro de sempre e joguem juntos, em partidas até 100.', 'calcada'],
+  5: ['sexta', 'Hoje tem Happy Hour e Sexta da Calçada', 'Happy Hour das 17h às 20h e, das 20h às 23h, a Sexta da Calçada. Chama a turma.', 'ranking']
+};
+async function eventoNoSino(env, agora) {
+  agora = agora || Date.now();
+  const d = new Date(agora - 4 * 3600000), dia = d.toISOString().slice(0, 10), h = d.getUTCHours(), sem = d.getUTCDay();
+  try { await env.DB.prepare("DELETE FROM caixa WHERE chave LIKE 'evd:%' AND chave <> ?").bind('evd:' + dia).run(); } catch (e) {}
+  let e = EVENTO_NO_SINO[sem], ate = 23;
+  if (sem === 6) { const copa = copaAgora(agora).ativa; if (!copa) { const t = temaDoSabado(dia); e = ['sabado', `Hoje tem o ${t.nome}`, `Das 10h às 17h, vitória online vale 3 e ${t.regra}.`, 'ranking']; ate = 17; } }
+  if (!e || h < 9 || h >= ate) return null;
+  return await guardarNaCaixa(env, 'evd:' + dia, { titulo: e[1], texto: e[2], url: `/?abrir=${e[3]}&ev=${e[0]}` });
+}
 async function rotinaEventos(env) {
   try { await apurarCopa(env); } catch (e) {}
+  try { await eventoNoSino(env); } catch (e) {}
   try { return await avisosDeEvento(env); } catch (e) { return null; }
 }
 // 11/11: o celular do dono (o app manda com a chave do dono, 1 vez por dia) recebe o aviso dos confrontos do Desafio
@@ -718,25 +716,8 @@ export default {
       if (url.pathname === '/mesa/nova' && req.method === 'POST') return await novaMesa(req, env, origin);
       if (url.pathname === '/mesa/rapida' && req.method === 'POST') return await mesaRapida(req, env, origin);
       // 08/12: Quinta das Duplas (quinta.js)
-      if (url.pathname === '/quinta/entrar' && req.method === 'POST') return await quintaEntrarRota(req, env, origin);
-      if (url.pathname === '/quinta/status' && req.method === 'GET') {
-        const id = String(url.searchParams.get('id') || '');
-        const r = await env.MESA.get(env.MESA.idFromName('quinta')).fetch('https://mesa/quinta/status?id=' + encodeURIComponent(id) + (url.searchParams.get('jogando') === '1' ? '&jogando=1' : ''));
-        return json(await r.json(), 200, origin);
-      }
-      if (url.pathname === '/quinta/turma' && req.method === 'POST') {   // 17/12: a dupla sozinha na fila joga com a turma enquanto espera
-        let b = null; try { b = await req.json(); } catch (e) {}
-        if (!/^[a-z0-9-]{8,40}$/i.test(String((b && b.id) || '')) || !/^\d{5}$/.test(String((b && b.sala) || ''))) return json({ erro: 'dados' }, 400, origin);
-        if (await bloqueado(env, b.id)) return json({ erro: 'bloqueado' }, 403, origin);
-        const r = await env.MESA.get(env.MESA.idFromName('quinta')).fetch('https://mesa/quinta/turma', { method: 'POST', body: JSON.stringify({ id: b.id, sala: b.sala }) });
-        return json(await r.json(), 200, origin);
-      }
-      if (url.pathname === '/quinta/sair' && req.method === 'POST') {
-        let b = null; try { b = await req.json(); } catch (e) {}
-        if (!/^[a-z0-9-]{8,40}$/i.test(String((b && b.id) || ''))) return json({ erro: 'dados' }, 400, origin);
-        const r = await env.MESA.get(env.MESA.idFromName('quinta')).fetch('https://mesa/quinta/sair', { method: 'POST', body: JSON.stringify({ id: b.id }) });
-        return json(await r.json(), 200, origin);
-      }
+      // 21/12: a fila antiga da Quinta saiu (o app velho recebe "fechada")
+      if (/^\/quinta\/(entrar|status|turma|sair)$/.test(url.pathname)) return json({ erro: 'fechada', fora: true, aberta: false }, url.pathname === '/quinta/status' ? 200 : 403, origin);
       if (url.pathname === '/quinta/placar' && req.method === 'GET') return json(await quintaPlacar(env, url.searchParams.get('id')), 200, origin);
       if (url.pathname === '/mesa/rapida/status' && req.method === 'GET') {
         return json(await daFila(env, '/fila/status'), 200, origin);
@@ -957,7 +938,8 @@ export default {
     // 13/11: quinta 0h UTC (quarta 20h em Manaus) e quarta 16h-19h UTC (12h-15h em Manaus): avisos da Quarta dos Amigos
     // 17/11: segunda 16h-19h UTC (12h-15h em Manaus): aviso da Segunda é de Lei. 08/12: terça 0h UTC (segunda 20h em Manaus), quando ela começa
     // 01/12: terça 16h-19h UTC (12h-15h em Manaus) e quarta 0h UTC (terça 20h em Manaus): avisos do Intervalo da Facul
-    if ((dow === 6 && hora === 0) || (dow === 5 && hora >= 16 && hora <= 19) || (dow === 4 && hora === 0) || (dow === 3 && hora >= 16 && hora <= 19) || (dow === 1 && hora >= 16 && hora <= 19) || (dow === 2 && hora >= 16 && hora <= 19) || (dow === 3 && hora === 0) || (dow === 2 && hora === 0)) { ctx.waitUntil(rotinaEventos(env)); return; }
+    if ((dow === 6 && hora === 0) || (dow === 5 && hora >= 16 && hora <= 19) || (dow === 4 && hora === 0) || (dow === 3 && hora >= 16 && hora <= 19) || (dow === 1 && hora >= 16 && hora <= 19) || (dow === 2 && hora >= 16 && hora <= 19) || (dow === 3 && hora === 0) || (dow === 2 && hora === 0) || (dow === 5 && hora === 0) || (dow === 4 && hora >= 16 && hora <= 19)) {   // 21/12: sexta 0h UTC (quinta 20h em Manaus) e quinta 16h-19h UTC: avisos da Quinta das Duplas
+      ctx.waitUntil(rotinaEventos(env)); return; }
     ctx.waitUntil(rotinaEventos(env));   // 10/11: Copa (apuração e avisos), Sexta da Calçada e tempo de casa
     ctx.waitUntil(limparNumeros(env));   // 03/11: acessos por hora guardados por 60 dias
     if (hora === 13) ctx.waitUntil(relatorioDiario(env).catch(() => {}));   // 13/11: 9h em Manaus: o relatório de ontem no celular do dono
@@ -968,4 +950,4 @@ export default {
     ctx.waitUntil((async () => { try { await reajustesPendentes(env); } catch (e) {} try { await lembretesPlano(env); } catch (e) {} try { await lembreteDaData(env, EVENTO_POR_RODADA.tarde); } catch (e) {} try { await fotos.moderarPendentes(env); } catch (e) {} try { await turmas.fecharDesafio(env); } catch (e) {} try { await manterChaveAsaas(env); } catch (e) {} try { await vivo.limparVivo(env); } catch (e) {} try { await limparVistos(env); } catch (e) {} try { await presenca.limparPresenca(env); } catch (e) {} await lembretesDoDia(env);  try { await rk.limparRanking(env); } catch (e) {} })());
   }
 };
-export { lembretesDoDia, lembretesPlano, lembreteDaData, avisosDeEvento, rotinaEventos };
+export { lembretesDoDia, lembretesPlano, lembreteDaData, avisosDeEvento, rotinaEventos, eventoNoSino };

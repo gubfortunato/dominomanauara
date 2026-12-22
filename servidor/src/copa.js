@@ -197,6 +197,9 @@ export const TEXTOS = {
   intervalo20: { titulo: 'Bateu o sinal! Começou o Intervalo da Facul', texto: 'Até as 23h, partida rápida até 100 pontos, e cada vitória conta no Placar do Intervalo. Bora pra mesa?', url: '/' },
   intervalo12Todos: { titulo: 'Hoje tem Intervalo da Facul!', texto: 'Das 20h às 23h, a mesa rápida vai até 100 pontos e você tem 5 partidas nela, sem gastar as do dia. Chama a turma da facul.', url: '/' },
   intervalo20Todos: { titulo: 'Bateu o sinal! Começou o Intervalo da Facul', texto: 'Até as 23h, partida rápida até 100 pontos e 5 partidas na mesa rápida, sem gastar as do dia. Bora pra mesa?', url: '/' },
+  // 21/12 (dono: "acho que erramos na comunicação"): a Quinta não tinha aviso nenhum. Às 12h e às 20h, como os outros eventos
+  quinta12: { titulo: 'Hoje tem Quinta das Duplas!', texto: 'Das 20h às 23h, chame o seu parceiro de sempre e joguem juntos, na hora: contra outra dupla ou contra a turma do bairro.', url: '/?abrir=calcada' },
+  quinta20: { titulo: 'Começou a Quinta das Duplas!', texto: 'Até as 23h: chame o seu parceiro e joguem juntos, sem fila. Está sozinho? O jogo acha um parceiro pra você.', url: '/?abrir=calcada' },
   sexta20: { titulo: 'Começou a Sexta da Calçada!', texto: 'Até as 23h, sócio ganha moral em dobro: o nível sobe duas vezes mais rápido. Bora pra mesa?', url: '/' },
   // 14/11 (pedido do dono): Domingão da Calçada, às 10h (um texto para o sócio e outro para quem não é)
   domingoSocio: { titulo: 'Hoje é Domingão da Calçada!', texto: 'Das 8h às 17h tem sol, churrasco e pagode na mesa. Chama a turma.', url: '/' },
@@ -244,6 +247,9 @@ export async function avisosAgendados(env, agora) {
     out.push({ chave: `qa:${t.dia}:${k}:socio`, msg: k === '20' ? TEXTOS.quarta20Socio : TEXTOS.quartaSocio, para: 'socios', caixa: false });
     out.push({ chave: `qa:${t.dia}:${k}:todos`, msg: k === '20' ? TEXTOS.quarta20Todos : TEXTOS.quartaTodos, para: 'naoSocios', caixa: false });
   }
+  // 21/12: quinta, às 12h (o que não sair nessa rodada sai até as 15h) e às 20h. No dia 24/12, só o das 20h (de manhã sai o do presente de Natal)
+  if (t.sem === 4 && ((t.h >= 12 && t.h <= 15 && t.dia.slice(5) !== '12-24') || t.h === 20))
+    out.push({ chave: `qn:${t.dia}:${t.h === 20 ? '20' : '12'}`, msg: t.h === 20 ? TEXTOS.quinta20 : TEXTOS.quinta12, para: 'todos', caixa: false });
   // 14/11: domingo, logo depois que o Domingão começa (15/12, dono: o Domingão é das 8h às 17h; o aviso sai às 9h, a primeira rotina
   // depois das 8h, e o que não sair nessa rodada sai às 10h; cada um recebe uma vez)
   // 16/12 (dono): o Domingão está desligado; no domingo da Copa, o sócio recebe só o do último dia da Copa
