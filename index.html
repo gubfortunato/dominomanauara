@@ -789,8 +789,14 @@ body{touch-action:manipulation}
 .nome-selo{display:inline-block;margin:0 0 0 5px;padding:0 2px;border:0;background:none;font:inherit;font-weight:700;line-height:1;vertical-align:baseline;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .nome-estrela{font-size:.95em}
 .nome-coracao{font-size:.8em}
-.festa-nc{background:rgba(201,138,43,.14);border-radius:10px;padding:8px 10px;line-height:1.35}
-.festa-nc .nc-l{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;margin-top:5px;font-size:15px;text-align:left}
+.festa-nc{background:#2f2013;border-radius:12px;padding:12px 14px;line-height:1.35;width:100%;box-sizing:border-box}
+.festa-nc .nc-t{display:block;font-size:16.5px;padding-bottom:8px;border-bottom:1px solid rgba(243,194,90,.28)}
+.festa-nc .nc-l,.festa-nc .nc-m{display:flex;justify-content:space-between;align-items:baseline;gap:14px;margin-top:8px;font-size:15.5px;text-align:left}
+.festa-nc .nc-l em{font-style:normal;text-align:right}
+.festa-nc .nc-s{margin-top:10px;padding-top:9px;border-top:1px solid rgba(243,194,90,.28)}
+.festa-nc .nc-m{margin-top:4px;padding-left:12px;font-size:14.5px;opacity:.95}
+.festa-nc .nc-o{display:block;margin-top:1px;font-size:13px;opacity:.75;text-align:right}
+.festa-nc .nc-m b{white-space:nowrap}
 .festa-nc .nc-l i{font-style:normal;font-weight:700;min-width:6.9em}
 /* 3.40.1: estrela e coração desenhados (iguais aos da mesa online), na mesma cor dourada */
 .nome-selo .selo-estrela{fill:#c98a2b;stroke:#c98a2b}
@@ -2964,6 +2970,7 @@ html[data-mesa="pordosol"] .table.wood{--wood-1:#3a0703;--wood-2:#3a0703;--wood-
 /* 04/11 (dono): patrocínio também nas abas Calçada, Perfil e Mais */
 .aba-patro:empty{display:none}
 .aba-patro{margin-top:14px}
+.rk-ol li.rk-patro{display:block;padding:0;margin:4px 0;border:0;background:none;box-shadow:none}.rk-ol .rk-patro .aba-patro{margin:0}
 .aba-patro .sponsor{max-width:560px;width:100%;margin-inline:auto}
 .dn-patro-card{display:grid;grid-template-columns:1fr auto;grid-template-rows:auto auto;column-gap:10px;align-items:center;text-align:left;width:100%;padding:16px 18px;border-radius:18px;border:1.5px solid var(--nos);background:transparent;color:var(--fg);font:inherit;cursor:pointer}
 .dn-patro-card .ck{grid-column:1;font-size:13.5px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--nos)}
@@ -3057,7 +3064,7 @@ html[data-mesa="pordosol"] .table.wood{--wood-1:#3a0703;--wood-2:#3a0703;--wood-
 @media (prefers-reduced-motion:reduce){.aba-vivo.pulsa{animation:none}}
 body.com-abas{--panel-pb:100px}
 /* 15/12 (auditoria): no celular, o Começar ficava abaixo da dobra (a regra das carroças empurrou); agora fica preso no pé, acima das abas */
-#startOffline{position:sticky;bottom:calc(12px - var(--panel-pb,30px));z-index:4;box-shadow:0 6px 18px rgba(40,26,14,.28)}   /* o pé do painel já desconta o padding */
+#startOffline{position:sticky;bottom:calc(12px - var(--panel-pb,30px));z-index:4;box-shadow:0 -8px 12px 6px var(--bg),0 22px 0 6px var(--bg)}   /* o pé do painel já desconta o padding */
 body.com-abas #startOffline{bottom:calc(78px - var(--panel-pb,100px))}
 body.com-abas #profileBack{display:none}
 .so-mais{display:none!important}
@@ -4731,6 +4738,18 @@ html.gira-celular body{overflow:hidden}
 }
 @media (orientation: landscape) and (min-height: 561px) and (min-aspect-ratio: 8/5) and (min-width: 1000px){
   #scrGame .tnum{font-size:32px}
+  /* 22/12 (auditoria: "selo +N sobre o rótulo ELES"): como no celular em pé */
+}
+@media (orientation: landscape){
+  #scrGame .team.L .float{left:0;right:auto;top:0}
+  #scrGame .team.R .float{right:0;left:auto;top:0}
+  #scrGame .team .float{font-size:20px;line-height:1;white-space:nowrap}
+  #scrGame .team .float.go{animation-name:ganhoNome}
+  #scrGame .team.com-mais .tlabel{opacity:0}
+  #scrGame .team .tlabel{transition:opacity .18s}
+}
+@media (orientation: landscape) and (min-height: 561px) and (min-aspect-ratio: 8/5) and (min-width: 1000px){
+  #scrGame .team.L .float,#scrGame .team.R .float{top:50%;margin-top:-11px;font-size:21px;line-height:1;white-space:nowrap}
 }
 /* 21/12 (dono: "revise o contraste dos botões e texto dos eventos de acordo com o modo claro e escuro"): a arte do evento manda no
    fundo, então os botões e textos seguem a arte, não o modo do celular. Fundo claro (Segunda, Intervalo): marrom e branco;
@@ -4739,7 +4758,7 @@ body:is(.calc-segunda,.calc-intervalo),body.jogo-segunda #scrGame{--nos:#8a4a0c;
 body:is(.calc-noite,.calc-qnf,.calc-hhf),body.jogo-noite:not(.jogo-segunda) #scrGame,body.jogo-hh #scrGame{--nos-ink:#24170c;color-scheme:dark}
 body:is(.calc-noite,.calc-qnf,.calc-hhf){--nos:#e5a650;--eles:#8fbcc2;--alert:#e58a6c;--ok:#86c98f}
 body:is(.calc-segunda,.calc-intervalo) .home-acoes .tema-btn{color:#5a3d8a!important}body:is(.calc-noite,.calc-qnf,.calc-hhf) .home-acoes .tema-btn{color:#f3c063!important}   /* o sino e a lua (ou o sol) */
-#goRapida .cd:not(.cd-plano),#goDupla .cd:not(.cd-plano),#goOnline .cd:not(.cd-plano){color:#efe0cb}
+#goRapida .cd:not(.cd-plano),#goDupla .cd:not(.cd-plano),#goOnline .cd:not(.cd-plano),#goOffline .cd:not(.cd-plano){color:#efe0cb}
 :root[data-theme="light"] :is(.vivo-tx em.quente,.vivo-assistir),:root[data-theme="light"] body:not(.jogo-noite):not(.jogo-hh) #tL{--nos:#874709}
 @media (prefers-color-scheme: light){:root:not([data-theme="dark"]) :is(.vivo-tx em.quente,.vivo-assistir){--nos:#874709}}
 body:is(.calc-noite,.calc-qnf,.calc-hhf) :is(.vivo-tx em.quente,.vivo-assistir){--nos:#e5a650!important}
@@ -4799,10 +4818,10 @@ html.perfil-menor .card.ev-card.hh{background-image:url(happy/cartao2-m.webp)}
 .card.ev-card.hh{background:url(happy/cartao3.webp) center top/100% auto no-repeat,#0e0b22}
 html.perfil-menor .card.ev-card.hh{background-image:url(happy/cartao3-m.webp)}
 .card.ev-card.sexta{background:url(sexta/cartao3.webp) center top/100% auto no-repeat,#121026}
-.card.ev-card.intervalo{padding-left:48px;background:url(intervalo/cartao.webp) center top/auto calc(22vw + 1px) no-repeat,linear-gradient(180deg,#1f2d4d 0 22vw,transparent 22vw),
-  radial-gradient(circle,var(--bg) 3.6px,transparent 4.2px) 9px calc(22vw + 12px)/18px 22px repeat-y,linear-gradient(90deg,transparent 37px,rgba(224,82,90,.6) 37px 38.5px,transparent 38.5px) 0 22vw/100% 100% no-repeat,
-  repeating-linear-gradient(180deg,transparent 0 23px,rgba(64,118,210,.22) 23px 24px) 0 calc(22vw + 8px),#fbf8ef}
-.card.ev-card.sabado{gap:5px;padding:14px calc(50% + 2px) 14px 18px;min-height:calc(22.5vw + 114px)}
+.card.ev-card.intervalo{--iv-h:min(23vw,172px);padding-left:48px;background:url(intervalo/cartao.webp) center top/auto calc(var(--iv-h) + 1px) no-repeat,linear-gradient(180deg,#1f2d4d 0 var(--iv-h),transparent var(--iv-h)),
+  radial-gradient(circle,var(--bg) 3.6px,transparent 4.2px) 9px calc(var(--iv-h) + 12px)/18px 22px repeat-y,linear-gradient(90deg,transparent 37px,rgba(224,82,90,.6) 37px 38.5px,transparent 38.5px) 0 var(--iv-h)/100% 100% no-repeat,
+  repeating-linear-gradient(180deg,transparent 0 23px,rgba(64,118,210,.22) 23px 24px) 0 calc(var(--iv-h) + 8px),#fbf8ef}
+.card.ev-card.sabado{gap:5px;padding:14px calc(50% + 2px) 14px 18px;min-height:calc(min(22.5vw,162px) + 114px)}
 .card.ev-card.sabado .ct{font-size:min(20px,5.1vw)}.card.ev-card.sabado .cd{min-height:0;font-size:14.5px;line-height:1.35}
 .calc-sexta.calc-sab{box-shadow:0 0 0 2px #f3c063,0 8px 24px rgba(15,61,102,.3);background:#0f3558}
 .calc-sab .sb-topo{grid-column:1/-1;margin:-12px -14px 0;aspect-ratio:1.42;border-radius:16px 16px 0 0;display:flex;align-items:center}
@@ -4853,15 +4872,14 @@ html.perfil-menor .card.ev-card.hh{background-image:url(happy/cartao3-m.webp)}
 #goRapida .ct{font-size:29px}
 .card.hub-fino{grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:0 12px;padding:14px 16px}
 .card.hub-fino > *{grid-column:1}
-.card.hub-fino .ck{display:none}
+.card.hub-fino .ck{font-size:12.5px;margin-bottom:3px}
 .card.hub-fino .ct{font-size:19.5px}
 .card.hub-fino .cd{margin-top:3px;font-size:14.5px;line-height:1.35}
 .card.hub-fino::after{content:'›';grid-column:2;grid-row:1/9;align-self:center;font-size:26px;line-height:1;color:var(--glow);opacity:.85}
-.card.hub-fino .cd.cd-cota{margin:4px 0 0;padding:0;border:0;background:none}
-.card.hub-fino .cd.cd-cota:not(.cota-fim) small{display:none}
+:is(.card.hub-fino,#goRapida) .cd.cd-cota{margin:4px 0 0;padding:0;border:0;background:none}
+:is(.card.hub-fino,#goRapida) .cd.cd-cota:not(.cota-fim) small{display:none}
 .cd-cota em{flex-basis:100%;font-style:normal;font-size:13px;font-weight:600;line-height:1.3;color:#eadbbd}
 #goRapida .cd:not(.cd-plano):not(.cd-cota){font-size:min(16.5px,4.05vw)}
-.hub-on{font-weight:800;color:var(--glow)}
 .hub-oculto{display:none!important}
 #scrHome #nvFaixa{display:none}   /* 22/12 (dono): o nível fica no Perfil */
 /* 22/12 (dono): o botão "Agora na calçada", no lugar da faixa do nível */
@@ -4946,7 +4964,7 @@ html.mesa-off:not(.treino) #scrGame .table .seat:not(.nos)::before{content:'Turm
   <section class="screen panel inst" id="scrInstalar" hidden>
     <div class="inst-topo">
       <img class="inst-icone" src="icons/icon-192-v4.png" alt="" width="72" height="72">
-      <div><p class="kicker">Primeiro passo</p><h2 class="brand" style="font-size:30px">Instale o jogo no celular</h2></div>
+      <div><p class="kicker">Primeiro passo</p><h2 class="brand" style="font-size:30px">Instale o jogo</h2></div>
     </div>
     <p class="sala-lead">O Dominó Manauara fica com ícone na tela de início, abre em tela cheia, funciona até sem internet e se atualiza sozinho. Leva menos de um minuto.</p>
     <ol class="inst-passos" id="instPassos"></ol>
@@ -5014,20 +5032,20 @@ html.mesa-off:not(.treino) #scrGame .table .seat:not(.nos)::before{content:'Turm
       <span class="cd">A gente junta você com outros jogadores</span>
     </button>
     <button type="button" class="card wood hub-fino" id="goDupla" hidden>
-      <span class="ck">Mesa rápida · em dupla</span><span class="ct">Em dupla com um amigo</span>
-      <span class="cd"><b class="hub-on">Online</b> · vocês dois na mesa rápida</span>
+      <span class="ck">Online</span><span class="ct">Em dupla com um amigo</span>
+      <span class="cd">Vocês dois na mesa rápida</span>
     </button>
     <button type="button" class="card wood mesa-volta" id="goMesa" hidden>
       <span class="ck">Mesa online · <span id="goMesaNum"></span></span><span class="ct">Voltar para a mesa</span>
       <span class="cd" id="goMesaD">Seu lugar está guardado.</span>
     </button>
     <button type="button" class="card wood hub-fino" id="goOnline">
-      <span class="ck">Mesa online</span><span class="ct">Mesa com os amigos</span>
-      <span class="cd"><b class="hub-on">Online</b> · crie ou entre com o número</span>
+      <span class="ck">Online</span><span class="ct">Mesa com os amigos</span>
+      <span class="cd">Crie ou entre com o número</span>
     </button>
     <button type="button" class="card wood hub-fino" id="goOffline">
-      <span class="ck" id="offlineK">Jogo offline</span><span class="ct">Contra a turma do bairro</span>
-      <span class="cd"><b class="hub-on">Offline</b> · funciona até sem internet</span>
+      <span class="ck" id="offlineK">Offline</span><span class="ct">Contra a turma do bairro</span>
+      <span class="cd">Funciona até sem internet</span>
     </button>
     <button type="button" class="card wood" id="goResume" hidden>
       <span class="ck">Jogo offline guardado</span><span class="ct">Continuar de onde parou</span>
@@ -5103,6 +5121,7 @@ html.mesa-off:not(.treino) #scrGame .table .seat:not(.nos)::before{content:'Turm
     <button type="button" class="cpa-faixa" id="cpaRnk" hidden></button>
     <div class="rk-abas rnk-abas" id="rnkAbas" role="tablist" aria-label="Rankings"></div>
     <div class="rnk-corpo" id="rnkCorpo"><span id="rnkAncora" hidden></span></div>
+    <div class="aba-patro" id="rnkPatro"></div>
   </section>
   <section class="screen panel" id="scrMais" hidden>
     <header class="aba-cab">
@@ -5130,7 +5149,7 @@ html.mesa-off:not(.treino) #scrGame .table .seat:not(.nos)::before{content:'Turm
     <button type="button" class="backbtn" id="salaBack">← Voltar</button>
     <div><p class="kicker">Mesa online</p><h2 class="brand" style="font-size:30px" id="salaTitulo">Jogar com os amigos</h2></div>
     <div class="sala-entrada" id="salaEntrada">
-      <p class="sala-lead">Cada um joga no seu celular. Crie a mesa e mande o convite no WhatsApp, ou entre com o número que um amigo mandou.</p>
+      <p class="sala-lead">Cada um joga de onde estiver. Crie a mesa e mande o convite no WhatsApp, ou entre com o número que um amigo mandou.</p>
       <button type="button" class="primary" id="salaCriar">Criar uma mesa</button>
       <div class="field sala-campo">
         <label for="salaCodigo">Tenho o número da mesa</label>
@@ -6674,6 +6693,7 @@ const TURMA = 'a turma do bairro';
 // ---- Versões ----
 // A cada publicação: acrescente a nova versão no topo. O build usa este número e o celular de todo mundo se atualiza sozinho.
 const NOVIDADES = [
+  { v: '3.63.51', data: '22/12/2026', itens: ['Início: Online e Offline ficam em cima do nome em todos os cartões, e a Mesa rápida mostra as partidas de hoje igual aos outros.', 'Ranking: os patrocinadores também aparecem nesta aba.', 'Fim da partida: quando ela não conta no ranking, uma tabela mostra o que contou, missão por missão, com os números do contador.', 'No computador: o cartão do Intervalo ficou legível, o aviso não cobre mais o placar e o +N não fica por cima do nome.', 'Mesa: a vez e as Pontas só mudam quando a pedra pousa.', 'Sino: só os avisos dos últimos 10 dias, sem repetidos nem promoção vencida.', 'Jogo offline: o cartão avisa que a partida conta quando começa, partida encerrada não aparece mais como guardada e o Modo torneio subiu para o alto do Monte a mesa.'] },
   { v: '3.63.50', data: '22/12/2026', itens: ['Início: botão Agora na calçada, com as mesas jogando e os lugares vagos. O nível fica no Perfil, com quanto falta para o próximo.', 'Calçada: Abrir uma mesa nova fica logo embaixo do Jogar agora.', 'Foto e avatares prontos agora ficam em Personalizar, na aba Avatar, e a mudança vale na hora.'] },
   { v: '3.63.49', data: '22/12/2026', itens: ['Início: os cartões dos eventos da semana ficaram mais baixos, com o mesmo desenho e o texto mais curto. Os jeitos de jogar aparecem mais perto do topo.'] },
   { v: '3.63.48', data: '22/12/2026', itens: ['Mesa: as marcas que oferecem a mesa agora aparecem uma de cada vez, em ordem, e trocam a cada mão e a cada mesa em que você entra.', 'Início: o convite para entrar numa Turma só aparece quando tem Desafio valendo.'] },
@@ -7773,6 +7793,18 @@ let timer = null, freshKey = null, Xmax = 5, sheetKind = null, armedReset = fals
 const bubbleTimers = {};
 function schedule(fn, ms) { clearTimeout(timer); timer = setTimeout(fn, ms); }
 // 21/12 (auditoria: "toasts cobrindo o placar"): no jogo, em pé, o aviso do topo aparece logo abaixo do placar
+// 22/12 (auditoria): no computador, com o placar em faixa, o aviso vai para o espaço livre ao lado da mão
+function avisoCanto() {
+  if (screen !== 'game' || innerWidth <= innerHeight) return null;
+  const p = $('#scrGame .score'), r = p && p.getBoundingClientRect(), ult = $$('#hand .ht').pop(), h = (ult || $('#hand')).getBoundingClientRect(), m = $('#scrGame .me').getBoundingClientRect();
+  if (!r || r.width < innerWidth * .6 || !h.width) return null;
+  const livre = innerWidth - h.right - 36; return livre >= 260 ? { x: h.right + 20 + livre / 2, w: Math.min(livre, 480), y: m.top + 4 } : { x: innerWidth / 2, w: 480, y: r.bottom + 6 };
+}
+function avisoLugar(el) {
+  const c = avisoCanto();
+  el.style.left = c ? Math.round(c.x) + 'px' : ''; el.style.width = c && el.id === 'toast' ? Math.round(c.w) + 'px' : ''; el.style.maxWidth = c ? Math.round(c.w) + 'px' : '';
+  return c ? Math.round(c.y) + 'px' : avisoTopo();
+}
 function avisoTopo() {
   if (screen !== 'game' || innerWidth > innerHeight) return '';
   const p = $('#scrGame .score'), r = p && p.getBoundingClientRect();
@@ -7876,7 +7908,7 @@ const PC = { av: null, salvando: false, onde: null, depois: false };
 const avNovo = () => { if (!PC.av) { const l = AVATARS.filter(a => avatarComum(a) && /^y/.test(a.id)); PC.av = l[Math.floor(Math.random() * l.length)].id; } return PC.av; };
 const jaJogouMao = () => { try { return loadHist().maos > 0; } catch (e) { return false; } };
 const partidaMeio = () => { const g = loadSavedGame(); return g && !(g.phase === 'handEnd' && g.result && g.result.matchWinner != null) ? g : null; };
-function cadastroAntes() { try { return !!(store.get(CONVITE) || store.get(NX_COD) || (jaJogouMao() && !partidaMeio())); } catch (e) { return false; } }
+function cadastroAntes() { try { return !!(store.get(CONVITE) || store.get(NX_COD) || ((jaJogouMao() || offlineUsoHoje() > 0) && !partidaMeio())); } catch (e) { return false; } }
 function entTextos() {
   const novo = !profile, meio = novo && !!partidaMeio(), antes = novo && !meio && cadastroAntes();
   $('#enterBtn').textContent = profile ? `Entrar como ${me}` : meio ? 'Continuar de onde parou' : antes ? 'Começar' : 'Jogar agora';
@@ -8061,7 +8093,7 @@ $('#saveProfile').addEventListener('click', () => {
   if (draft.photo !== photo) {
     if (!draft.photo) { store.del(FKEY); photo = null; }
     else if (store.set(FKEY, draft.photo)) photo = draft.photo;
-    else toast('Não deu para guardar a foto neste celular. Fica um avatar por enquanto.');
+    else toast('Não deu para guardar a foto neste aparelho. Fica um avatar por enquanto.');
   }
   if (av === 'foto' && !photo) av = 'a1';
   profile = { name, av, idade: draft.idade }; me = name;
@@ -8083,7 +8115,6 @@ function renderHome() {
   renderResume(); renderMyTreino(); renderInstall(); renderSponsor(); readySlides();
   $('#fbCard').hidden = !(CONFIG.api || CONFIG.whats);
   renderApoio(); renderDonoCard(); renderAvisos();
-  $('#offlineK').textContent = 'Jogo offline' + (meuBairro() && BAIRROS.includes(meuBairro()) ? ' · ' + meuBairro() : '');
   const nv = typeof nivelDoador === 'function' ? nivelDoador() : 0;
   // 3.37.3 (ideia do dono): no lugar da etiqueta "Apoiador ♥", uma estrela ao lado do nome enquanto for Apoiador; depois
   // que o tempo acaba, fica o selo de doador ♥ (para sempre). Os dois parados, como na mesa online. Tocar abre o Apoie o jogo.
@@ -8155,7 +8186,7 @@ function loadSavedGame() {
   } catch (e) { return null; }
 }
 function renderResume() {
-  const g = loadSavedGame();
+  const g = partidaMeio();   // 22/12 (auditoria): a partida que já acabou não aparece como guardada
   $('#goResume').hidden = !g;
   if (g) $('#resumeD').textContent = `Partida ${g.partida} · Nós ${g.score[0]} × ${g.score[1]} Eles · série ${g.series[0]} × ${g.series[1]}`;
 }
@@ -8957,7 +8988,7 @@ $('#dnTestePag').addEventListener('change', e => {
   dono.testePagamentos = e.target.checked; donoSalvar();
   if (typeof aplicarPlano === 'function') aplicarPlano();
   renderDono();
-  toast(e.target.checked ? 'Os planos aparecem só neste celular, para você testar.' : 'Planos escondidos de novo.');
+  toast(e.target.checked ? 'Os planos aparecem só neste aparelho, para você testar.' : 'Planos escondidos de novo.');
 });
 $('#dnSemContar').addEventListener('change', e => {
   dono.semContar = e.target.checked; donoSalvar();
@@ -10374,7 +10405,7 @@ function aplicarJogo(m) {
   else {
     announce(); render();
     ON.roboAgora = m.porRobo != null && posDe(m.porRobo) === 0;   // 15/12: esta jogada foi da turma por você
-    trackOffline();   // histórico neste celular (você é sempre a cadeira 0)
+    trackOffline();   // histórico neste aparelho (você é sempre a cadeira 0)
     if (G.events.some(e => e.type === 'pass' && e.p === 0)) aviso('Você passou', 'Nenhuma pedra sua encaixa nas pontas', 3500);
     // Só quem caiu fica sabendo que o robô jogou por ele; os outros seguem o jogo normal, sem aviso de robô
     // 03/11: passou do tempo conectado: até 3 vezes por partida ela continua valendo (o servidor conta)
@@ -11659,7 +11690,7 @@ function abrirCarteira() {
     if (!f) return;
     try {
       const u = await squareJPEG(f, 480);
-      if (!store.set(CARTFOTO, u)) { toast('Não deu para guardar a foto neste celular. Tente uma foto menor.'); return; }
+      if (!store.set(CARTFOTO, u)) { toast('Não deu para guardar a foto neste aparelho. Tente uma foto menor.'); return; }
       track('carteira-foto'); atualizar(); toast('Foto na carteira.');
     } catch (err) { toast('Não consegui abrir essa foto. Tente outra.'); }
   });
@@ -12575,7 +12606,7 @@ function patroAba(id) {
   box.innerHTML = `<a class="sponsor${temBanner(p) ? ' has-banner' : ''}"${href}${atrPatro(p, 'inicio')}>${anRotulo(true)}${temBanner(p) ? bannerSlides(p)
     : `${p.logo ? `<img class="sp-logo" src="${esc(p.logo)}" alt="">` : ''}<b>${esc(p.nome)}</b><span>${esc(p.texto || '')}</span>`}</a>`;
 }
-const PATRO_ABA = { calcada: 'calcPatro', mais: 'maisPatro', profile: 'perfilPatro' };
+const PATRO_ABA = { calcada: 'calcPatro', ranking: 'rnkPatro', mais: 'maisPatro', profile: 'perfilPatro' };
 const showPatro = show;
 show = function (name) {
   showPatro(name);
@@ -12900,8 +12931,9 @@ openSheet = function (kind, html) {
 toast = function (msg) {
   const el = $('#toast');
   clearTimeout(toast.t); clearTimeout(el.__sumir); el.classList.remove('sumindo');
-  el.textContent = msg; el.style.top = avisoTopo();
+  el.textContent = msg; el.style.top = avisoLugar(el);
   if (el.hidden) { el.hidden = false; el.classList.remove('entrando'); void el.offsetWidth; el.classList.add('entrando'); }
+  { const ch = $('#misChip'); if (ch && !ch.hidden) ch.style.top = Math.round(el.getBoundingClientRect().bottom + 8) + 'px'; }   // 22/12: o aviso da missão desce, sem ficar por cima
   toast.t = setTimeout(() => sumir(el, 220), 4200);
 };
 // Versão nova: em vez de piscar a tela e voltar para a entrada, apaga suave e volta para a mesma tela
@@ -12955,7 +12987,7 @@ function perguntarInstalar() {
   store.set(INSTVISTO, String(Date.now()));
   track('instalar-pergunta');
   openSheet('info', `<p class="eyebrow">Dominó Manauara</p><h2 id="sheetTitle">Está gostando de jogar?</h2>
-    <p>Instale o Dominó Manauara no seu celular: ele fica com ícone na tela de início, abre em tela cheia e funciona até sem internet.</p>
+    <p>Instale o Dominó Manauara: ele fica com ícone na tela de início, abre em tela cheia e funciona até sem internet.</p>
     <button type="button" class="primary" id="instSim">Sim, instalar agora</button>
     <button type="button" class="secondary" id="instDepois" style="width:100%;margin-top:10px">Deixar para mais tarde</button>`);
   $('#instSim').addEventListener('click', async () => {
@@ -13133,8 +13165,8 @@ renderProfile = function () {
     const a = draft.av === 'foto' && typeof avBaseDe === 'function' ? avatarDe(avBaseDe({ av: null, avBase: draft.avBase })) : null;
     const av = a ? `este avatar <img class="nota-av" src="${avatarURI(a)}" alt="">` : 'o seu avatar';
     $('#fotoNota').innerHTML = !draft.photo ? (fotoPode() ? 'Coloque uma foto sua: aprovada, ela aparece para os outros no lugar do avatar (na mesa, no ranking e na Copa).' : 'Com foto, os sócios da Calçada aparecem para os outros com a foto no lugar do avatar. Não quer aparecer? Escolha um avatar.')
-      : fotoPode() ? `Com a opção acima desligada, a foto fica só neste celular e os outros veem ${av}.`
-      : `A foto fica neste celular, e os outros veem ${av}. A foto no lugar do avatar é para os sócios da Calçada.`;
+      : fotoPode() ? `Com a opção acima desligada, a foto fica só neste aparelho e os outros veem ${av}.`
+      : `A foto fica neste aparelho, e os outros veem ${av}. A foto no lugar do avatar é para os sócios da Calçada.`;
   }
   renderFotoOnline(); try { renderEsFoto(); } catch (e) {}
 };
@@ -13154,7 +13186,7 @@ function caraSalvar() {
   if (draft.photo !== photo) {
     if (!draft.photo) { store.del(FKEY); photo = null; }
     else if (store.set(FKEY, draft.photo)) photo = draft.photo;
-    else { toast('Não deu para guardar a foto neste celular.'); draft.photo = photo; }
+    else { toast('Não deu para guardar a foto neste aparelho.'); draft.photo = photo; }
   }
   let av = draft.av || profile.av; if (av === 'foto' && !photo) av = draft.avBase || 'a1';
   draft.av = profile.av = av; if (av !== 'foto') draft.avBase = av;
@@ -14561,7 +14593,7 @@ function restanteVez() {
 }
 // Monte a mesa (offline): liga e desliga
 (function () {
-  const alvo = $('#startOffline'); if (!alvo) return;
+  const alvo = $('#selPartner') && $('#selPartner').closest('.field'); if (!alvo) return;   // 22/12 (auditoria: "o Começar cobre o Modo torneio"): em cima, junto da regra das carroças
   alvo.insertAdjacentHTML('beforebegin', `<label class="torneio-op" id="setupTorneio"><input type="checkbox" id="torneioChk">
     <span><b>Modo torneio</b><small>${VEZ_S} s por jogada (passou, o robô joga por você) e sem o contador das pontas: some de cabeça</small></span></label>`);
   const chk = $('#torneioChk'); chk.checked = torneioLigado();
@@ -14575,7 +14607,7 @@ function carrocasLigada() { return store.get(CARROCAS_KEY) === '1'; }
 // 09/12 (dono: "ta muito embaixo e os jogadores podem não ver"): a opção fica logo abaixo do título, em destaque, com "Novo"
 const CARROCAS_NOVO = () => Date.now() < Date.parse('2027-01-10T00:00:00-04:00');
 (function () {
-  const alvo = $('#selPartner') && $('#selPartner').closest('.field'); if (!alvo) return;
+  const alvo = $('#setupTorneio'); if (!alvo) return;
   alvo.insertAdjacentHTML('beforebegin', `<label class="torneio-op carrocas-dest" id="setupCarrocas"><input type="checkbox" id="carrocasChk">
     <span><b>Regra das carroças${CARROCAS_NOVO() ? ' <i class="novo-tag">Novo</i>' : ''}</b><small>Da calçada: 4 carroças anunciadas e jogadas sem passar valem 40; com 5 ou mais, você escolhe misturar de novo ou ficar com 50</small></span></label>`);
   const chk = $('#carrocasChk'); chk.checked = carrocasLigada();
@@ -15921,11 +15953,18 @@ function misEstado() {
   const hoje = diaManaus();
   let s; try { s = JSON.parse(store.get(MIS_KEY) || 'null'); } catch (e) {}
   if (!s || typeof s !== 'object') s = {};
-  if (s.dia !== hoje) { s.dia = hoje; s.prog = {}; s.completo = false; s.troca = null; s.desafio = false; s.avisadas = []; }
+  if (s.dia !== hoje) { s.dia = hoje; s.prog = {}; s.completo = false; s.troca = null; s.desafio = false; s.avisadas = []; s.part = null; }
   s.seguidos = s.seguidos || 0; s.avisadas = s.avisadas || [];
   // sequência: vale se o último dia completo foi hoje ou ontem
   if (s.ultimo !== hoje && s.ultimo !== diaAntes(hoje)) s.seguidos = 0;
   return s;
+}
+// 22/12 (auditoria: "a frase e o contador precisam dizer a mesma coisa"): como as missões estavam quando esta partida começou.
+// A frase do fim da partida mostra o que andou desde então, com os números do próprio contador
+const misChavePartida = () => [mode, mode === 'on' ? ON.cod || '' : '', (G && G.partida) || 1].join('|');
+function misDaPartida() {
+  const s = misEstado(); if (!s.part || s.part.k !== misChavePartida()) return [];
+  return missoesDoDia(s.dia, s).concat(desafioDoDia(s.dia)).filter(m => (s.prog[m.id] || 0) > (s.part.de[m.id] || 0)).map(m => ({ tx: m.tx, n: s.prog[m.id], meta: m.meta }));
 }
 function misGuardar(s) { store.set(MIS_KEY, JSON.stringify(s)); }
 const misPremios = () => [['mis3', 3], ['mis7', 7], ['mis15', 15]].map(([id, n]) => { const pr = premiosDe(id)[0]; return { n, nome: pr ? pr.nome + emojiPremio(pr) : '' }; });   // 17/11: com o emoji
@@ -15970,6 +16009,7 @@ function contarMissoes() {
   // 15/12 (dono: "o jogador não pode ser prejudicado"): só a jogada que a turma fez por você fica de fora; antes, a mão inteira
   const daTurma = mode === 'on' && !!ON.roboAgora;
   const s = misEstado(), lista = missoesDoDia(s.dia, s), desafio = desafioDoDia(s.dia), soma = misSoma(evs, G.result, rb, daTurma);
+  const kp = misChavePartida(); if (!s.part || s.part.k !== kp) s.part = { k: kp, de: Object.assign({}, s.prog) };   // 22/12
   const novas = [], andou = [];
   for (const m of lista.concat(desafio)) {
     if (!soma[m.id]) continue;
@@ -16012,7 +16052,7 @@ function misChip(html, tipo, ms) {
   el.innerHTML = html; el.className = 'mis-chip' + (tipo ? ' ' + tipo : '');
   // se o aviso comum (toast) estiver na tela, o da missão aparece logo abaixo dele, sem ficar um por cima do outro
   const t = $('#toast'), tr = t && !t.hidden ? t.getBoundingClientRect() : null;
-  el.style.top = tr && tr.height ? Math.round(tr.bottom + 8) + 'px' : avisoTopo();
+  const lugar = avisoLugar(el); el.style.top = tr && tr.height ? Math.round(tr.bottom + 8) + 'px' : lugar;
   el.hidden = false; void el.offsetWidth; el.classList.add('go');
   if (tipo === 'ok') { try { tocar('ponto', 0); } catch (e) {} try { haptico([16, 50, 16]); } catch (e) {} }
   clearTimeout(misChipT); misChipT = setTimeout(() => { el.classList.remove('go'); setTimeout(() => { if (!el.classList.contains('go')) el.hidden = true; }, 320); }, ms || 2200);
@@ -16053,7 +16093,7 @@ function abrirMissoes() {
     <div class="mis-resumo"><div><b>${GIZ_IC}${s.seguidos}</b><small>${s.seguidos === 1 ? 'dia seguido' : 'dias seguidos'}</small></div><div><b>${total}</b><small>${total === 1 ? 'dia completo' : 'dias completos'}</small></div></div>
     <p class="note">Cada missão cumprida dá moral na hora. Cumprir as três vale <b>+50</b>${extra ? ' e <b>+1 partida no jogo offline hoje</b>' : ''}, e o desafio do dia vale <b>+60</b>. ${s.troca ? '' : 'Não gostou de uma? Dá para trocar uma por dia. '}${prox ? `Com ${prox.n} dias completos você ganha uma comida nova para o avatar: ${esc(prox.nome)} (faltam ${prox.n - total}).` : 'Você já ganhou todas as comidas das missões.'}</p>
     <p class="note">As missões mudam à meia-noite e valem no jogo offline e no online. Cumpra as três no mesmo dia para contar um dia completo; cada dia seguido ganha mais um risquinho de giz.</p>
-    <p class="note">Na mesa online, a jogada que a turma fez por você não conta; as suas contam. E a partida não conta se você entrou depois da 1ª mão ou se a turma jogou por você mais de 3 vezes nela (tempo esgotado ou sem conexão).</p>
+    <p class="note">Na mesa online, a jogada que a turma fez por você não conta; as suas contam. Só as missões de ganhar partida ficam de fora quando a turma jogou por você mais de 3 vezes nela (tempo esgotado ou sem conexão).</p>
     <button type="button" class="primary" id="misJogar" style="width:100%">Jogar agora</button>
     <button type="button" class="secondary" id="misFechar" style="width:100%;margin-top:8px">Fechar</button>`);
   $('#misFolha').addEventListener('click', e => {
@@ -16230,11 +16270,13 @@ function naoContouTexto() {
   const v = ON.vista, rb = v.robo || {};
   if (!v.noMeio && !rb.partida) return '';
   const venceu = !!(G.result && G.result.matchWinner === 0);
-  const porque = v.noMeio && !rb.partida ? 'Você entrou depois da 1ª mão.'
+  const porque = v.noMeio ? 'Você entrou depois da 1ª mão.'
     : (v.tempos || 0) > (v.tolerado || 3) ? `A turma jogou por você mais de ${v.tolerado || 3} vezes.` : 'Um robô da turma assumiu a sua cadeira.';   // 15/12
-  const mis = !rb.partida ? 'contaram' : venceu ? 'as suas jogadas contaram; a vitória, não' : 'as suas jogadas contaram';
-  const cota = v.cotaFim === 'livre' ? 'não gastou (a 1ª do dia assim é por nossa conta)' : v.cotaFim === 'gastou' ? 'gastou 1 (só a 1ª do dia assim não gasta)' : '';
-  return `<b>${porque}</b> O que contou pra você:<span class="nc-l"><i>Ranking</i>não contou</span><span class="nc-l"><i>Missões</i>${mis}</span>${cota ? `<span class="nc-l"><i>Partida grátis</i>${cota}</span>` : ''}`;
+  const anda = misDaPartida(), falta = venceu && rb.partida && missoesDoDia(misEstado().dia, misEstado()).concat(desafioDoDia(misEstado().dia)).some(m => /^Ganhe /.test(m.tx) && (misEstado().prog[m.id] || 0) < m.meta);
+  const mis = anda.map(m => `<span class="nc-m">${esc(m.tx)}<b>${m.n >= m.meta ? 'feita' : `${m.n} de ${m.meta}`}</b></span>`).join('') + (falta ? '<small class="nc-o">A vitória não contou nas missões de ganhar partida</small>' : '');
+  const lin = (k, v2, cl) => `<span class="nc-l${cl || ''}"><i>${k}</i><em>${v2}</em></span>`, obs = tx => `<small class="nc-o">${tx}</small>`;
+  const cota = v.cotaFim === 'livre' ? lin('Partida grátis', 'não gastou') + obs('A 1ª do dia assim é por nossa conta') : v.cotaFim === 'gastou' ? lin('Partida grátis', 'gastou 1') + obs('Só a 1ª do dia assim não gasta') : '';
+  return `<b class="nc-t">${porque.replace(/\.$/, '')}</b>${lin('Ranking', 'não contou')}${cota}${lin('Missões', anda.length ? 'contaram' : 'nenhuma andou', ' nc-s')}${mis}`;
 }
 // Bolinha do nível nos cartões da mesa (offline: robôs com nível fixo; online: o nível que cada um mandou)
 const renderNv = render;
@@ -18000,6 +18042,26 @@ async function caixaBuscar(forca) {
     if (Array.isArray(j.lista)) store.set(CXSRV, JSON.stringify(j.lista.slice(0, 30)));
   } catch (e) {}
 }
+// 22/12 (auditoria: "textos antigos do sino, com duplicados e promoção já encerrada"): fica no sino só o que ainda vale: 10 dias, um
+// de cada título, só o Rei (ou a Rainha) atual, "Hoje tem…" e "Começou…" por 1 dia, e nada com a data ("até 20/12", "termina dia 30") vencida
+const CX_DIAS = 10;
+function caixaVenceu(x) {
+  const tx = `${x.titulo} ${x.texto || ''}`, m = /(?:\baté|\ba)\s+(\d{1,2})\/(\d{1,2})\b/i.exec(tx), d = m ? null : /(?:\baté|\btermina|\bacaba)\s+(?:no\s+|o\s+)?dia\s+(\d{1,2})\b/i.exec(tx);
+  if (!m && !d) return false;
+  const q = new Date(Number(x.em) - 4 * 3600000), dia = +(m || d)[1], mes = m ? +m[2] - 1 : q.getUTCMonth() + (dia < q.getUTCDate() ? 1 : 0);
+  const ano = q.getUTCFullYear() + (m && mes < q.getUTCMonth() - 6 ? 1 : 0);
+  return Date.now() > Date.UTC(ano, mes, dia + 1, 4);   // o fim daquele dia, em Manaus
+}
+function caixaEmDia(l) {
+  const vistos = new Set();
+  return l.filter(x => {
+    const idade = Date.now() - Number(x.em), nome = String(x.titulo).toLowerCase().replace(/[^\p{L}\p{N} ]+/gu, '').replace(/\s+/g, ' ').trim();
+    if (idade > CX_DIAS * 864e5 || caixaVenceu(x)) return false;
+    if (idade > 864e5 && /^(hoje|amanhã|começou|últimas horas|último dia|bateu o sinal)( |$)/.test(nome)) return false;
+    const k = /\b(rei|rainha)\b.*\bcalçada$/.test(nome) ? 'rei' : nome;
+    if (vistos.has(k)) return false; vistos.add(k); return true;
+  });
+}
 async function caixaJuntar() {
   const vistos = new Set(), l = [], limpa = Number(store.get(CXLIMPA) || 0), fora = caixaFora();
   for (const x of caixaServidor().concat(await caixaLocais())) {
@@ -18011,7 +18073,7 @@ async function caixaJuntar() {
     if (Number(x.em) <= limpa || fora.has(k)) continue;   // 10/11: limpa ou apagada neste aparelho
     l.push(x);
   }
-  CX.itens = l.sort((a, b) => b.em - a.em).slice(0, 40);
+  CX.itens = caixaEmDia(l.sort((a, b) => b.em - a.em)).slice(0, 40);
   caixaSinal();
 }
 function caixaNovas() { const t = caixaLida(); return CX.itens.filter(x => x.em > t).length; }
@@ -18495,7 +18557,7 @@ const VOZ_GIRA = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5a8
     PP.mudo = !PP.mudo; store.set(PAPO_MUDO, PP.mudo ? '1' : '0');
     if (PP.mudo) PP.nao = 0;
     desenharPapo(); papoBotoes();
-    toast(PP.mudo ? 'Papo silenciado neste celular: as mensagens ficam só aqui na lista.' : 'Papo ligado: as mensagens aparecem na mesa.');
+    toast(PP.mudo ? 'Papo silenciado neste aparelho: as mensagens ficam só aqui na lista.' : 'Papo ligado: as mensagens aparecem na mesa.');
   });
   $('#papoForm').addEventListener('submit', e => { e.preventDefault(); papoEnviar({ txt: $('#papoTxt').value }); });
   toqueOuClique($('#papoMic'), () => vozGravar());   // 10/11: áudio
@@ -18638,7 +18700,7 @@ function desenharPapo() {
   const mudoH = PP.mudo ? `${PAPO_SINO}<span>Ligar</span>` : `${PAPO_SINO_X}<span>Silenciar</span>`;
   if ($('#papoMudo').dataset.h !== String(PP.mudo)) { $('#papoMudo').innerHTML = mudoH; $('#papoMudo').dataset.h = String(PP.mudo); }   // 10/11: só troca quando muda (iPhone)
   $('#papoMudo').setAttribute('aria-pressed', PP.mudo ? 'true' : 'false');
-  $('#papoMudo').setAttribute('aria-label', PP.mudo ? 'Papo silenciado neste celular. Toque para ligar' : 'Silenciar o papo neste celular');
+  $('#papoMudo').setAttribute('aria-label', PP.mudo ? 'Papo silenciado neste aparelho. Toque para ligar' : 'Silenciar o papo neste aparelho');
   const lista = PP.itens.filter(it => !papoCalado(it));
   const l = $('#papoLista'), embaixo = l.scrollHeight - l.scrollTop - l.clientHeight < 40;
   // 03/11 (pedido do dono: "melhorar a tela do chat"): como nos grupos do WhatsApp. Mensagens seguidas da mesma pessoa
@@ -18774,13 +18836,13 @@ async function vozGravar() {
     GR.abrindo = false; clearTimeout(avisoT); vozSessaoNormal(); track('papo-voz-erro-' + String((e && e.name) || 'x').toLowerCase()); vozLog('microfone', ((e && e.name) || '') + ': ' + ((e && e.message) || ''));
     toast(e && e.name === 'NotAllowedError' ? 'Libere o microfone: no iPhone, Ajustes › Apps › Safari › Microfone (ou toque em Permitir quando o app pedir).'
       : e && e.name === 'Prazo' ? 'O celular não liberou o microfone. Feche e abra o app e tente de novo.'
-      : e && e.name === 'NotFoundError' ? 'Não achei o microfone deste celular.' : 'Não deu para usar o microfone agora. Feche e abra o app e tente de novo.');
+      : e && e.name === 'NotFoundError' ? 'Não achei o microfone deste aparelho.' : 'Não deu para usar o microfone agora. Feche e abra o app e tente de novo.');
     return;
   }
   GR.abrindo = false; clearTimeout(avisoT); vozLog('microfone', 'ok');
   let rec;
   try { rec = new MediaRecorder(st, Object.assign({ audioBitsPerSecond: 32000 }, tipo ? { mimeType: tipo } : {})); }
-  catch (e) { try { rec = new MediaRecorder(st); } catch (e2) { st.getTracks().forEach(t => t.stop()); vozSessaoNormal(); vozLog('gravador', (e2 && e2.name) + ': ' + (e2 && e2.message)); toast('Não deu para gravar áudio neste celular.'); return; } }
+  catch (e) { try { rec = new MediaRecorder(st); } catch (e2) { st.getTracks().forEach(t => t.stop()); vozSessaoNormal(); vozLog('gravador', (e2 && e2.name) + ': ' + (e2 && e2.message)); toast('Não deu para gravar áudio neste aparelho.'); return; } }
   const partes = [];
   GR = { rec, stream: st, partes, t0: Date.now(), ms: 0, timer: null, blob: null, enviar: false, tipo: rec.mimeType || tipo || 'audio/mp4' };
   rec.ondataavailable = e => { if (e.data && e.data.size) partes.push(e.data); };
@@ -19334,7 +19396,7 @@ function renderEstatisticas() {
   box.classList.toggle('trancado', !on);
   box.innerHTML = `<span class="ck">Suas estatísticas${on ? '' : ' · Sócio da Calçada'}</span>
     <div class="mt-nums mt-stats">${itens.map(([n, s]) => `<div><b>${on ? n : '••'}</b><small>${s}</small></div>`).join('')}</div>
-    ${on ? '<p class="mt-nota">Do histórico deste celular (mesa online e offline).</p>' : '<button type="button" class="ap-ir" id="mtStatsVer">Ver as minhas estatísticas</button>'}`;
+    ${on ? '<p class="mt-nota">Do histórico deste aparelho (mesa online e offline).</p>' : '<button type="button" class="ap-ir" id="mtStatsVer">Ver as minhas estatísticas</button>'}`;
   const b = $('#mtStatsVer'); if (b) b.addEventListener('click', () => abrirApoio(screen || 'profile', 'plano'));
 }
 (function () {
@@ -21456,7 +21518,7 @@ function render() {
   for (const pos of [1, 2, 3]) {
     const p = (base() + pos) % 4, n = dealing ? dealtCount[p] : G.hands[p].length, el = $(`.seat[data-pos="${pos}"]`);
     el.classList.toggle('nos', TEAM(p) === L);
-    el.classList.toggle('turn', !dealing && G.phase === 'play' && G.turn === p);
+    { const vez = !dealing && G.phase === 'play' && G.turn === p; el.classList.toggle('turn', vez && !flying); el.classList.toggle('turn-ja', vez && !!flying); }   // 22/12: no pouso
     // 03/12: o mesmo rosto não é desenhado de novo a cada jogada (o relógio da vez, quando tem, continua dentro dele)
     const av = el.querySelector('.av'), avh = seatFace(p) || esc(G.names[p][0]);
     if (av.__h !== avh || !av.__f || av.firstChild !== av.__f) { av.innerHTML = avh; av.__h = avh; av.__f = av.firstChild; }
@@ -21489,7 +21551,9 @@ function renderPrompt() {
   } else if (G.phase === 'handEnd') txt = 'Fim da mão';
   else if (G.phase === 'cinco' && G.cinco) { you = G.cinco.p === seatMe; txt = you ? 'Você tirou 5 carroças: escolha' : `${who(G.cinco.p)} tirou 5 carroças e está escolhendo…`; }   // 09/12
   if (dealing) you = false;
-  el.textContent = txt; el.classList.toggle('you', you);
+  // 22/12 (auditoria: "a vez muda antes de a pedra pousar"): com a pedra no ar, ainda é a vez de quem jogou
+  const noAr = !dealing && flying && flying.p != null;
+  el.textContent = noAr ? (flying.p === seatMe ? '\u00a0' : `Vez de ${who(flying.p)}`) : txt; el.classList.toggle('you', you && !noAr);
   const pb = $('#passBtn');
   pb.hidden = !(you && G.chain.length) || dealing;
 }
@@ -21775,8 +21839,8 @@ window.addEventListener('offline', pousarVoos);
 function vezEspera(quem) {
   try {
     $$('.seat.turn').forEach(e => { e.classList.remove('turn'); e.classList.add('turn-ja'); });
-    const e = $('#ends'); if (e && e.__velho && Date.now() - e.__em < 250) { if (G && G.chain && G.chain.length < 2) { e.hidden = true; e.__some = true; } else { e.__novo = e.innerHTML; e.innerHTML = e.__velho; } }   // 21/12 (auditoria das 21h): a soma das pontas também espera
-    const pr = $('#prompt'); if (pr && pr.classList.contains('you') && quem !== seatMe) { pr.classList.remove('you'); pr.textContent = `Vez de ${who(quem)}`; }
+    const e = $('#ends'); if (e && e.__velho && Date.now() - e.__em < 1500) { if (G && G.chain && G.chain.length < 2) { e.hidden = true; e.__some = true; } else { e.__novo = e.innerHTML; e.innerHTML = e.__velho; } }   // 21/12 (auditoria das 21h): a soma das pontas também espera
+    renderPrompt();
   } catch (e) {}
 }
 function vezSolta() {
@@ -21784,7 +21848,7 @@ function vezSolta() {
     if (flying) return;
     const en = $('#ends'); if (en && en.__novo) { en.innerHTML = en.__novo; en.__novo = null; } if (en) { en.__velho = null; if (en.__some) { en.__some = false; en.hidden = !(G && G.chain && G.chain.length); } }
     $$('.seat.turn-ja').forEach(e => { e.classList.remove('turn-ja'); const p = (base() + Number(e.dataset.pos)) % 4; if (G && !dealing && G.phase === 'play' && G.turn === p) e.classList.add('turn'); });
-    if (G && !dealing && myTurnNow() && !$('#prompt').classList.contains('you')) renderPrompt();
+    if (G && !dealing) renderPrompt();
   } catch (e) {}
 }
 function flyIn(pf) {
@@ -21821,7 +21885,7 @@ function flyIn(pf) {
   // trecho ela vem reta e pousa reta
   const T = (x, y, sc) => `translate(${(x - tr.width / 2).toFixed(1)}px, ${(y - tr.height / 2).toFixed(1)}px) scale(${sc})`;
   el.style.transform = T(sx, sy, s0); if (!mine) el.style.opacity = '0';   // 09/12: antes do 1º quadro, já no ponto de saída (não no canto)
-  flying = { key: pf.key }; g.classList.add('incoming'); g.classList.remove('fresh');
+  flying = { key: pf.key, p: pf.p }; g.classList.add('incoming'); g.classList.remove('fresh');
   vezEspera(pf.p);
   // 17/11 (dono: "mais suave, direto"): a sua pedra vai reta do dedo até o lugar, girando e encolhendo junto; a dos outros mantém o arco
   // 25/11: a sombra do voo (pedra no alto) vai baixando e some no pouso, onde fica só a sombra da pedra na mesa
@@ -22321,7 +22385,7 @@ try { if ('ResizeObserver' in window && $('#boardWrap')) new ResizeObserver(en =
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && screen === 'game' && G) requestAnimationFrame(() => { try { renderBoard(); } catch (e) {} }); });
 
 // ---- Começo ----
-const APP_BUILD = '3.63.50-fb1b77ad';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
+const APP_BUILD = '3.63.51-75f55e96';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') saveGame(); });
 window.addEventListener('pagehide', saveGame);
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
@@ -23341,6 +23405,7 @@ async function offConferir(forcar) {
     store.set(HORAMAX, String(j.agora));   // a hora certa é a do servidor (desfaz o relógio adiantado)
     if ((j.n | 0) > offlineUsoLocal()) store.set(OFFKEY, JSON.stringify({ dia: j.dia, n: j.n | 0 }));
     try { offEspelhar(); } catch (e) {}
+    if (screen === 'who') { try { entTextos(); } catch (e) {} }
     if (screen === 'home') { try { avisoPlanoOffline(); } catch (e) {} }
     return 'ok';
   } catch (e) { return navigator.onLine === false ? 'sem-net' : 'falhou'; }
@@ -23889,6 +23954,21 @@ function rankingAbrir(seg) {
   // cada ranking aparece (ou some) quando os dados chegam: as abas de cima acompanham
   try { new MutationObserver(() => { try { rnkAbasPintar(); } catch (e) {} }).observe(corpo, { attributes: true, attributeFilter: ['hidden'], childList: true, subtree: true }); } catch (e) {}
 })();
+// 22/12 (dono: "o patrocinador tem que aparecer também na tela ranking"): na lista comprida (sócio), depois do 5º lugar; na curta e nos
+// placares dos eventos, no fim da tela. É sempre o mesmo elemento, que só muda de lugar (a lista é redesenhada a cada 15 s)
+function rnkPatroLugar() {
+  const p = $('#rnkPatro'), scr = $('#scrRanking'); if (!p || !scr) return;
+  const l = [...document.querySelectorAll('#rkLista .rk-ol > li:not(.rk-divisa):not(.rk-patro)')], lista = $('#rkLista'), oculta = !lista || (e => { while (e && e !== scr) { if (e.hidden) return true; e = e.parentElement; } return false; })(lista), dentro = l.length >= 8 && !oculta;
+  if (dentro) {
+    if (p.parentElement.classList.contains('rk-patro') && p.parentElement.previousElementSibling === l[4]) return;
+    const velho = p.parentElement, li = document.createElement('li'); li.className = 'rk-patro'; l[4].after(li); li.appendChild(p); if (velho.classList.contains('rk-patro')) velho.remove();
+  } else if (p.parentElement !== scr || p.nextElementSibling) { const velho = p.parentElement; scr.appendChild(p); if (velho !== scr) velho.remove(); }
+}
+const rkDesenharPatro = rkDesenhar;
+rkDesenhar = function () { const p = $('#rnkPatro'), scr = $('#scrRanking'); if (p && scr && p.parentElement !== scr) scr.appendChild(p); const r = rkDesenharPatro.apply(this, arguments); try { rnkPatroLugar(); } catch (e) {} return r; };
+const rnkAbasPintarPatro = rnkAbasPintar;
+rnkAbasPintar = function () { const r = rnkAbasPintarPatro.apply(this, arguments); try { rnkPatroLugar(); } catch (e) {} return r; };
+{ const c = $('#rnkCorpo'); let q = 0; if (c) new MutationObserver(() => { cancelAnimationFrame(q); q = requestAnimationFrame(() => { try { rnkPatroLugar(); } catch (e) {} }); }).observe(c, { attributes: true, attributeFilter: ['hidden'], childList: true }); }
 const showRnk = show;
 show = function (name) {
   const r = showRnk.apply(this, arguments);
@@ -24867,6 +24947,8 @@ function cotaCartoes() {
         : cotaTexto(n >= AMIGOS_SOCIO ? de : n, de, 'Hoje', n >= AMIGOS_SOCIO ? '' : (g.mesas || 0) >= 1 ? 'Sua mesa de hoje já foi criada: dá para jogar na de um amigo.' : `1 mesa por dia. Na mesa de um sócio, até ${AMIGOS_SOCIO}.`);   // 15/12 (auditoria): o limite de criar aparece
     } else if (offConferindo()) t = { fim: false, html: `${cotaPts(0, offPorDia())}<span><b>Hoje: conferindo…</b></span><small>Sócio joga sem limite.</small>` };   // 09/12
     else t = cotaTexto(offlineUsoHoje(), offPorDia(), 'Hoje', 'Conta ao começar, porque o servidor não vê o fim da partida offline.');   // 15/12
+    if (id === 'rapidaCota' && !t.fim) t.html = t.html.replace('<small>', `<em>${cotaEvento() ? 'À parte das partidas de hoje' : 'Conta no fim da partida, e só se ela valer'}</em><small>`);
+    if (id === 'offlineCota' && !t.fim && !/conferindo/.test(t.html)) t.html = t.html.replace('<small>', '<em>Conta quando a partida começa</em><small>');   // 22/12 (auditoria)
     if (id === 'duplaCota' && !t.fim) t.html = t.html.replace('<small>', '<em>As mesmas da mesa rápida</em><small>');   // 22/12
     el.className = 'cd cd-cota' + (t.fim ? ' cota-fim' : '');
     el.innerHTML = t.html;
@@ -25494,7 +25576,7 @@ pfOrganizar = function () {
 })();
 function hubAndamento() {
   const m = $('#goMesa'), r = $('#goResume'), o = $('#hubOff'); if (!m || !r || !o) return;
-  const g = loadSavedGame(), ambos = !m.hidden && !!g;
+  const g = partidaMeio(), ambos = !m.hidden && !!g;
   if (ambos) { r.hidden = true; $('#hubOffD').textContent = `Nós ${g.score[0]} × ${g.score[1]} Eles`; }
   o.hidden = !ambos;
 }
@@ -25557,7 +25639,7 @@ const DICAS_DIA = [
   { id: 'carrocas', t: 'Regra das carroças', x: 'A regra da calçada chegou ao jogo, como opção: quem tem 4 carroças anuncia e, jogando as 4 sem passar, ganha 40. Com 5 ou mais, escolhe misturar de novo ou ficar com 50. Vale no jogo offline e na mesa com os amigos (lá, se os 4 aceitarem).', ir: 'carrocas', ir2: 'carrocasAmigos' },
   { id: 'rapida', t: 'Mesa rápida', x: 'Em "Jogar com quem estiver online", o jogo junta você com quem está na calçada agora. Se faltar gente, a turma do bairro completa a mesa.', para: 'adulto', ir: 'calcada' },
   { id: 'offline', t: 'Jogo offline', x: 'Você e um parceiro contra dois da turma do bairro, todos no mesmo nível e sem pressa. Funciona até sem internet.', ir: 'offline' },
-  { id: 'amigos', t: 'Chame a turma pro dominó', x: 'Em "Jogar com os amigos", crie a mesa e mande o convite. Cada um joga no seu celular, de onde estiver.', ir: 'amigos' },
+  { id: 'amigos', t: 'Chame a turma pro dominó', x: 'Em "Jogar com os amigos", crie a mesa e mande o convite. Cada um joga de onde estiver.', ir: 'amigos' },
   { id: 'aprender', t: 'Aprender a jogar', x: 'Em Mais › Aprender a jogar tem 5 lições curtas e uma partida treino com dicas. Nada ali conta no seu histórico.', ir: 'aprender' },
   { id: 'regras', t: 'Bucho, garagem, passe e galo', x: 'Ficou na dúvida numa jogada? As regras do dominó de Manaus estão em Mais › Aprender a jogar, explicadas uma por uma.', ir: 'regras' },
   { id: 'pontas', t: 'Pontos na mesa', x: 'Se a soma das pontas der 5, 10, 15, 20…, quem jogou marca a soma na hora. Carroça na ponta conta dobrado.' },
@@ -26373,7 +26455,7 @@ document.addEventListener('change', e => {
   const liga = e.target.checked;
   if (liga) store.del(NATAL_GORRO_OFF); else store.set(NATAL_GORRO_OFF, '1');
   track(liga ? 'natal-com-gorro' : 'natal-sem-gorro');
-  toast(liga ? 'Gorros de volta.' : 'Pronto: sem gorros neste celular.');
+  toast(liga ? 'Gorros de volta.' : 'Pronto: sem gorros neste aparelho.');
 });
 
 // 09/12 (dono: "quero" pedir para ligar a notificação depois do pagamento). Conferência do dia: só 107 de 298 sócios têm a
