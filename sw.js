@@ -1,6 +1,6 @@
 // Dominó Manauara: guarda o jogo no celular para abrir rápido e funcionar sem internet.
 // Ao publicar uma versão nova, troque o número abaixo para os celulares baixarem tudo de novo.
-const CACHE = 'dominomanauara-3.63.40-4abd630e';
+const CACHE = 'dominomanauara-3.63.41-4ed77903';
 const FILES = [
   './',
   './index.html',
@@ -141,7 +141,7 @@ const ARTE_FILES = [
   './arte/m-cachoeira-c2882a1f58.webp',
   './arte/m-calcadao-f64646018e.webp',
   './arte/m-catedral-ac31801b2a.webp',
-  './arte/m-centro-14e09e8c77.webp',
+  './arte/m-centro-7d987cfac1.webp',
   './arte/m-chamine-3c5007e7fe.webp',
   './arte/m-cuias-ee0cf0c34e.webp',
   './arte/m-cupuacu-5cc1c742b5.webp',
@@ -211,6 +211,7 @@ self.addEventListener('fetch', e => {
   if (req.method !== 'GET' || new URL(req.url).origin !== self.location.origin) return;
   // versao.txt: sempre direto do servidor, nunca guardado (é como o app descobre que tem versão nova)
   if (new URL(req.url).pathname.endsWith('/versao.txt')) return;
+  if (new URL(req.url).pathname.includes('/videos/')) return;   // 22/12: o iPhone pede o vídeo em pedaços: vai direto, sem guardar
 
   if (req.mode === 'navigate') {
     // Página: tenta a internet primeiro (pega a versão nova); com internet ruim ou sem internet, usa a guardada.
