@@ -6641,6 +6641,7 @@ const TURMA = 'a turma do bairro';
 // ---- Versões ----
 // A cada publicação: acrescente a nova versão no topo. O build usa este número e o celular de todo mundo se atualiza sozinho.
 const NOVIDADES = [
+  { v: '3.63.48', data: '22/12/2026', itens: ['Mesa: as marcas que oferecem a mesa agora aparecem uma de cada vez, em ordem, e trocam a cada mão e a cada mesa em que você entra.', 'Início: o convite para entrar numa Turma só aparece quando tem Desafio valendo.'] },
   { v: '3.63.47', data: '22/12/2026', itens: ['Início mais enxuto: a Mesa rápida em destaque e os outros jeitos de jogar em linhas curtas, com menos texto e sem botões repetidos.', 'Calçada: o botão Jogar agora fica no alto e leva você para uma mesa com gente e lugar vago.', 'Missões do dia agora ocupam uma linha no Início. Toque para abrir.'] },
   { v: '3.63.46', data: '22/12/2026', itens: ['Sócio sem Turma: o Início mostra as Turmas com vaga e gente ativa na semana. É só tocar em Pedir para entrar.', 'Pedido para entrar numa Turma chega para quem decide de verdade. Se passar 1 dia sem resposta, qualquer pessoa da Turma maior de 18 pode aceitar.', 'A lista de Turmas mostra quantas pessoas estão ativas na semana, e as paradas ficam de fora.'] },
   { v: '3.63.45', data: '22/12/2026', itens: ['Começar ficou mais rápido: toque em Jogar agora e a primeira mão já vem. O apelido e a idade ficam para depois.', 'Início mais simples para quem está chegando: um botão grande para jogar e menos janelas na frente.', 'Quem já jogava em outro celular encontra o atalho para trazer o progresso logo na entrada.'] },
@@ -12479,20 +12480,25 @@ document.addEventListener('click', e => { const a = e.target.closest && e.target
   e.preventDefault(); if (a.hasAttribute('data-anuncie')) e.stopImmediatePropagation(); track('anuncie-pelo-anuncio'); abrirAnuncie(screen); }, true);
 document.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches && e.target.matches('[data-anuncie]')) { e.preventDefault(); e.target.click(); } });
 // Mesa: "Mesa oferecida por" — escolhido a cada mão distribuída (cada mão conta uma vista)
-// 22/12 (dono): sorteado, sem repetir o da mão anterior, e a chamada "Anuncie no Dominó Manauara" (com uma pedra) entra junto.
-// Com patrocinador do painel no ar, a chamada aparece em no máximo 1 de cada 4 mãos: o espaço é de quem pagou
-let mesaUltimo = null;
-function patroMesa() {
+// 22/12 (dono: "precisa alternar de forma igual"): um de cada, em ordem: alug+, L3 Travel, a chamada "Anuncie no Dominó Manauara" (com uma
+// pedra), e recomeça. Era sorteio, e quem entrava numa mesa no meio da mão ou assistia via sempre a mesma marca: agora anda a cada mão e
+// a cada entrada na mesa, e o lugar no rodízio fica guardado para a próxima vez que abrir o app. Com patrocinador do painel no ar, os
+// pagos revezam entre si e a chamada aparece em 1 de cada 4 mãos: o espaço é de quem pagou
+const MESAVEZ_KEY = 'dmz-mesa-vez';
+let mesaVezEm = 0;
+function patroMesa(anda) {
   const pagos = PATROS.lista.filter(p => (p.espacos || []).includes('mesa')), chamada = anuncieAtivo() ? (CONFIG.casa || []).find(p => p.soBanner) : null;
-  const casa = casaLista().filter(p => !p.soBanner); let l = pagos.length ? pagos : casa;
-  if (chamada && (!l.length || (pagos.length ? mesaUltimo !== chamada.id && Math.random() < .25 : true))) l = pagos.length ? [chamada] : l.concat(chamada);
-  if (l.length > 1) l = l.filter(p => p.id !== mesaUltimo);
-  const p = l[Math.floor(Math.random() * l.length)] || null; mesaUltimo = p ? p.id : null; return p;
+  const l = pagos.length ? pagos : casaLista().filter(p => !p.soBanner).concat(chamada || []); if (!l.length) return null;
+  let v = parseInt(store.get(MESAVEZ_KEY), 10); if (!(v >= 0)) v = Math.floor(Math.random() * 12);
+  if (anda) { v = (v + 1) % 1000000; mesaVezEm = Date.now(); }
+  try { store.set(MESAVEZ_KEY, String(v)); } catch (e) {}
+  if (pagos.length && chamada) return v % 4 === 3 ? chamada : l[(v - Math.floor(v / 4)) % l.length];
+  return l[v % l.length];
 }
 const marcaMesaHtml = p => p.soBanner ? `<svg class="mp-pedra" viewBox="-0.06 -0.06 1.12 2.16">${tileSVG({ x: .5, y: 1, o: 'v', v1: 6, v2: 4 }, '', false)}</svg><span>Anuncie no <b>Dominó Manauara</b></span>`
   : `${p.logo ? `<img src="${esc(p.logo)}" alt="">` : ''}<span>Mesa oferecida por <b>${esc(p.nome)}</b></span>`;
 function marcaDaMesa(contar) {
-  const p = patroMesa();
+  const p = patroMesa(contar);
   let el = $('.mesa-patro');
   if (!p) { if (el) el.remove(); return; }
   if (!el) { $('#boardWrap').insertAdjacentHTML('afterbegin', '<div class="mesa-patro" aria-hidden="true"></div>'); el = $('.mesa-patro'); }
@@ -12500,7 +12506,9 @@ function marcaDaMesa(contar) {
   if (contar) contarPatro(p.id, 'mesa');
 }
 const runDealPatro = runDeal;
-runDeal = function (after) { marcaDaMesa(true); return runDealPatro(after); };
+runDeal = function (after) { if (Date.now() - mesaVezEm > 8000) marcaDaMesa(true); return runDealPatro(after); };   // acabou de entrar na mesa: a marca já andou
+const showMarcaMesa = show;
+show = function (name) { const de = screen, r = showMarcaMesa.apply(this, arguments); try { if (name === 'game' && de !== 'game' && Date.now() - mesaVezEm > 30000) marcaDaMesa(true); } catch (e) {} return r; };
 // Fim de partida (o resultado chama sponsorResult quando uma partida de 200 termina)
 sponsorResult = function () {
   // 3.33: a festa (vitória/derrota) e o resumo mostram o mesmo patrocinador da partida
@@ -15142,13 +15150,14 @@ function dcFalta(t, d) {
   });
 })();
 // 22/12 (dono: "precisamos manter essas equipes o ano inteiro"): o sócio sem Turma vê no Início as Turmas com vaga e gente jogando.
-// "Agora não" esconde por 14 dias; quem chegou há menos de 3 dias e menor de 18 não veem
+// "Agora não" esconde por 14 dias; quem chegou há menos de 3 dias e menor de 18 não veem. 22/12 (dono: "não tem desafio no momento"):
+// só com um Desafio valendo; fora dele, aparece só para quem já fez um pedido e espera a resposta
 const FALTA_KEY = 'dmz-falta-turma';
 const turmaLinha = x => `<span class="tm-ab-br">${brasao(x.nome, 30)}</span><span class="tm-ab-tx"><b>${esc(x.nome)}</b><small>${x.membros} ${x.membros === 1 ? 'pessoa' : 'pessoas'}${x.ativos ? ` · ${x.ativos} ${x.ativos === 1 ? 'ativa' : 'ativas'}` : ''}</small></span><button type="button" class="secondary tm-ab-bt" data-pedir="${esc(x.nome)}">Pedir</button>`;
 function desenharFaltaTurma() {
   let c = $('#faltaTurma'); const tc = $('#turmaCard'); if (!tc) return;
   const l = TM.abertas || [], p = TM.pedido;
-  const mostra = onlineAtivo() && profile && !menorDeIdade() && temPlano() && TM.desafio && !TM.info && tc.hidden && (p || l.length >= 3)
+  const mostra = onlineAtivo() && profile && !menorDeIdade() && temPlano() && TM.desafio && !TM.info && tc.hidden && (p || (TM.desafio.aberto && l.length >= 3))
     && !(typeof recemChegado === 'function' && recemChegado()) && (p || Date.now() - Number(store.get(FALTA_KEY) || 0) > 14 * 86400000);
   if (!mostra) { if (c) c.hidden = true; return; }
   if (!c) {
@@ -22251,7 +22260,7 @@ try { if ('ResizeObserver' in window && $('#boardWrap')) new ResizeObserver(en =
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && screen === 'game' && G) requestAnimationFrame(() => { try { renderBoard(); } catch (e) {} }); });
 
 // ---- Começo ----
-const APP_BUILD = '3.63.47-fbab9544';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
+const APP_BUILD = '3.63.48-fc6fa14d';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') saveGame(); });
 window.addEventListener('pagehide', saveGame);
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
