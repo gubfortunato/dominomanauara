@@ -10,7 +10,8 @@
 import { avisarDono } from './pessoa.js';
 import { LIMITE, bonusValendo, promoAte } from './planos.js';
 import { PRESENTE_SQL } from './natal.js';   // 21/12
-import { contarSocios } from './socios.js';   // 08/12: a conta única de sócios
+import { contarSocios, socioSQL } from './socios.js';   // 08/12: a conta única de sócios
+import { grupos } from './pessoas.js';   // 22/12: os códigos da mesma pessoa
 
 const MANAUS = 4 * 3600000, DIA = 86400000;
 const diaManaus = t => new Date(t - MANAUS).toISOString().slice(0, 10);
@@ -34,7 +35,13 @@ export async function montarRelatorio(env, dia) {
   const pico = await um(env, 'SELECT hora, maximo FROM pico_hora WHERE dia = ? ORDER BY maximo DESC, em ASC LIMIT 1', dia);
   const vendasL = await todos(env, "SELECT produto, COUNT(*) AS n, SUM(valor) AS total FROM pedidos WHERE status = 'pago' AND pago_em >= ? AND pago_em < ? GROUP BY produto", ini, fim);
   const socios = (await contarSocios(env, agora)).pessoas;   // 08/12: a conta única, na hora em que o relatório é feito (sociosEm)
-  const acabaram = (await um(env, 'SELECT COUNT(*) AS n FROM planos WHERE ate >= ? AND ate < ? AND ate < ? AND aparelho NOT IN (SELECT aparelho FROM cortesias) AND NOT EXISTS (SELECT 1 FROM presentes_dono g WHERE g.aparelho = planos.aparelho AND g.ate = planos.ate AND g.tirado IS NULL AND NOT EXISTS (SELECT 1 FROM pedidos d WHERE d.aparelho = g.aparelho AND d.status = \'pago\')) AND NOT ' + PRESENTE_SQL('planos', fim), ini, fim, agora)).n || 0;
+  // 22/12 (conferência do dono): por pessoa, e sem quem já tem outro código valendo (pagou de novo em outro aparelho), sem os
+  // aparelhos de teste e sem os do administrador (antes contava cada código que venceu no dia)
+  const venceram = await todos(env, 'SELECT codigo FROM planos WHERE ate >= ? AND ate < ? AND ate < ? AND aparelho NOT LIKE \'teste-%\' AND aparelho NOT IN (SELECT aparelho FROM dono_aparelhos) AND aparelho NOT IN (SELECT aparelho FROM cortesias) AND NOT EXISTS (SELECT 1 FROM presentes_dono g WHERE g.aparelho = planos.aparelho AND g.ate = planos.ate AND g.tirado IS NULL AND NOT EXISTS (SELECT 1 FROM pedidos d WHERE d.aparelho = g.aparelho AND d.status = \'pago\')) AND NOT ' + PRESENTE_SQL('planos', fim), ini, fim, agora);
+  let acabaram = 0;
+  { let g = null; try { g = await grupos(env); } catch (e) {}
+    const gr = c => (g && g.cod.get(c)) || c, ativos = new Set((await todos(env, `SELECT p.codigo ${socioSQL(agora)}`, agora)).map(r => gr(r.codigo)));
+    acabaram = new Set(venceram.map(r => gr(r.codigo)).filter(x => !ativos.has(x))).size; }
   const msgs = (await um(env, "SELECT COUNT(*) AS n FROM mensagens WHERE criado_em >= ? AND criado_em < ? AND tipo <> 'patrocinio'", ini, fim)).n || 0;
   const pendentes = (await um(env, "SELECT COUNT(*) AS n FROM mensagens WHERE status = 'novo' AND tipo <> 'patrocinio'")).n || 0;
   const respondidas = (await um(env, "SELECT COUNT(*) AS n FROM suporte WHERE de = 'd' AND em >= ? AND em < ?", ini, fim)).n || 0;

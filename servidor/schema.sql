@@ -437,3 +437,11 @@ CREATE TABLE IF NOT EXISTS natal_convite (codigo TEXT PRIMARY KEY, aparelho TEXT
 -- 21/12 (auditoria: "o sino diz 30 segundos e o botão mostra 45"; "10 partidas no Intervalo"): as dicas já guardadas no sino com o número antigo
 UPDATE caixa SET texto = replace(texto, 'Quem não tocar em 30 segundos', 'Quem não tocar em 45 segundos') WHERE texto LIKE '%Quem não tocar em 30 segundos%';
 UPDATE caixa SET texto = replace(texto, 'ganha 10 partidas à parte', 'ganha 5 partidas à parte') WHERE texto LIKE '%ganha 10 partidas à parte%';
+-- 22/12 (conferência dos sócios): quem pagou cada pedido no Asaas (o número do cliente e um resumo do CPF; o CPF nunca é
+-- guardado), para contar sócios por pessoa e não por código; os apelidos que cada aparelho já usou; e o registro de
+-- quando um pagamento novo trouxe o código antigo da mesma pessoa para o aparelho novo
+CREATE TABLE IF NOT EXISTS pagadores (pedido TEXT PRIMARY KEY, cliente TEXT, pessoa TEXT, em INTEGER NOT NULL, tentou INTEGER NOT NULL DEFAULT 0);
+CREATE INDEX IF NOT EXISTS pagadores_pessoa ON pagadores (pessoa);
+CREATE TABLE IF NOT EXISTS apelidos_hist (aparelho TEXT NOT NULL, nome TEXT NOT NULL, em INTEGER NOT NULL, PRIMARY KEY (aparelho, nome));
+CREATE TABLE IF NOT EXISTS codigos_unidos (codigo TEXT NOT NULL, de TEXT NOT NULL, para TEXT NOT NULL, codigo_novo TEXT, pedido TEXT, em INTEGER NOT NULL);
+INSERT OR IGNORE INTO apelidos_hist (aparelho, nome, em) SELECT aparelho, nome, em FROM jogadores_nome WHERE nome IS NOT NULL AND nome <> '';

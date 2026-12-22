@@ -3,7 +3,8 @@
 // Tudo sai do aviso de "app aberto" (presença), que o app já manda a cada minuto. Só o código aleatório do aparelho e
 // contagens: sem apelido, sem foto, sem endereço. O horário é o de Manaus.
 import { produtoDoPedido } from './pagamentos.js';
-import { contarSocios } from './socios.js';   // 08/12: a conta única de sócios   // 17/11: o tempo de sócio de cada pagamento (curvas do painel)
+import { contarSocios } from './socios.js';
+import { grupos } from './pessoas.js';   // 22/12: os códigos da mesma pessoa contam como uma   // 08/12: a conta única de sócios   // 17/11: o tempo de sócio de cada pagamento (curvas do painel)
 const MANAUS = -4 * 3600000, DIA = 86400000;
 const idOk = v => /^[a-z0-9-]{8,40}$/i.test(String(v || '')) && !/^teste-/.test(String(v));
 const inteiro = v => { const n = Math.floor(Number(v)); return Number.isFinite(n) && n >= 0 && n < 1e6 ? n : null; };
@@ -32,6 +33,8 @@ export async function anotarAcesso(env, b, agora, janelaPresenca) {
     if (u.dia !== dia || u.nome !== chaveNome) {
       try { await env.DB.prepare('INSERT INTO jogadores_nome (aparelho, nome, av, menor, em) VALUES (?, ?, ?, ?, ?) ON CONFLICT (aparelho) DO UPDATE SET nome = excluded.nome, av = excluded.av, menor = excluded.menor, em = excluded.em')
         .bind(id, nome, av, menor ? 1 : 0, agora).run(); } catch (e) {}
+      // 22/12: os apelidos que o aparelho já usou (para o painel reconhecer quem trocou de apelido)
+      if (nome) { try { await env.DB.prepare('INSERT OR IGNORE INTO apelidos_hist (aparelho, nome, em) VALUES (?, ?, ?)').bind(id, nome, agora).run(); } catch (e) {} }
       u.nome = chaveNome;
     }
     if (u.dia !== dia || (partidas != null && partidas !== u.partidas) || (maos != null && maos !== u.maos)) {
@@ -170,10 +173,14 @@ export async function donoCrescimento(req, env, origin, h, url) {
   const pagos = (await todos("SELECT aparelho, produto, valor, pago_em FROM pedidos WHERE status = 'pago' AND pago_em IS NOT NULL AND aparelho IS NOT NULL ORDER BY pago_em")).filter(x => ok(x.aparelho));
   const pediram = new Set((await todos('SELECT DISTINCT aparelho FROM pedidos WHERE criado_em >= ? AND aparelho IS NOT NULL', desde)).map(x => x.aparelho));
 
+  // 22/12 (conferência do dono): por pessoa. Os pagamentos dos códigos da mesma pessoa (pessoas.js) entram na mesma linha do
+  // tempo: quem pagou de novo em outro aparelho não "saiu" de um lado e "entrou" do outro
+  let G = null; try { G = await grupos(env); } catch (e) {}
+  const quem = ap => (G && G.ap.get(ap)) || ap;
   // tempo de sócio de cada aparelho, a partir dos pagamentos: pagou antes de acabar, soma no fim; depois, começa de novo
   const durDe = (produto, valor) => { const x = produtoDoPedido(produto, valor); return (x && x.dias) || 31; };
   const faixas = [], primeiroPago = new Map();
-  const porAp = new Map(); for (const p of pagos) { if (!porAp.has(p.aparelho)) porAp.set(p.aparelho, []); porAp.get(p.aparelho).push(p); }
+  const porAp = new Map(); for (const p of pagos) { const k = quem(p.aparelho); if (!porAp.has(k)) porAp.set(k, []); porAp.get(k).push(p); }
   for (const [ap, l] of porAp) {
     primeiroPago.set(ap, l[0].pago_em);
     let ini = null, fim = 0, ult = null;   // 21/12: ult = o último plano pago da faixa (o motivo da saída)
@@ -184,6 +191,9 @@ export async function donoCrescimento(req, env, origin, h, url) {
     }
     if (ini != null) faixas.push([ini, fim, ult, ap]);
   }
+  // 22/12: o novo aparelho "virou sócio" só se a pessoa pagou pela primeira vez depois que ele chegou (quem já era sócio e
+  // trocou de aparelho não é conversão nova)
+  const pagouNovo = x => { const t = primeiroPago.get(quem(x.aparelho)); return t != null && t >= x.primeiro - 3600000 ? t : null; };
   const sociosEm = t => faixas.reduce((n, f) => n + (f[0] <= t && f[1] > t ? 1 : 0), 0);
 
   // por dia
@@ -202,7 +212,7 @@ export async function donoCrescimento(req, env, origin, h, url) {
 
   // 21/12 (auditoria): por que entraram e por que saíram, no período. Saiu = o tempo pago acabou sem outro pagamento. O plano que
   // renova sozinho: "cancelou" se a pessoa parou a renovação; senão, a cobrança não passou
-  const cancelou = new Set((await todos('SELECT DISTINCT aparelho FROM assinaturas WHERE cancelada_em IS NOT NULL')).map(x => x.aparelho));
+  const cancelou = new Set((await todos('SELECT DISTINCT aparelho FROM assinaturas WHERE cancelada_em IS NOT NULL')).map(x => quem(x.aparelho)));
   const motM = {}, ini0 = inicio(lista[0]);
   for (const f of faixas) if (f[1] < agora && f[1] >= ini0) {
     const k = ['apm', 'ap3', 'ap12'].includes(f[2]) ? (cancelou.has(f[3]) ? 'cancelou' : 'cobranca') : ['ap1', 'aps', 'apq', 'ap3u', 'ap12u'].includes(f[2]) ? f[2] : 'outros';
@@ -225,21 +235,21 @@ export async function donoCrescimento(req, env, origin, h, url) {
       ini: diaDe(ini), atual: fim > agora, novos: l.length, jogaram: l.filter(x => x.jogou).length,
       voltaram: l.filter(x => diaDe(x.ultimo) > diaDe(x.primeiro)).length,
       ficaram: velhos.filter(x => x.ultimo - x.primeiro >= 7 * DIA).length, podiamFicar: velhos.length, cedo: agora < completa, completa: diaDe(completa),
-      pediram: l.filter(x => pediram.has(x.aparelho)).length, pagaram: l.filter(x => primeiroPago.has(x.aparelho)).length,
+      pediram: l.filter(x => pediram.has(x.aparelho)).length, pagaram: l.filter(x => pagouNovo(x) != null).length,
       ativos: at.ativos || 0, voltaramSemana: fim + 7 * DIA > agora ? null : (at.voltaram || 0)   // só com a semana seguinte inteira
     });
   }
 
   // funil dos novos dos últimos 30 dias
   const n30 = novosL.filter(x => x.primeiro >= agora - 30 * DIA), v30 = n30.filter(x => x.primeiro <= agora - 7 * DIA);
-  const conv = n30.filter(x => primeiroPago.has(x.aparelho));
-  const tempos = conv.map(x => Math.max(0, primeiroPago.get(x.aparelho) - x.primeiro)).sort((a, b) => a - b);
+  const conv = n30.filter(x => pagouNovo(x) != null);
+  const tempos = conv.map(x => Math.max(0, pagouNovo(x) - x.primeiro)).sort((a, b) => a - b);
   const funil = {
     novos: n30.length, jogaram: n30.filter(x => x.jogou).length, voltaram: n30.filter(x => diaDe(x.ultimo) > diaDe(x.primeiro)).length,
     ficaram: v30.filter(x => x.ultimo - x.primeiro >= 7 * DIA).length, podiamFicar: v30.length,
     pediram: n30.filter(x => pediram.has(x.aparelho)).length, pagaram: conv.length,
     diasAteSocio: tempos.length ? Math.round(10 * tempos[Math.floor((tempos.length - 1) / 2)] / DIA) / 10 : null,
-    mesmoDia: conv.filter(x => diaDe(primeiroPago.get(x.aparelho)) === diaDe(x.primeiro)).length
+    mesmoDia: conv.filter(x => diaDe(pagouNovo(x)) === diaDe(x.primeiro)).length
   };
 
   // resumo: últimos 7 dias contra os 7 anteriores (dias completos para médias; hoje entra nas somas)

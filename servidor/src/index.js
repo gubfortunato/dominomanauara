@@ -10,6 +10,7 @@ import * as turmas from './turmas.js';
 import * as offline from './offline.js';
 import * as vivo from './vivo.js';
 import * as presenca from './presenca.js';
+import { completarPagadores } from './pessoas.js';   // 22/12: quem pagou cada pedido antigo (contar sócios por pessoa)
 import { anotarFunil } from './funil.js';   // 02/12: o caminho de entrada, sem saber quem
 import { donoNumeros, limparNumeros, donoCrescimento, donoRitmo } from './numeros.js';
 import * as rk from './ranking.js';
@@ -814,6 +815,11 @@ export default {
       if (url.pathname === '/dono/pagamentos' && req.method === 'GET') return await donoPagamentos(req, env, origin, H);
       if (url.pathname === '/dono/assinaturas' && req.method === 'GET') return await donoAssinaturas(req, env, origin, H);   // 01/12: controle das assinaturas
       if (url.pathname === '/dono/apoiadores' && req.method === 'GET') return await donoApoiadores(req, env, origin, H);   // 3.41
+      if (url.pathname === '/dono/pagadores' && req.method === 'POST') {   // 22/12: o botão "Juntar os pagamentos agora" da lista de sócios
+        if (!(await ehDono(req, env))) return json({ erro: 'nao-autorizado' }, 401, origin);
+        const n = await completarPagadores(env, 80).catch(() => 0);
+        return json({ ok: true, n }, 200, origin);
+      }
       if (url.pathname === '/dono/presente/buscar' && req.method === 'GET') return await donoPresenteBuscar(req, env, origin, H, url);   // 17/11: presentes do dono
       if (url.pathname === '/dono/presente' && req.method === 'POST') return await donoPresentear(req, env, origin, H);
       if (url.pathname === '/dono/presente/tirar' && req.method === 'POST') return await donoPresenteTirar(req, env, origin, H);
@@ -956,6 +962,7 @@ export default {
     ctx.waitUntil(limparNumeros(env));   // 03/11: acessos por hora guardados por 60 dias
     if (hora === 13) ctx.waitUntil(relatorioDiario(env).catch(() => {}));   // 13/11: 9h em Manaus: o relatório de ontem no celular do dono
     ctx.waitUntil(alertas(env).catch(() => {}));   // 13/11: pagamentos parados ou movimento baixo
+    ctx.waitUntil(completarPagadores(env, 80).catch(() => {}));   // 22/12: completa, aos poucos, quem pagou os pedidos antigos
     ctx.waitUntil(auditarAssinaturas(env).catch(() => {}));   // 01/12 (dono): cada assinatura conferida no Asaas uma vez por dia (6 por rodada)
     if (hora >= 12 && hora < 18) { ctx.waitUntil((async () => { try { await lembreteDaData(env, EVENTO_POR_RODADA.manha); } catch (e) {} try { await reajustesPendentes(env); } catch (e) {} })()); return; }
     ctx.waitUntil((async () => { try { await reajustesPendentes(env); } catch (e) {} try { await lembretesPlano(env); } catch (e) {} try { await lembreteDaData(env, EVENTO_POR_RODADA.tarde); } catch (e) {} try { await fotos.moderarPendentes(env); } catch (e) {} try { await turmas.fecharDesafio(env); } catch (e) {} try { await manterChaveAsaas(env); } catch (e) {} try { await vivo.limparVivo(env); } catch (e) {} try { await limparVistos(env); } catch (e) {} try { await presenca.limparPresenca(env); } catch (e) {} await lembretesDoDia(env);  try { await rk.limparRanking(env); } catch (e) {} })());

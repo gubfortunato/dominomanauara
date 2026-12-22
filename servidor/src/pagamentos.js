@@ -9,6 +9,7 @@ import { motivoBloqueio, liberarQuemPagou } from './bloqueio.js';   // 11/11
 import { casaAoLigar, casaDe, premiosDe, campeaoAte } from './copa.js';
 import { enviarPush } from './webpush.js';
 import { presenteDe, ateNaTroca, levarPresente } from './natal.js';   // 21/12: presente de fim de ano
+import { registrarPagador, grupos, apelidosParecidos, esquecerGrupos } from './pessoas.js';   // 22/12: quem pagou (por pessoa, não por código)
 import { contarSocios, jaPagaram } from './socios.js';   // 08/12: a conta única de sócios   // 17/11: aviso do presente do dono   // 10/11: tempo de casa e Copa dos Sócios
 const DIA = 86400000;
 export const PRODUTOS = {
@@ -522,6 +523,7 @@ export async function webhook(req, env, origin, h) {
   if (b.event === 'CHECKOUT_PAID' && b.checkout) {
     const c = b.checkout;
     const p = await env.DB.prepare('SELECT id, aparelho, produto, status, valor FROM pedidos WHERE checkout = ? OR id = ?').bind(String(c.id || ''), String(c.externalReference || '')).first();
+    if (p && c.customer && p.status !== 'pago') await registrarPagador(env, p.id, String(c.customer));   // 22/12: quem pagou, antes de ligar o plano
     if (p) await pedidoPago(env, p);
     // 28/10: assinatura (mensal que renova): guarda o cliente do Asaas e procura a assinatura criada pelo checkout
     if (p) {
@@ -550,6 +552,39 @@ export async function webhook(req, env, origin, h) {
   return new Response('ok');
 }
 
+// 22/12 (conferência do dono: 12 dos "não renovou" tinham pago de novo em outro aparelho, com código novo). Quem já foi sócio, deixou
+// o plano acabar e paga de novo num aparelho que não tem plano nem pagamento próprio, com o mesmo pagador no Asaas e o mesmo
+// apelido (ou parecido), volta para o código de antes: o número de sócio, o tempo de casa (se voltou em até 7 dias) e os
+// pagamentos ficam juntos, e a renovação conta como renovação. Plano ainda valendo no outro aparelho não se mexe (pode ser
+// outra pessoa da casa pagando com o mesmo CPF); nesse caso as contas juntam pelo grupo (pessoas.js) sem tirar nada de ninguém.
+async function unirCodigoAntigo(env, pedidoId, aparelho) {
+  const g = await um(env, 'SELECT pessoa FROM pagadores WHERE pedido = ?', pedidoId);
+  if (!g || !g.pessoa || !idOk(aparelho)) return false;
+  const agora = Date.now(), aqui = await planoDe(env, aparelho);
+  if (aqui && aqui.ate > agora) return false;
+  if (await um(env, "SELECT 1 AS x FROM pedidos WHERE aparelho = ? AND status = 'pago' AND id <> ?", aparelho, pedidoId)) return false;
+  if (await cortesiaDe(env, aparelho)) return false;
+  const nomesDe = async ap => {
+    const l = (await env.DB.prepare(`SELECT nome FROM jogadores_nome WHERE aparelho = ?1 UNION SELECT nome FROM presenca WHERE aparelho = ?1
+      UNION SELECT nome FROM jogadores_vistos WHERE aparelho = ?1 UNION SELECT nome FROM apelidos_hist WHERE aparelho = ?1 UNION SELECT nome FROM ranking WHERE aparelho = ?1`).bind(ap).all()).results || [];
+    return new Set(l.map(r => nomeChave(r.nome)).filter(Boolean));
+  };
+  const meus = await nomesDe(aparelho); if (!meus.size) return false;
+  const cand = (await env.DB.prepare(`SELECT p.aparelho, p.codigo, p.ate FROM planos p WHERE p.aparelho <> ? AND p.ate > 0 AND p.ate <= ?
+      AND p.aparelho NOT LIKE 'teste-%' AND p.aparelho NOT IN (SELECT aparelho FROM cortesias) AND p.aparelho NOT IN (SELECT aparelho FROM dono_aparelhos)
+      AND EXISTS (SELECT 1 FROM pedidos d JOIN pagadores x ON x.pedido = d.id WHERE d.aparelho = p.aparelho AND d.status = 'pago' AND x.pessoa = ?)
+    ORDER BY p.ate DESC LIMIT 5`).bind(aparelho, agora, g.pessoa).all()).results || [];
+  let velho = null;
+  for (const c of cand) if (apelidosParecidos(meus, await nomesDe(c.aparelho))) { velho = c; break; }
+  if (!velho) return false;
+  await env.DB.prepare('DELETE FROM planos WHERE aparelho = ?').bind(aparelho).run();
+  await env.DB.prepare('UPDATE planos SET aparelho = ? WHERE aparelho = ?').bind(aparelho, velho.aparelho).run();
+  await env.DB.prepare('UPDATE pedidos SET aparelho = ? WHERE aparelho = ?').bind(aparelho, velho.aparelho).run();
+  await env.DB.prepare('UPDATE assinaturas SET aparelho = ? WHERE aparelho = ?').bind(aparelho, velho.aparelho).run();
+  try { await env.DB.prepare('INSERT INTO codigos_unidos (codigo, de, para, codigo_novo, pedido, em) VALUES (?, ?, ?, ?, ?, ?)').bind(velho.codigo, velho.aparelho, aparelho, aqui ? aqui.codigo : null, pedidoId, agora).run(); } catch (e) {}
+  esquecerGrupos();
+  return true;
+}
 // Pedido pago (checkout ou primeira cobrança da assinatura): liga o plano uma vez só
 async function pedidoPago(env, p) {
   if (!p || p.status === 'pago') return false;
@@ -557,6 +592,7 @@ async function pedidoPago(env, p) {
   if (!mudou(res)) return false;
   const prod = produtoDoPedido(p.produto, p.valor);
   if (prod && p.aparelho) {
+    if (prod.dias || prod.brinde) { try { await unirCodigoAntigo(env, p.id, p.aparelho); } catch (e) {} }   // 22/12: quem já foi sócio e pagou em outro aparelho
     if (prod.dias || prod.brinde) await ligarPlano(env, p.aparelho, prod.dias || prod.brinde);
     else await garantirConta(env, p.aparelho);
   }
@@ -615,6 +651,7 @@ async function mesDaAssinatura(env, pay) {
   const primeiro = !pay.dueDate || String(pay.dueDate).slice(0, 10) <= diaBRde(a.criado_em + 3 * DIA);
   if (primeiro) {
     const p = await env.DB.prepare('SELECT id, aparelho, produto, status, valor FROM pedidos WHERE id = ?').bind(a.pedido).first();
+    if (p && p.status !== 'pago' && pay.customer) await registrarPagador(env, p.id, String(pay.customer));   // 22/12
     if (p && p.status !== 'pago') await pedidoPago(env, p);
     await env.DB.prepare("UPDATE assinaturas SET status = CASE WHEN status = 'aberta' THEN 'ativa' ELSE status END, pago_em = COALESCE(pago_em, ?), pagos = MAX(pagos, 1) WHERE pedido = ?").bind(Date.now(), a.pedido).run();
     await reajustar(env, a.pedido);
@@ -625,6 +662,7 @@ async function mesDaAssinatura(env, pay) {
   const res = await env.DB.prepare(`INSERT INTO pedidos (id, checkout, aparelho, produto, valor, status, criado_em, pago_em, marca)
     SELECT ?, ?, ?, ?, ?, 'pago', ?, ?, NULL WHERE NOT EXISTS (SELECT 1 FROM pedidos WHERE checkout = ?)`).bind(id, chave, a.aparelho, a.produto || 'apm', valor, agora, agora, chave).run();
   if (mudou(res)) {
+    if (pay.customer) await registrarPagador(env, id, String(pay.customer));   // 22/12
     await ligarPlano(env, a.aparelho, prod.dias);
     await env.DB.prepare('UPDATE assinaturas SET pagos = MAX(pagos, 1) + 1 WHERE pedido = ?').bind(a.pedido).run();
     await reajustar(env, a.pedido);
@@ -850,7 +888,25 @@ export async function donoApoiadores(req, env, origin, h) {
   // 08/12 (dono): o número do topo vem da conta única (antes saía só das 300 linhas mais recentes da lista)
   const agora = Date.now(), soc = await contarSocios(env, agora);
   let cort = 0; try { const c = await env.DB.prepare('SELECT COUNT(*) AS n FROM planos WHERE ate > ? AND aparelho IN (SELECT aparelho FROM cortesias)').bind(agora).first(); cort = (c && c.n) || 0; } catch (e) {}
-  return h.json({ lista: results || [], agora, contagem: { ativos: soc.pessoas, aparelhos: soc.aparelhos, jaPagaram: await jaPagaram(env), cortesias: cort } }, 200, origin);
+  // 22/12 (conferência do dono): cada linha diz a que pessoa pertence (grupo), os apelidos que o aparelho já usou e, se o plano
+  // acabou, se a pessoa segue sócia em outro código (pagou de novo em outro aparelho): essa não "deixou de renovar"
+  const lista = results || [];
+  let G = null; try { G = await grupos(env); } catch (e) {}
+  const num = new Map(), grupoDe = r => (G && G.ap.get(r.aparelho)) || r.codigo || r.aparelho;
+  for (const r of lista) { const k = grupoDe(r); if (!num.has(k)) num.set(k, num.size + 1); r.grupo = num.get(k); }
+  const pagando = r => r.ate > agora && !r.cortesia && !r.presente;
+  const porGrupo = new Map(); for (const r of lista) { if (!porGrupo.has(r.grupo)) porGrupo.set(r.grupo, []); porGrupo.get(r.grupo).push(r); }
+  for (const r of lista) {
+    const outros = porGrupo.get(r.grupo).filter(x => x !== r);
+    if (outros.length) r.junto = [...new Set(outros.map(x => x.nome || 'Sem apelido'))].slice(0, 3);
+    if (!(r.ate > agora) && outros.some(pagando)) r.renovou = 1;
+    const ap = (G && G.nomes.get(r.aparelho)) || [];
+    const antes = ap.filter(n => n && n !== r.nome); if (antes.length) r.antes = antes.slice(0, 4);
+    delete r.aparelho;   // o código do aparelho não precisa ir para a tela
+  }
+  const naoRenovaram = new Set(lista.filter(r => r.n > 0 && !(r.ate > agora) && !r.renovou).map(r => r.grupo)).size;
+  return h.json({ lista, agora, contagem: { ativos: soc.pessoas, codigos: soc.codigos, aparelhos: soc.aparelhos, jaPagaram: await jaPagaram(env), cortesias: cort, naoRenovaram,
+    pagadores: G ? { conhecidos: G.conhecidos, total: G.total } : null } }, 200, origin);
 }
 
 // ===== 17/11 (pedido do dono): presentes do administrador =====
