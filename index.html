@@ -6693,6 +6693,7 @@ const TURMA = 'a turma do bairro';
 // ---- Versões ----
 // A cada publicação: acrescente a nova versão no topo. O build usa este número e o celular de todo mundo se atualiza sozinho.
 const NOVIDADES = [
+  { v: '3.63.52', data: '22/12/2026', itens: ['Início sem plano: o Jogar fica no alto para quem está começando e mostra quantas partidas offline já foram hoje. Depois das partidas grátis do dia, ou de 10 partidas, o Seja Sócio fica no lugar dele.', 'Início: da 4ª partida em diante, o Jogar abre o Monte a mesa, para escolher mesa, parceiro e Modo torneio.'] },
   { v: '3.63.51', data: '22/12/2026', itens: ['Início: Online e Offline ficam em cima do nome em todos os cartões, e a Mesa rápida mostra as partidas de hoje igual aos outros.', 'Ranking: os patrocinadores também aparecem nesta aba.', 'Fim da partida: quando ela não conta no ranking, uma tabela mostra o que contou, missão por missão, com os números do contador.', 'No computador: o cartão do Intervalo ficou legível, o aviso não cobre mais o placar e o +N não fica por cima do nome.', 'Mesa: a vez e as Pontas só mudam quando a pedra pousa.', 'Sino: só os avisos dos últimos 10 dias, sem repetidos nem promoção vencida.', 'Jogo offline: o cartão avisa que a partida conta quando começa, partida encerrada não aparece mais como guardada e o Modo torneio subiu para o alto do Monte a mesa.'] },
   { v: '3.63.50', data: '22/12/2026', itens: ['Início: botão Agora na calçada, com as mesas jogando e os lugares vagos. O nível fica no Perfil, com quanto falta para o próximo.', 'Calçada: Abrir uma mesa nova fica logo embaixo do Jogar agora.', 'Foto e avatares prontos agora ficam em Personalizar, na aba Avatar, e a mudança vale na hora.'] },
   { v: '3.63.49', data: '22/12/2026', itens: ['Início: os cartões dos eventos da semana ficaram mais baixos, com o mesmo desenho e o texto mais curto. Os jeitos de jogar aparecem mais perto do topo.'] },
@@ -22385,7 +22386,7 @@ try { if ('ResizeObserver' in window && $('#boardWrap')) new ResizeObserver(en =
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && screen === 'game' && G) requestAnimationFrame(() => { try { renderBoard(); } catch (e) {} }); });
 
 // ---- Começo ----
-const APP_BUILD = '3.63.51-75f55e96';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
+const APP_BUILD = '3.63.52-729106ee';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') saveGame(); });
 window.addEventListener('pagehide', saveGame);
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
@@ -24953,6 +24954,7 @@ function cotaCartoes() {
     el.className = 'cd cd-cota' + (t.fim ? ' cota-fim' : '');
     el.innerHTML = t.html;
   }
+  try { if (screen === 'home') hubJogar(); } catch (e) {}   // 22/12: o número de hoje chegou do servidor
 }
 // 09/12 (auditoria: o offline abria com "0 de 5" e, ao começar uma partida, pulava para "3 de 5"): sem nada guardado de hoje neste
 // aparelho (app novo ou dados apagados), o cartão do offline confere com o servidor antes de mostrar o número (até 8 s)
@@ -25582,24 +25584,36 @@ function hubAndamento() {
 }
 const renderHomeHub = renderHome;
 renderHome = function () { const x = renderHomeHub.apply(this, arguments); try { hubAndamento(); } catch (e) {} try { hubJogar(); } catch (e) {} return x; };
-// 22/12 (dono): o botão grande "Jogar" logo abaixo do "Fala, ...". Até 3 partidas (ou menor de 18, ou sem internet), leva para o
-// offline, direto; depois, para a mesa rápida. Com partida em andamento, quem aparece é o "Continuar". O Seja Sócio desce para
+// 22/12 (dono): o botão grande "Jogar" logo abaixo do "Fala, ...". Leva sempre para o
+// offline: até 3 partidas, direto; depois, pelo Monte a mesa. Com partida em andamento, quem aparece é o "Continuar". O Seja Sócio desce para
 // depois dos cartões de jogo até a pessoa bater o primeiro limite do dia
 (function () {
   const o = $('#hubOff') || $('#goResume'); if (!o) return;
   o.insertAdjacentHTML('afterend', '<button type="button" class="hub-jogar" id="hubJogar"><span aria-hidden="true">▶</span><b>Jogar</b><small id="hubJogarTx"></small></button>');
-  $('#hubJogar').addEventListener('click', () => { const r = hubRapida(); track('inicio-jogar-' + (r ? 'rapida' : 'offline')); if (r) $('#goRapida').click(); else jogarJa(); });
+  $('#hubJogar').addEventListener('click', () => { track('inicio-jogar-offline'); if ((loadHist().partidas || 0) >= 3) $('#goOffline').click(); else jogarJa(); });   // da 4ª em diante, abre o Monte a mesa
 })();
-const hubRapida = () => !!profile && profile.idade === 'maior' && !$('#goRapida').hidden && navigator.onLine !== false && (loadHist().partidas || 0) >= 3;
+// 22/12 (dono): quem não tem plano vê o Jogar no alto até terminar as partidas grátis de um dia, em qualquer modo, ou completar 10
+// partidas no total. Daí em diante, o Seja Sócio fica no lugar dele, de vez, e o cartão do offline volta para a lista
+const TOPO_SOCIO = 'dmz-topo-socio', TOPO_PARTIDAS = 10;
+const topoOferta = () => typeof pagamentosAtivos === 'function' && pagamentosAtivos() && !!profile && !menorDeIdade() && !temPlano();
+function topoSocio() {
+  if (store.get(TOPO_SOCIO)) return true;
+  const u = usoGuardado(), acabou = (u.rapida || 0) >= limRapida() || (u.intervalo || 0) >= limRapida() || (u.amigos || 0) >= limAmigos() || offlineUsoHoje() >= offPorDia();
+  if (!store.get(LIMITE_1) && !acabou && (loadHist().partidas || 0) < TOPO_PARTIDAS && !souDoador()) return false;
+  store.set(TOPO_SOCIO, String(Date.now())); track('inicio-topo-socio'); return true;
+}
 // 22/12 (dono: "muitos botões que levam ao mesmo caminho"): o Jogar grande fica só até a 3ª partida, e nesse tempo o cartão do offline
 // (o mesmo caminho) some; depois, os cartões. O nível fica no Perfil
 function hubJogar() {
   const b = $('#hubJogar'); if (!b) return;
-  b.hidden = !$('#goMesa').hidden || !$('#goResume').hidden || (loadHist().partidas || 0) >= 3;
+  const oferta = topoOferta(), subiu = oferta && topoSocio();
+  b.hidden = !$('#goMesa').hidden || !$('#goResume').hidden || (oferta ? subiu : (loadHist().partidas || 0) >= 3);
   $('#goOffline').classList.toggle('hub-oculto', !b.hidden);
-  $('#hubJogarTx').textContent = 'Contra a turma do bairro';
+  // com o cartão do offline escondido, a conta do dia fica aqui
+  let hoje = ''; try { if (oferta && (loadHist().partidas || 0) && offlineLimitado() && !hhOff() && !offConferindo()) hoje = `Offline · hoje ${Math.min(offlineUsoHoje(), offPorDia())} de ${offPorDia()} grátis`; } catch (e) {}
+  $('#hubJogarTx').textContent = hoje || 'Contra a turma do bairro';
   const bn = $('#apBanner'), lead = $('#hubJogar'), fim = $('#goOffline'); if (!bn || !lead || !fim) return;
-  const desce = !temPlano() && !store.get('dmz-limite-1'), alvo = desce ? fim : lead;
+  const alvo = oferta && !subiu ? fim : lead;
   if (alvo.nextElementSibling !== bn) alvo.after(bn);
 }
 // 08/12 (dono): nome de Turma comprido ("CERVEJETARIANOS-PRIME") passava da borda do cartão do confronto. A letra diminui
