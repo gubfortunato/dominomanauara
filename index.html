@@ -4808,6 +4808,14 @@ html.perfil-menor .card.ev-card.hh{background-image:url(happy/cartao2-m.webp)}
 /* 22/12 (dono): Meu progresso */
 .pg-nums{list-style:none;margin:0 0 12px;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.pg-nums li{display:grid;justify-items:center;gap:2px;padding:12px 6px;border-radius:14px;background:var(--bg-2);box-shadow:0 0 0 1px var(--line)}.pg-nums b{font-family:var(--font-display);font-weight:400;font-size:26px;line-height:1;color:var(--nos)}.pg-nums span{font-size:14px}
 #sheet .pg-em{margin-top:12px}.pg-traz{display:grid;gap:8px;margin-top:16px;padding-top:16px;border-top:1px solid var(--line)}.pg-traz small{color:var(--muted);font-size:14.5px}.pg-traz .trz-cod{margin:0}
+.ent-nota{margin:-2px 0 -2px;font-size:15px;line-height:1.3;font-weight:600;color:var(--muted);text-align:center}.ent-nota[hidden]{display:none}
+.ent-links{display:flex;flex-wrap:wrap;justify-content:center;gap:0 18px}.ent-links .ent-traz{margin:-4px 0 -10px;padding:6px 0}@media (max-width:380px){.ent-links{gap:0 14px}.ent-links .ent-traz{font-size:14.5px}.ent-nota{font-size:14.5px}}
+.pc-eu{display:flex;align-items:center;gap:12px;margin:12px 0 4px}.pc-eu img{flex:none;width:58px;height:58px;border-radius:50%;box-shadow:0 0 0 3px var(--nos)}.pc-eu input{flex:1;min-width:0;min-height:54px;padding:10px 14px;border-radius:14px;border:1.5px solid var(--line);background:var(--bg);color:var(--fg);font:inherit;font-size:19px;font-weight:700}
+#pcOk{width:100%;margin-top:16px}#sheet .pc-nota{margin:14px 0 0}.pc-nota a{color:inherit;font-weight:700}.pc-eu input:focus{outline:3px solid color-mix(in srgb,var(--nos) 45%,transparent);outline-offset:0;border-color:var(--nos)}.pc-depois{display:block;margin:6px auto 0;min-height:44px;border:0;background:none;text-decoration:underline;text-underline-offset:3px;font-size:15.5px}
+.hub-jogar{display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto auto;column-gap:14px;align-items:center;width:100%;padding:16px 20px;border:0;border-radius:18px;background:var(--nos);color:var(--nos-ink,#fff);font:inherit;text-align:left;cursor:pointer;box-shadow:0 12px 24px -14px rgba(0,0,0,.6)}.hub-jogar[hidden]{display:none}
+.hub-jogar span{grid-row:1/3;display:grid;place-items:center;width:46px;height:46px;border-radius:50%;background:rgba(255,255,255,.2);font-size:18px;padding-left:4px}.hub-jogar b{font-family:var(--font-display);font-weight:400;font-size:28px;line-height:1}.hub-jogar small{font-size:15.5px;font-weight:600;line-height:1.25;opacity:.95}.hub-jogar:active{transform:scale(.99)}
+#scrHome > .hub-jogar{grid-column:1/-1}
+html.mesa-off:not(.treino) #scrGame .table .seat:not(.nos)::before{content:'Turma do bairro';text-transform:none;letter-spacing:0;font-size:10.5px;top:-9px;padding:2px 7px}
 .ent-traz{display:block;margin:-4px auto -10px;min-height:44px;border:0;background:none;text-decoration:underline;text-underline-offset:3px;font-size:15.5px;font-weight:600;color:var(--fg);opacity:.85}.ent-traz[hidden]{display:none}
 /* com o link na abertura, a mesa encolhe um pouco antes de encostar no título */
 #scrWho.apm .rt-wrap{width:min(54vw,29vh,300px)}
@@ -4866,8 +4874,9 @@ html.perfil-menor .card.ev-card.hh{background-image:url(happy/cartao2-m.webp)}
       <svg class="rt-center" id="rtCenter" viewBox="-3.4 -2.2 6.8 4.4" aria-hidden="true"></svg>
     </div>
     <div class="entry-actions">
-      <button type="button" class="primary" id="enterBtn">Começar</button>
-      <button type="button" class="linkbtn ent-traz" id="entTrazer" hidden>Já jogava em outro celular?</button>
+      <button type="button" class="primary" id="enterBtn">Jogar agora</button>
+      <p class="ent-nota" id="entNota" hidden>Sem cadastro, contra a turma do bairro</p>
+      <div class="ent-links"><button type="button" class="linkbtn ent-traz" id="entAprender" hidden>Aprender a jogar</button><button type="button" class="linkbtn ent-traz" id="entTrazer" hidden>Já jogava em outro celular?</button></div>
     </div>
     <div class="train go" id="train" role="button" tabindex="0" aria-label="Derrubar as pedras de novo"></div>
     <p class="entry-frase">O dominó das calçadas de Manaus, agora para todo o Brasil.</p>   <!-- 03/12 (dono): no plural -->
@@ -4901,7 +4910,7 @@ html.perfil-menor .card.ev-card.hh{background-image:url(happy/cartao2-m.webp)}
       <p class="note">Guardamos só a faixa, não a data de nascimento, e ela fica neste aparelho.</p>
     </div>
     <div class="field" id="sexoField" hidden>
-      <span class="flabel" id="sexoLbl">Sexo</span>
+      <span class="flabel" id="sexoLbl">Sexo <small>· se quiser</small></span>
       <div class="dn-seg sexo" id="sexoSeg" role="radiogroup" aria-labelledby="sexoLbl">
         <button type="button" role="radio" data-s="m" aria-checked="false">Masculino</button><button type="button" role="radio" data-s="f" aria-checked="false">Feminino</button><button type="button" role="radio" data-s="n" aria-checked="false">Prefiro não dizer</button>
       </div>
@@ -6598,6 +6607,7 @@ const TURMA = 'a turma do bairro';
 // ---- Versões ----
 // A cada publicação: acrescente a nova versão no topo. O build usa este número e o celular de todo mundo se atualiza sozinho.
 const NOVIDADES = [
+  { v: '3.63.45', data: '22/12/2026', itens: ['Começar ficou mais rápido: toque em Jogar agora e a primeira mão já vem. O apelido e a idade ficam para depois.', 'Início mais simples para quem está chegando: um botão grande para jogar e menos janelas na frente.', 'Quem já jogava em outro celular encontra o atalho para trazer o progresso logo na entrada.'] },
   { v: '3.63.44', data: '22/12/2026', itens: ['Perfil: três botões novos, Avatar, Mesa e Pedras. Cada um abre direto o que você quer mudar.', 'Monte a sua mesa e Monte a sua pedra ficaram fáceis de achar: escolha a cor, veja como fica e jogue. A Mesa Básica agora se chama Do meu jeito.', 'A mesa que o sócio monta fica valendo no jogo offline e nas mesas que ele cria, sem trocar sozinha.'] },
   { v: '3.63.43', data: '22/12/2026', itens: ['Na mesa, o espaço do "Mesa oferecida por" agora também mostra a chamada "Anuncie no Dominó Manauara", sorteada junto com os anunciantes.'] },
   { v: '3.63.42', data: '22/12/2026', itens: ['A mesa Metrópole da Amazônia ganhou desenho novo.'] },
@@ -7601,7 +7611,7 @@ function myFaceURI() {
     if (typeof fotoPode !== 'function' || fotoPode()) return photo;
     try { const b = avatarDe(avBaseDe(profile)); if (b) return avatarURI(b); } catch (e) {}
   }
-  const a = profile && avatarDe(profile.av);
+  const a = profile ? avatarDe(profile.av) : PC.av && avatarDe(PC.av);
   return avatarURI(avatarLivre(a) ? a : AVATARS[0]);   // plano acabou: volta para o avatar comum
 }
 // Jogo guardado ou mesa de antes da troca de nomes ("Seu Raimundo", "Dona Socorro", "Mundico"): acha o mesmo rosto
@@ -7775,18 +7785,96 @@ function renderEntry() {
   }).join('');
   $$('#roundTable .friend').forEach(el => el.remove());
   $('#roundTable').insertAdjacentHTML('beforeend', html);
-  $('#enterBtn').textContent = profile ? `Entrar como ${me}` : 'Começar';
+  if (!profile) { const m = $('#meSeat .fn'); if (m) m.textContent = 'Você'; }
+  entTextos();
 }
-$('#roundTable').addEventListener('click', e => { if (e.target.closest('#meSeat')) openProfile('who'); });
+$('#roundTable').addEventListener('click', e => { if (e.target.closest('#meSeat')) { if (profile) openProfile('who'); else $('#enterBtn').click(); } });
 $('#enterBtn').addEventListener('click', () => {
   // quem está no navegador do celular instala primeiro (dá para pular)
   const perguntar = typeof deveMostrarInstalar === 'function' && deveMostrarInstalar();
   entrarNoJogo();
   // quem voltou ao jogo e ainda joga pelo navegador: uma pergunta rápida no início (no máximo 1 vez por semana)
-  if (perguntar) setTimeout(() => { if (screen === 'home' && !sheetKind) perguntarInstalar(); }, 700);
+  if (perguntar) JN.instalar = true;   // 22/12: entra na fila do Início, depois do evento ao vivo e antes da dica
 });
+// ===== 22/12 (dono, auditoria: "encurtar o caminho do novo até a 1ª mão") =====
+// De cada 10 novos que saíam sem jogar, 8 saíam na tela de entrada. Agora o "Jogar agora" abre uma partida offline na hora, com mesa
+// e turma sorteadas. O apelido e a idade vêm depois da 1ª mão, e sempre antes de qualquer mesa online. Quem chegou pelo convite
+// de uma mesa ou pelo convite de Natal faz o cadastro antes: ele vai direto para a mesa online (ou ganha os dias de sócio)
+const PC = { av: null, salvando: false, onde: null, depois: false };
+const avNovo = () => { if (!PC.av) { const l = AVATARS.filter(a => avatarComum(a) && /^y/.test(a.id)); PC.av = l[Math.floor(Math.random() * l.length)].id; } return PC.av; };
+const jaJogouMao = () => { try { return loadHist().maos > 0; } catch (e) { return false; } };
+const partidaMeio = () => { const g = loadSavedGame(); return g && !(g.phase === 'handEnd' && g.result && g.result.matchWinner != null) ? g : null; };
+function cadastroAntes() { try { return !!(store.get(CONVITE) || store.get(NX_COD) || (jaJogouMao() && !partidaMeio())); } catch (e) { return false; } }
+function entTextos() {
+  const novo = !profile, meio = novo && !!partidaMeio(), antes = novo && !meio && cadastroAntes();
+  $('#enterBtn').textContent = profile ? `Entrar como ${me}` : meio ? 'Continuar de onde parou' : antes ? 'Começar' : 'Jogar agora';
+  const n = $('#entNota'), a = $('#entAprender'); if (n) n.hidden = !novo || meio || antes; if (a) a.hidden = !novo;
+}
+// começa (ou continua) uma partida offline direto, sem passar pelo "Monte a mesa"
+function jogarJa() {
+  if (!profile) { me = 'Você'; avNovo(); }
+  if (partidaMeio()) { $('#goResume').click(); return; }
+  setupFill(); mesaManual = false; try { mesaDaVez(); } catch (e) {}
+  track('jogar-ja'); $('#startOffline').click();   // o Começar de sempre: confere o limite do dia e o bloqueio
+}
+// o cadastro curto: só o apelido e a faixa de idade, com o botão logo abaixo. O avatar sai do sorteio; sexo e bairro ficam no Perfil
+function perfilCurto(onde) {
+  if (profile) return;
+  PC.onde = onde; const mao = onde === 'mao';
+  const nome = ($('#pcNome') || {}).value || '';
+  openSheet('perfilcurto', `<p class="eyebrow">${{ mao: 'Primeira mão jogada', fim: 'Partida jogada', saiu: 'A sua partida está guardada' }[onde] || 'Antes de começar'}</p><h2 id="sheetTitle">Como a turma te chama?</h2>
+    <div class="pc-eu"><img src="${avatarURI(avatarDe(avNovo()))}" alt=""><input id="pcNome" type="text" maxlength="14" autocomplete="nickname" autocapitalize="words" enterkeyhint="done" spellcheck="false" placeholder="Seu nome ou apelido" aria-label="Seu nome ou apelido" value="${esc(nome)}"></div>
+    <p class="pm-k" id="pcIdLbl">Sua idade</p>
+    <div class="dn-seg idade" id="pcIdade" role="radiogroup" aria-labelledby="pcIdLbl"><button type="button" role="radio" data-i="maior" aria-checked="false">18 anos ou mais</button><button type="button" role="radio" data-i="menor" aria-checked="false">Menos de 18</button></div>
+    <button type="button" class="primary" id="pcOk">${onde === 'entrada' ? 'Entrar' : 'Continuar'}</button>
+    <p class="note pc-nota">O avatar você troca quando quiser, no Perfil. Ao continuar, você aceita os <a href="termos.html" target="_blank" rel="noopener">Termos de uso</a> e a <a href="privacidade.html" target="_blank" rel="noopener">Privacidade</a>.</p>
+    ${mao ? '<button type="button" class="linkbtn pc-depois" id="pcDepois">Agora não, quero jogar</button>' : ''}`);
+  track('perfil-curto-' + onde);
+  let idade = null;
+  $('#pcIdade').addEventListener('click', e => { const b = e.target.closest('[data-i]'); if (!b) return; idade = b.dataset.i; $$('#pcIdade button').forEach(x => x.setAttribute('aria-checked', String(x === b))); });
+  $('#pcNome').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); e.target.blur(); } });
+  if ($('#pcDepois')) $('#pcDepois').addEventListener('click', () => { track('perfil-curto-depois'); PC.depois = true; perfilCurtoSegue(); });
+  $('#pcOk').addEventListener('click', () => {
+    draft = { name: $('#pcNome').value, av: avNovo(), photo: null, idade, sexo: null, bairro: '', avBase: null };
+    $('#nameInput').value = draft.name; PC.salvando = true;
+    try { $('#saveProfile').click(); } finally { PC.salvando = false; }
+    if (!profile) { const n = $('#pcNome'); if (n && (!n.value.trim() || idade)) { n.focus(); n.select(); } return; }   // o aviso diz o que falta
+    track('perfil-curto-salvo');
+    try { if (G && G.names) { G.names[0] = me; saveGame(); render(); } } catch (e) {}
+    perfilCurtoSegue();
+  });
+}
+function perfilCurtoSegue() {
+  const onde = PC.onde; PC.onde = null;
+  if (onde === 'entrada') { closeSheet(); if (profile) show('home'); return; }
+  if (onde === 'saiu') { closeSheet(); show(profile ? 'home' : 'who'); return; }
+  if (!G || mode !== 'off') { closeSheet(); return; }
+  if (G.phase === 'handEnd' && G.result && G.result.matchWinner != null) { showResult(); return; }   // fim de partida: o resultado volta, com o botão da próxima
+  if (G.phase !== 'handEnd') { closeSheet(); proceed(); return; }
+  closeSheet(); nextHand(G); saveGame(); runDeal(() => { announce(); proceed(); });
+}
+// fechou no X ou arrastando: na mesa, a partida segue; saindo da mesa, volta para a entrada
+function perfilCurtoFechou() { if (PC.onde === 'mao') PC.depois = true; else if (PC.onde === 'fim') { PC.onde = null; showResult(); return; } perfilCurtoSegue(); }
+// sem cadastro, depois da 1ª mão: "Próxima mão" pede o apelido (dá para deixar para depois até o fim da partida)
+addEventListener('click', e => {
+  if (profile || mode !== 'off' || (TREINO && TREINO.on)) return;
+  const t = e.target.closest && e.target.closest('#sheet #nextBtn, #sheet #resHome, #sheet #homeBtn'); if (!t || !G) return;
+  const fim = !!(G.result && G.result.matchWinner != null && G.phase === 'handEnd');
+  if (t.id === 'nextBtn' && PC.depois && !fim) return;
+  e.preventDefault(); e.stopImmediatePropagation();
+  if (t.id === 'nextBtn') { perfilCurto(fim ? 'fim' : 'mao'); return; }
+  closeSheet(); leaveGame(); show('who'); if (jaJogouMao()) setTimeout(() => { if (screen === 'who' && !sheetKind) perfilCurto('saiu'); }, 250);
+}, true);
+// 1ª partida sem "Monte a mesa": qualquer caminho para o offline começa direto; a partir da 2ª, a pessoa monta a mesa
+addEventListener('click', e => {
+  const t = e.target.closest && e.target.closest('#goOffline'); if (!t || (TREINO && TREINO.on)) return;
+  let n = 1; try { n = loadHist().partidas || 0; } catch (x) {}
+  if (profile && n >= 1) return;
+  if (profile && jaJogouMao() && !partidaMeio()) return;   // já jogou antes desta versão
+  e.preventDefault(); e.stopImmediatePropagation(); jogarJa();
+}, true);
 function entrarNoJogo() {
-  if (!profile) { openProfile('who'); return; }
+  if (!profile) { if (cadastroAntes()) perfilCurto('entrada'); else jogarJa(); return; }   // 22/12: joga primeiro
   // Perfis de antes da pergunta de idade: falta só ela.
   if (!profile.idade) { openProfile('who'); toast('Falta só uma coisa: escolha a sua faixa de idade.'); return; }
   show('home');
@@ -7895,7 +7983,6 @@ $('#saveProfile').addEventListener('click', () => {
   if (nomeOfensivo(name) || (typeof apelidoBarradoAqui === 'function' && apelidoBarradoAqui(name))) { toast('Esse apelido não pode ser usado aqui. Escolha outro.'); $('#nameInput').focus(); $('#nameInput').select(); return; }
   if (nomeGenerico(name)) { toast('Escolha um apelido de verdade: é assim que a turma vai te chamar na mesa.'); $('#nameInput').focus(); $('#nameInput').select(); return; }
   if (!draft.idade) { toast('Escolha a sua faixa de idade.'); $('#idadeSeg').scrollIntoView({ block: 'center', behavior: 'smooth' }); return; }
-  if (draft.idade === 'maior' && !draft.sexo) { toast('Escolha o sexo (ou Prefiro não dizer).'); $('#sexoSeg').scrollIntoView({ block: 'center', behavior: 'smooth' }); return; }   // 01/12
   if (draft.idade === 'menor') { draft.photo = null; if (draft.av === 'foto') draft.av = null; }
   const comuns = AVATARS.filter(a => avatarComum(a) && /^y/.test(a.id));
   let av = draft.av || comuns[Math.floor(Math.random() * comuns.length)].id;
@@ -7913,7 +8000,7 @@ $('#saveProfile').addEventListener('click', () => {
   if (draft.idade === 'menor' && avisosLigados()) desligarAvisos(true);
   store.set(PKEY, JSON.stringify(profile));
   store.del('dmz-apelido-barrado');   // 3.41: apelido novo, liberado
-  show('home');
+  if (!PC.salvando) show('home');
 });
 
 // ---- Início ----
@@ -8985,7 +9072,7 @@ function suporteNaHome() {
 }
 function suporteConferir(forcar) {
   if (!suporteTem()) return;
-  suporteBuscar(forcar).then(() => { try { if (SUP.novas && screen === 'home' && !sheetKind && profile) suporteNaHome(); } catch (e) {} });
+  suporteBuscar(forcar).then(() => { try { if (SUP.novas && screen === 'home' && !sheetKind && profile && janelaPode('direta')) suporteNaHome(); } catch (e) {} });
 }
 setTimeout(() => suporteConferir(true), 1500);
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') suporteConferir(false); });
@@ -12627,6 +12714,7 @@ renderDono = function () {
 // O resultado da mão não ganha ×: ele tem os próprios botões (fechar deixaria a mesa parada).
 function fecharFolha() {
   if (sheetKind === 'rules') resumeAfterMenu();
+  else if (sheetKind === 'perfilcurto') perfilCurtoFechou();
   else if (sheetKind === 'fb' && typeof closeFeedback === 'function') closeFeedback();
   else closeSheet();
 }
@@ -14123,6 +14211,7 @@ function avisarConquistas() {
   if (screen !== 'home' || sheetKind || !profile) return;
   const novas = conquistasNovas();
   if (!novas.length) return;
+  if (!janelaPode('dica')) return;
   store.set(CQKEY, JSON.stringify(conquistasVistas().concat(novas.map(c => c.id))));
   novas.forEach(c => track('conquista-' + c.id));
   const premios = novas.flatMap(c => premiosDe(c.id)), parte = premios.find(p => p.tipo === 'parte');
@@ -14236,7 +14325,6 @@ renderHome = function () {
   try { cardCopa(); } catch (e) {}
   try { cardNatal(); } catch (e) {}
   clearTimeout(renderHome.cq);
-  renderHome.cq = setTimeout(avisarConquistas, 1100);
 };
 
 // ---- Perfil: "Montar" e o avatar montado entre os avatares ----
@@ -16008,12 +16096,12 @@ render = function () {
   renderNv.apply(this, arguments);
   try {
     if (!G) return;
+    document.documentElement.classList.toggle('mesa-off', mode === 'off');   // 22/12 (dono): no offline, os adversários aparecem como "turma do bairro"
     for (const pos of [1, 2, 3]) {
       const el = $(`.seat[data-pos="${pos}"] .av`); if (!el) continue;
       const p = (base() + pos) % 4;
       let nv = null;
       if (mode === 'on' && typeof cadDe === 'function') { const c = cadDe(pos); nv = c ? c.nv || 1 : null; }
-      else if (G.names && G.names[p]) nv = nivelDoRobo(G.names[p]);
       if (nv) el.dataset.nv = nv; else delete el.dataset.nv;
     }
     // o seu nível numa etiqueta logo depois do "Você", no rodapé (embaixo do avatar ela batia no "Sua vez de jogar!")
@@ -18885,7 +18973,7 @@ function cartaPromo(forcar) {
   if ((!pr || !pr.pago) && forcar === 'admin' && souAdmin()) pr = { produto: 'ap1', valor: 9.9, normal: 12.9, vezes: 1, pago: Date.now(), exemplo: true };   // 02/12: o administrador vê um exemplo
   if (!pr || !pr.pago || (!temPlano() && !pr.exemplo) || (typeof menorDeIdade === 'function' && menorDeIdade())) return false;
   const k = 'dmz-carta-promo-' + pr.pago;
-  if (!forcar && (store.get(k) || Date.now() - pr.pago < 12 * 3600000 || sheetKind || screen !== 'home')) return false;
+  if (!forcar && (store.get(k) || Date.now() - pr.pago < 12 * 3600000 || sheetKind || screen !== 'home' || !janelaPode('direta'))) return false;
   if (!pr.exemplo) store.set(k, String(Date.now()));
   const p = planoLocal() || {}, nome = profile && profile.name ? esc(profile.name) : '';
   const ciclo = { MONTHLY: ['mês', 'meses', 'por mês'], QUARTERLY: ['trimestre', 'trimestres', 'por trimestre'], YEARLY: ['ano', 'anos', 'por ano'] }[pr.ciclo] || null;
@@ -18985,7 +19073,9 @@ function sexoEnviar() {
     .then(r => { if (r.ok) store.set(k, profile.sexo); }).catch(() => {});
 }
 function sexoPerguntar() {
-  if (!profile || profile.idade !== 'maior' || profile.sexo || store.get('dmz-sexo-perguntado') || sheetKind || screen !== 'home') return;
+  // 22/12 (dono): só quando a pessoa entra na disputa de Rei ou Rainha (entre os 5 primeiros da semana)
+  const sm = RK.dados && RK.dados.semana, pos = sm && sm.eu && sm.eu.pos;
+  if (!pos || pos > 5 || !profile || profile.idade !== 'maior' || profile.sexo || store.get('dmz-sexo-perguntado') || sheetKind || screen !== 'home' || !janelaPode('dica')) return;
   store.set('dmz-sexo-perguntado', String(Date.now()));
   openSheet('sexo', `<p class="eyebrow">Seu perfil</p><h2 id="sheetTitle">Rapidinho: no perfil, você é…</h2>
     <p class="note">Só para os títulos saírem certos: Rei ou Rainha da Calçada, Campeão ou Campeã do Mês. Dá para mudar no Perfil.</p>
@@ -18998,7 +19088,8 @@ function sexoPerguntar() {
   });
 }
 setTimeout(() => { try { sexoEnviar(); } catch (e) {} }, 5000);
-setTimeout(() => { try { sexoPerguntar(); } catch (e) {} }, 9000);
+const renderHomeSexo = renderHome;
+renderHome = function () { const r = renderHomeSexo.apply(this, arguments); setTimeout(() => { try { sexoPerguntar(); } catch (e) {} }, 6000); return r; };
 // ===== 01/12 (dono: "paguei 9,90 ontem e só posso jogar 5 partidas?"; "aconteceu com outros também") =====
 // O sócio pagou num lugar (o navegador, outro celular) e joga em outro (o app instalado), que para o jogo é outro aparelho.
 // O servidor acha o plano da mesma pessoa (apelido igual ou parecido e a mesma internet) e o app oferece trazer, sem código:
@@ -19051,7 +19142,7 @@ function irmaoOferecer(origem) {
 // ao abrir o app (uma vez por dia, se achar) e na tela do limite (no lugar do convite para ser sócio)
 setTimeout(() => {
   irmaoBuscar().then(ate => {
-    if (!ate || sheetKind || screen !== 'home') return;
+    if (!ate || sheetKind || screen !== 'home' || !janelaPode('direta')) return;
     const k = 'dmz-irmao-visto', hoje = diaBRLocal();
     try { if (store.get(k) === hoje) return; store.set(k, hoje); } catch (e) {}
     irmaoOferecer('abrir');
@@ -19889,7 +19980,7 @@ const CORACAO = `<svg class="carta-coracao" viewBox="0 0 32 30" aria-hidden="tru
 document.addEventListener('click', e => { if (e.target.closest && e.target.closest('#dnVerCarta')) { if (temPlano()) cartaApoiador(true); else toast('A carta aparece quando este aparelho tem o plano de sócio. Abra o app de novo daqui a pouco.'); } });
 function cartaApoiador(forcar) {
   if (!nuvemPode() || typeof temPlano !== 'function' || !temPlano()) return;
-  if (!forcar && (store.get(CARTA_KEY) || sheetKind || screen !== 'home')) return;
+  if (!forcar && (store.get(CARTA_KEY) || sheetKind || screen !== 'home' || !janelaPode('direta'))) return;
   // 3.41: quem só tem cortesia (o administrador) não pagou: não recebe a carta de agradecimento sozinha
   const dl = typeof doadorLocal === 'function' ? doadorLocal() : null;
   // 03/11 (pedido do dono: ver tudo o que o sócio vê): o administrador com plano de sócio também recebe a carta (uma vez)
@@ -19951,7 +20042,7 @@ const CHECK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.2 
 const LIMITE_1 = 'dmz-limite-1';
 function avisoPromoSocio(forcar, motivo) {
   if (!forcar && (store.get(PROMO_AVISO) || sheetKind || screen !== 'home' || !profile || !store.get(LIMITE_1))) return;
-  if (!forcar && (temPlano() || souAdmin() || menorDeIdade())) return;
+  if (!forcar && (temPlano() || souAdmin() || menorDeIdade() || !janelaPode('oferta'))) return;
   if (!(typeof pagamentosAtivos === 'function' && pagamentosAtivos())) return;
   store.set(PROMO_AVISO, String(Date.now()));
   const p = precoDe('apm'), nome = profile && profile.name ? esc(profile.name) : '';
@@ -20079,14 +20170,32 @@ function domingoCartao(dm) {
 // joga sem limite (o servidor libera); o sócio ganha moral em dobro nas mesas com os amigos. Aviso no celular às 18h.
 // 18/11 (o dono): começou a Quarta dos Amigos -> na tela de todo mundo, uma vez por Quarta: chame pelo menos 5 amigos
 const QUA_CONV_KEY = 'dmz-quarta-convite';
+// ===== 22/12 (dono): no máximo uma janela automática por abertura do app. Ordem: partida guardada (nenhuma janela por cima do
+// "Continuar") > oferta no limite > evento ao vivo > instalar > dica. Nos 3 primeiros dias de quem chegou, nenhuma, a não ser a
+// oferta no limite. "direta" é a resposta a algo que a pessoa fez (pagou, escreveu para o suporte, foi desafiada): sai mesmo nos
+// primeiros dias. A campanha de Natal, que o dono aprovou para abrir sozinha em 24/12, continua abrindo =====
+const CHEGOU_KEY = 'dmz-chegou', JN = { usada: false, cand: 0, fora: 0, instalar: false };
+(function () { try { if (!store.get(CHEGOU_KEY)) store.set(CHEGOU_KEY, profile || loadHist().maos > 0 || store.get('dmz-boasvindas') ? '1' : String(Date.now())); } catch (e) {} })();
+const chegouEm = () => Number(store.get(CHEGOU_KEY)) || 1;
+const recemChegado = () => Date.now() - chegouEm() < 3 * 86400000;
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') JN.fora = Date.now(); else if (JN.fora && Date.now() - JN.fora > 30 * 60000) JN.usada = false; });
+function janelaPode(tipo) {
+  if (tipo !== 'natal' && tipo !== 'oferta') {
+    if (JN.usada || !$('#goMesa').hidden || partidaMeio()) return false;
+    if (tipo !== 'direta' && recemChegado()) return false;
+  } else if (tipo === 'oferta' && (JN.usada || !$('#goMesa').hidden || partidaMeio())) return false;
+  JN.cand = Date.now(); return true;
+}
 let janelaAutoEm = 0;   // 18/11: hora da última janela automática (convite da Quarta, pedido de opinião)
 function quartaConvite() {
   try {
     if (quaAgora() !== 'agora' || !profile || screen !== 'home' || sheetKind || document.visibilityState !== 'visible') return;
+    if (store.get(QUA_CONV_KEY) === new Date(Date.now() - 4 * 3600000).toISOString().slice(0, 10)) return;
     if (typeof avisoNaTela === 'function' && avisoNaTela()) return;
     if (Date.now() - janelaAutoEm < 10 * 60000) return;   // 09/12 (auditoria): uma janela automática por vez
     const dia = new Date(Date.now() - 4 * 3600000).toISOString().slice(0, 10);
     if (store.get(QUA_CONV_KEY) === dia) return;
+    if (!janelaPode('evento')) return;
     store.set(QUA_CONV_KEY, dia); janelaAutoEm = Date.now();
     const socio = temPlano();
     const zap = `Hoje é Quarta dos Amigos no Dominó Manauara! Dominó em duplas do jeito de Manaus, com bucho, garagem, passe e galo. Bora montar a mesa da nossa turma? Entra aí: ${SITE_URL}`;
@@ -20134,6 +20243,7 @@ function opiniaoPedir(forcar) {
       if (quaAgora() === 'agora' && store.get(QUA_CONV_KEY) !== new Date(Date.now() - 4 * 3600000).toISOString().slice(0, 10)) return;
       if ((loadHist().partidas || 0) < 2) return;
       const o = opnLer(); if (Date.now() < o.ate || o.vezes >= 3) return;
+      if (!janelaPode('dica')) return;
     }
     const o = opnLer(); opnGuardar({ vezes: o.vezes + 1, ate: Date.now() + 5 * 864e5 });
     janelaAutoEm = Date.now();
@@ -20782,7 +20892,7 @@ function dueloNaHome() {
   });
   return true;
 }
-async function duVerNaHome() { await duBuscar(); try { dueloNaHome(); } catch (e) {} }
+async function duVerNaHome() { await duBuscar(); try { if (janelaPode('direta')) dueloNaHome(); } catch (e) {} }
 // os botões de desafiar (ranking e ficha do Hall) e o "voltar a receber" no ranking
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-duelo]'); if (!b) return;
@@ -21026,19 +21136,14 @@ function pertencimentoNaHome() {
   if (screen !== 'home' || sheetKind || !profile) return;
   if (Date.now() - toqueEm < 2500) { clearTimeout(toqueT); toqueT = setTimeout(pertencimentoNaHome, 1500); return; }
   try { if (natalEsperando()) return; } catch (e) {}   // 21/12: presente de fim de ano primeiro
-  try { if (campeaNaHome()) { dsConviteHoje = true; return; } } catch (e) {}   // 21/12: a campeã do Desafio das Confrarias
-  try { if (dueloNaHome()) return; } catch (e) {}   // 25/11: te desafiaram pra um duelo (agora)
-  try { if (copaComemorar()) return; } catch (e) {}
-  try { if (campComemorar()) return; } catch (e) {}   // 24/11: você é o campeão (semana, mês ou sábado)
-  try { if (casaComemorar()) return; } catch (e) {}
-  try { if (suporteNaHome()) { dsConviteHoje = true; return; } } catch (e) {}   // 12/11: chegou resposta do suporte
-  try { if (sextaResumoNaHome()) { dsConviteHoje = true; return; } } catch (e) {}   // 13/11: o resumo da Sexta, depois das 23h
-  try { if (codigoNaHome()) { dsConviteHoje = true; return; } } catch (e) {}   // 12/11
-  try { if (pedrasNaHome()) { dsConviteHoje = true; return; } } catch (e) {}   // 13/11: as pedras novas
-  try { if (recadoNaHome()) { dsConviteHoje = true; return; } } catch (e) {}
-  try { if (fotoAvisoNaHome()) { dsConviteHoje = true; return; } } catch (e) {}
-  try { if (dicaDoDia()) { dsConviteHoje = true; return; } } catch (e) {}   // 08/12: a dica do dia (no lugar da dica da semana na tela; a da semana continua no sino)
-  try { if (!dsConviteHoje) desafioConviteNaHome(); } catch (e) {}
+  const tenta = (tipo, l) => l.some(f => { try { return janelaPode(tipo) && f(); } catch (e) { return false; } });
+  // 1. resposta a algo que a pessoa fez
+  if (tenta('direta', [dueloNaHome, suporteNaHome, copaComemorar, campComemorar, casaComemorar])) return;
+  // 2. evento ao vivo (ou que acabou de acabar). Quem chegou depois da novidade não vê a novidade
+  if (tenta('evento', [() => { quartaConvite(); return !!sheetKind; }, () => chegouEm() < Date.parse('2026-12-21T04:00:00Z') && campeaNaHome(), sextaResumoNaHome, desafioConviteNaHome])) { dsConviteHoje = true; return; }
+  // 3. instalar  4. dicas
+  if (JN.instalar && tenta('instalar', [() => { JN.instalar = false; perguntarInstalar(); return true; }])) return;
+  if (tenta('dica', [() => { avisarConquistas(); return !!sheetKind; }, codigoNaHome, () => chegouEm() < Date.parse('2026-11-13T04:00:00Z') && pedrasNaHome(), fotoAvisoNaHome, dicaDoDia])) dsConviteHoje = true;
 }
 try { const g = $('#rnkCampeoes'); if (g) g.addEventListener('click', e => { const it = e.target.closest('[data-aba]'); track('campeoes-galeria'); abrirCampeoes(it ? it.dataset.aba : null); }); } catch (e) {}
 const renderHomeCasa = renderHome;
@@ -21894,9 +21999,9 @@ const renderHandDica = renderHand;
 renderHand = function () {
   renderHandDica.apply(this, arguments);
   try {
-    if (screen !== 'game' || !podeArrumar() || G.hands[seatMe].length < 7 || store.get('dmz-arrumar-dica')) return;
+    if (screen !== 'game' || !podeArrumar() || G.hands[seatMe].length < 7 || store.get('dmz-arrumar-dica') || recemChegado()) return;
     store.set('dmz-arrumar-dica', String(Date.now()));
-    setTimeout(() => { if (screen === 'game') toast('Novidade: segure uma pedra e arraste para o lado para arrumar a sua mão.'); }, 1800);
+    setTimeout(() => { if (screen === 'game') toast((chegouEm() < Date.parse('2026-11-17T04:00:00Z') ? 'Novidade' : 'Dica') + ': segure uma pedra e arraste para o lado para arrumar a sua mão.'); }, 1800);
   } catch (e) {}
 };
 $('#hand').addEventListener('pointerdown', e => {
@@ -22076,7 +22181,7 @@ try { if ('ResizeObserver' in window && $('#boardWrap')) new ResizeObserver(en =
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && screen === 'game' && G) requestAnimationFrame(() => { try { renderBoard(); } catch (e) {} }); });
 
 // ---- Começo ----
-const APP_BUILD = '3.63.44-ee2b4597';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
+const APP_BUILD = '3.63.45-6ba25c91';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') saveGame(); });
 window.addEventListener('pagehide', saveGame);
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
@@ -22693,7 +22798,7 @@ const BV_TELAS = [
       <li><b>Pontas:</b> se a soma das pontas der 5, 10, 15, 20..., quem jogou marca a soma.</li>
       <li><b>Passe:</b> 20 para a dupla de quem jogou por último. <b>Galo</b> (os três passam): 50.</li>
       <li><b>Batida:</b> quem joga a última pedra leva a garagem, os pontos que sobraram na mão dos adversários. Batida de carroça: +20.</li>
-      <li><b>Partida</b> até 200 pontos. O jogo é em melhor de 3 partidas.</li></ul>` },
+      <li><b>Partida</b> até 200 pontos.</li></ul>` },
   { k: 'Onde jogar', t: 'Três jeitos de jogar', html: `<ul class="bv-lista">
       <li><b>Contra a turma do bairro:</b> a qualquer hora, até sem internet.</li>
       <li><b>Mesa rápida:</b> online, com gente de Manaus e de todo lugar.</li>
@@ -22704,7 +22809,7 @@ function boasVindasTalvez() {
   if (store.get(TUTO_KEY) || !profile || sheetKind || (typeof souAdmin === 'function' && souAdmin())) return;
   let t = null; try { t = loadHist(); } catch (e) {}
   if (t && (t.maos > 0 || t.partidas > 0)) { store.set(TUTO_KEY, 'jogador'); return; }   // já jogava antes: não mostra sozinho
-  setTimeout(() => { if (screen === 'home' && !sheetKind && !store.get(TUTO_KEY)) abrirBoasVindas(0); }, 700);
+  store.set(TUTO_KEY, 'direto');   // 22/12 (dono): não abrem mais sozinhas; ficam em Mais › Aprender a jogar
 }
 function abrirBoasVindas(i) {
   store.set(TUTO_KEY, String(Date.now()));
@@ -22715,9 +22820,10 @@ function abrirBoasVindas(i) {
       : `<button type="button" class="primary" id="bvProx">Continuar</button><button type="button" class="secondary" id="bvPular">Pular</button>`}</div>`);
   track('boasvindas-' + (i + 1));
   if ($('#bvProx')) $('#bvProx').addEventListener('click', () => abrirBoasVindas(i + 1));
-  if ($('#bvPular')) $('#bvPular').addEventListener('click', () => { track('boasvindas-pulou'); closeSheet(); });
+  const jaSei = () => { closeSheet(); if (!jaJogouMao()) jogarJa(); };   // 22/12: quem ainda não jogou vai direto para a mesa
+  if ($('#bvPular')) $('#bvPular').addEventListener('click', () => { track('boasvindas-pulou'); jaSei(); });
   if ($('#bvAprender')) $('#bvAprender').addEventListener('click', () => comecarLicao(0));
-  if ($('#bvJa')) $('#bvJa').addEventListener('click', closeSheet);
+  if ($('#bvJa')) $('#bvJa').addEventListener('click', jaSei);
 }
 
 // 22/12 (dono): vídeos curtos dentro do jogo. Só baixam quando a pessoa toca, e param quando a folha fecha
@@ -22745,7 +22851,7 @@ function abrirAprender() {
     <button type="button" class="secondary" id="aprBv">Ver as boas-vindas</button>
     <button type="button" class="secondary" id="aprFechar">Fechar</button></div>`);
   $('#aprFechar').addEventListener('click', closeSheet);
-  $$('#sheet .apr-it').forEach(b => b.addEventListener('click', () => comecarLicao(Number(b.dataset.li))));
+  $$('#sheet .apr-it[data-li]').forEach(b => b.addEventListener('click', () => comecarLicao(Number(b.dataset.li))));
   if ($('#aprVideo')) $('#aprVideo').addEventListener('click', () => abrirVideo('quinta', abrirAprender));
   $('#aprPartida').addEventListener('click', comecarPartidaTreino);
   $('#aprBv').addEventListener('click', () => abrirBoasVindas(0));
@@ -23080,12 +23186,12 @@ function offPasseOk() {
 // confere com o servidor: 'ok', 'sem-net' (sem internet) ou 'falhou' (o servidor não respondeu: não castiga ninguém)
 let offConfEm = 0;
 async function offConferir(forcar) {
-  if (!CONFIG.api || !profile || !planosValem() || temPlano() || souAdmin()) return 'ok';
+  if (!CONFIG.api || !planosValem() || temPlano() || souAdmin()) return 'ok';
   if (!forcar && Date.now() - offConfEm < 10 * 60000 && offPasse()) return 'ok';
   offConfEm = Date.now();
   try {
     const r = await fetch(CONFIG.api + '/offline', { method: 'POST', headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ aparelho: meuId(), dia: diaBRLocal(), n: offlineUsoLocal(), nome: profile.name || '' }) });
+      body: JSON.stringify({ aparelho: meuId(), dia: diaBRLocal(), n: offlineUsoLocal(), nome: (profile && profile.name) || '' }) });
     if (r.status === 403) { let jb = null; try { jb = await r.json(); } catch (e) {} if (jb && jb.erro === 'bloqueado') { store.set(BLOQKEY, '1'); if (jb.burla) store.set(BLOQBURLA, '1'); else store.del(BLOQBURLA); store.del(OFFPASSE); return 'bloqueado'; } }   // 11/11
     if (!r.ok) return 'falhou';
     const j = await r.json();
@@ -23514,6 +23620,7 @@ function hhMarcar() { const dia = manausDe(Date.now()).toISOString().slice(0, 10
 function hhConviteNaHome() {
   const x = hhGuardado(); if (!x || x.visto) return false;
   const fim = Date.parse(x.dia + 'T20:00:00-04:00'); if (Date.now() < fim) return false;
+  if (Date.now() < fim + 28 * 3600000 && hhPara() && !janelaPode('evento')) return false;
   x.visto = true; store.set(HHKEY, JSON.stringify(x));
   if (Date.now() > fim + 28 * 3600000 || !hhPara() || menorDeIdade() || !pagamentosAtivos()) return false;   // menor de 18: sem oferta de plano
   const preco = typeof precoDe === 'function' ? (precoDe('ap1').pessoal ? precoDe('ap1') : precoDe('apm')) : null;   // 01/12: o preço da promoção de quem entrou nela
@@ -24899,6 +25006,7 @@ function renovaFimFolha() {
   if (!a || screen !== 'home' || sheetKind != null) return;
   if (a.antes ? store.get(RENOVA_ANTES_KEY) === a.chave : store.get(RENOVA_FIM_KEY) === String(a.p.ate)) return;
   if (a.antes && Date.now() - janelaAutoEm < 60000) return;   // uma janela automática por vez
+  if (!janelaPode('direta')) return;
   if (a.antes) { store.set(RENOVA_ANTES_KEY, a.chave); janelaAutoEm = Date.now(); } else store.set(RENOVA_FIM_KEY, String(a.p.ate));
   track(a.antes ? 'renova-antes-folha' : 'renova-fim-folha');
   // o 1 ano em destaque (quanto sai por mês e quanto economiza), os 3 meses e o 1 mês, com o preço de cada pessoa
@@ -25261,7 +25369,24 @@ function hubAndamento() {
   o.hidden = !ambos;
 }
 const renderHomeHub = renderHome;
-renderHome = function () { const x = renderHomeHub.apply(this, arguments); try { hubAndamento(); } catch (e) {} return x; };
+renderHome = function () { const x = renderHomeHub.apply(this, arguments); try { hubAndamento(); } catch (e) {} try { hubJogar(); } catch (e) {} return x; };
+// 22/12 (dono): o botão grande "Jogar" logo abaixo do "Fala, ...". Até 3 partidas (ou menor de 18, ou sem internet), leva para o
+// offline, direto; depois, para a mesa rápida. Com partida em andamento, quem aparece é o "Continuar". O Seja Sócio desce para
+// depois dos cartões de jogo até a pessoa bater o primeiro limite do dia
+(function () {
+  const o = $('#hubOff') || $('#goResume'); if (!o) return;
+  o.insertAdjacentHTML('afterend', '<button type="button" class="hub-jogar" id="hubJogar"><span aria-hidden="true">▶</span><b>Jogar</b><small id="hubJogarTx"></small></button>');
+  $('#hubJogar').addEventListener('click', () => { const r = hubRapida(); track('inicio-jogar-' + (r ? 'rapida' : 'offline')); if (r) $('#goRapida').click(); else jogarJa(); });
+})();
+const hubRapida = () => !!profile && profile.idade === 'maior' && !$('#goRapida').hidden && navigator.onLine !== false && (loadHist().partidas || 0) >= 3;
+function hubJogar() {
+  const b = $('#hubJogar'); if (!b) return;
+  b.hidden = !$('#goMesa').hidden || !$('#goResume').hidden;
+  $('#hubJogarTx').textContent = hubRapida() ? 'Mesa rápida, online' : 'Contra a turma do bairro';
+  const bn = $('#apBanner'), lead = $('#hubJogar'), fim = $('#goOffline'); if (!bn || !lead || !fim) return;
+  const desce = !temPlano() && !store.get('dmz-limite-1'), alvo = desce ? fim : lead;
+  if (alvo.nextElementSibling !== bn) alvo.after(bn);
+}
 // 08/12 (dono): nome de Turma comprido ("CERVEJETARIANOS-PRIME") passava da borda do cartão do confronto. A letra diminui
 // (até 12 px) até a palavra mais comprida caber na metade do cartão; se nem assim couber, a palavra quebra. Só mede o que está à vista.
 function dcVvCaber(raiz) {
@@ -25811,6 +25936,7 @@ function npsTalvez() {
     if (ON.ativo && ON.vista && ON.vista.fase === 'jogo') return;   // partida (ou revanche) rolando
     if (Date.now() - janelaAutoEm < 10 * 60000) return;   // 09/12: uma janela automática por vez
     if (!npsPode()) return;
+    if (!janelaPode('dica')) return;
     npsAbrir(s.dia.pend);
   } catch (e) {}
 }
@@ -26202,6 +26328,15 @@ receberOnline = function (m) {
   return r;
 };
 
+const showSemPerfil = show;
+show = function (name) { return showSemPerfil.call(this, name === 'home' && !profile ? 'who' : name); };
+const openProfileCurto = openProfile;
+openProfile = function (from) { if (!profile) { perfilCurto('entrada'); return; } return openProfileCurto.apply(this, arguments); };
+try { $('#entAprender').addEventListener('click', e => { e.stopPropagation(); me = me || 'Você'; avNovo(); track('entrada-aprender'); try { funil('bv-aprender'); } catch (x) {} comecarLicao(0); }); addEventListener('DOMContentLoaded', () => { try { entTextos(); entradaEncaixar(); } catch (x) {} }); entTextos(); } catch (e) {}
+const openSheetJanela = openSheet;
+openSheet = function () { if (Date.now() - JN.cand < 120) { JN.usada = true; JN.cand = 0; } return openSheetJanela.apply(this, arguments); };
+const convitePlanoJanela = convitePlano;
+convitePlano = function () { JN.usada = true; return convitePlanoJanela.apply(this, arguments); };   // a oferta no limite é a janela desta abertura
 window.__iniciou = true;   // 14/11: o script principal chegou ao fim (a tela de abertura confere)
 </script>
 <script>
@@ -26301,7 +26436,7 @@ function natalTentar() {
     const k = natalPendente();
     if (!k || screen !== 'home') { clearInterval(NX.timer); return; }
     if (sheetKind || document.visibilityState !== 'visible') return;
-    clearInterval(NX.timer); janelaAutoEm = Date.now(); natalFolha(k);
+    clearInterval(NX.timer); janelaPode('natal'); janelaAutoEm = Date.now(); natalFolha(k);
   };
   if (natalPendente()) { NX.timer = setInterval(ver, 600); setTimeout(ver, 250); }
 }
@@ -26403,7 +26538,7 @@ async function natalFimVer(pelo) {
   if (!acabou() || (!pelo && (natalVisto('fim') || Date.now() - NX.fimEm < 15000))) return;
   NX.fimEm = Date.now();
   try { await conferirPlano(true); } catch (e) {}   // pagou em outro lugar? então não é o fim
-  if (!acabou() || screen !== 'home' || sheetKind) return;
+  if (!acabou() || screen !== 'home' || sheetKind || !janelaPode('direta')) return;
   natalVisto('fim', true); janelaAutoEm = Date.now(); track('natal-fim');
   store.set('dmz-socio-origem', 'natal-fim');
   abrirApoio('home'); store.set('dmz-socio-origem', 'natal-fim');
