@@ -7,10 +7,15 @@ def q(sql):
     except Exception: return [{'erro': (r.stderr or r.stdout or '')[-300:]}]
 def add(t, v): L.append('== ' + t); L.append(json.dumps(v, ensure_ascii=False))
 A = int(time.time() * 1000)
-add('quinta_placar', q("SELECT * FROM quinta_placar ORDER BY rowid DESC LIMIT 10"))
-add('funil: quinta', q("SELECT * FROM funil_uso WHERE evento LIKE '%quinta%' ORDER BY dia DESC LIMIT 60"))
-add('colunas do funil', q("SELECT name FROM pragma_table_info('funil_uso')"))
-add('noites 20h às 23h: pessoas com o app aberto', q("SELECT dia, COUNT(DISTINCT aparelho) AS pessoas FROM acessos_hora WHERE hora IN (20, 21, 22) AND dia >= '2026-12-07' GROUP BY dia ORDER BY dia"))
-add('pico por hora', q("SELECT dia, hora, maximo FROM pico_hora WHERE dia >= '2026-12-08' AND hora IN (20, 21, 22) ORDER BY dia, hora"))
-add('placares dos eventos: pessoas e partidas por noite', q("SELECT 'intervalo' AS ev, dia, COUNT(*) AS pessoas, SUM(partidas) AS partidas FROM intervalo_placar GROUP BY dia UNION ALL SELECT 'segunda', dia, COUNT(*), SUM(partidas) FROM segunda_placar GROUP BY dia UNION ALL SELECT 'sexta', dia, COUNT(*), SUM(partidas) FROM sexta_placar GROUP BY dia UNION ALL SELECT 'quarta', dia, COUNT(*), SUM(vitorias) FROM quarta_duplas GROUP BY dia"))
+import urllib.request
+def pega(u):
+    try:
+        r = urllib.request.urlopen(urllib.request.Request(u, headers={'User-Agent': 'Mozilla/5.0', 'Origin': 'https://dominomanauara.com.br'}), timeout=20); return r.status, r.read().decode()
+    except Exception as e: return 0, repr(e)[:300]
+c, t = pega('https://api.gubfort.workers.dev/desafio')
+try:
+    j = json.loads(t); d = j['desafio']; add('api /desafio', [{'http': c, 'ano': d['ano'], 'depois': d['depois'], 'aberto': d['aberto'], 'campea': d.get('campea'), 'campeas': d.get('campeas'), 'final': d.get('final'), 'top': [(r['nome'], r['pontos']) for r in d['ranking'][:3]], 'total': d['total']}])
+except Exception as e: add('api /desafio', [{'http': c, 'texto': t[:300], 'e': repr(e)}])
+c, t = pega('https://dominomanauara.com.br/versao.txt'); add('site versao', [{'http': c, 't': t[:60]}])
+c, t = pega('https://dominomanauara.com.br/'); add('site index', [{'http': c, 'tam': len(t), 'cpaRnk': 'id="cpaRnk"' in t, 'build': t[t.find("APP_BUILD = '"):][:45]}])
 open(OUT, 'a', encoding='utf-8').write('\n'.join(L) + '\n')
