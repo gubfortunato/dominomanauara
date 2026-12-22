@@ -455,8 +455,8 @@ const MSG_ABANDONOU = { titulo: 'A calçada tá com saudade', texto: 'Faz um mê
 async function faxinaPrivacidade(env) {
   const agora = Date.now(), DIA = 86400000, corte = new Date(agora - 400 * DIA - 4 * 3600000).toISOString().slice(0, 10);
   const q = async (sql, ...v) => { try { await env.DB.prepare(sql).bind(...v).run(); } catch (e) {} };
-  for (const t of ['sexta_placar', 'segunda_placar', 'intervalo_placar', 'sabado_placar', 'sabado_campeao', 'quarta_duplas', 'quarta_jog', 'quinta_duplas']) await q(`DELETE FROM ${t} WHERE dia < ?`, corte);
-  await q('DELETE FROM convites WHERE em < ?', agora - 365 * DIA);
+  for (const t of ['sexta_placar', 'segunda_placar', 'intervalo_placar', 'sabado_placar', 'sabado_campeao', 'quarta_duplas', 'quarta_jog', 'quinta_duplas', 'hh_placar']) await q(`DELETE FROM ${t} WHERE dia < ?`, corte);
+  await q('DELETE FROM convites WHERE em < ?', agora - 365 * DIA); await q('DELETE FROM apelidos_hist WHERE em < ?', agora - 400 * DIA);   // 22/12: os apelidos que cada aparelho já usou, 13 meses
   await q('DELETE FROM natal_presente WHERE em < ?', agora - 365 * DIA); await q('DELETE FROM natal_convite WHERE em < ?', agora - 365 * DIA);   // 21/12
   await q('DELETE FROM suporte_sugestao WHERE em < ?', agora - 365 * DIA);
   await q('DELETE FROM suporte WHERE em < ?', agora - 365 * DIA);
