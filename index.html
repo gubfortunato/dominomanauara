@@ -4776,7 +4776,10 @@ html.perfil-menor .card.ev-card.hh{background-image:url(happy/cartao2-m.webp)}
 .an-passos li{counter-increment:p;display:grid;grid-template-columns:32px minmax(0,1fr);gap:12px;align-items:start;font-size:16.5px;line-height:1.4}
 .an-passos li::before{content:counter(p);display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:var(--nos);color:var(--nos-ink,#fff);font-weight:800;font-size:16px}
 .an-mais{border-radius:14px;box-shadow:0 0 0 1px var(--line);padding:0 14px}.an-mais summary{cursor:pointer;min-height:50px;display:flex;align-items:center;gap:6px;font-weight:700;font-size:17px}.an-mais summary small{font-weight:600;color:var(--muted)}.an-mais[open]{padding-bottom:14px}.an-mais .field+.field{margin-top:12px}
+.an-ou{margin:8px 0 -4px;text-align:center;font-size:15.5px;color:var(--muted)}
+.an-nao{margin:2px 0 0;padding:12px 14px;border-radius:14px;background:var(--bg-2);box-shadow:0 0 0 1px var(--line);font-size:15.5px;line-height:1.4}
 .an-insta,.an-insta:visited{color:var(--fg)}
+#scrAnuncie .an-insta{min-height:52px}
 .an-insta{display:grid;place-items:center;text-decoration:none;text-align:center;box-sizing:border-box}
 </style>
 </head>
@@ -5219,6 +5222,7 @@ html.perfil-menor .card.ev-card.hh{background-image:url(happy/cartao2-m.webp)}
       </div>
       <h3 class="an-h3">Como funciona</h3>
       <ol class="an-passos"><li>Você deixa o contato aqui embaixo. Leva 1 minuto.</li><li>A gente chama você e manda os formatos e os valores.</li><li>Você manda a logo e a arte, e a sua marca entra no ar.</li></ol>
+      <p class="an-nao"><b>O que não entra:</b> apostas, bebida alcoólica e cigarro (comum ou eletrônico). Tem menor de idade no jogo.</p>
       <h3 class="an-h3" id="anForm">Deixe o seu contato</h3>
       <div class="field"><label for="pfEmpresa">Nome da empresa</label><input type="text" id="pfEmpresa" maxlength="60" autocomplete="organization"><small class="patro-erro" id="peEmpresa" hidden>Escreva o nome da empresa.</small></div>
       <div class="field"><label for="pfNome">Seu nome</label><input type="text" id="pfNome" maxlength="40" autocomplete="name"><small class="patro-erro" id="peNome" hidden>Escreva o seu nome.</small></div>
@@ -5236,7 +5240,9 @@ html.perfil-menor .card.ev-card.hh{background-image:url(happy/cartao2-m.webp)}
       <label class="patro-aceite"><input type="checkbox" id="pfAceite"><span>Autorizo o Dominó Manauara a me chamar no WhatsApp ou e-mail para falar de anúncios. Veja a <a href="privacidade.html">Privacidade</a>.</span></label>
       <small class="patro-erro" id="peAceite" hidden>Marque a autorização para a gente poder te chamar.</small>
       <button type="button" class="primary" id="pfEnviar">Quero anunciar</button>
-      <a class="secondary an-insta" href="https://ig.me/m/dominomanauara" target="_blank" rel="noopener">Prefiro falar pelo Instagram</a>
+      <p class="an-ou">Se preferir, fale direto com a gente:</p>
+      <a class="secondary an-insta" id="anZap" href="https://wa.me/5592981879675?text=Ol%C3%A1!%20Quero%20anunciar%20no%20Domin%C3%B3%20Manauara." target="_blank" rel="noopener">WhatsApp (92) 98187-9675</a>
+      <a class="secondary an-insta" href="https://ig.me/m/dominomanauara" target="_blank" rel="noopener">Instagram @dominomanauara</a>
     </div>
     <div class="patro-ok wood" id="patroOk" hidden>
       <span class="ck">Recebemos</span>
@@ -6553,6 +6559,7 @@ const TURMA = 'a turma do bairro';
 // ---- Versões ----
 // A cada publicação: acrescente a nova versão no topo. O build usa este número e o celular de todo mundo se atualiza sozinho.
 const NOVIDADES = [
+  { v: '3.63.39', data: '22/12/2026', itens: ['Escudo das Turmas: com o fim do Desafio das Confrarias, ao lado do nome na mesa fica só o escudo dourado da Turma campeã. Os outros voltam em 1º/11, no próximo Desafio.', 'Para empresas: a página de anunciantes agora tem o contato direto e diz o que não entra: apostas, bebida alcoólica e cigarro.'] },
   { v: '3.63.38', data: '22/12/2026', itens: ['Mesas com acabamento de pintura: Igreja de São Sebastião, com desenho novo em dia claro, Porto de Manaus, Guaraná e Pupunha.'] },
   { v: '3.63.37', data: '22/12/2026', itens: ['Cinco mesas com desenho novo, iguais às de verdade: Encontro das Águas, MUSA, Cupuaçu, Flutuantes no rio e Igreja de São Sebastião.'] },
   { v: '3.63.36', data: '22/12/2026', itens: ['Quatro mesas com desenho novo, iguais às de verdade: Porto de Manaus, Arena da Amazônia, Relógio Municipal e Teatro Amazonas.'] },
@@ -10242,12 +10249,13 @@ render = function () {
     if (sc) { const o = sc.querySelector('.sc-sabado'); if (o) o.remove(); if (c.sabado && !c.bot) sc.insertAdjacentHTML('afterbegin', '<span class="sc-sabado" title="Campeão do Sábado" aria-label="Campeão do Sábado">🏅</span> '); }   // 17/11: Campeão do Sábado
     if (sc) { const v = sc.querySelector('.sc-campea'); if (v) v.remove(); if (c.campea && !c.bot) sc.insertAdjacentHTML('afterbegin', '<span class="sc-campea" title="Turma campeã do Desafio das Confrarias" aria-label="Turma campeã do Desafio das Confrarias">🏆</span> '); }   // 10/11: selo da Turma campeã
     // 10/11 (pedido do dono): o brasão da Turma junto do nome de quem joga (a base reescreve o nome a cada desenho)
-    if (sn && c.turma && !c.bot && typeof brasao === 'function') sn.insertAdjacentHTML('afterbegin', `<span class="sn-br" title="${esc(nomeTurma(c.turma))}">${brasao(c.turma, 15)}</span>`);
+    const eb = sn ? escudoNoNome(c, 15) : ''; if (eb) sn.insertAdjacentHTML('afterbegin', `<span class="sn-br" title="${esc(nomeTurma(c.turma))}">${eb}</span>`);
   }
   // 10/11 (pedido do dono): no confronto entre Turmas, o brasão e o nome de cada Turma embaixo do nome da dupla, no placar
   try {
     const tu = ps => { for (const p of ps) { const c = cadDe(p); if (c && !c.bot && c.turma) return c.turma; } return null; };
-    const tL = tu([0, 2]), tR = tu([1, 3]), conf = !!(tL && tR && tL !== tR);
+    const tL = tu([0, 2]), tR = tu([1, 3]), conf = !!(tL && tR && tL !== tR) && escudosNaMesa();   // 22/12: o confronto só existe durante o Desafio
+   
     [['#tL', tL], ['#tR', tR]].forEach(([sel, t]) => {
       const lb = $(sel); if (!lb) return;
       const velho = lb.parentNode.querySelector('.tturma'); if (velho) velho.remove();
@@ -14810,16 +14818,25 @@ function escudosGuardar(o) {
 }
 try { TM.escudos = JSON.parse(store.get('dmz-escudos') || '{}') || {}; } catch (e) { TM.escudos = {}; }
 let brOuroN = 0;
+// 22/12 (dono): fora do Desafio (1º/11 a 20/12), o escudo ao lado do nome fica só com a Turma campeã, dourado. Nas telas da Turma e no ranking, todos continuam
+const escudosNaMesa = () => { const d = new Date(Date.now() - 4 * 3600000).toISOString().slice(5, 10); return d >= '11-01' && d <= '12-20'; };
+const semTurma = n => String(n || '').replace(/^turma\s+/i, '').trim().toLowerCase();
+function escudoNoNome(c, tam) {
+  if (!c || c.bot || !c.turma) return '';
+  if (escudosNaMesa()) return brasao(c.turma, tam);
+  const cp = TM.desafio && TM.desafio.campea && TM.desafio.campea.nome;
+  return (cp ? semTurma(cp) === semTurma(c.turma) : c.campea) ? brasao(c.turma, tam, 'ouro') : '';
+}
 function brasao(nome, tam, forcado) {
   const idO = 'brOuro' + (++brOuroN);   // 21/12
   const n = String(nome || '').replace(/^turma\s+/i, '').trim();
-  const cp = TM.desafio && TM.desafio.campea && String(TM.desafio.campea.nome || '').replace(/^turma\s+/i, '').trim().toLowerCase() === n.toLowerCase();   // 10/11: a campeã tem o brasão dourado
+  const cp = forcado === 'ouro' || TM.desafio && TM.desafio.campea && String(TM.desafio.campea.nome || '').replace(/^turma\s+/i, '').trim().toLowerCase() === n.toLowerCase();   // 10/11: a campeã tem o brasão dourado
   const pal = n.split(/\s+/).filter(w => w && !/^(d[aeo]s?|e|of?|the|o|a|os|as)$/i.test(w));
   const pri = w => [...w].find(ch => /[\p{L}\p{N}]/u.test(ch)) || '';
   let ini = pal.length >= 2 ? pri(pal[0]) + pri(pal[1]) : [...(pal[0] || '')].filter(ch => /[\p{L}\p{N}]/u.test(ch)).slice(0, 2).join('');
   ini = (ini || '?').toUpperCase();
   let h = 7; for (const ch of n.toLowerCase()) h = (h * 31 + ch.codePointAt(0)) >>> 0;
-  const es = forcado || (TM.escudos && TM.escudos[n.toLowerCase()]);   // 24/11: o escudo escolhido (a campeã continua dourada)
+  const es = forcado && forcado !== 'ouro' ? forcado : (TM.escudos && TM.escudos[n.toLowerCase()]);   // 24/11: o escudo escolhido (a campeã continua dourada)
   const [c1, c2] = cp ? [`url(#${idO})`, '#5a3608'] : es && ESCUDO_CORES[es.c] ? ESCUDO_CORES[es.c] : BRASAO_CORES[h % BRASAO_CORES.length], w = tam || 34, hh = Math.round(w * 46 / 40);
   const sim = es && ESCUDO_SIMB[es.s] && ESCUDO_SIMB[es.s].svg ? ESCUDO_SIMB[es.s].svg(c2, cp ? '#f3c063' : c1) : null;
   return `<svg class="brasao${cp ? ' campea' : ''}" viewBox="0 0 40 46" width="${w}" height="${hh}" aria-hidden="true">${cp ? `<defs><linearGradient id="${idO}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff0b8"/><stop offset=".5" stop-color="#f3c063"/><stop offset="1" stop-color="#b47519"/></linearGradient></defs>` : ''}<path d="M20 2.2 36.8 8.2v13.6c0 11-7.4 18.4-16.8 21.9C10.6 40.2 3.2 32.8 3.2 21.8V8.2z" fill="${c1}" stroke="${c2}" stroke-width="2.6" stroke-linejoin="round"/><path d="M20 6.6 32.8 11.2v10.6c0 8.4-5.4 14.4-12.8 17.4z" fill="rgba(255,255,255,.13)"/>${sim || `<text x="20" y="27.6" text-anchor="middle" font-size="${ini.length > 1 ? 14.5 : 18}" font-weight="800" fill="${c2}" font-family="Figtree, system-ui, sans-serif">${esc(ini)}</text>`}</svg>`;
@@ -17954,7 +17971,7 @@ render = function () {
         // 3.39.2: o selo (★ Apoiador, ♥ doador) de quem está embaixo também aparece para quem assiste
         const selo0 = c0.bot ? '' : seloSVG(c0.apoiador, c0.doador);
         const nb = G.hands && G.hands[0] ? G.hands[0].length : 0;   // 03/11: as pedras de baixo não aparecem para quem assiste: a contagem vai na linha do nome
-        me.innerHTML = `${src ? `<img class="fotoimg" src="${src}" alt="">` : ''}${!c0.bot && c0.turma && typeof brasao === 'function' ? `<span class="sn-br">${brasao(c0.turma, 16)}</span>` : ''}<span class="mn-nome">${esc(c0.nome)}</span>${selo0 ? ` <span class="me-selo">${selo0}</span>` : ''} <small>· ${nb === 1 ? '1 pedra' : nb + ' pedras'}${G.phase === 'play' && !dealing && G.turn === base() ? ' · jogando' : ''}</small>`;   // 24/11: o parceiro já aparece em cima ("Parceiro")
+        me.innerHTML = `${src ? `<img class="fotoimg" src="${src}" alt="">` : ''}${escudoNoNome(c0, 16) ? `<span class="sn-br">${escudoNoNome(c0, 16)}</span>` : ''}<span class="mn-nome">${esc(c0.nome)}</span>${selo0 ? ` <span class="me-selo">${selo0}</span>` : ''} <small>· ${nb === 1 ? '1 pedra' : nb + ' pedras'}${G.phase === 'play' && !dealing && G.turn === base() ? ' · jogando' : ''}</small>`;   // 24/11: o parceiro já aparece em cima ("Parceiro")
       }
       $('#prompt').textContent = G.phase === 'play' ? `Vez de ${G.names[G.turn] || ''}` : 'Fim da mão';
     } else if (ON.vista && ON.vista.assistindo > 0) {
@@ -21917,7 +21934,7 @@ try { if ('ResizeObserver' in window && $('#boardWrap')) new ResizeObserver(en =
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && screen === 'game' && G) requestAnimationFrame(() => { try { renderBoard(); } catch (e) {} }); });
 
 // ---- Começo ----
-const APP_BUILD = '3.63.38-aec5f04e';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
+const APP_BUILD = '3.63.39-aa7f8513';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') saveGame(); });
 window.addEventListener('pagehide', saveGame);
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
