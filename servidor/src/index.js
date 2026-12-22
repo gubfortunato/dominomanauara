@@ -5,6 +5,7 @@ import { Mesa, chavePessoa, outraMesaDe, liberarEm } from './mesa.js';
 import { pagar, pedido, plano, trazerPlano, irmaoVer, irmaoTrazer, webhook, donoPagamentos, donoDevolver, donoAssinaturas, auditarAssinaturas, manterChaveAsaas, donoCortesia, donoPresenteBuscar, donoPresentear, donoPresenteTirar, guardarProgresso, verProgresso, donoApoiadores, cancelarAssinatura, precos, reajustesPendentes, contaDe, novoCodigo } from './pagamentos.js';
 import { natal, avisosNatal, publicoNatal, donoNatal, donoNatalPausar, PRESENTE_SQL } from './natal.js';   // 21/12: presente de fim de ano
 import { atuais, imagem, contar, donoLista, donoImagem, donoSalvar, donoApagar } from './patrocinadores.js';
+import { avisarDono } from './pessoa.js';
 import * as fotos from './fotos.js';
 import * as turmas from './turmas.js';
 import * as offline from './offline.js';
@@ -280,7 +281,7 @@ async function rotaMesa(req, env, origin, codigo, ws) {
 }
 
 // ---- Anuncie no jogo: formulário de quem quer patrocinar (cai na caixa do dono como "patrocinio") ----
-async function receberPatrocinio(req, env, origin) {
+async function receberPatrocinio(req, env, origin, ctx) {
   let b;
   try { b = await req.json(); } catch (e) { return json({ erro: 'formato' }, 400, origin); }
   const empresa = limpa(b.empresa, 60), nome = limpa(b.nome, 40), cidade = limpa(b.cidade, 40), ramo = limpa(b.ramo, 60);
@@ -298,6 +299,8 @@ async function receberPatrocinio(req, env, origin) {
   await env.DB.prepare(
     'INSERT INTO mensagens (criado_em, tipo, texto, nome, contato, versao, aparelho, marca, status) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)'
   ).bind(Date.now(), 'patrocinio', texto, nome, dig.length >= 10 ? zap : email, limpa(b.versao, 12), limpa(b.aparelho, 80), marca, 'novo').run();
+  // 21/12 (dono: "preciso aumentar essa receita"): o celular do dono apita na hora: quem responde logo fecha mais
+  try { const p = avisarDono(env, `anuncie:${marca}:${Math.floor(Date.now() / 600000)}`, 'Uma empresa quer anunciar', `${empresa}${ramo ? ` (${ramo})` : ''}. O contato está na Área do administrador, em Mensagens.`, '/?abrir=dono'); if (ctx) ctx.waitUntil(p.catch(() => {})); else await p; } catch (e) {}
   return json({ ok: true }, 201, origin);
 }
 
@@ -741,7 +744,7 @@ export default {
         return json({ ok: true }, 200, origin);
       }
       if (url.pathname === '/mensagens' && req.method === 'POST') return await receberMensagem(req, env, origin, ctx);
-      if (url.pathname === '/patrocinio' && req.method === 'POST') return await receberPatrocinio(req, env, origin);
+      if (url.pathname === '/patrocinio' && req.method === 'POST') return await receberPatrocinio(req, env, origin, ctx);
       // Plano Apoiador e doações (Asaas)
       const H = { json, marcaDoDia, ehDono, SITE };
       if (url.pathname === '/saude/ia' && req.method === 'GET') return await fotos.saudeIA(env, origin, H);

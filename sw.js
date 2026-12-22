@@ -1,6 +1,6 @@
 // Dominó Manauara: guarda o jogo no celular para abrir rápido e funcionar sem internet.
 // Ao publicar uma versão nova, troque o número abaixo para os celulares baixarem tudo de novo.
-const CACHE = 'dominomanauara-3.63.34-a3ea134d';
+const CACHE = 'dominomanauara-3.63.35-cba254ea';
 const FILES = [
   './',
   './index.html',
@@ -139,18 +139,18 @@ const ARTE_FILES = [
   './arte/m-beiradao-948221d26c.webp',
   './arte/m-boto-5d06e5ce2f.webp',
   './arte/m-cachoeira-c2882a1f58.webp',
-  './arte/m-calcadao-e864820edc.webp',
+  './arte/m-calcadao-f64646018e.webp',
   './arte/m-catedral-ac31801b2a.webp',
   './arte/m-centro-14e09e8c77.webp',
-  './arte/m-chamine-f4e379004d.webp',
+  './arte/m-chamine-3c5007e7fe.webp',
   './arte/m-cuias-ee0cf0c34e.webp',
   './arte/m-cupuacu-c0015f2814.webp',
   './arte/m-encontro-7bde551410.webp',
   './arte/m-flutuantes-e5e0522d70.webp',
-  './arte/m-guarana-8b6634786d.webp',
+  './arte/m-guarana-9ba71df0ff.webp',
   './arte/m-igreja-aa1539db17.webp',
   './arte/m-justica-1e77d290d2.webp',
-  './arte/m-mercado-bf14d25604.webp',
+  './arte/m-mercado-326dfbd06d.webp',
   './arte/m-metropole-b02d969338.webp',
   './arte/m-musa-d0d0f80eca.webp',
   './arte/m-natal-1e95b39e50.webp',
@@ -162,7 +162,7 @@ const ARTE_FILES = [
   './arte/m-pontanegra-accbcf5f72.webp',
   './arte/m-ponte-ddfa685fce.webp',
   './arte/m-pordosol-b2bc244058.webp',
-  './arte/m-pupunha-90b0c915ce.webp',
+  './arte/m-pupunha-af13eeb30f.webp',
   './arte/m-relogio-e4eab1b227.webp',
   './arte/m-reveillon-edbabd3bb7.webp',
   './arte/m-rionegro-241ee52abb.webp',

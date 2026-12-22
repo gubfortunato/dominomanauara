@@ -3,7 +3,7 @@
 // quando uma partida termina) e montar (tela "Monte a mesa"). Imagens ficam no próprio banco, já reduzidas no celular.
 export const ESPACOS = ['inicio', 'mesa', 'fim', 'montar'];
 // 21/12: anúncios da casa (index.html, CONFIG.patrocinio e CONFIG.casa), contados com número negativo
-export const CASA = [{ id: -1, nome: 'alug+' }, { id: -2, nome: 'L3 Travel' }];
+export const CASA = [{ id: -1, nome: 'alug+' }, { id: -2, nome: 'L3 Travel' }, { id: -3, nome: 'Chamada "Sua marca nesta mesa"' }];
 const MIMES = ['image/jpeg', 'image/png', 'image/webp'];
 const MAX_IMG = 700000;   // base64 (≈ 500 KB de imagem)
 const hojeManaus = () => new Date(Date.now() - 4 * 3600000).toISOString().slice(0, 10);
