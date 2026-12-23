@@ -36,19 +36,19 @@ for a, r in PL.items():
 g = lambda sql: {(r['aparelho'], r['dia']): r for r in q(sql)}
 LI = g("SELECT * FROM limites WHERE dia>='2026-12-16'"); OF = g("SELECT * FROM offline_uso WHERE dia>='2026-12-16'"); IU = g("SELECT * FROM intervalo_uso WHERE dia>='2026-12-16'"); HH = g("SELECT * FROM hh_placar WHERE dia>='2026-12-16'"); QJ = q("SELECT * FROM quarta_jog LIMIT 1")
 N = q("SELECT dia, aparelho, n FROM partidas_dia WHERE dia>='2026-12-16' AND n>=10")
-c = Counter(); R = []
+c = Counter(); R = []; Q = defaultdict(set)
 for r in N:
     a, d = r['aparelho'], r['dia']
     if a in dono or a.startswith('teste-'): continue
     p = PL.get(a)
-    if p and (p['ate'] or 0) > 0 and time.strftime('%Y-%m-%d', time.gmtime((p['ate'] - 4*3600000)/1000)) >= d: c['socio neste aparelho'] += 1; continue
+    if p and (p['ate'] or 0) > 0 and time.strftime('%Y-%m-%d', time.gmtime((p['ate'] - 4*3600000)/1000)) >= d: c['socio neste aparelho'] += 1; Q['socio'].add(a); continue
     nome = NM.get(a); outro = [b for b in soc.get(nome, []) if b != a] if nome else []
     # trocou: o aparelho com o plano tem o mesmo apelido e um total de partidas parecido ou maior
-    if outro and any(abs((JG.get(b) or {}).get('partidas', 0) - (JG.get(a) or {}).get('partidas', 0)) <= 200 or (JG.get(b) or {}).get('partidas', 0) >= (JG.get(a) or {}).get('partidas', 0) for b in outro): c['socio que trocou de aparelho'] += 1; continue
+    if outro and any(abs((JG.get(b) or {}).get('partidas', 0) - (JG.get(a) or {}).get('partidas', 0)) <= 200 or (JG.get(b) or {}).get('partidas', 0) >= (JG.get(a) or {}).get('partidas', 0) for b in outro): c['socio que trocou de aparelho'] += 1; Q['trocou'].add(a); continue
     li, of, iu, hh = LI.get((a, d), {}), OF.get((a, d), {}), IU.get((a, d), {}), HH.get((a, d), {})
     soma = (li.get('partidas') or 0) + (li.get('publicas') or 0) + (li.get('desafios') or 0) + (of.get('n') or 0) + (iu.get('n') or 0) + (hh.get('partidas') or 0)
     k = 'dentro do gratis' if r['n'] <= soma + 1 else 'sobra'
-    c[k] += 1
+    c[k] += 1; Q[k].add(a)
     if k == 'sobra': R.append({'ap': a[:5], 'd': d[5:], 'w': time.strftime('%a', time.strptime(d, '%Y-%m-%d')), 'n': r['n'], 'pub': li.get('publicas'), 'ami': li.get('partidas'), 'off': of.get('n'), 'int': iu.get('n'), 'hh': hh.get('partidas'), 'era': bool(p), 'tot': (JG.get(a) or {}).get('partidas'), 'pri': time.strftime('%d/%m', time.gmtime((JG.get(a) or {}).get('primeiro', 0)/1000))})
-add('aparelho-dia com 10 ou mais partidas, 16 a 23/12', [dict(c)]); add('sobra', sorted(R, key=lambda x: -x['n']) or [{'n': 0}]); add('quarta_jog', QJ)
+add('aparelho-dia com 10 ou mais partidas, 16 a 23/12', [dict(c)]); add('aparelhos diferentes', [{k: len(v) for k, v in Q.items()}]); add('socios ativos', [{'n': len([1 for r in PL.values() if (r['ate'] or 0) > A])}])
 open(OUT, 'a', encoding='utf-8').write('\n'.join(L) + '\n')
