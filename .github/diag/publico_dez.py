@@ -23,7 +23,7 @@ BASE = f"""WITH ult AS (SELECT aparelho, produto, valor, pago_em, ROW_NUMBER() O
   (SELECT COUNT(*) FROM pedidos x WHERE x.aparelho=p.aparelho AND x.status='pago' AND x.produto IN ('ap1','apm')) AS mensais
   FROM planos p LEFT JOIN ult u ON u.aparelho=p.aparelho AND u.k=1 WHERE p.aparelho NOT LIKE 'teste-%' AND p.aparelho NOT IN (SELECT aparelho FROM dono_aparelhos))"""
 W = f"ate>={A} AND ate<{FIM} AND produto='ap1'"
-add('dos avulsos, quantos com aviso ligado / lembrete ja enviado', q(BASE + f" SELECT COUNT(*) AS n, SUM(EXISTS(SELECT 1 FROM avisos_id i WHERE i.aparelho=v.aparelho)) AS com_aviso, SUM(EXISTS(SELECT 1 FROM lembretes_plano l WHERE l.aparelho=v.aparelho AND l.ate=v.ate)) AS lembrados, SUM(EXISTS(SELECT 1 FROM pedidos x WHERE x.aparelho=v.aparelho AND x.status='pago' AND x.pago_em<(SELECT MAX(pago_em) FROM pedidos y WHERE y.aparelho=v.aparelho AND y.status='pago'))) AS ja_tinha_pago_antes FROM v WHERE {W}"))
-add('jogou nos ultimos 7 dias', q(BASE + f" SELECT COUNT(DISTINCT v.aparelho) AS n FROM v JOIN presenca pr ON pr.aparelho=v.aparelho WHERE {W} AND pr.dia>='2026-12-16'"))
-add('cobrancas no cartao', q("SELECT s.produto, au.proxima, au.proxima_valor FROM assinaturas s LEFT JOIN assinaturas_auditoria au ON au.pedido=s.pedido JOIN planos p ON p.aparelho=s.aparelho WHERE s.status='ativa' AND p.ate<"+FIM))
+W = f"ate>={A} AND ate<{FIM} AND produto='ap1'"
+add('jogou nos ultimos 7 e 2 dias', q(BASE + f" SELECT SUM(pr.visto_em>{A}-7*86400000) AS d7, SUM(pr.visto_em>{A}-2*86400000) AS d2, COUNT(*) AS n FROM v LEFT JOIN presenca pr ON pr.aparelho=v.aparelho WHERE {W}"))
+add('cartao com vencimento ate 31/12', q("SELECT s.produto, date((p.ate-14400000)/1000,'unixepoch') AS plano_ate, s.pagos, au.asaas, au.pagas, au.alertas, au.a_vencer, au.proxima, date((au.em-14400000)/1000,'unixepoch') AS conferido FROM assinaturas s LEFT JOIN assinaturas_auditoria au ON au.pedido=s.pedido JOIN planos p ON p.aparelho=s.aparelho WHERE s.status='ativa' AND p.ate<"+FIM))
 open(OUT, 'a', encoding='utf-8').write('\n'.join(L) + '\n')
