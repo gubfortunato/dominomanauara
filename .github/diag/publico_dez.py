@@ -16,10 +16,11 @@ M = "date((%s - 14400000) / 1000, 'unixepoch')"
 P = M % 'pago_em'
 FORA = "aparelho NOT LIKE 'teste-%' AND aparelho NOT IN (SELECT aparelho FROM dono_aparelhos)"
 def z(t,sql): add(t, q(sql)); time.sleep(4)
-# 23/12: proposta para anunciantes, 2a conferencia. So contas. So SELECT
-z('partidas, cada uma uma vez', "SELECT dia, partidas FROM vivo_dia WHERE dia BETWEEN '2026-11-03' AND '2026-12-22' ORDER BY dia")
-z('nps por situacao', "SELECT COALESCE(status, 'sem') AS s, SUM(nota >= 9) AS p, SUM(nota BETWEEN 7 AND 8) AS n, SUM(nota <= 6) AS d, COUNT(*) AS t FROM nps GROUP BY s")
-z('novos 16 a 22', "SELECT SUM(semente = 0) AS sem_semente, COUNT(*) AS todos FROM jogadores WHERE date((primeiro-14400000)/1000,'unixepoch') BETWEEN '2026-12-16' AND '2026-12-22'")
-z('hora mais vazia', "SELECT hora, MIN(n) AS menor FROM (SELECT dia, hora, COUNT(*) AS n FROM acessos_hora WHERE dia BETWEEN '2026-12-16' AND '2026-12-22' GROUP BY dia, hora) GROUP BY hora ORDER BY hora")
-z('aparicoes por dia', "SELECT dia, espaco, SUM(vistas) AS v, SUM(cliques) AS c FROM patro_contagem GROUP BY dia, espaco ORDER BY dia, espaco")
+# 23/12: proposta para anunciantes: o jogo cresceu? So contas. So SELECT
+T = "aparelho NOT LIKE 'teste-%'"
+DP = "date((primeiro-14400000)/1000,'unixepoch')"
+z('aparelhos por dia desde o comeco', f"SELECT dia, COUNT(DISTINCT aparelho) AS n FROM acessos_hora WHERE dia < '2026-11-24' AND {T} GROUP BY dia ORDER BY dia")
+z('total que ja abriu', f"SELECT COUNT(*) AS total, SUM(semente = 0) AS desde_a_contagem, SUM(semente = 1) AS antes, MIN({DP}) AS primeiro FROM jogadores WHERE {T}")
+z('novos por dia desde 03/11', f"SELECT {DP} AS dia, COUNT(*) AS n FROM jogadores WHERE semente = 0 AND {T} AND {DP} BETWEEN '2026-11-03' AND '2026-12-22' GROUP BY 1 ORDER BY 1")
+z('semanas', f"SELECT CAST((julianday(dia) - julianday('2026-11-04')) / 7 AS INTEGER) AS s, MIN(dia) AS de, MAX(dia) AS ate, COUNT(DISTINCT aparelho) AS aparelhos FROM acessos_hora WHERE dia BETWEEN '2026-11-04' AND '2026-12-22' AND {T} GROUP BY s ORDER BY s")
 open(OUT, 'a', encoding='utf-8').write('\n'.join(L) + '\n')
