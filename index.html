@@ -6711,6 +6711,7 @@ const TURMA = 'a turma do bairro';
 // ---- Versões ----
 // A cada publicação: acrescente a nova versão no topo. O build usa este número e o celular de todo mundo se atualiza sozinho.
 const NOVIDADES = [
+  { v: '3.63.66', data: '22/12/2026', itens: ['Reagir: frase nova, "Né mentira não".'] },
   { v: '3.63.65', data: '22/12/2026', itens: ['Mesa nos eventos: o relógio do Intervalo, o carimbo da Segunda e as pedras da Quinta agora têm lugar e tamanho fixos ao lado do placar. Antes, mudavam de lugar ou sumiam conforme os pontos.'] },
   { v: '3.63.64', data: '22/12/2026', itens: ['Calçada: "Hoje no Dominó Manauara" com mais destaque, os números grandes em três colunas.', 'Calçada: o título do Intervalo da Facul e o do Happy Hour na mesma altura dos outros eventos.'] },
   { v: '3.63.63', data: '22/12/2026', itens: ['Intervalo da Facul na Calçada: os desenhos ficaram mais perto do título, e o título alinhado com os cartões.', 'Partida do intervalo: os livros ao lado do número da partida agora são os mesmos da arte do evento.'] },
@@ -10147,7 +10148,8 @@ const REACOES = ['Boa, parceiro!', 'Vô mermo!', 'Leseira baré!', 'Bate logo!',
   'Quem é o CEO dessa empresa?', 'No have to do, my friend!',   // 25/11 (dono)
   'Feliz Natal, maninho!', 'Boas festas, turma!', '🎄', '🎅',   // 01/12 (dono: clima de Natal): só aparecem de 1º a 25/12
   'Sorte!', 'Tô jogando contra 3!', 'Só joga na minha pedra!', 'Capricha!', 'Isso é que é dominó!',   // 02/12 (ideias do Luiz no "Fale com a gente", aprovadas pelo dono)
-  'Eiii, deixa eu te falar…', 'Ei mano, tu tá cunsca, né?'];   // 08/12 (dono)
+  'Eiii, deixa eu te falar…', 'Ei mano, tu tá cunsca, né?',   // 08/12 (dono)
+  'Né mentira não'];   // 22/12 (dono)
 const NATAL_FALAS = new Set(['Feliz Natal, maninho!', 'Boas festas, turma!', '🎄', '🎅']);
 const falaDaEpoca = t => !NATAL_FALAS.has(t) || natalNoAr();
 // 24/11: o 🫏 é novo (2022) e não existe em celular mais antigo: lá aparece o 🐴. Compara o desenho com o de um caractere que
@@ -10190,7 +10192,8 @@ function abrirReacoes() {
   const emojis = REACOES.map((t, k) => ({ t, k })).filter(x => /^\p{Extended_Pictographic}/u.test(x.t) && falaDaEpoca(x.t));   // 01/12: as de Natal só na época
   // 09/12 (NPS: "90% das frases não se usa"; "mais rápido achar a frase"; dono aprovou): as 12 mais usadas em cima, nessa
   // ordem fixa; as outras ficam em "Mais frases" (na ordem de sempre)
-  const topo = FRASES_TOPO.map(t => frases.find(x => x.t === t)).filter(Boolean), resto = frases.filter(x => !FRASES_TOPO.includes(x.t));
+  const topo = FRASES_TOPO.map(t => frases.find(x => x.t === t)).filter(Boolean), nova = 'Né mentira não', fora = frases.filter(x => !FRASES_TOPO.includes(x.t)),
+    resto = [...fora.filter(x => x.t === nova), ...fora.filter(x => x.t !== nova)];   // 22/12: a frase nova abre a lista
   const bt = x => `<button type="button" class="reacao-btn" data-k="${x.k}">${esc(x.t)}</button>`;
   openSheet('reacao', `<p class="eyebrow">Mesa online</p><h2 id="sheetTitle">Falar com a mesa</h2>
     <div class="reacoes">${topo.map(bt).join('')}</div>
@@ -22391,7 +22394,7 @@ try { if ('ResizeObserver' in window && $('#boardWrap')) new ResizeObserver(en =
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && screen === 'game' && G) requestAnimationFrame(() => { try { renderBoard(); } catch (e) {} }); });
 
 // ---- Começo ----
-const APP_BUILD = '3.63.65-92565538';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
+const APP_BUILD = '3.63.66-ce535487';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') saveGame(); });
 window.addEventListener('pagehide', saveGame);
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
