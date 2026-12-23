@@ -7,7 +7,7 @@ def q(sql):
     except Exception: return [{'erro': (r.stderr or r.stdout or '')[-300:]}]
 def add(t, v): L.append('== ' + t); L.append(json.dumps(v, ensure_ascii=False))
 A = int(time.time() * 1000)
-import urllib.request
+import urllib.request, urllib.error
 def pega(u):
     try:
         r = urllib.request.urlopen(urllib.request.Request(u, headers={'User-Agent': 'Mozilla/5.0', 'Origin': 'https://dominomanauara.com.br'}), timeout=20); return r.status, r.read().decode()
@@ -22,8 +22,21 @@ BASE = f"""WITH ult AS (SELECT aparelho, produto, valor, pago_em, ROW_NUMBER() O
  v AS (SELECT p.aparelho, p.ate, COALESCE(u.produto,'sem pagamento') AS produto, u.valor AS valor, (SELECT MAX(a.status='ativa') FROM assinaturas a WHERE a.aparelho=p.aparelho) AS ativa,
   (SELECT COUNT(*) FROM pedidos x WHERE x.aparelho=p.aparelho AND x.status='pago' AND x.produto IN ('ap1','apm')) AS mensais
   FROM planos p LEFT JOIN ult u ON u.aparelho=p.aparelho AND u.k=1 WHERE p.aparelho NOT LIKE 'teste-%' AND p.aparelho NOT IN (SELECT aparelho FROM dono_aparelhos))"""
-W = f"ate>={A} AND ate<{FIM} AND produto='ap1'"
-W = f"ate>={A} AND ate<{FIM} AND produto='ap1'"
-add('jogou nos ultimos 7 e 2 dias', q(BASE + f" SELECT SUM(pr.visto_em>{A}-7*86400000) AS d7, SUM(pr.visto_em>{A}-2*86400000) AS d2, COUNT(*) AS n FROM v LEFT JOIN presenca pr ON pr.aparelho=v.aparelho WHERE {W}"))
-add('cartao com vencimento ate 31/12', q("SELECT s.produto, date((p.ate-14400000)/1000,'unixepoch') AS plano_ate, s.pagos, au.asaas, au.pagas, au.alertas, au.a_vencer, au.proxima, date((au.em-14400000)/1000,'unixepoch') AS conferido FROM assinaturas s LEFT JOIN assinaturas_auditoria au ON au.pedido=s.pedido JOIN planos p ON p.aparelho=s.aparelho WHERE s.status='ativa' AND p.ate<"+FIM))
+import os
+K = os.environ.get('ASAAS_API_KEY', '')
+def asaas(c):
+    try:
+        r = urllib.request.urlopen(urllib.request.Request('https://api.asaas.com/v3' + c, headers={'access_token': K, 'User-Agent': 'dominomanauara-servidor'}), timeout=25); return json.loads(r.read().decode())
+    except urllib.error.HTTPError as e: return {'erro': e.code}
+    except Exception as e: return {'erro': type(e).__name__}
+S1 = q("SELECT s.assinatura, s.aparelho, s.produto, s.valor, s.pagos, date((s.criado_em-14400000)/1000,'unixepoch') AS criada, datetime((p.ate-14400000)/1000,'unixepoch') AS plano_ate, n.numero, (SELECT nome FROM jogadores_nome j WHERE j.aparelho=s.aparelho) AS nome, (SELECT datetime((pr.visto_em-14400000)/1000,'unixepoch') FROM presenca pr WHERE pr.aparelho=s.aparelho) AS visto, (SELECT COUNT(*) FROM pedidos x WHERE x.aparelho=s.aparelho AND x.status='pago') AS pedidos_pagos FROM assinaturas s LEFT JOIN planos p ON p.aparelho=s.aparelho LEFT JOIN socio_numeros n ON n.codigo=p.codigo WHERE s.status='ativa' AND s.assinatura IS NOT NULL ORDER BY p.ate")
+R = []
+for x in S1:
+    if 'erro' in x: R.append(x); continue
+    a = asaas('/subscriptions/' + x['assinatura']); y = asaas('/subscriptions/' + x['assinatura'] + '/payments?limit=20')
+    pg = sorted([(z.get('dueDate'), z.get('status'), z.get('value'), z.get('confirmedDate') or z.get('paymentDate'), (z.get('creditCard') or {}).get('creditCardBrand')) for z in y.get('data', [])])
+    c = {k: v for k, v in x.items() if k not in ('assinatura', 'aparelho')}
+    if (x.get('plano_ate') or '') >= '2027-01-01': c.pop('nome', None); c.pop('visto', None)
+    c['asaas'] = a.get('status', a.get('erro')); c['cob'] = pg; R.append(c)
+add('assinaturas no cartao, direto do Asaas', R)
 open(OUT, 'a', encoding='utf-8').write('\n'.join(L) + '\n')
