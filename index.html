@@ -3099,6 +3099,10 @@ body.com-abas #profileBack{display:none}
 /* 22/12 (dono): o título da lista de mesas */
 #calcCorpo .vivo-tit{margin:12px 0 -2px;font-family:var(--font-display);font-weight:400;font-size:min(22px,5.6vw);line-height:1.15;color:var(--fg)}
 #calcCorpo .vivo-tit[hidden]{display:none}
+/* 23/12 (dono): o pontinho verde pulsando antes do título (o anel que cresce é uma camada por cima, como nos outros pontinhos) */
+.mt-ponto{position:relative;display:inline-block;width:11px;height:11px;margin:0 10px 0 3px;border-radius:50%;background:var(--ok);vertical-align:.12em}
+.mt-ponto::after{content:"";position:absolute;inset:0;border-radius:50%;pointer-events:none;will-change:transform,opacity;background:color-mix(in srgb,var(--ok) 60%,transparent);--ate:2.6;animation:anelPing 2s ease-out infinite}
+@media (prefers-reduced-motion:reduce){.mt-ponto::after{animation:none}}
 /* 23/12 (dono): os números do dia sem caixa, com o título igual ao de "Mesas abertas" */
 #calcCorpo .vivo-hoje{padding:0;border:0;background:none}
 #calcCorpo .vivo-hoje > span{margin:12px 0 8px;font-family:var(--font-display);font-weight:400;font-size:min(22px,5.6vw);letter-spacing:0;text-transform:none;line-height:1.15;color:var(--fg)}
@@ -6723,6 +6727,7 @@ const TURMA = 'a turma do bairro';
 // ---- Versões ----
 // A cada publicação: acrescente a nova versão no topo. O build usa este número e o celular de todo mundo se atualiza sozinho.
 const NOVIDADES = [
+  { v: '3.63.76', data: '23/12/2026', itens: ['Calçada: um pontinho verde pulsando antes de "Mesas abertas"'] },
   { v: '3.63.75', data: '23/12/2026', itens: ['Calçada: os números do dia sem caixa, com o título no mesmo jeito de "Mesas abertas"', 'De madrugada, a Calçada mostra os números de ontem até o dia novo chegar a 100 partidas'] },
   { v: '3.63.74', data: '22/12/2026', itens: ['Três mesas com ilustração nova: Réveillon na Ponta Negra (aberta para todo mundo de 26/12 a 1º/1), Mesa do Campeão, com a taça, e Mesa da Campeã, com o escudo', 'Tela de escolher a mesa: o botão "Conheça a história das mesas" ganhou um espaço antes da primeira fileira'] },
   { v: '3.63.73', data: '22/12/2026', itens: ['Sócio: o código volta a aparecer em Mais › Seu código de sócio. Quem renova no cartão volta a ver a próxima cobrança e o botão de cancelar.', 'Página para empresas: texto atualizado.'] },
@@ -17381,7 +17386,7 @@ function entrarAoVivo(codigo) {
     <div class="calc-dcvivo" id="calcDcVivo" hidden></div>
     <button type="button" class="vivo-ver" id="vivoVer" hidden>Ver como os jogadores veem</button>
     <div class="vivo-hoje" id="vivoHoje" hidden></div>
-    <h3 class="vivo-tit" id="vivoTit" hidden>Mesas abertas</h3>
+    <h3 class="vivo-tit" id="vivoTit" hidden><i class="mt-ponto" aria-hidden="true"></i>Mesas abertas</h3>
     <div class="vivo-lista" id="vivoLista" aria-live="polite"></div>
     <div class="vivo-pres" id="vivoPres" hidden></div></section>`);
   vivoDesenha();
@@ -22448,7 +22453,7 @@ try { if ('ResizeObserver' in window && $('#boardWrap')) new ResizeObserver(en =
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && screen === 'game' && G) requestAnimationFrame(() => { try { renderBoard(); } catch (e) {} }); });
 
 // ---- Começo ----
-const APP_BUILD = '3.63.75-7f43312f';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
+const APP_BUILD = '3.63.76-35bf2672';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') saveGame(); });
 window.addEventListener('pagehide', saveGame);
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
