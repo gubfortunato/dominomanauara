@@ -2106,7 +2106,7 @@ html.natal .caixa-btn .natal-sino{display:block;width:22px;height:auto;transform
 /* 08/12 (dono, com print: "o número fica coberto pelo sino"): o número de avisos fica na frente do sino de Natal */
 .caixa-btn .caixa-n{z-index:3}
 .rd-novo{position:absolute;right:calc(100% + 9px);top:50%;transform:translateY(-50%);padding:0 10px;height:24px;line-height:24px;border-radius:9px;background:#f3c24f;color:#2a1708;font-size:13.5px;font-weight:800;white-space:nowrap;box-shadow:0 2px 6px rgba(0,0,0,.28)}.rd-novo:after{content:"";position:absolute;right:-6px;top:6px;border:6px solid transparent;border-left-color:#f3c24f;border-right:0}.rd-novo[hidden]{display:none}
-.home-acoes .rd-ic{position:relative}.rd-ic.tem .caixa-n{display:block}.home-acoes .rd-ic svg{width:21px;height:21px}
+.home-acoes .rd-ic{position:relative}.rd-ic.tem .caixa-n{display:block}.rd-ic.on:after{content:"";position:absolute;right:0;bottom:0;width:11px;height:11px;border-radius:50%;background:#3f9a4c;box-shadow:0 0 0 2.5px var(--bg)}.home-acoes .rd-ic svg{width:21px;height:21px}
 html.natal .caixa-btn .natal-sino{position:relative;z-index:1}
 /* 01/12 (dono: "tire os enfeites de Natal nessa tela durante os eventos especiais"): na Calçada e na mesa vestidas de evento
    (Segunda, Intervalo, Quarta, Sexta, Domingão), o Natal sai: sem neve, pisca-pisca, sino, caneca e gorros (os gorros, no JS) */
@@ -6839,6 +6839,7 @@ const TURMA = 'a turma do bairro';
 // ---- Versões ----
 // A cada publicação: acrescente a nova versão no topo. O build usa este número e o celular de todo mundo se atualiza sozinho.
 const NOVIDADES = [
+  { v: '3.63.97', data: '23/12/2026', itens: ['Bolinha verde no botão dos amigos quando tem amigo online.'] },
   { v: '3.63.96', data: '23/12/2026', itens: ['O sino de Natal ficou no meio do círculo.', 'Privacidade: o que o administrador vê sobre as amizades e os chamados para a mesa.'] },
   { v: '3.63.95', data: '23/12/2026', itens: ['Um aviso de Novo no botão dos amigos, no Início.'] },
   { v: '3.63.94', data: '23/12/2026', itens: ['Seus amigos agora têm um botão ao lado do sino, no alto da tela. A Calçada voltou a ser só das mesas.'] },
@@ -21409,9 +21410,11 @@ function rdBuscar(agora) {
 function rdBolinhas() {
   const n = RD.nov, b = $('#rdIc'); if (!b) return;
   $('#rdNovo').hidden = !(screen === 'home' && !store.get(RD_VISTO) && Date.now() < Date.parse('2027-01-15T04:00:00Z'));   // 23/12 (dono): o balãozinho, até tocar no botão
-  b.hidden = !rdPode() || screen === 'amigos'; b.classList.toggle('tem', n > 0); $('#rdIcN').textContent = n > 9 ? '9+' : n || '';
-  b.setAttribute('aria-label', n ? `Amigos, ${n} ${n === 1 ? 'novidade' : 'novidades'}` : 'Amigos');
+  b.hidden = !rdPode() || screen === 'amigos'; b.classList.toggle('tem', n > 0); const on = RD.dados ? RD.dados.amigos.filter(a => a.on).length : 0; b.classList.toggle('on', on > 0); $('#rdIcN').textContent = n > 9 ? '9+' : n || '';
+  b.setAttribute('aria-label', 'Amigos' + (n ? `, ${n} ${n === 1 ? 'novidade' : 'novidades'}` : '') + (on ? `, ${on} online agora` : ''));
 }
+// quem tem amigo: confere de novo a cada minuto quem está online (só com o jogo na tela, fora da partida)
+setInterval(() => { try { if (document.visibilityState === 'visible' && ['home', 'calcada', 'amigos', 'ranking', 'profile'].includes(screen) && RD.dados && RD.dados.amigos.length) rdBuscar(true); } catch (e) {} }, 60000);
 // a presença (a cada 20 s) diz se tem pedido, recado ou chamado esperando
 function rdNovidade(r) {
   const n = (r && r.n) || 0; if (n !== RD.nov) { RD.nov = n; rdBolinhas(); if (n) rdBuscar(true); }
@@ -23016,7 +23019,7 @@ try { if ('ResizeObserver' in window && $('#boardWrap')) new ResizeObserver(en =
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && screen === 'game' && G) requestAnimationFrame(() => { try { renderBoard(); } catch (e) {} }); });
 
 // ---- Começo ----
-const APP_BUILD = '3.63.96-49b16273';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
+const APP_BUILD = '3.63.97-8d7c28ce';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') saveGame(); });
 window.addEventListener('pagehide', saveGame);
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
