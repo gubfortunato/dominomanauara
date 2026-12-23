@@ -250,7 +250,7 @@ export async function donoRobos(req, env, origin, h) {
   const lista = (results || []).map(x => {
     const media = x.jogadas ? Math.round(x.soma / x.jogadas) : null, pctRap = x.jogadas ? x.rapidas / x.jogadas : 0;
     const motivos = [];
-    if (x.sem_app) motivos.push({ t: 'sem-app', n: x.sem_app });
+    // 23/12: "entrou sem o app" saiu dos motivos: era o primeiro toque antes de o app avisar que está aberto (jogadores comuns, muitos sócios)
     if (x.jogadas >= 20 && pctRap >= 0.5) motivos.push({ t: 'rapidas', pct: Math.round(pctRap * 100) });
     if (x.jogadas >= 30 && media != null && media < 1200) motivos.push({ t: 'media', ms: media });
     return { aparelho: x.aparelho, nome: x.nome || x.nome2 || null, jogadas: x.jogadas, rapidas: x.rapidas, media, semApp: x.sem_app, ultimo: x.ultimo, bloq: !!x.bloq, motivos };

@@ -729,6 +729,11 @@ body{touch-action:manipulation}
 .aj-conversa.nova .aj-cv-tx small{color:var(--nos);font-weight:700}
 .aj-cv-go{font-size:24px;color:var(--muted)}
 .aj-lista{display:grid;gap:8px}
+.aj-busca{box-sizing:border-box;width:100%;min-height:52px;padding:0 16px 0 48px;border-radius:14px;border:1.5px solid var(--line);background:var(--bg-2) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='10.5' cy='10.5' r='6.2' fill='none' stroke='%23a58a68' stroke-width='2.2'/%3E%3Cpath d='M15.3 15.3 21 21' stroke='%23a58a68' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E") 15px center/23px no-repeat;color:var(--fg);font:inherit;font-size:17px;-webkit-appearance:none;appearance:none}
+.aj-busca:focus{outline:2px solid var(--nos);outline-offset:1px}.aj-busca::placeholder{color:var(--muted);opacity:1}
+.aj-nada{margin:0;padding:14px 16px;border-radius:14px;border:1.5px dashed var(--line);font-size:16px;line-height:1.45}.aj-nada[hidden]{display:none}
+.aj-ev{list-style:none;margin:0 0 10px;padding:0;display:grid;gap:7px;font-size:16px;line-height:1.35}.aj-ev li{display:grid;grid-template-columns:74px minmax(0,1fr);gap:8px}
+.aj-r a{color:var(--nos);font-weight:700}
 .aj-g{margin:10px 2px 0;font-size:12.5px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
 .aj-it{border:1.5px solid var(--line);border-radius:14px;background:var(--bg-2);overflow:hidden}
 .aj-it summary{list-style:none;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:14px 16px;font-size:16.5px;font-weight:700;line-height:1.3;cursor:pointer}
@@ -859,7 +864,7 @@ body{touch-action:manipulation}
 .caixa-lista li.nova{border-color:#e5484d}   /* 28/10 (pedido do dono): moldura fina por igual, sem o lado esquerdo mais grosso */
 .caixa-lista li[data-i]{cursor:pointer}
 .caixa-lista b{display:block;font-size:17px;color:var(--fg)}
-.caixa-lista p{margin:4px 0 6px;font-size:16px;line-height:1.4;color:var(--fg);opacity:.9}
+.caixa-lista p{white-space:pre-line;overflow-wrap:anywhere;margin:4px 0 6px;font-size:16px;line-height:1.4;color:var(--fg);opacity:.9}
 .caixa-lista small{font-size:14px;color:var(--muted)}
 /* 10/11 (pedido do dono): Limpar no alto e um X em cada notificação */
 .caixa-topo{display:flex;align-items:center;justify-content:space-between;gap:12px}
@@ -1058,6 +1063,7 @@ body{touch-action:manipulation}
 .dn-avisos{gap:10px}
 .dn-avn{margin:0;font-size:15px;color:var(--wood-muted)}
 .dn-avtexto{resize:vertical;min-height:80px;line-height:1.4}
+.dn-avconta{display:block;margin:-4px 2px 2px;font-size:14px;line-height:1.35;color:var(--wood-muted)}
 .dn-avisos .dn-pw{background:rgba(0,0,0,.25);color:var(--wood-ink);border-color:rgba(239,226,204,.3);font-size:17px}
 /* ===== Letras maiores no app inteiro (1.7): muitos jogadores são mais velhos ===== */
 .kicker{font-size:14px}
@@ -1391,6 +1397,7 @@ html.recarregando body{opacity:0;transition:opacity .25s ease-in}
 .hub-off i{font-style:normal;font-size:20px;color:var(--muted)}
 #scrHome > .hub-off{grid-column:1/-1}
 #goOnline.card{--wood-1:#7a2a3a;--wood-2:#2e0d16;--wood-edge:#b0566a}
+#goOffline.card{--wood-1:#45525f;--wood-2:#1a2129;--wood-edge:#8496a8}   /* 23/12 (dono): grafite; era o marrom */
 #copaCard.card{--wood-1:#3d2c6e;--wood-2:#160e30}
 /* Mais emoção na mesa: carimbo no meio da mesa, mesa tremendo, última pedra piscando */
 .carimbo{position:absolute;left:50%;top:46%;z-index:6;display:grid;justify-items:center;gap:2px;padding:10px 18px;border-radius:16px;
@@ -2262,8 +2269,8 @@ img.foto-online{-webkit-touch-callout:none;-webkit-user-select:none;user-select:
 .es-sec .ap-k small{font-size:inherit;letter-spacing:inherit;font-weight:inherit}
 .es-mesas{grid-template-columns:repeat(3,1fr)}
 /* 22/12 (dono): Personalizar em abas, e "Monte a sua mesa" e "Monte a sua pedra" abertos no alto da aba */
-.es-abas{grid-template-columns:1fr 1fr 1fr 1.35fr}.es-abas button{min-height:46px;padding:8px 2px;font-size:15.5px}.es-abas button[aria-selected="true"]{background:var(--nos);color:var(--bg-2)}
-#scrEstilo[data-parte="avatar"] .es-p:not([data-p="avatar"]),#scrEstilo[data-parte="mesa"] .es-p:not([data-p="mesa"]),#scrEstilo[data-parte="pedras"] .es-p:not([data-p="pedras"]),#scrEstilo[data-parte="conquistas"] .es-p:not([data-p="conquistas"]){display:none!important}
+.es-abas{grid-template-columns:repeat(4,auto) auto;gap:2px}.es-abas button{min-height:46px;padding:8px 2px;font-size:clamp(12.5px,3.65vw,15.5px)}.es-abas button[aria-selected="true"]{background:var(--nos);color:var(--bg-2)}
+#scrEstilo[data-parte="avatar"] .es-p:not([data-p="avatar"]),#scrEstilo[data-parte="mesa"] .es-p:not([data-p="mesa"]),#scrEstilo[data-parte="pedras"] .es-p:not([data-p="pedras"]),#scrEstilo[data-parte="jogada"] .es-p:not([data-p="jogada"]),#scrEstilo[data-parte="conquistas"] .es-p:not([data-p="conquistas"]){display:none!important}
 .mj{display:grid;grid-template-columns:minmax(0,1fr);min-width:0;gap:11px;padding:14px;border-radius:18px;background:var(--bg-2);border:2px solid var(--glow)}.mj[hidden]{display:none}
 .mj-folha{padding:0;border:0;background:none;margin-top:10px}
 .mj-cab{display:flex;align-items:center;justify-content:space-between;gap:10px}.mj-cab b{font-family:var(--font-display);font-weight:400;font-size:clamp(20px,6vw,24px);line-height:1.1}
@@ -2277,6 +2284,15 @@ img.foto-online{-webkit-touch-callout:none;-webkit-user-select:none;user-select:
 .mj .pm-cores{gap:8px 7px}.mj .pm-cor{width:38px;height:38px}.mj .pm-livre{height:38px;font-size:15px;padding:0 11px 0 6px}.mj .pm-livre.on{border-style:solid;border-color:var(--nos);box-shadow:0 0 0 1.5px var(--nos)}
 .mj .mj-usar{width:100%;margin:4px 0 0}.mj .mj-nota{margin:-2px 0 0}
 .es-p{min-width:0;grid-template-columns:minmax(0,1fr)}.es-sec > .mj + .es-fixa{margin-top:0}.es-sec > .es-fixa{margin-bottom:8px}
+.jg-lead{margin:0;font-size:17px;font-weight:700}
+.jg-ops{display:grid;gap:10px}
+.jg-op{display:grid;grid-template-columns:92px minmax(0,1fr) 26px;gap:14px;align-items:center;padding:12px 14px 12px 12px;border-radius:16px;border:2px solid var(--line);background:var(--bg-2);color:var(--fg);font:inherit;text-align:left;cursor:pointer}
+.jg-op[aria-checked="true"]{border-color:var(--nos)}
+.jg-op .jg-d{display:block;border-radius:11px;overflow:hidden;background:radial-gradient(circle at 40% 30%,#7a4f2c,#3c2414 80%)}.jg-op .jg-d svg{display:block;width:100%;height:auto}
+.jg-op b{display:block;font-size:17.5px;line-height:1.2}.jg-op small{display:block;margin-top:3px;font-size:15px;line-height:1.35;color:var(--muted)}
+.jg-op i{width:24px;height:24px;box-sizing:border-box;border-radius:50%;border:2px solid var(--line)}.jg-op[aria-checked="true"] i{border:7px solid var(--nos)}
+.pf-perso .pf-jg{grid-column:1 / -1;display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:48px;padding:10px 14px;text-align:left}.pf-perso .pf-jg small{flex:1;font-size:14.5px;font-weight:600;color:var(--muted);text-align:right}
+.pf-topo.pf-socio .pf-perso .pf-jg small{color:#cdb48f}
 .pf-perso{grid-column:1 / -1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:4px}
 .pf-perso-k{grid-column:1 / -1;font-size:14.5px;font-weight:800;color:var(--muted)}
 .pf-perso button{position:relative;display:grid;justify-items:center;gap:7px;padding:12px 4px 10px;border-radius:14px;border:1.5px solid var(--line);background:var(--bg);color:var(--fg);font:inherit;font-size:16px;font-weight:700;cursor:pointer}
@@ -2895,7 +2911,7 @@ html[data-mesa="pordosol"] .table.wood{--wood-1:#3a0703;--wood-2:#3a0703;--wood-
 /* 28/10: planos */
 .ap-outro[hidden]{display:none}
 .pl-ap{background:var(--bg);border:1.5px solid var(--line);border-radius:14px;padding:12px 14px;margin:12px 0}
-.mt-stats-box .mt-stats{grid-template-columns:repeat(3,minmax(0,1fr));row-gap:14px}   /* 6 números: 3 + 3 */
+.mt-stats-box .mt-stats{grid-template-columns:repeat(3,minmax(0,1fr));row-gap:14px}.mt-stats-box .mt-stats b{font-size:clamp(17px,5.2vw,22px);line-height:1.15}   /* 6 números: 3 + 3 */
 .mt-stats-box.trancado .mt-stats b{filter:blur(5px);opacity:.7}
 .mt-stats-box .ap-ir{margin-top:10px}
 .sala-plano{margin-top:8px;text-align:center}
@@ -3811,7 +3827,9 @@ html.leve .rvl{opacity:1;translate:none;scale:none}
 .rnk-corpo{display:grid;flex:none;gap:14px}
 #scrRanking .rk{margin-top:0}
 #scrRanking #rkCard > .rk-cab{display:none}
-#scrRanking #rkMeu{order:-1}
+#scrRanking #rkMeu{order:-1}#scrRanking #rkTi{order:-2}
+.rk-ti h3{margin:0;font-family:var(--font-display);font-weight:400;font-size:clamp(21px,6vw,25px);line-height:1.1}.rk-ti small{display:block;margin-top:3px;font-size:15px;font-weight:600;color:var(--muted)}.rk-ti{padding:0 2px 2px}
+.rk:not(#scrRanking .rk) > .rk-ti{display:none}
 #scrRanking:not([data-seg="semana"]):not([data-seg="mes"]) #rkCard,#scrRanking:not([data-seg="copa"]) #csCard,#scrRanking:not([data-seg="turmas"]) #dcCard,
 #scrRanking:not([data-seg="hoje"]) #sxPlacar,#scrRanking:not([data-seg="hoje"]) #qaPlacar,#scrRanking:not([data-seg="hoje"]) #sgPlacar,#scrRanking:not([data-seg="hoje"]) #qnPlacar{display:none}
 /* na Calçada, o resumo: os 3 primeiros (na noite de evento, os do placar ao vivo) e o botão para a aba */
@@ -5104,9 +5122,9 @@ html.mesa-off:not(.treino) #scrGame .table .seat:not(.nos)::before{content:'Turm
       <div class="ap-convite-bt"><button type="button" class="primary" id="apConviteSim">Ser sócio</button><button type="button" class="linkbtn" id="apConviteNao">Agora não</button></div>
     </div>
     <div class="mytreino wood" id="myTreino" hidden>
-      <span class="ck">Seu histórico neste aparelho</span>
+      <span class="ck">Seu histórico</span>
       <div class="mt-nums">
-        <div><b id="mtP">0</b><small>partidas ganhas</small></div><div><b id="mtV">0</b><small>jogos ganhos</small></div>
+        <div><b id="mtJ">0</b><small>partidas jogadas</small></div><div><b id="mtP">0</b><small>partidas ganhas</small></div>
         <div><b id="mtB">0</b><small>batidas</small></div><div><b id="mtG">0</b><small>galos</small></div>
       </div>
       <p class="mt-nota" id="mtNota"></p>
@@ -5337,7 +5355,7 @@ html.mesa-off:not(.treino) #scrGame .table .seat:not(.nos)::before{content:'Turm
   <section class="screen panel" id="scrEstilo" hidden>
     <button type="button" class="backbtn" id="estiloBack">← Voltar</button>
     <div><p class="kicker">Personalizar</p><h2 class="brand" style="font-size:30px">Do seu jeito</h2></div>
-    <div class="dn-seg es-abas" id="esAbas" role="tablist" aria-label="O que personalizar"><button type="button" role="tab" data-parte="avatar">Avatar</button><button type="button" role="tab" data-parte="mesa">Mesa</button><button type="button" role="tab" data-parte="pedras">Pedras</button><button type="button" role="tab" data-parte="conquistas">Conquistas</button></div>
+    <div class="dn-seg es-abas" id="esAbas" role="tablist" aria-label="O que personalizar"><button type="button" role="tab" data-parte="avatar">Avatar</button><button type="button" role="tab" data-parte="mesa">Mesa</button><button type="button" role="tab" data-parte="pedras">Pedras</button><button type="button" role="tab" data-parte="jogada">Jogada</button><button type="button" role="tab" data-parte="conquistas">Conquistas</button></div>
     <section class="es-sec es-p es-foto" data-p="avatar" id="esFotoSec" aria-labelledby="esFotoK">
       <span class="ap-k" id="esFotoK">Sua foto</span>
       <div class="es-foto-cx"><span class="es-foto-face" id="esFotoFace" aria-hidden="true"></span>
@@ -5378,6 +5396,13 @@ html.mesa-off:not(.treino) #scrGame .table .seat:not(.nos)::before{content:'Turm
       <span class="ap-k">Pedras prontas</span>
       <div class="ap-cores es-pedras" id="esPedras" role="radiogroup" aria-label="Pedras"></div>
       <p class="note">Os modelos novos são dos sócios da Calçada. A Dourada é só do Campeão do Mês: o sócio que mais pontuar no ranking do mês joga com ela no mês seguinte, e na mesa online as pedras dele caem douradas para todos.</p>
+    </div>
+    <!-- 23/12 (dono): o Jeito de jogar saiu do Mais e fica aqui -->
+    <div class="es-sec es-p" data-p="jogada">
+      <span class="ap-k" id="jgK">Jeito de jogar</span>
+      <p class="jg-lead">Quando você arrasta a pedra até a mesa:</p>
+      <div class="jg-ops" id="jgOps" role="radiogroup" aria-labelledby="jgK"></div>
+      <p class="note">Tocar na pedra e depois na ponta funciona dos dois jeitos. Dá para trocar também no menu da partida.</p>
     </div>
     <div class="es-sec es-p" data-p="conquistas">
       <span class="ap-k">Conquistas <small id="esConqN"></small></span>
@@ -5448,7 +5473,7 @@ html.mesa-off:not(.treino) #scrGame .table .seat:not(.nos)::before{content:'Turm
         <label for="faleContato">Prefere a resposta no WhatsApp ou e-mail? <small>· opcional</small></label>
         <input id="faleContato" class="fale-contato" type="text" maxlength="60" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="Seu WhatsApp ou e-mail">
       </div>
-      <p class="note">A resposta chega aqui no app, em até 48 horas. Junto com a mensagem vão o seu apelido, a versão do app e o tipo de aparelho, para achar o problema mais rápido. Sua foto não vai.</p>
+      <p class="note">A resposta chega aqui mesmo, em Mais › Ajuda e suporte, em até 48 horas. Não mande senha nem número de cartão. Junto com a mensagem vão o seu apelido, a versão do app e o tipo de aparelho, para achar o problema mais rápido. Sua foto não vai.</p>
       <button type="button" class="primary" id="faleEnviar">Enviar</button>
     </div>
     <div class="fale-ok wood" id="faleOk" hidden>
@@ -5462,12 +5487,14 @@ html.mesa-off:not(.treino) #scrGame .table .seat:not(.nos)::before{content:'Turm
   <!-- 12/11 (pedido do dono): Ajuda: as dúvidas mais comuns com a resposta e o botão que resolve; no fim, falar com o suporte -->
   <section class="screen panel" id="scrAjuda" hidden>
     <button type="button" class="backbtn" id="ajudaBack">← Voltar</button>
-    <div><p class="kicker">Ajuda</p><h2 class="brand" style="font-size:30px">Como podemos ajudar?</h2></div>
+    <div><p class="kicker">Ajuda e suporte</p><h2 class="brand" style="font-size:30px">Como podemos ajudar?</h2></div>
+    <input type="search" class="aj-busca" id="ajBusca" maxlength="40" autocomplete="off" enterkeyhint="search" placeholder="Procure a sua dúvida" aria-label="Procure a sua dúvida">
     <button type="button" class="aj-conversa" id="ajConversa" hidden><span class="aj-cv-tx"><b>Sua conversa com o suporte</b><small id="ajConversaTx">Ver as mensagens</small></span><span class="aj-cv-go" aria-hidden="true">›</span></button>
     <div class="aj-lista" id="ajLista"></div>
+    <p class="aj-nada" id="ajNada" role="status" hidden>Nenhuma resposta com essas palavras. Tente outra, ou mande a sua dúvida aqui embaixo.</p>
     <div class="aj-fale wood">
       <span class="ck">Não achou a resposta?</span>
-      <p>Mande a sua dúvida. A resposta chega aqui no app, em até 48 horas.</p>
+      <p>Mande a sua dúvida. A resposta chega aqui mesmo, em até 48 horas.</p>
       <button type="button" class="primary" id="ajFalar">Falar com o suporte</button>
     </div>
   </section>
@@ -5646,7 +5673,8 @@ html.mesa-off:not(.treino) #scrGame .table .seat:not(.nos)::before{content:'Turm
       <span class="ck">Lembretes para jogar</span>
       <p class="dn-avn" id="dnAvN"></p>
       <input id="dnAvTitulo" class="dn-pw" type="text" maxlength="60" placeholder="Título (ex.: Novidade no jogo)">
-      <textarea id="dnAvTexto" class="dn-pw dn-avtexto" rows="3" maxlength="180" placeholder="Mensagem para todo mundo que ligou os lembretes"></textarea>
+      <textarea id="dnAvTexto" class="dn-pw dn-avtexto" rows="6" maxlength="500" placeholder="Mensagem para todo mundo que ligou os lembretes"></textarea>
+      <small class="dn-avconta" id="dnAvConta">0 de 500</small>
       <button type="button" class="primary" id="dnAvEnviar">Mandar para todos</button>
     </div>
     <p class="dn-err" id="dnErr" role="status" hidden></p>
@@ -6739,6 +6767,7 @@ const TURMA = 'a turma do bairro';
 // ---- Versões ----
 // A cada publicação: acrescente a nova versão no topo. O build usa este número e o celular de todo mundo se atualiza sozinho.
 const NOVIDADES = [
+  { v: '3.63.81', data: '23/12/2026', itens: ['A mesa que você escolhe em Personalizar agora fica: ela não troca mais sozinha.', 'Jeito de jogar agora fica em Personalizar, na aba Jogada.', 'Ajuda e suporte refeita: respostas atualizadas e uma busca para achar rápido.', 'Ranking com título: a lista mostra a semana ou o mês que você está vendo.', 'Seu histórico e Suas estatísticas com números mais claros e corrigidos.', 'Contra a turma do bairro com cor nova na tela inicial.'] },
   { v: '3.63.80', data: '23/12/2026', itens: ['Presente de Natal: o laço fica em cima do cartão do presente, e o botão do fim dos 7 dias agora é "Eu quero"', 'Presente de Natal: quem tem conta de cortesia também é Embaixador e pode convidar', 'O aviso de cartão recusado não sai para quem está usando o presente'] },
   { v: '3.63.79', data: '23/12/2026', itens: ['O jogo se atualiza sozinho com ele aberto: procura versão nova a cada 2 minutos e troca quando a pessoa muda de aba, sai da mesa ou fica parada, voltando para o mesmo lugar'] },
   { v: '3.63.78', data: '23/12/2026', itens: ['O Jogar agora da Calçada e o Jogar do Início têm desenho novo, com as pedras brancas do jogo', 'Avisos do jogo: depois da primeira partida, uma janela explica o que o jogo avisa e deixa ligar com um toque. Dá para desligar no Perfil', 'Calçada: mais espaço entre os números do dia e as mesas'] },
@@ -8285,12 +8314,12 @@ const plural = (n, a, b) => `${n} ${n === 1 ? a : b}`;
 function renderMyTreino() {
   const t = loadHist(), box = $('#myTreino');
   box.hidden = !(t.jogos || t.maos);
-  [['#mtP', t.partidasVencidas, 'partida ganha', 'partidas ganhas'], ['#mtV', t.vitorias, 'jogo ganho', 'jogos ganhos'],
+  [['#mtJ', t.partidas, 'partida jogada', 'partidas jogadas'], ['#mtP', t.partidasVencidas, 'partida ganha', 'partidas ganhas'],
    ['#mtB', t.batidas, 'batida', 'batidas'], ['#mtG', t.galos, 'galo', 'galos']].forEach(([id, n, um, varios]) => {
     $(id).textContent = n; $(id).nextElementSibling.textContent = n === 1 ? um : varios;
   });
-  $('#mtNota').textContent = `${plural(t.partidas, 'partida jogada', 'partidas jogadas')} até 200 pontos. O jogo completo é melhor de 3 partidas.`;
-  const txt = `Meu histórico no *Dominó Manauara*: ${plural(t.partidasVencidas, 'partida ganha', 'partidas ganhas')}, ${plural(t.vitorias, 'jogo ganho', 'jogos ganhos')}, ${plural(t.batidas, 'batida', 'batidas')} e ${plural(t.galos, 'galo', 'galos')} contra ${TURMA}.\nDuvido você fazer melhor: ${SITE_URL}`;
+  $('#mtNota').textContent = 'Jogo offline e mesa online, só partidas jogadas até o fim.' + (menorDeIdade() ? '' : ' Se trocar de aparelho, vem junto com o seu código.');   // 23/12 (dono)
+  const txt = `Meu histórico no *Dominó Manauara*: ${plural(t.partidasVencidas, 'partida ganha', 'partidas ganhas')} em ${t.partidas}, ${plural(t.batidas, 'batida', 'batidas')} e ${plural(t.galos, 'galo', 'galos')}.\nDuvido você fazer melhor: ${SITE_URL}`;
   $('#mtShare').href = 'https://wa.me/?text=' + encodeURIComponent(txt);
 }
 function gameShare() {
@@ -9058,7 +9087,7 @@ setTimeout(() => { try { garantirCortesia(); } catch (e) {} }, 3000);
 const SAIDA = 'dmz-saida';   // mensagens esperando internet
 let faleTipo = 'problema', faleVolta = 'home', faleDoOnline = false;
 const FALE_DICA = {
-  problema: 'O que aconteceu? Se foi na mesa, diga em que momento.',
+  problema: 'O que aconteceu e em que tela? Se for do plano, diga o dia em que pagou e se foi Pix ou cartão.',
   ideia: 'O que deixaria o jogo melhor?',
   elogio: 'Do que você mais gostou?'
 };
@@ -9218,62 +9247,128 @@ async function ajConferirPagamento(bt) {
   await ajConferirPlano(bt);
 }
 const ajSuporte = () => abrirFale('ajuda');
+// 23/12 (dono: "quero atualizar a ajuda e suporte"): refeita com o que mais chegou no suporte desde 12/11 e com o que mudou no
+// jogo. g: o grupo; se: para quem aparece; p: outras palavras para a busca. Menor de 18 não vê planos, foto, Turma nem avisos.
+const ajAdulto = () => !menorDeIdade(), ajVende = () => pagamentosAtivos() && ajAdulto();
+const ajDados = () => { irAba('profile'); PF.aba = 'dados'; try { pfOrganizar(); window.scrollTo(0, 0); } catch (e) {} };
 const AJ = [
-  { g: 'Sócio e pagamento', k: 'codigo', q: 'Onde está o meu código de sócio?',
-    a: () => temPlano() ? 'Em <b>Mais › Seu código de sócio</b>, junto com o seu número de sócio. Guarde o código (um print da tela já serve): é com ele que o plano e o progresso voltam se você trocar de celular.'
-      : 'No aparelho em que você é sócio, em <b>Mais › Seu código de sócio</b>. O número de sócio fica no mesmo lugar. Perdeu esse aparelho e não guardou o código? Fale com o suporte e diga o seu apelido e quando pagou.',
+  { g: 'Sócio e pagamento', k: 'ser', q: 'Como viro Sócio da Calçada?', p: 'comprar assinar plano preço pix cartão passe', se: () => ajVende() && !temPlano(),
+    a: () => 'Em <b>Mais › Sócio da Calçada</b>, escolha o tempo: 7 dias, 15 dias, 1 mês, 3 meses ou 1 ano. No cartão, o plano liga na hora; no Pix, em poucos minutos.</p><p>Pix, 1 mês avulso e os passes de 7 e 15 dias não renovam. Mensal, trimestral e anual no cartão renovam sozinhos, e você cancela quando quiser.',
+    b: () => [['Ver os planos', () => abrirApoio('ajuda', 'plano')]] },
+  { g: 'Sócio e pagamento', k: 'codigo', q: 'Onde está o meu código de sócio?', p: 'número carteira', se: ajAdulto,
+    a: () => temPlano() ? 'Em <b>Mais › Seu código de sócio</b>, junto com o seu número de sócio. Tire um print e guarde: é com ele que o plano e o progresso voltam se você trocar de aparelho ou limpar o navegador.'
+      : 'No aparelho em que você é sócio, em <b>Mais › Seu código de sócio</b>. O número de sócio fica no mesmo lugar.</p><p>Perdeu esse aparelho e não guardou o código? Fale com o suporte e diga o seu apelido, o dia em que pagou e se foi Pix ou cartão.',
     b: () => temPlano() ? [['Ver o meu código', abrirCodigoSocio]] : [['Falar com o suporte', ajSuporte]] },
-  { k: 'trazer', q: 'Troquei de celular, limpei o navegador ou quero jogar no computador',
-    a: () => 'O plano fica guardado com a gente. No aparelho novo, toque em <b>Mais › Já sou sócio em outro aparelho</b>, digite o código e toque em <b>Trazer o meu plano</b>. O plano vale em um aparelho por vez: ele passa para o novo e sai do outro.</p><p>O app não achou o código? Confira letra por letra: o código não tem as letras O e I nem os números 0 e 1.',
-    b: () => !temPlano() && pagamentosAtivos() ? [['Trazer o meu plano', abrirTrazerPlano]] : [] },
-  { k: 'gratis', q: 'Sou sócio, mas o app diz que acabaram as partidas grátis',
+  { g: 'Sócio e pagamento', k: 'trazer', q: 'Troquei de celular, limpei o navegador ou o jogo sumiu', p: 'computador tablet perdi conta entrar formatei apaguei histórico outro aparelho', se: ajAdulto,
+    a: () => 'O plano não se perde: fica guardado com a gente. No aparelho novo, toque em <b>Mais › Já sou sócio em outro aparelho</b>, digite o código de sócio e toque em <b>Trazer o meu plano</b>. Ele vale em um aparelho por vez: passa para o novo e sai do outro.</p><p>O código não foi aceito? Confira letra por letra: ele não tem as letras O e I nem os números 0 e 1. Não guardou o código? O suporte acha pelo seu apelido e pelo dia do pagamento.',
+    b: () => (!temPlano() && pagamentosAtivos() ? [['Trazer o meu plano', abrirTrazerPlano]] : []).concat([['Falar com o suporte', ajSuporte]]) },
+  { g: 'Sócio e pagamento', k: 'gratis', q: 'Sou sócio, mas o jogo diz que as partidas acabaram', p: 'limite app navegador', se: ajAdulto,
     a: () => (temPlano() ? `Neste aparelho, o seu plano está ativo até <b>${dataBR(planoLocal().ate)}</b>. Se o aviso aparecer de novo, toque em <b>Conferir o meu plano</b>.</p><p>` : '')
-      + 'O plano vale em um aparelho por vez, e o app instalado e o navegador contam como aparelhos diferentes. Se o plano está em outro lugar, traga para cá com o seu código.',
+      + 'O jogo instalado na tela de início e o navegador contam como aparelhos diferentes, e o plano vale em um por vez. Se ele está em outro lugar, traga para cá com o seu código.',
     b: () => temPlano() ? [['Conferir o meu plano', ajConferirPlano]] : pagamentosAtivos() ? [['Trazer o meu plano', abrirTrazerPlano]] : [] },
-  { k: 'pagamento', q: 'Paguei e o plano não liberou',
+  { g: 'Sócio e pagamento', k: 'pagamento', q: 'Paguei e o plano não liberou', p: 'pix cartão não caiu', se: ajAdulto,
     a: () => 'No cartão, o plano liga na hora; no Pix, em poucos minutos. Ele liga sozinho no aparelho em que você pagou: toque em <b>Conferir pagamento</b>. Pagou em outro aparelho? O plano está lá: use o código para trazer.</p><p>Passou mais de 1 hora e nada? Fale com o suporte: a gente confere o pagamento e resolve.',
     b: () => [['Conferir pagamento', ajConferirPagamento], ['Falar com o suporte', ajSuporte]] },
-  { k: 'renovar', q: 'Como paro a renovação no cartão?',
-    a: () => 'Mensal, trimestral e anual no cartão renovam sozinhos. Para parar, abra a tela do Sócio da Calçada e toque em <b>Cancelar a renovação</b>. O tempo já pago vale até o fim. Pix, 1 mês avulso, Passe da semana e Passe quinzenal não renovam.',
+  { g: 'Sócio e pagamento', k: 'renovar', q: 'Como renovo ou paro a renovação?', p: 'cancelar assinatura vencer acabou', se: ajAdulto,
+    a: () => 'Mensal, trimestral e anual no cartão renovam sozinhos. Para parar, abra a tela do Sócio da Calçada e toque em <b>Cancelar a renovação</b>: o tempo já pago vale até o fim.</p><p>Pix, 1 mês avulso e os passes não renovam: é só escolher o tempo de novo na mesma tela. Se renovar antes de acabar, o tempo novo soma ao que você já tem.',
     b: () => pagamentosAtivos() ? [['Abrir a tela do sócio', () => abrirApoio('ajuda')]] : [] },
-  { g: 'Conta e progresso', k: 'progresso', q: 'Perdi o meu progresso (nível, conquistas)',
-    a: () => menorDeIdade() ? 'O seu progresso fica só neste aparelho: apagar o app, limpar os dados do navegador ou trocar de celular apaga junto.'
-      : 'Nível, conquistas e histórico ficam guardados com a gente. Em outro celular, use o seu código: <b>Mais › Meu progresso</b>. Quem é sócio usa o código de sócio, e o plano, a foto, a Turma e o ranking vão junto.</p><p>Não guardou o código e perdeu o celular? Fale com o suporte e diga o seu apelido.',   // 22/12
-    b: () => temPlano() ? [['Ver o meu código', abrirCodigoSocio]] : menorDeIdade() ? [] : [['Abrir Meu progresso', abrirProgresso]] },
-  { k: 'bloqueio', q: 'Por que o meu acesso foi bloqueado?',
-    a: () => 'As partidas grátis são por pessoa, não por aparelho. O bloqueio acontece quando o sistema vê a mesma pessoa usando vários aparelhos ou apelidos para jogar além do limite grátis, ou um apelido ou uma foto fora das regras.</p><p>Acha que foi engano? Fale com o suporte e conte o que aconteceu: a gente confere.',
+  { g: 'Sócio e pagamento', k: 'cartao', q: 'A cobrança do meu cartão não passou', p: 'recusado banco limite vencido', se: () => ajAdulto() && (temPlano() || !!cartaoFalhou()),
+    a: () => 'O banco pode recusar por limite, cartão vencido ou compra bloqueada. O tempo que você já pagou continua valendo até o fim.</p><p>Para não parar, abra a tela do sócio e renove com Pix ou outro cartão. O tempo novo soma ao que você já tem.',
+    b: () => pagamentosAtivos() ? [['Renovar agora', () => abrirApoio('ajuda', 'plano')]] : [] },
+  { g: 'Conta e progresso', k: 'progresso', q: 'Perdi o meu progresso (nível, conquistas)', p: 'zerou reiniciou sumiu histórico',
+    a: () => menorDeIdade() ? 'O seu progresso fica só neste aparelho: apagar o jogo, limpar os dados do navegador ou trocar de aparelho apaga junto.'
+      : 'Nível, conquistas e histórico ficam guardados com a gente. Em outro aparelho, use o seu código, em <b>Mais › Meu progresso</b>. Quem é sócio usa o código de sócio, e o plano, a foto, a Turma e o ranking vão junto.</p><p>Não guardou o código? Fale com o suporte e diga o seu apelido.',   // 22/12
+    b: () => temPlano() ? [['Ver o meu código', abrirCodigoSocio]] : menorDeIdade() ? [] : [['Abrir Meu progresso', abrirProgresso], ['Falar com o suporte', ajSuporte]] },
+  { g: 'Conta e progresso', k: 'perfil', q: 'Como troco o apelido, o avatar ou a foto?', p: 'nome imagem mudar colocar',
+    a: () => 'O apelido fica em <b>Perfil › Meus dados</b>. ' + (menorDeIdade() ? 'O avatar fica em <b>Perfil › Personalizar</b>.'
+      : 'O avatar e a foto ficam em <b>Perfil › Personalizar › Avatar</b>.</p><p>A foto do sócio aparece para todo mundo no lugar do avatar, depois que a gente aprova. Sem plano, só você vê a sua foto na mesa; os outros veem o avatar.'),
+    b: () => [['Personalizar', () => abrirEstilo('ajuda', null, 'avatar')], ['Trocar o apelido', ajDados]] },
+  { g: 'Conta e progresso', k: 'limite', q: 'Quantas partidas eu tenho por dia?', p: 'grátis limite acabou zera meia-noite',
+    a: () => { const so = temPlano(), menor = menorDeIdade();
+      return (so ? 'Sócio joga sem limite. ' : '') + `Sem plano, por dia: ${menor ? '' : `<b>${limRapida()} na mesa rápida</b>, `}<b>${limAmigos()} nas mesas com os amigos</b> (na mesa de um sócio, até 3) e <b>${OFF_POR_DIA} no jogo offline</b> (mais 1 cumprindo as missões do dia). Tudo zera à meia-noite de Brasília, 23h em Manaus.</p><p>`
+        + (menor ? 'Na quarta, das 20h às 23h, na mesa de um sócio, todo mundo joga sem limite.'
+          : `Nas noites de evento tem mais: na terça e na quinta, ${limRapida()} partidas à parte na mesa rápida; na quarta, quem senta na mesa de um sócio joga sem limite${so ? '' : '; na sexta, das 17h às 20h, você joga sem limite'}.`); },
+    b: () => !temPlano() && ajVende() ? [['Conhecer o Sócio da Calçada', () => abrirApoio('ajuda', 'plano')]] : [] },
+  { g: 'Conta e progresso', k: 'bloqueio', q: 'Por que o meu acesso foi bloqueado?', p: 'ban banido regra violei',
+    a: () => 'As partidas grátis são por pessoa, não por aparelho. O bloqueio acontece quando o sistema vê a mesma pessoa usando vários aparelhos ou apelidos para jogar além do limite, ou um apelido ou uma foto fora das regras.</p><p>Acha que foi engano? Fale com o suporte e conte o que aconteceu: a gente confere.',
     b: () => [['Falar com o suporte', ajSuporte]] },
-  { k: 'limite', q: 'Quantas partidas grátis eu tenho por dia?',
-    a: () => `Sem plano, por dia: <b>${limRapida()} na mesa rápida</b>, <b>${limAmigos()} nas mesas com os amigos</b> (na mesa de um sócio, até 3), <b>${OFF_POR_DIA} no jogo offline</b> (mais 1 cumprindo as missões do dia) e 2 desafios entre Turmas. Tudo zera à meia-noite de Brasília (23h em Manaus).${bonusHoje() ? ` Até ${bonusAte()} tem bônus: depois, volta para 3 na mesa rápida e 1 com os amigos.` : ''}</p><p>Toda quarta, das 20h às 23h, quem senta na mesa de um sócio joga sem limite. O sócio joga sem limite sempre.`,
-    b: () => !temPlano() && pagamentosAtivos() && !menorDeIdade() ? [['Conhecer o Sócio da Calçada', () => abrirApoio('ajuda', 'plano')]] : [] },
-  { g: 'Na mesa', k: 'robo', q: 'Robô na mesa e quem sai no meio da partida',
-    a: () => 'Quando alguém sai ou a internet cai, um jogador da turma do bairro (robô) joga no lugar até a pessoa voltar, com a marca "robô" no nome. O robô parceiro não mata a sua pedra: ele joga na outra ponta, a não ser para bater ou fazer muito ponto.</p><p>Sair no meio da partida com outras pessoas na mesa conta como derrota no ranking e na Copa. Queda de internet não conta se a pessoa voltar antes de a partida acabar.',
-    b: () => [] },
-  { k: 'regras', q: 'Regras: bucho, garagem, passe e galo',
+  { g: 'Conta e progresso', k: 'dados', q: 'Como vejo ou apago os meus dados?', p: 'lgpd privacidade excluir conta',
+    a: () => 'Mande uma mensagem para o suporte começando com <b>Meus dados</b> e diga o que você quer: receber uma cópia, corrigir ou apagar. Peça pelo aparelho em que você joga. A resposta chega aqui, em até 15 dias.</p><p>O que guardamos está em <a href="privacidade.html">Privacidade</a>.',
+    b: () => [['Falar com o suporte', ajSuporte]] },
+  { g: 'Na mesa', k: 'pedra', q: 'A pedra foi para a mesa sem eu querer', p: 'toque confirmar jogada arrastar errada sozinha direto',
+    a: () => 'Em <b>Perfil › Personalizar › Jogada</b>, escolha <b>Confirmar antes</b>: a pedra fica levantada e só vai quando você toca na ponta marcada. Dá para trocar também no menu da partida.',
+    b: () => [['Escolher o jeito de jogar', () => abrirJogada('ajuda')]] },
+  { g: 'Na mesa', k: 'mesa', q: 'Como escolho a mesa e a cor das pedras?', p: 'muda sozinha trocar peças personalizar fixa',
+    a: () => 'Em <b>Perfil › Personalizar</b>, nas abas <b>Mesa</b> e <b>Pedras</b>. A mesa que você escolher ali fica valendo no jogo offline e nas mesas que você cria. Quer variar? Desmarque <b>Sempre na mesa que eu escolher</b>.</p><p>Na mesa rápida, a mesa é sorteada para todos; na mesa de um amigo, vale a de quem criou.' + (ajAdulto() ? ' Sem plano, as mesas são Madeira, Vermelha e Azul, e a pedra é a Marfim.' : ''),
+    b: () => [['Escolher a mesa', () => abrirEstilo('ajuda', null, 'mesa')], ['Escolher as pedras', () => abrirEstilo('ajuda', null, 'pedras')]] },
+  { g: 'Na mesa', k: 'tempo', q: 'Quanto tempo tenho para jogar?', p: 'demora segundos relógio lento parado',
+    a: () => 'Na mesa online, 25 segundos por jogada. Passou do tempo, a turma do bairro joga por você naquela vez. Depois de 3 vezes seguidas, um robô assume a sua cadeira, para ninguém ficar esperando; é só voltar para retomar o lugar.</p><p>Na mesa com os amigos, o sócio que criou escolhe entre 15, 20 e 25 segundos.', b: () => [] },
+  { g: 'Na mesa', k: 'robo', q: 'Robô na mesa e quem sai no meio da partida', p: 'abandonar caiu internet derrota',
+    a: () => 'Quando alguém sai ou a internet cai, um robô joga no lugar até a pessoa voltar, com a marca "robô" no nome. O robô parceiro não mata a sua pedra: joga na outra ponta, a não ser para bater ou fazer muito ponto.</p><p>Sair no meio de uma partida com outras pessoas conta como derrota no ranking e na Copa. Queda de internet não conta, se você voltar antes de a partida acabar. E, se foi o seu parceiro que saiu e a dupla perdeu, a derrota não conta para você.', b: () => [] },
+  { g: 'Na mesa', k: 'papo', q: 'Como converso com a mesa?', p: 'chat papo áudio mensagem reagir frase não aparece', se: ajAdulto,
+    a: () => 'Na mesa com os amigos, toque em <b>Papo de mesa</b>. As frases prontas são para todos; escrever e mandar áudio é para os sócios. Se tiver alguém com menos de 18 anos na mesa, o papo fica fechado.</p><p>Na mesa rápida não tem papo: use o <b>Reagir</b>, com frases e emojis.', b: () => [] },
+  { g: 'Na mesa', k: 'regras', q: 'Regras: bucho, garagem, passe e galo', p: 'como joga pontos soma aprender batida',
     a: () => 'Está tudo explicado em <b>Mais › Aprender a jogar</b>: as regras completas, lições curtas e uma partida treino com dicas.',
     b: () => [['Ver as regras', () => { const h = $('#howBtn'); if (h) h.click(); }], ['Aprender a jogar', () => abrirAprender()]] },
-  { k: 'amigos', q: 'Como jogar com os amigos',
-    a: () => 'Na tela Jogar, toque em <b>Jogar com os amigos › Criar uma mesa</b> e mande o convite. Quem recebe toca no link e já senta na mesa. Também dá para entrar digitando o número da mesa.',
-    b: () => [['Jogar com os amigos', () => { show('home'); setTimeout(() => { const g = $('#goOnline'); if (g && !g.hidden) g.click(); }, 300); }]] }
+  { g: 'Na mesa', k: 'carrocas', q: 'Onde vale a regra das 4 carroças?', p: 'dobrada bucha 40 pontos misturar',
+    a: () => 'No jogo offline, em <b>Monte a mesa</b>, e na mesa com os amigos, se os quatro aceitarem. É opcional: vem desligada. Quem tem 4 carroças anuncia e, jogando as 4 sem passar, ganha 40. Com 5 ou mais, escolhe misturar de novo ou ficar com 50.</p><p>Na mesa rápida ela não vale.', b: () => [] },
+  { g: 'Amigos e Turma', k: 'amigos', q: 'Como jogo com os amigos?', p: 'criar mesa convite número código só pessoas sem robô',
+    a: () => 'Na tela Jogar, toque em <b>Mesa com os amigos</b>, crie a mesa e mande o convite. Quem recebe toca no link e já senta. Também dá para entrar digitando o número da mesa.</p><p>Quer jogar só com gente conhecida, sem robô? Espere os quatro sentarem antes de começar.',
+    b: () => [['Jogar com os amigos', () => { show('home'); setTimeout(() => { const g = $('#goOnline'); if (g && !g.hidden) g.click(); }, 300); }]] },
+  { g: 'Amigos e Turma', k: 'dupla', q: 'Quero jogar com o meu parceiro contra outra dupla', p: 'dupla irmão amigo juntos mesa rápida quinta', se: ajAdulto,
+    a: () => 'Na tela Jogar, toque em <b>Em dupla com um amigo</b> e mande o convite. Quando ele sentar, vocês vão juntos para a mesa rápida, como parceiros.</p><p>Toda quinta, das 20h às 23h, tem a Quinta das Duplas: os dois começam a jogar na hora, sem fila.',
+    b: () => [['Ir para a tela Jogar', () => show('home')]] },
+  { g: 'Amigos e Turma', k: 'turma', q: 'Como entro numa Turma ou monto a minha?', p: 'confraria convidar escudo código', se: ajAdulto,
+    a: () => 'Com o código de quem criou a Turma, qualquer um entra. Sem o código, o sócio pode tocar em <b>Pedir para entrar</b> numa Turma com vaga, e quem decide lá aceita.</p><p>Para montar a sua, toque em <b>Criar Turma</b>, dê um nome e mande o código para os amigos.',
+    b: () => [['Ver as Turmas', () => abrirTurma()]] },
+  { g: 'Eventos, ranking e avisos', k: 'eventos', q: 'Quais são os eventos da semana?', p: 'segunda terça quarta quinta sexta sábado horário intervalo happy hour torneio', se: ajAdulto,
+    a: () => 'No horário de Manaus:</p><ul class="aj-ev"><li><b>Segunda</b>Segunda é de Lei, das 20h às 23h</li><li><b>Terça</b>Intervalo da Facul, das 20h às 23h: partidas até 100</li><li><b>Quarta</b>Quarta dos Amigos, das 20h às 23h</li><li><b>Quinta</b>Quinta das Duplas, das 20h às 23h: partidas até 100</li><li><b>Sexta</b>Happy Hour, das 17h às 20h, e Sexta da Calçada, das 20h às 23h</li><li><b>Sábado</b>Torneio, das 10h às 17h</li></ul><p>O placar de cada noite fica na aba <b>Ranking</b> até o próximo evento.',
+    b: () => [['Ver o ranking', () => irAba('ranking')]] },
+  { g: 'Eventos, ranking e avisos', k: 'ranking', q: 'Como ganho pontos no ranking?', p: 'posição pontuação rei campeão', se: ajAdulto,
+    a: () => 'Jogando online. Vitória contra pessoas vale 3 pontos; contra a turma do bairro, 1 (até 3 por dia). Derrota contra pessoas tira 1. O jogo offline não conta no ranking.</p><p>Todo mundo vê a sua posição; a lista completa é para os sócios.',
+    b: () => [['Ver o ranking', () => irAba('ranking')]] },
+  { g: 'Eventos, ranking e avisos', k: 'avisos', q: 'Como ligo ou desligo os avisos do jogo?', p: 'notificação lembrete sino silenciar', se: ajAdulto,
+    a: () => 'Em <b>Perfil › Meus dados</b>, no quadro dos avisos. No iPhone e no iPad, os avisos só funcionam com o jogo instalado na tela de início.</p><p>Os sons e a vibração da partida ficam em <b>Mais › Som e vibração</b>.',
+    b: () => [['Abrir Meus dados', ajDados], ['Som e vibração', () => abrirSom()]] },
+  { g: 'O jogo no seu aparelho', k: 'instalar', q: 'Tem na App Store ou na Play Store?', p: 'baixar instalar aplicativo iphone android ícone',
+    a: () => 'Não precisa de loja: o Dominó Manauara instala direto do navegador, em menos de um minuto. No iPhone, abra no Safari e toque em <b>Compartilhar › Adicionar à Tela de Início</b>. No Android, abra no Chrome e toque em <b>menu › Instalar app</b>.</p><p>Se você é sócio e jogava no navegador, traga o plano para o jogo instalado com o seu código.',
+    b: () => !isStandalone() ? [['Ver o passo a passo', () => abasMaisClique('instalar')]] : [] },
+  { g: 'O jogo no seu aparelho', k: 'travou', q: 'O jogo travou, está lento ou não abre', p: 'erro bug atualizar versão tela preta',
+    a: () => 'Confira a internet, feche o jogo e abra de novo. Se você estava numa mesa online, o seu lugar fica guardado. O jogo se atualiza sozinho: não precisa baixar nada.</p><p>Continuou? Fale com o suporte e conte em que tela aconteceu e o que você tinha acabado de tocar.',
+    b: () => [['Falar com o suporte', ajSuporte]] },
+  { g: 'O jogo no seu aparelho', k: 'aposta', q: 'Dá para jogar valendo dinheiro?', p: 'aposta apostando prêmio depósito',
+    a: () => 'Não. O Dominó Manauara é só diversão: não tem aposta nem prêmio em dinheiro, e é proibido usar o jogo para apostar.', b: () => [] }
 ];
 let ajAberto = null;
-function abrirAjuda() { track('ajuda-abrir'); show('ajuda'); }
+function abrirAjuda() { track('ajuda-abrir'); $('#ajBusca').value = ''; ajAberto = null; show('ajuda'); }
 function renderAjudaTopo() {
   const c = $('#ajConversa'); if (!c) return;
   c.hidden = !suporteTem();
   c.classList.toggle('nova', !!SUP.novas);
   $('#ajConversaTx').textContent = SUP.novas ? (SUP.novas === 1 ? '1 resposta nova' : `${SUP.novas} respostas novas`) : 'Ver as suas mensagens e as respostas';
 }
+const ajLimpo = t => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+const AJ_VAZIAS = new Set('a o e as os um uma de do da dos das no na nos nas em por pra pro para que com como onde qual quais meu minha eu se me ao'.split(' '));
 function renderAjuda() {
   renderAjudaTopo(); suporteBuscar(false);
   let g = '';
-  $('#ajLista').innerHTML = AJ.map(x => {
+  const pal = ajLimpo($('#ajBusca').value).split(/[^a-z0-9]+/).filter(w => w && !AJ_VAZIAS.has(w));   // todas as palavras, sem acento, na pergunta, na resposta ou nas outras palavras
+  const tem = (t, w) => { const l = ajLimpo(t).split(/[^a-z0-9]+/); return l.some(z => z.startsWith(w) || (w.length > 4 && z.startsWith(w.slice(0, -1)))); };
+  let l = AJ.filter(x => !x.se || x.se()).map(x => ({ x, tx: x.a(), n: 0 }));
+  if (pal.length) {   // buscando: as mais certas primeiro (a palavra na pergunta vale mais do que na resposta), sem os nomes dos grupos
+    l.forEach(o => { const r = o.tx.replace(/<[^>]+>/g, ' '); for (const w of pal) { const v = tem(o.x.q, w) ? 3 : tem(o.x.p, w) ? 2 : tem(r, w) ? 1 : -99; o.n += v; } });
+    l = l.filter(o => o.n > 0).sort((a, b) => b.n - a.n);
+  }
+  $('#ajNada').hidden = !!l.length;
+  $('#ajLista').innerHTML = l.map(({ x, tx }) => {
     let bt = []; try { bt = x.b() || []; } catch (e) {}
-    const cab = x.g && x.g !== g ? `<p class="aj-g">${esc((g = x.g))}</p>` : '';
-    return `${cab}<details class="aj-it" data-k="${x.k}"${ajAberto === x.k ? ' open' : ''}><summary>${esc(x.q)}</summary><div class="aj-r"><p>${x.a()}</p>`
+    const cab = !pal.length && x.g !== g ? `<p class="aj-g">${esc((g = x.g))}</p>` : '';
+    return `${cab}<details class="aj-it" data-k="${x.k}"${ajAberto === x.k ? ' open' : ''}><summary>${esc(x.q)}</summary><div class="aj-r"><p>${tx}</p>`
       + (bt.length ? `<div class="aj-bt">${bt.map(([t], i) => `<button type="button" class="${i ? 'secondary' : 'primary'}" data-aj="${x.k}:${i}">${esc(t)}</button>`).join('')}</div>` : '') + '</div></details>';
   }).join('');
 }
+$('#ajBusca').addEventListener('input', renderAjuda);
+$('#ajBusca').addEventListener('change', () => { if ($('#ajBusca').value.trim()) track($('#ajNada').hidden ? 'ajuda-busca' : 'ajuda-busca-nada'); });
 $('#ajLista').addEventListener('toggle', e => {
   const d = e.target; if (!d.matches || !d.matches('details.aj-it')) return;
   if (d.open) { ajAberto = d.dataset.k; track('ajuda-' + d.dataset.k); $$('#ajLista details.aj-it[open]').forEach(o => { if (o !== d) o.open = false; }); }
@@ -9969,6 +10064,9 @@ async function dnAvisosCarregar() {
       : 'O servidor ainda está preparando as chaves dos lembretes.';
   } catch (e) { $('#dnAvN').textContent = 'Não deu para carregar agora.'; }
 }
+// 23/12 (dono): de 180 para 500 letras. O aviso do aparelho mostra o começo (umas 4 linhas); no sino do jogo aparece tudo
+function dnAvContar() { const n = $('#dnAvTexto').value.length; $('#dnAvConta').textContent = `${n} de 500${n > 150 ? '. No aviso do aparelho aparece o começo; no sino do jogo, a mensagem inteira.' : ''}`; }
+$('#dnAvTexto').addEventListener('input', dnAvContar);
 $('#dnAvEnviar').addEventListener('click', async () => {
   const b = $('#dnAvEnviar'), titulo = $('#dnAvTitulo').value.trim(), texto = $('#dnAvTexto').value.trim();
   if (!titulo || !texto) { toast('Escreva o título e a mensagem.'); return; }
@@ -9981,7 +10079,7 @@ $('#dnAvEnviar').addEventListener('click', async () => {
       total += j.ok || 0; depois = j.proximo; caixa = j.caixa || caixa; voltas++;
     } while (depois && voltas < 200);
     toast(`Mensagem enviada para ${total} ${total === 1 ? 'pessoa' : 'pessoas'}.`);
-    $('#dnAvTitulo').value = ''; $('#dnAvTexto').value = '';
+    $('#dnAvTitulo').value = ''; $('#dnAvTexto').value = ''; dnAvContar();
   } catch (e) { toast('Não deu para mandar agora.'); }
   b.disabled = false; b.textContent = 'Mandar para todos';
   dnAvisosCarregar();
@@ -13724,10 +13822,11 @@ function abrirEstilo(deOnde, provar, rolar) {
 // 22/12 (dono: "está escondida... os jogadores não conseguem achar"): uma aba para cada coisa, sem rolar a tela inteira
 let esParteAtual = 'avatar';
 function esParte(p) {
-  esParteAtual = ['avatar', 'mesa', 'pedras', 'conquistas'].includes(p) ? p : 'avatar';
+  esParteAtual = ['avatar', 'mesa', 'pedras', 'jogada', 'conquistas'].includes(p) ? p : 'avatar';
   const scr = $('#scrEstilo'); scr.dataset.parte = esParteAtual;
   $$('#esAbas [data-parte]').forEach(b => b.setAttribute('aria-selected', String(b.dataset.parte === esParteAtual)));
   if (esParteAtual === 'mesa' || esParteAtual === 'pedras') mjVisto();
+  if (esParteAtual === 'jogada') renderJogada();
   scr.scrollTo({ top: 0 }); try { window.scrollTo(0, 0); } catch (e) {}
   try { rvMarcar(); } catch (e) {}
 }
@@ -14003,7 +14102,10 @@ function escolherMesa(id, avisar) {
 }
 $('#esMesas').addEventListener('click', e => {
   const b = e.target.closest('[data-m]'); if (!b) return;
-  if (escolherMesa(b.dataset.m, true)) renderMesas();
+  if (!escolherMesa(b.dataset.m, true)) return;
+  // 23/12 (dono): a mesa escolhida aqui fica, como já era com a "Do meu jeito" (antes, o sorteio do jogo seguinte trocava)
+  store.set(MESA_FIXA, '1'); const m = mesaEscolhida(); if (m.id !== 'basica') toast(`Pronto: você joga sempre na mesa ${m.nome}.`);
+  renderMesas();
 });
 // Botão "Mesa: Ponta Negra · Trocar" no jogo offline e na sala online: abre a grade numa folha
 // ---- 01/12 (dono): Mesa Básica, só para sócios, na cor favorita (paleta pronta: escuras o bastante para as pedras) ----
@@ -17652,8 +17754,8 @@ async function dnAgoraCarregar() {
 }
 setInterval(() => { if (screen === 'dono' && document.visibilityState === 'visible' && !document.querySelector('#dnNoApp [data-armado]')) dnAgoraCarregar(); }, 15000);
 // ---- 3.41: possíveis robôs (pedido do dono: "robôs de fora ou agentes de IA jogando no lugar de gente") ----
-// O servidor só deixa jogar online quem está com o app aberto e mede o ritmo das jogadas. Aqui aparece quem tentou
-// entrar sem o app ou joga rápido demais para uma pessoa, para o administrador decidir (bloquear ou não).
+// O servidor só deixa jogar online quem está com o app aberto e mede o ritmo das jogadas. Aqui aparece quem joga rápido
+// demais para uma pessoa, para o administrador decidir (bloquear ou não).
 (function () {
   const ref = $('#dnJog'); if (!ref) return;
   ref.insertAdjacentHTML('afterend', `<div class="dn-list wood dn-jog" id="dnRobo" hidden>
@@ -17664,22 +17766,21 @@ setInterval(() => { if (screen === 'dono' && document.visibilityState === 'visib
 })();
 const seg = ms => (ms / 1000).toLocaleString('pt-BR', { maximumFractionDigits: 1 }) + ' s';
 function dnRoboMotivo(m) {
-  if (m.t === 'sem-app') return `tentou entrar sem o app ${m.n === 1 ? '1 vez' : m.n + ' vezes'}`;
   if (m.t === 'rapidas') return `${m.pct}% das jogadas em menos de 0,7 s`;
   if (m.t === 'media') return `média de ${seg(m.ms)} por jogada`;
   return '';
 }
 async function dnRoboCarregar() {
   const box = $('#dnRobo'); if (!box) return;
-  box.hidden = !CONFIG.api || !souAdmin();
-  if (box.hidden) return;
+  if (!CONFIG.api || !souAdmin()) { box.hidden = true; return; }
   try {
-    const j = await dnMsgPedir('/dono/robos'), l = j.suspeitos || []; dnConf('robo', 1);
+    const j = await dnMsgPedir('/dono/robos'), l = (j.suspeitos || []).map(x => Object.assign(x, { motivos: (x.motivos || []).filter(m => m.t !== 'sem-app') })).filter(x => x.motivos.length);
+    box.hidden = !l.length; dnConf('robo', 1);   // 23/12 (dono): o cartão só aparece quando alguém joga mesmo no ritmo de robô
     $('#dnRoboTx').textContent = (j.medidos ? `Últimos 7 dias: ${j.medidos} ${j.medidos === 1 ? 'jogador medido' : 'jogadores medidos'} na mesa online${j.tipico ? `, ${seg(j.tipico)} por jogada no ritmo típico` : ''}. ` : '')
       + (l.length ? 'Estes jogaram de um jeito que não parece de gente. Confira antes de bloquear.' : 'Ninguém com jeito de robô: todo mundo jogou pelo app e no ritmo de gente.');
     $('#dnRoboLista').innerHTML = l.map(x => `<li class="${x.bloq ? 'bloq' : ''}"><span class="dn-jog-t"><b>${esc(x.nome || 'Sem apelido')}</b><small>${esc(x.motivos.map(dnRoboMotivo).join(' · '))}${x.jogadas ? ` · ${x.jogadas} ${x.jogadas === 1 ? 'jogada' : 'jogadas'}` : ''}</small></span>
       ${x.bloq ? `<span class="dn-jog-acoes"><span class="dn-jog-st">bloqueado</span><button type="button" class="linkbtn dn-jog-b" data-desbloq="${esc(x.aparelho)}">Desbloquear</button></span>` : `<button type="button" class="linkbtn dn-jog-b" data-robobloq="${esc(x.aparelho)}">Bloquear</button>`}</li>`).join('');
-  } catch (e) { $('#dnRoboTx').textContent = 'Não deu para carregar agora.'; if (!DN_CONF.robo) dnConf('robo', -1); }
+  } catch (e) { box.hidden = true; if (!DN_CONF.robo) dnConf('robo', -1); }
 }
 document.addEventListener('click', async e => {
   const b = e.target.closest && e.target.closest('#dnRobo [data-robobloq]'); if (!b) return;
@@ -17915,7 +18016,6 @@ function renderMais() {
     { k: 'aprender', ic: 'aprender', t: 'Aprender a jogar', s: 'Regras, lições e partida treino' },   // 03/11; 21/12 (dono): as Regras ficam aqui dentro
     { k: 'historia', ic: 'historia', t: 'Histórias das mesas', s: 'Bichos, frutas, lugares e monumentos de Manaus' },   // 17/11
     { k: 'som', ic: 'som', t: 'Som e vibração', s: typeof somRotulo === 'function' ? somRotulo() : '' },   // 03/11
-    { k: 'jogada', ic: 'jogada', t: 'Jeito de jogar', s: confirmarJogada() ? 'Confirmar a jogada: ligado' : 'Soltou na mesa, a pedra vai pra ponta' },   // 15/12 (NPS)
     typeof gaMostraNoMais === 'function' && gaMostraNoMais() && { k: 'estat', ic: 'estat', t: 'Estatísticas do Google', s: gaLigado() ? 'Ligadas · toque para desligar' : 'Desligadas · toque para ligar' },   // 11/11
     // 10/11 (pedido do dono: sócios não achavam o código): o código fica aqui, à vista
     temPlano() && { k: 'carteira', ic: 'carteira', t: 'Sua carteira de sócio', s: (() => { const d = carteiraDados() || {}; return (d.numero ? `Sócio nº ${String(d.numero).padStart(4, '0')} · ` : '') + 'mostre e compartilhe'; })() },   // 10/11
@@ -18007,7 +18107,6 @@ function abasMaisClique(k) {
   else if (k === 'hall') abrirCampeoes();   // 25/11
   else if (k === 'historia') abrirHistoria(mesaAtual().id);   // 17/11
   else if (k === 'som') abrirSom();
-  else if (k === 'jogada') abrirJogada();   // 15/12
   else if (k === 'apoio') clica('footApoio');
   else if (k === 'codigo') abrirCodigoSocio();
   else if (k === 'carteira') abrirCarteira();
@@ -19362,7 +19461,8 @@ function pfOrganizar() {
     <div class="pf-perso" id="pfPerso"><span class="pf-perso-k">Personalizar</span>
       <button type="button" data-es="avatar"><i>${face ? `<img src="${face}" alt="">` : ''}</i>${profile.idade === 'menor' ? 'Avatar' : 'Avatar e foto'}</button>
       <button type="button" data-es="mesa"><i class="pf-m" style="background:${fundoMesa(mesaEscolhida())}"></i>Mesa${mjNovo() ? '<em>Novo</em>' : ''}</button>
-      <button type="button" data-es="pedras"><i class="pf-pd">${pedraPrevSVG(pedraAtual())}</i>Pedras${mjNovo() ? '<em>Novo</em>' : ''}</button></div>`;
+      <button type="button" data-es="pedras"><i class="pf-pd">${pedraPrevSVG(pedraAtual())}</i>Pedras${mjNovo() ? '<em>Novo</em>' : ''}</button>
+      <button type="button" class="pf-jg" data-es="jogada">Jeito de jogar<small>${typeof jogadaTx === 'function' ? jogadaTx() : ''} ›</small></button></div>`;
 }
 const renderProfilePf = renderProfile;
 renderProfile = function () { const r = renderProfilePf.apply(this, arguments); try { pfOrganizar(); } catch (e) {} return r; };
@@ -19493,12 +19593,14 @@ function renderEstatisticas() {
   if (box.hidden) return;
   const pct = (a, b) => b ? Math.round(100 * a / b) + '%' : '–';
   const um = (a, b) => b ? (a / b).toLocaleString('pt-BR', { maximumFractionDigits: 1 }) : '–';
-  const itens = [[pct(t.partidasVencidas, t.partidas), 'das partidas ganhas'], [pct(t.vitorias, t.jogos), 'dos jogos ganhos'],
-    [pct(t.batidas, t.maos), 'das mãos com batida sua'], [um(t.galos, t.partidas), 'galos por partida'], [t.maos, 'mãos jogadas'], [t.partidas, 'partidas jogadas']];
+  // 23/12 (dono: "revise se as informações estão corretas"): o galo virou "tantas partidas para cada galo" (1 galo em 31 partidas aparecia como 0)
+  const itens = [[pct(t.partidasVencidas, t.partidas), 'de vitórias nas partidas'], [pct(t.batidas, t.maos), 'das mãos com batida sua'],
+    [t.galos ? Math.max(1, Math.round(t.partidas / t.galos)) : '–', t.galos ? 'partidas para cada galo seu' : 'nenhum galo ainda'],
+    [t.jogos ? `${t.vitorias} de ${t.jogos}` : '–', 'jogos ganhos na melhor de 3'], [t.maos, 'mãos jogadas'], [um(t.maos, t.partidas), 'mãos por partida']];
   box.classList.toggle('trancado', !on);
   box.innerHTML = `<span class="ck">Suas estatísticas${on ? '' : ' · Sócio da Calçada'}</span>
     <div class="mt-nums mt-stats">${itens.map(([n, s]) => `<div><b>${on ? n : '••'}</b><small>${s}</small></div>`).join('')}</div>
-    ${on ? '<p class="mt-nota">Do histórico deste aparelho (mesa online e offline).</p>' : '<button type="button" class="ap-ir" id="mtStatsVer">Ver as minhas estatísticas</button>'}`;
+    ${on ? '' : '<button type="button" class="ap-ir" id="mtStatsVer">Ver as minhas estatísticas</button>'}`;
   const b = $('#mtStatsVer'); if (b) b.addEventListener('click', () => abrirApoio(screen || 'profile', 'plano'));
 }
 (function () {
@@ -19685,7 +19787,7 @@ const rkRegrasTx = g => `Vitória contra pessoas vale +${g.gente}, contra a turm
 function rkLi(x, p) {   // 15/12: uma linha do ranking (também as do "Ver mais")
   return `<li class="${x.eu ? 'eu' : ''}${x.pos <= 3 ? ' podio' : ''}">
       <span class="rk-pos">${x.pos <= 3 ? RK_MEDALHA[x.pos - 1] : x.pos + 'º'}</span><span class="rk-face">${rkRosto(x.av, x.nome, x.foto)}</span>
-      <span class="rk-nome"><b>${x.rei ? '<span class="rk-coroa" title="Rei da Calçada">👑</span> ' : ''}${x.socio ? `<span class="nome-selo rk-socio" title="Sócio da Calçada">${seloEstrela()}</span>` : ''}${esc(x.nome)}${x.eu ? ' <small class="rk-voce">você</small>' : ''}</b>${x.k && x.socio && !x.eu && duMostrar() ? `<button type="button" class="rk-duelo" data-duelo="${esc(x.k)}" data-n="${esc(x.nome)}">⚔️ Desafiar</button>` : ''}<small>Nível ${x.nv || 1}</small></span>
+      <span class="rk-nome"><b>${x.rei ? '<span class="rk-coroa" title="Rei da Calçada">👑</span> ' : ''}${x.socio ? `<span class="nome-selo rk-socio" title="Sócio da Calçada">${seloEstrela()}</span>` : ''}${esc(x.nome)}${x.eu ? ' <small class="rk-voce">você</small>' : ''}</b><small>Nível ${x.nv || 1}</small>${x.k && x.socio && !x.eu && duMostrar() ? `<button type="button" class="rk-duelo" data-duelo="${esc(x.k)}" data-n="${esc(x.nome)}">⚔️ Desafiar</button>` : ''}</span>
       ${p.pontos ? `<span class="rk-pts"><b>${rkPts(x.pontos)}</b><small>${rkVit(x.ganhas)}<br>em ${rkPart(x.jogadas)}</small></span>`
         : `<span class="rk-pts"><b>${rkVit(x.ganhas)}</b><small>em ${rkPart(x.jogadas)}</small></span>`}</li>`;
 }
@@ -19696,6 +19798,9 @@ function rkDesenhar() {
   if (!p) { box.innerHTML = '<p class="rk-vazio">Carregando…</p>'; return; }
   const fim = new Date(p.fim - 1), quando = RK.aba === 'semana' ? 'A semana vira na segunda-feira.' : `O mês fecha no dia ${fim.getDate()}.`;
   const periodo = RK.aba === 'semana' ? 'esta semana' : 'este mês', g = rkRegras();
+  // 23/12 (dono): o título da lista, com as datas que ela conta (no horário de Manaus)
+  { const mz = t => new Date(t - 4 * 3600000), b = mz(p.fim - 1), a = mz(p.fim - 7 * 864e5), ma = MESES[a.getUTCMonth()], mb = MESES[b.getUTCMonth()];
+    $('#rkTi').innerHTML = RK.aba === 'semana' ? `<h3>Ranking da semana</h3><small>${a.getUTCDate()}${ma === mb ? '' : ' de ' + ma} a ${b.getUTCDate()} de ${mb}</small>` : `<h3>Ranking do mês</h3><small>${mb[0].toUpperCase() + mb.slice(1)} de ${b.getUTCFullYear()}</small>`; }
   // 3.37: Rei da Calçada (o 1º da semana passada), em cima da lista
   const rei = d.rei, reiBox = $('#rkRei');
   reiBox.hidden = !rei || campGalVisivel();   // 25/11 (dono): a Galeria dos Campeões já mostra
@@ -19783,6 +19888,7 @@ try { $('#cpaRnk').addEventListener('click', () => abrirCampea('ranking')); } ca
   ref.insertAdjacentHTML('afterend', `<section class="rk" id="rkCard" aria-labelledby="rkTit">
     <div class="rk-cab"><h3 id="rkTit">🏆 Ranking da calçada</h3>
       <div class="rk-abas" id="rkAbas" role="tablist"><button type="button" role="tab" data-aba="semana" aria-selected="true">Semana</button><button type="button" role="tab" data-aba="mes" aria-selected="false">Mês</button></div></div>
+    <div class="rk-ti" id="rkTi"></div>
     <p class="rk-aviso" id="rkAviso" hidden></p>
     <div class="rk-rei" id="rkRei" hidden></div>
     <div id="rkLista"><p class="rk-vazio">Carregando…</p></div>
@@ -22507,7 +22613,7 @@ try { if ('ResizeObserver' in window && $('#boardWrap')) new ResizeObserver(en =
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && screen === 'game' && G) requestAnimationFrame(() => { try { renderBoard(); } catch (e) {} }); });
 
 // ---- Começo ----
-const APP_BUILD = '3.63.80-877ad6b9';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
+const APP_BUILD = '3.63.81-eb2030bd';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') saveGame(); });
 window.addEventListener('pagehide', saveGame);
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
@@ -23448,18 +23554,27 @@ festa = function (r) {
   return ret;
 };
 
-// ---------- 15/12 (NPS: "às vezes toco na pedra e ela já vai direto pra mesa"): Mais › Jeito de jogar ----------
-function abrirJogada() {
+// ---------- 15/12 (NPS: "às vezes toco na pedra e ela já vai direto pra mesa"): Jeito de jogar. 23/12 (dono): em Perfil › Personalizar › Jogada ----------
+const jogadaTx = () => confirmarJogada() ? 'Confirmar antes' : 'Soltou, jogou';
+function renderJogada() {
+  const box = $('#jgOps'); if (!box) return;
   const on = confirmarJogada();
-  openSheet('jogada', `<p class="eyebrow">Mais</p><h2 id="sheetTitle">Jeito de jogar</h2>
-    <button type="button" class="som-tg" id="jgConfirma" aria-pressed="${on}"><span>Confirmar a jogada</span><i aria-hidden="true"></i></button>
-    <p class="note">Ligado: ao arrastar a pedra até a mesa, ela fica levantada e você toca na ponta marcada para jogar. Desligado: soltou na mesa, ela já vai para a ponta.</p>
-    <p class="note">Tocar na pedra e depois na ponta funciona dos dois jeitos.</p>
-    <div class="tr-bts"><button type="button" class="primary" id="jgOk">Pronto</button></div>`);
-  $('#jgConfirma').addEventListener('click', e => { const v = !confirmarJogada(); try { if (v) store.set(CONFKEY, '1'); else store.del(CONFKEY); } catch (x) {} e.currentTarget.setAttribute('aria-pressed', String(v)); track('confirmar-jogada-' + (v ? 'liga' : 'desliga')); });
-  $('#jgOk').addEventListener('click', () => { closeSheet(); try { renderMais(); } catch (e) {} });
+  // o desenho: a ponta da mesa (6), a pedra 6-3 chegando e, no "Confirmar antes", ela levantada com a ponta marcada
+  const mesa = tileSVG({ x: -1.1, y: 0, o: 'h', v1: 2, v2: 6 });
+  const des = conf => `<span class="jg-d" aria-hidden="true"><svg viewBox="-2.3 -1.25 4.7 2.7">${mesa}${conf
+    ? `<rect x="-.02" y="-.52" width="2.04" height="1.04" rx=".16" fill="rgba(243,192,99,.22)" stroke="#f3c063" stroke-width=".08" stroke-dasharray=".2 .14"/><g transform="translate(.24 .36) rotate(-7 1 .5)">${tileSVG({ x: 1, y: 0, o: 'h', v1: 6, v2: 3 })}</g>`
+    : tileSVG({ x: 1.02, y: 0, o: 'h', v1: 6, v2: 3 })}</svg></span>`;
+  const op = (v, t, d) => `<button type="button" class="jg-op" role="radio" aria-checked="${v === on}" data-jg="${v ? 1 : 0}">${des(v)}<span><b>${t}</b><small>${d}</small></span><i aria-hidden="true"></i></button>`;
+  box.innerHTML = op(false, 'Soltou, jogou', 'A pedra vai direto para a ponta. É o jeito mais rápido.') + op(true, 'Confirmar antes', 'A pedra fica levantada e só vai quando você toca na ponta marcada.');
 }
-MAIS_IC.jogada = '<svg viewBox="0 0 24 24"><rect x="7.5" y="2.8" width="9" height="16" rx="2.3" fill="none" stroke="currentColor" stroke-width="1.9"/><path d="M7.5 10.8h9" stroke="currentColor" stroke-width="1.5"/><circle cx="12" cy="6.8" r="1.2" fill="currentColor"/><circle cx="12" cy="14.8" r="1.2" fill="currentColor"/><path d="M14.5 21.2l2 1.6 3.6-4.6" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+$('#jgOps').addEventListener('click', e => {
+  const b = e.target.closest('[data-jg]'); if (!b) return;
+  const v = b.dataset.jg === '1'; if (v === confirmarJogada()) return;
+  try { if (v) store.set(CONFKEY, '1'); else store.del(CONFKEY); } catch (x) {}
+  track('confirmar-jogada-' + (v ? 'liga' : 'desliga')); renderJogada();
+  toast(v ? 'Pronto: a pedra só vai quando você toca na ponta.' : 'Pronto: soltou na mesa, a pedra vai para a ponta.');
+});
+function abrirJogada(volta) { abrirEstilo(volta || (screen === 'home' ? 'home' : 'profile'), null, 'jogada'); }
 // ---------- Mais › Som e vibração ----------
 function salvarSom() { store.set('dmz-som', SOM.on ? '1' : '0'); store.set('dmz-vibra', SOM.vib ? '1' : '0'); }
 const somRotulo = () => SOM.on && SOM.vib ? 'Som e vibração ligados' : SOM.on ? 'Som ligado · vibração desligada' : SOM.vib ? 'Som desligado · vibração ligada' : 'Som e vibração desligados';
@@ -25815,7 +25930,7 @@ addEventListener('resize', () => { try { dcVvCaber(); } catch (e) {} });
 const DICAS_DIA = [
   // 09/12 (dono: "coloque na próxima dica do dia essa feature"): primeira da lista = a próxima dica de todo mundo
   // 15/12 (dono: "o jogador achar mais rápido"): Confirmar a jogada
-  { id: 'confirmar', t: 'Pedra foi pra mesa sem querer?', x: 'Ligue "Confirmar a jogada": a pedra que você arrasta até a mesa fica levantada e só vai quando você toca na ponta. Fica em Mais › Jeito de jogar e também no menu da partida.', ir: 'jogada' },
+  { id: 'confirmar', t: 'Pedra foi pra mesa sem querer?', x: 'Ligue "Confirmar a jogada": a pedra que você arrasta até a mesa fica levantada e só vai quando você toca na ponta. Fica em Perfil › Personalizar › Jogada e também no menu da partida.', ir: 'jogada' },
   { id: 'carrocas', t: 'Regra das carroças', x: 'A regra da calçada chegou ao jogo, como opção: quem tem 4 carroças anuncia e, jogando as 4 sem passar, ganha 40. Com 5 ou mais, escolhe misturar de novo ou ficar com 50. Vale no jogo offline e na mesa com os amigos (lá, se os 4 aceitarem).', ir: 'carrocas', ir2: 'carrocasAmigos' },
   { id: 'rapida', t: 'Mesa rápida', x: 'Em "Jogar com quem estiver online", o jogo junta você com quem está na calçada agora. Se faltar gente, a turma do bairro completa a mesa.', para: 'adulto', ir: 'calcada' },
   { id: 'offline', t: 'Jogo offline', x: 'Você e um parceiro contra dois da turma do bairro, todos no mesmo nível e sem pressa. Funciona até sem internet.', ir: 'offline' },

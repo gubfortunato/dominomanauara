@@ -400,7 +400,7 @@ async function avisosJogou(req, env, origin) {
 async function guardarNaCaixa(env, chave, msg) {
   try {
     await env.DB.prepare('INSERT OR IGNORE INTO caixa (chave, titulo, texto, url, em) VALUES (?, ?, ?, ?, ?)')
-      .bind(chave, String(msg.titulo || 'Dominó Manauara').slice(0, 80), String(msg.texto || '').slice(0, 240), String(msg.url || '/').slice(0, 120), Date.now()).run();
+      .bind(chave, String(msg.titulo || 'Dominó Manauara').slice(0, 80), String(msg.texto || '').slice(0, 500), String(msg.url || '/').slice(0, 120), Date.now()).run();
     const r = chave ? await env.DB.prepare('SELECT id FROM caixa WHERE chave = ?').bind(chave).first()
       : await env.DB.prepare('SELECT id FROM caixa ORDER BY id DESC LIMIT 1').first();
     return r ? r.id : null;
@@ -702,7 +702,7 @@ async function donoAvisosEnviar(req, env, origin) {
   if (!(await ehDono(req, env))) return json({ erro: 'nao-autorizado' }, 401, origin);
   if (!env.VAPID_PRIVATE_JWK || !env.VAPID_PUBLIC) return json({ erro: 'sem-chaves' }, 503, origin);
   let b; try { b = await req.json(); } catch (e) { return json({ erro: 'formato' }, 400, origin); }
-  const titulo = limpa(b.titulo, 60), texto = limpa(b.texto, 180), depois = Number(b.depois) || 0;
+  const titulo = limpa(b.titulo, 60), texto = limpa(b.texto, 500), depois = Number(b.depois) || 0;
   if (!titulo || !texto) return json({ erro: 'texto' }, 400, origin);
   // 3.41: a mensagem vai também para a caixa de notificações do app (uma vez, no primeiro lote)
   const caixa = depois ? (Number(b.caixa) || null) : await guardarNaCaixa(env, null, { titulo, texto, url: '/' });
