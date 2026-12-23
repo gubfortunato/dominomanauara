@@ -2117,7 +2117,8 @@ html.natal body:is(.calc-sol,.calc-noite,.calc-hhf,.calc-intervalo,.calc-segunda
 .nv-faixa{position:relative}
 .nv-faixa .natal-laco{right:16px;top:-22px;width:46px}
 .natal-laco{position:absolute;right:14px;top:-19px;width:48px;height:auto;transform:rotate(10deg);pointer-events:none;z-index:2;filter:drop-shadow(0 3px 4px rgba(0,0,0,.25))}
-.natal-azevinho{position:absolute;left:-13px;top:8px;width:31px;height:auto;pointer-events:none;filter:drop-shadow(0 2px 2px rgba(0,0,0,.2))}
+html.natal .brand-pedra{position:relative;top:12px}   /* 23/12: desce um pouco para o azevinho caber em cima dela, sem encostar no botão dos amigos */
+.natal-azevinho{position:absolute;left:-14px;top:-5px;width:31px;height:auto;pointer-events:none;filter:drop-shadow(0 2px 2px rgba(0,0,0,.2))}
 .natal-card{position:relative}
 .natal-bolas{position:absolute;top:0;right:20px;display:flex;align-items:flex-start;gap:8px;pointer-events:none;z-index:2}
 .natal-bolas span{display:flex;flex-direction:column;align-items:center;transform-origin:50% 0;animation:bolaBalanca 3.6s ease-in-out infinite;animation-delay:var(--d)}
@@ -6843,6 +6844,7 @@ const TURMA = 'a turma do bairro';
 // ---- Versões ----
 // A cada publicação: acrescente a nova versão no topo. O build usa este número e o celular de todo mundo se atualiza sozinho.
 const NOVIDADES = [
+  { v: '3.64.1', data: '23/12/2026', itens: ['O botão dos amigos se abre em todas as telas em que aparece, com o texto do que é novo.', 'Calçada: nas noites de evento, o desenho começa abaixo do botão e aparece inteiro.', 'Início: o enfeite de Natal fica em cima da pedra, no canto esquerdo.'] },
   { v: '3.64.0', data: '23/12/2026', itens: ['O botão dos amigos, no Início, se abre sozinho para mostrar o que é novo.', 'Estante: cinco troféus raros com desenho novo, a carroça, a bacia, o barco no banzeiro, a samaúma e a mão batendo a pedra.', 'Amigos: quem é da sua Turma aparece na tela, com o botão Adicionar.', 'No cartão do jogador, dá para ver a estante dele.'] },
   { v: '3.63.99', data: '23/12/2026', itens: ['Pedido de amizade aparece no Início quando você volta ao jogo. Aceitou, já dá para chamar para a mesa.', 'Quem pediu a amizade fica sabendo quando foi aceito.', 'O botão dos amigos, no alto da tela, abre com o aviso dentro dele.'] },
   { v: '3.63.98', data: '23/12/2026', itens: ['Chamado para a mesa: chega na hora também com o jogo fechado, para quem ligou os avisos. Quem chama fica sabendo se a pessoa recebeu.', 'Amigos: a tela mostra como instalar o jogo ou ligar os avisos, para você poder ser chamado.', 'No iPhone, a tela de instalar lembra de guardar o seu código antes.'] },
@@ -17371,7 +17373,8 @@ function sxFalta() {   // até as 23h (Manaus) de hoje
 const ARTE_FOLGA = .19, ARTE_TITULO = .46;
 function arteNoAlto(cab, tipo, src, cor) {
   const sc = $('#scrCalcada'), w = Math.min(sc.clientWidth || innerWidth, 600), topo = cab.getBoundingClientRect().top - sc.getBoundingClientRect().top + sc.scrollTop;
-  const rec = Math.min(70, Math.max(0, (parseFloat(getComputedStyle(sc).paddingTop) || 0) - 22));
+  let rec = Math.min(70, Math.max(0, (parseFloat(getComputedStyle(sc).paddingTop) || 0) - 22));
+  rec += Math.max(0, Math.min(70 - w * .125, w * ARTE_FOLGA - rec));   // 23/12: o desenho começa abaixo do botão dos amigos aberto, sem passar do céu de sobra
   calcArte(tipo, src, ARTE_FOLGA / 2.1667, cor, rec);
   return Math.max(0, Math.round(rec + w * ARTE_TITULO - topo)) + 'px';
 }
@@ -21425,13 +21428,26 @@ function rdBuscar(agora) {
 }
 function rdBolinhas() {
   const n = RD.nov, b = $('#rdIc'); if (!b) return;
-  // o botão se abre para a esquerda com o texto: "Novo" até a pessoa tocar nele, ou o pedido que ela ainda não viu. Só no Início
-  const pn = rdPedidosNovos().length, abre = screen === 'home' && rdPode() && !!(pn || !store.get(RD_VISTO)), tx = $('#rdNovo');
+  // o botão se abre para a esquerda com o texto, ao entrar em cada tela: "Novo" até a pessoa tocar nele, ou o pedido que ela ainda não viu
+  const pn = rdPedidosNovos().length, abre = rdPode() && screen !== 'amigos' && !!(pn || !store.get(RD_VISTO)), tx = $('#rdNovo');
+  if (RD.tela !== screen) {   // tela nova: começa redondo de novo
+    RD.tela = screen; clearTimeout(RD.abreT); RD.abreT = 0; tx.style.transition = 'none'; b.classList.remove('abre'); b.getBoundingClientRect(); tx.style.transition = '';
+  }
   if (abre) {
-    const t = pn ? (pn > 1 ? 'Pedidos' : 'Pedido') + (innerWidth < 350 ? '' : ' de amizade') : 'Novo'; if (tx.textContent !== t) tx.textContent = t;
-    const vai = () => { RD.abreT = 0; if (screen !== 'home') return; b.style.setProperty('--rd-l', Math.ceil(tx.scrollWidth) + 'px'); b.classList.add('abre'); };
-    if (b.classList.contains('abre')) { tx.style.width = 'auto'; const w = Math.ceil(tx.getBoundingClientRect().width); tx.style.width = ''; b.style.setProperty('--rd-l', w + 'px'); } else if (!RD.abreT) RD.abreT = setTimeout(vai, 700);
-  } else { clearTimeout(RD.abreT); RD.abreT = 0; b.classList.remove('abre'); }   // 23/12 (dono): o balãozinho, até tocar no botão
+    const vai = () => {
+      RD.abreT = 0; if (b.hidden || !b.offsetParent) return;
+      // o texto que couber: nas telas com "← Voltar" (e nos aparelhos estreitos), o curto; se nem ele couber, fica só o botão
+      const sec = b.closest('.screen'), vo = sec && [...sec.querySelectorAll('.backbtn')].find(x => x.offsetParent), rb = b.getBoundingClientRect(), rv = vo && vo.getBoundingClientRect();
+      const lim = rv && rv.bottom > rb.top && rv.top < rb.bottom ? rv.right + 12 : screen === 'home' && innerWidth < 350 ? 90 : 12, antes = tx.textContent;
+      for (const t of pn ? [(pn > 1 ? 'Pedidos' : 'Pedido') + ' de amizade', pn > 1 ? 'Pedidos' : 'Pedido'] : ['Novo']) {
+        tx.textContent = t; const w = Math.ceil(tx.scrollWidth); let largo = w;
+        if (b.classList.contains('abre')) { const r = document.createRange(); r.selectNodeContents(tx); largo = Math.ceil(r.getBoundingClientRect().width); }
+        if (largo + 54 <= rb.right - lim) { b.style.setProperty('--rd-l', largo + 'px'); b.classList.add('abre'); return; }
+      }
+      tx.textContent = antes; b.classList.remove('abre');
+    };
+    if (b.classList.contains('abre')) vai(); else if (!RD.abreT) RD.abreT = setTimeout(vai, 700);
+  } else { clearTimeout(RD.abreT); RD.abreT = 0; b.classList.remove('abre'); }
   b.hidden = !rdPode() || screen === 'amigos'; b.classList.toggle('tem', n > 0); const on = RD.dados ? RD.dados.amigos.filter(a => a.on).length : 0; b.classList.toggle('on', on > 0); $('#rdIcN').textContent = n > 9 ? '9+' : n || '';
   b.setAttribute('aria-label', 'Amigos' + (n ? `, ${n} ${n === 1 ? 'novidade' : 'novidades'}` : '') + (on ? `, ${on} online agora` : ''));
 }
@@ -23122,7 +23138,7 @@ try { if ('ResizeObserver' in window && $('#boardWrap')) new ResizeObserver(en =
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && screen === 'game' && G) requestAnimationFrame(() => { try { renderBoard(); } catch (e) {} }); });
 
 // ---- Começo ----
-const APP_BUILD = '3.64.0-e7e04b61';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
+const APP_BUILD = '3.64.1-81a8aec7';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') saveGame(); });
 window.addEventListener('pagehide', saveGame);
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
