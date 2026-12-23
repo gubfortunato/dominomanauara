@@ -15,7 +15,10 @@ def pega(u):
 M = "date((%s - 14400000) / 1000, 'unixepoch')"
 P = M % 'pago_em'
 FORA = "aparelho NOT LIKE 'teste-%' AND aparelho NOT IN (SELECT aparelho FROM dono_aparelhos)"
-add('mensagens por tipo desde 12/11', q("SELECT tipo, COUNT(*) AS n FROM mensagens WHERE criado_em > strftime('%s','2026-11-12 04:00:00')*1000 GROUP BY tipo"))
-add('mensagens', q("SELECT id, substr(texto,1,420) AS t, date((criado_em-14400000)/1000,'unixepoch') AS dia FROM mensagens WHERE criado_em > strftime('%s','2026-11-20 04:00:00')*1000 ORDER BY criado_em DESC LIMIT 260"))
-add('respostas do dono', q("SELECT msg, substr(texto,1,420) AS t, date((em-14400000)/1000,'unixepoch') AS dia FROM suporte WHERE de='d' AND em > strftime('%s','2026-11-20 04:00:00')*1000 ORDER BY em DESC LIMIT 200"))
+D7="date('now','-4 hours','-6 days')"
+SOC=f"(SELECT p.ate>{A} FROM planos p WHERE p.aparelho=r.aparelho)"
+add('ritmo 7 dias', q(f"SELECT COUNT(DISTINCT aparelho) AS ap, SUM(jogadas) AS jog, SUM(rapidas) AS rap, SUM(soma_ms) AS soma, SUM(sem_app) AS sem FROM ritmo r WHERE dia>={D7} AND {FORA}"))
+add('por aparelho: mais rapidos e sem app', q(f"SELECT substr(aparelho,1,3) AS a, SUM(jogadas) AS j, SUM(rapidas) AS rap, ROUND(100.0*SUM(rapidas)/MAX(1,SUM(jogadas))) AS pct, SUM(soma_ms)/MAX(1,SUM(jogadas)) AS media, SUM(sem_app) AS sem, {SOC} AS socio, (r.aparelho IN (SELECT aparelho FROM dono_aparelhos)) AS dono, (r.aparelho IN (SELECT aparelho FROM bloqueios)) AS bloq, (SELECT COUNT(DISTINCT a.dia||a.hora) FROM acessos_hora a WHERE a.aparelho=r.aparelho AND a.dia>={D7}) AS horas FROM ritmo r WHERE dia>={D7} GROUP BY aparelho HAVING sem>0 OR (j>=30 AND (pct>=30 OR media<1800)) ORDER BY sem DESC, pct DESC LIMIT 60"))
+add('distribuicao pct rapidas (30+ jogadas)', q(f"SELECT CASE WHEN pct<5 THEN '0-4' WHEN pct<10 THEN '5-9' WHEN pct<20 THEN '10-19' WHEN pct<30 THEN '20-29' WHEN pct<40 THEN '30-39' WHEN pct<50 THEN '40-49' ELSE '50+' END AS f, COUNT(*) AS n FROM (SELECT 100.0*SUM(rapidas)/SUM(jogadas) AS pct FROM ritmo r WHERE dia>={D7} AND {FORA} GROUP BY aparelho HAVING SUM(jogadas)>=30) GROUP BY f"))
+add('bloqueios por motivo', q("SELECT motivo, COUNT(*) AS n FROM bloqueios GROUP BY motivo ORDER BY n DESC LIMIT 20"))
 open(OUT, 'a', encoding='utf-8').write('\n'.join(L) + '\n')
