@@ -5375,7 +5375,7 @@ html.mesa-off:not(.treino) #scrGame .table .seat:not(.nos)::before{content:'Turm
     <button type="button" class="backbtn" id="anuncieBack">← Voltar</button>
     <div><p class="kicker">Para empresas</p><h2 class="brand" style="font-size:30px">A sua marca na mesa de quem joga</h2></div>
     <div class="patro-form" id="patroForm">
-      <p class="sala-lead">O Dominó Manauara é o dominó do jeito de Manaus, jogado todo dia no celular. A sua empresa aparece para essa turma, partida após partida.</p>
+      <p class="sala-lead">O Dominó Manauara é o dominó do jeito de Manaus, jogado todo dia no celular. Todo dia chega gente nova, e as partidas por dia quase dobraram desde o começo de novembro. A sua empresa aparece para essa turma, partida após partida.</p>
       <button type="button" class="primary" id="anIr">Quero anunciar</button>
       <ul class="an-nums" id="anNums"></ul>
       <p class="note an-fonte" id="anFonte"></p>
@@ -6708,7 +6708,7 @@ const CONFIG = {
   ],
   // 21/12: os números da página para empresas (auditoria de 21/12, conferidos no painel). Ao atualizar, troque também a data
   // 22/12 (dono): aparelhos (não pessoas) e sem somar os dias; as médias são de 7 dias completos, iguais às do quadro "Para mostrar a patrocinador"
-  anuncio: { numeros: [['366', 'aparelhos por dia'], ['3.150', 'aparelhos por mês'], ['983', 'partidas por dia'], ['+89', 'nota de recomendação']], nota: 'Contados pelo servidor do jogo. Por dia: média de 15 a 21/12/2026. Por mês: de 23/11 a 22/12/2026, cada aparelho uma vez. Partidas: as que terminaram, offline e online. Nota (NPS): 193 respostas.' },
+  anuncio: { numeros: [['366', 'aparelhos por dia'], ['3.150', 'aparelhos por mês'], ['983', 'partidas por dia'], ['+89', 'nota de recomendação']], nota: 'Contados pelo servidor do jogo. Por dia: média de 15 a 21/12/2026. Por mês: de 23/11 a 22/12/2026, cada aparelho uma vez. Partidas: as que terminaram, offline e online (eram 499 por dia de 3 a 9/11). Nota (NPS): 193 respostas.' },
   // Apoio voluntário (links de pagamento do Asaas, Pix ou cartão). Link vazio: o valor não aparece.
   // No Asaas, configure o retorno depois do pagamento para: https://dominomanauara.com.br/?apoio=ok
   apoio: [
@@ -6724,6 +6724,7 @@ const TURMA = 'a turma do bairro';
 // ---- Versões ----
 // A cada publicação: acrescente a nova versão no topo. O build usa este número e o celular de todo mundo se atualiza sozinho.
 const NOVIDADES = [
+  { v: '3.63.73', data: '22/12/2026', itens: ['Sócio: o código volta a aparecer em Mais › Seu código de sócio. Quem renova no cartão volta a ver a próxima cobrança e o botão de cancelar.', 'Página para empresas: texto atualizado.'] },
   { v: '3.63.72', data: '22/12/2026', itens: ['Página para empresas: visual igual ao da tela do jogo e números conferidos, com a data de cada um.'] },
   { v: '3.63.71', data: '22/12/2026', itens: ['Início: com o evento ao vivo, o cartão mostra quanto falta para acabar. Na Segunda e no Intervalo, também o seu lugar no placar ou quem está na frente.', 'Pontas: com jogadas muito seguidas, o número podia ficar o de antes. Agora ele sempre bate com a mesa.', 'Mesa com os amigos: o cartão do Início avisa quando a sua mesa do dia já foi criada. No Jogar, aparece quando a partida offline conta.', 'Notificações: as de hoje ficam separadas das outras, e as antigas saem depois de 7 dias.'] },
   { v: '3.63.70', data: '22/12/2026', itens: ['Mesas novas: Arara-Azul, com o casal pousado no galho, e Palácio Rio Negro, as duas em pintura realista.'] },
@@ -11241,7 +11242,8 @@ const codigoBonito = c => c ? c.slice(0, 4) + '-' + c.slice(4) : '';
 function anotarOrigemSocio(antes) { if (!antes && temPlano() && !presenteNatal()) { track('socio-virou-' + (store.get('dmz-socio-origem') || 'direto')); store.del('dmz-socio-origem'); } }
 function guardarPlano(j) {
   const eraSocio = temPlano() && !presenteNatal();
-  if (j && j.ate) store.set(PLKEY, JSON.stringify({ ate: j.ate, natal: j.natal && j.natal.ate === j.ate ? j.natal : null,   // 21/12: o tempo é do presente de fim de ano codigo: j.codigo || null, visto: Date.now(), renova: j.renova && typeof j.renova === 'object' ? j.renova : !!j.renova,
+  if (j && j.ate) store.set(PLKEY, JSON.stringify({ ate: j.ate, natal: j.natal && j.natal.ate === j.ate ? j.natal : null,   // 21/12: o tempo é do presente de fim de ano
+    codigo: j.codigo || null, visto: Date.now(), renova: j.renova && typeof j.renova === 'object' ? j.renova : !!j.renova,
     socio: j.socio && j.socio.numero ? { numero: j.socio.numero, desde: j.socio.desde, casa: j.socio.casa || null } : ((planoLocal() || {}).socio || null),   // 03/11: carteira de sócio; 10/11: tempo de casa
     copa: Array.isArray(j.copa) ? j.copa : ((planoLocal() || {}).copa || []), campeaoAte: Number(j.campeaoAte) || 0 }));   // 10/11: Copa dos Sócios
   else store.del(PLKEY);
@@ -22444,7 +22446,7 @@ try { if ('ResizeObserver' in window && $('#boardWrap')) new ResizeObserver(en =
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && screen === 'game' && G) requestAnimationFrame(() => { try { renderBoard(); } catch (e) {} }); });
 
 // ---- Começo ----
-const APP_BUILD = '3.63.72-d2c51b6b';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
+const APP_BUILD = '3.63.73-bdf581a7';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') saveGame(); });
 window.addEventListener('pagehide', saveGame);
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
