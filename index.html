@@ -6769,6 +6769,7 @@ const TURMA = 'a turma do bairro';
 // ---- Versões ----
 // A cada publicação: acrescente a nova versão no topo. O build usa este número e o celular de todo mundo se atualiza sozinho.
 const NOVIDADES = [
+  { v: '3.63.83', data: '23/12/2026', itens: ['Agora na calçada: os desenhos de todos os eventos alinhados, na mesma altura.'] },
   { v: '3.63.82', data: '23/12/2026', itens: ['Mesa nova dos sócios: Manáos, a cidade do bonde na belle époque. Com a sua História da mesa.'] },
   { v: '3.63.81', data: '23/12/2026', itens: ['A mesa que você escolhe em Personalizar agora fica: ela não troca mais sozinha.', 'Jeito de jogar agora fica em Personalizar, na aba Jogada.', 'Ajuda e suporte refeita: respostas atualizadas e uma busca para achar rápido.', 'Ranking com título: a lista mostra a semana ou o mês que você está vendo.', 'Seu histórico e Suas estatísticas com números mais claros e corrigidos.', 'Contra a turma do bairro com cor nova na tela inicial.'] },
   { v: '3.63.80', data: '23/12/2026', itens: ['Presente de Natal: o laço fica em cima do cartão do presente, e o botão do fim dos 7 dias agora é "Eu quero"', 'Presente de Natal: quem tem conta de cortesia também é Embaixador e pode convidar', 'O aviso de cartão recusado não sai para quem está usando o presente'] },
@@ -17020,7 +17021,7 @@ function quartaNoite(qa) {
   const v = $('#scrCalcada .giz.qa'); if (v) v.remove();
   if (!qa) { if (fx) fx.hidden = true; calcArte('qa', null); cab.style.removeProperty('--qa-ceu'); return; }
   // 16/12 (dono): o quadro-negro pintado; o título logo abaixo da contagem e das pedras a giz (no mesmo tamanho dos outros eventos)
-  cab.style.removeProperty('--qa-ceu'); cab.style.setProperty('--qa-ceu', arteNoAlto(cab, 'qa', 'quarta/fundo.webp', '#22392c'));
+  cab.style.removeProperty('--qa-ceu'); cab.style.setProperty('--qa-ceu', arteNoAlto(cab, 'qa', 'quarta/fundo2.webp', '#22392c'));
   if (!fx) { cab.insertAdjacentHTML('afterend', '<div class="calc-sexta quarta" id="calcQuarta" role="status"></div>'); fx = $('#calcQuarta'); }
   fx.hidden = false;
   const socio = temPlano();
@@ -17167,7 +17168,7 @@ function sextaNoite(ev) {
   document.body.classList.toggle('calc-noite', !!ev && screen === 'calcada');
   document.body.classList.toggle('calc-sx', !!ev && screen === 'calcada');   // 15/12: a arte da rua à noite
   const cab = document.querySelector('#scrCalcada .aba-cab'); if (!cab) return;
-  if (ev) { cab.style.removeProperty('--sx-ceu'); cab.style.setProperty('--sx-ceu', arteNoAlto(cab, 'sx', 'sexta/mesa-fundo.webp', '#120c22')); }
+  if (ev) { cab.style.removeProperty('--sx-ceu'); cab.style.setProperty('--sx-ceu', arteNoAlto(cab, 'sx', 'sexta/mesa-fundo2.webp', '#120c22')); }
   let fx = $('#calcSexta');
   if (!ev) { calcArte('sx', null); if (fx) fx.hidden = true; const v = $('#scrCalcada .varal'); if (v) v.remove(); return; }
   if (!$('#scrCalcada .varal')) cab.insertAdjacentHTML('beforebegin', VARAL);
@@ -22623,7 +22624,7 @@ try { if ('ResizeObserver' in window && $('#boardWrap')) new ResizeObserver(en =
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && screen === 'game' && G) requestAnimationFrame(() => { try { renderBoard(); } catch (e) {} }); });
 
 // ---- Começo ----
-const APP_BUILD = '3.63.82-3e447922';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
+const APP_BUILD = '3.63.83-0dd5fd6a';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') saveGame(); });
 window.addEventListener('pagehide', saveGame);
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
@@ -23910,7 +23911,6 @@ document.addEventListener('click', e => {   // antes da hora, o toque só avisa 
   e.preventDefault(); e.stopImmediatePropagation(); track('evento-cartao-' + ir);
 }, true);
 // ---- Calçada: a faixa do Happy Hour (só quem não é sócio) ----
-const HH_COMECO = .275;   // 16/12 (dono: "proporcional aos outros eventos"): o letreiro menor; o título a 55% da largura   // 16/12: logo abaixo do letreiro de neon e dos prédios   // 15/12: a Calçada começa logo abaixo das taças do fundo
 // 16/12 (dono): Placar do Happy Hour: vitórias e galos nas mesas online, contados pelo servidor (sexta, das 17h às 20h)
 var HHP = { em: 0, j: null };
 async function hhPlacarBuscar() {
@@ -23944,9 +23944,8 @@ function hhFaixa() {
   const on = screen === 'calcada' && hhAgora() === 'agora', livre = hhPara();   // 15/12: para todos; "jogue sem limite" só para quem não é sócio
   document.body.classList.toggle('calc-hhf', !!on && !!cab);
   if (on) { const t = document.querySelector('#scrCalcada .aba-tit'); if (t && !t.querySelector('.neon-hh')) t.innerHTML = HH_NEON; }   // 16/12: em neon   // 15/12 (dono): o título da Calçada no Happy Hour
-  if (cab) { cab.style.removeProperty('--hh-ceu'); if (on) { const sc = $('#scrCalcada'), w = Math.min(sc.clientWidth || innerWidth, 600), topo = cab.getBoundingClientRect().top - sc.getBoundingClientRect().top + sc.scrollTop; const rec = Math.min(70, Math.max(0, parseFloat(getComputedStyle(sc).paddingTop) - 22)), desce = rec > 24 ? rec - 7 : 0;   // 21/12 (dono, com print: "ficou muito em cima e o recorte do iphone atrapalhou"): o letreiro começa abaixo do recorte
-    const antes = w * 2.1667 * (HH_COMECO - .04) - topo + desce * .62, alvo = rec + w * ARTE_TITULO - topo;   // 22/12: o título na altura dos outros eventos; o letreiro só desce, nunca sobe (não encosta na borda)
-    cab.style.setProperty('--hh-ceu', Math.max(0, Math.round(alvo)) + 'px'); calcArte('hh', menorDeIdade() ? 'happy/fundo2-m.webp' : 'happy/fundo2.webp', .04, '#100a20', desce + Math.max(0, alvo - antes), '#0e102f'); } else calcArte('hh', null); }
+  if (cab) { cab.style.removeProperty('--hh-ceu'); if (on) cab.style.setProperty('--hh-ceu', arteNoAlto(cab, 'hh', menorDeIdade() ? 'happy/fundo3-m.webp' : 'happy/fundo3.webp', '#100a20'));   // 23/12 (dono): o letreiro na altura do desenho do Intervalo, como os outros eventos
+    else calcArte('hh', null); }
   if (!on || !cab) { if (fx) fx.hidden = true; return; }
   if (!fx) { cab.insertAdjacentHTML('afterend', '<div class="calc-sexta calc-hh" id="calcHH" role="status"></div>'); fx = $('#calcHH'); }
   fx.hidden = false;
@@ -23969,7 +23968,7 @@ function segundaNeon() {
   const tit = cab.querySelector('.aba-tit'); if (tit) tit.textContent = 'Segunda é de Lei';
   cab.classList.add('sexta');
   // 16/12 (dono): o decreto de cartório: a folha antiga com o carimbo, o selo e a caneta no alto; o título logo abaixo
-  cab.style.removeProperty('--sg-ceu'); cab.style.setProperty('--sg-ceu', arteNoAlto(cab, 'sg', 'segunda/fundo.webp', '#f2e6cc'));
+  cab.style.removeProperty('--sg-ceu'); cab.style.setProperty('--sg-ceu', arteNoAlto(cab, 'sg', 'segunda/fundo2.webp', '#f2e6cc'));
   if (!fx) { cab.insertAdjacentHTML('afterend', '<div class="calc-sexta calc-seg" id="calcSeg" role="status"></div>'); fx = $('#calcSeg'); }
   fx.hidden = false;
   fx.innerHTML = `<span class="cs-fogo" aria-hidden="true"><i class="sg-ico"></i></span><span class="cs-tx"><b>Placar da Segunda valendo</b><small>Cada vitória online até as 23h entra no placar, ao vivo no Ranking.</small></span><span class="cs-relogio"><small>termina em</small><b>${faltaAte(23)}</b></span>`
@@ -26245,7 +26244,7 @@ function quintaArte() {
   const on = screen === 'calcada' && qnAgora() === 'agora' && !menorDeIdade();
   document.body.classList.toggle('calc-qnf', on);
   if (!on) { calcArte('qn', null); cab.style.removeProperty('--qn-ceu'); return; }
-  cab.style.removeProperty('--qn-ceu'); cab.style.setProperty('--qn-ceu', arteNoAlto(cab, 'qn', 'quinta/dupla-fundo.webp', '#0f2627'));
+  cab.style.removeProperty('--qn-ceu'); cab.style.setProperty('--qn-ceu', arteNoAlto(cab, 'qn', 'quinta/dupla-fundo2.webp', '#0f2627'));
 }
 function quintaFaixa() {
   const cab = document.querySelector('#scrCalcada .aba-cab'); let fx = $('#calcQn');
