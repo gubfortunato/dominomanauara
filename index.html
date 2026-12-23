@@ -848,7 +848,7 @@ body{touch-action:manipulation}
 /* 28/10 (escolha do dono, opção A): sino e claro/escuro lado a lado, numa linha no alto, à direita; título e foto livres */
 .home-acoes{display:flex;flex-direction:row;gap:10px;margin:0}
 .home-acoes[hidden]{display:none}
-.home-acoes .tema-btn{margin:0;width:38px;height:38px}
+.home-acoes .tema-btn{margin:0;padding:0;width:38px;height:38px}
 .home-acoes .tema-btn svg{width:20px;height:20px}
 .home-acoes .caixa-btn{position:relative}
 /* 28/10 (pedido do dono): a linha dos dois botões fica no alto de todas as telas (menos a de entrada e a da partida).
@@ -2102,7 +2102,7 @@ html.natal #scrWho .entry-title{margin-top:.22em}   /* na entrada, o gorro não 
 @keyframes piscaAcende{0%,100%{opacity:1}50%{opacity:0}}
 .caixa-btn .natal-sino{display:none}
 html.natal .caixa-btn > svg{display:none}
-html.natal .caixa-btn .natal-sino{display:block;width:25px;height:auto;margin-top:-1px;filter:drop-shadow(0 1px 1px rgba(0,0,0,.2))}
+html.natal .caixa-btn .natal-sino{display:block;width:22px;height:auto;transform:translate(-.7px,-.9px);filter:drop-shadow(0 1px 1px rgba(0,0,0,.2))}
 /* 08/12 (dono, com print: "o número fica coberto pelo sino"): o número de avisos fica na frente do sino de Natal */
 .caixa-btn .caixa-n{z-index:3}
 .rd-novo{position:absolute;right:calc(100% + 9px);top:50%;transform:translateY(-50%);padding:0 10px;height:24px;line-height:24px;border-radius:9px;background:#f3c24f;color:#2a1708;font-size:13.5px;font-weight:800;white-space:nowrap;box-shadow:0 2px 6px rgba(0,0,0,.28)}.rd-novo:after{content:"";position:absolute;right:-6px;top:6px;border:6px solid transparent;border-left-color:#f3c24f;border-right:0}.rd-novo[hidden]{display:none}
@@ -2593,6 +2593,11 @@ html.reveillon[data-mesa="pontanegra"] .table.wood{--wood-1:#0d0b22;--wood-2:#0d
 .dn-apl-add input{flex:1;min-width:0;font:inherit;font-size:16px;padding:9px 12px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg-2);color:var(--fg)}
 .dn-apl-add button{flex:none;padding:9px 16px}
 .dn-joglista li{display:flex;align-items:center;gap:10px;padding:7px 10px;border-radius:12px;background:rgba(0,0,0,.18)}
+/* 23/12: amigos e chamados, na área do administrador */
+.dnr-t{display:grid;grid-template-columns:minmax(0,1fr) repeat(3,auto);margin:4px 0 2px;font-size:16px}.dnr-t>*{padding:7px 0;border-top:1px solid rgba(239,226,204,.14);align-self:stretch}.dnr-t>:nth-child(-n+4){border-top:0;padding-top:0}
+.dnr-t :is(i,b){padding-left:16px}.dnr-t i{font-style:normal;font-size:13px;color:var(--wood-muted);text-align:right}.dnr-t b{font-size:17px;text-align:right;font-variant-numeric:tabular-nums}.dnr-t b.zero{opacity:.45;font-weight:500}.dnr-t .sub{padding-left:14px;color:var(--wood-muted)}
+.dnr-m{margin:8px 0 0;font-size:15px;line-height:1.4;color:var(--wood-muted)}.dnr-m b{color:var(--wood-ink)}
+.dn-joglista li.dnr-e{align-items:baseline;justify-content:flex-start;gap:12px;font-size:15.5px;line-height:1.35}.dnr-e time{flex:none;min-width:42px;font-size:13.5px;color:var(--wood-muted);font-variant-numeric:tabular-nums}.dn-list li.dnr-e b{font-family:inherit;font-size:inherit;font-weight:700}.dnr-e small{display:block;font-size:14px;color:var(--wood-muted)}.dnr-e.ok small{color:#8fd39a}
 .dn-joglista li.bloq{opacity:.6}
 .dn-jog-r img,.dn-jog-r i{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;object-fit:cover;background:var(--wood-2);font-style:normal;font-weight:800}
 .dn-jog-t{display:grid;flex:1;min-width:0}
@@ -5697,6 +5702,14 @@ html.mesa-off:not(.treino) #scrGame .table .seat:not(.nos)::before{content:'Turm
       <p class="dn-avn" id="dnApJunta" hidden></p>
       <ul class="dn-joglista" id="dnApoiadoresLista"></ul>
     </div>
+    <!-- 23/12 (pedido do dono): as amizades se formando e os chamados para a mesa -->
+    <div class="dn-list wood dn-jog" id="dnRede" hidden>
+      <span class="ck">Amigos e chamados</span>
+      <p class="dn-avn" id="dnRedeR">Carregando…</p>
+      <div class="dnr-t" id="dnRedeT"></div>
+      <div id="dnRedeM"></div>
+      <ul class="dn-joglista" id="dnRedeL"></ul>
+    </div>
     <!-- 21/12 (pedido do dono): os números do presente de fim de ano -->
     <div class="dn-list wood dn-jog" id="dnNatal" hidden></div>
     <!-- 17/11 (pedido do dono): dar presente a um jogador -->
@@ -6826,6 +6839,7 @@ const TURMA = 'a turma do bairro';
 // ---- Versões ----
 // A cada publicação: acrescente a nova versão no topo. O build usa este número e o celular de todo mundo se atualiza sozinho.
 const NOVIDADES = [
+  { v: '3.63.96', data: '23/12/2026', itens: ['O sino de Natal ficou no meio do círculo.', 'Privacidade: o que o administrador vê sobre as amizades e os chamados para a mesa.'] },
   { v: '3.63.95', data: '23/12/2026', itens: ['Um aviso de Novo no botão dos amigos, no Início.'] },
   { v: '3.63.94', data: '23/12/2026', itens: ['Seus amigos agora têm um botão ao lado do sino, no alto da tela. A Calçada voltou a ser só das mesas.'] },
   { v: '3.63.93', data: '23/12/2026', itens: ['Com quem você jogou: no fim da partida online, toque em Adicionar para virar amigo. A amizade vale quando os dois tocam.', 'Calçada › Amigos: veja quem está online, chame para a mesa e mande um recado pronto.', 'Cartão do jogador: toque num nome no ranking ou na mesa para ver as vitórias, os galos e as medalhas. O seu fica em Perfil › Meu cartão, e dá para desligar.', 'O Duelo entre sócios saiu. No lugar, chame qualquer amigo para a mesa.'] },
@@ -12336,6 +12350,31 @@ $('#dnApoiadores').addEventListener('click', e => {
 // bateu o limite que passou (apelido comum, por exemplo). Só os nomes, nada de código de aparelho.
 const TIPO_LIM = { publicas: 'mesa rápida', partidas: 'mesa com os amigos', offline: 'offline', intervalo: 'mesa rápida (Intervalo da Facul)' };
 const horaMan = ms => new Date(ms).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit', timeZone: 'America/Manaus' });
+// 23/12 (dono: "ver essas amizades se formando, se estão chamando pra jogar"): a conta por dia e o que acabou de acontecer
+const DN_REDE = { dados: null };
+async function dnRedeCarregar() {
+  const box = $('#dnRede'); if (!box) return;
+  box.hidden = !CONFIG.api || !souAdmin(); if (box.hidden) return;
+  try {
+    const r = await fetch(CONFIG.api + '/dono/rede', { headers: { 'x-admin-key': dono.admin }, cache: 'no-store' }); if (!r.ok) throw new Error('http');
+    DN_REDE.dados = await r.json(); dnRedeMostrar();
+  } catch (e) { if (!DN_REDE.dados) $('#dnRedeR').textContent = 'Não deu para carregar agora.'; }
+}
+function dnRedeMostrar() {
+  const j = DN_REDE.dados, c = t => j.conta[t] || [0, 0, 0], pl = (n, um, mais) => `${fmtN(n)} ${n === 1 ? um : mais}`;
+  $('#dnRedeR').textContent = `${pl(j.amizades, 'amizade feita', 'amizades feitas')} · ${pl(j.esperando, 'pedido esperando resposta', 'pedidos esperando resposta')}`;
+  const L = [['Pedidos de amizade', 'pedido'], ['Amizades feitas', 'amizade'], ['Chamados para a mesa', 'chamado'], ['Entraram na mesa', 'entrou', 1], ['Viraram partida', 'partida', 1], ['Partidas com amigos', 'juntos'], ['Recados', 'recado']];
+  $('#dnRedeT').innerHTML = `<span></span><i>Hoje</i><i>7 dias</i><i>30 dias</i>` + L.map(([n, t, sub]) => `<span${sub ? ' class="sub"' : ''}>${n}</span>${c(t).map(v => `<b${v ? '' : ' class="zero"'}>${fmtN(v)}</b>`).join('')}`).join('');
+  const ch = c('chamado')[2], vi = c('partida')[2], sai = [['nao', 'pedido não aceito', 'pedidos não aceitos'], ['desfez', 'amizade desfeita', 'amizades desfeitas'], ['bloqueou', 'bloqueio', 'bloqueios']].filter(x => c(x[0])[2]).map(x => pl(c(x[0])[2], x[1], x[2]));
+  $('#dnRedeM').innerHTML = `<p class="dnr-m"><b>${fmtN(j.comAmigo)} de ${fmtN(j.ativos)}</b> aparelhos ativos na semana têm pelo menos um amigo. Meta: 3 em cada 10.</p>
+    <p class="dnr-m">${ch ? `<b>${fmtN(vi)} de ${fmtN(ch)}</b> chamados viraram partida em 30 dias. Meta: metade.` : 'Nenhum chamado para a mesa ainda. Meta: metade virar partida.'}</p>
+    ${sai.length || j.desligados ? `<p class="dnr-m">${sai.concat(j.desligados ? [pl(j.desligados, 'aparelho desligou o cartão', 'aparelhos desligaram o cartão')] : []).join(' · ')}.</p>` : ''}`;
+  const E = { aberto: 'esperando resposta', vencido: 'não respondeu a tempo', aceito: 'entrou na mesa', jogou: 'jogaram a partida', recusado: 'agora não', cancelado: 'cancelado' };
+  const q = t => { const h = horaMan(t), d = new Date(t - 4 * 3600000).toISOString().slice(0, 10); return d === new Date(Date.now() - 4 * 3600000).toISOString().slice(0, 10) ? h : `${d.slice(8)}/${d.slice(5, 7)} ${h}`; };
+  const li = x => x.t === 'amizade' ? ['ok', `<b>${esc(x.a)} e ${esc(x.b)}</b>`, 'viraram amigos'] : x.t === 'pedido' ? ['', `<b>${esc(x.a)}</b> quer ser amigo de <b>${esc(x.b)}</b>`, 'esperando resposta'] : [x.e === 'jogou' || x.e === 'aceito' ? 'ok' : '', `<b>${esc(x.a)}</b> chamou <b>${esc(x.b)}</b> para a mesa`, E[x.e] || ''];
+  $('#dnRedeL').innerHTML = j.ev.length ? j.ev.map(x => { const [k, t, s] = li(x); return `<li class="dnr-e${k ? ' ' + k : ''}"><time>${q(x.em)}</time><span>${t}<small>${s}</small></span></li>`; }).join('') : '<li class="dn-jog-vazio">Nada nos últimos 7 dias.</li>';   // (o "Ver mais" das listas do administrador já corta)
+}
+setInterval(() => { try { const b = $('#dnRede'); if (screen === 'dono' && b && !b.hidden && b.offsetParent && document.visibilityState === 'visible') dnRedeCarregar(); } catch (e) {} }, 30000);
 async function dnBurlasCarregar() {
   const box = $('#dnBurlas'); if (!box) return;
   box.hidden = !CONFIG.api || !souAdmin(); if (box.hidden) return;
@@ -12381,7 +12420,7 @@ document.addEventListener('click', async e => {
   } catch (er) { toast('Não deu agora. Tente de novo.'); }
   dnBurlasCarregar(); if (typeof dnAplCarregar === 'function') dnAplCarregar(); if (typeof dnTmCarregar === 'function') dnTmCarregar();
 });
-renderDono = function () { renderDonoBase(); dnPagCarregar(); try { dnAssinCarregar(); } catch (e) {} dnApoiadoresCarregar(); dnBurlasCarregar(); dnQuartaCarregar(); dnRelCarregar(); dnTreinoCarregar(); };
+renderDono = function () { renderDonoBase(); dnPagCarregar(); try { dnAssinCarregar(); } catch (e) {} dnApoiadoresCarregar(); dnBurlasCarregar(); dnQuartaCarregar(); dnRelCarregar(); dnTreinoCarregar(); dnRedeCarregar(); };
 // 17/11 (pedido do dono): dar presente a um jogador (busca pelo apelido; dois toques para confirmar)
 const DN_PR = { t: null, lista: [], agora: 0 };
 const PR_ROT = { hoje: 'Sem limite hoje', d7: '7 dias', d30: '30 dias', d365: '1 ano', vitalicio: 'Para sempre' };
@@ -20101,7 +20140,7 @@ try { $('#cpaRnk').addEventListener('click', () => abrirCampea('ranking')); } ca
 const DN_GRUPOS = [
   ['Relatório do dia', ['dnRel'], true],   // 13/11: os números de ontem, os destaques e o parcial de hoje
   ['Precisa de você', ['dnNpsVer', 'dnMsgs', 'dnPapo', 'dnFotos', 'dnRobo'], true],   // 09/12: a satisfação (NPS) com as respostas novas para tratar
-  ['Jogadores', ['dnNoApp', 'dnNatal', 'dnFilas', 'dnRitmo', 'dnJog', 'dnPresente'], true],   // 18/11: quem joga e quem sumiu   // 17/11: presentes
+  ['Jogadores', ['dnNoApp', 'dnRede', 'dnNatal', 'dnFilas', 'dnRitmo', 'dnJog', 'dnPresente'], true],   // 18/11: quem joga e quem sumiu   // 17/11: presentes
   ['Números do jogo', ['dnNum', 'dnQuarta', 'dnTreino'], true],
   ['Crescimento e conversão', ['dnCresc'], true],   // 17/11 (pedido do dono): conversão x novos, curvas de subida e queda   // 13/11: robô que treina toda noite   // 12/11: Quarta dos Amigos e convites   // 03/11: jogadores desde o início, partidas, horários e picos
   ['Dinheiro', ['dnPag', 'dnAssin', 'dnApoiadores', 'dnBurlas', 'dnPatroCard', 'dnAnuncieLink'], false],
@@ -22977,7 +23016,7 @@ try { if ('ResizeObserver' in window && $('#boardWrap')) new ResizeObserver(en =
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && screen === 'game' && G) requestAnimationFrame(() => { try { renderBoard(); } catch (e) {} }); });
 
 // ---- Começo ----
-const APP_BUILD = '3.63.95-f62e845a';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
+const APP_BUILD = '3.63.96-49b16273';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') saveGame(); });
 window.addEventListener('pagehide', saveGame);
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {

@@ -466,3 +466,12 @@ CREATE INDEX IF NOT EXISTS rede_chamados_para ON rede_chamados (para, estado, em
 CREATE INDEX IF NOT EXISTS rede_chamados_de ON rede_chamados (de, em);
 CREATE TABLE IF NOT EXISTS rede_bloq (de TEXT NOT NULL, para TEXT NOT NULL, em INTEGER NOT NULL, PRIMARY KEY (de, para));
 CREATE TABLE IF NOT EXISTS rede_off (aparelho TEXT PRIMARY KEY, em INTEGER NOT NULL);
+
+-- 23/12 (dono: "ver essas amizades se formando"): quantas vezes cada coisa da rede aconteceu no dia. Só a conta, sem quem. As linhas de
+-- 23/12 nascem do que já estava guardado (a 1ª parte entrou no ar às 14h28)
+CREATE TABLE IF NOT EXISTS rede_dia (dia TEXT NOT NULL, tipo TEXT NOT NULL, n INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (dia, tipo));
+INSERT OR IGNORE INTO rede_dia (dia, tipo, n) SELECT '2026-12-23', 'pedido', (SELECT COUNT(*) FROM rede_pedidos) + (SELECT COUNT(*) FROM rede_amigos);
+INSERT OR IGNORE INTO rede_dia (dia, tipo, n) SELECT '2026-12-23', 'amizade', COUNT(*) FROM rede_amigos;
+INSERT OR IGNORE INTO rede_dia (dia, tipo, n) SELECT '2026-12-23', 'chamado', COUNT(*) FROM rede_chamados WHERE tipo = 'mesa';
+INSERT OR IGNORE INTO rede_dia (dia, tipo, n) SELECT '2026-12-23', 'entrou', COUNT(*) FROM rede_chamados WHERE tipo = 'mesa' AND estado = 'aceito';
+INSERT OR IGNORE INTO rede_dia (dia, tipo, n) SELECT '2026-12-23', 'recado', COUNT(*) FROM rede_chamados WHERE tipo = 'recado';

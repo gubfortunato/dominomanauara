@@ -882,6 +882,7 @@ export default {
       if (url.pathname === '/dono/numeros' && req.method === 'GET') return await donoNumeros(req, env, origin, H);   // 03/11
       if (url.pathname === '/dono/crescimento' && req.method === 'GET') return await donoCrescimento(req, env, origin, H, url);   // 17/11: conversão e curvas
       if (url.pathname === '/dono/ritmo' && req.method === 'GET') return await donoRitmo(req, env, origin, H);   // 18/11: quem joga e quem sumiu
+      if (url.pathname === '/dono/rede' && req.method === 'GET') return await rede.donoRede(req, env, origin, H);   // 23/12: as amizades e os chamados
       if (url.pathname === '/dono/burlas' && req.method === 'GET') return await donoBurlas(req, env, origin, H, vigiados);   // 10/11: possíveis burlas dos limites (12/11: e os apelidos em vigia)
       if (url.pathname === '/dono/quarta' && req.method === 'GET') return await donoQuarta(req, env, origin, H);   // 12/11: Quarta dos Amigos e convites
       if (url.pathname === '/dono/vigia/tirar' && req.method === 'POST') return await donoVigiaTirar(req, env, origin, H);   // 12/11: o dono tira da vigia (e desfaz o bloqueio automático)

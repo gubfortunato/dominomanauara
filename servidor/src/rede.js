@@ -28,6 +28,14 @@ const desligou = async (env, ap) => !!(await um(env, 'SELECT 1 AS x FROM rede_of
 const barrados = async (env, x, y) => !!(await um(env, 'SELECT 1 AS x FROM rede_bloq WHERE (de = ?1 AND para = ?2) OR (de = ?2 AND para = ?1) LIMIT 1', x, y));
 const saoAmigos = async (env, x, y) => { const [a, b] = par(x, y); return !!(await um(env, 'SELECT 1 AS x FROM rede_amigos WHERE a = ? AND b = ?', a, b)); };
 
+// 23/12 (dono): a conta do dia, para o administrador ver se a rede funciona. Nunca atrapalha o que a pessoa fez
+const diaDe = t => new Date(t - 4 * 3600000).toISOString().slice(0, 10);
+async function contar(env, tipo, n) {
+  if (n === 0) return;
+  try { await env.DB.prepare('INSERT INTO rede_dia (dia, tipo, n) VALUES (?, ?, ?) ON CONFLICT (dia, tipo) DO UPDATE SET n = n + excluded.n').bind(diaDe(Date.now()), tipo, n || 1).run(); } catch (e) {}
+}
+const mudou = r => (r && r.meta && r.meta.changes) || 0;
+
 // ---------- Quem jogou com quem (mesa.js, no fim da partida inteira até 200) ----------
 export async function anotarEncontros(env, quem) {
   const l = (quem || []).filter(q => q && idOk(q.id) && !q.menor);
@@ -43,6 +51,12 @@ export async function anotarEncontros(env, quem) {
       .bind(x.id, y.id, juntos ? 1 : 0, juntos && x.ganhou ? 1 : 0, !juntos && x.ganhou ? 1 : 0, !juntos && y.ganhou ? 1 : 0, agora));
   }
   await env.DB.batch(st);
+  // a partida juntou amigos? E o chamado aceito virou partida?
+  const ids = l.map(q => q.id), p = ids.map(() => '?').join(',');
+  if (ids.length > 1) {
+    if (await um(env, `SELECT 1 AS x FROM rede_amigos WHERE a IN (${p}) AND b IN (${p}) LIMIT 1`, ...ids, ...ids)) await contar(env, 'juntos');
+    try { await contar(env, 'partida', mudou(await env.DB.prepare(`UPDATE rede_chamados SET estado = 'jogou' WHERE tipo = 'mesa' AND estado = 'aceito' AND em > ? AND de IN (${p}) AND para IN (${p})`).bind(agora - 6 * 3600000, ...ids, ...ids).run())); } catch (e) {}
+  }
 }
 // o encontro dos dois, do ponto de vista de `eu`
 async function encontroDe(env, eu, ele) {
@@ -178,8 +192,9 @@ export async function jogou(req, env, origin, h, url) {
 // ---------- POST /rede/pedir {aparelho, k} ----------
 async function virarAmigos(env, x, y) {
   const [a, b] = par(x, y);
-  await env.DB.batch([env.DB.prepare('INSERT OR IGNORE INTO rede_amigos (a, b, em) VALUES (?, ?, ?)').bind(a, b, Date.now()),
+  const r = await env.DB.batch([env.DB.prepare('INSERT OR IGNORE INTO rede_amigos (a, b, em) VALUES (?, ?, ?)').bind(a, b, Date.now()),
     env.DB.prepare('DELETE FROM rede_pedidos WHERE (de = ?1 AND para = ?2) OR (de = ?2 AND para = ?1)').bind(x, y)]);
+  await contar(env, 'amizade', mudou(r && r[0]));
 }
 async function meuNome(env, ap) { const r = await um(env, 'SELECT COALESCE((SELECT nome FROM jogadores_nome WHERE aparelho = ?1), (SELECT nome FROM rede_gente WHERE aparelho = ?1)) AS nome', ap); return nomeSeguro(r && r.nome); }
 export async function pedir(req, env, origin, h) {
@@ -194,7 +209,7 @@ export async function pedir(req, env, origin, h) {
   // o outro já tinha pedido (mesmo que você tenha dito "agora não" antes): os dois tocaram, viraram amigos
   if (await um(env, 'SELECT 1 AS x FROM rede_pedidos WHERE de = ? AND para = ?', alvo, ap)) {
     await virarAmigos(env, ap, alvo);
-    try { await pushPara(env, alvo, 'rede-sim:' + (await chaveHall(ap)), { titulo: `${await meuNome(env, ap)} aceitou a amizade`, texto: 'Agora vocês podem se chamar para a mesa. Veja em Calçada › Amigos.', url: '/?abrir=rede' }); } catch (e) {}
+    try { await pushPara(env, alvo, 'rede-sim:' + (await chaveHall(ap)), { titulo: `${await meuNome(env, ap)} aceitou a amizade`, texto: 'Agora vocês podem se chamar para a mesa. Veja em Amigos, ao lado do sino.', url: '/?abrir=rede' }); } catch (e) {}
     return h.json({ ok: true, amigo: true }, 200, origin);
   }
   const ja = await um(env, 'SELECT estado, em FROM rede_pedidos WHERE de = ? AND para = ?', ap, alvo), dia = inicioDoDia();
@@ -206,6 +221,7 @@ export async function pedir(req, env, origin, h) {
   await env.DB.batch([
     env.DB.prepare('INSERT OR IGNORE INTO rede_gente (aparelho, k, nome, nv, em) VALUES (?, ?, ?, 1, ?)').bind(ap, await chaveHall(ap), eu, Date.now()),
     env.DB.prepare("INSERT OR IGNORE INTO rede_pedidos (de, para, em, estado) VALUES (?, ?, ?, 'aberto')").bind(ap, alvo, Date.now())]);
+  await contar(env, 'pedido');
   if (hoje < REDE.pushPedido) { try { await pushPara(env, alvo, 'rede-ped:' + (await chaveHall(ap)), { titulo: `${eu} quer ser seu amigo no dominó`, texto: 'Vocês já jogaram na mesma mesa. Toque para responder.', url: '/?abrir=rede' }); } catch (e) {} }
   return h.json({ ok: true, enviado: true }, 201, origin);
 }
@@ -215,10 +231,10 @@ export async function responder(req, env, origin, h) {
   if (nao) return h.json({ erro: nao[0] }, nao[1], origin);
   const de = await acharPorK(env, b.k), p = de && await um(env, 'SELECT estado FROM rede_pedidos WHERE de = ? AND para = ?', de, b.aparelho);
   if (!p) return h.json({ erro: 'nao-achei' }, 404, origin);
-  if (!b.aceitar) { await env.DB.prepare("UPDATE rede_pedidos SET estado = 'nao', em = ? WHERE de = ? AND para = ?").bind(Date.now(), de, b.aparelho).run(); return h.json({ ok: true, amigo: false }, 200, origin); }
+  if (!b.aceitar) { await env.DB.prepare("UPDATE rede_pedidos SET estado = 'nao', em = ? WHERE de = ? AND para = ?").bind(Date.now(), de, b.aparelho).run(); await contar(env, 'nao'); return h.json({ ok: true, amigo: false }, 200, origin); }
   if (await bloqueado(env, de) || await barrados(env, de, b.aparelho)) return h.json({ erro: 'nao-achei' }, 404, origin);
   await virarAmigos(env, b.aparelho, de);
-  try { await pushPara(env, de, 'rede-sim:' + (await chaveHall(b.aparelho)), { titulo: `${await meuNome(env, b.aparelho)} aceitou a amizade`, texto: 'Agora vocês podem se chamar para a mesa. Veja em Calçada › Amigos.', url: '/?abrir=rede' }); } catch (e) {}
+  try { await pushPara(env, de, 'rede-sim:' + (await chaveHall(b.aparelho)), { titulo: `${await meuNome(env, b.aparelho)} aceitou a amizade`, texto: 'Agora vocês podem se chamar para a mesa. Veja em Amigos, ao lado do sino.', url: '/?abrir=rede' }); } catch (e) {}
   return h.json({ ok: true, amigo: true }, 200, origin);
 }
 // POST /rede/desfazer {aparelho, k}
@@ -227,7 +243,7 @@ export async function desfazer(req, env, origin, h) {
   if (nao) return h.json({ erro: nao[0] }, nao[1], origin);
   const alvo = await acharPorK(env, b.k); if (!alvo) return h.json({ erro: 'nao-achei' }, 404, origin);
   const [x, y] = par(b.aparelho, alvo);
-  await env.DB.prepare('DELETE FROM rede_amigos WHERE a = ? AND b = ?').bind(x, y).run();
+  await contar(env, 'desfez', mudou(await env.DB.prepare('DELETE FROM rede_amigos WHERE a = ? AND b = ?').bind(x, y).run()));
   return h.json({ ok: true }, 200, origin);
 }
 // POST /rede/bloquear {aparelho, k, tirar?, motivo?} — bloquear desfaz a amizade e fecha os pedidos; com motivo, também denuncia ao administrador
@@ -243,6 +259,7 @@ export async function bloquear(req, env, origin, h) {
     env.DB.prepare('DELETE FROM rede_amigos WHERE a = ? AND b = ?').bind(x, y),
     env.DB.prepare('DELETE FROM rede_pedidos WHERE (de = ?1 AND para = ?2) OR (de = ?2 AND para = ?1)').bind(ap, alvo),
     env.DB.prepare("UPDATE rede_chamados SET estado = 'cancelado' WHERE ((de = ?1 AND para = ?2) OR (de = ?2 AND para = ?1)) AND estado = 'aberto'").bind(ap, alvo)]);
+  await contar(env, 'bloqueou');
   const m = MOTIVOS[b.motivo];
   if (m && await conta(env, 'SELECT COUNT(*) AS n FROM mensagens WHERE marca = ? AND criado_em > ?', 'rede:' + await chaveHall(ap), agora - DIA) < 5) {
     await env.DB.prepare("INSERT INTO mensagens (criado_em, tipo, texto, nome, contato, versao, aparelho, marca, status) VALUES (?, 'problema', ?, ?, '', '', '', ?, 'novo')")
@@ -275,6 +292,7 @@ export async function chamar(req, env, origin, h) {
   }
   const r = await env.DB.prepare("INSERT INTO rede_chamados (de, para, tipo, mesa, frase, em, estado) VALUES (?, ?, ?, ?, ?, ?, 'aberto')").bind(ap, alvo, recado ? 'recado' : 'mesa', recado ? null : String(b.mesa), recado ? frase : null, agora).run();
   const id = r && r.meta && r.meta.last_row_id, eu = await meuNome(env, ap);
+  await contar(env, recado ? 'recado' : 'chamado');
   let avisos = 0;
   try { avisos = await pushPara(env, alvo, 'rede-ch:' + id, recado ? { titulo: `${eu} mandou um recado`, texto: FRASES[frase], url: '/?abrir=rede' } : { titulo: `${eu} te chamou para a mesa`, texto: 'A mesa está aberta esperando você. Toque para entrar.', url: '/?abrir=rede' }); } catch (e) {}
   const p = await um(env, 'SELECT visto_em FROM presenca WHERE aparelho = ?', alvo);
@@ -288,6 +306,7 @@ export async function visto(req, env, origin, h) {
   if (!c) return h.json({ erro: 'nao-achei' }, 404, origin);
   if (c.tipo === 'mesa' && b.entrar && (c.estado !== 'aberto' || c.em + REDE.chamadoVale < Date.now())) return h.json({ erro: 'venceu' }, 409, origin);
   await env.DB.prepare('UPDATE rede_chamados SET estado = ? WHERE id = ?').bind(c.tipo === 'mesa' ? (b.entrar ? 'aceito' : 'recusado') : 'lido', c.id).run();
+  if (c.tipo === 'mesa' && c.estado === 'aberto') await contar(env, b.entrar ? 'entrou' : 'agoranao');
   return h.json({ ok: true, mesa: b.entrar ? c.mesa : null }, 200, origin);
 }
 // GET /rede/chamado?aparelho=&id= — quem chamou acompanha a resposta
@@ -326,8 +345,29 @@ export async function levarRede(env, de, para) {
   for (const c of ['de', 'para']) for (const t of ['rede_pedidos', 'rede_bloq']) await tenta(() => env.DB.prepare(`UPDATE OR IGNORE ${t} SET ${c} = ? WHERE ${c} = ?`).bind(para, de).run());
   await tenta(() => env.DB.prepare('INSERT OR IGNORE INTO rede_off (aparelho, em) SELECT ?, em FROM rede_off WHERE aparelho = ?').bind(para, de).run());
 }
+// ---------- GET /dono/rede — o administrador vê se a rede está funcionando ----------
+// A conta por dia não diz quem. A lista do que acabou de acontecer mostra os apelidos das amizades e dos chamados (os 7 dias guardados);
+// o recado, a recusa e o bloqueio ficam só na conta
+export async function donoRede(req, env, origin, h) {
+  if (!(await h.ehDono(req, env))) return h.json({ erro: 'nao-autorizado' }, 401, origin);
+  const agora = Date.now(), hoje = diaDe(agora), d7 = diaDe(agora - 6 * DIA), d30 = diaDe(agora - 29 * DIA), conta3 = {};
+  for (const r of await todos(env, 'SELECT tipo, SUM(CASE WHEN dia = ?1 THEN n ELSE 0 END) AS hoje, SUM(CASE WHEN dia >= ?2 THEN n ELSE 0 END) AS d7, SUM(n) AS d30 FROM rede_dia WHERE dia >= ?3 GROUP BY tipo', hoje, d7, d30)) conta3[r.tipo] = [r.hoje, r.d7, r.d30];
+  const fora = "aparelho NOT LIKE 'teste-%' AND aparelho NOT IN (SELECT aparelho FROM dono_aparelhos)";
+  const n = await um(env, `SELECT (SELECT COUNT(*) FROM rede_amigos) AS amizades, (SELECT COUNT(*) FROM rede_pedidos WHERE estado = 'aberto') AS esperando,
+    (SELECT COUNT(*) FROM jogadores WHERE ultimo > ?1 AND ${fora}) AS ativos,
+    (SELECT COUNT(*) FROM jogadores WHERE ultimo > ?1 AND ${fora} AND aparelho IN (SELECT a FROM rede_amigos UNION SELECT b FROM rede_amigos)) AS com_amigo,
+    (SELECT COUNT(*) FROM rede_off) AS desligados`, agora - 7 * DIA);
+  const nome = "(SELECT COALESCE((SELECT nome FROM jogadores_nome WHERE aparelho = X), (SELECT nome FROM rede_gente WHERE aparelho = X)))", nm = c => nome.split('X').join(c);
+  const am = await todos(env, `SELECT 'amizade' AS tipo, em, ${nm('f.a')} AS a, ${nm('f.b')} AS b, NULL AS estado FROM rede_amigos f WHERE em > ? ORDER BY em DESC LIMIT 40`, agora - 7 * DIA);
+  const pe = await todos(env, `SELECT 'pedido' AS tipo, em, ${nm('q.de')} AS a, ${nm('q.para')} AS b, NULL AS estado FROM rede_pedidos q WHERE estado = 'aberto' AND em > ? ORDER BY em DESC LIMIT 40`, agora - 7 * DIA);
+  const ch = await todos(env, `SELECT 'chamado' AS tipo, em, ${nm('c.de')} AS a, ${nm('c.para')} AS b, estado FROM rede_chamados c WHERE tipo = 'mesa' AND em > ? ORDER BY em DESC LIMIT 40`, agora - 7 * DIA);
+  const ev = am.concat(pe, ch).sort((x, y) => y.em - x.em).slice(0, 40).map(x => ({ t: x.tipo, em: x.em, a: nomeSeguro(x.a), b: nomeSeguro(x.b), e: x.tipo === 'chamado' ? x.estado === 'aberto' && x.em + REDE.chamadoVale < agora ? 'vencido' : x.estado : undefined }));
+  return h.json({ conta: conta3, amizades: (n && n.amizades) || 0, esperando: (n && n.esperando) || 0, ativos: (n && n.ativos) || 0, comAmigo: (n && n.com_amigo) || 0, desligados: (n && n.desligados) || 0, ev }, 200, origin);
+}
+
 export async function limparRede(env) {
   const agora = Date.now();
+  try { await env.DB.prepare('DELETE FROM rede_dia WHERE dia < ?').bind(diaDe(agora - 400 * DIA)).run(); } catch (e) {}
   for (const [sql, v] of [['DELETE FROM rede_chamados WHERE em < ?', agora - 7 * DIA], ['DELETE FROM rede_pedidos WHERE em < ?', agora - REDE.recusaVale],
     ['DELETE FROM rede_encontros WHERE em < ? AND NOT EXISTS (SELECT 1 FROM rede_amigos f WHERE f.a = rede_encontros.a AND f.b = rede_encontros.b)', agora - REDE.guardaEncontro]])
     { try { await env.DB.prepare(sql).bind(v).run(); } catch (e) {} }
