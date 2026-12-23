@@ -6719,6 +6719,7 @@ const TURMA = 'a turma do bairro';
 // ---- Versões ----
 // A cada publicação: acrescente a nova versão no topo. O build usa este número e o celular de todo mundo se atualiza sozinho.
 const NOVIDADES = [
+  { v: '3.63.69', data: '22/12/2026', itens: ['Intervalo da Facul: o relógio e os livros aparecem em toda mesa que você assiste, na partida até 100 ou até 200. Antes, o relógio sumia quando os nomes das duplas apareciam no placar.'] },
   { v: '3.63.68', data: '22/12/2026', itens: ['Entrada: a mesa com os avatares, o botão, as pedras e a frase ficam um pouco mais para cima.'] },
   { v: '3.63.67', data: '22/12/2026', itens: ['Calçada: título "Mesas abertas" em cima da lista de mesas.'] },
   { v: '3.63.66', data: '22/12/2026', itens: ['Reagir: frase nova, "Né mentira não".'] },
@@ -21532,7 +21533,7 @@ function render() {
   $('#sL').textContent = G.score[L]; $('#sR').textContent = G.score[R];
   $('#bL').style.width = Math.min(100, G.score[L] / alvoDe(G) * 100) + '%';
   $('#bR').style.width = Math.min(100, G.score[R] / alvoDe(G) * 100) + '%';
-  $('#ptLbl').textContent = `${G.intervalo && G.intervalo !== 'quinta' ? '📚 ' : ''}Partida ${G.partida} · até ${alvoDe(G)}`;   // 01/12: a partida do intervalo
+  $('#ptLbl').textContent = `${(G.intervalo && G.intervalo !== 'quinta') || ivAgora() === 'agora' ? '📚 ' : ''}Partida ${G.partida} · até ${alvoDe(G)}`;   // 01/12: a partida do intervalo
   $('#srLbl').textContent = `${G.series[L]} × ${G.series[R]}`;
   try { gizSerie(); } catch (e) {}   // 25/11: os risquinhos de giz da Quarta (desenho fixo, como no cartão da Calçada)
   for (const pos of [1, 2, 3]) {
@@ -22405,7 +22406,7 @@ try { if ('ResizeObserver' in window && $('#boardWrap')) new ResizeObserver(en =
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && screen === 'game' && G) requestAnimationFrame(() => { try { renderBoard(); } catch (e) {} }); });
 
 // ---- Começo ----
-const APP_BUILD = '3.63.68-b5ab9478';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
+const APP_BUILD = '3.63.69-0a6fb340';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') saveGame(); });
 window.addEventListener('pagehide', saveGame);
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
@@ -23815,14 +23816,16 @@ function relogioLugar() {
   const texto = el => { if (!el || el.offsetParent === null || getComputedStyle(el).visibility === 'hidden') return null; const r = document.createRange(); r.selectNodeContents(el); const b = r.getBoundingClientRect(); return b.width ? b : el.getBoundingClientRect(); };
   const caixa = els => els.map(texto).filter(Boolean).reduce((a, b) => a ? { left: Math.min(a.left, b.left), right: Math.max(a.right, b.right) } : { left: b.left, right: b.right }, null);
   const mb = $('#menuBtn'), mr = mb && mb.offsetParent !== null ? mb.getBoundingClientRect() : null;   // o botão inteiro (a pílula), não só o texto
-  const L = caixa([$('#tL'), $('#sL')]), M0 = caixa([$('#ptLbl'), $('#srLbl'), mb]), M = M0 && mr ? { left: Math.min(M0.left, mr.left), right: Math.max(M0.right, mr.right) } : M0, Rr = caixa([$('#tR'), $('#sR')]), H = h.getBoundingClientRect();
+  const duo = $('#tL').classList.contains('tl-duo') || $('#tR').classList.contains('tl-duo');   // 22/12: assistindo, os nomes das duplas ficam em cima do número
+  const L = caixa(duo ? [$('#sL')] : [$('#tL'), $('#sL')]), M0 = caixa([$('#ptLbl'), $('#srLbl'), mb]), M = M0 && mr ? { left: Math.min(M0.left, mr.left), right: Math.max(M0.right, mr.right) } : M0, Rr = caixa(duo ? [$('#sR')] : [$('#tR'), $('#sR')]), H = h.getBoundingClientRect();
   if (!L || !M || !Rr) { n.classList.remove('no-lugar'); return; }
   const n3 = el => { const b = texto(el); if (!b) return null; const c = getComputedStyle(el), x = (enfeiteNoPlacar.cx = enfeiteNoPlacar.cx || document.createElement('canvas').getContext('2d')); x.font = `${c.fontWeight} ${c.fontSize} ${c.fontFamily}`; return { b, w: x.measureText(alvoDe(G) <= 100 ? '00' : '200').width }; }, e3 = n3($('#sL')), d3 = n3($('#sR'));
   if (e3) L.right = Math.max(L.right, e3.b.left + e3.w); if (d3) Rr.left = Math.min(Rr.left, d3.b.right - d3.w);
   const [e, d] = [{ a: L.right, b: M.left }, { a: M.right, b: Rr.left }].map(x => ({ ...x, w: x.b - x.a })), min = n.classList.contains('no-lugar') ? 20 : 26, v = e.w - 12 >= min ? e : d;   // o lado de sempre; no fim da partida, só encolhe
-  const w = Math.floor(Math.min(42, v.w - 12, H.bottom - H.top - 6));
+  const N = duo ? $('#sL').getBoundingClientRect() : null;
+  const w = Math.floor(Math.min(N ? 38 : 42, v.w - 12, (N ? N.height + 4 : H.bottom - H.top - 6)));
   if (w < min) { n.classList.remove('no-lugar'); return; }
-  Object.assign(n.style, { width: w + 'px', left: Math.round((v.a + v.b) / 2 - H.left) + 'px' });
+  Object.assign(n.style, { width: w + 'px', left: Math.round((v.a + v.b) / 2 - H.left) + 'px', top: N ? Math.round((N.top + N.bottom) / 2 - H.top) + 'px' : '' });
   n.classList.add('no-lugar');
 }
 addEventListener('resize', () => { try { relogioLugar(); } catch (e) {} });
