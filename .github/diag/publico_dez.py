@@ -19,7 +19,7 @@ def z(t,sql): add(t, q(sql)); time.sleep(4)
 # 23/12 (pedido do dono): impulsionamento do Reels, 23 a 27/12. Só SELECT, só totais por dia
 INI = 1797393600000   # 16/12/2026 0h em Manaus
 D = "date((j.primeiro - 14400000) / 1000, 'unixepoch')"
-JN = f"j.primeiro >= {INI} AND j.semente = 0 AND " + FORA.replace('aparelho', 'j.aparelho', 1)
+JN = f"j.primeiro >= {INI} AND j.semente = 0 AND " + "j.aparelho NOT LIKE 'teste-%' AND j.aparelho NOT IN (SELECT da.aparelho FROM dono_aparelhos da)"
 z('novos', f"SELECT {D} AS dia, COUNT(*) AS novos, SUM(((j.primeiro - 14400000) % 86400000) < 75600000) AS ate21h, SUM(j.jogou > 0) AS jogaram_mao, SUM(j.partidas > 0) AS terminaram_partida FROM jogadores j WHERE {JN} GROUP BY dia ORDER BY dia")
 z('vendas_de_novos', f"SELECT {D} AS dia_da_chegada, COUNT(DISTINCT p.aparelho) AS viraram_socio, COUNT(*) AS pagamentos, ROUND(SUM(p.valor), 2) AS valor FROM jogadores j JOIN pedidos p ON p.aparelho = j.aparelho WHERE {JN} AND p.status = 'pago' AND p.pago_em >= j.primeiro GROUP BY dia_da_chegada ORDER BY dia_da_chegada")
 z('presente_natal_em_novos', f"SELECT {D} AS dia, n.via AS via, COUNT(*) AS n FROM jogadores j JOIN natal_presente n ON n.aparelho = j.aparelho WHERE {JN} GROUP BY dia, via ORDER BY dia")
