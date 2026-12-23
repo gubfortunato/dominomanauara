@@ -16,10 +16,10 @@ M = "date((%s - 14400000) / 1000, 'unixepoch')"
 P = M % 'pago_em'
 FORA = "aparelho NOT LIKE 'teste-%' AND aparelho NOT IN (SELECT aparelho FROM dono_aparelhos)"
 def z(t,sql): add(t, q(sql)); time.sleep(4)
-# 23/12: conferir a conta por dia da rede (3.63.96). So contas, sem apelido nem aparelho. So SELECT
-z('conta do dia', "SELECT dia, tipo, n FROM rede_dia ORDER BY dia, tipo")
-z('guardado', "SELECT (SELECT COUNT(*) FROM rede_gente) AS gente, (SELECT COUNT(*) FROM rede_encontros) AS pares, (SELECT COUNT(*) FROM rede_amigos) AS amizades, (SELECT COUNT(*) FROM rede_pedidos WHERE estado = 'aberto') AS esperando, (SELECT COUNT(*) FROM rede_pedidos WHERE estado = 'nao') AS nao, (SELECT COUNT(*) FROM rede_chamados WHERE tipo = 'mesa') AS chamados, (SELECT COUNT(*) FROM rede_chamados WHERE tipo = 'recado') AS recados, (SELECT COUNT(*) FROM rede_off) AS desligados")
+# 23/12: conferir a rede depois da 3.63.98 (chamado com o jogo fechado). So contas, sem apelido nem aparelho. So SELECT
+z('conta do dia', "SELECT tipo, n FROM rede_dia WHERE dia = '2026-12-23' ORDER BY tipo")
 z('chamados por estado', "SELECT tipo, estado, COUNT(*) AS n FROM rede_chamados GROUP BY tipo, estado")
-z('ativos', f"SELECT (SELECT COUNT(*) FROM jogadores WHERE ultimo > {A-7*86400000} AND {FORA}) AS ativos, (SELECT COUNT(*) FROM jogadores WHERE ultimo > {A-7*86400000} AND {FORA} AND aparelho IN (SELECT a FROM rede_amigos UNION SELECT b FROM rede_amigos)) AS com_amigo")
-add('painel sem chave', [pega('https://api.gubfort.workers.dev/dono/rede')])
+z('guardado', "SELECT (SELECT COUNT(*) FROM rede_gente) AS gente, (SELECT COUNT(*) FROM rede_encontros) AS pares, (SELECT COUNT(*) FROM rede_amigos) AS amizades, (SELECT COUNT(*) FROM rede_pedidos WHERE estado = 'aberto') AS esperando")
+z('consulta nova dos amigos', "SELECT COUNT(*) AS aparelhos_com_amigo, SUM(avisa) AS com_avisos FROM (SELECT g.ap, EXISTS (SELECT 1 FROM avisos_id i JOIN avisos v ON v.endpoint = i.endpoint WHERE i.aparelho = g.ap) AS avisa FROM (SELECT a AS ap FROM rede_amigos UNION SELECT b FROM rede_amigos) g)")
+add('versao no ar', [pega('https://dominomanauara.com.br/versao.txt')])
 open(OUT, 'a', encoding='utf-8').write('\n'.join(L) + '\n')
