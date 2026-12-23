@@ -1,6 +1,6 @@
 // Dominó Manauara: guarda o jogo no celular para abrir rápido e funcionar sem internet.
 // Ao publicar uma versão nova, troque o número abaixo para os celulares baixarem tudo de novo.
-const CACHE = 'dominomanauara-3.63.88-c49ca332';
+const CACHE = 'dominomanauara-3.63.89-22327be4';
 const FILES = [
   './',
   './index.html',
@@ -19,6 +19,21 @@ const FILES = [
 // muda quando a imagem muda, então elas ficam guardadas numa caixa própria que passa de uma versão para outra (não baixa de novo)
 const ARTE = 'dmz-arte-1';
 const ARTE_FILES = [
+  './arte/av-s-palco-cd9763d6.webp',
+  './arte/av-s-palafitas-299ef256.webp',
+  './arte/av-s-arena-6e38c399.webp',
+  './arte/av-s-musa-929fc196.webp',
+  './arte/av-s-manaos-89f269cb.webp',
+  './arte/av-s-skylinenoite-d2356988.webp',
+  './arte/av-s-palacio-4a099e4c.webp',
+  './arte/av-s-praca-bc17f566.webp',
+  './arte/av-s-barco-72ff0349.webp',
+  './arte/av-s-centro-8640f96b.webp',
+  './arte/av-s-relogio-22adc37c.webp',
+  './arte/av-s-catedral-bbc8506c.webp',
+  './arte/av-s-anavilhanas-e790150b.webp',
+  './arte/av-s-cachoeira-2db5f65e.webp',
+  './arte/av-s-palacete-c45f97fa.webp',
   './arte/m-amazonas-736ca3b1df.webp',
   './arte/cq-galo1-e3958d33.webp',
   './arte/cq-vit5-3eca93bf.webp',

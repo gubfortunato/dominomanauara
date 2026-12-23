@@ -1981,7 +1981,8 @@ a.tm-zap.secondary{color:var(--ink)}
 .ap-ir{width:100%;padding:13px 14px;border-radius:12px;border:1px solid rgba(239,226,204,.35);background:rgba(243,192,99,.14);color:var(--wood-ink);font:inherit;font-size:17px;font-weight:800;cursor:pointer}
 #apoioVals:has(.ap-ir){display:block}
 /* Avatares do plano no perfil */
-.avbtn.premium .face{position:relative}
+.avbtn.premium .face,.avbtn.montado .face{position:relative;overflow:visible}
+.avbtn.premium .face img,.avbtn.montado .face img{border-radius:50%}/* 23/12: o selo inteiro, sem corte */
 .av-star{position:absolute;right:-2px;top:-2px;z-index:1;font-style:normal;font-size:16px;color:#f0b45e;text-shadow:0 1px 2px rgba(0,0,0,.5)}
 .avbtn.trancado img{filter:saturate(.6);opacity:.7}
 /* Selo de apoiador */
@@ -2186,6 +2187,7 @@ html[data-mesa="ponte"] .table.wood{--wood-1:#2a110b;--wood-2:#1a0c0a;--wood-edg
 /* Perfil: exclusivos separados e com cadeado */
 .av-sec{grid-column:1/-1;margin:8px 0 0;font-size:14px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
 .avbtn.trancado img{filter:grayscale(.55);opacity:.55}
+.avbtn.premium.trancado img{filter:saturate(.85);opacity:.88}
 .av-lock{position:absolute;right:-2px;top:-2px;z-index:1;display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:#2a1a08;color:#f0b45e;box-shadow:0 1px 3px rgba(0,0,0,.4)}
 .av-lock svg{width:13px;height:13px}
 
@@ -6771,6 +6773,7 @@ const TURMA = 'a turma do bairro';
 // ---- Versões ----
 // A cada publicação: acrescente a nova versão no topo. O build usa este número e o celular de todo mundo se atualiza sozinho.
 const NOVIDADES = [
+  { v: '3.63.89', data: '23/12/2026', itens: ['Avatares de sócio novos, cada um num lugar de Manaus: Teatro, Arena, palafitas, barco, Centro e outros.', 'Sócio de coração agora tem 5 avatares.', 'Selo inteiro nos avatares e boné com desenho novo.'] },
   { v: '3.63.88', data: '23/12/2026', itens: ['Mesa nova: Amazonas, com os rios Negro e Solimões e as 62 estrelas do estado'] },
   { v: '3.63.87', data: '23/12/2026', itens: ['Conquistas: 30 medalhas novas, com aro de madeira, prata e ouro. São 10 conquistas a mais, e os fundos de Manaus são os prêmios.', 'Estante: taças novas, uma para cada feito.', 'Ícone novo na aba do navegador. Na Ajuda, como trocar o ícone antigo na tela do celular.'] },
   { v: '3.63.86', data: '23/12/2026', itens: ['A partir de 25/12: um convite para seguir o Dominó Manauara no Instagram, uma vez só.'] },
@@ -7410,8 +7413,8 @@ const TINGIDO = new Set([TINTA.nevou, TINTA.azul, TINTA.rosa, TINTA.roxo, TINTA.
 // fundo do avatar: cor lisa, desenho especial (FUNDO_SVG) ou degradê "g:#cor1:#cor2"
 // 23/12 (dono): fundos e acessórios de Manaus para o avatar (ilustrações dele no Gemini). Cada peça é um arquivo pequeno, buscado só
 // quando um avatar usa; até chegar (ou sem internet), o avatar aparece com a cor lisa e troca sozinho assim que a peça chega
-const AV_ARQ = {"f-floresta": "arte/av-f-floresta-fc716ff9.webp", "f-teatro": "arte/av-f-teatro-0aa207b4.webp", "f-ponte": "arte/av-f-ponte-3f68c022.webp", "f-pontanegra": "arte/av-f-pontanegra-91fb4d36.webp", "f-mercado": "arte/av-f-mercado-dcf5ee58.webp", "f-porto": "arte/av-f-porto-ac7bf74e.webp", "f-encontro": "arte/av-f-encontro-68c7611c.webp", "f-regia": "arte/av-f-regia-79e0c100.webp", "f-igapo": "arte/av-f-igapo-2d159ef9.webp", "f-flutuante": "arte/av-f-flutuante-567cb13e.webp", "f-noite": "arte/av-f-noite-c23aceff.webp", "araraazul": "arte/av-araraazul-fb2b729f.webp", "tucano": "arte/av-tucano-14025e5d.webp", "sauim": "arte/av-sauim-ccb780e4.webp", "paneiro": "arte/av-paneiro-0fd054d7.webp", "remo": "arte/av-remo-55828c36.webp", "leque": "arte/av-leque-8da5371f.webp", "chapeu": "arte/av-chapeu-f49959c4.webp", "brincoE": "arte/av-brincoE-4bd2fbc2.webp", "brincoD": "arte/av-brincoD-989ac181.webp", "tacaca": "arte/av-tacaca-7ffbe779.webp", "tapioca": "arte/av-tapioca-1a453416.webp", "xcaboquinho": "arte/av-xcaboquinho-50e3583e.webp", "cupuacu": "arte/av-cupuacu-71e1b53d.webp", "tambaqui": "arte/av-tambaqui-646bda61.webp", "jaraqui": "arte/av-jaraqui-a2787f93.webp", "kikao": "arte/av-kikao-9190b06f.webp", "pirarucu": "arte/av-pirarucu-4cd42fb7.webp", "guarana": "arte/av-guarana-8fd92047.webp", "tapereba": "arte/av-tapereba-9677ce20.webp", "acaicuia": "arte/av-acaicuia-3d11314e.webp", "sorvete": "arte/av-sorvete-1c405360.webp", "trofeu": "arte/av-trofeu-4e6be919.webp", "arara": "arte/av-arara-1b73be96.webp", "violao": "arte/av-violao-5edbe7c1.webp", "bolo": "arte/av-bolo-f222fdbb.webp", "bodo": "arte/av-bodo-7e75012f.webp", "ovinha": "arte/av-ovinha-107d6dec.webp", "pedra": "arte/av-pedra-b9a9d9f9.webp"};
-const AV_FUNDO = {"floresta": [100, 0.0, 0.0, "#5e6240"], "teatro": [118, -15.0, -11.0, "#a78576"], "ponte": [125, -2.5, -10.5, "#353e5a"], "pontanegra": [100, 0, 0, "#a58c6f"], "mercado": [110, -5.0, -1.0, "#b0947a"], "porto": [108, -4.0, -1.0, "#8a9a99"], "encontro": [116, -8.0, -2.0, "#a08b69"], "regia": [105, -2.5, -0.5, "#4d5d4a"], "igapo": [100, 0.0, 0.0, "#69725c"], "flutuante": [124, -1.0, -6.0, "#889996"], "noite": [100, 0.0, 0.0, "#24364a"]};   // largura, x, y e a cor lisa
+const AV_ARQ = {"f-spalco": "arte/av-s-palco-cd9763d6.webp", "f-spalafitas": "arte/av-s-palafitas-299ef256.webp", "f-sarena": "arte/av-s-arena-6e38c399.webp", "f-smusa": "arte/av-s-musa-929fc196.webp", "f-smanaos": "arte/av-s-manaos-89f269cb.webp", "f-sskylinenoite": "arte/av-s-skylinenoite-d2356988.webp", "f-spalacio": "arte/av-s-palacio-4a099e4c.webp", "f-spraca": "arte/av-s-praca-bc17f566.webp", "f-sbarco": "arte/av-s-barco-72ff0349.webp", "f-scentro": "arte/av-s-centro-8640f96b.webp", "f-srelogio": "arte/av-s-relogio-22adc37c.webp", "f-scatedral": "arte/av-s-catedral-bbc8506c.webp", "f-sanavilhanas": "arte/av-s-anavilhanas-e790150b.webp", "f-scachoeira": "arte/av-s-cachoeira-2db5f65e.webp", "f-spalacete": "arte/av-s-palacete-c45f97fa.webp", "f-floresta": "arte/av-f-floresta-fc716ff9.webp", "f-teatro": "arte/av-f-teatro-0aa207b4.webp", "f-ponte": "arte/av-f-ponte-3f68c022.webp", "f-pontanegra": "arte/av-f-pontanegra-91fb4d36.webp", "f-mercado": "arte/av-f-mercado-dcf5ee58.webp", "f-porto": "arte/av-f-porto-ac7bf74e.webp", "f-encontro": "arte/av-f-encontro-68c7611c.webp", "f-regia": "arte/av-f-regia-79e0c100.webp", "f-igapo": "arte/av-f-igapo-2d159ef9.webp", "f-flutuante": "arte/av-f-flutuante-567cb13e.webp", "f-noite": "arte/av-f-noite-c23aceff.webp", "araraazul": "arte/av-araraazul-fb2b729f.webp", "tucano": "arte/av-tucano-14025e5d.webp", "sauim": "arte/av-sauim-ccb780e4.webp", "paneiro": "arte/av-paneiro-0fd054d7.webp", "remo": "arte/av-remo-55828c36.webp", "leque": "arte/av-leque-8da5371f.webp", "chapeu": "arte/av-chapeu-f49959c4.webp", "brincoE": "arte/av-brincoE-4bd2fbc2.webp", "brincoD": "arte/av-brincoD-989ac181.webp", "tacaca": "arte/av-tacaca-7ffbe779.webp", "tapioca": "arte/av-tapioca-1a453416.webp", "xcaboquinho": "arte/av-xcaboquinho-50e3583e.webp", "cupuacu": "arte/av-cupuacu-71e1b53d.webp", "tambaqui": "arte/av-tambaqui-646bda61.webp", "jaraqui": "arte/av-jaraqui-a2787f93.webp", "kikao": "arte/av-kikao-9190b06f.webp", "pirarucu": "arte/av-pirarucu-4cd42fb7.webp", "guarana": "arte/av-guarana-8fd92047.webp", "tapereba": "arte/av-tapereba-9677ce20.webp", "acaicuia": "arte/av-acaicuia-3d11314e.webp", "sorvete": "arte/av-sorvete-1c405360.webp", "trofeu": "arte/av-trofeu-4e6be919.webp", "arara": "arte/av-arara-1b73be96.webp", "violao": "arte/av-violao-5edbe7c1.webp", "bolo": "arte/av-bolo-f222fdbb.webp", "bodo": "arte/av-bodo-7e75012f.webp", "ovinha": "arte/av-ovinha-107d6dec.webp", "pedra": "arte/av-pedra-b9a9d9f9.webp"};
+const AV_FUNDO = {"spalco": [100, 0, 0, "#724729"], "spalafitas": [100, 0, 0, "#77583c"], "sarena": [100, 0, 0, "#655a54"], "smusa": [100, 0, 0, "#6a6c59"], "smanaos": [100, 0, 0, "#766143"], "sskylinenoite": [100, 0, 0, "#4d575c"], "spalacio": [100, 0, 0, "#978767"], "spraca": [100, 0, 0, "#aba597"], "sbarco": [100, 0, 0, "#868b8d"], "scentro": [100, 0, 0, "#899388"], "srelogio": [100, 0, 0, "#948063"], "scatedral": [100, 0, 0, "#976746"], "sanavilhanas": [100, 0, 0, "#72543c"], "scachoeira": [100, 0, 0, "#534a39"], "spalacete": [100, 0, 0, "#9c8065"], "floresta": [100, 0.0, 0.0, "#5e6240"], "teatro": [118, -15.0, -11.0, "#a78576"], "ponte": [125, -2.5, -10.5, "#353e5a"], "pontanegra": [100, 0, 0, "#a58c6f"], "mercado": [110, -5.0, -1.0, "#b0947a"], "porto": [108, -4.0, -1.0, "#8a9a99"], "encontro": [116, -8.0, -2.0, "#a08b69"], "regia": [105, -2.5, -0.5, "#4d5d4a"], "igapo": [100, 0.0, 0.0, "#69725c"], "flutuante": [124, -1.0, -6.0, "#889996"], "noite": [100, 0.0, 0.0, "#24364a"]};   // largura, x, y e a cor lisa
 const AV_OBJ = {"araraazul": [61, 45, 30, 50], "tucano": [62.5, 55, 36, 36], "sauim": [61, 47, 36, 42], "paneiro": [55, 65, 31, 30], "remo": [61, 50, 35, 37], "leque": [58, 60, 30, 34], "tacaca": [51.5, 65.5, 35.1, 31.0], "tapioca": [51.0, 67.2, 36.0, 27.6], "xcaboquinho": [51.0, 67.2, 36.0, 27.6], "cupuacu": [51.1, 65.5, 35.8, 31.0], "tambaqui": [51.0, 66.8, 36.0, 28.4], "jaraqui": [50.0, 63.1, 34.0, 30.7], "kikao": [51.0, 66.7, 36.0, 28.5], "pirarucu": [51.0, 67.6, 36.0, 26.8], "guarana": [55.3, 62.5, 29.4, 32.0], "tapereba": [56.9, 61.5, 25.2, 32.0], "acaicuia": [52.4, 65.5, 33.2, 31.0], "sorvete": [62.2, 59.0, 17.6, 33.0], "trofeu": [58.8, 59.3, 21.5, 33.0], "arara": [60.8, 46.3, 31.5, 49.5], "violao": [55.1, 62.0, 31.8, 36.0], "bolo": [52.0, 62.7, 33.0, 31.7], "bodo": [51.0, 66.2, 36.0, 29.5], "ovinha": [51.6, 65.5, 34.9, 31.0], "pedra": [61.4, 61.5, 19.2, 32.0]};
 const avDados = {}, avBusca = {}, avPend = new Map(); let avFaltou = 0, avVez = 0;
 function avPeca(n) {
@@ -7494,7 +7497,7 @@ function avatarSVG(a) {
     case 'bone': {
       const cc = a.cap || '#c0392b', cd = shade(cc, -0.28);
       hair = sides(38);
-      top = `<path d="M32 37C32 23 40 18 50 18S68 23 68 37Z" fill="${cc}"/><path d="M29 36.5Q50 41.5 71 36.5L72 40Q50 47 28 40Z" fill="${cd}"/><circle cx="50" cy="18.6" r="1.8" fill="${cd}"/>`; break;
+      top = `<path d="M32.4 37.5C32 23 40 17.6 50 17.6S68 23 67.6 37.5Z" fill="${cc}"/><path d="M50 18V33M41.5 20.4Q44.6 26 44.2 33.4M58.5 20.4Q55.4 26 55.8 33.4" stroke="${cd}" stroke-width=".8" fill="none" opacity=".7"/><circle cx="50" cy="18" r="1.5" fill="${cd}"/><path d="M33.4 40.6Q50 34.4 66.6 40.6L66 43Q50 37.4 34 43Z" fill="#000" opacity=".16"/><path d="M34.2 34.6Q50 28.6 65.8 34.6Q68.6 38.2 67.6 41.4Q50 34.8 32.4 41.4Q31.4 38.2 34.2 34.6Z" fill="${cd}"/><path d="M36.4 35.2Q50 30.4 63.6 35.2" stroke="#fff" stroke-width=".9" fill="none" opacity=".22" stroke-linecap="round"/>`; break;   // 23/12: boné de frente, com a aba curta
     }
     case 'chapeu':
       hair = sides(37);
@@ -7705,23 +7708,26 @@ AVATARS.push(
   { id: 'y16', bg: AVF[5], skin: SKIN.jambo, style: 'cachos', hc: TINTA.roxo, argola: true, boca: 'debochado', shirt: 'moletom:#7c5cd6' }
 );
 // Avatares do Plano Apoiador (sócio): aparecem para todo mundo, mas só quem tem o plano escolhe.
+// 23/12 (dono): as mesmas pessoas de antes (mesmo código, rosto e cabelo), agora em lugares de Manaus que só os sócios têm. Os fundos que são prêmio de conquista ficam de fora
 AVATARS.push(
-  { id: 'p1', premium: true, bg: '#f0b45e', skin: SKIN.moreno, style: 'curto', hc: HAIR.preto, coroa: true, shirt: '#7d1f1f' },
-  { id: 'p2', premium: true, bg: '#d64541', skin: SKIN.jambo, style: 'bone', cap: '#b0161b', hc: HAIR.preto, barba: HAIR.preto, shirt: '#f6eedf' },
-  { id: 'p3', premium: true, bg: '#2f62b5', skin: SKIN.medio, style: 'bone', cap: '#123e8a', hc: HAIR.castanho, shirt: '#f6eedf' },
-  { id: 'p4', premium: true, bg: '#2e8a72', skin: SKIN.escuro, style: 'longo', hc: HAIR.preto, escuros: true, shirt: '#f0b45e' },
-  { id: 'p5', premium: true, bg: '#6b3fa0', skin: SKIN.claro, style: 'chapeu', hc: HAIR.grisalho, bigode: HAIR.grisalho, escuros: true, shirt: '#e5a650' },
-  // 03/11: exclusivos de sócio da galera mais nova
-  { id: 'p7', premium: true, bg: AVF[5], skin: SKIN.moreno, style: 'degrade', hc: TINTA.nevou, escuros: true, corrente: true, boca: 'debochado', shirt: 'moletom:#232327' },
-  { id: 'p8', premium: true, bg: AVF[4], skin: SKIN.escuro, style: 'trancas', hc: HAIR.preto, coroa: true, argola: true, boca: 'dentes', shirt: 'regata:#232327' },
-  { id: 'p9', premium: true, bg: AVF[0], skin: SKIN.jambo, style: 'blackpower', hc: HAIR.preto, fone: '#ef6aa9', dourados: true, shirt: 'jaqueta:#232327' },
-  { id: 'p10', premium: true, bg: AVF[1], skin: SKIN.medio, style: 'boneTras', cap: '#c8102e', hc: HAIR.preto, corrente: true, boca: 'dentes', shirt: 'time:#232327:#f2c14e' },
-  { id: 'p6', premium: true, bg: '#c77dab', skin: SKIN.moreno, style: 'coque', hc: HAIR.preto, coroa: true, shirt: '#245e6a' }
+  { id: 'p1', premium: true, nome: 'No Teatro Amazonas', bg: 'spalco', skin: SKIN.moreno, style: 'curto', hc: HAIR.preto, coroa: true, corrente: true, shirt: '#7d1f1f' },
+  { id: 'p2', premium: true, nome: 'Nas palafitas', bg: 'spalafitas', skin: SKIN.jambo, style: 'bone', cap: '#b0161b', hc: HAIR.preto, barba: HAIR.preto, shirt: '#f6eedf', mao: 'remo' },
+  { id: 'p3', premium: true, nome: 'Na Arena da Amazônia', bg: 'sarena', skin: SKIN.medio, style: 'bone', cap: '#1f56b8', hc: HAIR.castanho, boca: 'dentes', shirt: 'time:#f4efe4:#3a72e6' },
+  { id: 'p4', premium: true, nome: 'Com a arara-azul', bg: 'smusa', skin: SKIN.escuro, style: 'longo', hc: HAIR.preto, escuros: true, shirt: '#f0b45e', mao: 'araraazul' },
+  { id: 'p5', premium: true, nome: 'Na rua do bonde', bg: 'smanaos', skin: SKIN.claro, style: 'tucuma', hc: HAIR.grisalho, bigode: HAIR.grisalho, escuros: true, shirt: '#6b3fa0' },
+  { id: 'p7', premium: true, nome: 'Na noite de Manaus', bg: 'sskylinenoite', skin: SKIN.moreno, style: 'degrade', hc: TINTA.nevou, escuros: true, corrente: true, boca: 'debochado', shirt: 'moletom:#7c5cd6' },
+  { id: 'p8', premium: true, nome: 'No Palácio Rio Negro', bg: 'spalacio', skin: SKIN.escuro, style: 'trancas', hc: HAIR.preto, coroa: true, brinco: true, boca: 'dentes', shirt: 'regata:#232327' },
+  { id: 'p9', premium: true, nome: 'No Largo de São Sebastião', bg: 'spraca', skin: SKIN.jambo, style: 'blackpower', hc: HAIR.preto, fone: '#ef6aa9', dourados: true, shirt: 'jaqueta:#c2477f' },
+  { id: 'p10', premium: true, nome: 'No barco regional', bg: 'sbarco', skin: SKIN.medio, style: 'boneTras', cap: '#c8102e', hc: HAIR.preto, corrente: true, boca: 'dentes', shirt: 'time:#232327:#f2c14e' },
+  { id: 'p6', premium: true, nome: 'No Centro antigo', bg: 'scentro', skin: SKIN.moreno, style: 'coque', hc: HAIR.preto, coroa: true, colar: true, shirt: '#245e6a', mao: 'leque' }
 );
 // Avatares do doador: quem doou qualquer valor (o coração na camisa)
 AVATARS.push(
-  { id: 'd1', doador: true, coracao: true, bg: '#e8796a', skin: SKIN.moreno, style: 'curto', hc: HAIR.preto, bigode: HAIR.preto, shirt: '#f6eedf' },
-  { id: 'd2', doador: true, coracao: true, bg: '#f2b05e', skin: SKIN.jambo, style: 'longo', hc: HAIR.preto, shirt: '#2f4f6f' }
+  { id: 'd1', doador: true, coracao: true, nome: 'No Relógio Municipal', bg: 'srelogio', skin: SKIN.moreno, style: 'curto', hc: HAIR.preto, bigode: HAIR.preto, shirt: '#f6eedf' },
+  { id: 'd2', doador: true, coracao: true, nome: 'Na Catedral', bg: 'scatedral', skin: SKIN.jambo, style: 'longo', hc: HAIR.preto, brinco: true, shirt: '#2f4f6f' },
+  { id: 'd3', doador: true, coracao: true, nome: 'Em Anavilhanas', bg: 'sanavilhanas', skin: SKIN.escuro, style: 'careca', hc: HAIR.grisalho, barba: HAIR.grisalho, boca: 'dentes', shirt: '#1f6f78' },
+  { id: 'd4', doador: true, coracao: true, nome: 'Na cachoeira', bg: 'scachoeira', skin: SKIN.medio, style: 'cachos', hc: HAIR.castanho, argola: true, boca: 'dentes', shirt: '#f2e7d5' },
+  { id: 'd5', doador: true, coracao: true, nome: 'No Palacete Provincial', bg: 'spalacete', skin: SKIN.claro, style: 'coque', hc: HAIR.branco, oculos: true, shirt: '#3d6b4f' }
 );
 let avatarLivre = a => !!a && ((typeof souAdmin === 'function' && souAdmin()) || (a.custom ? (typeof parteLivre !== 'function' || ORDEM_PARTES.every(k => parteLivre(PARTES[k][a.partes[k]])))
   : a.doador ? (typeof souDoador === 'function' && souDoador())
@@ -8051,7 +8057,7 @@ const CAM = '<svg viewBox="0 0 24 24" class="cam" aria-hidden="true"><path d="M3
 const FOTO_NOTA = 'A foto fica só neste aparelho, para você se ver na mesa. Na mesa online, os outros veem um avatar.';
 function avatarBtn(a, i) {
   const exclusivo = a.premium || a.doador, trancado = exclusivo && !avatarLivre(a);
-  const rotulo = a.doador ? 'Avatar do sócio de coração' : a.premium ? 'Avatar exclusivo de sócio' : a.nome || 'Avatar ' + (i + 1);
+  const rotulo = a.doador ? 'Avatar do sócio de coração: ' + a.nome : a.premium ? 'Avatar exclusivo de sócio: ' + a.nome : a.nome || 'Avatar ' + (i + 1);
   const selo = trancado ? '<i class="av-lock" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2.5" fill="currentColor"/><path d="M8 11V8a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="2.4"/></svg></i>'
     : a.doador ? '<i class="av-star av-heart" aria-hidden="true">♥</i>' : a.premium ? '<i class="av-star" aria-hidden="true">★</i>' : '';
   return `<button type="button" class="avbtn${exclusivo ? ' premium' : ''}${a.doador ? ' doador' : ''}${trancado ? ' trancado' : ''}" role="radio" aria-checked="${draft.av === a.id}" data-av="${a.id}" aria-label="${rotulo}${trancado ? ', trancado' : ''}"><span class="face">${selo}<img src="${avatarURI(a)}" alt=""></span></button>`;
@@ -22693,7 +22699,7 @@ try { if ('ResizeObserver' in window && $('#boardWrap')) new ResizeObserver(en =
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && screen === 'game' && G) requestAnimationFrame(() => { try { renderBoard(); } catch (e) {} }); });
 
 // ---- Começo ----
-const APP_BUILD = '3.63.88-c49ca332';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
+const APP_BUILD = '3.63.89-22327be4';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') saveGame(); });
 window.addEventListener('pagehide', saveGame);
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
