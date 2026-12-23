@@ -16,14 +16,10 @@ M = "date((%s - 14400000) / 1000, 'unixepoch')"
 P = M % 'pago_em'
 FORA = "aparelho NOT LIKE 'teste-%' AND aparelho NOT IN (SELECT aparelho FROM dono_aparelhos)"
 def z(t,sql): add(t, q(sql)); time.sleep(4)
-# 23/12: conferir a rede de jogadores (3.63.93) logo depois de publicar. So contas, sem apelido nem aparelho. So SELECT
-z('tabelas', "SELECT name FROM sqlite_master WHERE type='table' AND name LIKE 'rede_%'")
-z('gente', "SELECT COUNT(*) AS n, SUM(cartao IS NOT NULL) AS cartoes FROM rede_gente")
-z('encontros', "SELECT COUNT(*) AS pares, SUM(juntos + va + vb) AS partidas FROM rede_encontros")
-z('pedidos', "SELECT estado, COUNT(*) AS n FROM rede_pedidos GROUP BY estado")
-z('amigos e chamados', "SELECT (SELECT COUNT(*) FROM rede_amigos) AS amizades, (SELECT COUNT(*) FROM rede_chamados) AS chamados, (SELECT COUNT(*) FROM rede_bloq) AS bloqueios, (SELECT COUNT(*) FROM rede_off) AS desligados")
-z('partidas na ultima hora', f"SELECT COUNT(*) AS n FROM presenca WHERE visto_em > {A-300000}")
-add('versao no ar', [pega('https://dominomanauara.com.br/versao.txt')])
-add('api /rede com aparelho invalido', [pega('https://api.gubfort.workers.dev/rede?aparelho=x')])
-add('api /ranking', [str(pega('https://api.gubfort.workers.dev/ranking?aparelho=x'))[:60]])
+# 23/12: conferir a conta por dia da rede (3.63.96). So contas, sem apelido nem aparelho. So SELECT
+z('conta do dia', "SELECT dia, tipo, n FROM rede_dia ORDER BY dia, tipo")
+z('guardado', "SELECT (SELECT COUNT(*) FROM rede_gente) AS gente, (SELECT COUNT(*) FROM rede_encontros) AS pares, (SELECT COUNT(*) FROM rede_amigos) AS amizades, (SELECT COUNT(*) FROM rede_pedidos WHERE estado = 'aberto') AS esperando, (SELECT COUNT(*) FROM rede_pedidos WHERE estado = 'nao') AS nao, (SELECT COUNT(*) FROM rede_chamados WHERE tipo = 'mesa') AS chamados, (SELECT COUNT(*) FROM rede_chamados WHERE tipo = 'recado') AS recados, (SELECT COUNT(*) FROM rede_off) AS desligados")
+z('chamados por estado', "SELECT tipo, estado, COUNT(*) AS n FROM rede_chamados GROUP BY tipo, estado")
+z('ativos', f"SELECT (SELECT COUNT(*) FROM jogadores WHERE ultimo > {A-7*86400000} AND {FORA}) AS ativos, (SELECT COUNT(*) FROM jogadores WHERE ultimo > {A-7*86400000} AND {FORA} AND aparelho IN (SELECT a FROM rede_amigos UNION SELECT b FROM rede_amigos)) AS com_amigo")
+add('painel sem chave', [pega('https://api.gubfort.workers.dev/dono/rede')])
 open(OUT, 'a', encoding='utf-8').write('\n'.join(L) + '\n')
