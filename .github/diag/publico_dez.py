@@ -16,6 +16,14 @@ M = "date((%s - 14400000) / 1000, 'unixepoch')"
 P = M % 'pago_em'
 FORA = "aparelho NOT LIKE 'teste-%' AND aparelho NOT IN (SELECT aparelho FROM dono_aparelhos)"
 def z(t,sql): add(t, q(sql)); time.sleep(4)
-# 23/12 (dono: "Retire: Segura essa..."): quanto cada frase do Reagir foi usada. So contas (numero da frase e vezes). So SELECT
-z('reagir 14 dias', "SELECT k, SUM(n) AS n FROM reacao_uso WHERE dia >= date('now','-14 days') GROUP BY k ORDER BY n DESC")
+# 23/12: conferir a rede de jogadores (3.63.93) logo depois de publicar. So contas, sem apelido nem aparelho. So SELECT
+z('tabelas', "SELECT name FROM sqlite_master WHERE type='table' AND name LIKE 'rede_%'")
+z('gente', "SELECT COUNT(*) AS n, SUM(cartao IS NOT NULL) AS cartoes FROM rede_gente")
+z('encontros', "SELECT COUNT(*) AS pares, SUM(juntos + va + vb) AS partidas FROM rede_encontros")
+z('pedidos', "SELECT estado, COUNT(*) AS n FROM rede_pedidos GROUP BY estado")
+z('amigos e chamados', "SELECT (SELECT COUNT(*) FROM rede_amigos) AS amizades, (SELECT COUNT(*) FROM rede_chamados) AS chamados, (SELECT COUNT(*) FROM rede_bloq) AS bloqueios, (SELECT COUNT(*) FROM rede_off) AS desligados")
+z('partidas na ultima hora', f"SELECT COUNT(*) AS n FROM presenca WHERE visto_em > {A-300000}")
+add('versao no ar', [pega('https://dominomanauara.com.br/versao.txt')])
+add('api /rede com aparelho invalido', [pega('https://api.gubfort.workers.dev/rede?aparelho=x')])
+add('api /ranking', [str(pega('https://api.gubfort.workers.dev/ranking?aparelho=x'))[:60]])
 open(OUT, 'a', encoding='utf-8').write('\n'.join(L) + '\n')
