@@ -17,6 +17,7 @@ import { donoNumeros, limparNumeros, donoCrescimento, donoRitmo } from './numero
 import * as rk from './ranking.js';
 import * as campeoes from './campeoes.js';   // 24/11: Galeria dos Campeões e Hall da Fama
 import { avisosDicas } from './dicas.js';   // 25/11: a dica da semana (sexta de manhã)
+import * as rede from './rede.js';   // 23/12: amigos, cartão do jogador e chamados
 import * as duelos from './duelos.js';   // 25/11: Duelo entre sócios
 import { bloqueado, bloqueioPorBurla, donoJogadores, donoBloquear, donoDesbloquear, limparVistos, apelidoBarrado, donoApelido, exigeApp, appAberto, anotarRitmo, donoRobos, pegaPeloApelido, donoApelidos } from './bloqueio.js';
 import { donoPapo, donoPapoApagar } from './papo.js';
@@ -782,6 +783,11 @@ export default {
       if (url.pathname === '/turma/pedido/responder' && req.method === 'POST') return await turmas.responderPedido(req, env, origin, H);
       if (url.pathname === '/turma/tirar' && req.method === 'POST') return await turmas.tirar(req, env, origin, H);
       // 25/11: Duelo entre sócios
+      if (url.pathname.startsWith('/rede')) {   // 23/12: a rede de jogadores
+        const f = req.method === 'GET' ? { '/rede': rede.minha, '/rede/jogador': rede.jogador, '/rede/jogou': rede.jogou, '/rede/chamado': rede.chamado }
+          : req.method === 'POST' ? { '/rede/cartao': rede.guardarCartao, '/rede/pedir': rede.pedir, '/rede/responder': rede.responder, '/rede/desfazer': rede.desfazer, '/rede/bloquear': rede.bloquear, '/rede/chamar': rede.chamar, '/rede/visto': rede.visto, '/rede/config': rede.config } : {};
+        if (f[url.pathname]) return await f[url.pathname](req, env, origin, H, url);
+      }
       if (url.pathname === '/duelo' && req.method === 'GET') return await duelos.meus(req, env, origin, H, url);
       if (url.pathname === '/duelo' && req.method === 'POST') return await duelos.desafiar(req, env, origin, H);
       if (url.pathname === '/duelo/responder' && req.method === 'POST') return await duelos.responder(req, env, origin, H);
@@ -958,6 +964,7 @@ export default {
     if ((dow === 6 && hora === 0) || (dow === 5 && hora >= 16 && hora <= 19) || (dow === 4 && hora === 0) || (dow === 3 && hora >= 16 && hora <= 19) || (dow === 1 && hora >= 16 && hora <= 19) || (dow === 2 && hora >= 16 && hora <= 19) || (dow === 3 && hora === 0) || (dow === 2 && hora === 0) || (dow === 5 && hora === 0) || (dow === 4 && hora >= 16 && hora <= 19)) {   // 21/12: sexta 0h UTC (quinta 20h em Manaus) e quinta 16h-19h UTC: avisos da Quinta das Duplas
       ctx.waitUntil(rotinaEventos(env)); return; }
     ctx.waitUntil(rotinaEventos(env));   // 10/11: Copa (apuração e avisos), Sexta da Calçada e tempo de casa
+    ctx.waitUntil(rede.limparRede(env).catch(() => {}));   // 23/12
     ctx.waitUntil(limparNumeros(env));   // 03/11: acessos por hora guardados por 60 dias
     if (hora === 13) ctx.waitUntil(relatorioDiario(env).catch(() => {}));   // 13/11: 9h em Manaus: o relatório de ontem no celular do dono
     ctx.waitUntil(alertas(env).catch(() => {}));   // 13/11: pagamentos parados ou movimento baixo

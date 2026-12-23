@@ -449,3 +449,20 @@ INSERT OR IGNORE INTO apelidos_hist (aparelho, nome, em) SELECT aparelho, nome, 
 CREATE TABLE IF NOT EXISTS quinta_duplas (dia TEXT NOT NULL, chave TEXT NOT NULL, a TEXT, b TEXT, nome_a TEXT, nome_b TEXT, partidas INTEGER NOT NULL DEFAULT 0, vitorias INTEGER NOT NULL DEFAULT 0, reais INTEGER NOT NULL DEFAULT 0, galos INTEGER NOT NULL DEFAULT 0, em INTEGER, PRIMARY KEY (dia, chave));
 -- 22/12 (dono): a cópia do progresso vale para todo mundo com 18 anos ou mais; o código de quem não é sócio, para trocar de celular
 CREATE TABLE IF NOT EXISTS progresso_codigos (codigo TEXT PRIMARY KEY, aparelho TEXT NOT NULL UNIQUE, em INTEGER NOT NULL);
+
+-- 23/12 (dono: "somente o social no jogo"): a rede de jogadores (rede.js). rede_gente: quem jogou online (a chave pública e o que o
+-- cartão mostra); rede_encontros: quantas partidas cada dois jogaram juntos e um contra o outro (a < b); rede_amigos: os dois
+-- tocaram em Adicionar; rede_pedidos: falta o outro; rede_chamados: chamado para a mesa (10 minutos) e recado pronto (3 dias)
+CREATE TABLE IF NOT EXISTS rede_gente (aparelho TEXT PRIMARY KEY, k TEXT NOT NULL UNIQUE, nome TEXT, av TEXT, nv INTEGER, em INTEGER NOT NULL, cartao TEXT);
+CREATE TABLE IF NOT EXISTS rede_encontros (a TEXT NOT NULL, b TEXT NOT NULL, juntos INTEGER NOT NULL DEFAULT 0, juntos_v INTEGER NOT NULL DEFAULT 0, va INTEGER NOT NULL DEFAULT 0, vb INTEGER NOT NULL DEFAULT 0, em INTEGER NOT NULL, PRIMARY KEY (a, b));
+CREATE INDEX IF NOT EXISTS rede_encontros_b ON rede_encontros (b);
+CREATE INDEX IF NOT EXISTS rede_encontros_em ON rede_encontros (em);
+CREATE TABLE IF NOT EXISTS rede_amigos (a TEXT NOT NULL, b TEXT NOT NULL, em INTEGER NOT NULL, PRIMARY KEY (a, b));
+CREATE INDEX IF NOT EXISTS rede_amigos_b ON rede_amigos (b);
+CREATE TABLE IF NOT EXISTS rede_pedidos (de TEXT NOT NULL, para TEXT NOT NULL, em INTEGER NOT NULL, estado TEXT NOT NULL DEFAULT 'aberto', PRIMARY KEY (de, para));
+CREATE INDEX IF NOT EXISTS rede_pedidos_para ON rede_pedidos (para, estado);
+CREATE TABLE IF NOT EXISTS rede_chamados (id INTEGER PRIMARY KEY AUTOINCREMENT, de TEXT NOT NULL, para TEXT NOT NULL, tipo TEXT NOT NULL, mesa TEXT, frase INTEGER, em INTEGER NOT NULL, estado TEXT NOT NULL DEFAULT 'aberto');
+CREATE INDEX IF NOT EXISTS rede_chamados_para ON rede_chamados (para, estado, em);
+CREATE INDEX IF NOT EXISTS rede_chamados_de ON rede_chamados (de, em);
+CREATE TABLE IF NOT EXISTS rede_bloq (de TEXT NOT NULL, para TEXT NOT NULL, em INTEGER NOT NULL, PRIMARY KEY (de, para));
+CREATE TABLE IF NOT EXISTS rede_off (aparelho TEXT PRIMARY KEY, em INTEGER NOT NULL);

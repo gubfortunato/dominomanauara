@@ -3,6 +3,7 @@
 // e um código para levar plano e doações para outro celular.
 // O Asaas avisa o pagamento pelo webhook (CHECKOUT_PAID); só então o plano liga. O jogo nunca vê CPF nem cartão:
 // quem paga preenche tudo na página do Asaas. Aqui fica só o código do aparelho, o produto, o valor e as datas.
+import { levarRede } from './rede.js';   // 23/12
 import { promoValendo, promoAte, salRede, nomeChave } from './planos.js';
 import { parecidos, avisarDono } from './pessoa.js';   // 01/12
 import { motivoBloqueio, liberarQuemPagou } from './bloqueio.js';   // 11/11
@@ -373,6 +374,7 @@ async function trazerProgresso(env, codigo, para) {
     await env.DB.prepare('UPDATE progresso_codigos SET aparelho = ? WHERE codigo = ?').bind(para, codigo).run();
     const [a, b] = [c.aparelho, para].sort();
     try { await env.DB.prepare('INSERT INTO vinculos (a, b, em) VALUES (?, ?, ?) ON CONFLICT (a, b) DO UPDATE SET em = excluded.em').bind(a, b, Date.now()).run(); } catch (e) {}
+    try { await levarRede(env, c.aparelho, para); } catch (e) {}   // 23/12: os amigos vão junto
   }
   return { soProgresso: true, codigo, progresso: prog };
 }
@@ -486,6 +488,7 @@ async function levarIdentidade(env, de, para) {
   await run('INSERT OR IGNORE INTO perfil_sexo (aparelho, sx, em) SELECT ?, sx, em FROM perfil_sexo WHERE aparelho = ?', para, de);
   await run('INSERT OR IGNORE INTO ranking_fora (aparelho, em) SELECT ?, em FROM ranking_fora WHERE aparelho = ?', para, de);
   await run('UPDATE suporte SET aparelho = ? WHERE aparelho = ?', para, de);
+  await levarRede(env, de, para);   // 23/12: os amigos vão junto
 }
 
 // ---------- 01/12 (dono): o plano que ficou em outro aparelho da mesma pessoa ----------

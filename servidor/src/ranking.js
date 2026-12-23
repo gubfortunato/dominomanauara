@@ -123,7 +123,7 @@ export async function lista(env, per, fim, eu, reiAp) {
   const pts = usaPontos(env, per), todos = await ordenados(env, per);
   const soc = await socios(env, todos.slice(0, TOP).map(x => x.aparelho));   // 03/11: a ★ de sócio aparece no ranking
   let fts = new Map(); try { fts = await fotosDe(env, todos.slice(0, TOP).map(x => x.aparelho)); } catch (e) {}   // 10/11: a foto do sócio no lugar do avatar
-  const ks = new Map(); for (const a of soc) { try { ks.set(a, await chaveHall(a)); } catch (e) {} }   // 25/11: a chave do sócio (para o Duelo)
+  const ks = new Map(); for (const x of todos.slice(0, TOP)) { try { ks.set(x.aparelho, await chaveHall(x.aparelho)); } catch (e) {} }   // 23/12: a chave de cada um (para o Cartão do jogador)
   const top = todos.slice(0, TOP).map((x, i) => Object.assign({ pos: i + 1, nome: x.nome, av: x.av, nv: x.nv, ganhas: x.ganhas, jogadas: x.jogadas },
     pts ? { pontos: x.pontos } : {}, { eu: !!eu && x.aparelho === eu, rei: !!reiAp && x.aparelho === reiAp, socio: soc.has(x.aparelho), foto: fts.get(x.aparelho) || null, k: ks.get(x.aparelho) || null }));
   let meu = null;
@@ -272,7 +272,7 @@ export async function mais(req, env, origin, h, url) {
   const pts = usaPontos(env, per), todos = await ordenados(env, per), fatia = todos.slice(de, de + MAIS), ids = fatia.map(x => x.aparelho);
   const soc = await socios(env, ids);
   let fts = new Map(); try { fts = await fotosDe(env, ids); } catch (e) {}
-  const ks = new Map(); for (const a of soc) { try { ks.set(a, await chaveHall(a)); } catch (e) {} }
+  const ks = new Map(); for (const a of ids) { try { ks.set(a, await chaveHall(a)); } catch (e) {} }
   const itens = fatia.map((x, i) => Object.assign({ pos: de + i + 1, nome: x.nome, av: x.av, nv: x.nv, ganhas: x.ganhas, jogadas: x.jogadas },
     pts ? { pontos: x.pontos } : {}, { eu: !!eu && x.aparelho === eu, rei: !!reiAp && x.aparelho === reiAp, socio: soc.has(x.aparelho), foto: fts.get(x.aparelho) || null, k: ks.get(x.aparelho) || null }));
   return h.json({ itens, fim: de + MAIS >= todos.length }, 200, origin);

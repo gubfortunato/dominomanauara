@@ -2826,22 +2826,64 @@ html[data-mesa="palacio"] .table.wood{--wood-1:#14306e;--wood-2:#0b1c44;--wood-e
 .hf-fim{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:10px 2px 0;font-size:13.5px;color:var(--muted)}
 .hf-fim .linkbtn{flex:none;padding:8px 14px;font-size:14px;font-weight:800;white-space:nowrap;color:var(--fg);border:1.5px solid rgba(243,192,99,.75);background:color-mix(in srgb,#f3c063 16%,transparent)}
 .hf-fim .linkbtn:active{transform:scale(.97)}
-/* 25/11: Duelo entre sócios */
-.rk-duelo{justify-self:start;margin-top:5px;padding:3px 11px;border-radius:999px;font:inherit;font-size:12.5px;font-weight:800;color:var(--fg);border:1.5px solid rgba(243,192,99,.75);background:color-mix(in srgb,#f3c063 16%,transparent);cursor:pointer}
-.rk-duelo:active{transform:scale(.96)}
-.hf-duelo{width:100%;margin-top:14px}
-.du-frases{display:grid;gap:8px;margin:14px 0 16px}
-.du-frase{display:flex;align-items:center;gap:10px;padding:12px 14px;border-radius:14px;border:1.5px solid var(--line);background:var(--bg);font:inherit;font-size:16px;font-weight:700;color:var(--fg);text-align:left;cursor:pointer}
-.du-frase[aria-pressed="true"]{border-color:#e0a63e;background:color-mix(in srgb,#f3c063 18%,var(--bg))}
-.du-frase i{font-style:normal}
-.du-placar{display:flex;justify-content:center;align-items:center;gap:14px;margin:10px 0 4px;font-weight:800}
-.du-placar b{font-family:"Alfa Slab One",serif;font-size:30px;font-weight:400}
-.du-placar small{display:block;font-size:12px;font-weight:700;opacity:.75;text-align:center}
-.du-citacao{margin:10px 0;padding:12px 14px;border-radius:14px;background:color-mix(in srgb,#f3c063 14%,var(--bg));font-size:18px;font-weight:800;text-align:center}
-.du-nao{display:block;margin:12px auto 0;font-size:14px}
-.sala-duelo{margin:0 0 12px;padding:12px 14px;border-radius:14px;background:linear-gradient(135deg,#5a2d10,#24120a);color:#fbecd6;font-size:15px;line-height:1.4;text-align:center}
-.sala-duelo b{color:#f3c063}
-.sala-duelo.erro{background:linear-gradient(135deg,#5b1f1f,#2a0d0d)}
+/* 23/12 (dono: "somente o social no jogo"): rede de jogadores. As duas partes da Calçada, os amigos, o Cartão do jogador e "Com quem você jogou" */
+.rd-seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border-radius:14px;background:var(--bg-2);border:1.5px solid var(--line)}
+.rd-seg button{display:flex;align-items:center;justify-content:center;gap:7px;min-height:42px;border:0;border-radius:10px;background:none;font:inherit;font-size:16px;font-weight:700;color:var(--muted);cursor:pointer}
+.rd-seg button[aria-selected="true"]{background:var(--nos);color:var(--nos-ink)}
+.rd-seg i,.aba-rede{font-style:normal;font-size:12.5px;font-weight:800;min-width:20px;height:20px;padding:0 5px;box-sizing:border-box;line-height:20px;text-align:center;border-radius:10px;background:var(--nos);color:var(--nos-ink)}
+.rd-seg [aria-selected="true"] i{background:var(--nos-ink);color:var(--nos)}
+.aba-rede{position:absolute;right:4px;top:0;z-index:2}
+#scrCalcada.rd-am>:not(.topo-acoes):not(#rdCab):not(#rdSeg):not(#rdAmigos){display:none!important}
+#scrCalcada:not(.rd-am)>:is(#rdCab,#rdAmigos){display:none}
+#rdAmigos{display:block}
+.rd-h{margin:20px 0 8px;font-size:13.5px;font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:var(--muted)}
+.rd-h:first-child{margin-top:0}
+.rd-l{display:grid;gap:8px;margin:0;padding:0;list-style:none}
+.rd-l li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:9px 12px 9px 10px;border-radius:16px;background:var(--bg-2);border:1.5px solid var(--line)}
+.rd-q{display:grid;grid-template-columns:48px minmax(0,1fr);gap:12px;align-items:center;padding:0;border:0;background:none;font:inherit;color:inherit;text-align:left;cursor:pointer;min-width:0}
+.rd-f{position:relative;width:48px;height:48px}.rd-f>:is(img,.rk-ini){display:grid;place-items:center;width:48px;height:48px;border-radius:50%;object-fit:cover;box-shadow:0 0 0 2px var(--line);background:var(--line);font-style:normal;font-weight:800}
+.rd-f u{position:absolute;right:-1px;bottom:-1px;width:14px;height:14px;border-radius:50%;background:#3f9a4c;border:2.5px solid var(--bg-2);box-sizing:border-box}
+.rd-n{min-width:0}.rd-n b{display:flex;align-items:center;gap:5px;font-size:17px;line-height:1.2;overflow-wrap:anywhere}.rd-n b .nome-selo{display:inline-flex;margin:0;flex:none}.rd-n b svg{display:block;width:16px;height:16px;margin:0}.rd-n small{display:block;margin-top:2px;font-size:14px;line-height:1.3;color:var(--muted)}
+.rd-b{min-height:42px;padding:0 15px;border:0;border-radius:12px;background:var(--nos);color:var(--nos-ink);font:inherit;font-size:15px;font-weight:700;cursor:pointer}
+.rd-b.v{background:none;border:1.5px solid var(--line);color:var(--fg)}.rd-b:disabled{background:none!important;color:var(--ok)!important;padding:0 4px;cursor:default}
+.rd-par{display:flex;gap:7px}
+.rd-vazio{display:grid;justify-items:center;gap:6px;padding:26px 18px;border-radius:18px;border:1.5px dashed var(--line);text-align:center}.rd-vazio b{font-size:18px}.rd-vazio p{margin:0 0 10px;font-size:15.5px;line-height:1.45;color:var(--muted)}
+.rd-pe{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 18px;margin:22px 0 4px}
+/* o cartão */
+.sheet.rd-cartao{padding-top:14px}
+.rd-cap{position:relative;height:112px;margin:0 -4px;border-radius:18px;background:repeating-linear-gradient(92deg,rgba(255,255,255,.035) 0 2px,transparent 2px 9px),linear-gradient(160deg,#6b3d1c,#3a1f0e)}
+.rd-cap:after{content:"";position:absolute;inset:0;border-radius:18px;background:linear-gradient(rgba(20,12,6,.05),rgba(20,12,6,.34))}
+.rd-av{position:relative;z-index:1;display:block;width:104px;height:104px;margin:-58px auto 0;border-radius:50%;box-shadow:0 0 0 5px var(--bg-2)}
+.rd-av>:is(img,.rk-ini){display:grid;place-items:center;width:104px;height:104px;border-radius:50%;object-fit:cover;background:var(--line);font-style:normal;font-size:40px;font-weight:800}
+.rd-av.ouro{box-shadow:0 0 0 5px var(--bg-2),0 0 0 7.5px #d9a441}
+.sheet .rd-no{display:flex;justify-content:center;align-items:center;gap:8px;margin:18px 0 0;padding:0;text-align:center;font-family:var(--font-display);font-weight:400;font-size:30px;line-height:1.05;overflow-wrap:anywhere}.rd-no svg{width:24px;height:24px;flex:none}
+.sheet .rd-su{margin:7px 0 0;text-align:center;font-size:15px;line-height:1.45;color:var(--muted)}.rd-su b{color:var(--fg)}
+.rd-tr{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:15px 0 0}.rd-tr div{text-align:center;padding:10px 4px;border-radius:14px;border:1.5px solid var(--line)}.rd-tr b{display:block;font-size:22px;line-height:1.1;font-variant-numeric:tabular-nums}.rd-tr small{font-size:13.5px;color:var(--muted)}
+.rd-md{display:flex;justify-content:center;gap:14px;margin:15px 0 0}.rd-md img{width:66px;height:66px}
+.sheet .rd-vs{margin:15px 0 0;padding:12px 14px;border-radius:14px;background:color-mix(in srgb,var(--glow) 26%,var(--bg-2));font-size:15.5px;line-height:1.45;text-align:center}
+.rd-vs .linkbtn{display:block;margin:9px auto 0;padding:7px 16px;font-size:15px}
+.rd-bt{display:grid;gap:9px;margin:15px 0 0}.rd-bt :is(.primary,.secondary){width:100%;margin:0}
+.rd-pe .linkbtn{color:var(--muted);font-size:14.5px}
+.rd-op{display:grid;gap:8px;margin:14px 0 0}.rd-op button{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:48px;padding:10px 14px;border-radius:14px;border:1.5px solid var(--line);background:none;font:inherit;font-size:16px;font-weight:600;color:var(--fg);text-align:left;cursor:pointer}
+.rd-ms{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:12px 0 0}.rd-ms button{padding:4px;border:2.5px solid transparent;border-radius:16px;background:none;cursor:pointer}.rd-ms button[aria-pressed="true"]{border-color:var(--glow);background:color-mix(in srgb,var(--glow) 20%,transparent)}.rd-ms img{display:block;width:100%;aspect-ratio:1}
+.rd-sw{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;margin:16px 0 0;padding:12px 14px;border-radius:14px;border:1.5px solid var(--line);font-size:15.5px;font-weight:600;line-height:1.35}.rd-sw input{width:24px;height:24px;accent-color:var(--nos)}
+/* fim da partida */
+.rd-fim{width:100%;margin:6px 0 0}.rd-fim>p{margin:0 0 9px;text-align:center;font-size:13px;font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:var(--muted)}
+.rd-fim-l{display:flex;justify-content:center;gap:8px}
+.rd-fim-c{flex:1 1 0;max-width:134px;min-width:0;display:grid;justify-items:center;align-content:start;gap:4px;padding:10px 6px;border-radius:16px;border:1.5px solid var(--line);background:color-mix(in srgb,var(--bg-2) 82%,transparent)}
+.rd-fim-c .rd-f>:is(img,.rk-ini){width:46px;height:46px}.rd-fim-c .rd-f{width:46px;height:46px}
+.rd-fim-c b{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:15.5px;line-height:1.2}.rd-fim-c small{font-size:12.5px;line-height:1.25;text-align:center;color:var(--muted);min-height:2.5em}
+.rd-fim-c .rd-b{min-height:38px;width:100%;padding:0 4px;font-size:14px}
+.sala-rede{margin:0 0 12px;padding:12px 14px;border-radius:14px;background:linear-gradient(135deg,#5a2d10,#24120a);color:#fbecd6;font-size:15px;line-height:1.4;text-align:center}.sala-rede b{color:#f3c063}
+@media (max-width:400px){.rd-l li.dois{grid-template-columns:minmax(0,1fr)}.rd-l li.dois .rd-par .rd-b{flex:1}}
+@media (max-width:350px){.rd-l li{grid-template-columns:minmax(0,1fr)}.rd-l li>.rd-b,.rd-par{width:100%}.rd-par .rd-b{flex:1}.rd-md img{width:58px;height:58px}}
+
+.sheet .rd-k{margin:18px 0 -4px;font-size:13.5px;font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:var(--muted)}
+.rd-porta{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:14px;align-items:center;width:100%;padding:12px 16px 12px 14px;border-radius:18px;border:1.5px solid var(--line);background:var(--bg-2);font:inherit;color:var(--fg);text-align:left;cursor:pointer}
+.rd-porta b{display:block;font-size:17.5px;line-height:1.2}.rd-porta small{display:block;margin-top:2px;font-size:14.5px;line-height:1.3;color:var(--muted)}
+.rd-porta-m{display:flex}.rd-porta-m img{width:44px;height:44px;border-radius:50%}.rd-porta-m img+img{margin-left:-20px}.rd-porta-m i{font-style:normal;font-size:26px;color:#c98a2b}
+.rk-ol li[data-cartao]{cursor:pointer}
+.rd-fim[hidden]{display:none}
 .hf-cta{width:100%;margin-top:10px}
 .hf-abas{margin:2px 0 4px;background:var(--bg)}
 .hf-abas button{font-size:14.5px;padding:6px 10px}
@@ -5332,7 +5374,7 @@ html.mesa-off:not(.treino) #scrGame .table .seat:not(.nos)::before{content:'Turm
         <div class="ap-cmp-l" role="row"><b role="rowheader">Copa dos Sócios (a cada 3 meses)</b><span role="cell" class="ap-cmp-g"><span class="ap-nao" aria-label="não">—</span></span><span role="cell" class="ap-cmp-s">Disputa o troféu e a mesa do campeão</span></div>
         <div class="ap-cmp-l" role="row" id="apCmpDesafio"><b role="rowheader">Desafio das Confrarias: reta final (14 a 20/12)</b><span role="cell" class="ap-cmp-g">1 ponto por vitória, ou 2 com um sócio na dupla</span><span role="cell" class="ap-cmp-s">2 pontos por vitória para a Turma</span></div>
         <div class="ap-cmp-l" role="row"><b role="rowheader">Turmas</b><span role="cell" class="ap-cmp-g">Cria a sua ou entra pelo convite</span><span role="cell" class="ap-cmp-s">Também pode pedir para entrar numa Turma, e escolhe o escudo da que criou</span></div>
-        <div class="ap-cmp-l" role="row"><b role="rowheader">Duelo entre sócios</b><span role="cell" class="ap-cmp-g">—</span><span role="cell" class="ap-cmp-s">Desafie outro sócio, frente a frente</span></div>
+        <div class="ap-cmp-l" role="row"><b role="rowheader">Você e seus amigos</b><span role="cell" class="ap-cmp-g">Quantas partidas jogaram</span><span role="cell" class="ap-cmp-s">O placar inteiro: juntos e um contra o outro</span></div>
         <div class="ap-cmp-l" role="row"><b role="rowheader">Tempo por jogada na sua mesa com os amigos</b><span role="cell" class="ap-cmp-g">25 segundos</span><span role="cell" class="ap-cmp-s">Você escolhe: 15, 20 ou 25 segundos</span></div>
         <div class="ap-cmp-l" role="row"><b role="rowheader">Ranking</b><span role="cell" class="ap-cmp-g">Pontua e vê o Rei e os 3 primeiros da semana</span><span role="cell" class="ap-cmp-s">Completo, da semana e do mês, com a sua posição</span></div>
         <div class="ap-cmp-l" role="row"><b role="rowheader">Coroa de Rei da Calçada</b><span role="cell" class="ap-cmp-g"><span class="ap-nao" aria-label="não">—</span></span><span role="cell" class="ap-cmp-s">Pode ser sua</span></div>
@@ -6790,6 +6832,7 @@ const TURMA = 'a turma do bairro';
 // ---- Versões ----
 // A cada publicação: acrescente a nova versão no topo. O build usa este número e o celular de todo mundo se atualiza sozinho.
 const NOVIDADES = [
+  { v: '3.63.93', data: '23/12/2026', itens: ['Com quem você jogou: no fim da partida online, toque em Adicionar para virar amigo. A amizade vale quando os dois tocam.', 'Calçada › Amigos: veja quem está online, chame para a mesa e mande um recado pronto.', 'Cartão do jogador: toque num nome no ranking ou na mesa para ver as vitórias, os galos e as medalhas. O seu fica em Perfil › Meu cartão, e dá para desligar.', 'O Duelo entre sócios saiu. No lugar, chame qualquer amigo para a mesa.'] },
   { v: '3.63.92', data: '23/12/2026', itens: ['Reagir: duas frases novas, "Tá lá, moradessa!" e "Valenu um cocão!". Saíram "Segura essa!", "Bom jogo, turma!", "Sou profissional!", "Sorte!", "Capricha!" e "Isso é que é dominó!".', 'Conquistas: agora está claro que o prêmio é uma peça do avatar, e quem pode usar.'] },
   { v: '3.63.91', data: '23/12/2026', itens: ['Quatro mesas novas para os sócios, tampos de verdade: Mesa de boteco, Mesa de plástico, Mesa de bar e Muiracatiara (a madeira rajada da Amazônia). Toque em História da mesa para conhecer cada uma.'] },
   { v: '3.63.90', data: '23/12/2026', itens: ['Duas mesas novas para os sócios: Calçada do bairro (a rua à noite, depois da chuva) e Bicho-preguiça (no alto da embaúba).'] },
@@ -9353,6 +9396,9 @@ const AJ = [
   { g: 'Amigos e Turma', k: 'turma', q: 'Como entro numa Turma ou monto a minha?', p: 'confraria convidar escudo código', se: ajAdulto,
     a: () => 'Com o código de quem criou a Turma, qualquer um entra. Sem o código, o sócio pode tocar em <b>Pedir para entrar</b> numa Turma com vaga, e quem decide lá aceita.</p><p>Para montar a sua, toque em <b>Criar Turma</b>, dê um nome e mande o código para os amigos.',
     b: () => [['Ver as Turmas', () => abrirTurma()]] },
+  { g: 'Amigos e Turma', k: 'amizade', q: 'Como faço amigos no jogo?', p: 'amizade adicionar pedido cartão recado chamar bloquear denunciar rede', se: ajAdulto,
+    a: () => 'No fim da partida online, em <b>Com quem você jogou</b>, toque em <b>Adicionar</b>. Quando os dois tocam, a amizade está feita. Seus amigos ficam em <b>Calçada › Amigos</b>: dali você chama para a mesa ou manda um recado pronto.</p><p>Toque no nome de um jogador para ver o cartão dele, com as vitórias, os galos e as medalhas. Para não aparecer nem receber pedidos, desligue em <b>Perfil › Meu cartão</b>. No cartão da pessoa também dá para bloquear e denunciar.',
+    b: () => [['Ver os amigos', () => { irAba('calcada'); setTimeout(() => rdSeg('amigos'), 350); }], ['Ver o meu cartão', () => rdMeuCartao()]] },
   { g: 'Eventos, ranking e avisos', k: 'eventos', q: 'Quais são os eventos da semana?', p: 'segunda terça quarta quinta sexta sábado horário intervalo happy hour torneio', se: ajAdulto,
     a: () => 'No horário de Manaus:</p><ul class="aj-ev"><li><b>Segunda</b>Segunda é de Lei, das 20h às 23h</li><li><b>Terça</b>Intervalo da Facul, das 20h às 23h: partidas até 100</li><li><b>Quarta</b>Quarta dos Amigos, das 20h às 23h</li><li><b>Quinta</b>Quinta das Duplas, das 20h às 23h: partidas até 100</li><li><b>Sexta</b>Happy Hour, das 17h às 20h, e Sexta da Calçada, das 20h às 23h</li><li><b>Sábado</b>Torneio, das 10h às 17h</li></ul><p>O placar de cada noite fica na aba <b>Ranking</b> até o próximo evento.',
     b: () => [['Ver o ranking', () => irAba('ranking')]] },
@@ -10151,7 +10197,7 @@ function avisosNaHome(forcar) {
   janelaAutoEm = Date.now(); track('avisos-janela-' + e);
   openSheet('avisos', `<p class="eyebrow">Avisos do jogo</p><h2 id="sheetTitle">Não perca a hora da mesa</h2>
     <p>O jogo te avisa:</p>
-    <ul class="av-lista"><li>Quando começa um evento</li><li>Quando alguém te desafia para um duelo</li>${temPlano() ? '<li>Antes do seu plano de sócio acabar</li>' : ''}</ul>
+    <ul class="av-lista"><li>Quando começa um evento</li>${menorDeIdade() ? '' : '<li>Quando um amigo te chama para a mesa</li>'}${temPlano() ? '<li>Antes do seu plano de sócio acabar</li>' : ''}</ul>
     ${e === 'ligar' ? '<p class="note">O aparelho vai perguntar: toque em <b>Permitir</b>. Para desligar depois, é no seu Perfil.</p>'
       : `<p class="note">No ${nomeIOS()}, os avisos só chegam com o jogo na tela de início. É rápido, e a gente mostra como.</p>`}
     <button type="button" class="primary" id="avJanSim" style="width:100%;margin-top:6px">${e === 'ligar' ? 'Ligar avisos' : 'Ver como instalar'}</button>
@@ -16834,6 +16880,7 @@ function renderPerfilEstante() {
   const m = estanteMinha(), v = nivelDe(nvEstado().xp);
   const subs = m.tiers.map((t, i) => t ? TIER_CAP[t] : `${fmtN(m.n[i])} de ${fmtN(estMeta(EST_LINHAS[i])[0])}`);
   el.innerHTML = vitrineHTML((profile && profile.name) || 'Você', m.tiers, m.raras, subs, `Nível ${v.n} · ${esc(v.titulo)} · toque para ver tudo`);
+  try { rdPerfil(); } catch (e) {}   // 23/12: Meu cartão
 }
 // A sua estante, com o caminho até o próximo troféu
 function abrirEstante() {
@@ -16864,6 +16911,10 @@ function abrirEstante() {
 // A estante de outra pessoa na mesa online (o que ela mandou ao entrar e os selos que o servidor conhece)
 function abrirEstanteDe(c) {
   if (!c || c.bot) return;
+  try { if (c.k && rdPode()) { abrirCartao(c.k, { nome: c.nome, av: c.av, foto: fotoEscondida(c.foto) ? null : c.foto, nv: c.nv, socio: c.apoiador, cad: c, selos: estSelos({ rei: c.rei, campeao: c.campeao, dourada: c.dourada, sabado: c.sabado, campea: c.campea }) }); return; } } catch (e) {}   // 23/12
+  abrirEstanteBase(c);
+}
+function abrirEstanteBase(c) {
   const e = estDoCod(c.est), nv = c.nv || 1;
   const face = c.foto && !fotoEscondida(c.foto) ? fotoOnlineImg(c, '') : avatarDe(c.av) ? faceImg(avatarURI(avatarDe(c.av)), '') : `<span class="est-letra">${esc((c.nome || '?')[0])}</span>`;
   const pe = e && e.feitas != null ? `${e.feitas} ${e.feitas === 1 ? 'conquista' : 'conquistas'} da calçada` : '';
@@ -17985,7 +18036,7 @@ function presAvisar(forcar) {
   return fetch(CONFIG.api + '/presenca', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(corpo), keepalive: true })
     .then(r => { if (r.ok) presOk = Date.now(); return r.ok ? r.json() : null; })
     // 3.41: o administrador pediu outro apelido: aviso e troca na hora (uma vez; depois a guarda do início segura)
-    .then(j => { if (j && j.apelido === 'trocar' && !anonimo && !apelidoBarradoAqui(me)) pedirOutroApelido(); })
+    .then(j => { if (j && j.apelido === 'trocar' && !anonimo && !apelidoBarradoAqui(me)) pedirOutroApelido(); try { if (j && rdPode()) rdNovidade(j.rede); } catch (e) {} })
     .catch(() => {});
 }
 // 3.41: só joga online quem está com o app aberto (robôs de fora não passam). Antes de entrar numa mesa, o app garante
@@ -19570,7 +19621,7 @@ function pfOrganizar() {
   }
   const jogo = $('#pfJogo'), dados = $('#pfDados'); if (!jogo || !dados) return;
   // o que vai em cada aba (na ordem); o que é criado depois cai no lugar na próxima vez
-  for (const id of ['perfilTitulos', 'perfilCart', 'cqCard', 'perfilEstante', 'myTreino', 'mtStats', 'perfilPatro']) { const el = document.getElementById(id); if (el && el.closest('#scrProfile') && el.parentElement !== jogo) jogo.appendChild(el); else if (el && el.parentElement === jogo) jogo.appendChild(el); }
+  for (const id of ['perfilTitulos', 'perfilCart', 'perfilRede', 'cqCard', 'perfilEstante', 'myTreino', 'mtStats', 'perfilPatro']) { const el = document.getElementById(id); if (el && el.closest('#scrProfile') && el.parentElement !== jogo) jogo.appendChild(el); else if (el && el.parentElement === jogo) jogo.appendChild(el); }
   const campo = q => { const el = $(q); return el && el.closest('.field'); };
   for (const el of [campo('#nameInput'), campo('#idadeSeg'), $('#sexoField'), $('#bairroField'), $('#perfilAvisos'), $('#saveProfile'), $('#scrProfile .note.aceite')]) if (el) dados.appendChild(el);
   const tem = !!(profile && profile.idade);
@@ -19917,9 +19968,9 @@ function rkRegras() {
 }
 const rkRegrasTx = g => `Vitória contra pessoas vale +${g.gente}, contra a turma do bairro +${g.robo} (só ${g.roboPorDia} por dia) e derrota contra pessoas tira ${g.derrota}. Sair no meio da partida conta como derrota; se a internet cair e você voltar antes de a partida acabar, não conta.`;
 function rkLi(x, p) {   // 15/12: uma linha do ranking (também as do "Ver mais")
-  return `<li class="${x.eu ? 'eu' : ''}${x.pos <= 3 ? ' podio' : ''}">
+  return `<li class="${x.eu ? 'eu' : ''}${x.pos <= 3 ? ' podio' : ''}"${x.k && !x.eu && rdPode() ? ` data-cartao="${esc(x.k)}" data-n="${esc(x.nome)}"` : ''}>
       <span class="rk-pos">${x.pos <= 3 ? RK_MEDALHA[x.pos - 1] : x.pos + 'º'}</span><span class="rk-face">${rkRosto(x.av, x.nome, x.foto)}</span>
-      <span class="rk-nome"><b>${x.rei ? '<span class="rk-coroa" title="Rei da Calçada">👑</span> ' : ''}${x.socio ? `<span class="nome-selo rk-socio" title="Sócio da Calçada">${seloEstrela()}</span>` : ''}${esc(x.nome)}${x.eu ? ' <small class="rk-voce">você</small>' : ''}</b><small>Nível ${x.nv || 1}</small>${x.k && x.socio && !x.eu && duMostrar() ? `<button type="button" class="rk-duelo" data-duelo="${esc(x.k)}" data-n="${esc(x.nome)}">⚔️ Desafiar</button>` : ''}</span>
+      <span class="rk-nome"><b>${x.rei ? '<span class="rk-coroa" title="Rei da Calçada">👑</span> ' : ''}${x.socio ? `<span class="nome-selo rk-socio" title="Sócio da Calçada">${seloEstrela()}</span>` : ''}${esc(x.nome)}${x.eu ? ' <small class="rk-voce">você</small>' : ''}</b><small>Nível ${x.nv || 1}</small></span>
       ${p.pontos ? `<span class="rk-pts"><b>${rkPts(x.pontos)}</b><small>${rkVit(x.ganhas)}<br>em ${rkPart(x.jogadas)}</small></span>`
         : `<span class="rk-pts"><b>${rkVit(x.ganhas)}</b><small>em ${rkPart(x.jogadas)}</small></span>`}</li>`;
 }
@@ -19970,7 +20021,7 @@ function rkDesenhar() {
   else if (eu && eu.oculto === 'nome') meu.innerHTML = `Com o apelido "${esc(me || '')}", você não aparece no ranking. <button type="button" class="linkbtn" id="rkApelido">Escolher um apelido</button>`;
   else if (eu && p.pontos) meu.innerHTML = eu.pos ? `<span class="rk-meu-k">Você ${RK.aba === 'semana' ? 'nesta semana' : 'neste mês'}</span><b class="rk-meu-pos">${eu.pos}º</b> · ${rkPts(eu.pontos)}${rkFalta(eu)}` : `Você jogou ${rkPart(eu.jogadas)} e está com 0 pontos ${periodo}. Ganhe de pessoas para subir: vale +${g.gente}.`;
   else if (eu) meu.innerHTML = eu.pos ? `Você está em <b>${eu.pos}º</b> · ${rkVit(eu.ganhas)} em ${rkPart(eu.jogadas)}` : `Você jogou ${rkPart(eu.jogadas)} e ainda não ganhou ${periodo}.`;
-  $('#rkNota').textContent = p.pontos ? `${rkRegrasTx(g)} Só contam partidas online jogadas do começo ao fim.${planosValem() ? ' A coroa de Rei da Calçada é do sócio mais bem colocado da semana.' : ''} ${quando}` : `Conta as partidas ganhas na mesa online, jogadas do começo ao fim. ${quando}`;
+  $('#rkNota').textContent = (rdPode() && (p.top || []).some(x => x.k) ? 'Toque num nome para ver o cartão. ' : '') + (p.pontos ? `${rkRegrasTx(g)} Só contam partidas online jogadas do começo ao fim.${planosValem() ? ' A coroa de Rei da Calçada é do sócio mais bem colocado da semana.' : ''} ${quando}` : `Conta as partidas ganhas na mesa online, jogadas do começo ao fim. ${quando}`);
   // antes de valer: avisa que vem aí o ranking por pontos
   const av = $('#rkAviso'), antes = !p.pontos && Date.now() < g.desde;
   av.hidden = !antes;
@@ -20359,14 +20410,7 @@ function abrirPeloAviso(alvo, ver) {
     if (sheetKind) closeSheet(); if (!store.get(SUPKEY)) store.set(SUPKEY, String(Date.now()));
     track('aviso-abrir-suporte'); abrirFale('aviso'); return true;
   }
-  if (alvo === 'duelo') {   // 25/11: Duelo entre sócios: "Fulano te desafiou"
-    if (!profile || ['game'].includes(screen) || (typeof ON !== 'undefined' && (ON.ativo || ON.buscando))) return false;
-    if (sheetKind) closeSheet();
-    track('aviso-abrir-duelo');
-    if (screen !== 'home') show('home');
-    duBuscar(true).then(() => { if (!dueloNaHome()) toast('Esse desafio já venceu ou foi cancelado.'); });
-    return true;
-  }
+  if (alvo === 'rede' || alvo === 'duelo') return rdPeloAviso();   // 23/12: amigos (pedido, recado ou chamado para a mesa)
   if (alvo === 'socio') {   // 25/11: a dica da semana que fala do Sócio da Calçada
     if (!profile || ['game', 'sala', 'who'].includes(screen) || (typeof ON !== 'undefined' && (ON.ativo || ON.buscando))) return false;
     if (sheetKind) closeSheet();
@@ -20448,7 +20492,7 @@ if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('mess
 // tudo. Para quem apoia, o app manda uma cópia para o servidor sempre que algo muda (no máximo a cada 15 s, e só se
 // mudou). No celular novo, o código do plano ("Já apoio em outro celular") traz o tempo de Apoiador, o selo e o progresso.
 // 13/11 (o dono perdeu a foto ao reinstalar): a foto do perfil também entra na cópia
-const NUVEM_CHAVES = ['dmz-perfil', 'dmz-historico', 'dmz-nivel', 'dmz-missoes', 'dmz-avatar-montado', 'dmz-conquistas-vistas',
+const NUVEM_CHAVES = ['dmz-cartao-medalhas', 'dmz-perfil', 'dmz-historico', 'dmz-nivel', 'dmz-missoes', 'dmz-avatar-montado', 'dmz-conquistas-vistas',
   'dmz-mesa-cor', 'dmz-copa357', 'dmz-laterais', 'dmz-torneio', 'dmz-mesas-rodizio', 'dmz-foto', 'dmz-pedra', 'dmz-estante'];   // 18/11: as raras da estante
 const NUVEM_KEY = 'dmz-nuvem', NUVEM_RESTAURADO = 'dmz-nuvem-restaurado';
 const nuvemSocio = () => typeof pagamentosAtivos === 'function' && pagamentosAtivos() && ((typeof temPlano === 'function' && temPlano()) || (typeof souDoador === 'function' && souDoador()));
@@ -21306,168 +21350,336 @@ function hfAbaCorpoHTML() {
       ${campRosto(x, 'hf-face')}<span class="hf-tx"><b>${esc(x.nome)}${x.eu ? ' <em>você</em>' : ''}</b><small>${esc(x.quando || '')}${x.pontos ? ' · ' + rkPts(x.pontos) : ''}</small></span>${i === 0 ? `<span class="hf-ic" aria-hidden="true">${t.ic}</span>` : '<span class="hf-go" aria-hidden="true">›</span>'}</button></li>`).join('')}</ul>`
     : `<p class="hf-nota">${esc(t.vazio)}</p>`);
 }
-// a ficha: todos os títulos de uma pessoa
-// ===== Duelo entre sócios (25/11, ideia de um sócio, aprovada pelo dono) =====
-// No lugar de um chat aberto (o jogo não junta desconhecidos): no ranking ou na ficha do Hall da Fama, um sócio desafia
-// outro. O app cria a mesa com os amigos (ou usa a que ele já está esperando) e o desafiado recebe o aviso no celular e
-// no app, com Aceitar e Agora não. Quem chega senta na cadeira seguinte: os dois ficam em lados opostos, cada um com a
-// turma do bairro de parceiro. Só frases prontas; só sócio desafia e é desafiado (menor nunca); dá para não receber.
-const DU = { dados: null, em: 0, buscando: null, enviando: null, meu: null, timer: null, vistos: new Set() };
-const DU_FRASES = ['Bora um duelo?', 'Quero revanche!', 'Tô na mesa, vem!', 'Duvido tu ganhar de mim, maninho!'];
-const DU_ERROS = { socio: 'O duelo é para os sócios da Calçada.', alvo: 'Essa pessoa não é sócia agora: só dá pra desafiar sócio.', voce: 'Você não pode desafiar você mesmo 😄',
-  'nao-recebe': 'Essa pessoa não está recebendo desafios agora.', limite: 'Você já mandou 6 desafios hoje. Amanhã tem mais.', par: 'Você já desafiou essa pessoa 2 vezes hoje. Dá um tempo pra ela, maninho.',
-  cheio: 'Essa pessoa já recebeu muitos desafios hoje. Tenta amanhã.', mesa: 'A mesa precisa estar esperando, com cadeira livre. Crie uma mesa nova e tente de novo.',
-  apelido: 'Escolha outro apelido para desafiar.', menor: 'O duelo é só para maiores de 18.', bloqueado: 'Não deu para desafiar agora.' };
-const duPode = () => !!CONFIG.api && !!profile && temPlano() && !menorDeIdade();
-async function duBuscar(agora) {
-  if (!duPode()) return null;
-  if (DU.buscando) return DU.buscando;
-  if (!agora && DU.dados && Date.now() - DU.em < 45000) return DU.dados;
-  DU.buscando = (async () => {
-    try { const r = await fetch(CONFIG.api + '/duelo?aparelho=' + encodeURIComponent(meuId()), { cache: 'no-store' }); if (r.ok) { DU.dados = await r.json(); DU.em = Date.now(); } } catch (e) {}
-    DU.buscando = null; return DU.dados;
-  })();
-  return DU.buscando;
+// ===== Rede de jogadores (23/12, dono: "Vamos estruturar somente o social no jogo"), 1ª fase =====
+// A amizade nasce no fim da partida ("Com quem você jogou") e só vale quando os dois tocam. Tocar num nome abre o Cartão do
+// jogador. Os amigos ficam na Calçada, com "Chamar" (abre a mesa com os amigos e avisa a pessoa) e o recado pronto. Só para maiores
+// de 18, sem texto livre, e o robô da turma do bairro fica de fora. No lugar do Duelo entre sócios (27 convites, nenhuma partida)
+const RD = { dados: null, em: 0, buscando: null, seg: 'mesas', meu: null, timer: null, nov: 0, vistos: new Set(), fim: null };
+const RD_MED = 'dmz-cartao-medalhas', RD_ENV = 'dmz-cartao-enviado';
+const RD_ERROS = { 'nao-recebe': 'Essa pessoa não está recebendo pedidos agora.', encontro: 'Joguem uma partida online juntos primeiro. Depois dá para virar amigos.', limite: 'Você já mandou muitos pedidos hoje. Amanhã tem mais.',
+  cheio: 'A sua lista de amigos está cheia.', 'limite-recado': 'Você já mandou 3 recados para essa pessoa hoje.', 'limite-chamado': 'Você já chamou bastante por agora. Espere um pouco e tente de novo.',
+  mesa: 'A mesa precisa estar esperando, com cadeira livre. Crie uma mesa nova e tente de novo.', amigo: 'Vocês não são mais amigos.', venceu: 'Esse chamado já venceu.', 'nao-achei': 'Esse cartão não está disponível.', 'nao-aparece': 'Essa pessoa preferiu não mostrar o cartão.' };
+const rdPode = () => !!CONFIG.api && !!profile && profile.idade === 'maior' && !menorDeIdade();
+const rdGet = (rota, p) => fetch(CONFIG.api + rota + '?' + new URLSearchParams(Object.assign({ aparelho: meuId() }, p || {})), { cache: 'no-store' }).then(async r => Object.assign({ status: r.status }, await r.json().catch(() => ({}))));
+const rdPost = (rota, c) => fetch(CONFIG.api + rota, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(Object.assign({ aparelho: meuId() }, c)) }).then(async r => Object.assign({ status: r.status }, await r.json().catch(() => ({}))));
+const rdErro = j => toast(j ? RD_ERROS[j.erro] || 'Não deu agora. Tente de novo.' : 'Sem internet agora.');
+const rdOcupado = () => ['game', 'sala', 'who'].includes(screen) || (typeof ON !== 'undefined' && (ON.ativo || ON.buscando));
+function rdBuscar(agora) {
+  if (!rdPode()) return Promise.resolve(null);
+  if (RD.buscando) return RD.buscando;
+  if (!agora && RD.dados && Date.now() - RD.em < 30000) return Promise.resolve(RD.dados);
+  RD.buscando = rdGet('/rede').then(j => { if (j.status === 200) { RD.dados = j; RD.em = Date.now(); RD.nov = j.pedidos.length + j.chamados.filter(c => !c.visto).length; } }).catch(() => {}).then(() => { RD.buscando = null; rdBolinhas(); if (screen === 'calcada' && RD.seg === 'amigos') rdDesenhar(); return RD.dados; });
+  return RD.buscando;
 }
-const duPost = (rota, corpo) => fetch(CONFIG.api + rota, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(Object.assign({ aparelho: meuId() }, corpo)) })
-  .then(async r => Object.assign({ status: r.status }, await r.json().catch(() => ({}))));
-const duPlacarHTML = (pl, nome) => pl && (pl.eu || pl.ele) ? `<div class="du-placar"><span><b>${pl.eu}</b><small>você</small></span><span>×</span><span><b>${pl.ele}</b><small>${esc(nome)}</small></span></div>` : '';
-// o botão de desafiar (ranking e ficha do Hall): quem não é sócio vê o convite para ser sócio
-function abrirDuelo(k, nome) {
-  if (!k || !nome) return;
-  track('duelo-abrir');
-  if (!temPlano()) {
-    if (menorDeIdade() || !pagamentosAtivos()) { toast('O duelo é para os sócios da Calçada.'); return; }
-    // 25/11 (dono: "precisa ser mais amigável"): um convite, não uma barreira
-    openSheet('duelo', `<p class="eyebrow">⚔️ Duelo entre sócios</p><h2 id="sheetTitle">Bora desafiar ${esc(nome)}? ⚔️</h2>
-      <p class="pr-lead">O duelo é uma das vantagens do Sócio da Calçada: você chama quem quiser, a pessoa recebe o aviso no celular e vocês jogam frente a frente, cada um com a turma do bairro de parceiro.</p>
-      <p class="pr-lead">E o placar de vocês fica guardado pra revanche.</p>
-      <button type="button" class="primary" id="duSer" style="width:100%">Quero ser sócio</button>
-      <button type="button" class="secondary" id="duFechar" style="width:100%;margin-top:8px">Agora não</button>`);
-    $('#duSer').addEventListener('click', () => { track('duelo-ser-socio'); closeSheet(); abrirApoio(screen || 'home', 'plano'); });
-    $('#duFechar').addEventListener('click', closeSheet);
-    return;
-  }
-  if (menorDeIdade()) { toast(DU_ERROS.menor); return; }
-  if (mode === 'on' && screen === 'game') { toast('Termine a partida antes de desafiar alguém.'); return; }
-  let f = 0;
-  openSheet('duelo', `<p class="eyebrow">⚔️ Duelo entre sócios</p><h2 id="sheetTitle">Desafiar ${esc(nome)}</h2>
-    <p class="pr-lead">Você cria a mesa e ${esc(nome)} recebe o aviso no celular. Vocês jogam em lados opostos, cada um com a turma do bairro de parceiro, e o placar de vocês fica guardado.</p>
-    <div id="duPl"></div>
-    <div class="du-frases" role="group" aria-label="Escolha o recado">${DU_FRASES.map((t, i) => `<button type="button" class="du-frase" data-f="${i}" aria-pressed="${i === 0}"><i aria-hidden="true">💬</i>${esc(t)}</button>`).join('')}</div>
-    <button type="button" class="primary" id="duMandar" style="width:100%">Mandar o desafio</button>
-    <button type="button" class="secondary" id="duFechar" style="width:100%;margin-top:8px">Cancelar</button>`);
-  $$('.du-frase').forEach(b => b.addEventListener('click', () => { f = Number(b.dataset.f); $$('.du-frase').forEach(x => x.setAttribute('aria-pressed', String(x === b))); }));
-  $('#duFechar').addEventListener('click', closeSheet);
-  duPost('/duelo', { nome: me, alvo: k, frase: 0, menor: menorDeIdade() }).then(j => { const x = $('#duPl'); if (x && j.placar) x.innerHTML = duPlacarHTML(j.placar, nome); }).catch(() => {});
-  $('#duMandar').addEventListener('click', async () => {
-    const bt = $('#duMandar'); bt.disabled = true; bt.textContent = 'Conferindo…';
-    let j = null; try { j = await duPost('/duelo', { nome: me, alvo: k, frase: f, menor: menorDeIdade() }); } catch (e) {}
-    if (!j || !j.ok) { bt.disabled = false; bt.textContent = 'Mandar o desafio'; toast(j ? (DU_ERROS[j.erro] || 'Não deu para desafiar agora.') : 'Sem internet agora.'); return; }
-    track('duelo-mandar');
-    DU.enviando = { k, nome, frase: f, placar: j.placar || null };
-    closeSheet();
-    show('sala');
-    const v = ON.vista;
-    if (ON.ativo && ON.cod && v && v.fase === 'espera' && !v.publica) duEnviar();
-    else { await criarMesa(); if (DU.enviando && ON.cod) duEnviar(); }
-  });
+function rdBolinhas() {
+  const n = RD.nov, s = $('#rdSegN');
+  if (!$('#abaRede')) { const ic = document.querySelector('#abaVivo'); if (ic) ic.insertAdjacentHTML('afterend', '<i class="aba-rede" id="abaRede" hidden></i>'); }
+  const b = $('#abaRede'); if (b) { b.hidden = !(n > 0 && rdPode()); b.textContent = n > 9 ? '9+' : n; }
+  if (s) { s.hidden = !n; s.textContent = n > 9 ? '9+' : n; }
 }
-async function duEnviar() {
-  const e = DU.enviando; if (!e || !ON.cod) return;
-  DU.enviando = null;
-  DU.meu = { nome: e.nome, mesa: ON.cod, estado: 'mandando', placar: e.placar };
-  duBanner();
+// a presença (a cada 20 s) diz se tem pedido, recado ou chamado esperando
+function rdNovidade(r) {
+  const n = (r && r.n) || 0; if (n !== RD.nov) { RD.nov = n; rdBolinhas(); if (n) rdBuscar(true); }
+  if (r && r.mesa && !RD.vistos.has(r.mesa)) rdBuscar(true).then(d => { const c = d && d.chamados.find(x => x.id === r.mesa); if (c) rdChegouChamado(c); });
+}
+// no Início: um chamado que ainda vale (a primeira janela da fila)
+function rdChamadoNaHome() {
+  if (!rdPode() || !RD.dados) return false;
+  const c = RD.dados.chamados.find(x => x.tipo === 'mesa' && x.vence > Date.now() && !RD.vistos.has(x.id)); return c ? rdChegouChamado(c) : false;
+}
+const rdFace = (x, on) => `<span class="rd-f">${rkRosto(x.av, x.nome, x.foto)}${on ? '<u title="online"></u>' : ''}</span>`;
+const rdNome = x => `<b>${esc(x.nome)}${x.socio ? `<span class="nome-selo" title="Sócio da Calçada">${seloEstrela()}</span>` : ''}</b>`;
+const rdLi = (x, sub, bts, on, cl) => `<li${cl ? ` class="${cl}"` : ''}><button type="button" class="rd-q" data-cartao="${esc(x.k)}" aria-label="Ver o cartão de ${esc(x.nome)}">${rdFace(x, on)}<span class="rd-n">${rdNome(x)}<small>${sub}</small></span></button>${bts}</li>`;
+const rdPartidas = n => n === 1 ? '1 partida' : fmtN(n) + ' partidas';
+function rdQuando(t) {
+  if (!t) return 'Sem jogar há um tempo';
+  const d = Math.floor((Date.now() - 4 * 3600000) / 86400000) - Math.floor((t - 4 * 3600000) / 86400000);
+  return d <= 0 ? 'Jogou hoje' : d === 1 ? 'Jogou ontem' : d < 30 ? `Jogou há ${d} dias` : 'Sem jogar há um tempo';
+}
+
+// ---- Calçada: Mesas | Amigos ----
+(function () {
+  const cab = document.querySelector('#scrCalcada .aba-cab'); if (!cab) return;
+  cab.insertAdjacentHTML('afterend', `<header class="aba-cab" id="rdCab"><p class="kicker">Calçada</p><h2 class="aba-tit">Seus amigos</h2><p class="aba-sub">Quem já dividiu a mesa com você.</p></header>
+    <div class="rd-seg" id="rdSeg" role="tablist" aria-label="Calçada" hidden><button type="button" role="tab" data-rdseg="mesas" aria-selected="true">Mesas</button><button type="button" role="tab" data-rdseg="amigos" aria-selected="false">Amigos <i id="rdSegN" hidden></i></button></div>
+    <div id="rdAmigos"></div>`);
+  $('#rdSeg').addEventListener('click', e => { const b = e.target.closest('[data-rdseg]'); if (!b) return; track('rede-aba-' + b.dataset.rdseg); rdSeg(b.dataset.rdseg); });
+})();
+function rdSeg(q) {
+  RD.seg = q === 'amigos' && rdPode() ? 'amigos' : 'mesas';
+  const s = $('#rdSeg'); if (!s) return;
+  s.hidden = !rdPode(); $('#scrCalcada').classList.toggle('rd-am', RD.seg === 'amigos');
+  $$('#rdSeg button').forEach(b => b.setAttribute('aria-selected', String(b.dataset.rdseg === RD.seg)));
+  if (RD.seg === 'amigos') { rdDesenhar(); rdBuscar(true); }
+}
+function rdDesenhar() {
+  const el = $('#rdAmigos'), d = RD.dados; if (!el) return;
+  if (!d) { el.innerHTML = '<p class="rk-vazio">Carregando…</p>'; return; }
+  const on = d.amigos.filter(a => a.on), resto = d.amigos.filter(a => !a.on), rec = d.chamados.filter(c => c.tipo === 'recado'), ch = d.chamados.filter(c => c.tipo === 'mesa' && c.vence > Date.now());
+  const chamar = a => `<button type="button" class="rd-b" data-chamar="${esc(a.k)}">Chamar</button>`;
+  let h = '';
+  if (ch.length) h += `<p class="rd-h">Te chamaram para a mesa</p><ul class="rd-l">${ch.map(c => rdLi(c, 'A mesa está esperando', `<button type="button" class="rd-b" data-entrar="${c.id}">Entrar</button>`, true)).join('')}</ul>`;
+  if (rec.length) h += `<p class="rd-h">Recados</p><ul class="rd-l">${rec.map(c => rdLi(c, `“${esc(c.frase)}”`, `<button type="button" class="rd-b v" data-recado="${esc(c.k)}">Responder</button>`)).join('')}</ul>`;
+  if (d.pedidos.length) h += `<p class="rd-h">${d.pedidos.length === 1 ? 'Pedido de amizade' : `Pedidos de amizade · ${d.pedidos.length}`}</p><ul class="rd-l">${d.pedidos.map(p => rdLi(p, p.partidas ? `Vocês jogaram ${rdPartidas(p.partidas)}` : 'É da sua Turma', `<span class="rd-par"><button type="button" class="rd-b" data-sim="${esc(p.k)}">Aceitar</button><button type="button" class="rd-b v" data-nao="${esc(p.k)}" aria-label="Agora não">Não</button></span>`, false, 'dois')).join('')}</ul>`;
+  if (on.length) h += `<p class="rd-h">Online agora · ${on.length}</p><ul class="rd-l">${on.map(a => rdLi(a, esc(a.onde), chamar(a), true)).join('')}</ul>`;
+  if (resto.length) h += `<p class="rd-h">${on.length ? 'Os outros' : 'Seus amigos'} · ${resto.length}</p><ul class="rd-l">${resto.map(a => rdLi(a, rdQuando(a.ultimo), `<button type="button" class="rd-b v" data-recado="${esc(a.k)}">Recado</button>`)).join('')}</ul>`;
+  if (!d.amigos.length) h += `${h ? '<div style="height:16px"></div>' : ''}<div class="rd-vazio"><b>Aqui ficam os seus amigos de mesa</b><p>Jogue uma partida online. No fim, toque em Adicionar em quem jogou com você. Quando os dois tocam, a amizade está feita.</p><button type="button" class="rd-b" id="rdJogar">Jogar online agora</button></div>`;
+  el.innerHTML = h + `<div class="rd-pe"><button type="button" class="linkbtn" id="rdMeu">Ver o meu cartão</button></div>`;
+  const j = $('#rdJogar'); if (j) j.addEventListener('click', () => { track('rede-jogar'); rdSeg('mesas'); mesaRapida(); });
+  $('#rdMeu').addEventListener('click', () => rdMeuCartao());
+  // recado visto: sai da conta da bolinha (continua na lista até a pessoa sair daqui)
+  for (const c of rec) if (!c.visto) { c.visto = true; rdPost('/rede/visto', { id: c.id }).catch(() => {}); RD.nov = Math.max(0, RD.nov - 1); }
+  rdBolinhas();
+}
+// os botões da lista e os nomes que abrem o cartão, em qualquer tela
+document.addEventListener('click', async e => {
+  const b = e.target.closest && e.target.closest('[data-cartao],[data-chamar],[data-recado],[data-sim],[data-nao],[data-entrar],[data-addamigo]'); if (!b || b.disabled) return;
+  const d = b.dataset, acha = k => (RD.dados ? RD.dados.amigos.concat(RD.dados.pedidos, RD.dados.chamados) : []).find(x => x.k === k) || { k, nome: d.n || '' };
+  e.preventDefault(); e.stopPropagation();
+  if (d.cartao) { abrirCartao(d.cartao, d.n ? { nome: d.n } : acha(d.cartao)); return; }
+  if (d.chamar) { rdChamar(acha(d.chamar)); return; }
+  if (d.recado) { rdRecado(acha(d.recado)); return; }
+  b.disabled = true; const antes = b.textContent;
   let j = null;
-  for (let t = 0; t < 3; t++) {   // a mesa acabou de nascer: dá um tempinho para a cadeira aparecer no servidor
-    try { j = await duPost('/duelo', { nome: me, alvo: e.k, frase: e.frase, mesa: ON.cod, menor: menorDeIdade() }); } catch (x) { j = null; }
-    if (!j || j.ok || j.erro !== 'mesa') break;
-    await new Promise(ok => setTimeout(ok, 1500));
-  }
-  if (j && j.ok) { DU.meu = { id: j.id, nome: e.nome, mesa: ON.cod, estado: 'aberto', vence: j.vence, placar: j.placar }; track('duelo-enviado'); }
-  else DU.meu = { nome: e.nome, mesa: ON.cod, estado: 'erro', erro: j ? (DU_ERROS[j.erro] || 'Não deu para mandar o desafio.') : 'Sem internet agora.' };
-  duBanner(); duAcompanhar();
+  try {
+    if (d.entrar) { const c = RD.dados.chamados.find(x => String(x.id) === d.entrar); b.disabled = false; if (c) rdEntrar(c); return; }
+    if (d.addamigo) j = await rdPost('/rede/pedir', { k: d.addamigo }); else j = await rdPost('/rede/responder', { k: d.sim || d.nao, aceitar: !!d.sim });
+  } catch (x) {}
+  if (!j || !j.ok) { b.disabled = false; b.textContent = antes; rdErro(j); return; }
+  if (d.addamigo) {
+    track(j.amigo ? 'rede-amigo' : 'rede-pedir'); b.textContent = j.amigo ? 'Amigos' : 'Enviado';
+    if (j.amigo) toast(`${acha(d.addamigo).nome || d.n || 'Vocês'} agora é da sua lista de amigos.`);
+    if (RD.fim) { const g = RD.fim.gente.find(x => x.k === d.addamigo); if (g) { g.amigo = !!j.amigo; g.pedido = j.amigo ? null : 'enviado'; } $$(`[data-addamigo="${d.addamigo}"]`).forEach(x => { x.disabled = true; x.textContent = b.textContent; }); }
+  } else { track(d.sim ? 'rede-aceitar' : 'rede-nao'); if (d.sim) toast(`Pronto: ${acha(d.sim).nome} agora é da sua lista de amigos.`); }
+  if (sheetKind === 'cartao') closeSheet();
+  rdBuscar(true);
+}, true);
+
+// ---- O Cartão do jogador ----
+function rdCapa(id) {
+  const m = id && MESAS.find(x => x.id === id); if (!m) return '';
+  const v = m.bg && /var\(--img-[a-z0-9]+-sw\)/.exec(m.bg);
+  return v ? `background:${v[0]} 50% 34%/cover` : m.c1 ? `background:linear-gradient(160deg,${m.c1},${m.c2})` : '';
 }
-// na sala de quem desafiou: o recado de como está o desafio (esperando, aceitou, não pode agora, venceu)
-function duBanner() {
-  const esp = $('#salaEspera'); if (!esp) return;
-  let x = $('#salaDuelo');
-  if (!x) { esp.insertAdjacentHTML('afterbegin', '<div class="sala-duelo" id="salaDuelo" role="status" aria-live="polite" hidden></div>'); x = $('#salaDuelo'); }
-  const d = DU.meu, aqui = d && ON.cod && d.mesa === ON.cod;
-  x.hidden = !aqui; if (!aqui) return;
-  const n = esc(d.nome), chegou = !!(ON.vista && (ON.vista.cad || []).some(c => c && !c.bot && c.nome === d.nome));
-  if (chegou && (d.estado === 'aberto' || d.estado === 'aceito')) d.estado = 'chegou';
-  x.classList.toggle('erro', d.estado === 'erro' || d.estado === 'recusado' || d.estado === 'vencido');
-  x.innerHTML = d.estado === 'mandando' ? `⚔️ Mandando o desafio pra <b>${n}</b>…`
-    : d.estado === 'aberto' ? `Desafio enviado pra <b>${n}</b>. Esperando a resposta (vale 10 minutos).`
-    : d.estado === 'aceito' ? `<b>${n}</b> aceitou o duelo. Tá chegando na mesa…`
-    : d.estado === 'chegou' ? `<b>${n}</b> chegou. Vocês estão em lados opostos: é só começar.`
-    : d.estado === 'jogado' ? `⚔️ Duelo com <b>${n}</b>.`
-    : d.estado === 'recusado' ? `<b>${n}</b> não pode agora. Fica pra próxima. Você pode chamar outra pessoa pelo WhatsApp.`
-    : d.estado === 'vencido' ? `<b>${n}</b> não respondeu a tempo. O desafio venceu.`
-    : d.estado === 'cancelado' ? 'O desafio foi cancelado.' : esc(d.erro || 'Não deu para mandar o desafio.');
-  x.insertAdjacentHTML('beforeend', duPlacarHTML(d.placar, d.nome));
+const rdTacas = est => { const e = estDoCod(est); return e ? e.tiers.filter(Boolean).length + e.raras.filter(Boolean).length : 0; };
+const rdMes = t => { const d = new Date(t - 4 * 3600000); return `${MESES[d.getUTCMonth()]} de ${d.getUTCFullYear()}`; };
+function rdCartaoHTML(c, carregando) {
+  const med = (c.medalhas || []).filter(id => CQ_IMG[id]), nv = c.nv || 1;
+  const linha2 = [c.turma ? esc(nomeTurma(c.turma)) : '', c.desde ? (c.turma ? 'joga' : 'Joga') + ' desde ' + rdMes(c.desde) : ''].filter(Boolean).join(' · ');
+  return `<div class="rd-cap" aria-hidden="true" style="${esc(rdCapa(c.capa))}"></div><span class="rd-av${c.socio ? ' ouro' : ''}">${rkRosto(c.av, c.nome, c.foto)}</span>
+    <h2 class="rd-no" id="sheetTitle">${esc(c.nome || 'Jogador')}${c.socio ? seloEstrela() : ''}</h2>
+    <p class="rd-su">Nível ${nv} · ${c.socio ? `<b>${c.f ? 'Sócia' : 'Sócio'} da Calçada</b>` : esc(tituloNv(nv))}${linha2 ? '<br>' + linha2 : ''}${c.on && !c.eu ? `<br>${esc(c.onde)}` : ''}</p>
+    ${c.selos || ''}
+    ${carregando ? '<p class="rk-vazio">Carregando…</p>' : c.tem || c.eu ? `<div class="rd-tr"><div><b>${fmtN(c.vit)}</b><small>${c.vit === 1 ? 'vitória' : 'vitórias'}</small></div><div><b>${fmtN(c.galos)}</b><small>${c.galos === 1 ? 'galo' : 'galos'}</small></div><div><b>${rdTacas(c.est)}</b><small>${rdTacas(c.est) === 1 ? 'taça' : 'taças'}</small></div></div>
+      ${med.length ? `<div class="rd-md">${med.map(id => { const q = CONQUISTAS.find(x => x.id === id); return `<img src="${CQ_IMG[id]}" alt="${esc(q ? q.nome : '')}" title="${esc(q ? q.nome : '')}">`; }).join('')}</div>` : ''}`
+      : `<p class="rd-su">As vitórias e as medalhas aparecem quando ${esc(c.nome)} abrir o jogo de novo.</p>`}`;
 }
-function duAcompanhar() {
-  clearTimeout(DU.timer);
-  const d = DU.meu; if (!d || !['aberto', 'aceito', 'chegou'].includes(d.estado)) return;
-  DU.timer = setTimeout(async () => {
-    if (screen !== 'sala' || !DU.meu || DU.meu.mesa !== ON.cod) return;
-    const j = await duBuscar(true);
-    if (j && j.meu && DU.meu && j.meu.id === DU.meu.id) { if (DU.meu.estado !== 'chegou' || j.meu.estado === 'jogado') DU.meu.estado = j.meu.estado; DU.meu.placar = j.meu.placar || DU.meu.placar; duBanner(); }
-    duAcompanhar();
-  }, 6000);
+function rdEncontroHTML(c) {
+  const e = c.encontro, n = esc(c.nome); if (!e || !e.total) return '';
+  if (e.completo) return `<p class="rd-vs"><b>Você e ${n}:</b> ${[e.juntos ? `${rdPartidas(e.juntos)} na mesma dupla, ${e.juntosV} ${e.juntosV === 1 ? 'vitória' : 'vitórias'}` : '', e.eu + e.ele ? `um contra o outro, ${e.eu} a ${e.ele}` : ''].filter(Boolean).join('.<br>').replace('.<br>u', '.<br>U')}.</p>`;
+  return `<p class="rd-vs"><b>Você e ${n}</b> já jogaram ${rdPartidas(e.total)}.${pagamentosAtivos() ? '<button type="button" class="linkbtn" id="rdHist">★ Ver quem ganhou mais</button>' : ''}</p>`;
 }
-// para o desafiado: a janela "Fulano te desafiou!" (ao abrir o jogo, ao tocar no aviso, ou na hora em que chega)
-function dueloNaHome() {
-  if (!duPode() || screen !== 'home' || sheetKind) return false;
-  const d = DU.dados && (DU.dados.abertos || []).find(x => x.vence > Date.now() && !DU.vistos.has(x.id));
-  if (!d) return false;
-  DU.vistos.add(d.id);
-  track('duelo-recebido');
-  openSheet('duelo', `<p class="eyebrow">⚔️ Duelo entre sócios</p><h2 id="sheetTitle">${esc(d.nome)} te desafiou!</h2>
-    <p class="du-citacao">“${esc(d.frase)}”</p>
-    ${duPlacarHTML(d.placar, d.nome)}
-    <p class="pr-lead">A mesa ${esc(d.mesa)} está esperando. Vocês ficam em lados opostos, cada um com a turma do bairro de parceiro.</p>
-    <button type="button" class="primary" id="duAceitar" style="width:100%">Aceitar e ir pra mesa</button>
-    <button type="button" class="secondary" id="duAgoraNao" style="width:100%;margin-top:8px">Agora não</button>
-    <button type="button" class="linkbtn du-nao" id="duDesligar">Não quero receber desafios</button>`);
-  $('#duAceitar').addEventListener('click', async () => {
-    const b = $('#duAceitar'); b.disabled = true;
-    let j = null; try { j = await duPost('/duelo/responder', { id: d.id, aceitar: true }); } catch (e) {}
-    if (!j || !j.ok) { b.disabled = false; toast(j && j.erro === 'cancelado' ? 'Esse desafio foi cancelado.' : j && j.erro === 'vencido' ? 'Esse desafio já venceu.' : 'Não deu agora. Tente de novo.'); if (j && (j.erro === 'cancelado' || j.erro === 'vencido')) closeSheet(); return; }
-    track('duelo-aceito'); closeSheet(); show('sala'); entrarMesa(j.mesa || d.mesa);
-  });
-  $('#duAgoraNao').addEventListener('click', () => { track('duelo-agora-nao'); closeSheet(); duPost('/duelo/responder', { id: d.id, aceitar: false }).catch(() => {}); });
-  $('#duDesligar').addEventListener('click', async () => {
-    track('duelo-desligar'); closeSheet();
-    try { await duPost('/duelo/config', { receber: false }); if (DU.dados) DU.dados.receber = false; toast('Pronto: você não recebe mais desafios. Dá pra voltar a receber no Ranking.'); } catch (e) { toast('Sem internet agora.'); }
-  });
+async function abrirCartao(k, base) {
+  if (!k || !rdPode()) return false;
+  if (RD.dados && k === RD.eu) { rdMeuCartao(); return true; }
+  track('rede-cartao');
+  const b = Object.assign({}, base || {}), jogo = screen === 'game';
+  openSheet('cartao', '<div id="rdCorpo">' + rdCartaoHTML(b, true) + '</div>'); $('#sheet').classList.add('rd-cartao');
+  let c = null; try { c = await rdGet('/rede/jogador', { k }); } catch (e) {}
+  if (sheetKind !== 'cartao') return true;
+  if (!c || c.status !== 200) { if (base && base.est !== undefined && base.cad) { abrirEstanteBase(base.cad); return true; } closeSheet(); rdErro(c); return false; }
+  if (c.eu) { RD.eu = k; rdMeuCartao(); return true; }
+  c.selos = b.selos || '';
+  const n = esc(c.nome);
+  const bts = c.bloqueei ? '<button type="button" class="secondary" id="rdDesbl">Desbloquear</button>'
+    : c.amigo ? (jogo ? '' : `<button type="button" class="primary" id="rdCham">Chamar para a mesa</button>`) + '<button type="button" class="secondary" id="rdRec">Mandar um recado</button>'
+    : c.pedido === 'recebido' ? `<button type="button" class="primary" data-sim="${esc(k)}">Aceitar a amizade</button><button type="button" class="secondary" data-nao="${esc(k)}">Agora não</button>`
+    : c.pedido === 'enviado' ? '<button type="button" class="secondary" disabled>Pedido enviado</button>'
+    : c.pode ? `<button type="button" class="primary" data-addamigo="${esc(k)}" data-n="${n}">Adicionar aos amigos</button>` : '';
+  $('#rdCorpo').innerHTML = rdCartaoHTML(c) + rdEncontroHTML(c) + `<div class="rd-bt">${bts}${!bts || !c.amigo && !c.pode && !c.pedido && !c.bloqueei ? `<p class="rd-su" style="margin:0">Joguem uma partida online juntos para virar amigos.</p>` : ''}</div>
+    <div class="rd-pe">${c.amigo ? '<button type="button" class="linkbtn" id="rdTirar">Desfazer amizade</button>' : ''}${c.bloqueei ? '' : '<button type="button" class="linkbtn" id="rdBloq">Bloquear ou denunciar</button>'}</div>`;
+  const on = (id, f) => { const x = $(id); if (x) x.addEventListener('click', f); };
+  on('#rdCham', () => rdChamar(c)); on('#rdRec', () => rdRecado(c)); on('#rdBloq', () => rdBloquear(c));
+  on('#rdHist', () => { track('rede-hist-socio'); closeSheet(); abrirApoio(screen || 'home', 'plano'); });
+  on('#rdDesbl', async () => { try { await rdPost('/rede/bloquear', { k, tirar: true }); toast(`${c.nome} foi desbloqueado.`); } catch (e) { toast('Sem internet agora.'); } closeSheet(); rdBuscar(true); });
+  on('#rdTirar', async ev => { const x = ev.currentTarget; if (!x.dataset.ok) { x.dataset.ok = '1'; x.textContent = 'Toque de novo para desfazer'; return; } try { await rdPost('/rede/desfazer', { k }); track('rede-desfazer'); toast('Amizade desfeita. A outra pessoa não recebe aviso.'); } catch (e) { toast('Sem internet agora.'); } closeSheet(); rdBuscar(true); });
   return true;
 }
-async function duVerNaHome() { await duBuscar(); try { if (janelaPode('direta')) dueloNaHome(); } catch (e) {} }
-// os botões de desafiar (ranking e ficha do Hall) e o "voltar a receber" no ranking
-document.addEventListener('click', e => {
-  const b = e.target.closest('[data-duelo]'); if (!b) return;
-  e.preventDefault(); e.stopPropagation(); abrirDuelo(b.dataset.duelo, b.dataset.n);
-}, true);
-function duRankingNota() {
-  const box = $('#rkMeu'); if (!box || !DU.dados || DU.dados.receber !== false || $('#rkDuOff')) return;
-  box.insertAdjacentHTML('afterend', '<p class="rk-meu" id="rkDuOff">⚔️ Você não recebe desafios. <button type="button" class="linkbtn" id="rkDuVolta">Voltar a receber</button></p>');
-  $('#rkDuVolta').addEventListener('click', async () => {
-    try { await duPost('/duelo/config', { receber: true }); DU.dados.receber = true; const x = $('#rkDuOff'); if (x) x.remove(); toast('Pronto: você volta a receber desafios.'); } catch (e) { toast('Sem internet agora.'); }
-  });
+function rdBloquear(c) {
+  const n = esc(c.nome), ops = [['apelido', 'O apelido é ofensivo'], ['foto', 'A foto é imprópria'], ['jogo', 'Atrapalha a partida de propósito'], ['recado', 'Incomoda com recados ou pedidos']];
+  openSheet('cartao', `<p class="eyebrow">Cartão do jogador</p><h2 id="sheetTitle">Bloquear ${n}?</h2><p class="pr-lead">${n} não manda mais pedido, recado nem chamado para você, e não fica sabendo. Na mesa rápida vocês ainda podem cair juntos.</p>
+    <div class="rd-op"><button type="button" data-m=""><span>Só bloquear</span></button></div>
+    <p class="rd-k">Bloquear e denunciar</p><div class="rd-op">${ops.map(([m, t]) => `<button type="button" data-m="${m}"><span>${t}</span></button>`).join('')}</div>
+    <button type="button" class="secondary" id="rdVolta" style="width:100%;margin-top:12px">Cancelar</button>`);
+  $('#rdVolta').addEventListener('click', closeSheet);
+  $$('.rd-op button').forEach(b => b.addEventListener('click', async () => {
+    let j = null; try { j = await rdPost('/rede/bloquear', { k: c.k, motivo: b.dataset.m }); } catch (e) {}
+    if (!j || !j.ok) { rdErro(j); return; }
+    track(b.dataset.m ? 'rede-denunciar' : 'rede-bloquear'); closeSheet(); toast(b.dataset.m ? 'Bloqueado. A denúncia foi para o administrador.' : `${c.nome} foi bloqueado.`); rdBuscar(true);
+  }));
 }
-// a sala: o recado do desafio e o acompanhamento; ao chegar na sala com um desafio pendente (mesa recém-criada)
+// o meu cartão: como os outros veem, as três medalhas e a chave de aparecer
+const rdMinhasMed = () => {
+  const tem = id => CQ_IMG[id] && conquistaFeita(id); let l = []; try { l = JSON.parse(store.get(RD_MED) || '[]').filter(tem); } catch (e) {}
+  if (l.length) return l.slice(0, 3);
+  const p = { ouro: 0, prata: 1, madeira: 2 };
+  return CONQUISTAS.filter(c => conquistaVisivel(c) && tem(c.id)).map((c, i) => [c.id, p[CQ_ARO[c.id]] ?? 3, -i]).sort((a, b) => a[1] - b[1] || a[2] - b[2]).slice(0, 3).map(x => x[0]);
+};
+function rdMeusDados() {
+  const t = loadHist(); let capa = null; try { const m = temPlano() && store.get(MCKEY) ? mesaEscolhida() : null; capa = m && m.id !== 'madeira' ? m.id : null; } catch (e) {}
+  return { nome: me, av: meuAv(), nv: meuNivel(), vit: t.partidasVencidas || 0, galos: t.galos || 0, est: estCod(), medalhas: rdMinhasMed(), capa };
+}
+async function rdGuardarCartao() {
+  if (!rdPode() || !(loadHist().partidas > 0)) return;
+  const c = rdMeusDados(), s = JSON.stringify(c); if (store.get(RD_ENV) === s) return;
+  try { const j = await rdPost('/rede/cartao', c); if (j.ok) store.set(RD_ENV, s); } catch (e) {}
+}
+// no Perfil: a porta do cartão, logo abaixo do nome
+function rdPerfil() {
+  let b = $('#perfilRede'); const onde = $('#perfilEstante');
+  if (!b && onde) { onde.insertAdjacentHTML('beforebegin', '<button type="button" class="rd-porta" id="perfilRede"></button>'); b = $('#perfilRede'); b.addEventListener('click', () => { track('rede-meu-cartao'); rdMeuCartao(); }); }
+  if (!b) return; b.hidden = !rdPode(); if (b.hidden) return;
+  b.innerHTML = `<span class="rd-porta-m">${rdMinhasMed().map(id => `<img src="${CQ_IMG[id]}" alt="">`).join('') || '<i aria-hidden="true">★</i>'}</span><span><b>Meu cartão</b><small>Como os outros jogadores veem você</small></span><span aria-hidden="true">›</span>`;
+}
+function rdMeuCartao(escolher) {
+  if (!rdPode()) return;
+  const d = rdMeusDados(), c = Object.assign({}, d, { eu: true, tem: true, socio: temPlano(), f: profile.sexo === 'f' }); let foto = '';
+  try { if (photo && fotoOnlineLigada() && fotoPode()) foto = photo; } catch (e) {}
+  const tidas = CONQUISTAS.filter(x => conquistaVisivel(x) && CQ_IMG[x.id] && conquistaFeita(x.id)), esc3 = new Set(rdMinhasMed()), rec = !(RD.dados && RD.dados.receber === false), blq = (RD.dados && RD.dados.bloqueados) || [];
+  openSheet('cartao', (escolher ? '' : rdCartaoHTML(c)) + (escolher ? `<p class="eyebrow">Meu cartão</p><h2 id="sheetTitle">Escolha até 3 medalhas</h2><div class="rd-ms">${tidas.map(x => `<button type="button" data-med="${x.id}" aria-pressed="${esc3.has(x.id)}" aria-label="${esc(x.nome)}"><img src="${CQ_IMG[x.id]}" alt=""></button>`).join('')}</div><div class="rd-bt"><button type="button" class="primary" id="rdPronto">Pronto</button></div>`
+    : `<p class="rd-su">É assim que os outros veem você.${temPlano() ? ' A capa é a mesa que você escolheu em Personalizar.' : ''}</p><div class="rd-bt">${tidas.length > 3 ? '<button type="button" class="secondary" id="rdMeds">Escolher as medalhas</button>' : ''}${!temPlano() && pagamentosAtivos() ? '<button type="button" class="secondary" id="rdCapaS">★ Pôr a minha mesa de capa</button>' : ''}</div>
+      <label class="rd-sw"><span>Mostrar o meu cartão e receber pedidos de amizade</span><input type="checkbox" id="rdReceber"${rec ? ' checked' : ''}></label>
+      ${blq.length ? `<div class="rd-op">${blq.map(x => `<button type="button" data-desbl="${esc(x.k)}"><span>${esc(x.nome)}</span><small>Desbloquear</small></button>`).join('')}</div>` : ''}`));
+  if (!escolher) $('#sheet').classList.add('rd-cartao');
+  if (foto) { const i = $('.rd-av img'); if (i) i.src = foto; }
+  const on = (id, f) => { const x = $(id); if (x) x.addEventListener('click', f); };
+  on('#rdMeds', () => rdMeuCartao(true)); on('#rdCapaS', () => { track('rede-capa-socio'); closeSheet(); abrirApoio(screen || 'home', 'plano'); });
+  on('#rdPronto', () => { store.set(RD_MED, JSON.stringify([...esc3])); rdGuardarCartao(); rdMeuCartao(); });
+  $$('[data-med]').forEach(b => b.addEventListener('click', () => { const id = b.dataset.med; if (esc3.has(id)) esc3.delete(id); else if (esc3.size >= 3) { toast('São até 3. Tire uma para pôr outra.'); return; } else esc3.add(id); b.setAttribute('aria-pressed', String(esc3.has(id))); }));
+  const r = $('#rdReceber'); if (r) r.addEventListener('change', async () => { try { await rdPost('/rede/config', { receber: r.checked }); if (RD.dados) RD.dados.receber = r.checked; track(r.checked ? 'rede-ligar' : 'rede-desligar'); toast(r.checked ? 'Pronto: o seu cartão está à mostra.' : 'Pronto: só os seus amigos veem o seu cartão.'); } catch (e) { r.checked = !r.checked; toast('Sem internet agora.'); } });
+  $$('[data-desbl]').forEach(b => b.addEventListener('click', async () => { try { await rdPost('/rede/bloquear', { k: b.dataset.desbl, tirar: true }); b.remove(); rdBuscar(true); } catch (e) { toast('Sem internet agora.'); } }));
+}
+
+// ---- Recado pronto ----
+function rdRecado(a) {
+  const fr = (RD.dados && RD.dados.frases) || []; if (!fr.length) { toast('Sem internet agora.'); return; }
+  openSheet('cartao', `<p class="eyebrow">Recado pronto</p><h2 id="sheetTitle">Para ${esc(a.nome)}</h2><div class="rd-op">${fr.map((t, i) => `<button type="button" data-fr="${i}"><span>${esc(t)}</span></button>`).join('')}</div>
+    <p class="note" style="text-align:center">Até 3 recados por dia para cada amigo.</p><button type="button" class="secondary" id="rdVolta" style="width:100%">Cancelar</button>`);
+  $('#rdVolta').addEventListener('click', closeSheet);
+  $$('[data-fr]').forEach(b => b.addEventListener('click', async () => {
+    let j = null; try { j = await rdPost('/rede/chamar', { k: a.k, frase: Number(b.dataset.fr) }); } catch (e) {}
+    if (!j || !j.ok) { rdErro(j); return; }
+    track('rede-recado'); closeSheet(); toast(`Recado mandado para ${a.nome}.`);
+  }));
+}
+// ---- Chamar para a mesa: abre a mesa com os amigos (ou usa a que já está esperando) e avisa a pessoa ----
+async function rdChamar(a) {
+  if (mode === 'on' && screen === 'game') { toast('Termine a partida antes de chamar alguém.'); return; }
+  track('rede-chamar'); closeSheet(); show('sala');
+  RD.meu = { k: a.k, nome: a.nome, estado: 'mandando' };
+  const v = ON.vista;
+  if (!(ON.ativo && ON.cod && v && v.fase === 'espera' && !v.publica)) await criarMesa();
+  if (!ON.cod) { RD.meu = null; return; }
+  RD.meu.mesa = ON.cod; rdBanner();
+  let j = null;
+  for (let t = 0; t < 4; t++) {   // a mesa acabou de nascer: um tempinho para a cadeira aparecer no servidor
+    try { j = await rdPost('/rede/chamar', { k: a.k, mesa: ON.cod }); } catch (x) { j = null; }
+    if (!j || j.ok || j.erro !== 'mesa') break;
+    await new Promise(ok => setTimeout(ok, 1300));
+  }
+  if (!RD.meu) return;
+  Object.assign(RD.meu, j && j.ok ? { id: j.id, estado: 'aberto', longe: !j.on && !j.avisos } : { estado: 'erro', erro: j ? RD_ERROS[j.erro] || 'Não deu para chamar agora.' : 'Sem internet agora.' });
+  rdBanner(); rdAcompanhar();
+}
+function rdBanner() {
+  const esp = $('#salaEspera'); if (!esp) return;
+  let x = $('#salaRede'); if (!x) { esp.insertAdjacentHTML('afterbegin', '<div class="sala-rede" id="salaRede" role="status" aria-live="polite" hidden></div>'); x = $('#salaRede'); }
+  const d = RD.meu, aqui = d && ON.cod && d.mesa === ON.cod; x.hidden = !aqui; if (!aqui) return;
+  if (d.estado !== 'erro' && ON.vista && (ON.vista.cad || []).some(c => c && !c.bot && c.k === d.k)) d.estado = 'chegou';
+  const n = `<b>${esc(d.nome)}</b>`;
+  x.innerHTML = { mandando: `Chamando ${n}…`, aberto: `Chamado enviado para ${n}. ${d.longe ? 'O jogo dela ou dele está fechado e sem avisos: pode demorar a ver.' : 'Vale por 10 minutos.'}`, aceito: `${n} está chegando na mesa.`, chegou: `${n} chegou. É só começar.`,
+    recusado: `${n} não pode agora. Fica para a próxima.`, vencido: `${n} não respondeu a tempo.`, cancelado: 'O chamado foi cancelado.' }[d.estado] || esc(d.erro || 'Não deu para chamar agora.');
+}
+function rdAcompanhar() {
+  clearTimeout(RD.timer); const d = RD.meu; if (!d || !d.id || !['aberto', 'aceito'].includes(d.estado)) return;
+  RD.timer = setTimeout(async () => {
+    if (screen !== 'sala' || !RD.meu || RD.meu.mesa !== ON.cod) return;
+    try { const j = await rdGet('/rede/chamado', { id: d.id }); if (j.estado && RD.meu === d && d.estado !== 'chegou') d.estado = j.estado; } catch (e) {}
+    rdBanner(); rdAcompanhar();
+  }, 5000);
+}
+// chegou um chamado para mim
+function rdChegouChamado(c, deNovo) {
+  if (c.vence < Date.now() || screen === 'game' && mode === 'on') return false;
+  if (RD.vistos.has(c.id) && !deNovo) return false;
+  RD.vistos.add(c.id);
+  if (rdOcupado() || sheetKind) { toast(`${c.nome} te chamou para a mesa. Veja em Calçada, na parte Amigos.`); return false; }
+  track('rede-chamado');
+  openSheet('cartao', `<span class="rd-av" style="margin-top:6px">${rkRosto(c.av, c.nome, c.foto)}</span><h2 class="rd-no" id="sheetTitle">${esc(c.nome)} te chamou</h2><p class="rd-su">A mesa está aberta, esperando você.</p>
+    <div class="rd-bt"><button type="button" class="primary" id="rdIr">Entrar na mesa</button><button type="button" class="secondary" id="rdNaoAgora">Agora não</button></div>`);
+  $('#rdIr').addEventListener('click', () => rdEntrar(c));
+  $('#rdNaoAgora').addEventListener('click', () => { closeSheet(); rdPost('/rede/visto', { id: c.id }).then(() => rdBuscar(true)).catch(() => {}); });
+  return true;
+}
+async function rdEntrar(c) {
+  let j = null; try { j = await rdPost('/rede/visto', { id: c.id, entrar: true }); } catch (e) {}
+  if (!j || !j.ok) { closeSheet(); rdErro(j); rdBuscar(true); return; }
+  track('rede-entrar'); closeSheet(); show('sala'); entrarMesa(j.mesa);
+}
+// quem tocou no aviso do celular
+function rdPeloAviso() {
+  if (!rdPode() || rdOcupado()) return false;
+  if (sheetKind) closeSheet(); track('aviso-abrir-rede');
+  irAba('calcada'); setTimeout(() => { rdSeg('amigos'); rdBuscar(true).then(d => { const c = d && d.chamados.find(x => x.tipo === 'mesa' && x.vence > Date.now()); if (c) rdChegouChamado(c, true); }); }, 350);
+  return true;
+}
+
+// ---- "Com quem você jogou": no fim da partida online, na festa e no resultado ----
+function rdFimHTML() {
+  const f = RD.fim; if (!f || !f.gente.length) return '';
+  // sem toque para abrir o cartão aqui: a janela cobriria o botão da revanche, que tem tempo
+  return `<div class="rd-fim"><p>Com quem você jogou</p><div class="rd-fim-l">${f.gente.map(g => {
+    const vezes = g.parceiro ? g.juntos : g.contra, sub = (g.parceiro ? 'Sua dupla' : 'Contra você') + '<br>' + (vezes > 1 ? `${vezes}ª partida` : vezes === 1 ? '1ª vez' : '&nbsp;');
+    const bt = !g.sabe ? '<button type="button" class="rd-b" disabled style="visibility:hidden">Adicionar</button>' : g.amigo ? '<button type="button" class="rd-b" disabled>Amigos</button>' : g.pedido === 'enviado' ? '<button type="button" class="rd-b" disabled>Enviado</button>'
+      : `<button type="button" class="rd-b" data-addamigo="${esc(g.k)}" data-n="${esc(g.nome)}">${g.pedido === 'recebido' ? 'Aceitar' : 'Adicionar'}</button>`;
+    return `<div class="rd-fim-c"><span class="rd-f">${rkRosto(g.av, g.nome, g.foto)}</span><b>${esc(g.nome)}</b><small>${sub}</small>${bt}</div>`; }).join('')}</div></div>`;
+}
+function rdFimPor() {
+  const h = rdFimHTML(); if (!h) return;
+  const jaTem = (raiz, por) => { const x = $(raiz + ' .rd-fim'); if (x) x.outerHTML = h; else por(); };
+  const ok = $('#festaRev') || $('#festaOk'), fe = $('#festa');
+  if (fe && !fe.hidden && ok) {
+    jaTem('#festaCard', () => ok.insertAdjacentHTML('beforebegin', h));
+    // aparelho baixo: o botão da revanche tem tempo e não pode sair da tela. Aí a lista fica só no resultado, a tela seguinte
+    const x = $('#festaCard .rd-fim'), cabe = () => $('#festaRev') || $('#festaOk'); if (x) { x.hidden = false; const b = cabe().getBoundingClientRect(); if (b.bottom > innerHeight - 10) x.hidden = true; }
+  }
+  if (sheetKind === 'result') jaTem('#sheet', () => { const t = $('#sheet .res-side .tally') || $('#sheet .res-side'); if (t) t.insertAdjacentHTML('afterend', h); });
+}
+async function rdFimBuscar() {
+  $$('#festaCard .rd-fim').forEach(x => x.remove()); RD.fim = null;
+  const v = ON.vista; if (!rdPode() || mode !== 'on' || !v || !(v.minha >= 0)) return;
+  const gente = v.cad.map((c, p) => c && !c.bot && c.k && p !== v.minha ? { k: c.k, nome: c.nome, av: c.av, foto: c.foto && !fotoEscondida(c.foto) ? c.foto : null, parceiro: (p + 2) % 4 === v.minha } : null).filter(Boolean).sort((a, b) => b.parceiro - a.parceiro);
+  if (!gente.length) return;
+  const f = RD.fim = { gente }; setTimeout(rdFimPor, 0);   // aparece já no lugar certo: quando a resposta chega, só os botões entram e nada pula
+  for (let t = 0; t < 3 && RD.fim === f; t++) {
+    let j = null; try { j = await rdGet('/rede/jogou', { ks: gente.map(g => g.k).join(',') }); } catch (e) {}
+    if (j && j.gente && j.gente.length && RD.fim === f) { gente.forEach(g => { const x = j.gente.find(y => y.k === g.k); if (x) Object.assign(g, x, { sabe: true }); }); rdFimPor(); if (gente.every(g => g.sabe)) return; }
+    await new Promise(ok => setTimeout(ok, 2500));
+  }
+}
 (function () {
-  const rs = renderSala;
-  renderSala = function () { const r = rs.apply(this, arguments); try { duBanner(); } catch (e) {} return r; };
-  const rk = rkDesenhar;
-  rkDesenhar = function () { const r = rk.apply(this, arguments); try { if (duPode()) duBuscar().then(duRankingNota); } catch (e) {} return r; };
-  addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && screen === 'home') setTimeout(duVerNaHome, 1200); });
+  const f0 = festa; festa = function (r) { f0.apply(this, arguments); try { rdFimBuscar(); } catch (e) {} };
+  const ro = resultadoOnline; resultadoOnline = function () { const x = ro.apply(this, arguments); try { if (G && G.result && G.result.matchWinner != null) rdFimPor(); } catch (e) {} return x; };
+  const rs = renderSala; renderSala = function () { const x = rs.apply(this, arguments); try { rdBanner(); } catch (e) {} return x; };
+  const sh = show; show = function (n) {
+    const x = sh.apply(this, arguments);
+    try { if (n === 'calcada') { rdSeg('mesas'); rdBuscar(); } if (['home', 'calcada', 'profile'].includes(n)) { rdBuscar(); setTimeout(rdGuardarCartao, 4000); } } catch (e) {}
+    return x;
+  };
+  const cs = closeSheet; closeSheet = function () { $('#sheet').classList.remove('rd-cartao'); return cs.apply(this, arguments); };
+  const os = openSheet; openSheet = function (k) { if (k !== 'cartao') $('#sheet').classList.remove('rd-cartao'); return os.apply(this, arguments); };
 })();
-// o botão aparece para sócio e, como convite, para quem pode virar sócio (nunca para menor)
-function duMostrar() { return !!CONFIG.api && !!profile && !menorDeIdade() && (temPlano() || pagamentosAtivos()); }
+// a ficha do Hall da Fama: todos os títulos de uma pessoa
 function hfFichaHTML(k) {
   const d = CAMP.dados, h = d && d.hall; if (!h) return '';
   const tit = CAMP_TIPOS.flatMap(t => (h[t.k] || []).filter(x => x.k === k).map(x => Object.assign({ t }, x))).sort((a, b) => (b.desde || 0) - (a.desde || 0));
@@ -21478,7 +21690,7 @@ function hfFichaHTML(k) {
     <h2 id="sheetTitle">${esc(m.nome)}${m.eu ? ' <em class="hf-voce-tag">você</em>' : ''}</h2>
     <p class="hf-total">${tit.length === 1 ? '1 título' : tit.length + ' títulos'} na Calçada</p>
     <span class="cm-chips">${cont.map(o => `<span class="cm-chip">${o.t.ic} ${campT(o.t, m.f).tit}${o.n > 1 ? ' ' + o.n + 'x' : ''}</span>`).join('')}</span>
-    ${!m.eu && duMostrar() ? `<button type="button" class="primary hf-duelo" data-duelo="${esc(k)}" data-n="${esc(m.nome)}">⚔️ Desafiar pra um duelo</button>` : ''}</div>
+    ${!m.eu && rdPode() ? `<button type="button" class="secondary hf-cartao" data-cartao="${esc(k)}" data-n="${esc(m.nome)}">Ver o cartão</button>` : ''}</div>
     <ul class="hf-lista hf-tits">${tit.map(x => `<li><span class="hf-tic" aria-hidden="true">${x.t.ic}</span><span class="hf-tx"><b>${campT(x.t, m.f).tit}</b><small>${esc(x.quando || '')}${x.pontos ? ' · ' + rkPts(x.pontos) : ''}</small></span></li>`).join('')}</ul>`;
 }
 // 25/11 (dono: "transição das telas no Hall da Fama mais macia"): o conteúdo novo entra deslizando de leve (para a
@@ -21711,7 +21923,7 @@ function pertencimentoNaHome() {
   try { if (natalEsperando()) return; } catch (e) {}   // 21/12: presente de fim de ano primeiro
   const tenta = (tipo, l) => l.some(f => { try { return janelaPode(tipo) && f(); } catch (e) { return false; } });
   // 1. resposta a algo que a pessoa fez
-  if (tenta('direta', [dueloNaHome, suporteNaHome, copaComemorar, campComemorar, casaComemorar])) return;
+  if (tenta('direta', [rdChamadoNaHome, suporteNaHome, copaComemorar, campComemorar, casaComemorar])) return;
   if (tenta('direta', [instaPergunta])) return;   // 23/12
   // 2. evento ao vivo (ou que acabou de acabar). Quem chegou depois da novidade não vê a novidade
   if (tenta('evento', [() => { quartaConvite(); return !!sheetKind; }, () => chegouEm() < Date.parse('2026-12-21T04:00:00Z') && campeaNaHome(), sextaResumoNaHome, desafioConviteNaHome])) { dsConviteHoje = true; return; }
@@ -21729,7 +21941,7 @@ renderHome = function () {
   if (csAgora().fase !== 'longe') csBuscar().then(() => { try { desenharEvCard(); desenharCsCalcada(); } catch (e) {} });
   campBuscar().then(() => { try { desenharCampNovo(); } catch (e) {} });   // 24/11: Temos campeão!
   setTimeout(pertencimentoNaHome, 3300);
-  try { if (duPode()) setTimeout(duVerNaHome, 900); } catch (e) {}   // 25/11: um desafio chegando
+  try { rdBuscar(); } catch (e) {}   // 23/12: pedidos e chamados dos amigos
 };
 (function () {
   const showCs = show;
@@ -22766,7 +22978,7 @@ try { if ('ResizeObserver' in window && $('#boardWrap')) new ResizeObserver(en =
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && screen === 'game' && G) requestAnimationFrame(() => { try { renderBoard(); } catch (e) {} }); });
 
 // ---- Começo ----
-const APP_BUILD = '3.63.92-e7bbc009';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
+const APP_BUILD = '3.63.93-3cd0f433';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') saveGame(); });
 window.addEventListener('pagehide', saveGame);
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {

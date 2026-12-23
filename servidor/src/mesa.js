@@ -10,6 +10,8 @@ import { fotoPublica } from './fotos.js';
 import { pontuar, nomeDaTurma, apelido as apelidoNaTurma, edicao, campeaDesafioAte, avisarConfronto } from './turmas.js';
 import { somarVivo } from './vivo.js';
 import { somarRanking, reiDaSemana, anotarAbandono, campeaoDoMes } from './ranking.js';
+import { anotarEncontros } from './rede.js';   // 23/12: quem jogou com quem
+import { chaveHall } from './chaves.js';
 import { anotarDuelo } from './duelos.js';   // 25/11: o placar do Duelo entre sócios
 import { bloqueado, bloqueioPorBurla, visto, apelidoBarrado, exigeApp, appAberto, anotarRitmo, RAPIDA_MS, pegaPeloApelido } from './bloqueio.js';
 import { PAPO, limparPapo, tamanho, papoRuim } from './papo.js';
@@ -84,6 +86,14 @@ const ASSISTIR_MAX = 30;           // 3.28: quantas pessoas podem assistir a mes
 // parecido com o de gente: quase sempre baixo ou médio, às vezes alto.
 const nivelOk = v => { const n = Math.floor(Number(v)); return n >= 1 && n <= 50 ? n : 1; };
 const nivelRobo = () => 1 + Math.floor(Math.pow(Math.random(), 1.8) * 24);
+// 23/12: a chave pública de quem está na cadeira (a mesma do Hall da Fama), para o Cartão do jogador. A conta é assíncrona: na 1ª vista
+// ela ainda não está pronta e vai na seguinte
+const KDE = new Map();
+function kDe(id) {
+  if (!id) return null;
+  if (!KDE.has(id)) { if (KDE.size > 400) KDE.clear(); KDE.set(id, null); chaveHall(id).then(k => KDE.set(id, k)).catch(() => KDE.delete(id)); }
+  return KDE.get(id) || null;
+}
 const temaOk = v => typeof v === 'string' && /^[a-z][a-z0-9]{2,15}$/.test(v) ? v : null;   // manaus357 tem número
 // 28/10 (pedido do dono): o desenho da mesa é sorteado por igual entre todas — a cada mesa nova e a cada partida nova
 // (sem repetir o da partida anterior). Quem criou continua trocando como sempre; trocou, fica a escolha dele.
@@ -2176,6 +2186,7 @@ export class Mesa {
     if ((G.alvo || 200) < 200 && !G.intervalo) return;   // 18/11: partida até 100 ou 150 não conta (ranking, placares da semana, abandono). 01/12: a partida do intervalo conta
     const quem = quemContaNoRanking(m, r.matchWinner);
     if (quem.length) { try { await somarRanking(this.env, quem); } catch (e) {} }
+    if (quem.length) { try { await anotarEncontros(this.env, quem); } catch (e) {} }   // 23/12: a rede de jogadores
     if (quem.length && sextaValendo(this.env)) { try { await anotarSexta(this.env, m, quem); } catch (e) {} }   // 13/11: Placar da Sexta
     if (quem.length && segundaValendo(this.env)) { try { await anotarSegunda(this.env, m, quem); } catch (e) {} }   // 17/11: Placar da Segunda
     if (quem.length && intervaloValendo(this.env)) { try { await anotarIntervalo(this.env, m, quem); } catch (e) {} }   // 01/12: Placar do Intervalo
@@ -2334,7 +2345,7 @@ export class Mesa {
       vezMs: G && G.phase === 'play' && m.cad[G.turn] && !m.cad[G.turn].bot ? this.limiteVez(G.turn) : null,   // 18/11: limite da vez de quem joga
       naFila, espera, esperaFim: espera >= 0 && this.fechadaConfronto(), fila: (m.fila || []).map(c => ({ nome: c.nome, av: c.av, foto: c.menor ? null : c.foto || null, on: this.conectadoId(c.id) })), fica: m.fica || null, troca: m.troca || null,
       tema: m.tema || null, temaSorteado: !!m.temaSorteado, daSocio: this.mesaDeSocio(), paraDupla: m.paraDupla || false, quarta: !m.publica && this.socioArg() === 'livre', meuUso: this.meuUso(id), vs: this.mesaDesafio() ? m.vs : null, torneio: !!m.torneio, alvo: m.alvo || 200, vence: m.vence || 2, vezS: m.vezS || 30, desafio: m.desafio || null, turnoDesde: m.turnoDesde || null, porTempo: !!m.porTempo, publica: !!m.publica, papo: m.publica ? null : { aberto: this.papoAberto(), escreve: this.podeEscrever(id), voz: this.podeVoz(id), vozLigada: !!this.env.AI }, minGente: m.publica ? 1 : this.minAmigos(), iniciaEm: m.fase === 'espera' && m.iniciaEm ? m.iniciaEm : null,
-      cad: m.cad.map((c, p) => c ? { nome: c.nome, av: c.av, bairro: c.bot || !id ? null : c.bairro || null, bot: !!c.bot, saiu: !!c.saiu, apoiador: !!c.apoiador && !c.saiu, f: !!c.f && !c.bot || undefined, rei: !!c.rei && !c.saiu && !c.bot, campeao: !!c.campeao && !c.saiu && !c.bot, campea: !!c.campea && !c.saiu && !c.bot, dourada: !!c.dourada && !c.saiu && !c.bot, sabado: !!c.sabado && !c.saiu && !c.bot, doador: c.saiu ? 0 : (c.doador || 0), foto: c.saiu || c.bot || c.menor ? null : (c.foto || null), turma: c.bot ? null : (c.turma || null), nv: c.nv || 1, est: c.bot ? null : (c.est || null), on: c.bot ? true : this.conectado(p), sub: !!(c.bot && c.lugarDe) } : null),   // 28/10: sub = robô no lugar de quem saiu (etiqueta "robô")
+      cad: m.cad.map((c, p) => c ? { nome: c.nome, av: c.av, bairro: c.bot || !id ? null : c.bairro || null, bot: !!c.bot, saiu: !!c.saiu, apoiador: !!c.apoiador && !c.saiu, f: !!c.f && !c.bot || undefined, rei: !!c.rei && !c.saiu && !c.bot, campeao: !!c.campeao && !c.saiu && !c.bot, campea: !!c.campea && !c.saiu && !c.bot, dourada: !!c.dourada && !c.saiu && !c.bot, sabado: !!c.sabado && !c.saiu && !c.bot, doador: c.saiu ? 0 : (c.doador || 0), k: !id || c.saiu || c.bot || c.menor ? undefined : kDe(c.id) || undefined, foto: c.saiu || c.bot || c.menor ? null : (c.foto || null), turma: c.bot ? null : (c.turma || null), nv: c.nv || 1, est: c.bot ? null : (c.est || null), on: c.bot ? true : this.conectado(p), sub: !!(c.bot && c.lugarDe) } : null),   // 28/10: sub = robô no lugar de quem saiu (etiqueta "robô")
       robo: minha >= 0 && m.robo ? { mao: !!m.robo.mao[minha], partida: !!m.robo.partida[minha] } : { mao: false, partida: false },
       cotaFim: minha >= 0 && m.cotaFim ? m.cotaFim[minha] || null : null,   // 21/12
       evFim: minha >= 0 && m.evFim && G && G.phase === 'handEnd' ? m.evFim[minha] || undefined : undefined,   // 21/12

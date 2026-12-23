@@ -1,0 +1,334 @@
+// 23/12 (dono: "Vamos estruturar somente o social no jogo"): a rede de jogadores. A amizade nasce no fim da partida: quem
+// jogou junto aparece em "Com quem você jogou", e só vale quando os dois tocam em Adicionar.
+// - Só para maiores de 18: o menor não aparece, não pede, não recebe e não vê nada disto.
+// - Sem texto livre: o recado é uma frase pronta (FRASES).
+// - O robô da turma do bairro fica fora: só entra quem é gente e jogou a partida inteira.
+// - Ninguém vê o código do aparelho de ninguém: cada pessoa é a chave do Hall da Fama (chaves.js).
+// - Quem não quer aparecer desliga (rede_off): não recebe pedido, recado nem chamado, e o cartão some.
+// - Quem recusa não avisa o outro: para quem pediu, o pedido continua "enviado".
+import { temPlano } from './planos.js';
+import { pushPara, nomeDaTurma } from './turmas.js';
+import { bloqueado } from './bloqueio.js';
+import { nomeOfensivo } from './motor.js';
+import { fotosDe, fotoPublica } from './fotos.js';
+import { chaveHall } from './chaves.js';
+const idOk = v => /^[a-z0-9-]{8,40}$/i.test(String(v || ''));
+const kOk = v => /^[0-9a-f]{12}$/.test(String(v || ''));
+const DIA = 86400000;
+export const REDE = { online: 120000, pedidosDia: 30, amigos: 300, recadosDia: 3, chamadosHora: 3, chamadosDia: 30, chamadoVale: 10 * 60000, recadoVale: 3 * DIA, recusaVale: 60 * DIA, pushPedido: 3, guardaEncontro: 90 * DIA };
+export const FRASES = ['Bora jogar?', 'Quero revanche!', 'Boa partida a de hoje!', 'Parabéns pela vitória!', 'Tô te esperando na Calçada.', 'Cadê tu?'];
+const inicioDoDia = () => { const d = new Date(Date.now() - 4 * 3600000); d.setUTCHours(0, 0, 0, 0); return d.getTime() + 4 * 3600000; };   // meia-noite de Manaus
+const par = (x, y) => [x, y].sort();
+const um = async (env, sql, ...v) => { try { return await env.DB.prepare(sql).bind(...v).first(); } catch (e) { return null; } };
+const todos = async (env, sql, ...v) => { try { return (await env.DB.prepare(sql).bind(...v).all()).results || []; } catch (e) { return []; } };
+const conta = async (env, sql, ...v) => { const r = await um(env, sql, ...v); return (r && r.n) || 0; };
+const nomeSeguro = n => { const s = String(n || '').replace(/[\u0000-\u001f<>]/g, '').trim().slice(0, 16); return s && !nomeOfensivo(s) ? s : 'Jogador'; };
+const menorDe = async (env, ap) => !!(await um(env, 'SELECT 1 AS x FROM jogadores_nome WHERE aparelho = ?1 AND menor = 1 UNION SELECT 1 FROM presenca WHERE aparelho = ?1 AND menor = 1 LIMIT 1', ap));
+const desligou = async (env, ap) => !!(await um(env, 'SELECT 1 AS x FROM rede_off WHERE aparelho = ?', ap));
+const barrados = async (env, x, y) => !!(await um(env, 'SELECT 1 AS x FROM rede_bloq WHERE (de = ?1 AND para = ?2) OR (de = ?2 AND para = ?1) LIMIT 1', x, y));
+const saoAmigos = async (env, x, y) => { const [a, b] = par(x, y); return !!(await um(env, 'SELECT 1 AS x FROM rede_amigos WHERE a = ? AND b = ?', a, b)); };
+
+// ---------- Quem jogou com quem (mesa.js, no fim da partida inteira até 200) ----------
+export async function anotarEncontros(env, quem) {
+  const l = (quem || []).filter(q => q && idOk(q.id) && !q.menor);
+  if (!l.length) return;
+  const agora = Date.now(), st = [];
+  for (const q of l) st.push(env.DB.prepare(`INSERT INTO rede_gente (aparelho, k, nome, av, nv, em) VALUES (?, ?, ?, ?, ?, ?)
+    ON CONFLICT (aparelho) DO UPDATE SET nome = excluded.nome, av = excluded.av, nv = excluded.nv, em = excluded.em`).bind(q.id, await chaveHall(q.id), nomeSeguro(q.nome), q.av || null, Math.max(1, Math.min(50, Number(q.nv) || 1)), agora));
+  for (let i = 0; i < l.length; i++) for (let j = i + 1; j < l.length; j++) {
+    if (l[i].id === l[j].id) continue;
+    const [x, y] = l[i].id < l[j].id ? [l[i], l[j]] : [l[j], l[i]], juntos = x.ganhou === y.ganhou;
+    st.push(env.DB.prepare(`INSERT INTO rede_encontros (a, b, juntos, juntos_v, va, vb, em) VALUES (?, ?, ?, ?, ?, ?, ?)
+      ON CONFLICT (a, b) DO UPDATE SET juntos = juntos + excluded.juntos, juntos_v = juntos_v + excluded.juntos_v, va = va + excluded.va, vb = vb + excluded.vb, em = excluded.em`)
+      .bind(x.id, y.id, juntos ? 1 : 0, juntos && x.ganhou ? 1 : 0, !juntos && x.ganhou ? 1 : 0, !juntos && y.ganhou ? 1 : 0, agora));
+  }
+  await env.DB.batch(st);
+}
+// o encontro dos dois, do ponto de vista de `eu`
+async function encontroDe(env, eu, ele) {
+  const [a, b] = par(eu, ele), r = await um(env, 'SELECT juntos, juntos_v, va, vb FROM rede_encontros WHERE a = ? AND b = ?', a, b);
+  if (!r) return null;
+  const meu = a === eu ? r.va : r.vb, dele = a === eu ? r.vb : r.va;
+  return { total: r.juntos + r.va + r.vb, juntos: r.juntos, juntosV: r.juntos_v, eu: meu, ele: dele };
+}
+// a chave → o aparelho. Quem ainda não jogou online depois desta versão vem do ranking da semana e do mês, dos sócios e da Turma
+async function acharPorK(env, k) {
+  if (!kOk(k)) return null;
+  const r = await um(env, 'SELECT aparelho FROM rede_gente WHERE k = ?', k);
+  if (r) return r.aparelho;
+  const l = await todos(env, `SELECT DISTINCT aparelho FROM (SELECT aparelho FROM calcada WHERE atualizado > ?1 UNION SELECT aparelho FROM planos WHERE ate > ?2 UNION SELECT aparelho FROM turma_membros UNION SELECT aparelho FROM campeoes WHERE aparelho IS NOT NULL)`, Date.now() - 40 * DIA, Date.now());
+  for (const x of l) if (idOk(x.aparelho) && await chaveHall(x.aparelho) === k) {
+    const n = await um(env, 'SELECT nome, av FROM jogadores_nome WHERE aparelho = ?', x.aparelho);
+    try { await env.DB.prepare('INSERT OR IGNORE INTO rede_gente (aparelho, k, nome, av, nv, em) VALUES (?, ?, ?, ?, 1, ?)').bind(x.aparelho, k, nomeSeguro(n && n.nome), (n && n.av) || null, Date.now()).run(); } catch (e) {}
+    return x.aparelho;
+  }
+  return null;
+}
+const ondeEsta = p => p.tela === 'game' ? (p.modo === 'on' ? 'Na mesa online' : 'No jogo offline') : p.tela === 'sala' ? 'Esperando na mesa' : 'Com o jogo aberto';
+
+// quem pode usar a rede: gente com cadastro, maior de 18 e sem bloqueio do administrador
+async function porta(env, ap, menor) {
+  if (!idOk(ap)) return ['aparelho', 400];
+  if (menor || await menorDe(env, ap)) return ['menor', 403];
+  if (await bloqueado(env, ap)) return ['bloqueado', 403];
+  return null;
+}
+async function corpo(req) { try { return await req.json(); } catch (e) { return null; } }
+
+// ---------- GET /rede?aparelho= — amigos, pedidos, recados e chamados ----------
+export async function minha(req, env, origin, h, url) {
+  const ap = url.searchParams.get('aparelho'), nao = await porta(env, ap);
+  if (nao) return h.json({ erro: nao[0] }, nao[1], origin);
+  const agora = Date.now(), out = { receber: !(await desligou(env, ap)), frases: FRASES, amigos: [], pedidos: [], enviados: [], chamados: [], bloqueados: [] };
+  const l = await todos(env, `WITH g AS (SELECT CASE WHEN a = ?1 THEN b ELSE a END AS ap, em FROM rede_amigos WHERE a = ?1 OR b = ?1)
+    SELECT g.ap, g.em, r.k, COALESCE(n.nome, r.nome) AS nome, COALESCE(n.av, r.av) AS av, r.nv, p.tela, p.modo, p.visto_em, p.nv AS pnv, j.ultimo, s.ate,
+      (SELECT 1 FROM rede_off o WHERE o.aparelho = g.ap) AS off
+    FROM g JOIN rede_gente r ON r.aparelho = g.ap LEFT JOIN jogadores_nome n ON n.aparelho = g.ap LEFT JOIN presenca p ON p.aparelho = g.ap
+      LEFT JOIN jogadores j ON j.aparelho = g.ap LEFT JOIN planos s ON s.aparelho = g.ap
+    WHERE NOT EXISTS (SELECT 1 FROM bloqueios x WHERE x.aparelho = g.ap) LIMIT 300`, ap);
+  const ped = await todos(env, `SELECT q.de AS ap, q.em, r.k, COALESCE(n.nome, r.nome) AS nome, COALESCE(n.av, r.av) AS av, r.nv, s.ate FROM rede_pedidos q JOIN rede_gente r ON r.aparelho = q.de
+    LEFT JOIN jogadores_nome n ON n.aparelho = q.de LEFT JOIN planos s ON s.aparelho = q.de
+    WHERE q.para = ? AND q.estado = 'aberto' AND NOT EXISTS (SELECT 1 FROM bloqueios x WHERE x.aparelho = q.de) ORDER BY q.em DESC LIMIT 30`, ap);
+  const ch = await todos(env, `SELECT c.id, c.de AS ap, c.tipo, c.mesa, c.frase, c.em, c.estado, r.k, COALESCE(n.nome, r.nome) AS nome, COALESCE(n.av, r.av) AS av FROM rede_chamados c JOIN rede_gente r ON r.aparelho = c.de
+    LEFT JOIN jogadores_nome n ON n.aparelho = c.de WHERE c.para = ?1 AND ((c.tipo = 'mesa' AND c.estado = 'aberto' AND c.em > ?2) OR (c.tipo = 'recado' AND c.estado IN ('aberto', 'lido') AND c.em > ?3)) ORDER BY c.em DESC LIMIT 20`, ap, agora - REDE.chamadoVale, agora - REDE.recadoVale);
+  let fts = new Map(); try { fts = await fotosDe(env, l.concat(ped, ch).map(x => x.ap)); } catch (e) {}
+  const base = x => ({ k: x.k, nome: nomeSeguro(x.nome), av: x.av || null, foto: fts.get(x.ap) || null });
+  for (const x of l) {
+    const on = !x.off && x.visto_em > agora - REDE.online;
+    out.amigos.push(Object.assign(base(x), { nv: x.pnv || x.nv || 1, socio: x.ate > agora, on, onde: on ? ondeEsta(x) : null, ultimo: x.off ? null : x.ultimo || null, desde: x.em }));
+  }
+  out.amigos.sort((x, y) => (y.on - x.on) || (y.ultimo || 0) - (x.ultimo || 0));
+  for (const x of ped) { const e = await encontroDe(env, ap, x.ap); out.pedidos.push(Object.assign(base(x), { nv: x.nv || 1, socio: x.ate > agora, partidas: (e && e.total) || 0 })); }
+  for (const x of ch) out.chamados.push(Object.assign(base(x), { id: x.id, tipo: x.tipo, mesa: x.mesa || null, frase: x.tipo === 'recado' ? FRASES[x.frase] || FRASES[0] : null, em: x.em, visto: x.estado !== 'aberto', vence: x.tipo === 'mesa' ? x.em + REDE.chamadoVale : null }));
+  out.enviados = (await todos(env, 'SELECT r.k FROM rede_pedidos q JOIN rede_gente r ON r.aparelho = q.para WHERE q.de = ? LIMIT 200', ap)).map(x => x.k);
+  out.bloqueados = (await todos(env, 'SELECT r.k, COALESCE(n.nome, r.nome) AS nome FROM rede_bloq q JOIN rede_gente r ON r.aparelho = q.para LEFT JOIN jogadores_nome n ON n.aparelho = q.para WHERE q.de = ? LIMIT 100', ap)).map(x => ({ k: x.k, nome: nomeSeguro(x.nome) }));
+  return h.json(out, 200, origin);
+}
+// quanta coisa nova espera a pessoa (vai na resposta da presença, a cada 20 s)
+export async function novidades(env, ap) {
+  const r = await um(env, `SELECT (SELECT COUNT(*) FROM rede_pedidos WHERE para = ?1 AND estado = 'aberto') + (SELECT COUNT(*) FROM rede_chamados WHERE para = ?1 AND estado = 'aberto' AND em > ?2) AS n,
+    (SELECT MAX(id) FROM rede_chamados WHERE para = ?1 AND estado = 'aberto' AND tipo = 'mesa' AND em > ?3) AS mesa`, ap, Date.now() - REDE.recadoVale, Date.now() - REDE.chamadoVale);
+  return r ? { n: r.n || 0, mesa: r.mesa || 0 } : { n: 0, mesa: 0 };
+}
+
+// ---------- GET /rede/jogador?aparelho=&k= — o Cartão do jogador ----------
+const MEDALHA = /^[a-z]{3,6}\d{0,3}$/, TEMA = /^[a-z][a-z0-9]{2,15}$/;
+function lerCartao(txt) {
+  let c = {}; try { c = JSON.parse(txt || '{}') || {}; } catch (e) {}
+  return c;
+}
+export async function jogador(req, env, origin, h, url) {
+  const ap = url.searchParams.get('aparelho'), nao = await porta(env, ap);
+  if (nao) return h.json({ erro: nao[0] }, nao[1], origin);
+  const alvo = await acharPorK(env, url.searchParams.get('k')), eu = alvo === ap;
+  if (!alvo || await menorDe(env, alvo) || await bloqueado(env, alvo)) return h.json({ erro: 'nao-achei' }, 404, origin);
+  const off = await desligou(env, alvo), agora = Date.now();
+  if (off && !eu && !(await saoAmigos(env, ap, alvo))) return h.json({ erro: 'nao-aparece' }, 404, origin);
+  const g = await um(env, `SELECT r.k, COALESCE(n.nome, r.nome) AS nome, COALESCE(n.av, r.av) AS av, r.nv, r.cartao, p.nv AS pnv, p.tela, p.modo, p.visto_em, j.primeiro, s.ate, x.sx
+    FROM rede_gente r LEFT JOIN jogadores_nome n ON n.aparelho = r.aparelho LEFT JOIN presenca p ON p.aparelho = r.aparelho LEFT JOIN jogadores j ON j.aparelho = r.aparelho
+      LEFT JOIN planos s ON s.aparelho = r.aparelho LEFT JOIN perfil_sexo x ON x.aparelho = r.aparelho WHERE r.aparelho = ?`, alvo);
+  if (!g) return h.json({ erro: 'nao-achei' }, 404, origin);
+  const c = lerCartao(g.cartao), socio = g.ate > agora, on = !off && g.visto_em > agora - REDE.online;
+  const out = { k: g.k, eu, nome: nomeSeguro(g.nome), av: g.av || null, foto: null, nv: g.pnv || g.nv || 1, socio, f: g.sx === 'f' || undefined, turma: null, desde: g.primeiro || null, on, onde: on ? ondeEsta(g) : null,
+    vit: c.vit || 0, galos: c.galos || 0, est: c.est || null, medalhas: Array.isArray(c.medalhas) ? c.medalhas.slice(0, 3) : [], capa: socio ? c.capa || null : null, tem: !!g.cartao };
+  try { out.foto = await fotoPublica(env, alvo); } catch (e) {}
+  try { out.turma = await nomeDaTurma(env, alvo); } catch (e) {}
+  if (!eu) {
+    const e = await encontroDe(env, ap, alvo), meu = await temPlano(env, ap);
+    // o total é de todos; o histórico completo é do sócio
+    out.encontro = e ? meu ? Object.assign({ completo: true }, e) : { total: e.total } : null;
+    out.amigo = await saoAmigos(env, ap, alvo);
+    const p1 = await um(env, 'SELECT 1 AS x FROM rede_pedidos WHERE de = ? AND para = ?', ap, alvo), p2 = await um(env, "SELECT 1 AS x FROM rede_pedidos WHERE de = ? AND para = ? AND estado = 'aberto'", alvo, ap);
+    out.pedido = p1 ? 'enviado' : p2 ? 'recebido' : null;
+    out.bloqueei = !!(await um(env, 'SELECT 1 AS x FROM rede_bloq WHERE de = ? AND para = ?', ap, alvo));
+    out.pode = !out.amigo && !out.pedido && !out.bloqueei && (!!e || await mesmaTurma(env, ap, alvo));
+  }
+  return h.json(out, 200, origin);
+}
+const mesmaTurma = async (env, x, y) => !!(await um(env, 'SELECT 1 AS x FROM turma_membros m JOIN turma_membros n ON n.turma = m.turma WHERE m.aparelho = ? AND n.aparelho = ?', x, y));
+// POST /rede/cartao {aparelho, nome, av, nv, vit, galos, est, medalhas, capa} — o que o meu cartão mostra
+export async function guardarCartao(req, env, origin, h) {
+  const b = await corpo(req), nao = b ? await porta(env, b.aparelho, b.menor) : ['formato', 400];
+  if (nao) return h.json({ erro: nao[0] }, nao[1], origin);
+  const n = v => Math.max(0, Math.min(999999, Math.floor(Number(v) || 0)));
+  const c = { vit: n(b.vit), galos: n(b.galos), est: /^[0-3]{4}[01]{3,5}(\.\d{1,3})?$/.test(String(b.est || '')) ? b.est : null,
+    medalhas: (Array.isArray(b.medalhas) ? b.medalhas : []).filter(x => MEDALHA.test(String(x))).slice(0, 3), capa: TEMA.test(String(b.capa || '')) ? b.capa : null };
+  await env.DB.prepare(`INSERT INTO rede_gente (aparelho, k, nome, av, nv, em, cartao) VALUES (?, ?, ?, ?, ?, ?, ?)
+    ON CONFLICT (aparelho) DO UPDATE SET nome = excluded.nome, av = excluded.av, nv = excluded.nv, cartao = excluded.cartao`)
+    .bind(b.aparelho, await chaveHall(b.aparelho), nomeSeguro(b.nome), /^[a-z0-9_-]{1,16}$/i.test(String(b.av || '')) ? b.av : null, Math.max(1, Math.min(50, n(b.nv) || 1)), Date.now(), JSON.stringify(c)).run();
+  return h.json({ ok: true }, 200, origin);
+}
+
+// GET /rede/jogou?aparelho=&ks=k1,k2,k3 — "Com quem você jogou", no fim da partida: o que cada um é para mim
+export async function jogou(req, env, origin, h, url) {
+  const ap = url.searchParams.get('aparelho'), nao = await porta(env, ap);
+  if (nao) return h.json({ erro: nao[0] }, nao[1], origin);
+  const out = [];
+  for (const k of String(url.searchParams.get('ks') || '').split(',').filter(kOk).slice(0, 3)) {
+    const r = await um(env, 'SELECT aparelho FROM rede_gente WHERE k = ?', k), alvo = r && r.aparelho;
+    if (!alvo || alvo === ap || await menorDe(env, alvo) || await desligou(env, alvo) || await barrados(env, ap, alvo)) continue;
+    const e = await encontroDe(env, ap, alvo); if (!e) continue;
+    const amigo = await saoAmigos(env, ap, alvo), p1 = !amigo && await um(env, 'SELECT 1 AS x FROM rede_pedidos WHERE de = ? AND para = ?', ap, alvo),
+      p2 = !amigo && !p1 && await um(env, "SELECT 1 AS x FROM rede_pedidos WHERE de = ? AND para = ? AND estado = 'aberto'", alvo, ap);
+    out.push({ k, amigo, pedido: p1 ? 'enviado' : p2 ? 'recebido' : null, juntos: e.juntos, contra: e.eu + e.ele });
+  }
+  return h.json({ gente: out }, 200, origin);
+}
+
+// ---------- POST /rede/pedir {aparelho, k} ----------
+async function virarAmigos(env, x, y) {
+  const [a, b] = par(x, y);
+  await env.DB.batch([env.DB.prepare('INSERT OR IGNORE INTO rede_amigos (a, b, em) VALUES (?, ?, ?)').bind(a, b, Date.now()),
+    env.DB.prepare('DELETE FROM rede_pedidos WHERE (de = ?1 AND para = ?2) OR (de = ?2 AND para = ?1)').bind(x, y)]);
+}
+async function meuNome(env, ap) { const r = await um(env, 'SELECT COALESCE((SELECT nome FROM jogadores_nome WHERE aparelho = ?1), (SELECT nome FROM rede_gente WHERE aparelho = ?1)) AS nome', ap); return nomeSeguro(r && r.nome); }
+export async function pedir(req, env, origin, h) {
+  const b = await corpo(req), nao = b ? await porta(env, b.aparelho, b.menor) : ['formato', 400];
+  if (nao) return h.json({ erro: nao[0] }, nao[1], origin);
+  const ap = b.aparelho, alvo = await acharPorK(env, b.k);
+  if (!alvo || await menorDe(env, alvo) || await bloqueado(env, alvo)) return h.json({ erro: 'nao-achei' }, 404, origin);
+  if (alvo === ap) return h.json({ erro: 'voce' }, 400, origin);
+  if (await saoAmigos(env, ap, alvo)) return h.json({ ok: true, amigo: true }, 200, origin);
+  if (await desligou(env, alvo) || await barrados(env, ap, alvo)) return h.json({ erro: 'nao-recebe' }, 409, origin);
+  if (!(await encontroDe(env, ap, alvo)) && !(await mesmaTurma(env, ap, alvo))) return h.json({ erro: 'encontro' }, 409, origin);
+  // o outro já tinha pedido (mesmo que você tenha dito "agora não" antes): os dois tocaram, viraram amigos
+  if (await um(env, 'SELECT 1 AS x FROM rede_pedidos WHERE de = ? AND para = ?', alvo, ap)) {
+    await virarAmigos(env, ap, alvo);
+    try { await pushPara(env, alvo, 'rede-sim:' + (await chaveHall(ap)), { titulo: `${await meuNome(env, ap)} aceitou a amizade`, texto: 'Agora vocês podem se chamar para a mesa. Veja em Calçada › Amigos.', url: '/?abrir=rede' }); } catch (e) {}
+    return h.json({ ok: true, amigo: true }, 200, origin);
+  }
+  const ja = await um(env, 'SELECT estado, em FROM rede_pedidos WHERE de = ? AND para = ?', ap, alvo), dia = inicioDoDia();
+  if (ja) return h.json({ ok: true, enviado: true }, 200, origin);   // aberto, ou recusado (quem pediu não fica sabendo)
+  if (await conta(env, 'SELECT COUNT(*) AS n FROM rede_pedidos WHERE de = ? AND em >= ?', ap, dia) >= REDE.pedidosDia) return h.json({ erro: 'limite' }, 429, origin);
+  if (await conta(env, 'SELECT COUNT(*) AS n FROM rede_amigos WHERE a = ?1 OR b = ?1', ap) >= REDE.amigos) return h.json({ erro: 'cheio' }, 409, origin);
+  const hoje = await conta(env, 'SELECT COUNT(*) AS n FROM rede_pedidos WHERE para = ? AND em >= ?', alvo, dia);
+  const eu = await meuNome(env, ap);
+  await env.DB.batch([
+    env.DB.prepare('INSERT OR IGNORE INTO rede_gente (aparelho, k, nome, nv, em) VALUES (?, ?, ?, 1, ?)').bind(ap, await chaveHall(ap), eu, Date.now()),
+    env.DB.prepare("INSERT OR IGNORE INTO rede_pedidos (de, para, em, estado) VALUES (?, ?, ?, 'aberto')").bind(ap, alvo, Date.now())]);
+  if (hoje < REDE.pushPedido) { try { await pushPara(env, alvo, 'rede-ped:' + (await chaveHall(ap)), { titulo: `${eu} quer ser seu amigo no dominó`, texto: 'Vocês já jogaram na mesma mesa. Toque para responder.', url: '/?abrir=rede' }); } catch (e) {} }
+  return h.json({ ok: true, enviado: true }, 201, origin);
+}
+// POST /rede/responder {aparelho, k, aceitar}
+export async function responder(req, env, origin, h) {
+  const b = await corpo(req), nao = b ? await porta(env, b.aparelho, b.menor) : ['formato', 400];
+  if (nao) return h.json({ erro: nao[0] }, nao[1], origin);
+  const de = await acharPorK(env, b.k), p = de && await um(env, 'SELECT estado FROM rede_pedidos WHERE de = ? AND para = ?', de, b.aparelho);
+  if (!p) return h.json({ erro: 'nao-achei' }, 404, origin);
+  if (!b.aceitar) { await env.DB.prepare("UPDATE rede_pedidos SET estado = 'nao', em = ? WHERE de = ? AND para = ?").bind(Date.now(), de, b.aparelho).run(); return h.json({ ok: true, amigo: false }, 200, origin); }
+  if (await bloqueado(env, de) || await barrados(env, de, b.aparelho)) return h.json({ erro: 'nao-achei' }, 404, origin);
+  await virarAmigos(env, b.aparelho, de);
+  try { await pushPara(env, de, 'rede-sim:' + (await chaveHall(b.aparelho)), { titulo: `${await meuNome(env, b.aparelho)} aceitou a amizade`, texto: 'Agora vocês podem se chamar para a mesa. Veja em Calçada › Amigos.', url: '/?abrir=rede' }); } catch (e) {}
+  return h.json({ ok: true, amigo: true }, 200, origin);
+}
+// POST /rede/desfazer {aparelho, k}
+export async function desfazer(req, env, origin, h) {
+  const b = await corpo(req), nao = b ? await porta(env, b.aparelho, b.menor) : ['formato', 400];
+  if (nao) return h.json({ erro: nao[0] }, nao[1], origin);
+  const alvo = await acharPorK(env, b.k); if (!alvo) return h.json({ erro: 'nao-achei' }, 404, origin);
+  const [x, y] = par(b.aparelho, alvo);
+  await env.DB.prepare('DELETE FROM rede_amigos WHERE a = ? AND b = ?').bind(x, y).run();
+  return h.json({ ok: true }, 200, origin);
+}
+// POST /rede/bloquear {aparelho, k, tirar?, motivo?} — bloquear desfaz a amizade e fecha os pedidos; com motivo, também denuncia ao administrador
+const MOTIVOS = { apelido: 'apelido ofensivo', foto: 'foto imprópria', jogo: 'atrapalha a partida de propósito', recado: 'incomoda com recados ou pedidos' };
+export async function bloquear(req, env, origin, h) {
+  const b = await corpo(req), nao = b ? await porta(env, b.aparelho, b.menor) : ['formato', 400];
+  if (nao) return h.json({ erro: nao[0] }, nao[1], origin);
+  const ap = b.aparelho, alvo = await acharPorK(env, b.k);
+  if (!alvo || alvo === ap) return h.json({ erro: 'nao-achei' }, 404, origin);
+  if (b.tirar) { await env.DB.prepare('DELETE FROM rede_bloq WHERE de = ? AND para = ?').bind(ap, alvo).run(); return h.json({ ok: true }, 200, origin); }
+  const [x, y] = par(ap, alvo), agora = Date.now();
+  await env.DB.batch([env.DB.prepare('INSERT OR IGNORE INTO rede_bloq (de, para, em) VALUES (?, ?, ?)').bind(ap, alvo, agora),
+    env.DB.prepare('DELETE FROM rede_amigos WHERE a = ? AND b = ?').bind(x, y),
+    env.DB.prepare('DELETE FROM rede_pedidos WHERE (de = ?1 AND para = ?2) OR (de = ?2 AND para = ?1)').bind(ap, alvo),
+    env.DB.prepare("UPDATE rede_chamados SET estado = 'cancelado' WHERE ((de = ?1 AND para = ?2) OR (de = ?2 AND para = ?1)) AND estado = 'aberto'").bind(ap, alvo)]);
+  const m = MOTIVOS[b.motivo];
+  if (m && await conta(env, 'SELECT COUNT(*) AS n FROM mensagens WHERE marca = ? AND criado_em > ?', 'rede:' + await chaveHall(ap), agora - DIA) < 5) {
+    await env.DB.prepare("INSERT INTO mensagens (criado_em, tipo, texto, nome, contato, versao, aparelho, marca, status) VALUES (?, 'problema', ?, ?, '', '', '', ?, 'novo')")
+      .bind(agora, `Denúncia pelo Cartão do jogador: "${await meuNome(env, alvo)}" (${m}). Para bloquear, procure o apelido em Jogadores.`, await meuNome(env, ap), 'rede:' + await chaveHall(ap)).run();
+  }
+  return h.json({ ok: true, denunciado: !!m }, 200, origin);
+}
+
+// ---------- POST /rede/chamar {aparelho, k, mesa} ou {aparelho, k, frase} ----------
+async function mesaBoa(env, codigo, ap) {   // a mesa existe, é com os amigos, está esperando, quem chama está sentado nela e tem cadeira livre
+  try {
+    const r = await (await env.MESA.get(env.MESA.idFromName(codigo)).fetch('https://mesa/info?id=' + encodeURIComponent(ap))).json();
+    return !!(r && r.existe && !r.publica && r.fase === 'espera' && r.meu && r.livres > 0);
+  } catch (e) { return false; }
+}
+export async function chamar(req, env, origin, h) {
+  const b = await corpo(req), nao = b ? await porta(env, b.aparelho, b.menor) : ['formato', 400];
+  if (nao) return h.json({ erro: nao[0] }, nao[1], origin);
+  const ap = b.aparelho, alvo = await acharPorK(env, b.k), agora = Date.now(), dia = inicioDoDia();
+  if (!alvo || !(await saoAmigos(env, ap, alvo)) || await bloqueado(env, alvo)) return h.json({ erro: 'amigo' }, 403, origin);
+  if (await desligou(env, alvo)) return h.json({ erro: 'nao-recebe' }, 409, origin);
+  const recado = b.mesa == null, frase = Number(b.frase);
+  if (recado && !(Number.isInteger(frase) && FRASES[frase])) return h.json({ erro: 'frase' }, 400, origin);
+  if (recado && await conta(env, "SELECT COUNT(*) AS n FROM rede_chamados WHERE de = ? AND para = ? AND tipo = 'recado' AND em >= ?", ap, alvo, dia) >= REDE.recadosDia) return h.json({ erro: 'limite-recado' }, 429, origin);
+  if (!recado) {
+    if (await conta(env, "SELECT COUNT(*) AS n FROM rede_chamados WHERE de = ? AND para = ? AND tipo = 'mesa' AND em > ?", ap, alvo, agora - 3600000) >= REDE.chamadosHora
+      || await conta(env, "SELECT COUNT(*) AS n FROM rede_chamados WHERE de = ? AND tipo = 'mesa' AND em >= ?", ap, dia) >= REDE.chamadosDia) return h.json({ erro: 'limite-chamado' }, 429, origin);
+    if (!/^\d{5}$/.test(String(b.mesa)) || !(await mesaBoa(env, String(b.mesa), ap))) return h.json({ erro: 'mesa' }, 409, origin);
+    try { await env.DB.prepare("UPDATE rede_chamados SET estado = 'cancelado' WHERE de = ? AND para = ? AND tipo = 'mesa' AND estado = 'aberto'").bind(ap, alvo).run(); } catch (e) {}
+  }
+  const r = await env.DB.prepare("INSERT INTO rede_chamados (de, para, tipo, mesa, frase, em, estado) VALUES (?, ?, ?, ?, ?, ?, 'aberto')").bind(ap, alvo, recado ? 'recado' : 'mesa', recado ? null : String(b.mesa), recado ? frase : null, agora).run();
+  const id = r && r.meta && r.meta.last_row_id, eu = await meuNome(env, ap);
+  let avisos = 0;
+  try { avisos = await pushPara(env, alvo, 'rede-ch:' + id, recado ? { titulo: `${eu} mandou um recado`, texto: FRASES[frase], url: '/?abrir=rede' } : { titulo: `${eu} te chamou para a mesa`, texto: 'A mesa está aberta esperando você. Toque para entrar.', url: '/?abrir=rede' }); } catch (e) {}
+  const p = await um(env, 'SELECT visto_em FROM presenca WHERE aparelho = ?', alvo);
+  return h.json({ ok: true, id, vence: recado ? null : agora + REDE.chamadoVale, on: !!(p && p.visto_em > agora - REDE.online), avisos }, 201, origin);
+}
+// POST /rede/visto {aparelho, id, entrar?} — recado lido, ou o chamado respondido (entrar devolve o número da mesa)
+export async function visto(req, env, origin, h) {
+  const b = await corpo(req), nao = b ? await porta(env, b.aparelho, b.menor) : ['formato', 400];
+  if (nao) return h.json({ erro: nao[0] }, nao[1], origin);
+  const c = await um(env, 'SELECT id, tipo, mesa, em, estado FROM rede_chamados WHERE id = ? AND para = ?', Number(b.id) || 0, b.aparelho);
+  if (!c) return h.json({ erro: 'nao-achei' }, 404, origin);
+  if (c.tipo === 'mesa' && b.entrar && (c.estado !== 'aberto' || c.em + REDE.chamadoVale < Date.now())) return h.json({ erro: 'venceu' }, 409, origin);
+  await env.DB.prepare('UPDATE rede_chamados SET estado = ? WHERE id = ?').bind(c.tipo === 'mesa' ? (b.entrar ? 'aceito' : 'recusado') : 'lido', c.id).run();
+  return h.json({ ok: true, mesa: b.entrar ? c.mesa : null }, 200, origin);
+}
+// GET /rede/chamado?aparelho=&id= — quem chamou acompanha a resposta
+export async function chamado(req, env, origin, h, url) {
+  const ap = url.searchParams.get('aparelho'); if (!idOk(ap)) return h.json({ erro: 'aparelho' }, 400, origin);
+  const c = await um(env, 'SELECT estado, em FROM rede_chamados WHERE id = ? AND de = ?', Number(url.searchParams.get('id')) || 0, ap);
+  return c ? h.json({ estado: c.estado === 'aberto' && c.em + REDE.chamadoVale < Date.now() ? 'vencido' : c.estado }, 200, origin) : h.json({ erro: 'nao-achei' }, 404, origin);
+}
+// POST /rede/config {aparelho, receber}
+export async function config(req, env, origin, h) {
+  const b = await corpo(req); if (!b || !idOk(b.aparelho)) return h.json({ erro: 'aparelho' }, 400, origin);
+  if (b.receber) await env.DB.prepare('DELETE FROM rede_off WHERE aparelho = ?').bind(b.aparelho).run();
+  else await env.DB.prepare('INSERT OR REPLACE INTO rede_off (aparelho, em) VALUES (?, ?)').bind(b.aparelho, Date.now()).run();
+  return h.json({ ok: true, receber: !!b.receber }, 200, origin);
+}
+
+// ---------- Troca de aparelho (pagamentos.js, levarIdentidade) e limpeza ----------
+export async function levarRede(env, de, para) {
+  const tenta = async f => { try { await f(); } catch (e) {} };
+  await tenta(async () => {
+    const n = await um(env, 'SELECT nome, av, nv, cartao FROM rede_gente WHERE aparelho = ?', de);
+    if (n) await env.DB.prepare('INSERT OR IGNORE INTO rede_gente (aparelho, k, nome, av, nv, em, cartao) VALUES (?, ?, ?, ?, ?, ?, ?)').bind(para, await chaveHall(para), n.nome, n.av, n.nv, Date.now(), n.cartao).run();
+  });
+  for (const r of await todos(env, 'SELECT a, b, em FROM rede_amigos WHERE a = ?1 OR b = ?1', de)) await tenta(async () => {
+    const o = r.a === de ? r.b : r.a; await env.DB.prepare('DELETE FROM rede_amigos WHERE a = ? AND b = ?').bind(r.a, r.b).run();
+    if (o !== para) { const [a, b] = par(o, para); await env.DB.prepare('INSERT OR IGNORE INTO rede_amigos (a, b, em) VALUES (?, ?, ?)').bind(a, b, r.em).run(); }
+  });
+  for (const r of await todos(env, 'SELECT * FROM rede_encontros WHERE a = ?1 OR b = ?1', de)) await tenta(async () => {
+    const o = r.a === de ? r.b : r.a; await env.DB.prepare('DELETE FROM rede_encontros WHERE a = ? AND b = ?').bind(r.a, r.b).run();
+    if (o === para) return;
+    const [a, b] = par(o, para), meu = r.a === de ? r.va : r.vb, dele = r.a === de ? r.vb : r.va;
+    await env.DB.prepare(`INSERT INTO rede_encontros (a, b, juntos, juntos_v, va, vb, em) VALUES (?, ?, ?, ?, ?, ?, ?)
+      ON CONFLICT (a, b) DO UPDATE SET juntos = juntos + excluded.juntos, juntos_v = juntos_v + excluded.juntos_v, va = va + excluded.va, vb = vb + excluded.vb, em = MAX(em, excluded.em)`)
+      .bind(a, b, r.juntos, r.juntos_v, a === para ? meu : dele, a === para ? dele : meu, r.em).run();
+  });
+  for (const c of ['de', 'para']) for (const t of ['rede_pedidos', 'rede_bloq']) await tenta(() => env.DB.prepare(`UPDATE OR IGNORE ${t} SET ${c} = ? WHERE ${c} = ?`).bind(para, de).run());
+  await tenta(() => env.DB.prepare('INSERT OR IGNORE INTO rede_off (aparelho, em) SELECT ?, em FROM rede_off WHERE aparelho = ?').bind(para, de).run());
+}
+export async function limparRede(env) {
+  const agora = Date.now();
+  for (const [sql, v] of [['DELETE FROM rede_chamados WHERE em < ?', agora - 7 * DIA], ['DELETE FROM rede_pedidos WHERE em < ?', agora - REDE.recusaVale],
+    ['DELETE FROM rede_encontros WHERE em < ? AND NOT EXISTS (SELECT 1 FROM rede_amigos f WHERE f.a = rede_encontros.a AND f.b = rede_encontros.b)', agora - REDE.guardaEncontro]])
+    { try { await env.DB.prepare(sql).bind(v).run(); } catch (e) {} }
+}

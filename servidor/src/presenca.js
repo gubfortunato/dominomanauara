@@ -4,6 +4,7 @@
 // só na contagem (sem apelido nem avatar).
 import { apelidoBarrado, pegaPeloApelido } from './bloqueio.js';
 import { anotarAcesso, quando } from './numeros.js';
+import { novidades } from './rede.js';   // 23/12: pedido de amizade, recado ou chamado esperando
 const idOk = v => /^[a-z0-9-]{8,40}$/i.test(String(v || ''));
 const limpa = (v, max) => String(v == null ? '' : v).replace(/[\u0000-\u001F\u007F]/g, '').replace(/\s+/g, ' ').trim().slice(0, max);
 // 27/10 (limite de escritas do plano grátis): o app avisa a cada 20 s, mas o banco só é escrito quando algo muda
@@ -30,7 +31,8 @@ export async function avisar(req, env, origin, h) {
   // Vem antes do 'aviso repetido' (que não grava de novo), para não pular o aviso.
   const barrado = !menor && b.nome && await apelidoBarrado(env, b.aparelho, limpa(b.nome, 16));
   if (!menor && b.nome) { try { await pegaPeloApelido(env, b.aparelho, limpa(b.nome, 16)); } catch (e) {} }   // 11/11: voltou com outro aparelho
-  if (u && u.k === chave && agora - u.t < REPETE_MS) return h.json(barrado ? { ok: true, apelido: 'trocar' } : { ok: true }, 200, origin);
+  let rede; if (!menor && b.nome) { try { const r = await novidades(env, b.aparelho); if (r.n) rede = r; } catch (e) {} }   // 23/12
+  if (u && u.k === chave && agora - u.t < REPETE_MS) return h.json(Object.assign({ ok: true }, barrado ? { apelido: 'trocar' } : {}, rede ? { rede } : {}), 200, origin);
   if (ULT.size > 3000) ULT.clear();
   try {
     await env.DB.prepare(`INSERT INTO presenca (aparelho, nome, av, nv, tela, modo, detalhe, menor, visto_em) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
@@ -39,7 +41,7 @@ export async function avisar(req, env, origin, h) {
       .bind(...vals).run();
     ULT.set(b.aparelho, { k: chave, t: agora });
   } catch (e) {}   // banco sem escrita (limite do dia): o jogo segue; a lista do administrador fica sem esta pessoa
-  return h.json(barrado ? { ok: true, apelido: 'trocar' } : { ok: true }, 200, origin);
+  return h.json(Object.assign({ ok: true }, barrado ? { apelido: 'trocar' } : {}, rede ? { rede } : {}), 200, origin);
 }
 // GET /dono/presenca -> quem está com o app aberto agora (avisou nos últimos 50 s e não saiu)
 let DIA24 = null;
