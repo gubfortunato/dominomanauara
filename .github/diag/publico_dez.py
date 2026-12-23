@@ -15,5 +15,10 @@ def pega(u):
 M = "date((%s - 14400000) / 1000, 'unixepoch')"
 P = M % 'pago_em'
 FORA = "aparelho NOT LIKE 'teste-%' AND aparelho NOT IN (SELECT aparelho FROM dono_aparelhos)"
-add('caixa 30 dias', q("SELECT id, chave, titulo, substr(texto,1,60) t, url, datetime(em/1000-14400,'unixepoch') em FROM caixa WHERE em > strftime('%s','now')*1000 - 30*86400000 ORDER BY id DESC LIMIT 30"))
+add('nps tudo', q("SELECT COUNT(*) n, SUM(nota>=9) prom, SUM(nota<=6) det, MIN(date(criado/1000-14400,'unixepoch')) de, MAX(date(criado/1000-14400,'unixepoch')) ate FROM nps"))
+add('nps por classe', q("SELECT classe, COUNT(*) n, MIN(nota) mi, MAX(nota) ma FROM nps GROUP BY classe"))
+add('media 7 dias completos', q("SELECT ROUND(AVG(n),1) aparelhos_dia FROM (SELECT dia, COUNT(DISTINCT aparelho) n FROM acessos_hora WHERE dia BETWEEN '2026-12-15' AND '2026-12-21' GROUP BY dia)"))
+add('terminaram por dia, media', q("SELECT ROUND(AVG(n),1) m FROM (SELECT dia, COUNT(DISTINCT aparelho) n FROM partidas_dia WHERE dia BETWEEN '2026-12-15' AND '2026-12-21' GROUP BY dia)"))
+add('partidas por dia, media', q("SELECT ROUND(AVG(partidas),1) m FROM vivo_dia WHERE dia BETWEEN '2026-12-15' AND '2026-12-21'"))
+add('aparelhos em 30 dias (acessos)', q("SELECT COUNT(DISTINCT aparelho) n FROM acessos_hora WHERE dia >= '2026-11-23'"))
 open(OUT, 'a', encoding='utf-8').write('\n'.join(L) + '\n')
