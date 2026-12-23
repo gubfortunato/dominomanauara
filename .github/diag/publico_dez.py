@@ -22,11 +22,15 @@ BASE = f"""WITH ult AS (SELECT aparelho, produto, valor, pago_em, ROW_NUMBER() O
  v AS (SELECT p.aparelho, p.ate, COALESCE(u.produto,'sem pagamento') AS produto, u.valor AS valor, (SELECT MAX(a.status='ativa') FROM assinaturas a WHERE a.aparelho=p.aparelho) AS ativa,
   (SELECT COUNT(*) FROM pedidos x WHERE x.aparelho=p.aparelho AND x.status='pago' AND x.produto IN ('ap1','apm')) AS mensais
   FROM planos p LEFT JOIN ult u ON u.aparelho=p.aparelho AND u.k=1 WHERE p.aparelho NOT LIKE 'teste-%' AND p.aparelho NOT IN (SELECT aparelho FROM dono_aparelhos))"""
-T = q("SELECT aparelho, COUNT(*) AS dias, SUM(n) AS n, MAX(n) AS mx, MAX(dia) AS ult FROM partidas_dia WHERE dia>='2026-12-08' AND n>15 AND aparelho NOT IN (SELECT aparelho FROM planos) GROUP BY 1 ORDER BY 3 DESC LIMIT 9")
-for k, t in enumerate(T):
-    a = "'" + t['aparelho'] + "'"
-    add(f'ap{k+1}', [{'dias': t['dias'], 'n': t['n'], 'ult': t['ult'],
-      'calc': [(r['periodo'], r['jogadas'], r['jogadas_gente']) for r in q(f"SELECT periodo, jogadas, jogadas_gente FROM calcada WHERE aparelho={a} ORDER BY atualizado DESC LIMIT 4")],
-      'irmaos': [(r['plano'], r['desde'], r['ult'], r['part'], r['num']) for r in q(f"SELECT datetime((p.ate-14400000)/1000,'unixepoch') AS plano, datetime((p.desde-14400000)/1000,'unixepoch') AS desde, (SELECT datetime((g.ultimo-14400000)/1000,'unixepoch') FROM jogadores g WHERE g.aparelho=n.aparelho) AS ult, (SELECT g.partidas FROM jogadores g WHERE g.aparelho=n.aparelho) AS part, (SELECT x.numero FROM socio_numeros x WHERE x.codigo=p.codigo) AS num FROM jogadores_nome n LEFT JOIN planos p ON p.aparelho=n.aparelho WHERE n.aparelho<>{a} AND lower(n.nome)=(SELECT lower(nome) FROM jogadores_nome WHERE aparelho={a}) LIMIT 5")],
-      'vinc': q(f"SELECT COUNT(*) AS n, SUM(EXISTS(SELECT 1 FROM planos p WHERE p.aparelho=CASE WHEN v.a={a} THEN v.b ELSE v.a END AND p.ate>{A})) AS com_plano FROM vinculos v WHERE v.a={a} OR v.b={a}")}])
+import os
+K = os.environ.get('ASAAS_API_KEY', '')
+def asaas(c):
+    try:
+        r = urllib.request.urlopen(urllib.request.Request('https://api.asaas.com/v3' + c, headers={'access_token': K, 'User-Agent': 'dominomanauara-servidor'}), timeout=25); return json.loads(r.read().decode())
+    except urllib.error.HTTPError as e: return {'erro': e.code}
+    except Exception as e: return {'erro': type(e).__name__}
+w = asaas('/webhooks')
+add('webhooks', [{'ligado': x.get('enabled'), 'parado': x.get('interrupted'), 'eventos': x.get('events')} for x in w.get('data', [])] or [w])
+o = asaas('/payments?status=OVERDUE&dueDate%5Bge%5D=2026-11-01&limit=100')
+add('vencidas de assinatura', [{'d': x.get('dueDate'), 'v': x.get('value'), 'tipo': x.get('billingType')} for x in o.get('data', []) if x.get('subscription')] or [{'n': 0}])
 open(OUT, 'a', encoding='utf-8').write('\n'.join(L) + '\n')
