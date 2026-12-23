@@ -15,10 +15,9 @@ def pega(u):
 M = "date((%s - 14400000) / 1000, 'unixepoch')"
 P = M % 'pago_em'
 FORA = "aparelho NOT LIKE 'teste-%' AND aparelho NOT IN (SELECT aparelho FROM dono_aparelhos)"
-add('nps tudo', q("SELECT COUNT(*) n, SUM(nota>=9) prom, SUM(nota<=6) det, MIN(date(criado/1000-14400,'unixepoch')) de, MAX(date(criado/1000-14400,'unixepoch')) ate FROM nps"))
-add('nps por classe', q("SELECT classe, COUNT(*) n, MIN(nota) mi, MAX(nota) ma FROM nps GROUP BY classe"))
-add('media 7 dias completos', q("SELECT ROUND(AVG(n),1) aparelhos_dia FROM (SELECT dia, COUNT(DISTINCT aparelho) n FROM acessos_hora WHERE dia BETWEEN '2026-12-15' AND '2026-12-21' GROUP BY dia)"))
-add('terminaram por dia, media', q("SELECT ROUND(AVG(n),1) m FROM (SELECT dia, COUNT(DISTINCT aparelho) n FROM partidas_dia WHERE dia BETWEEN '2026-12-15' AND '2026-12-21' GROUP BY dia)"))
-add('partidas por dia, media', q("SELECT ROUND(AVG(partidas),1) m FROM vivo_dia WHERE dia BETWEEN '2026-12-15' AND '2026-12-21'"))
-add('aparelhos em 30 dias (acessos)', q("SELECT COUNT(DISTINCT aparelho) n FROM acessos_hora WHERE dia >= '2026-11-23'"))
+add('aparelhos por dia desde 03/11', q("SELECT dia, COUNT(DISTINCT aparelho) n FROM acessos_hora GROUP BY dia ORDER BY dia"))
+add('novos por dia', q(f"SELECT {M % 'primeiro'} dia, COUNT(*) n, SUM(jogou) jogaram FROM jogadores WHERE semente=0 AND {M % 'primeiro'} >= '2026-11-03' GROUP BY 1 ORDER BY 1"))
+add('partidas por dia desde novembro', q("SELECT dia, partidas FROM vivo_dia WHERE dia >= '2026-11-01' ORDER BY dia"))
+add('aparelhos nov 3-22 x dez 3-22', q("SELECT COUNT(DISTINCT CASE WHEN dia BETWEEN '2026-11-03' AND '2026-11-22' THEN aparelho END) nov, COUNT(DISTINCT CASE WHEN dia BETWEEN '2026-12-03' AND '2026-12-22' THEN aparelho END) dez FROM acessos_hora"))
+add('total que ja abriu / jogou', q("SELECT COUNT(*) abriram, SUM(jogou) jogaram, SUM(semente=0) contados FROM jogadores"))
 open(OUT, 'a', encoding='utf-8').write('\n'.join(L) + '\n')
