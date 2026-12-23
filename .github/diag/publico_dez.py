@@ -16,5 +16,6 @@ M = "date((%s - 14400000) / 1000, 'unixepoch')"
 P = M % 'pago_em'
 FORA = "aparelho NOT LIKE 'teste-%' AND aparelho NOT IN (SELECT aparelho FROM dono_aparelhos)"
 COM = "strftime('%s','2026-12-21 21:46:00')*1000"
-add('vivo_dia ultimos 10 dias', q("SELECT dia, partidas, galos, carrocas FROM vivo_dia ORDER BY dia DESC LIMIT 10"))
+r = pega('https://api.gubfort.workers.dev/vivo/hoje')
+add('vivo hoje no ar', [{'status': r[0], 'corpo': r[1]}])
 open(OUT, 'a', encoding='utf-8').write('\n'.join(L) + '\n')
