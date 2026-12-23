@@ -581,7 +581,7 @@ async function lembretesPlano(env) {
     const { results: ct } = await env.DB.prepare(`SELECT a.id, a.endpoint, a.p256dh, a.auth, p.aparelho, p.ate, u.alertas FROM planos p
       JOIN avisos_id i ON i.aparelho = p.aparelho JOIN avisos a ON a.endpoint = i.endpoint
       JOIN assinaturas s ON s.aparelho = p.aparelho AND s.status = 'ativa' JOIN assinaturas_auditoria u ON u.pedido = s.pedido
-      WHERE p.ate BETWEEN ? AND ? AND u.alertas LIKE '%"vencida"%' AND NOT EXISTS (SELECT 1 FROM lembretes_plano l WHERE l.aparelho = p.aparelho AND l.ate = p.ate)
+      WHERE p.ate BETWEEN ? AND ? AND u.alertas LIKE '%"vencida"%' AND NOT ${PRESENTE_SQL('p', agora)} AND NOT EXISTS (SELECT 1 FROM lembretes_plano l WHERE l.aparelho = p.aparelho AND l.ate = p.ate)
       ORDER BY p.ate LIMIT 8`).bind(agora - 3 * DIA, agora + 3 * DIA).all();
     const lc = (ct || []).filter(s => cobrancaFalhou(s.alertas, s.ate));
     for (const s of lc) await env.DB.prepare('INSERT OR IGNORE INTO lembretes_plano (aparelho, ate, enviado_em) VALUES (?, ?, ?)').bind(s.aparelho, s.ate, agora).run();

@@ -4,7 +4,7 @@
 //  - sócio pagante não recebe o presente: vira Embaixador e convida sem limite;
 //  - quem ganhou o presente também convida, sem limite (21/12, dono: "os convites são ilimitados");
 //  - passe de 7 ou 15 dias valendo: os 7 dias entram no fim do passe (e a pessoa também é Embaixadora);
-//  - menor de 18, bloqueado, cortesia e presente do administrador ficam de fora.
+//  - menor de 18, bloqueado e presente do administrador ficam de fora; a cortesia (os donos) é Embaixadora, sem ganhar dias.
 // O presente vale até o fim do dia (23:59:59) para ninguém ser cortado no meio da partida, usa o mesmo plano de quem paga (o
 // jogo inteiro já sabe tratar) e fica anotado em natal_presente: enquanto planos.ate for igual ao "ate" de lá, o tempo é do
 // presente. Ele não conta como sócio pagante, não ganha número de carteira e tem avisos próprios.
@@ -87,7 +87,10 @@ export async function natal(req, env, origin, h, { conta, novoCodigo }) {
     return fecha({ presente: pres(g), embaixador: socio, passe: g.via === 'passe', convite: await meuConvite(env, ap, nome, socio ? 'socio' : 'presente', agora) });
   }
   if (valendo) {
-    if (!pago) return fecha({ fora: 'cortesia' });   // cortesia ou presente do administrador: já tem tudo, sem nenhuma das duas telas
+    if (!pago) {   // presente do administrador: já tem tudo, sem nenhuma das duas telas. 23/12: a cortesia (os donos) convida como Embaixador
+      if (!(await um(env, 'SELECT 1 AS x FROM cortesias WHERE aparelho = ?', ap))) return fecha({ fora: 'cortesia' });
+      return fecha({ embaixador: true, passe: false, convite: await meuConvite(env, ap, nome, 'socio', agora) });
+    }
     let passe = null;
     const renova = await um(env, "SELECT 1 AS x FROM assinaturas WHERE aparelho = ? AND status = 'ativa'", ap);
     if (PASSES.includes(pago.produto) && !renova) {
@@ -174,7 +177,7 @@ export function publicoNatal(ev, naoFoi, agora, sobra) {
       AND NOT EXISTS (SELECT 1 FROM avisos_id i2 JOIN planos p ON p.aparelho = i2.aparelho WHERE i2.endpoint = a.endpoint AND p.ate > ?)
       AND NOT EXISTS (SELECT 1 FROM natal_presente n WHERE n.aparelho = i.aparelho) ORDER BY a.id LIMIT ?`, [ev.chave, agora, sobra]];
   if (ev.para === 'natalSocios') return [`${base} JOIN planos p ON p.aparelho = i.aparelho WHERE p.ate > ? AND ${naoFoi} AND ${fora}
-      AND EXISTS (SELECT 1 FROM pedidos d WHERE d.aparelho = p.aparelho AND d.status = 'pago') AND NOT ${PRESENTE_SQL('p', agora)} ORDER BY a.id LIMIT ?`, [agora, ev.chave, sobra]];
+      AND (EXISTS (SELECT 1 FROM pedidos d WHERE d.aparelho = p.aparelho AND d.status = 'pago') OR EXISTS (SELECT 1 FROM cortesias c WHERE c.aparelho = p.aparelho)) AND NOT ${PRESENTE_SQL('p', agora)} ORDER BY a.id LIMIT ?`, [agora, ev.chave, sobra]];
   if (ev.para === 'natalPresente') return [`${base} JOIN planos p ON p.aparelho = i.aparelho JOIN natal_presente n ON n.aparelho = p.aparelho AND n.ate = p.ate
       WHERE n.ate >= ? AND n.ate < ? AND ${naoFoi} AND ${fora} ORDER BY a.id LIMIT ?`, [ev.de, ev.ate, ev.chave, sobra]];
   return null;

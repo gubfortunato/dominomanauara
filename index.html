@@ -3538,9 +3538,10 @@ body.jogo-noite.jogo-quarta #scrGame{--bg:#14241d;--bg-2:#1e3329;--muted:#bccdc1
 .nx-erro{min-height:20px;margin:0 0 10px;font-size:15px;font-weight:700;color:#ffb39b;text-align:center}
 @media (max-height:720px){.nx-arte{height:clamp(120px,21vh,150px);background-position:50% 9%}.nx-folha h2{font-size:25px}.nx-tx{font-size:16.5px;margin-bottom:11px}.nx-ate,.nx-cod,.nx-passe{margin-bottom:11px}.nx-cod{padding:10px}}
 /* o cartão no início */
-.nx-card{position:relative;display:block;flex:none;width:100%;overflow:hidden;padding:15px 40% 15px 16px;border:0;border-radius:18px;background:#0d1628;color:#f8efd9;font:inherit;text-align:left;cursor:pointer;box-shadow:inset 0 0 0 1.5px rgba(239,193,92,.6),0 10px 30px -14px var(--shadow)}
+.nx-card{position:relative;display:block;flex:none;width:100%;padding:15px 40% 15px 16px;border:0;border-radius:18px;background:#0d1628;color:#f8efd9;font:inherit;text-align:left;cursor:pointer;box-shadow:inset 0 0 0 1.5px rgba(239,193,92,.6),0 10px 30px -14px var(--shadow)}
 .nx-card::before{content:"";position:absolute;inset:1.5px 1.5px 1.5px 46%;border-radius:0 16px 16px 0;background:url(arte/m-natal-1e95b39e50.webp) 0 9%/150% auto no-repeat;-webkit-mask:linear-gradient(90deg,transparent,#000 48%);mask:linear-gradient(90deg,transparent,#000 48%)}
 .nx-card > *{position:relative;display:block}
+.nx-card > .natal-laco{position:absolute;right:14px;top:-20px;width:50px}
 .nx-card small{font-size:14px;line-height:1.35;color:#cbd4e3}
 .nx-card i{font-style:normal;font-size:13px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#efc15c}
 .nx-card b{margin:3px 0 4px;font-family:var(--font-display);font-weight:400;font-size:20px;line-height:1.15;text-wrap:balance}
@@ -6738,6 +6739,7 @@ const TURMA = 'a turma do bairro';
 // ---- Versões ----
 // A cada publicação: acrescente a nova versão no topo. O build usa este número e o celular de todo mundo se atualiza sozinho.
 const NOVIDADES = [
+  { v: '3.63.80', data: '23/12/2026', itens: ['Presente de Natal: o laço fica em cima do cartão do presente, e o botão do fim dos 7 dias agora é "Eu quero"', 'Presente de Natal: quem tem conta de cortesia também é Embaixador e pode convidar', 'O aviso de cartão recusado não sai para quem está usando o presente'] },
   { v: '3.63.79', data: '23/12/2026', itens: ['O jogo se atualiza sozinho com ele aberto: procura versão nova a cada 2 minutos e troca quando a pessoa muda de aba, sai da mesa ou fica parada, voltando para o mesmo lugar'] },
   { v: '3.63.78', data: '23/12/2026', itens: ['O Jogar agora da Calçada e o Jogar do Início têm desenho novo, com as pedras brancas do jogo', 'Avisos do jogo: depois da primeira partida, uma janela explica o que o jogo avisa e deixa ligar com um toque. Dá para desligar no Perfil', 'Calçada: mais espaço entre os números do dia e as mesas'] },
   { v: '3.63.77', data: '23/12/2026', itens: ['Sócio que renova no cartão: quando a cobrança não passa, o jogo avisa, mostra até quando o plano vale e deixa renovar com Pix ou outro cartão', 'Quem já está com o plano vencido também consegue desligar a renovação no cartão'] },
@@ -22505,7 +22507,7 @@ try { if ('ResizeObserver' in window && $('#boardWrap')) new ResizeObserver(en =
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && screen === 'game' && G) requestAnimationFrame(() => { try { renderBoard(); } catch (e) {} }); });
 
 // ---- Começo ----
-const APP_BUILD = '3.63.79-01168a87';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
+const APP_BUILD = '3.63.80-877ad6b9';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') saveGame(); });
 window.addEventListener('pagehide', saveGame);
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
@@ -24588,9 +24590,10 @@ function natalEnfeites() {
   const on = natalNoAr();
   document.documentElement.classList.toggle('natal', on);
   document.querySelectorAll('.caixa-btn').forEach(b => { if (on && !b.querySelector('.natal-sino')) b.insertAdjacentHTML('beforeend', `<img class="natal-sino" src="${NATAL_ART.sino.uri}" alt="" aria-hidden="true">`); });
+  const nx = $('#nxCard'), noPres = !!nx && !nx.hidden;   // 23/12 (dono): nos dias do presente, o laço fica em cima do cartão dele (natalCartao), e só nele
   const bn = $('#apBanner'), laco = bn && bn.querySelector('.natal-laco');
-  if (bn && on && !laco) bn.insertAdjacentHTML('beforeend', `<img class="natal-laco" src="${NATAL_ART.laco.uri}" alt="" aria-hidden="true">`); else if (laco && !on) laco.remove();
-  const nf = $('#calcAviso'), lnv = nf && nf.querySelector('.natal-laco'), socio = on && typeof temPlano === 'function' && temPlano();   // 01/12: no cartão do nível, para o sócio
+  if (bn && on && !noPres && !laco) bn.insertAdjacentHTML('beforeend', `<img class="natal-laco" src="${NATAL_ART.laco.uri}" alt="" aria-hidden="true">`); else if (laco && (!on || noPres)) laco.remove();
+  const nf = $('#calcAviso'), lnv = nf && nf.querySelector('.natal-laco'), socio = on && !noPres && typeof temPlano === 'function' && temPlano();   // 01/12: no cartão do nível, para o sócio
   if (nf && socio && !lnv) nf.insertAdjacentHTML('beforeend', `<img class="natal-laco" src="${NATAL_ART.laco.uri}" alt="" aria-hidden="true">`); else if (lnv && !socio) lnv.remove();
   const pd = $('#brandPedra'), az = pd && pd.querySelector('.natal-azevinho');
   if (pd && on && !az) pd.insertAdjacentHTML('beforeend', `<img class="natal-azevinho" src="${NATAL_ART.azevinho.uri}" alt="" aria-hidden="true">`); else if (az && !on) az.remove();
@@ -26910,7 +26913,7 @@ function natalConvidar(de) { const x = NX.d; if (!x) return; track('natal-' + de
 function natalCartao() {
   const d = NX.d, base = $('#apBanner'); let c = $('#nxCard');
   const on = natalAberto() && natalPode() && d && d.aberto && (d.convite || d.pedeConvite);
-  if (!on || !base) { if (c) c.hidden = true; return; }
+  if (!on || !base) { if (c && !c.hidden) { c.hidden = true; try { natalEnfeites(); } catch (e) {} } return; }
   if (!c) {
     base.insertAdjacentHTML('afterend', '<button type="button" class="nx-card" id="nxCard"></button>'); c = $('#nxCard');
     c.addEventListener('click', () => natalConvidar('cartao'));
@@ -26920,7 +26923,8 @@ function natalCartao() {
     : v ? ['Presente de Natal', 'Seus amigos também ganham', n ? `${n} ${n === 1 ? 'pessoa já entrou' : 'pessoas já entraram'} pelo seu convite. Vale até 25/12.` : `Dê 7 dias de sócio a quem ainda não joga, até 25/12. Os seus valem até ${natalDM(d.presente.ate)}.`, 'Enviar convite']
     : ['Presente de Natal', 'Recebeu um convite?', 'Digite o código e ganhe 7 dias de sócio.', 'Tenho um código'];
   c.hidden = false;
-  c.innerHTML = `<i>${t[0]}</i><b>${t[1]}</b><small>${t[2]}</small><em>${t[3]} ›</em>`;
+  c.innerHTML = `<i>${t[0]}</i><b>${t[1]}</b><small>${t[2]}</small><em>${t[3]} ›</em>${natalNoAr() ? `<img class="natal-laco" src="${NATAL_ART.laco.uri}" alt="" aria-hidden="true">` : ''}`;
+  try { natalEnfeites(); } catch (e) {}
 }
 // os 7 dias acabaram: na próxima vez que abrir, a tela dos planos, uma vez. "Agora não" volta para o início e para as partidas do dia
 async function natalFimVer(pelo) {
@@ -26938,7 +26942,7 @@ async function natalFimVer(pelo) {
     natalAbrir(`<p class="eyebrow">Presente de Natal</p>
       <h2 id="sheetTitle">Seus 7 dias de presente acabaram</h2>
       <p class="nx-tx">${n > 0 ? `Você jogou <b>${n} ${n === 1 ? 'partida' : 'partidas'}</b> como sócio. ` : ''}Quer continuar sem limite, com todas as mesas, papo com os amigos e ranking completo?</p>
-      <button type="button" class="primary" id="nxPlanos">Escolher o meu plano</button>
+      <button type="button" class="primary" id="nxPlanos">Eu quero</button>
       <button type="button" class="secondary" id="nxNao">Agora não</button>
       <p class="note">Sem plano, você continua jogando com as partidas de todo dia.</p>`);
     $('#nxPlanos').addEventListener('click', () => { track('natal-fim-planos'); closeSheet(); setTimeout(() => { const el = $('#apEscolhaK'); if (el) el.scrollIntoView({ block: 'start', behavior: 'smooth' }); }, 260); });
