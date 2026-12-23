@@ -22,14 +22,15 @@ BASE = f"""WITH ult AS (SELECT aparelho, produto, valor, pago_em, ROW_NUMBER() O
  v AS (SELECT p.aparelho, p.ate, COALESCE(u.produto,'sem pagamento') AS produto, u.valor AS valor, (SELECT MAX(a.status='ativa') FROM assinaturas a WHERE a.aparelho=p.aparelho) AS ativa,
   (SELECT COUNT(*) FROM pedidos x WHERE x.aparelho=p.aparelho AND x.status='pago' AND x.produto IN ('ap1','apm')) AS mensais
   FROM planos p LEFT JOIN ult u ON u.aparelho=p.aparelho AND u.k=1 WHERE p.aparelho NOT LIKE 'teste-%' AND p.aparelho NOT IN (SELECT aparelho FROM dono_aparelhos))"""
-for num in (204, 180, 207):
-    ap = q(f"SELECT p.aparelho FROM planos p JOIN socio_numeros n ON n.codigo=p.codigo WHERE n.numero={num}")
-    r = pega('https://api.gubfort.workers.dev/plano?aparelho=' + ap[0]['aparelho']) if ap and 'aparelho' in ap[0] else (0, '')
-    try: add(f'plano {num}', [{'status': r[0], 'renova': json.loads(r[1]).get('renova')}])
-    except Exception: add(f'plano {num}', [{'status': r[0]}])
-J = f"SELECT aparelho FROM jogadores WHERE ultimo>{A}-7*86400000 AND aparelho NOT LIKE 'teste-%'"
-add('jogadores 7 dias e avisos ligados', q(f"SELECT COUNT(*) AS n, SUM(j.aparelho IN (SELECT aparelho FROM avisos_id)) AS com_aviso, SUM(j.aparelho IN (SELECT aparelho FROM planos WHERE ate>{A})) AS socios, SUM(j.aparelho IN (SELECT aparelho FROM planos WHERE ate>{A}) AND j.aparelho IN (SELECT aparelho FROM avisos_id)) AS socios_com FROM ({J}) j"))
-add('socios ativos com aviso', q(f"SELECT COUNT(*) AS n, SUM(aparelho IN (SELECT aparelho FROM avisos_id)) AS com FROM planos WHERE ate>{A} AND aparelho NOT LIKE 'teste-%'"))
-add('servico do aviso', q("SELECT CASE WHEN endpoint LIKE '%push.apple%' THEN 'iPhone' WHEN endpoint LIKE '%googleapis%' THEN 'Android/Chrome' ELSE 'outro' END AS s, COUNT(*) AS n FROM avisos GROUP BY 1"))
-add('funil modo ultimos 7 dias', q("SELECT passo, modo, SUM(n) AS n FROM funil_uso WHERE dia>='2026-12-16' GROUP BY 1,2 ORDER BY 1,3 DESC LIMIT 40"))
+DD = 86400000
+add('pausa e testes', [{'pausado': len(q("SELECT 1 FROM marcos WHERE chave='natal26-pausa'")), 'presentes': q("SELECT COUNT(*) AS n FROM natal_presente"), 'convites': q("SELECT COUNT(*) AS n FROM natal_convite")}])
+B = "j.aparelho NOT LIKE 'teste-%' AND j.aparelho NOT IN (SELECT aparelho FROM dono_aparelhos) AND j.aparelho NOT IN (SELECT aparelho FROM bloqueios) AND j.aparelho NOT IN (SELECT aparelho FROM jogadores_nome WHERE menor=1)"
+SP = f"j.aparelho NOT IN (SELECT aparelho FROM planos WHERE ate>{A})"
+for d in (2, 7, 30): add(f'aparelhos vistos em {d} dias', q(f"SELECT COUNT(*) AS total, SUM({SP}) AS sem_plano, SUM({SP} AND j.aparelho IN (SELECT aparelho FROM avisos_id)) AS sem_plano_com_aviso FROM jogadores j WHERE {B} AND j.ultimo>{A-d*DD}"))
+add('sem plano com aviso, todos', q(f"SELECT COUNT(DISTINCT j.aparelho) AS n FROM jogadores j JOIN avisos_id i ON i.aparelho=j.aparelho WHERE {B} AND {SP}"))
+add('socios pagantes ativos (embaixadores)', q(f"SELECT COUNT(*) AS n, SUM(p.aparelho IN (SELECT aparelho FROM avisos_id)) AS com_aviso FROM planos p WHERE p.ate>{A} AND EXISTS (SELECT 1 FROM pedidos d WHERE d.aparelho=p.aparelho AND d.status='pago') AND p.aparelho NOT IN (SELECT aparelho FROM dono_aparelhos)"))
+U = "(SELECT produto FROM pedidos x WHERE x.aparelho=p.aparelho AND x.status='pago' ORDER BY pago_em DESC LIMIT 1)"
+add('passes valendo em 24/12', q(f"SELECT {U} AS prod, COUNT(*) AS n FROM planos p WHERE p.ate>{A} AND {U} IN ('aps','apq') AND p.ate>strftime('%s','2026-12-24 04:00:00')*1000 GROUP BY 1"))
+add('vencem nos dias do presente, por produto', q(f"SELECT date((p.ate-14400000)/1000,'unixepoch') AS dia, {U} AS prod, COUNT(*) AS n FROM planos p WHERE p.ate>={A} AND p.ate<strftime('%s','2026-12-26 04:00:00')*1000 GROUP BY 1,2"))
+add('receita por dia', q(f"SELECT {M % 'pago_em'} AS dia, COUNT(*) AS n, ROUND(SUM(valor),2) AS v FROM pedidos WHERE status='pago' AND pago_em>{A-10*DD} AND {FORA} GROUP BY 1"))
 open(OUT, 'a', encoding='utf-8').write('\n'.join(L) + '\n')
