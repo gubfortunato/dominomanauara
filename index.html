@@ -4868,7 +4868,8 @@ html.perfil-menor .card.ev-card.hh{background-image:url(happy/cartao3-m.webp)}
 .ac-tx{display:grid;gap:2px}.ac-tx small{font-size:12.5px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--nos)}.ac-tx b{font-family:var(--font-display);font-weight:400;font-size:19.5px;line-height:1.12}.ac-tx span{font-size:15px;line-height:1.35;color:var(--muted)}
 .ac-go{font-size:26px;color:var(--muted)}
 #scrAnuncie .primary,#scrAnuncie .an-insta{width:100%}
-.an-nums{list-style:none;margin:4px 0 0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.an-nums{list-style:none;margin:4px 0 0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+@media (min-width:620px){.an-nums{grid-template-columns:repeat(4,minmax(0,1fr))}}
 .an-nums li{display:grid;gap:3px;align-content:start;justify-items:center;text-align:center;padding:14px 6px;border-radius:14px;background:var(--bg-2);box-shadow:0 0 0 1px var(--line)}
 .an-nums b{font-family:var(--font-display);font-weight:400;font-size:clamp(23px,6.6vw,29px);line-height:1;color:var(--nos)}.an-nums span{font-size:13.5px;line-height:1.25;color:var(--fg)}
 .an-fonte{margin:-2px 0 0;font-size:13.5px;text-align:center}
@@ -6706,7 +6707,8 @@ const CONFIG = {
       link: '#anuncie', banner: 'patrocinio/anuncie-banner.jpg', banners: [{ src: 'patrocinio/anuncie-banner.jpg', ms: 4200, alt: 'Sua marca nesta mesa: anuncie no Dominó Manauara' }] }
   ],
   // 21/12: os números da página para empresas (auditoria de 21/12, conferidos no painel). Ao atualizar, troque também a data
-  anuncio: { data: 'dezembro de 2026', numeros: [['370', 'pessoas jogam por dia'], ['11 mil', 'presenças por mês'], ['+89', 'nota de recomendação (NPS)']] },
+  // 22/12 (dono): aparelhos (não pessoas) e sem somar os dias; as médias são de 7 dias completos, iguais às do quadro "Para mostrar a patrocinador"
+  anuncio: { numeros: [['366', 'aparelhos por dia'], ['3.150', 'aparelhos por mês'], ['983', 'partidas por dia'], ['+89', 'nota de recomendação']], nota: 'Contados pelo servidor do jogo. Por dia: média de 15 a 21/12/2026. Por mês: de 23/11 a 22/12/2026, cada aparelho uma vez. Partidas: as que terminaram, offline e online. Nota (NPS): 193 respostas.' },
   // Apoio voluntário (links de pagamento do Asaas, Pix ou cartão). Link vazio: o valor não aparece.
   // No Asaas, configure o retorno depois do pagamento para: https://dominomanauara.com.br/?apoio=ok
   apoio: [
@@ -6722,6 +6724,7 @@ const TURMA = 'a turma do bairro';
 // ---- Versões ----
 // A cada publicação: acrescente a nova versão no topo. O build usa este número e o celular de todo mundo se atualiza sozinho.
 const NOVIDADES = [
+  { v: '3.63.72', data: '22/12/2026', itens: ['Página para empresas: visual igual ao da tela do jogo e números conferidos, com a data de cada um.'] },
   { v: '3.63.71', data: '22/12/2026', itens: ['Início: com o evento ao vivo, o cartão mostra quanto falta para acabar. Na Segunda e no Intervalo, também o seu lugar no placar ou quem está na frente.', 'Pontas: com jogadas muito seguidas, o número podia ficar o de antes. Agora ele sempre bate com a mesa.', 'Mesa com os amigos: o cartão do Início avisa quando a sua mesa do dia já foi criada. No Jogar, aparece quando a partida offline conta.', 'Notificações: as de hoje ficam separadas das outras, e as antigas saem depois de 7 dias.'] },
   { v: '3.63.70', data: '22/12/2026', itens: ['Mesas novas: Arara-Azul, com o casal pousado no galho, e Palácio Rio Negro, as duas em pintura realista.'] },
   { v: '3.63.69', data: '22/12/2026', itens: ['Intervalo da Facul: o relógio e os livros aparecem em toda mesa que você assiste, na partida até 100 ou até 200. Antes, o relógio sumia quando os nomes das duplas apareciam no placar.'] },
@@ -10958,7 +10961,7 @@ function renderAnuncie() {
   $$('#pfInteresse button').forEach(b => b.setAttribute('aria-pressed', String(anuncieInteresse.has(b.dataset.i))));
   const A = CONFIG.anuncio || {};
   $('#anNums').innerHTML = (A.numeros || []).map(([n, t]) => `<li><b>${esc(n)}</b><span>${esc(t)}</span></li>`).join('');
-  $('#anFonte').textContent = A.data ? `Números de ${A.data}. Presença: a mesma pessoa conta uma vez por dia.` : '';
+  $('#anFonte').textContent = A.nota || '';
 }
 $('#anIr').addEventListener('click', () => { track('anuncie-ir-form'); $('#anForm').scrollIntoView({ behavior: 'smooth', block: 'start' }); setTimeout(() => { try { $('#pfEmpresa').focus({ preventScroll: true }); } catch (e) {} }, 500); });
 function anuncieErro(id, mostrar, campo) {
@@ -22441,7 +22444,7 @@ try { if ('ResizeObserver' in window && $('#boardWrap')) new ResizeObserver(en =
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && screen === 'game' && G) requestAnimationFrame(() => { try { renderBoard(); } catch (e) {} }); });
 
 // ---- Começo ----
-const APP_BUILD = '3.63.71-09072c54';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
+const APP_BUILD = '3.63.72-d2c51b6b';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') saveGame(); });
 window.addEventListener('pagehide', saveGame);
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
