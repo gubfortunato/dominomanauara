@@ -27,10 +27,14 @@ export async function conta(req, env, origin, h) {
 }
 
 // GET /vivo/hoje — os números do dia (o celular guarda por 1 minuto)
+// 23/12: enquanto o dia não chega a 100 partidas (a madrugada), vão junto os números do dia anterior
+export const DIA_CHEIO = 100;
 export async function hoje(env, origin, h) {
-  const dia = diaManaus();
-  const r = await env.DB.prepare('SELECT partidas, galos, carrocas FROM vivo_dia WHERE dia = ?').bind(dia).first();
-  return h.json({ dia, partidas: (r && r.partidas) || 0, galos: (r && r.galos) || 0, carrocas: (r && r.carrocas) || 0 }, 200, origin);
+  const dia = diaManaus(), ler = d => env.DB.prepare('SELECT partidas, galos, carrocas FROM vivo_dia WHERE dia = ?').bind(d).first();
+  const num = r => ({ partidas: (r && r.partidas) || 0, galos: (r && r.galos) || 0, carrocas: (r && r.carrocas) || 0 });
+  const j = Object.assign({ dia }, num(await ler(dia)));
+  if (j.partidas < DIA_CHEIO) { const o = num(await ler(diaManaus(Date.now() - 86400000))); if (o.partidas > j.partidas) j.ontem = o; }
+  return h.json(j, 200, origin);
 }
 
 // No agendado: apaga o controle de envios antigo (só serve para o limite por hora)

@@ -3097,16 +3097,14 @@ body.com-abas #profileBack{display:none}
 #calcCorpo .vivo{padding:0;border:0;background:none;gap:12px}
 #calcCorpo .vivo-lista{gap:12px}
 /* 22/12 (dono): o título da lista de mesas */
-#calcCorpo .vivo-tit{margin:12px 0 -2px;font-family:var(--font-display);font-weight:400;font-size:22px;line-height:1.15;color:var(--fg)}
+#calcCorpo .vivo-tit{margin:12px 0 -2px;font-family:var(--font-display);font-weight:400;font-size:min(22px,5.6vw);line-height:1.15;color:var(--fg)}
 #calcCorpo .vivo-tit[hidden]{display:none}
-/* 22/12 (dono: "deixar um pouco mais destacado"): os números do dia grandes, em colunas */
-#calcCorpo .vivo-hoje{padding:14px 10px 14px;border-radius:16px;background:var(--bg-2);border:0;box-shadow:0 0 0 1.5px color-mix(in srgb,var(--nos) 55%,transparent),0 8px 20px -10px rgba(0,0,0,.35)}
-#calcCorpo .vivo-hoje > span{display:block;margin:0 4px 10px;text-align:center;font-size:12.5px;color:var(--muted)}
-.vh-nums{display:flex}
-.vh-nums > i{flex:1 1 0;min-width:0;box-sizing:border-box;padding:0 5px;text-wrap:balance;text-align:center;font-style:normal;font-size:14px;line-height:1.25;font-weight:700;color:var(--muted)}
-.vh-nums > i + i{border-left:1px solid color-mix(in srgb,var(--nos) 30%,transparent)}
-.vh-nums > i:nth-child(3){flex-grow:1.4}
-#calcCorpo .vh-nums b{display:block;margin-bottom:3px;font-family:var(--font-display);font-weight:400;font-size:min(30px,7.6vw);line-height:1.05;color:var(--nos)}
+/* 23/12 (dono): os números do dia sem caixa, com o título igual ao de "Mesas abertas" */
+#calcCorpo .vivo-hoje{padding:0;border:0;background:none}
+#calcCorpo .vivo-hoje > span{margin:12px 0 8px;font-family:var(--font-display);font-weight:400;font-size:min(22px,5.6vw);letter-spacing:0;text-transform:none;line-height:1.15;color:var(--fg)}
+.vh-nums{display:flex;gap:26px}
+.vh-nums > i{min-width:0;font-style:normal;font-size:14px;line-height:1.25;font-weight:700;color:var(--muted)}
+#calcCorpo .vh-nums b{display:block;margin-bottom:1px;font-family:var(--font-display);font-weight:400;font-size:min(24px,6.4vw);line-height:1.05;color:var(--nos)}
 #calcCorpo .vivo-mesa{padding:12px;background:var(--bg-2)}
 #calcCorpo .vivo-mesa.livre{background:color-mix(in srgb,var(--nos) 10%,var(--bg-2))}
 #calcCorpo .vivo-pres{padding:12px 14px;border-radius:14px;border:1px solid var(--line);background:var(--bg-2)}
@@ -6725,6 +6723,7 @@ const TURMA = 'a turma do bairro';
 // ---- Versões ----
 // A cada publicação: acrescente a nova versão no topo. O build usa este número e o celular de todo mundo se atualiza sozinho.
 const NOVIDADES = [
+  { v: '3.63.75', data: '23/12/2026', itens: ['Calçada: os números do dia sem caixa, com o título no mesmo jeito de "Mesas abertas"', 'De madrugada, a Calçada mostra os números de ontem até o dia novo chegar a 100 partidas'] },
   { v: '3.63.74', data: '22/12/2026', itens: ['Três mesas com ilustração nova: Réveillon na Ponta Negra (aberta para todo mundo de 26/12 a 1º/1), Mesa do Campeão, com a taça, e Mesa da Campeã, com o escudo', 'Tela de escolher a mesa: o botão "Conheça a história das mesas" ganhou um espaço antes da primeira fileira'] },
   { v: '3.63.73', data: '22/12/2026', itens: ['Sócio: o código volta a aparecer em Mais › Seu código de sócio. Quem renova no cartão volta a ver a próxima cobrança e o botão de cancelar.', 'Página para empresas: texto atualizado.'] },
   { v: '3.63.72', data: '22/12/2026', itens: ['Página para empresas: visual igual ao da tela do jogo e números conferidos, com a data de cada um.'] },
@@ -17172,13 +17171,14 @@ async function vivoHoje() {
 }
 function vivoHojeMostra(j) {
   const el = $('#vivoHoje'); if (!el) return;
+  const ontem = !!(j && j.ontem); if (ontem) j = j.ontem;   // 23/12 (dono): na madrugada, até o dia chegar a 100 partidas, os números de ontem
   const mostra = !!(j && j.partidas >= VIVO_MIN);
   el.hidden = !mostra; if (!mostra) return;
   const n = (v, um, varios) => `<i><b>${Number(v).toLocaleString('pt-BR')}</b> ${v === 1 ? um : varios}</i>`;
   const itens = [n(j.partidas, 'partida', 'partidas')];
   if (j.galos) itens.push(n(j.galos, 'galo', 'galos'));
   if (j.carrocas) itens.push(n(j.carrocas, 'batida de carroça', 'batidas de carroça'));
-  el.innerHTML = `<span>Hoje no Dominó Manauara</span><div class="vh-nums">${itens.join('')}</div>`;
+  el.innerHTML = `<span>${ontem ? 'Ontem' : 'Hoje'} no Dominó Manauara</span><div class="vh-nums">${itens.join('')}</div>`;
 }
 // Offline, quem conta é o celular de quem jogou (ao fim de cada mão em que houve algo); online, a própria mesa.
 const vivoVistos = new WeakSet();
@@ -22448,7 +22448,7 @@ try { if ('ResizeObserver' in window && $('#boardWrap')) new ResizeObserver(en =
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && screen === 'game' && G) requestAnimationFrame(() => { try { renderBoard(); } catch (e) {} }); });
 
 // ---- Começo ----
-const APP_BUILD = '3.63.74-8f724343';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
+const APP_BUILD = '3.63.75-7f43312f';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') saveGame(); });
 window.addEventListener('pagehide', saveGame);
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
