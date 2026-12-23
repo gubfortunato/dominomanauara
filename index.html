@@ -3094,7 +3094,14 @@ body.com-abas #profileBack{display:none}
 /* Calçada */
 #calcCorpo .vivo{padding:0;border:0;background:none;gap:12px}
 #calcCorpo .vivo-lista{gap:12px}
-#calcCorpo .vivo-hoje{padding:12px 14px;border-radius:14px;background:var(--bg-2);border:1px solid var(--line)}
+/* 22/12 (dono: "deixar um pouco mais destacado"): os números do dia grandes, em colunas */
+#calcCorpo .vivo-hoje{padding:14px 10px 14px;border-radius:16px;background:var(--bg-2);border:0;box-shadow:0 0 0 1.5px color-mix(in srgb,var(--nos) 55%,transparent),0 8px 20px -10px rgba(0,0,0,.35)}
+#calcCorpo .vivo-hoje > span{display:block;margin:0 4px 10px;text-align:center;font-size:12.5px;color:var(--muted)}
+.vh-nums{display:flex}
+.vh-nums > i{flex:1 1 0;min-width:0;box-sizing:border-box;padding:0 5px;text-wrap:balance;text-align:center;font-style:normal;font-size:14px;line-height:1.25;font-weight:700;color:var(--muted)}
+.vh-nums > i + i{border-left:1px solid color-mix(in srgb,var(--nos) 30%,transparent)}
+.vh-nums > i:nth-child(3){flex-grow:1.4}
+#calcCorpo .vh-nums b{display:block;margin-bottom:3px;font-family:var(--font-display);font-weight:400;font-size:min(30px,7.6vw);line-height:1.05;color:var(--nos)}
 #calcCorpo .vivo-mesa{padding:12px;background:var(--bg-2)}
 #calcCorpo .vivo-mesa.livre{background:color-mix(in srgb,var(--nos) 10%,var(--bg-2))}
 #calcCorpo .vivo-pres{padding:12px 14px;border-radius:14px;border:1px solid var(--line);background:var(--bg-2)}
@@ -6704,6 +6711,7 @@ const TURMA = 'a turma do bairro';
 // ---- Versões ----
 // A cada publicação: acrescente a nova versão no topo. O build usa este número e o celular de todo mundo se atualiza sozinho.
 const NOVIDADES = [
+  { v: '3.63.64', data: '22/12/2026', itens: ['Calçada: "Hoje no Dominó Manauara" com mais destaque, os números grandes em três colunas.', 'Calçada: o título do Intervalo da Facul e o do Happy Hour na mesma altura dos outros eventos.'] },
   { v: '3.63.63', data: '22/12/2026', itens: ['Intervalo da Facul na Calçada: os desenhos ficaram mais perto do título, e o título alinhado com os cartões.', 'Partida do intervalo: os livros ao lado do número da partida agora são os mesmos da arte do evento.'] },
   { v: '3.63.62', data: '22/12/2026', itens: ['Fim da partida offline: quem está começando e ainda não jogou online vê o convite "Agora jogue online", que leva direto para a Mesa rápida.', 'Início: o cartão das Turmas não aparece mais para menor de 18.'] },
   { v: '3.63.61', data: '22/12/2026', itens: ['Início mais simples para quem está chegando: o Jogar fica no alto da tela.'] },
@@ -16943,7 +16951,7 @@ function calcArte(tipo, src, corte, cor, desce, corTopo) {   // 21/12: desce = q
   let a = sc.querySelector(':scope > .arte-fundo');
   if (!src) { if (a && a.dataset.t === tipo) { a.remove(); sc.classList.remove('com-arte'); } return; }
   if (!a) { sc.insertAdjacentHTML('afterbegin', '<div class="arte-fundo" aria-hidden="true"><i></i></div>'); a = sc.firstElementChild; }
-  sc.classList.add('com-arte'); a.dataset.t = tipo; a.style.aspectRatio = ({ iv: '900/752', sg: '900/1170', qa: '900/1170', qn: '900/1170', sx: '900/1950' })[tipo] || '';
+  sc.classList.add('com-arte'); a.dataset.t = tipo; a.style.height = ''; a.style.aspectRatio = ({ iv: '900/752', sg: '900/1170', qa: '900/1170', qn: '900/1170', sx: '900/1950' })[tipo] || '';
   const w = Math.min(sc.clientWidth || innerWidth, 600);
   a.style.backgroundImage = `url(${src})`; const m = Math.round((desce || 0) - w * 2.1667 * corte); a.style.marginTop = Math.min(0, m) + 'px'; a.style.backgroundPosition = m > 0 ? `center ${m}px` : ''; a.style.backgroundColor = corTopo || ''; a.firstElementChild.style.background = cor;
   calcArteVeu();
@@ -17129,11 +17137,11 @@ function vivoHojeMostra(j) {
   const el = $('#vivoHoje'); if (!el) return;
   const mostra = !!(j && j.partidas >= VIVO_MIN);
   el.hidden = !mostra; if (!mostra) return;
-  const n = (v, um, varios) => `<b>${v}</b> ${v === 1 ? um : varios}`;
+  const n = (v, um, varios) => `<i><b>${Number(v).toLocaleString('pt-BR')}</b> ${v === 1 ? um : varios}</i>`;
   const itens = [n(j.partidas, 'partida', 'partidas')];
   if (j.galos) itens.push(n(j.galos, 'galo', 'galos'));
   if (j.carrocas) itens.push(n(j.carrocas, 'batida de carroça', 'batidas de carroça'));
-  el.innerHTML = `<span>Hoje no Dominó Manauara</span>${itens.join(' · ')}`;
+  el.innerHTML = `<span>Hoje no Dominó Manauara</span><div class="vh-nums">${itens.join('')}</div>`;
 }
 // Offline, quem conta é o celular de quem jogou (ao fim de cada mão em que houve algo); online, a própria mesa.
 const vivoVistos = new WeakSet();
@@ -22382,7 +22390,7 @@ try { if ('ResizeObserver' in window && $('#boardWrap')) new ResizeObserver(en =
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && screen === 'game' && G) requestAnimationFrame(() => { try { renderBoard(); } catch (e) {} }); });
 
 // ---- Começo ----
-const APP_BUILD = '3.63.63-56b04fe0';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
+const APP_BUILD = '3.63.64-34f722cf';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') saveGame(); });
 window.addEventListener('pagehide', saveGame);
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
@@ -23672,7 +23680,8 @@ function hhFaixa() {
   document.body.classList.toggle('calc-hhf', !!on && !!cab);
   if (on) { const t = document.querySelector('#scrCalcada .aba-tit'); if (t && !t.querySelector('.neon-hh')) t.innerHTML = HH_NEON; }   // 16/12: em neon   // 15/12 (dono): o título da Calçada no Happy Hour
   if (cab) { cab.style.removeProperty('--hh-ceu'); if (on) { const sc = $('#scrCalcada'), w = Math.min(sc.clientWidth || innerWidth, 600), topo = cab.getBoundingClientRect().top - sc.getBoundingClientRect().top + sc.scrollTop; const rec = Math.min(70, Math.max(0, parseFloat(getComputedStyle(sc).paddingTop) - 22)), desce = rec > 24 ? rec - 7 : 0;   // 21/12 (dono, com print: "ficou muito em cima e o recorte do iphone atrapalhou"): o letreiro começa abaixo do recorte
-    cab.style.setProperty('--hh-ceu', Math.max(0, Math.round(w * 2.1667 * (HH_COMECO - .04) - topo + desce * .62)) + 'px'); calcArte('hh', menorDeIdade() ? 'happy/fundo2-m.webp' : 'happy/fundo2.webp', .04, '#100a20', desce, '#0e102f'); } else calcArte('hh', null); }
+    const antes = w * 2.1667 * (HH_COMECO - .04) - topo + desce * .62, alvo = rec + w * ARTE_TITULO - topo;   // 22/12: o título na altura dos outros eventos; o letreiro só desce, nunca sobe (não encosta na borda)
+    cab.style.setProperty('--hh-ceu', Math.max(0, Math.round(alvo)) + 'px'); calcArte('hh', menorDeIdade() ? 'happy/fundo2-m.webp' : 'happy/fundo2.webp', .04, '#100a20', desce + Math.max(0, alvo - antes), '#0e102f'); } else calcArte('hh', null); }
   if (!on || !cab) { if (fx) fx.hidden = true; return; }
   if (!fx) { cab.insertAdjacentHTML('afterend', '<div class="calc-sexta calc-hh" id="calcHH" role="status"></div>'); fx = $('#calcHH'); }
   fx.hidden = false;
@@ -24297,9 +24306,10 @@ function intervaloSala() {
   // 16/12 (dono): a sala de aula pintada (parede azul, quadro branco, relógio e ar-condicionado) com o título na parede, logo abaixo
   // do quadro; dali para baixo, a folha do caderno
   const sc = $('#scrCalcada'), w = Math.min(sc.clientWidth || innerWidth, 600);
-  cab.style.removeProperty('--iv-ceu'); arteNoAlto(cab, 'iv', 'intervalo/material-parede-2.webp', '#1f2c4d');
-  const pa = sc.querySelector(':scope > .arte-fundo'), H = Math.round(pa.offsetHeight + (parseFloat(pa.style.marginTop) || 0)); sc.style.setProperty('--iv-parede', H + 'px');
-  if (tit) { const fim = tit.getBoundingClientRect().bottom - sc.getBoundingClientRect().top + sc.scrollTop; cab.style.setProperty('--iv-ceu', Math.max(0, Math.round(H - 16 - fim)) + 'px'); }
+  // 22/12 (dono: "todos os cards dos eventos na calçada estão ajustados iguais?"): o título na altura dos outros eventos, e a parede acaba 16 px abaixo dele
+  cab.style.removeProperty('--iv-ceu'); cab.style.setProperty('--iv-ceu', arteNoAlto(cab, 'iv', 'intervalo/material-parede-2.webp', '#1f2c4d'));
+  const pa = sc.querySelector(':scope > .arte-fundo'), H = Math.round((tit || cab).getBoundingClientRect().bottom - sc.getBoundingClientRect().top + sc.scrollTop + 16);
+  pa.style.aspectRatio = 'auto'; pa.style.height = (H - (parseFloat(pa.style.marginTop) || 0)) + 'px'; sc.style.setProperty('--iv-parede', H + 'px');
   if (!fx) { cab.insertAdjacentHTML('afterend', '<div class="calc-sexta calc-iv" id="calcIv" role="status"></div>'); fx = $('#calcIv'); }
   fx.hidden = false;
   fx.innerHTML = `<span class="cs-fogo" aria-hidden="true">${ivRelogio('iv-ico')}</span><span class="cs-tx"><b>Partida do intervalo valendo</b><small>${ivDobro() ? 'A mesa rápida vai até 100 pontos e você tem 5 partidas nela, sem gastar as do dia.' : 'A mesa rápida vai até 100 pontos.'} Cada vitória online até as 23h entra no Placar do Intervalo.</small></span><span class="cs-relogio"><small>o sinal toca em</small><b>${faltaAte(23)}</b></span>`
