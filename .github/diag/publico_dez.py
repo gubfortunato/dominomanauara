@@ -22,33 +22,14 @@ BASE = f"""WITH ult AS (SELECT aparelho, produto, valor, pago_em, ROW_NUMBER() O
  v AS (SELECT p.aparelho, p.ate, COALESCE(u.produto,'sem pagamento') AS produto, u.valor AS valor, (SELECT MAX(a.status='ativa') FROM assinaturas a WHERE a.aparelho=p.aparelho) AS ativa,
   (SELECT COUNT(*) FROM pedidos x WHERE x.aparelho=p.aparelho AND x.status='pago' AND x.produto IN ('ap1','apm')) AS mensais
   FROM planos p LEFT JOIN ult u ON u.aparelho=p.aparelho AND u.k=1 WHERE p.aparelho NOT LIKE 'teste-%' AND p.aparelho NOT IN (SELECT aparelho FROM dono_aparelhos))"""
-from collections import defaultdict, Counter
-import unicodedata, re
-def ch(n):
-    t = unicodedata.normalize('NFD', str(n or '')).lower(); return re.sub('[^a-z0-9]', '', ''.join(c for c in t if not unicodedata.combining(c)))
-PL = {r['aparelho']: r for r in q("SELECT aparelho, ate, desde FROM planos")}
-NM = {r['aparelho']: ch(r['nome']) for r in q("SELECT aparelho, nome FROM jogadores_nome")}
-JG = {r['aparelho']: r for r in q("SELECT aparelho, primeiro, ultimo, partidas FROM jogadores")}
-dono = {r['aparelho'] for r in q("SELECT aparelho FROM dono_aparelhos")}
-soc = defaultdict(list)
-for a, r in PL.items():
-    if (r['ate'] or 0) > 1797000000000: soc[NM.get(a)].append(a)
-g = lambda sql: {(r['aparelho'], r['dia']): r for r in q(sql)}
-LI = g("SELECT * FROM limites WHERE dia>='2026-12-16'"); OF = g("SELECT * FROM offline_uso WHERE dia>='2026-12-16'"); IU = g("SELECT * FROM intervalo_uso WHERE dia>='2026-12-16'"); HH = g("SELECT * FROM hh_placar WHERE dia>='2026-12-16'"); QJ = q("SELECT * FROM quarta_jog LIMIT 1")
-N = q("SELECT dia, aparelho, n FROM partidas_dia WHERE dia>='2026-12-16' AND n>=10")
-c = Counter(); R = []; Q = defaultdict(set)
-for r in N:
-    a, d = r['aparelho'], r['dia']
-    if a in dono or a.startswith('teste-'): continue
-    p = PL.get(a)
-    if p and (p['ate'] or 0) > 0 and time.strftime('%Y-%m-%d', time.gmtime((p['ate'] - 4*3600000)/1000)) >= d: c['socio neste aparelho'] += 1; Q['socio'].add(a); continue
-    nome = NM.get(a); outro = [b for b in soc.get(nome, []) if b != a] if nome else []
-    # trocou: o aparelho com o plano tem o mesmo apelido e um total de partidas parecido ou maior
-    if outro and any(abs((JG.get(b) or {}).get('partidas', 0) - (JG.get(a) or {}).get('partidas', 0)) <= 200 or (JG.get(b) or {}).get('partidas', 0) >= (JG.get(a) or {}).get('partidas', 0) for b in outro): c['socio que trocou de aparelho'] += 1; Q['trocou'].add(a); continue
-    li, of, iu, hh = LI.get((a, d), {}), OF.get((a, d), {}), IU.get((a, d), {}), HH.get((a, d), {})
-    soma = (li.get('partidas') or 0) + (li.get('publicas') or 0) + (li.get('desafios') or 0) + (of.get('n') or 0) + (iu.get('n') or 0) + (hh.get('partidas') or 0)
-    k = 'dentro do gratis' if r['n'] <= soma + 1 else 'sobra'
-    c[k] += 1; Q[k].add(a)
-    if k == 'sobra': R.append({'ap': a[:5], 'd': d[5:], 'w': time.strftime('%a', time.strptime(d, '%Y-%m-%d')), 'n': r['n'], 'pub': li.get('publicas'), 'ami': li.get('partidas'), 'off': of.get('n'), 'int': iu.get('n'), 'hh': hh.get('partidas'), 'era': bool(p), 'tot': (JG.get(a) or {}).get('partidas'), 'pri': time.strftime('%d/%m', time.gmtime((JG.get(a) or {}).get('primeiro', 0)/1000))})
-add('aparelho-dia com 10 ou mais partidas, 16 a 23/12', [dict(c)]); add('aparelhos diferentes', [{k: len(v) for k, v in Q.items()}]); add('socios ativos', [{'n': len([1 for r in PL.values() if (r['ate'] or 0) > A])}])
+for num in (204, 180, 207):
+    ap = q(f"SELECT p.aparelho FROM planos p JOIN socio_numeros n ON n.codigo=p.codigo WHERE n.numero={num}")
+    r = pega('https://api.gubfort.workers.dev/plano?aparelho=' + ap[0]['aparelho']) if ap and 'aparelho' in ap[0] else (0, '')
+    try: add(f'plano {num}', [{'status': r[0], 'renova': json.loads(r[1]).get('renova')}])
+    except Exception: add(f'plano {num}', [{'status': r[0]}])
+J = f"SELECT aparelho FROM jogadores WHERE ultimo>{A}-7*86400000 AND aparelho NOT LIKE 'teste-%'"
+add('jogadores 7 dias e avisos ligados', q(f"SELECT COUNT(*) AS n, SUM(j.aparelho IN (SELECT aparelho FROM avisos_id)) AS com_aviso, SUM(j.aparelho IN (SELECT aparelho FROM planos WHERE ate>{A})) AS socios, SUM(j.aparelho IN (SELECT aparelho FROM planos WHERE ate>{A}) AND j.aparelho IN (SELECT aparelho FROM avisos_id)) AS socios_com FROM ({J}) j"))
+add('socios ativos com aviso', q(f"SELECT COUNT(*) AS n, SUM(aparelho IN (SELECT aparelho FROM avisos_id)) AS com FROM planos WHERE ate>{A} AND aparelho NOT LIKE 'teste-%'"))
+add('servico do aviso', q("SELECT CASE WHEN endpoint LIKE '%push.apple%' THEN 'iPhone' WHEN endpoint LIKE '%googleapis%' THEN 'Android/Chrome' ELSE 'outro' END AS s, COUNT(*) AS n FROM avisos GROUP BY 1"))
+add('funil modo ultimos 7 dias', q("SELECT passo, modo, SUM(n) AS n FROM funil_uso WHERE dia>='2026-12-16' GROUP BY 1,2 ORDER BY 1,3 DESC LIMIT 40"))
 open(OUT, 'a', encoding='utf-8').write('\n'.join(L) + '\n')
