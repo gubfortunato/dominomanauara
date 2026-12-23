@@ -22,15 +22,6 @@ BASE = f"""WITH ult AS (SELECT aparelho, produto, valor, pago_em, ROW_NUMBER() O
  v AS (SELECT p.aparelho, p.ate, COALESCE(u.produto,'sem pagamento') AS produto, u.valor AS valor, (SELECT MAX(a.status='ativa') FROM assinaturas a WHERE a.aparelho=p.aparelho) AS ativa,
   (SELECT COUNT(*) FROM pedidos x WHERE x.aparelho=p.aparelho AND x.status='pago' AND x.produto IN ('ap1','apm')) AS mensais
   FROM planos p LEFT JOIN ult u ON u.aparelho=p.aparelho AND u.k=1 WHERE p.aparelho NOT LIKE 'teste-%' AND p.aparelho NOT IN (SELECT aparelho FROM dono_aparelhos))"""
-DD = 86400000
-add('pausa e testes', [{'pausado': len(q("SELECT 1 FROM marcos WHERE chave='natal26-pausa'")), 'presentes': q("SELECT COUNT(*) AS n FROM natal_presente"), 'convites': q("SELECT COUNT(*) AS n FROM natal_convite")}])
-B = "j.aparelho NOT LIKE 'teste-%' AND j.aparelho NOT IN (SELECT aparelho FROM dono_aparelhos) AND j.aparelho NOT IN (SELECT aparelho FROM bloqueios) AND j.aparelho NOT IN (SELECT aparelho FROM jogadores_nome WHERE menor=1)"
-SP = f"j.aparelho NOT IN (SELECT aparelho FROM planos WHERE ate>{A})"
-for d in (2, 7, 30): add(f'aparelhos vistos em {d} dias', q(f"SELECT COUNT(*) AS total, SUM({SP}) AS sem_plano, SUM({SP} AND j.aparelho IN (SELECT aparelho FROM avisos_id)) AS sem_plano_com_aviso FROM jogadores j WHERE {B} AND j.ultimo>{A-d*DD}"))
-add('sem plano com aviso, todos', q(f"SELECT COUNT(DISTINCT j.aparelho) AS n FROM jogadores j JOIN avisos_id i ON i.aparelho=j.aparelho WHERE {B} AND {SP}"))
-add('socios pagantes ativos (embaixadores)', q(f"SELECT COUNT(*) AS n, SUM(p.aparelho IN (SELECT aparelho FROM avisos_id)) AS com_aviso FROM planos p WHERE p.ate>{A} AND EXISTS (SELECT 1 FROM pedidos d WHERE d.aparelho=p.aparelho AND d.status='pago') AND p.aparelho NOT IN (SELECT aparelho FROM dono_aparelhos)"))
-U = "(SELECT produto FROM pedidos x WHERE x.aparelho=p.aparelho AND x.status='pago' ORDER BY pago_em DESC LIMIT 1)"
-add('passes valendo em 24/12', q(f"SELECT {U} AS prod, COUNT(*) AS n FROM planos p WHERE p.ate>{A} AND {U} IN ('aps','apq') AND p.ate>strftime('%s','2026-12-24 04:00:00')*1000 GROUP BY 1"))
-add('vencem nos dias do presente, por produto', q(f"SELECT date((p.ate-14400000)/1000,'unixepoch') AS dia, {U} AS prod, COUNT(*) AS n FROM planos p WHERE p.ate>={A} AND p.ate<strftime('%s','2026-12-26 04:00:00')*1000 GROUP BY 1,2"))
-add('receita por dia', q(f"SELECT {M % 'pago_em'} AS dia, COUNT(*) AS n, ROUND(SUM(valor),2) AS v FROM pedidos WHERE status='pago' AND pago_em>{A-10*DD} AND {FORA} GROUP BY 1"))
+add('aparelhos do dono', q(f"SELECT (p.ate>{A}) AS valendo, EXISTS(SELECT 1 FROM pedidos d WHERE d.aparelho=x.aparelho AND d.status='pago') AS pagou, (x.aparelho IN (SELECT aparelho FROM cortesias)) AS cortesia, (SELECT produto FROM pedidos d WHERE d.aparelho=x.aparelho AND d.status='pago' ORDER BY pago_em DESC LIMIT 1) AS prod, (SELECT nome FROM jogadores_nome n WHERE n.aparelho=x.aparelho) AS nome, (SELECT date((ultimo-14400000)/1000,'unixepoch') FROM jogadores j WHERE j.aparelho=x.aparelho) AS ult, x.aparelho IN (SELECT aparelho FROM avisos_id) AS aviso FROM dono_aparelhos x LEFT JOIN planos p ON p.aparelho=x.aparelho"))
+add('cortesias', q(f"SELECT (SELECT nome FROM jogadores_nome n WHERE n.aparelho=x.aparelho) AS nome, EXISTS(SELECT 1 FROM pedidos d WHERE d.aparelho=x.aparelho AND d.status='pago') AS pagou FROM cortesias x"))
 open(OUT, 'a', encoding='utf-8').write('\n'.join(L) + '\n')
