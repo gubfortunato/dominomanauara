@@ -2105,6 +2105,7 @@ html.natal .caixa-btn > svg{display:none}
 html.natal .caixa-btn .natal-sino{display:block;width:25px;height:auto;margin-top:-1px;filter:drop-shadow(0 1px 1px rgba(0,0,0,.2))}
 /* 08/12 (dono, com print: "o número fica coberto pelo sino"): o número de avisos fica na frente do sino de Natal */
 .caixa-btn .caixa-n{z-index:3}
+.home-acoes .rd-ic{position:relative}.rd-ic.tem .caixa-n{display:block}.home-acoes .rd-ic svg{width:21px;height:21px}
 html.natal .caixa-btn .natal-sino{position:relative;z-index:1}
 /* 01/12 (dono: "tire os enfeites de Natal nessa tela durante os eventos especiais"): na Calçada e na mesa vestidas de evento
    (Segunda, Intervalo, Quarta, Sexta, Domingão), o Natal sai: sem neve, pisca-pisca, sino, caneca e gorros (os gorros, no JS) */
@@ -2827,14 +2828,6 @@ html[data-mesa="palacio"] .table.wood{--wood-1:#14306e;--wood-2:#0b1c44;--wood-e
 .hf-fim .linkbtn{flex:none;padding:8px 14px;font-size:14px;font-weight:800;white-space:nowrap;color:var(--fg);border:1.5px solid rgba(243,192,99,.75);background:color-mix(in srgb,#f3c063 16%,transparent)}
 .hf-fim .linkbtn:active{transform:scale(.97)}
 /* 23/12 (dono: "somente o social no jogo"): rede de jogadores. As duas partes da Calçada, os amigos, o Cartão do jogador e "Com quem você jogou" */
-.rd-seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border-radius:14px;background:var(--bg-2);border:1.5px solid var(--line)}
-.rd-seg button{display:flex;align-items:center;justify-content:center;gap:7px;min-height:42px;border:0;border-radius:10px;background:none;font:inherit;font-size:16px;font-weight:700;color:var(--muted);cursor:pointer}
-.rd-seg button[aria-selected="true"]{background:var(--nos);color:var(--nos-ink)}
-.rd-seg i,.aba-rede{font-style:normal;font-size:12.5px;font-weight:800;min-width:20px;height:20px;padding:0 5px;box-sizing:border-box;line-height:20px;text-align:center;border-radius:10px;background:var(--nos);color:var(--nos-ink)}
-.rd-seg [aria-selected="true"] i{background:var(--nos-ink);color:var(--nos)}
-.aba-rede{position:absolute;right:4px;top:0;z-index:2}
-#scrCalcada.rd-am>:not(.topo-acoes):not(#rdCab):not(#rdSeg):not(#rdAmigos){display:none!important}
-#scrCalcada:not(.rd-am)>:is(#rdCab,#rdAmigos){display:none}
 #rdAmigos{display:block}
 .rd-h{margin:20px 0 8px;font-size:13.5px;font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:var(--muted)}
 .rd-h:first-child{margin-top:0}
@@ -6832,6 +6825,7 @@ const TURMA = 'a turma do bairro';
 // ---- Versões ----
 // A cada publicação: acrescente a nova versão no topo. O build usa este número e o celular de todo mundo se atualiza sozinho.
 const NOVIDADES = [
+  { v: '3.63.94', data: '23/12/2026', itens: ['Seus amigos agora têm um botão ao lado do sino, no alto da tela. A Calçada voltou a ser só das mesas.'] },
   { v: '3.63.93', data: '23/12/2026', itens: ['Com quem você jogou: no fim da partida online, toque em Adicionar para virar amigo. A amizade vale quando os dois tocam.', 'Calçada › Amigos: veja quem está online, chame para a mesa e mande um recado pronto.', 'Cartão do jogador: toque num nome no ranking ou na mesa para ver as vitórias, os galos e as medalhas. O seu fica em Perfil › Meu cartão, e dá para desligar.', 'O Duelo entre sócios saiu. No lugar, chame qualquer amigo para a mesa.'] },
   { v: '3.63.92', data: '23/12/2026', itens: ['Reagir: duas frases novas, "Tá lá, moradessa!" e "Valenu um cocão!". Saíram "Segura essa!", "Bom jogo, turma!", "Sou profissional!", "Sorte!", "Capricha!" e "Isso é que é dominó!".', 'Conquistas: agora está claro que o prêmio é uma peça do avatar, e quem pode usar.'] },
   { v: '3.63.91', data: '23/12/2026', itens: ['Quatro mesas novas para os sócios, tampos de verdade: Mesa de boteco, Mesa de plástico, Mesa de bar e Muiracatiara (a madeira rajada da Amazônia). Toque em História da mesa para conhecer cada uma.'] },
@@ -9397,8 +9391,8 @@ const AJ = [
     a: () => 'Com o código de quem criou a Turma, qualquer um entra. Sem o código, o sócio pode tocar em <b>Pedir para entrar</b> numa Turma com vaga, e quem decide lá aceita.</p><p>Para montar a sua, toque em <b>Criar Turma</b>, dê um nome e mande o código para os amigos.',
     b: () => [['Ver as Turmas', () => abrirTurma()]] },
   { g: 'Amigos e Turma', k: 'amizade', q: 'Como faço amigos no jogo?', p: 'amizade adicionar pedido cartão recado chamar bloquear denunciar rede', se: ajAdulto,
-    a: () => 'No fim da partida online, em <b>Com quem você jogou</b>, toque em <b>Adicionar</b>. Quando os dois tocam, a amizade está feita. Seus amigos ficam em <b>Calçada › Amigos</b>: dali você chama para a mesa ou manda um recado pronto.</p><p>Toque no nome de um jogador para ver o cartão dele, com as vitórias, os galos e as medalhas. Para não aparecer nem receber pedidos, desligue em <b>Perfil › Meu cartão</b>. No cartão da pessoa também dá para bloquear e denunciar.',
-    b: () => [['Ver os amigos', () => { irAba('calcada'); setTimeout(() => rdSeg('amigos'), 350); }], ['Ver o meu cartão', () => rdMeuCartao()]] },
+    a: () => 'No fim da partida online, em <b>Com quem você jogou</b>, toque em <b>Adicionar</b>. Quando os dois tocam, a amizade está feita. Seus amigos ficam no botão ao lado do sino, no alto da tela: dali você chama para a mesa ou manda um recado pronto.</p><p>Toque no nome de um jogador para ver o cartão dele, com as vitórias, os galos e as medalhas. Para não aparecer nem receber pedidos, desligue em <b>Perfil › Meu cartão</b>. No cartão da pessoa também dá para bloquear e denunciar.',
+    b: () => [['Ver os amigos', () => rdAbrir()], ['Ver o meu cartão', () => rdMeuCartao()]] },
   { g: 'Eventos, ranking e avisos', k: 'eventos', q: 'Quais são os eventos da semana?', p: 'segunda terça quarta quinta sexta sábado horário intervalo happy hour torneio', se: ajAdulto,
     a: () => 'No horário de Manaus:</p><ul class="aj-ev"><li><b>Segunda</b>Segunda é de Lei, das 20h às 23h</li><li><b>Terça</b>Intervalo da Facul, das 20h às 23h: partidas até 100</li><li><b>Quarta</b>Quarta dos Amigos, das 20h às 23h</li><li><b>Quinta</b>Quinta das Duplas, das 20h às 23h: partidas até 100</li><li><b>Sexta</b>Happy Hour, das 17h às 20h, e Sexta da Calçada, das 20h às 23h</li><li><b>Sábado</b>Torneio, das 10h às 17h</li></ul><p>O placar de cada noite fica na aba <b>Ranking</b> até o próximo evento.',
     b: () => [['Ver o ranking', () => irAba('ranking')]] },
@@ -18070,7 +18064,7 @@ setTimeout(() => presAvisar(true), 1500);
 // administrador vão para Mais; o histórico vai para o Perfil. Na partida, na sala da mesa online, na entrada e com o
 // teclado aberto, o menu some (a mesa precisa da tela inteira). Menor de 18 não vê a aba Calçada (mesa rápida é para maiores).
 const MENU_ABAS = [
-  { id: 'home', nome: 'Jogar', telas: ['home', 'setup'] },
+  { id: 'home', nome: 'Jogar', telas: ['home', 'setup', 'amigos'] },
   { id: 'calcada', nome: 'Calçada', telas: ['calcada'] },
   { id: 'ranking', nome: 'Ranking', telas: ['ranking'] },   // 17/11
   { id: 'profile', nome: 'Perfil', telas: ['profile', 'estilo'] },
@@ -21352,9 +21346,9 @@ function hfAbaCorpoHTML() {
 }
 // ===== Rede de jogadores (23/12, dono: "Vamos estruturar somente o social no jogo"), 1ª fase =====
 // A amizade nasce no fim da partida ("Com quem você jogou") e só vale quando os dois tocam. Tocar num nome abre o Cartão do
-// jogador. Os amigos ficam na Calçada, com "Chamar" (abre a mesa com os amigos e avisa a pessoa) e o recado pronto. Só para maiores
+// jogador. Os amigos ficam numa tela só deles, com "Chamar" (abre a mesa com os amigos e avisa a pessoa) e o recado pronto. Só para maiores
 // de 18, sem texto livre, e o robô da turma do bairro fica de fora. No lugar do Duelo entre sócios (27 convites, nenhuma partida)
-const RD = { dados: null, em: 0, buscando: null, seg: 'mesas', meu: null, timer: null, nov: 0, vistos: new Set(), fim: null };
+const RD = { dados: null, em: 0, buscando: null, volta: 'home', meu: null, timer: null, nov: 0, vistos: new Set(), fim: null };
 const RD_MED = 'dmz-cartao-medalhas', RD_ENV = 'dmz-cartao-enviado';
 const RD_ERROS = { 'nao-recebe': 'Essa pessoa não está recebendo pedidos agora.', encontro: 'Joguem uma partida online juntos primeiro. Depois dá para virar amigos.', limite: 'Você já mandou muitos pedidos hoje. Amanhã tem mais.',
   cheio: 'A sua lista de amigos está cheia.', 'limite-recado': 'Você já mandou 3 recados para essa pessoa hoje.', 'limite-chamado': 'Você já chamou bastante por agora. Espere um pouco e tente de novo.',
@@ -21368,14 +21362,13 @@ function rdBuscar(agora) {
   if (!rdPode()) return Promise.resolve(null);
   if (RD.buscando) return RD.buscando;
   if (!agora && RD.dados && Date.now() - RD.em < 30000) return Promise.resolve(RD.dados);
-  RD.buscando = rdGet('/rede').then(j => { if (j.status === 200) { RD.dados = j; RD.em = Date.now(); RD.nov = j.pedidos.length + j.chamados.filter(c => !c.visto).length; } }).catch(() => {}).then(() => { RD.buscando = null; rdBolinhas(); if (screen === 'calcada' && RD.seg === 'amigos') rdDesenhar(); return RD.dados; });
+  RD.buscando = rdGet('/rede').then(j => { if (j.status === 200) { RD.dados = j; RD.em = Date.now(); RD.nov = j.pedidos.length + j.chamados.filter(c => !c.visto).length; } }).catch(() => {}).then(() => { RD.buscando = null; rdBolinhas(); if (screen === 'amigos') rdDesenhar(); return RD.dados; });
   return RD.buscando;
 }
 function rdBolinhas() {
-  const n = RD.nov, s = $('#rdSegN');
-  if (!$('#abaRede')) { const ic = document.querySelector('#abaVivo'); if (ic) ic.insertAdjacentHTML('afterend', '<i class="aba-rede" id="abaRede" hidden></i>'); }
-  const b = $('#abaRede'); if (b) { b.hidden = !(n > 0 && rdPode()); b.textContent = n > 9 ? '9+' : n; }
-  if (s) { s.hidden = !n; s.textContent = n > 9 ? '9+' : n; }
+  const n = RD.nov, b = $('#rdIc'); if (!b) return;
+  b.hidden = !rdPode() || screen === 'amigos'; b.classList.toggle('tem', n > 0); $('#rdIcN').textContent = n > 9 ? '9+' : n || '';
+  b.setAttribute('aria-label', n ? `Amigos, ${n} ${n === 1 ? 'novidade' : 'novidades'}` : 'Amigos');
 }
 // a presença (a cada 20 s) diz se tem pedido, recado ou chamado esperando
 function rdNovidade(r) {
@@ -21397,20 +21390,22 @@ function rdQuando(t) {
   return d <= 0 ? 'Jogou hoje' : d === 1 ? 'Jogou ontem' : d < 30 ? `Jogou há ${d} dias` : 'Sem jogar há um tempo';
 }
 
-// ---- Calçada: Mesas | Amigos ----
+// ---- A tela dos amigos, aberta pelo botão ao lado do sino ----
+// 23/12 (dono: "parece muita informação na calçada"): nasceu como uma chave Mesas | Amigos dentro da Calçada; ficou uma tela só dela
+const RD_IC = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.6 11.6a3.4 3.4 0 1 0-1.7-6.3 5.6 5.6 0 0 1-.4 5.6c.6.4 1.3.7 2.1.7ZM16 13.5c1.6 1.5 2.5 3.5 2.6 6h2.9c.7 0 1.2-.5 1.2-1.2 0-3-2.7-5-6.3-5Z" fill="currentColor" opacity=".72"/><circle cx="9" cy="8.2" r="3.9" fill="currentColor"/><path d="M1.6 19.5c0-3.7 3.2-6 7.4-6s7.4 2.3 7.4 6c0 .7-.5 1.2-1.2 1.2H2.8c-.7 0-1.2-.5-1.2-1.2Z" fill="currentColor"/></svg>';
 (function () {
-  const cab = document.querySelector('#scrCalcada .aba-cab'); if (!cab) return;
-  cab.insertAdjacentHTML('afterend', `<header class="aba-cab" id="rdCab"><p class="kicker">Calçada</p><h2 class="aba-tit">Seus amigos</h2><p class="aba-sub">Quem já dividiu a mesa com você.</p></header>
-    <div class="rd-seg" id="rdSeg" role="tablist" aria-label="Calçada" hidden><button type="button" role="tab" data-rdseg="mesas" aria-selected="true">Mesas</button><button type="button" role="tab" data-rdseg="amigos" aria-selected="false">Amigos <i id="rdSegN" hidden></i></button></div>
-    <div id="rdAmigos"></div>`);
-  $('#rdSeg').addEventListener('click', e => { const b = e.target.closest('[data-rdseg]'); if (!b) return; track('rede-aba-' + b.dataset.rdseg); rdSeg(b.dataset.rdseg); });
+  const sino = $('#caixaBtn') || $('#temaBtn'), cal = $('#scrCalcada'); if (!sino || !cal) return;
+  sino.insertAdjacentHTML('beforebegin', `<button type="button" class="tema-btn rd-ic" id="rdIc" aria-label="Amigos" hidden>${RD_IC}<span class="caixa-n" id="rdIcN" aria-hidden="true"></span></button>`);
+  cal.insertAdjacentHTML('afterend', `<section class="screen panel" id="scrAmigos" hidden><button type="button" class="backbtn" id="amigosBack">← Voltar</button>
+    <h2 class="aba-tit">Seus amigos</h2><div id="rdAmigos"></div></section>`);
+  SCREENS.push('Amigos');
+  $('#rdIc').addEventListener('click', () => { track('rede-abrir'); rdAbrir(); });
+  $('#amigosBack').addEventListener('click', () => irAba(RD.volta || 'home'));
 })();
-function rdSeg(q) {
-  RD.seg = q === 'amigos' && rdPode() ? 'amigos' : 'mesas';
-  const s = $('#rdSeg'); if (!s) return;
-  s.hidden = !rdPode(); $('#scrCalcada').classList.toggle('rd-am', RD.seg === 'amigos');
-  $$('#rdSeg button').forEach(b => b.setAttribute('aria-selected', String(b.dataset.rdseg === RD.seg)));
-  if (RD.seg === 'amigos') { rdDesenhar(); rdBuscar(true); }
+function rdAbrir() {
+  if (!rdPode()) return;
+  if (screen !== 'amigos') RD.volta = ABA_RAIZ.includes(screen) ? screen : 'home';
+  show('amigos'); rdDesenhar(); rdBuscar(true);
 }
 function rdDesenhar() {
   const el = $('#rdAmigos'), d = RD.dados; if (!el) return;
@@ -21425,7 +21420,7 @@ function rdDesenhar() {
   if (resto.length) h += `<p class="rd-h">${on.length ? 'Os outros' : 'Seus amigos'} · ${resto.length}</p><ul class="rd-l">${resto.map(a => rdLi(a, rdQuando(a.ultimo), `<button type="button" class="rd-b v" data-recado="${esc(a.k)}">Recado</button>`)).join('')}</ul>`;
   if (!d.amigos.length) h += `${h ? '<div style="height:16px"></div>' : ''}<div class="rd-vazio"><b>Aqui ficam os seus amigos de mesa</b><p>Jogue uma partida online. No fim, toque em Adicionar em quem jogou com você. Quando os dois tocam, a amizade está feita.</p><button type="button" class="rd-b" id="rdJogar">Jogar online agora</button></div>`;
   el.innerHTML = h + `<div class="rd-pe"><button type="button" class="linkbtn" id="rdMeu">Ver o meu cartão</button></div>`;
-  const j = $('#rdJogar'); if (j) j.addEventListener('click', () => { track('rede-jogar'); rdSeg('mesas'); mesaRapida(); });
+  const j = $('#rdJogar'); if (j) j.addEventListener('click', () => { track('rede-jogar'); mesaRapida(); });
   $('#rdMeu').addEventListener('click', () => rdMeuCartao());
   // recado visto: sai da conta da bolinha (continua na lista até a pessoa sair daqui)
   for (const c of rec) if (!c.visto) { c.visto = true; rdPost('/rede/visto', { id: c.id }).catch(() => {}); RD.nov = Math.max(0, RD.nov - 1); }
@@ -21613,7 +21608,7 @@ function rdChegouChamado(c, deNovo) {
   if (c.vence < Date.now() || screen === 'game' && mode === 'on') return false;
   if (RD.vistos.has(c.id) && !deNovo) return false;
   RD.vistos.add(c.id);
-  if (rdOcupado() || sheetKind) { toast(`${c.nome} te chamou para a mesa. Veja em Calçada, na parte Amigos.`); return false; }
+  if (rdOcupado() || sheetKind) { toast(`${c.nome} te chamou para a mesa. Veja em Amigos, ao lado do sino.`); return false; }
   track('rede-chamado');
   openSheet('cartao', `<span class="rd-av" style="margin-top:6px">${rkRosto(c.av, c.nome, c.foto)}</span><h2 class="rd-no" id="sheetTitle">${esc(c.nome)} te chamou</h2><p class="rd-su">A mesa está aberta, esperando você.</p>
     <div class="rd-bt"><button type="button" class="primary" id="rdIr">Entrar na mesa</button><button type="button" class="secondary" id="rdNaoAgora">Agora não</button></div>`);
@@ -21630,7 +21625,7 @@ async function rdEntrar(c) {
 function rdPeloAviso() {
   if (!rdPode() || rdOcupado()) return false;
   if (sheetKind) closeSheet(); track('aviso-abrir-rede');
-  irAba('calcada'); setTimeout(() => { rdSeg('amigos'); rdBuscar(true).then(d => { const c = d && d.chamados.find(x => x.tipo === 'mesa' && x.vence > Date.now()); if (c) rdChegouChamado(c, true); }); }, 350);
+  rdAbrir(); setTimeout(() => { rdBuscar(true).then(d => { const c = d && d.chamados.find(x => x.tipo === 'mesa' && x.vence > Date.now()); if (c) rdChegouChamado(c, true); }); }, 350);
   return true;
 }
 
@@ -21673,7 +21668,7 @@ async function rdFimBuscar() {
   const rs = renderSala; renderSala = function () { const x = rs.apply(this, arguments); try { rdBanner(); } catch (e) {} return x; };
   const sh = show; show = function (n) {
     const x = sh.apply(this, arguments);
-    try { if (n === 'calcada') { rdSeg('mesas'); rdBuscar(); } if (['home', 'calcada', 'profile'].includes(n)) { rdBuscar(); setTimeout(rdGuardarCartao, 4000); } } catch (e) {}
+    try { rdBolinhas(); if (['home', 'calcada', 'profile'].includes(n)) { rdBuscar(); setTimeout(rdGuardarCartao, 4000); } } catch (e) {}
     return x;
   };
   const cs = closeSheet; closeSheet = function () { $('#sheet').classList.remove('rd-cartao'); return cs.apply(this, arguments); };
@@ -22978,7 +22973,7 @@ try { if ('ResizeObserver' in window && $('#boardWrap')) new ResizeObserver(en =
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && screen === 'game' && G) requestAnimationFrame(() => { try { renderBoard(); } catch (e) {} }); });
 
 // ---- Começo ----
-const APP_BUILD = '3.63.93-3cd0f433';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
+const APP_BUILD = '3.63.94-3f46302d';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') saveGame(); });
 window.addEventListener('pagehide', saveGame);
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
