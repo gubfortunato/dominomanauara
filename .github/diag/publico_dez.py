@@ -15,13 +15,7 @@ def pega(u):
 M = "date((%s - 14400000) / 1000, 'unixepoch')"
 P = M % 'pago_em'
 FORA = "aparelho NOT LIKE 'teste-%' AND aparelho NOT IN (SELECT aparelho FROM dono_aparelhos)"
-def z(t,sql): add(t, q(sql)); time.sleep(4)
-FJ=FORA.replace('aparelho','j.aparelho',1)
-for k in range(4): z(f'jog{k}', f"SELECT group_concat(j.rowid||','||(j.primeiro/60000)||','||j.jogou||','||j.partidas||','||j.semente,';') AS x FROM jogadores j WHERE j.rowid%4={k} AND {FJ}")
-for a,b in (('2026-11-03','2026-11-14'),('2026-11-15','2026-11-24'),('2026-11-25','2026-12-02'),('2026-12-03','2026-12-10'),('2026-12-11','2026-12-17'),('2026-12-18','2026-12-23')):
-    z(f'ac{a}', f"SELECT dia, group_concat(r) AS x FROM (SELECT DISTINCT h.dia AS dia, j.rowid AS r FROM acessos_hora h JOIN jogadores j ON j.aparelho=h.aparelho WHERE h.dia BETWEEN '{a}' AND '{b}') GROUP BY dia")
-z('conv', "SELECT c.em/60000 AS em, j.rowid AS r, (SELECT rowid FROM jogadores k WHERE k.aparelho=c.anfitriao) AS an, c.socio_anfitriao AS so FROM convites c JOIN jogadores j ON j.aparelho=c.aparelho")
-z('ped', "SELECT j.rowid AS r, MIN(p.criado_em)/60000 AS c, MIN(CASE WHEN p.status='pago' THEN p.pago_em END)/60000 AS g FROM pedidos p JOIN jogadores j ON j.aparelho=p.aparelho GROUP BY j.rowid")
-z('part', "SELECT dia, COUNT(*) AS n, SUM(n) AS p FROM partidas_dia GROUP BY dia ORDER BY dia")
-z('funil_uso', "SELECT dia, passo, modo, n FROM funil_uso WHERE dia>='2026-12-01'")
+for p in ('/saude','/ranking?aparelho=diag-verificacao-0001','/campeoes?aparelho=diag-verificacao-0001','/mesas'):
+    st,tx=pega('https://api.gubfort.workers.dev'+p); add(p.split('?')[0],[st,tx[:160] if p=='/saude' or st!=200 else 'ok'])
+st,tx=pega('https://dominomanauara.com.br/versao.txt?x=1'); add('versao no ar',[st,tx[:40]])
 open(OUT, 'a', encoding='utf-8').write('\n'.join(L) + '\n')
