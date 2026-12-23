@@ -558,12 +558,12 @@ function reacaoRobo(st, evs, robos, mem, agora, rnd) {
     else if (deles.length) escolha = { p: sorteia(deles), k: sorteia([RX.nemComNojo, RX.caroco, RX.susto]), chance: 0.5, forte: true };
   } else if (batida) {
     const bt = batida.team;
-    if (ehRobo(batida.p)) escolha = { p: batida.p, k: sorteia([RX.chibata, RX.segura, RX.voMermo]), chance: 0.6 };
+    if (ehRobo(batida.p)) escolha = { p: batida.p, k: sorteia([RX.chibata, RX.voMermo]), chance: 0.6 };
     else if (doTime(bt).length) escolha = { p: sorteia(doTime(bt)), k: sorteia([RX.boaParceiro, RX.palmas]), chance: 0.6 };
     else if (doTime(1 - bt).length) escolha = { p: sorteia(doTime(1 - bt)), k: sorteia([RX.caroco, RX.teleze]), chance: 0.35 };
   } else if (jogada && jogada.pts >= 20) {
     const tm = TEAM(jogada.p);
-    if (ehRobo(jogada.p)) escolha = { p: jogada.p, k: sorteia([RX.chibata, RX.segura, RX.voMermo]), chance: 0.6 };
+    if (ehRobo(jogada.p)) escolha = { p: jogada.p, k: sorteia([RX.chibata, RX.voMermo]), chance: 0.6 };
     else if (doTime(tm).length) escolha = { p: sorteia(doTime(tm)), k: sorteia([RX.boaParceiro, RX.palmas]), chance: 0.6 };
     if ((!escolha || rnd() < 0.4) && doTime(1 - tm).length) escolha = { p: sorteia(doTime(1 - tm)), k: sorteia([RX.caroco, RX.susto, RX.teleze]), chance: 0.4 };
   } else if (passe && passe.pts && !passe.voided) {

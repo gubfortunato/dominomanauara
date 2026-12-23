@@ -2367,6 +2367,8 @@ img.foto-online{-webkit-touch-callout:none;-webkit-user-select:none;user-select:
 .es-cq-tx b{font-size:17px;line-height:1.2}
 .es-cq-tx small{font-size:14.5px;line-height:1.35;color:var(--muted)}
 .es-cq-tx .es-premio{color:var(--fg);opacity:.85}
+.es-cq-nota{margin:2px 0 4px}
+.cq-falta span{display:inline-block}
 .es-bar{display:block;height:6px;margin-top:4px;border-radius:3px;background:var(--line);overflow:hidden}
 .es-bar i{display:block;height:100%;border-radius:3px;background:var(--nos)}
 .avbtn.montar .face{background:var(--bg-2);box-shadow:inset 0 0 0 2px var(--muted);color:var(--fg)}
@@ -5427,8 +5429,9 @@ html.mesa-off:not(.treino) #scrGame .table .seat:not(.nos)::before{content:'Turm
     </div>
     <div class="es-sec es-p" data-p="conquistas">
       <span class="ap-k">Conquistas <small id="esConqN"></small></span>
+      <p class="note es-cq-nota" id="esCqNota"></p>
       <ul class="es-conq" id="esConq"></ul>
-      <p class="note">Valem partidas offline e na mesa online. Cada conquista libera um prêmio de Manaus para o avatar: comidas, camisas e bichos da região.</p>
+      <p class="note">Valem partidas offline e na mesa online.</p>
     </div>
   </section>
 
@@ -6676,12 +6679,12 @@ function reacaoRobo(st, evs, robos, mem, agora, rnd) {
     else if (deles.length) escolha = { p: sorteia(deles), k: sorteia([RX.nemComNojo, RX.caroco, RX.susto]), chance: 0.5, forte: true };
   } else if (batida) {
     const bt = batida.team;
-    if (ehRobo(batida.p)) escolha = { p: batida.p, k: sorteia([RX.chibata, RX.segura, RX.voMermo]), chance: 0.6 };
+    if (ehRobo(batida.p)) escolha = { p: batida.p, k: sorteia([RX.chibata, RX.voMermo]), chance: 0.6 };
     else if (doTime(bt).length) escolha = { p: sorteia(doTime(bt)), k: sorteia([RX.boaParceiro, RX.palmas]), chance: 0.6 };
     else if (doTime(1 - bt).length) escolha = { p: sorteia(doTime(1 - bt)), k: sorteia([RX.caroco, RX.teleze]), chance: 0.35 };
   } else if (jogada && jogada.pts >= 20) {
     const tm = TEAM(jogada.p);
-    if (ehRobo(jogada.p)) escolha = { p: jogada.p, k: sorteia([RX.chibata, RX.segura, RX.voMermo]), chance: 0.6 };
+    if (ehRobo(jogada.p)) escolha = { p: jogada.p, k: sorteia([RX.chibata, RX.voMermo]), chance: 0.6 };
     else if (doTime(tm).length) escolha = { p: sorteia(doTime(tm)), k: sorteia([RX.boaParceiro, RX.palmas]), chance: 0.6 };
     if ((!escolha || rnd() < 0.4) && doTime(1 - tm).length) escolha = { p: sorteia(doTime(1 - tm)), k: sorteia([RX.caroco, RX.susto, RX.teleze]), chance: 0.4 };
   } else if (passe && passe.pts && !passe.voided) {
@@ -6787,6 +6790,7 @@ const TURMA = 'a turma do bairro';
 // ---- Versões ----
 // A cada publicação: acrescente a nova versão no topo. O build usa este número e o celular de todo mundo se atualiza sozinho.
 const NOVIDADES = [
+  { v: '3.63.92', data: '23/12/2026', itens: ['Reagir: duas frases novas, "Tá lá, moradessa!" e "Valenu um cocão!". Saíram "Segura essa!", "Bom jogo, turma!", "Sou profissional!", "Sorte!", "Capricha!" e "Isso é que é dominó!".', 'Conquistas: agora está claro que o prêmio é uma peça do avatar, e quem pode usar.'] },
   { v: '3.63.91', data: '23/12/2026', itens: ['Quatro mesas novas para os sócios, tampos de verdade: Mesa de boteco, Mesa de plástico, Mesa de bar e Muiracatiara (a madeira rajada da Amazônia). Toque em História da mesa para conhecer cada uma.'] },
   { v: '3.63.90', data: '23/12/2026', itens: ['Duas mesas novas para os sócios: Calçada do bairro (a rua à noite, depois da chuva) e Bicho-preguiça (no alto da embaúba).'] },
   { v: '3.63.89', data: '23/12/2026', itens: ['Avatares de sócio novos, cada um num lugar de Manaus: Teatro, Arena, palafitas, barco, Centro e outros.', 'Sócio de coração agora tem 5 avatares.', 'Selo inteiro nos avatares e boné com desenho novo.'] },
@@ -10355,9 +10359,11 @@ const REACOES = ['Boa, parceiro!', 'Vô mermo!', 'Leseira baré!', 'Bate logo!',
   'Feliz Natal, maninho!', 'Boas festas, turma!', '🎄', '🎅',   // 01/12 (dono: clima de Natal): só aparecem de 1º a 25/12
   'Sorte!', 'Tô jogando contra 3!', 'Só joga na minha pedra!', 'Capricha!', 'Isso é que é dominó!',   // 02/12 (ideias do Luiz no "Fale com a gente", aprovadas pelo dono)
   'Eiii, deixa eu te falar…', 'Ei mano, tu tá cunsca, né?',   // 08/12 (dono)
-  'Né mentira não'];   // 22/12 (dono)
+  'Né mentira não',   // 22/12 (dono)
+  'Tá lá, moradessa!', 'Valenu um cocão!'];   // 23/12 (dono)
 const NATAL_FALAS = new Set(['Feliz Natal, maninho!', 'Boas festas, turma!', '🎄', '🎅']);
-const falaDaEpoca = t => !NATAL_FALAS.has(t) || natalNoAr();
+const FALAS_FORA = new Set(['Segura essa!', 'Bom jogo, turma!', 'Sou profissional!', 'Sorte!', 'Capricha!', 'Isso é que é dominó!']);   // 23/12 (dono): fora das listas; ficam na conta acima para o número das outras não mudar
+const falaDaEpoca = t => !FALAS_FORA.has(t) && (!NATAL_FALAS.has(t) || natalNoAr());
 // 24/11: o 🫏 é novo (2022) e não existe em celular mais antigo: lá aparece o 🐴. Compara o desenho com o de um caractere que
 // nenhum celular tem; se for igual, o emoji não existe aqui
 (function () {
@@ -10390,7 +10396,7 @@ function salaSub(c, pos) {
 }
 // 09/12: as 12 frases mais usadas nas mesas (contagem de 02/12 a 09/12), em cima no Reagir e no começo das frases do Papo
 const FRASES_TOPO = ['Boa, parceiro!', 'Telezé!', 'Bora, bora!', 'Ê, caroço!', 'Tá fácil!', 'Tô jogando contra 3!', 'Passou, coitadinho!',
-  'Aprende, que a aula é de graça!', 'Segura essa!', 'Jogador dodói!', 'Hoje tem galo!', 'Comeu abiu?'];
+  'Aprende, que a aula é de graça!', 'No have to do, my friend!', 'Jogador dodói!', 'Hoje tem galo!', 'Comeu abiu?'];   // 23/12: a mais usada das outras entrou no lugar de "Segura essa!"
 function abrirReacoes() {
   if (mode !== 'on') return;
   // 09/12 (dono: "vamos voltar atrás"): as frases ficam nos lugares fixos de sempre (o sorteio de 08/12 saiu)
@@ -10398,8 +10404,8 @@ function abrirReacoes() {
   const emojis = REACOES.map((t, k) => ({ t, k })).filter(x => /^\p{Extended_Pictographic}/u.test(x.t) && falaDaEpoca(x.t));   // 01/12: as de Natal só na época
   // 09/12 (NPS: "90% das frases não se usa"; "mais rápido achar a frase"; dono aprovou): as 12 mais usadas em cima, nessa
   // ordem fixa; as outras ficam em "Mais frases" (na ordem de sempre)
-  const topo = FRASES_TOPO.map(t => frases.find(x => x.t === t)).filter(Boolean), nova = 'Né mentira não', fora = frases.filter(x => !FRASES_TOPO.includes(x.t)),
-    resto = [...fora.filter(x => x.t === nova), ...fora.filter(x => x.t !== nova)];   // 22/12: a frase nova abre a lista
+  const topo = FRASES_TOPO.map(t => frases.find(x => x.t === t)).filter(Boolean), novas = ['Tá lá, moradessa!', 'Valenu um cocão!'], fora = frases.filter(x => !FRASES_TOPO.includes(x.t)),
+    resto = [...fora.filter(x => novas.includes(x.t)), ...fora.filter(x => !novas.includes(x.t))];   // 22/12: as frases novas abrem a lista
   const bt = x => `<button type="button" class="reacao-btn" data-k="${x.k}">${esc(x.t)}</button>`;
   openSheet('reacao', `<p class="eyebrow">Mesa online</p><h2 id="sheetTitle">Falar com a mesa</h2>
     <div class="reacoes">${topo.map(bt).join('')}</div>
@@ -14155,11 +14161,13 @@ function renderConquistas() {
   const t = loadHist(), base = esDraft || esBase();
   const lista = CONQUISTAS.filter(conquistaVisivel), feitas = lista.filter(c => progressoConquista(c, t) >= c.meta).length;
   $('#esConqN').textContent = `· ${feitas} de ${lista.length}`;
+  // 23/12 (dono: "as conquistas informam os prêmios. Estão certas mesmo?"): diz o que é o prêmio e quem pode usar
+  $('#esCqNota').textContent = 'Os prêmios são peças do avatar: comidas, bichos e lugares de Manaus.' + (temPlano() ? ' Como sócio, você já usa quase todas. A medalha só vem jogando.' : montarSoSocio() && pagamentosAtivos() && !menorDeIdade() ? ' A peça fica guardada para você. Montar o avatar é dos sócios.' : '');
   $('#esConq').innerHTML = CQ_AROS.map(([aro, nome]) => { const l = lista.filter(c => (CQ_ARO[c.id] || 'madeira') === aro); return !l.length ? '' : `<li class="es-cq-sep"><b>${nome}</b><small>${l.filter(c => progressoConquista(c, t) >= c.meta).length} de ${l.length}</small></li>` + l.map(c => {
     const n = progressoConquista(c, t), ok = n >= c.meta, pr = premiosDe(c.id), tranc = c.socio && !temPlano() && !ok;   // 13/11
     return `<li class="${ok ? 'feita' : ''}${tranc ? ' socio' : ''}"><span class="es-cq-ic">${medalhaCq(c) || iconePremio(pr[0], base)}${ok ? '<i class="es-ok" aria-hidden="true">✓</i>' : ''}</span>`
       + `<span class="es-cq-tx"><b>${esc(c.nome)}</b><small>${esc(c.tx)} · ${ok ? 'feito' : tranc ? '🔒 Só para sócios' : `${n} de ${c.meta}`}</small>`
-      + `<small class="es-premio">Prêmio: ${esc(juntaE(pr.map(premioFrase)))}</small>`
+      + `<small class="es-premio">Prêmio no avatar: ${esc(juntaE(pr.map(premioFrase)))}</small>`
       + (ok ? '' : `<span class="es-bar" aria-hidden="true"><i style="width:${Math.round(100 * n / c.meta)}%"></i></span>`) + '</span></li>';
   }).join(''); }).join('');
 }
@@ -14662,7 +14670,7 @@ function avisarConquistas() {
   novas.forEach(c => track('conquista-' + c.id));
   const premios = novas.flatMap(c => premiosDe(c.id)), parte = premios.find(p => p.tipo === 'parte');
   openSheet('info', `<p class="eyebrow">Conquista nova</p><h2 id="sheetTitle">${novas.length > 1 ? `Você ganhou ${novas.length} conquistas!` : `${esc(novas[0].nome)}!`}</h2>
-    <ul class="cq-novas">${novas.map(c => { const pr = premiosDe(c.id); return `<li><span class="es-cq-ic">${medalhaCq(c) || iconePremio(pr[0])}</span><span><b>${esc(c.feito)}</b><small>Ganhou ${esc(juntaE(pr.map(premioFrase)))}</small></span></li>`; }).join('')}</ul>
+    <ul class="cq-novas">${novas.map(c => { const pr = premiosDe(c.id); return `<li><span class="es-cq-ic">${medalhaCq(c) || iconePremio(pr[0])}</span><span><b>${esc(c.feito)}</b><small>Ganhou para o avatar: ${esc(juntaE(pr.map(premioFrase)))}</small></span></li>`; }).join('')}</ul>
     ${parte && montarSoSocio() && !menorDeIdade() && pagamentosAtivos() ? `<p class="cq-socio">${premios.length > 1 ? 'Os prêmios são seus' : 'O prêmio é seu'}. Seja sócio para usar no avatar. <button type="button" class="linkbtn" id="cqSocio">Ser Sócio da Calçada ›</button></p>` : ''}
     <button type="button" class="primary" id="cqVer">${parte ? 'Ver no meu avatar' : 'Ver a mesa nova'}</button>
     <button type="button" class="secondary" id="cqDepois" style="width:100%;margin-top:10px">Depois</button>`);
@@ -19820,7 +19828,7 @@ function desenharCqCard() {
   if (med) ic = med;
   box.innerHTML = `<span class="cq-ic${med ? ' tem-med' : ''}" aria-hidden="true">${ic}</span><span class="cq-tx"><span class="cq-k">Conquistas · ${p.feitas} de ${p.total}</span>`
     + (p.c ? `<b>Próxima: ${esc(p.c.nome)}</b><small>${esc(p.c.tx)} · ${p.n} de ${p.c.meta}</small><span class="cq-bar" aria-hidden="true"><i style="width:${Math.round(100 * p.n / p.c.meta)}%"></i></span>`
-      + (premioDaConquista(p.c) ? `<small class="cq-premio">Prêmio: ${esc(premioDaConquista(p.c))}</small>` : '')
+      + (premioDaConquista(p.c) ? `<small class="cq-premio">Prêmio no avatar: ${esc(premioDaConquista(p.c))}</small>` : '')
       : '<b>Você ganhou todas!</b><small>Lenda da calçada.</small>')
     + `</span><span class="cq-go" aria-hidden="true">›</span>`;
 }
@@ -19848,7 +19856,7 @@ function linhaFaltaPouco(onde, como) {
   if (!onde) return;
   const p = quaseConquista(); if (!p) return;
   const f = p.c.meta - p.n; let pr = ''; try { pr = juntaE(premiosDe(p.c.id).map(x => premioFrase(x) + emojiPremio(x))); } catch (e) {}   // 17/11: com emoji
-  onde.insertAdjacentHTML(como, `<p class="cq-falta">🏆 Falta pouco: <b>${esc(p.c.nome)}</b> · ${p.n} de ${p.c.meta}${pr ? ` <span>(prêmio: ${esc(pr)})</span>` : ''}</p>`);
+  onde.insertAdjacentHTML(como, `<p class="cq-falta">🏆 Falta pouco: <b>${esc(p.c.nome)}</b> · ${p.n} de ${p.c.meta}${pr ? ` <span>(no avatar: ${esc(pr)})</span>` : ''}</p>`);
 }
 const showResultMetas = showResult;
 showResult = function () {
@@ -22758,7 +22766,7 @@ try { if ('ResizeObserver' in window && $('#boardWrap')) new ResizeObserver(en =
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && screen === 'game' && G) requestAnimationFrame(() => { try { renderBoard(); } catch (e) {} }); });
 
 // ---- Começo ----
-const APP_BUILD = '3.63.91-d25b5419';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
+const APP_BUILD = '3.63.92-e7bbc009';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') saveGame(); });
 window.addEventListener('pagehide', saveGame);
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {

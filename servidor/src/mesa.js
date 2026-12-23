@@ -75,7 +75,7 @@ const CINCO_MS = 20000;   // 09/12 (regra das carroças): quem tirou 5 carroças
 // relógio que aparece (o relógio mostra 25 s)
 const FOLGA_VEZ = 2500;
 const TEMPO_TOLERADO = 3;   // 03/11: quantas vezes por partida quem está conectado pode passar do tempo da jogada sem a partida deixar de contar
-const REACAO = { intervalo: 2000, porMinuto: 8, maior: 58 };   // 22/12: +1 frase do dono (eram até 57). 08/12: +2 frases do dono (eram até 55).   // 02/12: +5 falas do Luiz (eram até 50). 01/12: +4 falas de Natal (eram até 46). 25/11: +2 frases do dono (eram até 44). 24/11: 12 reações novas (eram até 33)   // reações: só o número de uma frase pronta, nunca texto              // sem sinal do celular há 50 s: conta como desconectado
+const REACAO = { intervalo: 2000, porMinuto: 8, maior: 60 };   // 23/12: +2 frases do dono (eram até 58). 22/12: +1 (eram até 57). 08/12: +2 frases do dono (eram até 55).   // 02/12: +5 falas do Luiz (eram até 50). 01/12: +4 falas de Natal (eram até 46). 25/11: +2 frases do dono (eram até 44). 24/11: 12 reações novas (eram até 33)   // reações: só o número de uma frase pronta, nunca texto              // sem sinal do celular há 50 s: conta como desconectado
 const VIDA = 24 * 60 * 60 * 1000;    // a mesa some 24 h depois da última ação
 const ASSISTIR_MAX = 30;           // 3.28: quantas pessoas podem assistir a mesma mesa
 
