@@ -16,11 +16,19 @@ M = "date((%s - 14400000) / 1000, 'unixepoch')"
 P = M % 'pago_em'
 FORA = "aparelho NOT LIKE 'teste-%' AND aparelho NOT IN (SELECT aparelho FROM dono_aparelhos)"
 def z(t,sql): add(t, q(sql)); time.sleep(4)
-# 23/12 (dono: "Quanto ao NPS, o que precisamos tratar?"). Só SELECT; sem apelido nem aparelho
-D = "date((criado - 14400000) / 1000, 'unixepoch')"
-z('geral', f"SELECT CASE WHEN criado < 1797393600000 - 604800000 THEN 'a: ate 08/12' WHEN criado < 1797393600000 THEN 'b: 09-15' ELSE 'c: 16-23' END AS periodo, socio, COUNT(*) AS n, SUM(nota>=9) AS prom, SUM(nota BETWEEN 7 AND 8) AS neu, SUM(nota<=6) AS det, SUM(completo) AS completos FROM nps GROUP BY periodo, socio")
-z('gatilho', "SELECT gatilho, socio, COUNT(*) AS n, SUM(nota>=9) AS prom, SUM(nota<=6) AS det FROM nps GROUP BY gatilho, socio")
-z('visto', "SELECT gatilho, SUM(n) AS n FROM nps_visto GROUP BY gatilho")
-z('status', "SELECT status, COUNT(*) AS n, SUM(aparelho IS NOT NULL) AS topou, SUM(respondido IS NOT NULL) AS respondido, SUM(aparelho IS NOT NULL AND respondido IS NULL) AS topou_sem_resposta FROM nps GROUP BY status")
-for k in range(3): z(f'q{k}', f"SELECT {D} AS dia, nota, socio, versao, gatilho, json_remove(q, '$.p10nome') AS q, status, obs, aparelho IS NOT NULL AS topou, respondido IS NOT NULL AS respondido FROM nps WHERE q IS NOT NULL AND rowid % 3 = {k} ORDER BY criado")
+# 23/12 (dono: "Vamos estruturar isso muito bem", moedas e rede social): só contas, para dimensionar. Só SELECT; sem apelido nem aparelho
+J="j.aparelho NOT LIKE 'teste-%' AND j.aparelho NOT IN (SELECT da.aparelho FROM dono_aparelhos da)"
+z('ativos 7 dias', f"SELECT COUNT(*) AS n, SUM(COALESCE(n.menor,0)=1) AS menores, SUM(n.aparelho IS NULL) AS sem_cadastro, SUM(p.ate > {A}) AS socios FROM jogadores j LEFT JOIN jogadores_nome n ON n.aparelho=j.aparelho LEFT JOIN planos p ON p.aparelho=j.aparelho WHERE {J} AND j.ultimo > {A-7*86400000}")
+z('ativos 30 dias', f"SELECT COUNT(*) AS n, SUM(COALESCE(n.menor,0)=1) AS menores, SUM(p.ate > {A}) AS socios FROM jogadores j LEFT JOIN jogadores_nome n ON n.aparelho=j.aparelho LEFT JOIN planos p ON p.aparelho=j.aparelho WHERE {J} AND j.ultimo > {A-30*86400000}")
+z('turmas', "SELECT COUNT(*) AS turmas, SUM(n) AS membros, SUM(n>=3) AS com3, SUM(n>=5) AS com5, MAX(n) AS maior FROM (SELECT t.codigo, (SELECT COUNT(*) FROM turma_membros m WHERE m.turma=t.codigo) AS n FROM turmas t)")
+z('membros ativos 7d', f"SELECT COUNT(*) AS n FROM turma_membros m JOIN jogadores j ON j.aparelho=m.aparelho WHERE j.ultimo > {A-7*86400000}")
+z('duelos 30d', "SELECT estado, COUNT(*) AS n, SUM(partidas>0) AS com_partida, COUNT(DISTINCT de) AS quem FROM duelos GROUP BY estado")
+z('duelo pares', "SELECT COUNT(*) AS pares, SUM(va+vb) AS partidas FROM duelo_placar")
+z('fotos', "SELECT status, COUNT(*) AS n FROM fotos GROUP BY status")
+z('papo denuncias', "SELECT COUNT(*) AS n FROM papo_denuncias")
+for t in ('segunda','intervalo','sexta','sabado','hh'): z('evento '+t, f"SELECT dia, COUNT(*) AS n, SUM(partidas) AS partidas FROM {t}_placar WHERE {FORA} GROUP BY dia ORDER BY dia DESC LIMIT 4")
+z('quinta', "SELECT semana, COUNT(*) AS n, SUM(vitorias) AS vit FROM quinta_placar GROUP BY semana ORDER BY semana DESC LIMIT 4")
+z('reacoes 7d', "SELECT dia, SUM(n) AS n FROM reacao_uso GROUP BY dia ORDER BY dia DESC LIMIT 7")
+z('mesmo dono: apelidos em mais de um aparelho 30d', f"SELECT COUNT(*) AS apelidos, SUM(k) AS aparelhos FROM (SELECT lower(n.nome) AS a, COUNT(*) AS k FROM jogadores_nome n JOIN jogadores j ON j.aparelho=n.aparelho WHERE j.ultimo > {A-30*86400000} GROUP BY a HAVING k>1)")
+z('burlas 30d', "SELECT tipo, COUNT(DISTINCT aparelho) AS n FROM burlas GROUP BY tipo")
 open(OUT, 'a', encoding='utf-8').write('\n'.join(L) + '\n')
