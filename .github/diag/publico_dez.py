@@ -15,6 +15,8 @@ def pega(u):
 M = "date((%s - 14400000) / 1000, 'unixepoch')"
 P = M % 'pago_em'
 FORA = "aparelho NOT LIKE 'teste-%' AND aparelho NOT IN (SELECT aparelho FROM dono_aparelhos)"
-add('formato', q("SELECT length(dados) AS n, substr(dados,1,1500) AS d FROM progresso WHERE aparelho IN (SELECT aparelho FROM dono_aparelhos) ORDER BY atualizado DESC LIMIT 1"))
-add('quantos', q("SELECT COUNT(*) AS n, SUM(atualizado>strftime('%s','now','-7 days')*1000) AS sete FROM progresso"))
+H="json_extract(dados,'$.\"dmz-historico\"')"
+def c(k): return f"COALESCE(json_extract({H},'$.{k}'),0)"
+add('hist', q(f"SELECT {c('partidas')} AS p, {c('partidasVencidas')} AS v, {c('jogos')} AS j, {c('vitorias')} AS w, {c('maos')} AS m, {c('batidas')} AS b, {c('galos')} AS g, {c('missoesDias')} AS mi, COALESCE(json_array_length({H},'$.sextas'),0) AS sx, (json_extract(dados,'$.\"dmz-copa357\"') IS NOT NULL) AS cp, json_extract(json_extract(dados,'$.\"dmz-nivel\"'),'$.xp') AS xp, (SELECT pl.ate>{A} FROM planos pl WHERE pl.aparelho=r.aparelho) AS so, substr(aparelho,1,4) AS a, (SELECT COALESCE(SUM(jogadas),0) FROM ranking k WHERE k.aparelho=r.aparelho AND k.periodo LIKE 'M%') AS rj, (SELECT COALESCE(SUM(ganhas),0) FROM ranking k WHERE k.aparelho=r.aparelho AND k.periodo LIKE 'M%') AS rg, json_extract(dados,'$.\"dmz-estante\"') AS raras FROM progresso r WHERE {FORA} LIMIT 900"))
+add('colunas ranking', q("SELECT sql FROM sqlite_master WHERE name LIKE 'ranking%'"))
 open(OUT, 'a', encoding='utf-8').write('\n'.join(L) + '\n')
