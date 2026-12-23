@@ -16,15 +16,6 @@ M = "date((%s - 14400000) / 1000, 'unixepoch')"
 P = M % 'pago_em'
 FORA = "aparelho NOT LIKE 'teste-%' AND aparelho NOT IN (SELECT aparelho FROM dono_aparelhos)"
 def z(t,sql): add(t, q(sql)); time.sleep(4)
-# 23/12 (dono: "Vamos estruturar somente o social no jogo"): quem se encontra na mesa. So contas; sem apelido nem aparelho. So SELECT
-T="a NOT LIKE 'teste-%' AND b NOT LIKE 'teste-%'"
-z('pares: janela', "SELECT MIN(dia) AS de, MAX(dia) AS ate, COUNT(*) AS linhas FROM calcada_par")
-z('pares por dia', f"SELECT dia, COUNT(*) AS pares, SUM(n) AS partidas FROM calcada_par WHERE {T} GROUP BY dia ORDER BY dia DESC LIMIT 10")
-z('aparelhos por dia em par', "SELECT dia, COUNT(DISTINCT x) AS n FROM (SELECT dia, a AS x FROM calcada_par UNION ALL SELECT dia, b FROM calcada_par) GROUP BY dia ORDER BY dia DESC LIMIT 10")
-z('pares em dias diferentes', f"SELECT dias, COUNT(*) AS pares FROM (SELECT a, b, COUNT(DISTINCT dia) AS dias FROM calcada_par WHERE {T} GROUP BY a, b) GROUP BY dias ORDER BY dias")
-z('quem tem pelo menos 1 par repetido', f"SELECT COUNT(DISTINCT x) AS n FROM (SELECT a AS x FROM (SELECT a, b FROM calcada_par WHERE {T} GROUP BY a, b HAVING COUNT(DISTINCT dia) >= 2) UNION SELECT b FROM (SELECT a, b FROM calcada_par WHERE {T} GROUP BY a, b HAVING COUNT(DISTINCT dia) >= 2))")
-z('todos que ja formaram par', "SELECT COUNT(DISTINCT x) AS n FROM (SELECT a AS x FROM calcada_par UNION SELECT b FROM calcada_par)")
-z('partidas dia', "SELECT * FROM partidas_dia ORDER BY dia DESC LIMIT 8")
-z('avisos ligados nos ativos 7d', f"SELECT COUNT(DISTINCT j.aparelho) AS n FROM jogadores j JOIN avisos_id i ON i.aparelho=j.aparelho WHERE j.ultimo > {A-7*86400000}")
-z('mesas com amigos criadas', f"SELECT {M % 'criada'} AS dia, COUNT(*) AS n FROM mesas_criadas GROUP BY dia ORDER BY dia DESC LIMIT 8")
+# 23/12 (dono: "Retire: Segura essa..."): quanto cada frase do Reagir foi usada. So contas (numero da frase e vezes). So SELECT
+z('reagir 14 dias', "SELECT k, SUM(n) AS n FROM reacao_uso WHERE dia >= date('now','-14 days') GROUP BY k ORDER BY n DESC")
 open(OUT, 'a', encoding='utf-8').write('\n'.join(L) + '\n')
