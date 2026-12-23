@@ -855,6 +855,7 @@ body{touch-action:manipulation}
 @media (prefers-reduced-motion: reduce){.caixa-btn.tem .caixa-n{animation:none}}
 .caixa-lista{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:8px;max-height:58vh;overflow:auto}
 .caixa-lista li{padding:12px 14px;border-radius:14px;background:var(--bg-2);border:1px solid var(--line)}
+.caixa-lista li.cx-sep{padding:4px 2px 0;border:0;background:none;font-size:12.5px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
 .caixa-lista li.nova{border-color:#e5484d}   /* 28/10 (pedido do dono): moldura fina por igual, sem o lado esquerdo mais grosso */
 .caixa-lista li[data-i]{cursor:pointer}
 .caixa-lista b{display:block;font-size:17px;color:var(--fg)}
@@ -4396,6 +4397,8 @@ body.papo-aberto{overflow:hidden}
 .dn-hero{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
 .dn-hero b{font-family:var(--font-display);font-weight:400;font-size:52px;line-height:1}
 .dn-hero small{font-size:16px;font-weight:600}
+.dn-patro-n{list-style:none;margin:10px 0;padding:0;display:grid;gap:8px}.dn-patro-n li{display:flex;justify-content:space-between;align-items:baseline;gap:12px;font-size:15px}.dn-patro-n b{font-size:19px;white-space:nowrap}#dnnPatro .secondary{width:100%;margin-top:10px}
+#dnPag .mt-nums b{font-size:min(19px,4.7vw)}
 .dn-nota{font-size:12.5px;line-height:1.4;color:var(--wood-muted)}
 .dn-graf{margin:4px 0 0;display:grid;gap:4px}
 .dn-graf figcaption{font-size:13.5px;font-weight:600;color:var(--wood-ink)}
@@ -4893,6 +4896,7 @@ html.perfil-menor .card.ev-card.hh{background-image:url(happy/cartao3-m.webp)}
 .hub-jogar{display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto auto;column-gap:14px;align-items:center;width:100%;padding:16px 20px;border:0;border-radius:18px;background:var(--nos);color:var(--nos-ink,#fff);font:inherit;text-align:left;cursor:pointer;box-shadow:0 12px 24px -14px rgba(0,0,0,.6)}.hub-jogar[hidden]{display:none}
 .hub-jogar span{grid-row:1/3;display:grid;place-items:center;width:46px;height:46px;border-radius:50%;background:rgba(255,255,255,.2);font-size:18px;padding-left:4px}.hub-jogar b{font-family:var(--font-display);font-weight:400;font-size:28px;line-height:1}.hub-jogar small{font-size:15.5px;font-weight:600;line-height:1.25;opacity:.95}.hub-jogar:active{transform:scale(.99)}
 #scrHome > .hub-jogar{grid-column:1/-1}
+.hub-jogar small i{display:block;font-style:normal;font-size:13.5px;opacity:.9}
 /* 22/12 (dono: "muita informação nessa tela"): Início enxuto: a Mesa rápida grande e os outros três jeitos de jogar em linhas finas */
 #goRapida .ct{font-size:29px}
 .card.hub-fino{grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:0 12px;padding:14px 16px}
@@ -5208,7 +5212,7 @@ html.mesa-off:not(.treino) #scrGame .table .seat:not(.nos)::before{content:'Turm
   <section class="screen panel" id="scrPatro" hidden>
     <button type="button" class="backbtn" id="ptBack">← Voltar</button>
     <div><p class="kicker">Área do administrador</p><h2 class="brand" style="font-size:30px">Anunciantes</h2></div>
-    <p class="note pt-ajuda">Quem está no ar aparece nos espaços escolhidos. Se mais de um dividir o mesmo espaço, eles se revezam. Espaço sem anunciante mostra os anúncios da casa (alug+, L3 Travel e a chamada para anunciar), um de cada. Na mesa, a chamada também aparece junto com os anunciantes, em no máximo 1 de cada 4 mãos.</p>
+    <p class="note pt-ajuda">Quem está no ar aparece nos espaços escolhidos. Se mais de um dividir o mesmo espaço, eles se revezam. Espaço sem anunciante mostra os anúncios da casa (L3 Travel e a chamada para anunciar), um de cada. Na mesa, a chamada também aparece junto com os anunciantes, em no máximo 1 de cada 4 mãos.</p>
     <div class="dn-seg" id="ptDias" role="group" aria-label="Período dos números"><button type="button" data-d="7" aria-pressed="false">7 dias</button><button type="button" data-d="30" aria-pressed="true">30 dias</button><button type="button" data-d="90" aria-pressed="false">90 dias</button></div>
     <button type="button" class="primary" id="ptNovo">+ Novo anunciante</button>
     <button type="button" class="secondary" id="ptConvidar">Convidar uma empresa</button>
@@ -5495,6 +5499,12 @@ html.mesa-off:not(.treino) #scrGame .table .seat:not(.nos)::before{content:'Turm
         <figure class="dn-graf"><figcaption>Pessoas diferentes que abriram o app · 30 dias</figcaption><p class="dn-tip" id="dnnTipDias" aria-live="polite"></p><div id="dnnGDias"></div></figure>
       </div>
       <div class="dn-list wood"><span class="ck">Acompanhamento</span><ul id="dnnMais"></ul></div>
+      <div class="mytreino wood" id="dnnPatro" hidden>
+        <span class="ck">Para mostrar a patrocinador</span>
+        <ul class="dn-patro-n" id="dnnPatroL"></ul>
+        <small class="dn-nota">Só números que o servidor conta. As médias são dos últimos 7 dias completos, sem hoje. Aparelho não é pessoa: quem usa dois conta duas vezes. Não cite "abriram o app desde o início" como público: ali tem gente que entrou uma vez e não voltou. Não some dias para falar em pessoas.</small>
+        <button type="button" class="secondary" id="dnnPatroB">Copiar o texto</button>
+      </div>
     </div>
     <!-- 17/11 (pedido do dono): crescimento e conversão -->
     <div class="dn-cr" id="dnCresc" hidden>
@@ -5563,6 +5573,7 @@ html.mesa-off:not(.treino) #scrGame .table .seat:not(.nos)::before{content:'Turm
     <div class="dn-list wood dn-pag" id="dnPag" hidden>
       <span class="ck">Sócios e planos</span>
       <div class="mt-nums dn-3"><div><b id="dnPagMes">R$ 0</b><small>este mês</small></div><div><b id="dnPagAtivos">0</b><small>sócios pagantes</small></div><div><b id="dnPagTotal">R$ 0</b><small>desde o início</small></div></div>
+      <small class="dn-nota" id="dnPagNota"></small>
       <ul class="dn-paglista" id="dnPagLista"></ul>
       <p class="dn-assin" id="dnPagAssin" hidden></p>
       <p class="dn-pagaviso" id="dnPagAviso" hidden>Pagamentos desligados: falta cadastrar a chave do Asaas (ASAAS_API_KEY) nos segredos do GitHub.</p>
@@ -6675,29 +6686,21 @@ const CONFIG = {
   // Área do dono: o link do painel do Umami, cifrado. Só abre com a senha do dono (nunca fica no código).
   dono: {it: 600000, salt: 'Rsv+TFmbGp/qqRK3SjZflA==', iv: 'rbh9acXT08e5qqKS', data: 'pGUT+l1pDLcf1hbMgRRqvf36nSmWePJDvuuU7kFRbuuuHqmguqUMq8Q+aZdHQiAH9kIlbTbE1cDAdtlo97Q7q+oPJOoiPQl2MWKiWe/dBx7kDWxvEDUhoBz1Dknq9aX+fenYQUMD1il6Py4DJY/+qphQmQrKnwGP9KLGLwQeEQ=='},
   patrocinio: {
-    id: -1,   // 21/12: número do anúncio da casa na contagem (negativo: não se mistura com os cadastrados no painel)
-    nome: 'alug+', texto: 'Baixe agora grátis · alugmaisapp.com',
-    alt: 'alug+: baixe agora grátis. alugmaisapp.com. Sem taxa por imóvel, imóveis ilimitados.',
-    link: 'https://alugmaisapp.com/?utm_source=dominomanauara&utm_medium=patrocinio&utm_campaign=mesa',
-    logo: 'patrocinio/alugmais-logo.png', banner: 'patrocinio/alugmais-banner.jpg',
+    // 22/12 (dono): o alug+ (id -1) saiu; o anúncio da casa é a L3 Travel, que reveza com a chamada para anunciar
+    id: -2,   // 21/12: número do anúncio da casa na contagem (negativo: não se mistura com os cadastrados no painel)
+    nome: 'L3 Travel', texto: 'Quer viajar barato? Aqui, sonhos se realizam',
+    alt: 'L3 Travel: quer viajar barato? Aqui, sonhos se realizam.',
+    link: 'https://br.onertravel.com/l3travel/home',
+    logo: 'patrocinio/l3travel-logo.png', banner: 'patrocinio/l3travel-banner.jpg',
     // Banner animado: as imagens se alternam com fade (ms = quanto tempo cada uma fica na tela)
     banners: [
-      { src: 'patrocinio/alugmais-banner-1.jpg', ms: 3800, alt: 'Ainda controla seus aluguéis com planilha ou caderno?' },
-      { src: 'patrocinio/alugmais-banner.jpg', ms: 5200 }
+      { src: 'patrocinio/l3travel-banner-1.jpg', ms: 3800, alt: 'L3 Travel: quer viajar barato?' },
+      { src: 'patrocinio/l3travel-banner.jpg', ms: 5200, alt: 'L3 Travel: aqui, sonhos se realizam' }
     ]
   },
-  // 03/11 (pedido do dono): outros anunciantes da casa. Revezam com o alug+, um de cada: no banner (as imagens de um,
-  // depois as do outro, cada uma com o link do seu anunciante) e no "Mesa oferecida por" (a cada mão).
-  // Patrocinador cadastrado no painel continua tendo preferência no espaço dele.
+  // 03/11 (pedido do dono): outros anúncios da casa revezam com o de cima, um de cada: no banner (as imagens de um, depois as do outro,
+  // cada uma com o link do seu anunciante) e no "Mesa oferecida por" (a cada mão). Patrocinador do painel tem preferência no espaço dele.
   casa: [
-    { id: -2, nome: 'L3 Travel', texto: 'Quer viajar barato? Aqui, sonhos se realizam',
-      alt: 'L3 Travel: quer viajar barato? Aqui, sonhos se realizam.',
-      link: 'https://br.onertravel.com/l3travel/home',
-      logo: 'patrocinio/l3travel-logo.png', banner: 'patrocinio/l3travel-banner.jpg',
-      banners: [
-        { src: 'patrocinio/l3travel-banner-1.jpg', ms: 3800, alt: 'L3 Travel: quer viajar barato?' },
-        { src: 'patrocinio/l3travel-banner.jpg', ms: 5200, alt: 'L3 Travel: aqui, sonhos se realizam' }
-      ] },
     // 21/12 (dono: "deixar mais à mostra para quem quiser anunciar"): a chamada do próprio jogo (soBanner: na mesa ela tem texto próprio, veja patroMesa)
     { id: -3, soBanner: true, nome: 'Sua marca nesta mesa', texto: 'Anuncie no Dominó Manauara', alt: 'Espaço para anunciante: a sua marca nesta mesa. Anuncie no Dominó Manauara.',
       link: '#anuncie', banner: 'patrocinio/anuncie-banner.jpg', banners: [{ src: 'patrocinio/anuncie-banner.jpg', ms: 4200, alt: 'Sua marca nesta mesa: anuncie no Dominó Manauara' }] }
@@ -6719,6 +6722,7 @@ const TURMA = 'a turma do bairro';
 // ---- Versões ----
 // A cada publicação: acrescente a nova versão no topo. O build usa este número e o celular de todo mundo se atualiza sozinho.
 const NOVIDADES = [
+  { v: '3.63.71', data: '22/12/2026', itens: ['Início: com o evento ao vivo, o cartão mostra quanto falta para acabar. Na Segunda e no Intervalo, também o seu lugar no placar ou quem está na frente.', 'Pontas: com jogadas muito seguidas, o número podia ficar o de antes. Agora ele sempre bate com a mesa.', 'Mesa com os amigos: o cartão do Início avisa quando a sua mesa do dia já foi criada. No Jogar, aparece quando a partida offline conta.', 'Notificações: as de hoje ficam separadas das outras, e as antigas saem depois de 7 dias.'] },
   { v: '3.63.70', data: '22/12/2026', itens: ['Mesas novas: Arara-Azul, com o casal pousado no galho, e Palácio Rio Negro, as duas em pintura realista.'] },
   { v: '3.63.69', data: '22/12/2026', itens: ['Intervalo da Facul: o relógio e os livros aparecem em toda mesa que você assiste, na partida até 100 ou até 200. Antes, o relógio sumia quando os nomes das duplas apareciam no placar.'] },
   { v: '3.63.68', data: '22/12/2026', itens: ['Entrada: a mesa com os avatares, o botão, as pedras e a frase ficam um pouco mais para cima.'] },
@@ -8725,6 +8729,13 @@ async function dnNumeros() {
     dica: `${dnDM(x.d)}: ${plural(x.pessoas, 'pessoa', 'pessoas')}${x.novos ? ` · ${plural(x.novos, 'nova', 'novas')}` : ''}` })),
     { nome: 'Pessoas diferentes por dia nos últimos 30 dias', col1: 'Dia', col2: 'Pessoas', rotulo: (i, n) => (n - 1 - i) % 7 === 0, padrao: 'A contagem por dia começou em 03/11. Toque numa coluna para ver o número.' });
   const li = (a, b) => `<li><span>${a}</span><b>${b}</b></li>`;
+  // 22/12 (auditoria das 21h: "quais números de audiência posso citar para patrocinador sem inflar"): médias de 7 dias completos
+  { const c7 = j.dias.slice(-8, -1), cheio = c7.length === 7 && c7.every(x => x.pessoas > 0), bx = $('#dnnPatro'); bx.hidden = !cheio;
+    if (cheio) {
+      const md = k => Math.round(c7.reduce((a, x) => a + x[k], 0) / 7), per = `${dnDM(c7[0].d)} a ${dnDM(c7[6].d)}`, l = [['Aparelhos por dia, em média', md('pessoas')], ['Aparelhos em 30 dias', j.ativos.d30], ['Terminaram uma partida em 30 dias', (j.terminaram || {}).d30 || 0], ['Partidas terminadas por dia, em média', md('partidas')]];
+      $('#dnnPatroL').innerHTML = l.map(([a, b]) => `<li><span>${a}</span><b>${fmtN(b)}</b></li>`).join('');
+      $('#dnnPatroB').onclick = async () => { const tx = `Dominó Manauara, médias de ${per}: ${fmtN(l[0][1])} aparelhos por dia e ${fmtN(l[3][1])} partidas terminadas por dia. Nos últimos 30 dias, ${fmtN(l[1][1])} aparelhos abriram o jogo e ${fmtN(l[2][1])} terminaram pelo menos uma partida. Contagem do servidor do jogo.`; try { await navigator.clipboard.writeText(tx); toast('Texto copiado.'); } catch (e) { toast(tx); } };
+    } }
   $('#dnnMais').innerHTML = [
     li('Sócios pagantes', `${fmtN(j.socios.n)}${j.socios.aparelhos > j.socios.n ? ` (${fmtN(j.socios.aparelhos)} aparelhos)` : ''}`),
     li('Sócios entre quem abriu o app em 30 dias', pct(j.socios.n, j.ativos.d30)),   // 09/12: a conta é sobre quem abriu (ativos), não sobre quem jogou
@@ -11935,7 +11946,7 @@ apoioInvite = function () {
 openApoioSheet = function () { closeSheet(); if (screen === 'game') leaveGame(); abrirApoio('home', temPlano() ? 'plano' : null); };
 
 // ---------- Área do dono: quanto entrou ----------
-const reais = v => 'R$ ' + Number(v || 0).toFixed(2).replace('.', ',');
+const reais = v => 'R$ ' + Number(v || 0).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const NOME_PRODUTO = { aps: 'Passe da semana', apq: 'Passe quinzenal', apm: 'Sócio mensal', ap1: 'Sócio 1 mês avulso', ap3u: 'Sócio 3 meses avulso', ap12u: 'Sócio 1 ano avulso', ap3: 'Sócio trimestral', ap12: 'Sócio anual', apoio990: 'Sócio 1 mês (antigo)', apoio1990: 'Sócio 3 meses (antigo)', apoio2990: 'Sócio 6 meses (antigo)', livre: 'Sócio (valor livre)', apoio5: 'Sócio 1 mês (antigo)', apoio12: 'Sócio 3 meses (antigo)', apoio40: 'Sócio 1 ano (antigo)',
   mensal: 'Plano 30 dias', anual: 'Plano 1 ano', doacao5: 'Plano antigo', doacao10: 'Plano antigo', doacao20: 'Plano antigo' };
 async function dnPagCarregar() {
@@ -11949,6 +11960,9 @@ async function dnPagCarregar() {
     $('#dnPagMes').textContent = reais(j.mes && j.mes.soma);
     $('#dnPagAtivos').textContent = j.planosAtivos || 0;
     $('#dnPagTotal').textContent = reais(j.tudo && j.tudo.soma);
+    // 22/12 (auditoria das 21h: "preciso da definição escrita do que essa régua conta")
+    { const d = new Date(Date.now() - 4 * 3600000), dz = n => String(n).padStart(2, '0');
+      $('#dnPagNota').innerHTML = `<b>Este mês:</b> soma dos pagamentos confirmados desde 01/${dz(d.getUTCMonth() + 1)}, 0h de Manaus, sem descontar a taxa do Asaas. Só cai se um pagamento for marcado como devolvido, e recomeça do zero no dia 1º. <b>Sócios pagantes:</b> pessoas com plano pago valendo agora; a mesma pessoa em dois aparelhos conta uma vez, e cortesias, presentes, testes e o administrador ficam de fora. <b>Desde o início:</b> todos os pagamentos confirmados. Lido do servidor às ${dz(d.getUTCHours())}:${dz(d.getUTCMinutes())}.`; }
     $('#dnPagAviso').hidden = !!j.ligado;
     // 28/10: assinaturas que renovam e as que passaram da promoção sem mudar de valor no Asaas (falta a tokenização?)
     const as = j.assinaturas, ab = $('#dnPagAssin');
@@ -12447,7 +12461,7 @@ function patroPara(espaco) {
   const p = lista[rodizio[espaco]];
   return Object.assign({}, p, { banner: p.banners && p.banners[0] ? p.banners[0].src : null });
 }
-// Anúncios da casa (alug+ e os de CONFIG.casa): revezam um de cada
+// Anúncios da casa (CONFIG.patrocinio e os de CONFIG.casa): revezam um de cada
 const casaLista = () => [CONFIG.patrocinio].concat(CONFIG.casa || []).filter(p => p && p.nome);
 function patroCasa(espaco) {
   const l = casaLista().filter(p => espaco !== 'mesa' || !p.soBanner); if (!l.length) return null;
@@ -12536,7 +12550,7 @@ document.addEventListener('click', e => { const a = e.target.closest && e.target
   e.preventDefault(); if (a.hasAttribute('data-anuncie')) e.stopImmediatePropagation(); track('anuncie-pelo-anuncio'); abrirAnuncie(screen); }, true);
 document.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches && e.target.matches('[data-anuncie]')) { e.preventDefault(); e.target.click(); } });
 // Mesa: "Mesa oferecida por" — escolhido a cada mão distribuída (cada mão conta uma vista)
-// 22/12 (dono: "precisa alternar de forma igual"): um de cada, em ordem: alug+, L3 Travel, a chamada "Anuncie no Dominó Manauara" (com uma
+// 22/12 (dono: "precisa alternar de forma igual"): um de cada, em ordem: L3 Travel, a chamada "Anuncie no Dominó Manauara" (com uma
 // pedra), e recomeça. Era sorteio, e quem entrava numa mesa no meio da mão ou assistia via sempre a mesma marca: agora anda a cada mão e
 // a cada entrada na mesa, e o lugar no rodízio fica guardado para a próxima vez que abrir o app. Com patrocinador do painel no ar, os
 // pagos revezam entre si e a chamada aparece em 1 de cada 4 mãos: o espaço é de quem pagou
@@ -12658,9 +12672,9 @@ async function ptCarregar() {
       </article>`;
     }).join('') : '<p class="note pt-vazio">Nenhum anunciante cadastrado ainda. Enquanto isso, os espaços mostram os anúncios da casa.</p>';
     // 21/12: os anúncios da casa, com os mesmos números
-    ptCasa = j.casa || [];
+    const noAr = new Set(casaLista().map(x => x.id)); ptCasa = (j.casa || []).slice().sort((a, b) => noAr.has(b.id) - noAr.has(a.id));   // 22/12: o que saiu fica no fim, com os números dele
     if (ptCasa.length) $('#ptLista').insertAdjacentHTML('beforeend', `<p class="note pt-casa-k">Anúncios da casa. A contagem deles começou na versão 3.63.28; uma aparição conta quando pelo menos metade do anúncio fica à vista por 1 segundo.</p>` + ptCasa.map(p => `<article class="pt-card wood" data-casa="${p.id}">
-        <div class="pt-top"><span class="pt-semlogo" aria-hidden="true">★</span><div><b>${esc(p.nome)}</b><span class="pt-sit noar">No ar</span></div></div>
+        <div class="pt-top"><span class="pt-semlogo" aria-hidden="true">★</span><div><b>${esc(p.nome)}</b><span class="pt-sit ${noAr.has(p.id) ? 'noar' : 'fora'}">${noAr.has(p.id) ? 'No ar' : 'Saiu do ar'}</span></div></div>
         <ul class="pt-nums">${p.espacos.map(e => `<li><span>${ESPACO_NOME[e]}</span><b>${linhaNumeros(e, p.numeros[e])}</b></li>`).join('')}</ul>${patroPorDia(p.porDia)}
         <div class="pt-acoes"><button type="button" data-a="relatorio">Copiar relatório</button></div>
       </article>`).join(''));
@@ -18065,9 +18079,9 @@ async function caixaBuscar(forca) {
     if (Array.isArray(j.lista)) store.set(CXSRV, JSON.stringify(j.lista.slice(0, 30)));
   } catch (e) {}
 }
-// 22/12 (auditoria: "textos antigos do sino, com duplicados e promoção já encerrada"): fica no sino só o que ainda vale: 10 dias, um
+// 22/12 (auditoria: "textos antigos do sino, com duplicados e promoção já encerrada"): fica no sino só o que ainda vale: 7 dias, um
 // de cada título, só o Rei (ou a Rainha) atual, "Hoje tem…" e "Começou…" por 1 dia, e nada com a data ("até 20/12", "termina dia 30") vencida
-const CX_DIAS = 10;
+const CX_DIAS = 7;   // 22/12 (auditoria das 21h): eram 10
 function caixaVenceu(x) {
   const tx = `${x.titulo} ${x.texto || ''}`, m = /(?:\baté|\ba)\s+(\d{1,2})\/(\d{1,2})\b/i.exec(tx), d = m ? null : /(?:\baté|\btermina|\bacaba)\s+(?:no\s+|o\s+)?dia\s+(\d{1,2})\b/i.exec(tx);
   if (!m && !d) return false;
@@ -18117,7 +18131,8 @@ function caixaQuando(ms) {
 }
 const CX_X = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>';
 const caixaVazia = '<p class="note caixa-vazia">Nenhuma notificação. Quando a gente mandar novidades, elas aparecem aqui.</p>';
-const caixaItensHTML = t => CX.itens.map((x, i) => `<li class="${x.em > t ? 'nova' : ''}"${x.url && x.url !== '/' && x.url !== './' ? ` data-i="${i}" role="button" tabindex="0"` : ''}>
+const caixaDeHoje = x => /^hoje/.test(caixaQuando(x.em));
+const caixaItensHTML = t => CX.itens.map((x, i) => `${!i && caixaDeHoje(x) && CX.itens.some(y => !caixaDeHoje(y)) ? '<li class="cx-sep">Hoje</li>' : i && !caixaDeHoje(x) && caixaDeHoje(CX.itens[i - 1]) ? '<li class="cx-sep">Nos últimos dias</li>' : ''}<li class="${x.em > t ? 'nova' : ''}"${x.url && x.url !== '/' && x.url !== './' ? ` data-i="${i}" role="button" tabindex="0"` : ''}>
         <b>${esc(x.titulo)}</b><p>${esc(x.texto || '')}</p><small>${esc(caixaQuando(x.em))}</small>
         <button type="button" class="caixa-x" data-x="${i}" aria-label="Apagar esta notificação">${CX_X}</button></li>`).join('');
 // 10/11: apaga uma (X) ou todas (Limpar) neste aparelho e redesenha a lista
@@ -20615,9 +20630,21 @@ function evCardPintar(b, v) {
   if (v.ico === 'lua') b.querySelector('.ct').insertAdjacentHTML('afterbegin', '<svg class="ct-lua" viewBox="29 15 34 34" aria-hidden="true"><path d="M48.3 14.0 A16 16 0 1 0 61.8 38.2 A14 14 0 0 1 48.3 14.0Z" fill="#ffe08a"/></svg>');   // 13/11: a mesma lua da Calçada (um pouco amarela, pedido do dono)
   if (v.ico === 'sol') b.querySelector('.ct').insertAdjacentHTML('afterbegin', '<svg class="ct-sol" viewBox="0 0 80 80" aria-hidden="true"><defs><radialGradient id="icH"><stop offset="0" stop-color="#fff8d2" stop-opacity="1"/><stop offset=".42" stop-color="#ffe68e" stop-opacity=".8"/><stop offset=".7" stop-color="#ffd65c" stop-opacity=".3"/><stop offset="1" stop-color="#ffcf4a" stop-opacity="0"/></radialGradient><radialGradient id="icD" cx=".4" cy=".36" r=".72"><stop offset="0" stop-color="#fffdf2"/><stop offset=".35" stop-color="#fff0a8"/><stop offset=".75" stop-color="#ffd447"/><stop offset="1" stop-color="#ffbb30"/></radialGradient></defs><circle class="halo" cx="40" cy="40" r="37.8" fill="url(#icH)"/><circle cx="40" cy="40" r="18" fill="url(#icD)"/></svg>');   // 14/11: o sol do Domingão
 }
+// 22/12 (auditoria das 21h: "sem contador e sem placar numérico"): com o evento ao vivo, quanto falta e, na Segunda e no Intervalo,
+// o seu lugar com as vitórias ou quem está na frente (menor de 18 não vê o placar)
+function evCardAoVivo(v) {
+  if (!v || !v.vivo) return v;
+  const h = / até as (\d+)h$/.exec(v.ck || ''); if (h) v.ck = `Agora · termina em ${faltaAte(+h[1])}`;
+  const P = v.tipo === 'segunda' ? SGP : v.tipo === 'intervalo' ? IVP : null; if (!P || menorDeIdade()) return v;
+  const velho = P.em; (v.tipo === 'segunda' ? segundaPlacarBuscar : intervaloPlacarBuscar)().then(() => { if (P.em !== velho && screen === 'home') desenharEvCard(); }).catch(() => {});
+  const j = P.j, vt = n => `${n} ${n === 1 ? 'vitória' : 'vitórias'}`, t = j && j.aoVivo && (j.top || [])[0]; if (!t && !(j && j.aoVivo && j.eu)) return v;
+  const antes = v.tipo === 'intervalo' ? 'Mesa rápida até 100 pontos. ' : 'Cada vitória online conta. ';
+  v.cd = antes + (j.eu ? `Você está em ${j.eu.pos}º, com ${vt(j.eu.vitorias)}.` : `Na frente: ${t.nome}, com ${vt(t.vitorias)}.`);
+  return v;
+}
 function desenharEvCard() {
   const b = evCardCriar('evCard'); if (!b) return;
-  const v = profile ? evCardDados() : null;
+  const v = profile ? evCardAoVivo(evCardDados()) : null;
   evCardPintar(b, v);
   evCardPintar(evCardCriar('evCard2'), v ? evCardExtra(v) : null);   // 12/11: a Sexta junto da Copa
 }
@@ -21551,9 +21578,9 @@ function render() {
     seatPedras(el, n);   // 24/11
   }
   const s = tableSum(G), ends = $('#ends');
-  ends.hidden = !G.chain.length; if (ends.__s !== s || !ends.firstChild) { ends.__velho = ends.__novo || ends.innerHTML; ends.__novo = null; ends.__em = Date.now(); ends.innerHTML = `Pontas ${s}<svg class="ends-q" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.9" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M6.05 6.25a1.95 1.95 0 1 1 2.75 1.78c-.55.25-.8.62-.8 1.17v.3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><circle cx="8" cy="11.55" r="1" fill="currentColor"/></svg>`; ends.__s = s; } ends.classList.toggle('hit', s > 0 && s % 5 === 0);   // 08/12 (P4): o ? avisa que dá para tocar
+  ends.hidden = !G.chain.length; if (ends.__s !== s || !ends.firstChild) { ends.__velho = ends.__novo || ends.innerHTML; ends.__novo = null; ends.__em = Date.now(); clearTimeout(ends.__t); ends.__t = setTimeout(() => { try { if (!flying) pontasCerta(); } catch (e) {} }, 1600); ends.innerHTML = `Pontas ${s}<svg class="ends-q" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.9" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M6.05 6.25a1.95 1.95 0 1 1 2.75 1.78c-.55.25-.8.62-.8 1.17v.3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><circle cx="8" cy="11.55" r="1" fill="currentColor"/></svg>`; ends.__s = s; } ends.classList.toggle('hit', s > 0 && s % 5 === 0);   // 08/12 (P4): o ? avisa que dá para tocar
   // 03/12: só escreve de novo quando muda (o nome, o rosto ou o nível) ou quando outra parte do jogo mexeu nele
-  const me = $('#meName'), mh = `${faceImg(myFaceURI())}Você <small>· parceiro de ${esc(G.names[(seatMe + 2) % 4])}</small>`;
+  const me_ = profile && profile.name, me = $('#meName'), mh = `${faceImg(myFaceURI())}${esc(me_ || 'Você')} <small>· parceiro de ${esc(G.names[(seatMe + 2) % 4])}</small>`;
   let mk = mh; try { mk += '|' + meuNivel(); } catch (e) {}
   if (me.__k !== mk || me.__depois == null || me.innerHTML !== me.__depois) { me.innerHTML = mh; me.__k = mk; me.__depois = null; }
   renderPrompt(); renderHand(); renderBoard();
@@ -21865,11 +21892,18 @@ function vezEspera(quem) {
     renderPrompt();
   } catch (e) {}
 }
+// 22/12 (auditoria das 21h: "o texto dizia 5 enquanto a imagem mostrava 15"): no pouso, o número sai da mesa de agora, não do que ficou guardado
+function pontasCerta() {
+  const e = $('#ends'); if (!e || !G || !G.chain || !G.chain.length) return;
+  e.__novo = null; e.__velho = null;
+  const s = tableSum(G), t = e.firstChild; if (t && t.nodeType === 3 && t.data !== `Pontas ${s}`) t.data = `Pontas ${s}`;
+}
 function vezSolta() {
   try {
     if (flying) return;
     const en = $('#ends'); if (en && en.__novo) { en.innerHTML = en.__novo; en.__novo = null; } if (en) { en.__velho = null; if (en.__some) { en.__some = false; en.hidden = !(G && G.chain && G.chain.length); } }
     $$('.seat.turn-ja').forEach(e => { e.classList.remove('turn-ja'); const p = (base() + Number(e.dataset.pos)) % 4; if (G && !dealing && G.phase === 'play' && G.turn === p) e.classList.add('turn'); });
+    pontasCerta();
     if (G && !dealing) renderPrompt();
   } catch (e) {}
 }
@@ -22407,7 +22441,7 @@ try { if ('ResizeObserver' in window && $('#boardWrap')) new ResizeObserver(en =
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && screen === 'game' && G) requestAnimationFrame(() => { try { renderBoard(); } catch (e) {} }); });
 
 // ---- Começo ----
-const APP_BUILD = '3.63.70-9812a451';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
+const APP_BUILD = '3.63.71-09072c54';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') saveGame(); });
 window.addEventListener('pagehide', saveGame);
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
@@ -24987,6 +25021,7 @@ function cotaCartoes() {
     else t = cotaTexto(offlineUsoHoje(), offPorDia(), 'Hoje', 'Conta ao começar, porque o servidor não vê o fim da partida offline.');   // 15/12
     if (id === 'rapidaCota' && !t.fim) t.html = t.html.replace('<small>', `<em>${cotaEvento() ? 'À parte das partidas de hoje' : 'Conta no fim da partida, e só se ela valer'}</em><small>`);
     if (id === 'offlineCota' && !t.fim && !/conferindo/.test(t.html)) t.html = t.html.replace('<small>', '<em>Conta quando a partida começa</em><small>');   // 22/12 (auditoria)
+    if (id === 'amigosCota' && !t.fim) t.html = t.html.replace('<small>', `<em>${(g.mesas || 0) >= 1 ? 'Sua mesa de hoje já foi criada. Entre na de um amigo' : 'Você pode criar 1 mesa por dia'}</em><small>`);   // 22/12 (auditoria das 21h)
     if (id === 'duplaCota' && !t.fim) t.html = t.html.replace('<small>', '<em>As mesmas da mesa rápida</em><small>');   // 22/12
     el.className = 'cd cd-cota' + (t.fim ? ' cota-fim' : '');
     el.innerHTML = t.html;
@@ -25648,7 +25683,7 @@ function hubJogar() {
   $('#goOffline').classList.toggle('hub-oculto', !b.hidden);
   // com o cartão do offline escondido, a conta do dia fica aqui
   let hoje = ''; try { if (oferta && (loadHist().partidas || 0) && offlineLimitado() && !hhOff() && !offConferindo()) hoje = `Offline · hoje ${Math.min(offlineUsoHoje(), offPorDia())} de ${offPorDia()} grátis`; } catch (e) {}
-  $('#hubJogarTx').textContent = hoje || 'Contra a turma do bairro';
+  $('#hubJogarTx').innerHTML = hoje ? `${esc(hoje)}<i>Conta quando a partida começa</i>` : 'Contra a turma do bairro';   // 22/12 (auditoria das 21h)
   // 22/12, 18h (dono: "as contas gratuitas novas sem o banner de sócio até completar as partidas grátis"): até lá, só o Jogar no alto e
   // nenhum banner na tela; depois, o Seja Sócio entra no lugar do Jogar, de vez
   const bn = $('#apBanner'); if (bn) { if (b.previousElementSibling !== bn) b.before(bn); bn.classList.toggle('hub-oculto', oferta && !subiu); }
