@@ -2105,6 +2105,7 @@ html.natal .caixa-btn > svg{display:none}
 html.natal .caixa-btn .natal-sino{display:block;width:25px;height:auto;margin-top:-1px;filter:drop-shadow(0 1px 1px rgba(0,0,0,.2))}
 /* 08/12 (dono, com print: "o número fica coberto pelo sino"): o número de avisos fica na frente do sino de Natal */
 .caixa-btn .caixa-n{z-index:3}
+.rd-novo{position:absolute;right:calc(100% + 9px);top:50%;transform:translateY(-50%);padding:0 10px;height:24px;line-height:24px;border-radius:9px;background:#f3c24f;color:#2a1708;font-size:13.5px;font-weight:800;white-space:nowrap;box-shadow:0 2px 6px rgba(0,0,0,.28)}.rd-novo:after{content:"";position:absolute;right:-6px;top:6px;border:6px solid transparent;border-left-color:#f3c24f;border-right:0}.rd-novo[hidden]{display:none}
 .home-acoes .rd-ic{position:relative}.rd-ic.tem .caixa-n{display:block}.home-acoes .rd-ic svg{width:21px;height:21px}
 html.natal .caixa-btn .natal-sino{position:relative;z-index:1}
 /* 01/12 (dono: "tire os enfeites de Natal nessa tela durante os eventos especiais"): na Calçada e na mesa vestidas de evento
@@ -2114,7 +2115,7 @@ html.natal body:is(.calc-sol,.calc-noite,.calc-hhf,.calc-intervalo,.calc-segunda
 .nv-faixa{position:relative}
 .nv-faixa .natal-laco{right:16px;top:-22px;width:46px}
 .natal-laco{position:absolute;right:14px;top:-19px;width:48px;height:auto;transform:rotate(10deg);pointer-events:none;z-index:2;filter:drop-shadow(0 3px 4px rgba(0,0,0,.25))}
-.natal-azevinho{position:absolute;left:-13px;top:-9px;width:31px;height:auto;pointer-events:none;filter:drop-shadow(0 2px 2px rgba(0,0,0,.2))}
+.natal-azevinho{position:absolute;left:-13px;top:8px;width:31px;height:auto;pointer-events:none;filter:drop-shadow(0 2px 2px rgba(0,0,0,.2))}
 .natal-card{position:relative}
 .natal-bolas{position:absolute;top:0;right:20px;display:flex;align-items:flex-start;gap:8px;pointer-events:none;z-index:2}
 .natal-bolas span{display:flex;flex-direction:column;align-items:center;transform-origin:50% 0;animation:bolaBalanca 3.6s ease-in-out infinite;animation-delay:var(--d)}
@@ -6825,6 +6826,7 @@ const TURMA = 'a turma do bairro';
 // ---- Versões ----
 // A cada publicação: acrescente a nova versão no topo. O build usa este número e o celular de todo mundo se atualiza sozinho.
 const NOVIDADES = [
+  { v: '3.63.95', data: '23/12/2026', itens: ['Um aviso de Novo no botão dos amigos, no Início.'] },
   { v: '3.63.94', data: '23/12/2026', itens: ['Seus amigos agora têm um botão ao lado do sino, no alto da tela. A Calçada voltou a ser só das mesas.'] },
   { v: '3.63.93', data: '23/12/2026', itens: ['Com quem você jogou: no fim da partida online, toque em Adicionar para virar amigo. A amizade vale quando os dois tocam.', 'Calçada › Amigos: veja quem está online, chame para a mesa e mande um recado pronto.', 'Cartão do jogador: toque num nome no ranking ou na mesa para ver as vitórias, os galos e as medalhas. O seu fica em Perfil › Meu cartão, e dá para desligar.', 'O Duelo entre sócios saiu. No lugar, chame qualquer amigo para a mesa.'] },
   { v: '3.63.92', data: '23/12/2026', itens: ['Reagir: duas frases novas, "Tá lá, moradessa!" e "Valenu um cocão!". Saíram "Segura essa!", "Bom jogo, turma!", "Sou profissional!", "Sorte!", "Capricha!" e "Isso é que é dominó!".', 'Conquistas: agora está claro que o prêmio é uma peça do avatar, e quem pode usar.'] },
@@ -21349,7 +21351,7 @@ function hfAbaCorpoHTML() {
 // jogador. Os amigos ficam numa tela só deles, com "Chamar" (abre a mesa com os amigos e avisa a pessoa) e o recado pronto. Só para maiores
 // de 18, sem texto livre, e o robô da turma do bairro fica de fora. No lugar do Duelo entre sócios (27 convites, nenhuma partida)
 const RD = { dados: null, em: 0, buscando: null, volta: 'home', meu: null, timer: null, nov: 0, vistos: new Set(), fim: null };
-const RD_MED = 'dmz-cartao-medalhas', RD_ENV = 'dmz-cartao-enviado';
+const RD_VISTO = 'dmz-amigos-visto', RD_MED = 'dmz-cartao-medalhas', RD_ENV = 'dmz-cartao-enviado';
 const RD_ERROS = { 'nao-recebe': 'Essa pessoa não está recebendo pedidos agora.', encontro: 'Joguem uma partida online juntos primeiro. Depois dá para virar amigos.', limite: 'Você já mandou muitos pedidos hoje. Amanhã tem mais.',
   cheio: 'A sua lista de amigos está cheia.', 'limite-recado': 'Você já mandou 3 recados para essa pessoa hoje.', 'limite-chamado': 'Você já chamou bastante por agora. Espere um pouco e tente de novo.',
   mesa: 'A mesa precisa estar esperando, com cadeira livre. Crie uma mesa nova e tente de novo.', amigo: 'Vocês não são mais amigos.', venceu: 'Esse chamado já venceu.', 'nao-achei': 'Esse cartão não está disponível.', 'nao-aparece': 'Essa pessoa preferiu não mostrar o cartão.' };
@@ -21367,6 +21369,7 @@ function rdBuscar(agora) {
 }
 function rdBolinhas() {
   const n = RD.nov, b = $('#rdIc'); if (!b) return;
+  $('#rdNovo').hidden = !(screen === 'home' && !store.get(RD_VISTO) && Date.now() < Date.parse('2027-01-15T04:00:00Z'));   // 23/12 (dono): o balãozinho, até tocar no botão
   b.hidden = !rdPode() || screen === 'amigos'; b.classList.toggle('tem', n > 0); $('#rdIcN').textContent = n > 9 ? '9+' : n || '';
   b.setAttribute('aria-label', n ? `Amigos, ${n} ${n === 1 ? 'novidade' : 'novidades'}` : 'Amigos');
 }
@@ -21395,7 +21398,7 @@ function rdQuando(t) {
 const RD_IC = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.6 11.6a3.4 3.4 0 1 0-1.7-6.3 5.6 5.6 0 0 1-.4 5.6c.6.4 1.3.7 2.1.7ZM16 13.5c1.6 1.5 2.5 3.5 2.6 6h2.9c.7 0 1.2-.5 1.2-1.2 0-3-2.7-5-6.3-5Z" fill="currentColor" opacity=".72"/><circle cx="9" cy="8.2" r="3.9" fill="currentColor"/><path d="M1.6 19.5c0-3.7 3.2-6 7.4-6s7.4 2.3 7.4 6c0 .7-.5 1.2-1.2 1.2H2.8c-.7 0-1.2-.5-1.2-1.2Z" fill="currentColor"/></svg>';
 (function () {
   const sino = $('#caixaBtn') || $('#temaBtn'), cal = $('#scrCalcada'); if (!sino || !cal) return;
-  sino.insertAdjacentHTML('beforebegin', `<button type="button" class="tema-btn rd-ic" id="rdIc" aria-label="Amigos" hidden>${RD_IC}<span class="caixa-n" id="rdIcN" aria-hidden="true"></span></button>`);
+  sino.insertAdjacentHTML('beforebegin', `<button type="button" class="tema-btn rd-ic" id="rdIc" aria-label="Amigos" hidden>${RD_IC}<span class="caixa-n" id="rdIcN" aria-hidden="true"></span><span class="rd-novo" id="rdNovo" aria-hidden="true" hidden>Novo</span></button>`);
   cal.insertAdjacentHTML('afterend', `<section class="screen panel" id="scrAmigos" hidden><button type="button" class="backbtn" id="amigosBack">← Voltar</button>
     <h2 class="aba-tit">Seus amigos</h2><div id="rdAmigos"></div></section>`);
   SCREENS.push('Amigos');
@@ -21404,6 +21407,7 @@ const RD_IC = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.6 11.6a3
 })();
 function rdAbrir() {
   if (!rdPode()) return;
+  store.set(RD_VISTO, '1');
   if (screen !== 'amigos') RD.volta = ABA_RAIZ.includes(screen) ? screen : 'home';
   show('amigos'); rdDesenhar(); rdBuscar(true);
 }
@@ -22973,7 +22977,7 @@ try { if ('ResizeObserver' in window && $('#boardWrap')) new ResizeObserver(en =
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && screen === 'game' && G) requestAnimationFrame(() => { try { renderBoard(); } catch (e) {} }); });
 
 // ---- Começo ----
-const APP_BUILD = '3.63.94-3f46302d';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
+const APP_BUILD = '3.63.95-f62e845a';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') saveGame(); });
 window.addEventListener('pagehide', saveGame);
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
