@@ -4637,9 +4637,14 @@ html.leve .papo-caixa{background:var(--bg-2)}
 /* 12/11 (pedido do dono, Android com o app instalado): a tela de entrada precisava de ~800 px de altura e a frase de baixo
    ficava cortada nas telas mais baixas. Em pé e com até 830 px de altura, os espaços encolhem; até 720 px, a fileira
    de pedras sai para a frase caber. */
+/* 22/12 (dono: "a mesa e os avatares podem subir um pouquinho; o dominó e a frase também"): o balão de quem está em cima ainda não toca no nome */
+@media (orientation: portrait) and (min-height: 831px){
+  #scrWho .rt-wrap{margin-top:76px;margin-bottom:44px}
+  #scrWho .train{margin-top:22px}
+}
 @media (orientation: portrait) and (max-height: 830px){
   #scrWho.entry{padding-block:12px 14px}
-  #scrWho .rt-wrap{margin:80px auto 40px;width:min(62vw,34vh,330px)}
+  #scrWho .rt-wrap{margin:72px auto 38px;width:min(62vw,34vh,330px)}
   #scrWho .entry-actions{margin-top:12px}
   #scrWho .train{margin-top:16px}
   #scrWho .entry-frase{margin-top:10px}
@@ -6714,6 +6719,7 @@ const TURMA = 'a turma do bairro';
 // ---- Versões ----
 // A cada publicação: acrescente a nova versão no topo. O build usa este número e o celular de todo mundo se atualiza sozinho.
 const NOVIDADES = [
+  { v: '3.63.68', data: '22/12/2026', itens: ['Entrada: a mesa com os avatares, o botão, as pedras e a frase ficam um pouco mais para cima.'] },
   { v: '3.63.67', data: '22/12/2026', itens: ['Calçada: título "Mesas abertas" em cima da lista de mesas.'] },
   { v: '3.63.66', data: '22/12/2026', itens: ['Reagir: frase nova, "Né mentira não".'] },
   { v: '3.63.65', data: '22/12/2026', itens: ['Mesa nos eventos: o relógio do Intervalo, o carimbo da Segunda e as pedras da Quinta agora têm lugar e tamanho fixos ao lado do placar. Antes, mudavam de lugar ou sumiam conforme os pontos.'] },
@@ -22399,7 +22405,7 @@ try { if ('ResizeObserver' in window && $('#boardWrap')) new ResizeObserver(en =
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && screen === 'game' && G) requestAnimationFrame(() => { try { renderBoard(); } catch (e) {} }); });
 
 // ---- Começo ----
-const APP_BUILD = '3.63.67-eae8984c';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
+const APP_BUILD = '3.63.68-b5ab9478';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') saveGame(); });
 window.addEventListener('pagehide', saveGame);
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
