@@ -15,9 +15,11 @@ def pega(u):
 M = "date((%s - 14400000) / 1000, 'unixepoch')"
 P = M % 'pago_em'
 FORA = "aparelho NOT LIKE 'teste-%' AND aparelho NOT IN (SELECT aparelho FROM dono_aparelhos)"
-add('aparelhos por dia desde 03/11', q("SELECT dia, COUNT(DISTINCT aparelho) n FROM acessos_hora GROUP BY dia ORDER BY dia"))
-add('novos por dia', q(f"SELECT {M % 'primeiro'} dia, COUNT(*) n, SUM(jogou) jogaram FROM jogadores WHERE semente=0 AND {M % 'primeiro'} >= '2026-11-03' GROUP BY 1 ORDER BY 1"))
-add('partidas por dia desde novembro', q("SELECT dia, partidas FROM vivo_dia WHERE dia >= '2026-11-01' ORDER BY dia"))
-add('aparelhos nov 3-22 x dez 3-22', q("SELECT COUNT(DISTINCT CASE WHEN dia BETWEEN '2026-11-03' AND '2026-11-22' THEN aparelho END) nov, COUNT(DISTINCT CASE WHEN dia BETWEEN '2026-12-03' AND '2026-12-22' THEN aparelho END) dez FROM acessos_hora"))
-add('total que ja abriu / jogou', q("SELECT COUNT(*) abriram, SUM(jogou) jogaram, SUM(semente=0) contados FROM jogadores"))
+COM = "strftime('%s','2026-12-21 21:46:00')*1000"
+add('assinaturas ativas', q("SELECT COUNT(*) n, COUNT(DISTINCT aparelho) ap FROM assinaturas WHERE status='ativa' AND aparelho NOT LIKE 'teste-%'"))
+add('assinante que pagou outro plano desde 21/12 17h46', q(f"SELECT d.produto, d.valor, datetime(d.pago_em/1000-14400,'unixepoch') em, a.produto assin FROM pedidos d JOIN assinaturas a ON a.aparelho=d.aparelho AND a.status='ativa' WHERE d.status='pago' AND d.pago_em > {COM} AND a.pedido <> d.id"))
+add('vendas desde entao', q(f"SELECT COUNT(*) n FROM pedidos WHERE status='pago' AND pago_em > {COM}"))
+add('assinante que abriu checkout e nao pagou', q(f"SELECT COUNT(*) n FROM pedidos d JOIN assinaturas a ON a.aparelho=d.aparelho AND a.status='ativa' WHERE d.status<>'pago' AND d.criado_em > {COM}"))
+add('socios que abriram o app desde entao', q(f"SELECT COUNT(*) n {SOC} AND p.aparelho IN (SELECT aparelho FROM jogadores WHERE ultimo > {COM})"))
+add('mensagens de suporte sobre codigo ou plano', q(f"SELECT COUNT(*) n FROM mensagens WHERE criado_em > {COM} AND (lower(texto) LIKE '%codigo%' OR lower(texto) LIKE '%código%' OR lower(texto) LIKE '%renov%' OR lower(texto) LIKE '%sócio%' OR lower(texto) LIKE '%socio%')"))
 open(OUT, 'a', encoding='utf-8').write('\n'.join(L) + '\n')
