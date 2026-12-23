@@ -1,6 +1,6 @@
 // Dominó Manauara: guarda o jogo no celular para abrir rápido e funcionar sem internet.
 // Ao publicar uma versão nova, troque o número abaixo para os celulares baixarem tudo de novo.
-const CACHE = 'dominomanauara-3.63.84-03249b05';
+const CACHE = 'dominomanauara-3.63.85-562c53aa';
 const FILES = [
   './',
   './index.html',
@@ -19,10 +19,29 @@ const FILES = [
 // muda quando a imagem muda, então elas ficam guardadas numa caixa própria que passa de uma versão para outra (não baixa de novo)
 const ARTE = 'dmz-arte-1';
 const ARTE_FILES = [
+  './arte/av-tacaca-7ffbe779.webp',
+  './arte/av-tapioca-1a453416.webp',
+  './arte/av-xcaboquinho-50e3583e.webp',
+  './arte/av-cupuacu-71e1b53d.webp',
+  './arte/av-tambaqui-646bda61.webp',
+  './arte/av-jaraqui-a2787f93.webp',
+  './arte/av-kikao-9190b06f.webp',
+  './arte/av-pirarucu-4cd42fb7.webp',
+  './arte/av-guarana-8fd92047.webp',
+  './arte/av-tapereba-9677ce20.webp',
+  './arte/av-acaicuia-3d11314e.webp',
+  './arte/av-sorvete-1c405360.webp',
+  './arte/av-trofeu-4e6be919.webp',
+  './arte/av-arara-1b73be96.webp',
+  './arte/av-violao-5edbe7c1.webp',
+  './arte/av-bolo-f222fdbb.webp',
+  './arte/av-bodo-7e75012f.webp',
+  './arte/av-ovinha-107d6dec.webp',
+  './arte/av-pedra-b9a9d9f9.webp',
   './arte/av-f-floresta-fc716ff9.webp',
   './arte/av-f-teatro-0aa207b4.webp',
   './arte/av-f-ponte-3f68c022.webp',
-  './arte/av-f-pontanegra-85a49281.webp',
+  './arte/av-f-pontanegra-91fb4d36.webp',
   './arte/av-f-mercado-dcf5ee58.webp',
   './arte/av-f-porto-ac7bf74e.webp',
   './arte/av-f-encontro-68c7611c.webp',
