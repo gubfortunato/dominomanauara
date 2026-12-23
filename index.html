@@ -3844,7 +3844,7 @@ body.calc-intervalo #scrCalcada > .arte-fundo::after{content:'';position:absolut
 body.calc-intervalo #scrCalcada .aba-cab{padding-top:var(--iv-ceu,0px)}
 body.calc-intervalo #scrCalcada .aba-cab .kicker{color:#e4ecff;text-shadow:0 1px 6px rgba(8,14,30,.7)}
 body.calc-intervalo #calcSub{margin-top:26px;color:#3e4a64}
-body.calc-intervalo #scrCalcada .aba-tit{white-space:nowrap;justify-self:start;color:#1d2a44;text-shadow:none;padding:3px 10px 1px;margin:0 0 0 -10px;border-radius:6px;background:#ffd84d;box-shadow:0 6px 16px -8px rgba(0,0,0,.6)}
+body.calc-intervalo #scrCalcada .aba-tit{white-space:nowrap;justify-self:start;color:#1d2a44;text-shadow:none;padding:3px 12px 1px;margin:0;font-size:min(30px,8.4vw);border-radius:6px;background:#ffd84d;box-shadow:0 6px 16px -8px rgba(0,0,0,.6)}
 body.calc-intervalo #calcCorpo .vivo-mesa{box-shadow:0 0 0 1px rgba(29,42,68,.13),0 8px 20px -10px rgba(29,42,68,.4)}
 body.calc-intervalo #calcCorpo .vivo-mesa.livre{background:linear-gradient(180deg,rgba(255,214,51,.10),rgba(255,214,51,.03)),var(--bg-2)}
 .calc-sexta.calc-iv{background:linear-gradient(180deg,#fff3a6,#ffe46b);color:#2b2508}
@@ -4667,7 +4667,7 @@ dm-e.e-nota{background-image:url(arte/e-nota.webp)}
 dm-e.e-microfone{background-image:url(arte/e-microfone.webp)}
 dm-e.e-vassoura{background-image:url(arte/e-vassoura.webp)}
 dm-e.e-alivio{background-image:url(arte/e-alivio.webp)}
-dm-e.e-livros{background-image:url(arte/e-livros.webp)}
+dm-e.e-livros{background-image:url(arte/e-livros-2.webp);width:1.35em;height:1.35em;vertical-align:-.3em}
 dm-e.e-aperto{background-image:url(arte/e-aperto.webp)}
 dm-e.e-amei{background-image:url(arte/e-amei.webp)}
 dm-e.e-sorriso{background-image:url(arte/e-sorriso.webp)}
@@ -6704,6 +6704,7 @@ const TURMA = 'a turma do bairro';
 // ---- Versões ----
 // A cada publicação: acrescente a nova versão no topo. O build usa este número e o celular de todo mundo se atualiza sozinho.
 const NOVIDADES = [
+  { v: '3.63.63', data: '22/12/2026', itens: ['Intervalo da Facul na Calçada: os desenhos ficaram mais perto do título, e o título alinhado com os cartões.', 'Partida do intervalo: os livros ao lado do número da partida agora são os mesmos da arte do evento.'] },
   { v: '3.63.62', data: '22/12/2026', itens: ['Fim da partida offline: quem está começando e ainda não jogou online vê o convite "Agora jogue online", que leva direto para a Mesa rápida.', 'Início: o cartão das Turmas não aparece mais para menor de 18.'] },
   { v: '3.63.61', data: '22/12/2026', itens: ['Início mais simples para quem está chegando: o Jogar fica no alto da tela.'] },
   { v: '3.63.60', data: '22/12/2026', itens: ['Início: o botão Agora na calçada ficou com o Ao vivo e a bolinha em cima do título, como na Calçada.', 'Início: o Seja Sócio da Calçada fica sempre no alto para quem ainda não é sócio, em cima do Jogar.'] },
@@ -22381,7 +22382,7 @@ try { if ('ResizeObserver' in window && $('#boardWrap')) new ResizeObserver(en =
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && screen === 'game' && G) requestAnimationFrame(() => { try { renderBoard(); } catch (e) {} }); });
 
 // ---- Começo ----
-const APP_BUILD = '3.63.62-910aa94f';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
+const APP_BUILD = '3.63.63-56b04fe0';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') saveGame(); });
 window.addEventListener('pagehide', saveGame);
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
@@ -24296,7 +24297,7 @@ function intervaloSala() {
   // 16/12 (dono): a sala de aula pintada (parede azul, quadro branco, relógio e ar-condicionado) com o título na parede, logo abaixo
   // do quadro; dali para baixo, a folha do caderno
   const sc = $('#scrCalcada'), w = Math.min(sc.clientWidth || innerWidth, 600);
-  cab.style.removeProperty('--iv-ceu'); arteNoAlto(cab, 'iv', 'intervalo/material-parede.webp', '#1f2c4d');
+  cab.style.removeProperty('--iv-ceu'); arteNoAlto(cab, 'iv', 'intervalo/material-parede-2.webp', '#1f2c4d');
   const pa = sc.querySelector(':scope > .arte-fundo'), H = Math.round(pa.offsetHeight + (parseFloat(pa.style.marginTop) || 0)); sc.style.setProperty('--iv-parede', H + 'px');
   if (tit) { const fim = tit.getBoundingClientRect().bottom - sc.getBoundingClientRect().top + sc.scrollTop; cab.style.setProperty('--iv-ceu', Math.max(0, Math.round(H - 16 - fim)) + 'px'); }
   if (!fx) { cab.insertAdjacentHTML('afterend', '<div class="calc-sexta calc-iv" id="calcIv" role="status"></div>'); fx = $('#calcIv'); }
