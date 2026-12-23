@@ -289,6 +289,7 @@ export async function pedido(env, origin, h, id) {
 export async function plano(env, origin, h, url) {
   const ap = url.searchParams.get('aparelho');
   if (!idOk(ap)) return h.json({ erro: 'aparelho' }, 400, origin);
+  await conferirCartao(env, ap);   // 23/12
   return h.json(await contaDe(env, ap), 200, origin);
 }
 
@@ -736,6 +737,7 @@ export async function reajustar(env, pedidoId, forcar) {
 // o prometido (o preço da promoção nos N primeiros ciclos de quem entrou nela; depois, o normal). Fica guardado para o painel
 // da Área do dono e, quando aparece algo fora do prometido, o dono recebe um aviso no celular (cada situação uma vez).
 const AUD_POR_VEZ = 6;
+const PERTO = "(a.status = 'ativa' AND EXISTS (SELECT 1 FROM planos pl WHERE pl.aparelho = a.aparelho AND pl.ate BETWEEN ? AND ?))";
 const brlS = v => 'R$ ' + Number(v || 0).toFixed(2).replace('.', ',');
 const diaS = d => /^\d{4}-\d{2}-\d{2}/.test(String(d || '')) ? `${d.slice(8, 10)}/${d.slice(5, 7)}/${d.slice(0, 4)}` : '-';
 const esperadoDe = (a, prod, i) => a.promo > 0 && i < a.promo && a.valor ? Number(a.valor) : prod.valor;
@@ -754,7 +756,7 @@ async function auditarUma(env, a) {
   pagas.forEach((p, i) => { const e = esperadoDe(a, prod, i); if (Math.abs(Number(p.value) - e) > .005) out.alertas.push({ k: Number(p.value) > e ? 'cobrou-a-mais' : 'cobrou-a-menos', t: `${i + 1}ª cobrança paga: ${brlS(p.value)} (o prometido: ${brlS(e)})` }); });
   if (ativa) {
     // 08/12 (dono): a cobrança venceu sem pagar (o cartão não passou) e no jogo a assinatura segue ativa
-    pend.filter(p => p.status === 'OVERDUE').forEach(p => out.alertas.push({ k: 'vencida', t: `cobrança de ${diaS(p.dueDate)} (${brlS(p.value)}) vencida no Asaas: o cartão não passou` }));
+    pend.filter(p => p.status === 'OVERDUE').forEach(p => out.alertas.push({ k: 'vencida', d: p.dueDate, v: Number(p.value), t: `cobrança de ${diaS(p.dueDate)} (${brlS(p.value)}) vencida no Asaas: o cartão não passou` }));
     pend.forEach((p, k) => { const e = esperadoDe(a, prod, pagas.length + k); out.aVencer.push({ d: p.dueDate, v: Number(p.value), e });
       if (Math.abs(Number(p.value) - e) > .005) out.alertas.push({ k: Number(p.value) > e ? 'vai-cobrar-a-mais' : 'vai-cobrar-a-menos', t: `cobrança de ${diaS(p.dueDate)}: ${brlS(p.value)} (o certo: ${brlS(e)})` }); });
     const eProx = esperadoDe(a, prod, pagas.length + pend.length);
@@ -774,9 +776,31 @@ export async function auditarAssinaturas(env, quantas) {
   const agora = Date.now(), lim = quantas || AUD_POR_VEZ;
   const { results } = await env.DB.prepare(`SELECT a.*, u.alertas AS aud_alertas, u.em AS aud_em FROM assinaturas a LEFT JOIN assinaturas_auditoria u ON u.pedido = a.pedido
       WHERE a.aparelho NOT LIKE 'teste-%' AND (a.status = 'ativa' OR (a.status = 'cancelada' AND COALESCE(a.cancelada_em, 0) > ?) OR (a.status = 'desistiu' AND a.assinatura IS NOT NULL AND a.criado_em > ?))
-      AND (u.em IS NULL OR u.em < ?) ORDER BY COALESCE(u.em, 0) LIMIT ?`).bind(agora - 45 * DIA, agora - 45 * DIA, quantas ? agora - 60000 : agora - 20 * 3600000, lim).all();
+      AND (u.em IS NULL OR u.em < ? OR (u.em < ? AND ${PERTO})) ORDER BY ${PERTO} DESC, COALESCE(u.em, 0) LIMIT ?`)
+    .bind(agora - 45 * DIA, agora - 45 * DIA, quantas ? agora - 60000 : agora - 20 * 3600000, agora - 2 * 3600000, agora - 3 * DIA, agora + 30 * 3600000, agora - 3 * DIA, agora + 30 * 3600000, lim).all();   // 23/12: o tempo está acabando: na frente
+  const n = await conferirLista(env, results || []);
+  // o aviso no celular do dono: o resumo dos alertas de agora (cada combinação nova uma vez)
+  try {
+    const { results: al } = await env.DB.prepare("SELECT u.alertas FROM assinaturas_auditoria u JOIN assinaturas a ON a.pedido = u.pedido WHERE u.alertas <> '[]' AND a.aparelho NOT LIKE 'teste-%'").all();
+    const tipos = {};
+    for (const x of al || []) { try { for (const y of JSON.parse(x.alertas)) if (y.k !== 'sem-resposta') tipos[y.k] = (tipos[y.k] || 0) + 1; } catch (e) {} }   // 08/12: a 1ª falha de resposta não avisa
+    const dup = await env.DB.prepare("SELECT COUNT(*) AS n FROM (SELECT aparelho FROM assinaturas WHERE status = 'ativa' AND aparelho NOT LIKE 'teste-%' GROUP BY aparelho HAVING COUNT(*) > 1)").first();
+    if (dup && dup.n) tipos.duplicada = dup.n;
+    const ks = Object.keys(tipos).sort();
+    if (ks.length) {
+      const NOME = { 'cobrou-a-mais': 'cobrada a mais', 'vai-cobrar-a-mais': 'vai cobrar a mais', 'cancelada-ativa': 'cancelada no jogo e ativa no Asaas', duplicada: 'sócio com 2 assinaturas ativas',
+        'cobrou-a-menos': 'cobrada a menos', 'vai-cobrar-a-menos': 'vai cobrar a menos (fica no preço da promoção)', 'parada-no-asaas': 'parada no Asaas', 'sem-id': 'sem o número do Asaas', 'nao-achou': 'não achada no Asaas', vencida: 'com cobrança vencida (o cartão não passou)', recancelada: 'cancelada de novo' };
+      const grave = ks.some(k => ['cobrou-a-mais', 'vai-cobrar-a-mais', 'cancelada-ativa', 'duplicada'].includes(k));
+      await avisarDono(env, 'assin:' + ks.map(k => k + tipos[k]).join(','), grave ? '🚨 Assinaturas: risco de cobrar errado' : '⚠️ Assinaturas fora do prometido',
+        ks.map(k => `${tipos[k]} ${NOME[k] || k}`).join(' · ') + '. Veja na Área do dono › Assinaturas.', '/?abrir=dono');
+    }
+  } catch (e) {}
+  return n;
+}
+// confere cada assinatura da lista no Asaas e guarda o resultado (o laço da rotina; 23/12: também serve para uma só)
+async function conferirLista(env, lista) {
   let n = 0;
-  for (const a of results || []) {
+  for (const a of lista) {
     let o = null; try { o = await auditarUma(env, a); } catch (e) {}
     if (!o) continue;
     // 08/12 (dono): o Asaas às vezes não responde e a assinatura aparecia como "não achada" (alarme falso, que ainda escondia
@@ -797,22 +821,6 @@ export async function auditarAssinaturas(env, quantas) {
       .bind(a.pedido, Date.now(), JSON.stringify(o.alertas), o.asaas, o.valorAsaas, o.proxima, o.proximaValor, o.esperadoProx, o.pagas, JSON.stringify(o.aVencer)).run();
     n++;
   }
-  // o aviso no celular do dono: o resumo dos alertas de agora (cada combinação nova uma vez)
-  try {
-    const { results: al } = await env.DB.prepare("SELECT u.alertas FROM assinaturas_auditoria u JOIN assinaturas a ON a.pedido = u.pedido WHERE u.alertas <> '[]' AND a.aparelho NOT LIKE 'teste-%'").all();
-    const tipos = {};
-    for (const x of al || []) { try { for (const y of JSON.parse(x.alertas)) if (y.k !== 'sem-resposta') tipos[y.k] = (tipos[y.k] || 0) + 1; } catch (e) {} }   // 08/12: a 1ª falha de resposta não avisa
-    const dup = await env.DB.prepare("SELECT COUNT(*) AS n FROM (SELECT aparelho FROM assinaturas WHERE status = 'ativa' AND aparelho NOT LIKE 'teste-%' GROUP BY aparelho HAVING COUNT(*) > 1)").first();
-    if (dup && dup.n) tipos.duplicada = dup.n;
-    const ks = Object.keys(tipos).sort();
-    if (ks.length) {
-      const NOME = { 'cobrou-a-mais': 'cobrada a mais', 'vai-cobrar-a-mais': 'vai cobrar a mais', 'cancelada-ativa': 'cancelada no jogo e ativa no Asaas', duplicada: 'sócio com 2 assinaturas ativas',
-        'cobrou-a-menos': 'cobrada a menos', 'vai-cobrar-a-menos': 'vai cobrar a menos (fica no preço da promoção)', 'parada-no-asaas': 'parada no Asaas', 'sem-id': 'sem o número do Asaas', 'nao-achou': 'não achada no Asaas', vencida: 'com cobrança vencida (o cartão não passou)', recancelada: 'cancelada de novo' };
-      const grave = ks.some(k => ['cobrou-a-mais', 'vai-cobrar-a-mais', 'cancelada-ativa', 'duplicada'].includes(k));
-      await avisarDono(env, 'assin:' + ks.map(k => k + tipos[k]).join(','), grave ? '🚨 Assinaturas: risco de cobrar errado' : '⚠️ Assinaturas fora do prometido',
-        ks.map(k => `${tipos[k]} ${NOME[k] || k}`).join(' · ') + '. Veja na Área do dono › Assinaturas.', '/?abrir=dono');
-    }
-  } catch (e) {}
   return n;
 }
 // GET /dono/assinaturas (?conferir=1: confere agora até 12) -> cada assinatura com a última conferência no Asaas
@@ -859,13 +867,37 @@ export async function cancelarAssinatura(req, env, origin, h) {
   await env.DB.prepare("UPDATE assinaturas SET status = 'cancelada', cancelada_em = ? WHERE pedido = ?").bind(Date.now(), a.pedido).run();
   return h.json(await contaDe(env, b.aparelho), 200, origin);
 }
+// 23/12 (dono): a última cobrança do cartão que venceu sem passar, pela conferência no Asaas: { dia, valor }. Quem pagou depois
+// (a mesma cobrança, o Pix ou outro plano) já tem tempo bem depois do vencimento dela: não conta mais
+export function cobrancaFalhou(alertas, ate) {
+  let l = []; try { l = JSON.parse(alertas || '[]'); } catch (e) {}
+  let u = null;
+  for (const x of l) if (x && x.k === 'vencida') {
+    const m = /(\d{2})\/(\d{2})\/(\d{4}) \(R\$ ([\d.,]+)\)/.exec(x.t || ''), dia = x.d || (m && `${m[3]}-${m[2]}-${m[1]}`), valor = x.v || (m && Number(m[4].replace(',', '.'))) || null;
+    if (dia && (!u || dia > u.dia)) u = { dia: String(dia).slice(0, 10), valor };
+  }
+  return u && ate && ate < Date.parse(u.dia + 'T12:00:00Z') + 12 * DIA ? u : null;
+}
+// quem abre o app com o tempo do cartão acabando (ou acabado há pouco): confere a cobrança na hora, no máximo uma vez por hora
+async function conferirCartao(env, aparelho) {
+  if (!env.ASAAS_API_KEY) return;
+  const agora = Date.now();
+  try {
+    const a = await env.DB.prepare(`SELECT a.*, u.alertas AS aud_alertas, u.em AS aud_em FROM assinaturas a JOIN planos p ON p.aparelho = a.aparelho LEFT JOIN assinaturas_auditoria u ON u.pedido = a.pedido
+      WHERE a.aparelho = ? AND a.status = 'ativa' AND a.assinatura IS NOT NULL AND p.ate BETWEEN ? AND ? AND (u.em IS NULL OR u.em < ?) ORDER BY a.criado_em DESC LIMIT 1`)
+      .bind(aparelho, agora - 5 * DIA, agora + 30 * 3600000, agora - 3600000).first();
+    if (a) await conferirLista(env, [a]);
+  } catch (e) {}
+}
 // Assinatura que renova: qual plano, quanto é a próxima cobrança e quantas ainda têm o preço da promoção (null = não renova)
 async function renovaDe(env, aparelho) {
   try {
-    const a = await env.DB.prepare("SELECT produto, valor, promo, pagos FROM assinaturas WHERE aparelho = ? AND status = 'ativa' ORDER BY criado_em DESC LIMIT 1").bind(aparelho).first();
+    const a = await env.DB.prepare(`SELECT a.produto, a.valor, a.promo, a.pagos, u.alertas, (SELECT ate FROM planos p WHERE p.aparelho = a.aparelho) AS ate FROM assinaturas a
+      LEFT JOIN assinaturas_auditoria u ON u.pedido = a.pedido WHERE a.aparelho = ? AND a.status = 'ativa' ORDER BY a.criado_em DESC LIMIT 1`).bind(aparelho).first();
     if (!a) return null;
     const prod = PRODUTOS[a.produto] || PRODUTOS.apm, falta = Math.max(0, (a.promo || 0) - (a.pagos || 0));
-    return { produto: a.produto, ciclo: prod.recorrente, proxima: falta > 0 ? (a.valor || prod.valor) : prod.valor, normal: prod.valor, promoFalta: falta };
+    const falhou = cobrancaFalhou(a.alertas, a.ate);   // 23/12
+    return { produto: a.produto, ciclo: prod.recorrente, proxima: falta > 0 ? (a.valor || prod.valor) : prod.valor, normal: prod.valor, promoFalta: falta, ...(falhou ? { falhou } : {}) };
   } catch (e) { return null; }
 }
 

@@ -6727,6 +6727,7 @@ const TURMA = 'a turma do bairro';
 // ---- Versões ----
 // A cada publicação: acrescente a nova versão no topo. O build usa este número e o celular de todo mundo se atualiza sozinho.
 const NOVIDADES = [
+  { v: '3.63.77', data: '23/12/2026', itens: ['Sócio que renova no cartão: quando a cobrança não passa, o jogo avisa, mostra até quando o plano vale e deixa renovar com Pix ou outro cartão', 'Quem já está com o plano vencido também consegue desligar a renovação no cartão'] },
   { v: '3.63.76', data: '23/12/2026', itens: ['Calçada: um pontinho verde pulsando antes de "Mesas abertas"'] },
   { v: '3.63.75', data: '23/12/2026', itens: ['Calçada: os números do dia sem caixa, com o título no mesmo jeito de "Mesas abertas"', 'De madrugada, a Calçada mostra os números de ontem até o dia novo chegar a 100 partidas'] },
   { v: '3.63.74', data: '22/12/2026', itens: ['Três mesas com ilustração nova: Réveillon na Ponta Negra (aberta para todo mundo de 26/12 a 1º/1), Mesa do Campeão, com a taça, e Mesa da Campeã, com o escudo', 'Tela de escolher a mesa: o botão "Conheça a história das mesas" ganhou um espaço antes da primeira fileira'] },
@@ -11209,7 +11210,10 @@ function pagamentosAtivos() { return !!CONFIG.api && (CONFIG.pagamentos || (type
 function planoLocal() { try { return JSON.parse(store.get(PLKEY) || 'null'); } catch (e) { return null; } }
 function temPlano() { const p = planoLocal(); return !!(p && p.ate > Date.now()); }
 // 28/10: sócio que renova sozinho no cartão (mensal, trimestral ou anual: não precisa lembrar de renovar)
-function renovaSozinho() { const p = planoLocal(); return !!(p && p.renova); }
+function renovaSozinho() { const p = planoLocal(); return !!(p && p.renova && !p.renova.falhou); }
+// 23/12 (dono): a cobrança do cartão não passou ({ dia, valor }): o app avisa e chama para renovar de outro jeito
+function cartaoFalhou() { const p = planoLocal(); return (p && p.renova && p.renova.falhou) || null; }
+const diaCobr = c => String(c.dia || '').split('-').reverse().slice(0, 2).join('/');
 // ---------- 28/10: preços (regras do dono) ----------
 // Mensal, trimestral e anual renovam no cartão; 1 mês, 3 meses e 1 ano avulsos (04/11) no Pix ou no cartão. Promoção de lançamento para quem
 // assina até 4/11 (fim no começo dos limites, 5/11 00:00 de Brasília). O app pergunta ao servidor (GET /precos) e, sem
@@ -11499,7 +11503,9 @@ function renderApoioTela() {
     const dias = Math.ceil((p.ate - Date.now()) / 86400000);
     // 3.38: sempre mostra quanto falta; nos últimos 7 dias, chama para renovar
     const q = quandoAcaba(p.ate);
-    $('#apAte').textContent = p.renova ? textoRenova(p)
+    const cf = cartaoFalhou();
+    $('#apAte').textContent = cf ? `A cobrança de ${diaCobr(cf)} no cartão não passou. Seu plano vale até ${dataBR(p.ate)}. Renove com Pix ou outro cartão para não perder as partidas sem limite.`
+      : p.renova ? textoRenova(p)
       : `Você é Sócio da Calçada até ${dataBR(p.ate)}. ${q === 'hoje' ? 'Acaba hoje.' : q === 'amanhã' ? 'Acaba amanhã.' : `Faltam ${q.slice(3)}.`}` + (dias <= RENOVA_DIAS ? ' Renove para não perder as partidas sem limite e os extras.' : ' Obrigado.');
     if (presenteNatal()) $('#apAte').textContent = `Seu presente de Natal vale até ${dataBR(p.ate)}. Se quiser continuar sócio depois, escolha um plano: o tempo novo soma aos dias que ainda faltam.`;   // 21/12
     $('#apCod').textContent = codigoBonito(p.codigo);
@@ -11521,7 +11527,7 @@ function renderApoioTela() {
   }
   $('#apDoaPremio').innerHTML = AVATARS.filter(a => a.doador).map(a => `<img src="${avatarURI(a)}" alt="">`).join('') + '<span>O selo ♥ de sócio de coração na mesa online, que cresce com a soma dos seus planos, e o avatar do coração.</span>';
   $('#apLead').hidden = on;   // 3.37.4: o texto da tradição aparece para quem não é Apoiador agora (doador antigo também)
-  $('#apEscolhaK').textContent = on ? (p && p.renova ? 'Quer mais tempo? O tempo novo soma ao que você já tem' : 'Renove quando quiser: o tempo novo soma ao que você já tem') : 'Escolha o seu plano';
+  $('#apEscolhaK').textContent = on ? (cartaoFalhou() ? 'Renove com Pix ou outro cartão: o tempo novo soma ao que você já tem' : p && p.renova ? 'Quer mais tempo? O tempo novo soma ao que você já tem' : 'Renove quando quiser: o tempo novo soma ao que você já tem') : 'Escolha o seu plano';
   renderPrecos();
   $$('#apPrecos .ap-preco span').forEach(s => { if (on && !s.dataset.orig) s.dataset.orig = s.textContent; });
   $('#apPrecos').classList.toggle('renovar', on);
@@ -11775,10 +11781,10 @@ function abrirPasse(origem, qual) {
 $('#apPrecos').addEventListener('click', e => { const b = e.target.closest('[data-p]'); if (!b) return; if (b.dataset.p === 'ap1') escolherMensal(); else escolherPlano(b.dataset.p, b); });
 // 28/10 (pedido do dono): o mensal — todo mês no cartão (renova sozinho, cancela quando quiser) ou só 1 mês (Pix ou cartão)
 function escolherMensal() {
-  const jaRenova = temPlano() && renovaSozinho(), a = precoDe('apm'), u = precoDe('ap1');
+  const cf = cartaoFalhou(), jaRenova = !!cf || temPlano() && renovaSozinho(), a = precoDe('apm'), u = precoDe('ap1');
   openSheet('mensal', `<p class="eyebrow">Sócio da Calçada · mensal</p><h2 id="sheetTitle">Como você quer o mês?</h2>
-    ${jaRenova ? '<p class="note">Você já renova sozinho no cartão. Se quiser, pague mais 1 mês avulso: o tempo soma.</p>' : `<button type="button" class="mn-op primary" id="mnTodo"><b>Todo mês no cartão</b><span>${a.promo ? condicaoDe('apm') + '.' : brl(a.valor) + ' por mês.'} Renova sozinho; cancela quando quiser aqui no app.</span></button>`}
-    <button type="button" class="mn-op ${u.pessoal ? 'primary' : 'secondary'}" id="mnUm"><b>Só 1 mês</b><span>${brl(u.valor)} no Pix ou no cartão, sem renovar.${u.pessoal ? ` Seu preço da promoção: ${u.pessoal.usados + 1}º de ${u.pessoal.de} meses.` : ''}</span></button>
+    ${cf ? '<p class="note">A renovação no cartão antigo continua ligada, mas a cobrança não passou. Pague 1 mês no Pix ou em outro cartão para continuar.</p>' : jaRenova ? '<p class="note">Você já renova sozinho no cartão. Se quiser, pague mais 1 mês avulso: o tempo soma.</p>' : `<button type="button" class="mn-op primary" id="mnTodo"><b>Todo mês no cartão</b><span>${a.promo ? condicaoDe('apm') + '.' : brl(a.valor) + ' por mês.'} Renova sozinho; cancela quando quiser aqui no app.</span></button>`}
+    <button type="button" class="mn-op ${u.pessoal || cf ? 'primary' : 'secondary'}" id="mnUm"><b>Só 1 mês</b><span>${brl(u.valor)} no Pix ou no cartão, sem renovar.${u.pessoal ? ` Seu preço da promoção: ${u.pessoal.usados + 1}º de ${u.pessoal.de} meses.` : ''}</span></button>
     <button type="button" class="linkbtn" id="mnFechar" style="width:100%;margin-top:6px">Agora não</button>`);
   if ($('#mnTodo')) $('#mnTodo').addEventListener('click', e => pagarProduto('apm', e.currentTarget));
   $('#mnUm').addEventListener('click', e => pagarProduto('ap1', e.currentTarget));
@@ -11790,11 +11796,11 @@ function escolherMensal() {
 function escolherPlano(k) {
   const x = precoDe(k), u = precoDe(k + 'u'), tri = k === 'ap3';
   const nome = tri ? 'trimestral' : 'anual', cada = tri ? 'a cada 3 meses' : 'todo ano';
-  const jaRenova = temPlano() && renovaSozinho();
+  const cf = cartaoFalhou(), jaRenova = temPlano() && renovaSozinho();
   openSheet('plano-' + k, `<p class="eyebrow">Sócio da Calçada · ${nome}</p><h2 id="sheetTitle">${brl(x.valor)} ${tri ? 'por 3 meses' : 'por 1 ano'}</h2>
-    ${jaRenova ? '<p class="note">Você já renova sozinho no cartão. Este plano é outra assinatura: o tempo soma ao que você já tem.</p>' : ''}
-    <button type="button" class="mn-op primary" id="plAssinar"><b>${tri ? 'A cada 3 meses no cartão' : 'Todo ano no cartão'}</b><span>${x.promo ? `Preço de lançamento: ${condicaoDe(k)}.` : `${brl(x.valor)} ${cada}.`} Renova sozinho; cancela quando quiser aqui no app, e o tempo pago vale até o fim.</span></button>
-    <button type="button" class="mn-op secondary" id="plUma"><b>${tri ? 'Só 3 meses' : 'Só 1 ano'}</b><span>${brl(u.valor)} no Pix ou no cartão, sem renovar.</span></button>
+    ${cf ? '<p class="note">A renovação no cartão antigo continua ligada, mas a cobrança não passou. Pague uma vez só, no Pix ou em outro cartão, para continuar.</p>' : jaRenova ? '<p class="note">Você já renova sozinho no cartão. Este plano é outra assinatura: o tempo soma ao que você já tem.</p>' : ''}
+    <button type="button" class="mn-op primary" id="plAssinar"${cf ? ' hidden' : ''}><b>${tri ? 'A cada 3 meses no cartão' : 'Todo ano no cartão'}</b><span>${x.promo ? `Preço de lançamento: ${condicaoDe(k)}.` : `${brl(x.valor)} ${cada}.`} Renova sozinho; cancela quando quiser aqui no app, e o tempo pago vale até o fim.</span></button>
+    <button type="button" class="mn-op ${cf ? 'primary' : 'secondary'}" id="plUma"><b>${tri ? 'Só 3 meses' : 'Só 1 ano'}</b><span>${brl(u.valor)} no Pix ou no cartão, sem renovar.</span></button>
     <button type="button" class="linkbtn" id="plFecharP" style="width:100%;margin-top:6px">Agora não</button>`);
   $('#plAssinar').addEventListener('click', e => pagarProduto(k, e.currentTarget));
   $('#plUma').addEventListener('click', e => pagarProduto(k + 'u', e.currentTarget));
@@ -11804,9 +11810,9 @@ function escolherPlano(k) {
 function cancelarRenovacao() {
   const p = planoLocal(); if (!p) return;
   openSheet('cancelar', `<p class="eyebrow">Sócio da Calçada</p><h2 id="sheetTitle">Cancelar a renovação?</h2>
-    <p>O cartão não será mais cobrado. Você continua sócio até ${dataBR(p.ate)} e depois volta às regras do plano grátis (5 partidas por dia na mesa rápida, 2 com os amigos e 3 no jogo offline).</p>
+    <p>O cartão não será mais cobrado. ${!temPlano() ? 'Você pode voltar a ser sócio quando quiser, no Pix ou no cartão.' : `Você continua sócio até ${dataBR(p.ate)} e depois volta às regras do plano grátis (5 partidas por dia na mesa rápida, 2 com os amigos e 3 no jogo offline).`}</p>
     <button type="button" class="secondary mn-perigo" id="cnSim" style="width:100%">Cancelar a renovação</button>
-    <button type="button" class="primary" id="cnNao" style="width:100%;margin-top:10px">Continuar sócio</button>`);
+    <button type="button" class="primary" id="cnNao" style="width:100%;margin-top:10px">${temPlano() ? 'Continuar sócio' : 'Voltar'}</button>`);
   $('#cnNao').addEventListener('click', closeSheet);
   $('#cnSim').addEventListener('click', async e => {
     const b = e.currentTarget; b.disabled = true; b.textContent = 'Cancelando…';
@@ -11816,7 +11822,7 @@ function cancelarRenovacao() {
       if (r.ok || j.erro === 'sem-assinatura') {
         if (j.ate !== undefined) guardarConta(j); else { const q = planoLocal(); if (q) { q.renova = false; store.set(PLKEY, JSON.stringify(q)); } }
         track('assinatura-cancelada'); closeSheet();
-        toast(`Renovação cancelada. Você continua sócio até ${dataBR((planoLocal() || p).ate)}.`);
+        toast(temPlano() ? `Renovação cancelada. Você continua sócio até ${dataBR((planoLocal() || p).ate)}.` : 'Renovação cancelada. O cartão não será mais cobrado.');
         if (screen === 'apoio') renderApoioTela();
         return;
       }
@@ -11921,8 +11927,8 @@ renderApoio = function () {
   if (on) {
     const dias = Math.ceil((p.ate - Date.now()) / 86400000);
     $('#apoioK').textContent = 'Sócio da Calçada ★';
-    $('#apoioTxt').textContent = dias <= RENOVA_DIAS && !p.renova ? `Seu plano acaba em ${dias} ${dias === 1 ? 'dia' : 'dias'}. Renove para continuar com os extras.` : `Obrigado, sócio. Seu plano vale até ${dataBR(p.ate)}.`;
-    $('#apoioVals').innerHTML = `<button type="button" class="ap-ir" data-ir="apoio">${dias <= RENOVA_DIAS && !p.renova ? 'Renovar o plano' : 'Cor da mesa e avatar'}</button>`;
+    $('#apoioTxt').textContent = dias <= RENOVA_DIAS && !renovaSozinho() ? `Seu plano acaba em ${dias} ${dias === 1 ? 'dia' : 'dias'}. Renove para continuar com os extras.` : `Obrigado, sócio. Seu plano vale até ${dataBR(p.ate)}.`;
+    $('#apoioVals').innerHTML = `<button type="button" class="ap-ir" data-ir="apoio">${dias <= RENOVA_DIAS && !renovaSozinho() ? 'Renovar o plano' : 'Cor da mesa e avatar'}</button>`;
   } else if (isApoiador()) {
     const d = doadorLocal(), dn = nivelDoador();
     $('#apoioK').textContent = 'Sócio de coração ' + coracoes(dn);
@@ -12326,7 +12332,7 @@ function conviteRenovar() {
   const falta = p.ate - Date.now();
   const fase = falta > 0 && falta <= 3 * 86400000 ? 'antes' : falta <= 0 && falta > -7 * 86400000 ? 'depois' : null;
   if (!fase || store.get(RENOVAKEY) === p.ate + ':' + fase) return null;
-  if (fase === 'antes' && p.renova) return null;   // 28/10: renova sozinho no cartão
+  if (fase === 'antes' && renovaSozinho()) return null;   // 28/10: renova sozinho no cartão
   const d = diaNum(p.ate) - diaNum(Date.now());
   return { fase, chave: p.ate + ':' + fase, quando: d <= 0 ? 'hoje' : d === 1 ? 'amanhã' : `em ${d} dias` };
 }
@@ -12347,7 +12353,8 @@ function renderConvite() {
   const rn = conviteRenovar();
   if (rn) {
     Object.assign(box.dataset, { tipo: 'renovar', chave: rn.chave }); box.hidden = false; sim.textContent = 'Renovar';
-    $('#apConviteTx').innerHTML = rn.fase === 'antes' ? `<b>Seu tempo de sócio acaba ${rn.quando}.</b> Quer continuar com as partidas sem limite e os extras?`
+    $('#apConviteTx').innerHTML = cartaoFalhou() ? `<b>A cobrança do seu cartão não passou.</b> ${rn.fase === 'antes' ? `Seu tempo de sócio acaba ${rn.quando}` : 'Seu tempo de sócio acabou'}. Renove com Pix ou outro cartão para continuar sem limite.`
+      : rn.fase === 'antes' ? `<b>Seu tempo de sócio acaba ${rn.quando}.</b> Quer continuar com as partidas sem limite e os extras?`
       : '<b>Seu tempo de sócio acabou.</b> Sentiu falta dos extras? Dá para voltar quando quiser.';
     return;
   }
@@ -12401,6 +12408,7 @@ function renderApBanner() {
   if (!pagamentosAtivos() || !profile || menorDeIdade()) t = null;
   else if (on && presenteDono()) { const g = presenteDono(); if (g.dono !== 'hoje' && g.dono !== 'vitalicio' && dias <= 2) { t = `Seu presente de sócio acaba ${quandoAcaba(p.ate)}`; s = 'Vire sócio para continuar com as partidas sem limite e os extras.'; cta = 'Ser sócio'; } }   // 17/11: presente do dono
   else if (on && presenteNatal()) { if (dias <= 2) { t = `Seu presente de Natal acaba ${quandoAcaba(p.ate)}`; s = 'Vire sócio para continuar com as partidas sem limite e os extras.'; cta = 'Ser sócio'; } }   // 21/12
+  else if (on && cartaoFalhou()) { t = 'A cobrança do cartão não passou'; s = `Seu plano acaba ${quandoAcaba(p.ate)}. Renove com Pix ou outro cartão.`; cta = 'Renovar'; }   // 23/12
   else if (on) { if (dias <= RENOVA_DIAS && !p.renova) { t = `Seu plano de sócio acaba ${quandoAcaba(p.ate)}`; s = 'Renove para manter as partidas sem limite e os extras.'; cta = 'Renovar'; } }
   else if (souDoador()) { t = 'Volte a ser sócio'; s = emPromocao() ? `Promoção até ${PROMO_DIA}: ${brl(precoDe('apm').valor)} por mês nos 3 primeiros meses.` : 'Partidas sem limite, ranking completo e todas as mesas.'; }
   else { t = 'Seja Sócio da Calçada'; s = emPromocao() ? `Promoção até ${PROMO_DIA}: ${brl(precoDe('apm').valor)} por mês nos 3 primeiros meses.` : 'Partidas sem limite, ranking completo e todas as mesas.'; }
@@ -17892,7 +17900,7 @@ function abrirCodigoSocio() {
   track('mais-codigo-ver');
   openSheet('codigo', `<p class="eyebrow">Sócio da Calçada${d.numero ? ` · nº ${d.numero}` : ''}</p><h2 id="sheetTitle">Seu código de sócio</h2>
     <div class="carta-cod"><b>${esc(cod)}</b><button type="button" class="linkbtn" id="codCopiar">Copiar</button></div>
-    <p class="note">Sócio até ${dataBR(p.ate)}${p.renova ? ' (renova sozinho no cartão)' : ''}.</p>
+    <p class="note">Sócio até ${dataBR(p.ate)}${renovaSozinho() ? ' (renova sozinho no cartão)' : ''}.</p>
     <p><b>Trocou de celular ou quer jogar no computador?</b> Abra o Dominó Manauara lá, toque em <b>Mais › Já sou sócio em outro aparelho</b> e digite este código. O plano passa para o aparelho novo.</p>
     <p class="note">O plano vale em um aparelho por vez. Guarde o código (um print da tela já serve) e não passe para ninguém.</p>
     <button type="button" class="primary" id="codOk" style="width:100%">Pronto</button>`);
@@ -20258,7 +20266,7 @@ function cartaApoiador(forcar) {
       <li>${CHECK}<span><b>Sua cara no jogo:</b> a sua foto no lugar do avatar, o selo ★, os avatares exclusivos, todas as mesas de Manaus, e a mesa e a pedra do seu jeito, nas cores que você escolher</span></li>
       <li>${CHECK}<span><b>Tudo vai com você</b> se trocar de celular: o plano, a foto, a Turma, o ranking e o progresso</span></li>
     </ul>
-    ${p.renova ? '<p>Seu plano renova sozinho no cartão. Para parar, toque em "Cancelar a renovação" na tela do Sócio da Calçada.</p>' : ''}
+    ${renovaSozinho() ? '<p>Seu plano renova sozinho no cartão. Para parar, toque em "Cancelar a renovação" na tela do Sócio da Calçada.</p>' : ''}
     ${cartaPasse && p.ate ? `<p><b>Seu ${cartaPasse === 'apq' ? 'Passe quinzenal' : 'Passe da semana'} vale até ${esc(dataBR(p.ate))}.</b> Gostou? Para continuar depois, é só virar sócio.</p>` : ''}
     ${!p.renova ? avisoPlanoHTML(cartaPasse ? null : p.ate) : ''}
     ${cod ? '<p><b>Joga em outro lugar?</b> No app instalado, em outro navegador ou em outro celular, toque em <b>Mais › Já sou sócio em outro aparelho</b> e use o seu código:</p>' : ''}
@@ -22453,7 +22461,7 @@ try { if ('ResizeObserver' in window && $('#boardWrap')) new ResizeObserver(en =
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && screen === 'game' && G) requestAnimationFrame(() => { try { renderBoard(); } catch (e) {} }); });
 
 // ---- Começo ----
-const APP_BUILD = '3.63.76-35bf2672';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
+const APP_BUILD = '3.63.77-ff43c10e';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') saveGame(); });
 window.addEventListener('pagehide', saveGame);
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
@@ -25295,7 +25303,7 @@ renderApBanner = function () {
     if (a && b) {
       b.hidden = false;
       $('#apBannerT').textContent = `Seu plano de sócio acabou ${a.quando}`;
-      $('#apBannerS').textContent = 'Renove para voltar às partidas sem limite, ao ranking completo e aos extras.';
+      $('#apBannerS').textContent = cartaoFalhou() ? 'A cobrança do cartão não passou. Renove com Pix ou outro cartão.' : 'Renove para voltar às partidas sem limite, ao ranking completo e aos extras.';
       $('#apBannerCta').textContent = 'Renovar';
     }
   } catch (e) {}
@@ -25306,27 +25314,29 @@ renderApBanner = function () {
 const RENOVA_ANTES_KEY = 'dmz-renova-antes';
 function planoAcabando() {
   if (!pagamentosAtivos() || !profile || menorDeIdade() || !temPlano() || renovaSozinho()) return null;
-  const p = planoLocal(); if (!p || !p.ate || p.renova || presenteDono() || presenteNatal()) return null;
+  const p = planoLocal(); if (!p || !p.ate || presenteDono() || presenteNatal()) return null;
   const d = diaNum(p.ate) - diaNum(Date.now()); if (d < 0 || d > 3) return null;
   return { p, antes: true, chave: p.ate + (d <= 1 ? ':fim' : ':3'), quando: d === 0 ? 'hoje' : d === 1 ? 'amanhã' : `em ${d} dias` };
 }
 function renovaFimFolha() {
   const a = planoAcabou(7) || planoAcabando();
   if (!a || screen !== 'home' || sheetKind != null) return;
-  if (a.antes ? store.get(RENOVA_ANTES_KEY) === a.chave : store.get(RENOVA_FIM_KEY) === String(a.p.ate)) return;
+  const cf = cartaoFalhou(), chFim = a.p.ate + (cf ? ':cartao' : ''); if (cf && a.antes) a.chave += ':cartao';   // 23/12: a cobrança do cartão não passou
+  if (a.antes ? store.get(RENOVA_ANTES_KEY) === a.chave : store.get(RENOVA_FIM_KEY) === chFim) return;
   if (a.antes && Date.now() - janelaAutoEm < 60000) return;   // uma janela automática por vez
   if (!janelaPode('direta')) return;
-  if (a.antes) { store.set(RENOVA_ANTES_KEY, a.chave); janelaAutoEm = Date.now(); } else store.set(RENOVA_FIM_KEY, String(a.p.ate));
-  track(a.antes ? 'renova-antes-folha' : 'renova-fim-folha');
+  if (a.antes) { store.set(RENOVA_ANTES_KEY, a.chave); janelaAutoEm = Date.now(); } else store.set(RENOVA_FIM_KEY, chFim);
+  track(cf ? 'renova-cartao-folha' : a.antes ? 'renova-antes-folha' : 'renova-fim-folha');
   // o 1 ano em destaque (quanto sai por mês e quanto economiza), os 3 meses e o 1 mês, com o preço de cada pessoa
   const nome = profile && profile.name ? ', ' + esc(profile.name) : '';
   const so = a.p.socio && a.p.socio.numero ? a.p.socio : null;
   const u1 = precoDe('ap1'), u3 = precoDe('ap3u'), u12 = precoDe('ap12u');
   const eco = Math.round((12 * u1.valor - u12.valor) * 100) / 100, rs = v => brl(v).replace(' ', '&nbsp;');   // o R$ não quebra longe do número
   openSheet('info', `<p class="eyebrow">${so ? `Sócio nº ${so.numero}${so.desde ? ' · desde ' + esc(mesAno(so.desde)) : ''}` : 'Sócio da Calçada'}</p>
-    <h2 id="sheetTitle">${a.antes ? `Seu plano acaba ${a.quando}${nome}` : `Sua cadeira de sócio tá guardada${nome}`}</h2>
-    <p>${a.antes ? 'Renovando agora, o tempo novo soma aos dias que faltam. Continue com' : `Seu plano acabou ${a.quando}. Renove e tenha`} <b>diversão garantida 24 horas por dia, 7 dias por semana</b>, sem limite, por menos que um tacacá por mês:</p>
-    <ul class="rn-lista">
+    <h2 id="sheetTitle">${cf ? 'A cobrança do seu cartão não passou' : a.antes ? `Seu plano acaba ${a.quando}${nome}` : `Sua cadeira de sócio tá guardada${nome}`}</h2>
+    ${cf ? `<p>A renovação de ${diaCobr(cf)}${cf.valor ? ` (${rs(cf.valor)})` : ''} não passou no cartão. Seu plano de sócio ${a.antes ? `vale até ${a.quando === 'hoje' || a.quando === 'amanhã' ? a.quando + ', ' : ''}${dataBR(a.p.ate).slice(0, 5)}` : `acabou ${a.quando}`}.</p>
+    <p>Para continuar jogando sem limite, renove com Pix ou outro cartão:</p>` : `<p>${a.antes ? 'Renovando agora, o tempo novo soma aos dias que faltam. Continue com' : `Seu plano acabou ${a.quando}. Renove e tenha`} <b>diversão garantida 24 horas por dia, 7 dias por semana</b>, sem limite, por menos que um tacacá por mês:</p>`}
+    <ul class="rn-lista"${cf ? ' hidden' : ''}>
       <li>Partidas sem limite na mesa rápida, com os amigos e no offline</li>
       <li>Ranking completo e a chance de ser o Rei da Calçada</li>
       <li>Foto na mesa, selo ★, avatares exclusivos e todas as mesas e pedras</li>
@@ -25337,12 +25347,13 @@ function renovaFimFolha() {
       <button type="button" class="mn-op rn-op" role="radio" data-p="ap1"><b>1 mês · ${rs(u1.valor)}</b><span>${rs(u1.valor)} por mês</span></button>
     </div>
     <button type="button" class="primary" id="rnFimSim" style="width:100%;margin-top:14px"></button>
-    <p class="note rn-nota">No Pix ou no cartão, sem renovar sozinho.${so ? ' Seu número de sócio continua o mesmo.' : ''}</p>
+    <p class="note rn-nota"${cf ? ' style="margin-top:16px"' : ''}>${cf ? 'A renovação no cartão antigo continua ligada: se a próxima cobrança passar, o tempo soma.' : `No Pix ou no cartão, sem renovar sozinho.${so ? ' Seu número de sócio continua o mesmo.' : ''}`}</p>
+    ${cf ? '<button type="button" class="linkbtn" id="rnCartaoParar" style="width:100%;margin-top:4px">Desligar a renovação no cartão</button>' : ''}
     <button type="button" class="linkbtn" id="rnFimNao" style="width:100%;margin-top:4px">Agora não</button>`);
   // 02/12 (dono: "deixe os botões dos planos do mesmo tamanho e que assuma a cor conforme o usuário clicar"): os três do
   // mesmo tamanho; o escolhido fica colorido (começa no 1 ano) e o botão de baixo renova com ele
   const valorDe = { ap12u: u12.valor, ap3u: u3.valor, ap1: u1.valor };
-  let sel = 'ap12u';
+  let sel = cf ? ({ ap3: 'ap3u', ap12: 'ap12u' }[a.p.renova.produto] || 'ap1') : 'ap12u';   // 23/12: no cartão recusado, o mesmo período que a pessoa já tinha
   const marcar = k => {
     sel = k;
     $$('.rn-op').forEach(bt => { const on = bt.dataset.p === k; bt.classList.toggle('primary', on); bt.classList.toggle('secondary', !on); bt.setAttribute('aria-checked', String(on)); });
@@ -25352,6 +25363,7 @@ function renovaFimFolha() {
   $$('.rn-op').forEach(bt => bt.addEventListener('click', e => { marcar(e.currentTarget.dataset.p); track((a.antes ? 'renova-antes' : 'renova-fim') + '-escolheu-' + sel); }));
   $('#rnFimSim').addEventListener('click', e => { track((a.antes ? 'renova-antes-' : 'renova-fim-') + sel); store.set('dmz-socio-origem', (a.antes ? 'renova-antes-' : 'renova-fim-') + sel); pagarProduto(sel, e.currentTarget); });
   $('#rnFimNao').addEventListener('click', closeSheet);
+  if ($('#rnCartaoParar')) $('#rnCartaoParar').addEventListener('click', () => { track('renova-cartao-parar'); cancelarRenovacao(); });
 }
 const renderHomeRenovaFim = renderHome;
 renderHome = function () {

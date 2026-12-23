@@ -2,7 +2,7 @@
 // Caixa de mensagens "Fale com a gente", lembretes para jogar (Web Push), painel do dono e mesa online por convite.
 import { enviarPush } from './webpush.js';
 import { Mesa, chavePessoa, outraMesaDe, liberarEm } from './mesa.js';
-import { pagar, pedido, plano, trazerPlano, irmaoVer, irmaoTrazer, webhook, donoPagamentos, donoDevolver, donoAssinaturas, auditarAssinaturas, manterChaveAsaas, donoCortesia, donoPresenteBuscar, donoPresentear, donoPresenteTirar, guardarProgresso, verProgresso, donoApoiadores, cancelarAssinatura, precos, reajustesPendentes, contaDe, novoCodigo } from './pagamentos.js';
+import { pagar, pedido, plano, trazerPlano, irmaoVer, irmaoTrazer, webhook, donoPagamentos, donoDevolver, donoAssinaturas, auditarAssinaturas, cobrancaFalhou, manterChaveAsaas, donoCortesia, donoPresenteBuscar, donoPresentear, donoPresenteTirar, guardarProgresso, verProgresso, donoApoiadores, cancelarAssinatura, precos, reajustesPendentes, contaDe, novoCodigo } from './pagamentos.js';
 import { natal, avisosNatal, publicoNatal, donoNatal, donoNatalPausar, PRESENTE_SQL } from './natal.js';   // 21/12: presente de fim de ano
 import { atuais, imagem, contar, donoLista, donoImagem, donoSalvar, donoApagar } from './patrocinadores.js';
 import { avisarDono } from './pessoa.js';
@@ -575,6 +575,18 @@ async function lembretesPlano(env) {
   const lista = results || [];
   for (const s of lista) await env.DB.prepare('INSERT OR IGNORE INTO lembretes_plano (aparelho, ate, enviado_em) VALUES (?, ?, ?)').bind(s.aparelho, s.ate, agora).run();
   const r1 = await mandarPara(lista, s => ({ titulo: 'Seu tempo de sócio está acabando', texto: `Ele vale até ${diaMes(s.ate)}. Toque para continuar com as partidas sem limite e os extras.`, url: '/?apoio=renovar' }), env);
+  // 23/12 (dono): quem renova no cartão e a cobrança não passou: um aviso por vencimento (de 3 dias antes a 3 dias depois)
+  let rc = { ok: 0, falhas: 0 };
+  try {
+    const { results: ct } = await env.DB.prepare(`SELECT a.id, a.endpoint, a.p256dh, a.auth, p.aparelho, p.ate, u.alertas FROM planos p
+      JOIN avisos_id i ON i.aparelho = p.aparelho JOIN avisos a ON a.endpoint = i.endpoint
+      JOIN assinaturas s ON s.aparelho = p.aparelho AND s.status = 'ativa' JOIN assinaturas_auditoria u ON u.pedido = s.pedido
+      WHERE p.ate BETWEEN ? AND ? AND u.alertas LIKE '%"vencida"%' AND NOT EXISTS (SELECT 1 FROM lembretes_plano l WHERE l.aparelho = p.aparelho AND l.ate = p.ate)
+      ORDER BY p.ate LIMIT 8`).bind(agora - 3 * DIA, agora + 3 * DIA).all();
+    const lc = (ct || []).filter(s => cobrancaFalhou(s.alertas, s.ate));
+    for (const s of lc) await env.DB.prepare('INSERT OR IGNORE INTO lembretes_plano (aparelho, ate, enviado_em) VALUES (?, ?, ?)').bind(s.aparelho, s.ate, agora).run();
+    rc = await mandarPara(lc, s => ({ titulo: 'A cobrança do cartão não passou', texto: `Seu plano de sócio ${s.ate > agora ? 'vale até' : 'acabou em'} ${diaMes(s.ate)}. Toque para renovar com Pix ou outro cartão.`, url: '/?apoio=renovar' }), env);
+  } catch (e) {}
   // 3.38: no dia em que acaba (nas últimas 24 horas), mais um aviso, também um por vencimento
   const { results: fim } = await env.DB.prepare(`SELECT a.id, a.endpoint, a.p256dh, a.auth, p.aparelho, p.ate FROM planos p
     JOIN avisos_id i ON i.aparelho = p.aparelho JOIN avisos a ON a.endpoint = i.endpoint
@@ -586,7 +598,7 @@ async function lembretesPlano(env) {
   const lf = fim || [];
   for (const s of lf) await env.DB.prepare('INSERT OR IGNORE INTO lembretes_plano_fim (aparelho, ate, enviado_em) VALUES (?, ?, ?)').bind(s.aparelho, s.ate, agora).run();
   const r2 = await mandarPara(lf, () => ({ titulo: 'Seu tempo de sócio acabou', texto: 'Renove para voltar às partidas sem limite, ao ranking completo e aos extras de sócio. A tradição agradece.', url: '/?apoio=renovar' }), env);
-  return { ok: r1.ok + r2.ok, falhas: r1.falhas + r2.falhas, fim: r2.ok };
+  return { ok: r1.ok + r2.ok + rc.ok, falhas: r1.falhas + r2.falhas + rc.falhas, fim: r2.ok, cartao: rc.ok };
 }
 // 10/11 (pedido do dono: tudo automático): avisos da Sexta da Calçada, da Copa dos Sócios e do tempo de casa. O copa.js
 // diz o que sai em cada hora e para quem; aqui cada aviso sai uma vez por inscrição (avisos_ev), mesmo que outro aviso
