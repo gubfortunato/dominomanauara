@@ -55,7 +55,8 @@ export async function vapid(endpoint, privJwk, pubB64u, assunto) {
 }
 
 // Manda uma notificação. Devolve o código HTTP do servidor de push (201 = entregue; 404/410 = inscrição morta).
-export async function enviarPush(sub, mensagem, env) {
+// op: { ttl, urgencia } para o aviso que só serve agora (23/12: o chamado para a mesa vale 10 minutos)
+export async function enviarPush(sub, mensagem, env, op) {
   const privJwk = JSON.parse(env.VAPID_PRIVATE_JWK);
   const corpo = await cifrar(JSON.stringify(mensagem), sub.p256dh, sub.auth);
   const r = await fetch(sub.endpoint, {
@@ -64,8 +65,8 @@ export async function enviarPush(sub, mensagem, env) {
       'Authorization': await vapid(sub.endpoint, privJwk, env.VAPID_PUBLIC, 'https://dominomanauara.com.br'),
       'Content-Encoding': 'aes128gcm',
       'Content-Type': 'application/octet-stream',
-      'TTL': '86400',
-      'Urgency': 'normal'
+      'TTL': String((op && op.ttl) || 86400),
+      'Urgency': (op && op.urgencia) || 'normal'
     },
     body: corpo
   });

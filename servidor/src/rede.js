@@ -96,7 +96,7 @@ export async function minha(req, env, origin, h, url) {
   const agora = Date.now(), out = { receber: !(await desligou(env, ap)), frases: FRASES, amigos: [], pedidos: [], enviados: [], chamados: [], bloqueados: [] };
   const l = await todos(env, `WITH g AS (SELECT CASE WHEN a = ?1 THEN b ELSE a END AS ap, em FROM rede_amigos WHERE a = ?1 OR b = ?1)
     SELECT g.ap, g.em, r.k, COALESCE(n.nome, r.nome) AS nome, COALESCE(n.av, r.av) AS av, r.nv, p.tela, p.modo, p.visto_em, p.nv AS pnv, j.ultimo, s.ate,
-      (SELECT 1 FROM rede_off o WHERE o.aparelho = g.ap) AS off
+      (SELECT 1 FROM rede_off o WHERE o.aparelho = g.ap) AS off, EXISTS (SELECT 1 FROM avisos_id i JOIN avisos v ON v.endpoint = i.endpoint WHERE i.aparelho = g.ap) AS avisa
     FROM g JOIN rede_gente r ON r.aparelho = g.ap LEFT JOIN jogadores_nome n ON n.aparelho = g.ap LEFT JOIN presenca p ON p.aparelho = g.ap
       LEFT JOIN jogadores j ON j.aparelho = g.ap LEFT JOIN planos s ON s.aparelho = g.ap
     WHERE NOT EXISTS (SELECT 1 FROM bloqueios x WHERE x.aparelho = g.ap) LIMIT 300`, ap);
@@ -109,7 +109,7 @@ export async function minha(req, env, origin, h, url) {
   const base = x => ({ k: x.k, nome: nomeSeguro(x.nome), av: x.av || null, foto: fts.get(x.ap) || null });
   for (const x of l) {
     const on = !x.off && x.visto_em > agora - REDE.online;
-    out.amigos.push(Object.assign(base(x), { nv: x.pnv || x.nv || 1, socio: x.ate > agora, on, onde: on ? ondeEsta(x) : null, ultimo: x.off ? null : x.ultimo || null, desde: x.em }));
+    out.amigos.push(Object.assign(base(x), { nv: x.pnv || x.nv || 1, socio: x.ate > agora, on, onde: on ? ondeEsta(x) : null, ultimo: x.off ? null : x.ultimo || null, avisa: !!x.avisa && !x.off, desde: x.em }));
   }
   out.amigos.sort((x, y) => (y.on - x.on) || (y.ultimo || 0) - (x.ultimo || 0));
   for (const x of ped) { const e = await encontroDe(env, ap, x.ap); out.pedidos.push(Object.assign(base(x), { nv: x.nv || 1, socio: x.ate > agora, partidas: (e && e.total) || 0 })); }
@@ -294,7 +294,7 @@ export async function chamar(req, env, origin, h) {
   const id = r && r.meta && r.meta.last_row_id, eu = await meuNome(env, ap);
   await contar(env, recado ? 'recado' : 'chamado');
   let avisos = 0;
-  try { avisos = await pushPara(env, alvo, 'rede-ch:' + id, recado ? { titulo: `${eu} mandou um recado`, texto: FRASES[frase], url: '/?abrir=rede' } : { titulo: `${eu} te chamou para a mesa`, texto: 'A mesa está aberta esperando você. Toque para entrar.', url: '/?abrir=rede' }); } catch (e) {}
+  try { avisos = await pushPara(env, alvo, 'rede-ch:' + id, recado ? { titulo: `${eu} mandou um recado`, texto: FRASES[frase], url: '/?abrir=rede' } : { titulo: `${eu} te chamou para a mesa`, texto: 'A mesa está aberta esperando você. Toque para entrar.', url: '/?abrir=rede&ver=mesa' }, recado ? undefined : { ttl: REDE.chamadoVale / 1000, urgencia: 'high' }); } catch (e) {}
   const p = await um(env, 'SELECT visto_em FROM presenca WHERE aparelho = ?', alvo);
   return h.json({ ok: true, id, vence: recado ? null : agora + REDE.chamadoVale, on: !!(p && p.visto_em > agora - REDE.online), avisos }, 201, origin);
 }

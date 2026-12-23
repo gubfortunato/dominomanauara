@@ -498,7 +498,7 @@ async function temMenor(env, codigo) {
 }
 export async function ehMenor(env, ap) { try { const r = await env.DB.prepare('SELECT menor FROM presenca WHERE aparelho = ?').bind(ap).first(); return !!(r && r.menor); } catch (e) { return false; } }
 // um aviso no celular para um aparelho (uma vez por chave)
-export async function pushPara(env, ap, chave, msg) {
+export async function pushPara(env, ap, chave, msg, op) {
   if (!env.VAPID_PRIVATE_JWK || !env.VAPID_PUBLIC || !idOk(ap)) return 0;
   const agora = Date.now();
   let lista = [];
@@ -506,7 +506,7 @@ export async function pushPara(env, ap, chave, msg) {
   let ok = 0;
   for (const s of lista) {
     try { await env.DB.prepare('INSERT OR IGNORE INTO avisos_ev (aviso, chave, em) VALUES (?, ?, ?)').bind(s.id, chave, agora).run(); } catch (e) {}
-    let r = 0; try { r = await enviarPush(s, msg, env); } catch (e) {}
+    let r = 0; try { r = await enviarPush(s, msg, env, op); } catch (e) {}
     if (r === 404 || r === 410) { try { await env.DB.prepare('DELETE FROM avisos WHERE id = ?').bind(s.id).run(); await env.DB.prepare('DELETE FROM avisos_id WHERE endpoint = ?').bind(s.endpoint).run(); } catch (e) {} }
     if (r >= 200 && r < 300) { ok++; try { await env.DB.prepare('UPDATE avisos SET ultimo_envio = ?, envios = envios + 1 WHERE id = ?').bind(agora, s.id).run(); } catch (e) {} }
   }
