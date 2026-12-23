@@ -3094,6 +3094,9 @@ body.com-abas #profileBack{display:none}
 /* Calçada */
 #calcCorpo .vivo{padding:0;border:0;background:none;gap:12px}
 #calcCorpo .vivo-lista{gap:12px}
+/* 22/12 (dono): o título da lista de mesas */
+#calcCorpo .vivo-tit{margin:12px 0 -2px;font-family:var(--font-display);font-weight:400;font-size:22px;line-height:1.15;color:var(--fg)}
+#calcCorpo .vivo-tit[hidden]{display:none}
 /* 22/12 (dono: "deixar um pouco mais destacado"): os números do dia grandes, em colunas */
 #calcCorpo .vivo-hoje{padding:14px 10px 14px;border-radius:16px;background:var(--bg-2);border:0;box-shadow:0 0 0 1.5px color-mix(in srgb,var(--nos) 55%,transparent),0 8px 20px -10px rgba(0,0,0,.35)}
 #calcCorpo .vivo-hoje > span{display:block;margin:0 4px 10px;text-align:center;font-size:12.5px;color:var(--muted)}
@@ -6711,6 +6714,7 @@ const TURMA = 'a turma do bairro';
 // ---- Versões ----
 // A cada publicação: acrescente a nova versão no topo. O build usa este número e o celular de todo mundo se atualiza sozinho.
 const NOVIDADES = [
+  { v: '3.63.67', data: '22/12/2026', itens: ['Calçada: título "Mesas abertas" em cima da lista de mesas.'] },
   { v: '3.63.66', data: '22/12/2026', itens: ['Reagir: frase nova, "Né mentira não".'] },
   { v: '3.63.65', data: '22/12/2026', itens: ['Mesa nos eventos: o relógio do Intervalo, o carimbo da Segunda e as pedras da Quinta agora têm lugar e tamanho fixos ao lado do placar. Antes, mudavam de lugar ou sumiam conforme os pontos.'] },
   { v: '3.63.64', data: '22/12/2026', itens: ['Calçada: "Hoje no Dominó Manauara" com mais destaque, os números grandes em três colunas.', 'Calçada: o título do Intervalo da Facul e o do Happy Hour na mesma altura dos outros eventos.'] },
@@ -17210,7 +17214,7 @@ function vivoDesenha() {
   try { calcCabSexta(); } catch (e) {}   // 11/11: a Sexta da Calçada começa (ou acaba) com a aba aberta
   const box = $('#vivoLista'); if (!box) return;
   try { const dv = $('#calcDcVivo'), h = desafioAgora().aberto ? dcAoVivo() : ''; if (dv) { dv.hidden = !h; if (dv.dataset.h !== h) { dv.dataset.h = h; dv.innerHTML = h; } dcVvCaber(dv); } } catch (e) {}   // 17/11; 08/12: nomes compridos cabem
-  const pe = $('#vivoPe');
+  const pe = $('#vivoPe'), tt = $('#vivoTit'); if (tt) tt.hidden = !VIVO.mesas.length;
   if (!VIVO.mesas.length) {
     box.innerHTML = `<div class="vivo-vazio"><b>${vivoDetalhes() ? 'Nenhuma mesa online em jogo agora.' : 'Ninguém na mesa rápida agora.'}</b><span>Abra uma: a turma do bairro completa a mesa enquanto o pessoal chega.</span></div>`;
     if (pe) pe.hidden = true;
@@ -17348,6 +17352,7 @@ function entrarAoVivo(codigo) {
     <div class="calc-dcvivo" id="calcDcVivo" hidden></div>
     <button type="button" class="vivo-ver" id="vivoVer" hidden>Ver como os jogadores veem</button>
     <div class="vivo-hoje" id="vivoHoje" hidden></div>
+    <h3 class="vivo-tit" id="vivoTit" hidden>Mesas abertas</h3>
     <div class="vivo-lista" id="vivoLista" aria-live="polite"></div>
     <div class="vivo-pres" id="vivoPres" hidden></div></section>`);
   vivoDesenha();
@@ -22394,7 +22399,7 @@ try { if ('ResizeObserver' in window && $('#boardWrap')) new ResizeObserver(en =
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && screen === 'game' && G) requestAnimationFrame(() => { try { renderBoard(); } catch (e) {} }); });
 
 // ---- Começo ----
-const APP_BUILD = '3.63.66-ce535487';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
+const APP_BUILD = '3.63.67-eae8984c';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') saveGame(); });
 window.addEventListener('pagehide', saveGame);
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
