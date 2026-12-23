@@ -1,6 +1,6 @@
 // Dominó Manauara: guarda o jogo no celular para abrir rápido e funcionar sem internet.
 // Ao publicar uma versão nova, troque o número abaixo para os celulares baixarem tudo de novo.
-const CACHE = 'dominomanauara-3.63.78-cba0e1dd';
+const CACHE = 'dominomanauara-3.63.79-01168a87';
 const FILES = [
   './',
   './index.html',
@@ -222,6 +222,8 @@ self.addEventListener('fetch', e => {
     e.respondWith((async () => {
       const cached = await caches.match(req, { ignoreSearch: true }) || await caches.match('./index.html');
       // 'no-cache': sempre confere com o servidor se a página mudou (rápido quando não mudou)
+      // 23/12: o app pediu esta versão (?v=) e ela já está guardada inteira aqui: abre na hora, sem esperar a internet
+      if (CACHE === 'dominomanauara-' + new URL(req.url).searchParams.get('v')) { const nova = await (await caches.open(CACHE)).match('./index.html'); if (nova) return nova; }
       const net = fetch(req.url, { cache: 'no-cache', credentials: 'same-origin' }).then(res => putInCache(req, res));
       if (!cached) return net;
       net.catch(() => {});

@@ -1819,6 +1819,7 @@ html[data-theme="dark"] .sala-dupla{background:linear-gradient(180deg,#2f9a9f,#1
 /* com uma folha aberta, o que se mexe atrás dela (neve, pisca-pisca, bolinhas pulsando) para: ninguém vê e o celular
    não gasta desenhando de novo a cada quadro enquanto a folha rola */
 html.folha #neve{display:none}
+html.trocando body{pointer-events:none}   /* 23/12: a página nova está entrando */
 html.folha .screen,html.folha .screen *,html.folha .abas,html.folha .abas *,html.folha .abas *::after,html.folha .screen *::after{animation-play-state:paused!important}
 .dc-pts{display:grid;justify-items:end;line-height:1.05}
 .dc-pts b{font-size:20px;font-weight:800}
@@ -6737,6 +6738,7 @@ const TURMA = 'a turma do bairro';
 // ---- Versões ----
 // A cada publicação: acrescente a nova versão no topo. O build usa este número e o celular de todo mundo se atualiza sozinho.
 const NOVIDADES = [
+  { v: '3.63.79', data: '23/12/2026', itens: ['O jogo se atualiza sozinho com ele aberto: procura versão nova a cada 2 minutos e troca quando a pessoa muda de aba, sai da mesa ou fica parada, voltando para o mesmo lugar'] },
   { v: '3.63.78', data: '23/12/2026', itens: ['O Jogar agora da Calçada e o Jogar do Início têm desenho novo, com as pedras brancas do jogo', 'Avisos do jogo: depois da primeira partida, uma janela explica o que o jogo avisa e deixa ligar com um toque. Dá para desligar no Perfil', 'Calçada: mais espaço entre os números do dia e as mesas'] },
   { v: '3.63.77', data: '23/12/2026', itens: ['Sócio que renova no cartão: quando a cobrança não passa, o jogo avisa, mostra até quando o plano vale e deixa renovar com Pix ou outro cartão', 'Quem já está com o plano vencido também consegue desligar a renovação no cartão'] },
   { v: '3.63.76', data: '23/12/2026', itens: ['Calçada: um pontinho verde pulsando antes de "Mesas abertas"'] },
@@ -13003,10 +13005,12 @@ function recarregar(destino) {
   try { if (profile) sessionStorage.setItem('dmz-voltar', JSON.stringify({ tela: ir, t: Date.now() })); } catch (e) {}
   location.reload();   // 3.26: sem apagar a tela (a página atual continua aparecendo até a nova estar pronta)
 }
+let VOLTAR = null;
 function telaInicial() {
   let v = null;
   try { v = JSON.parse(sessionStorage.getItem('dmz-voltar') || 'null'); sessionStorage.removeItem('dmz-voltar'); } catch (e) {}
   if (!v || !profile || Date.now() - v.t > 60000) return 'who';
+  VOLTAR = v;   // 23/12: a aba e o ponto da tela voltam no fim do carregamento
   return ['apoio', 'anuncie', 'fale', 'dono', 'patro'].includes(v.tela) ? v.tela : 'home';
 }
 
@@ -22501,7 +22505,7 @@ try { if ('ResizeObserver' in window && $('#boardWrap')) new ResizeObserver(en =
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && screen === 'game' && G) requestAnimationFrame(() => { try { renderBoard(); } catch (e) {} }); });
 
 // ---- Começo ----
-const APP_BUILD = '3.63.78-cba0e1dd';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
+const APP_BUILD = '3.63.79-01168a87';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') saveGame(); });
 window.addEventListener('pagehide', saveGame);
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
@@ -22516,6 +22520,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
         if (document.visibilityState === 'visible' && Date.now() - lastCheck > 15 * 1000) check();
       });
       setInterval(check, 10 * 60 * 1000);
+      setInterval(() => { if (document.visibilityState === 'visible' && navigator.onLine !== false) conferirVersao(); }, 2 * 60 * 1000);   // 23/12: o versao.txt (20 letras) a cada 2 minutos
       setTimeout(conferirVersao, 3000);
     }).catch(() => {});
   });
@@ -22553,20 +22558,41 @@ addEventListener('pointerdown', () => { mexeuDesdeVolta = true; }, { capture: tr
 ['pointerdown', 'keydown', 'wheel', 'touchmove'].forEach(ev => addEventListener(ev, () => { ultimoToque = Date.now(); }, { capture: true, passive: true }));
 // 3.26.3: sem nenhum toque — sem o botão "Atualizar". Parado 8 s no início (ou na entrada, ou em Apoie o jogo), a
 // versão nova entra sozinha; na partida, na sala, no perfil ou com janela aberta, espera; e ao sair do app, entra também.
-const TELAS_ATUALIZA = ['home', 'who', 'apoio'];
+// 23/12 (dono: "atualizar sempre automaticamente, sem fechar e abrir"): também na Calçada, no Ranking e no Mais, voltando para a mesma
+// aba, no mesmo ponto da tela; e na hora em que a pessoa troca de aba ou sai da mesa (veja trocarNaPassagem)
+const TELAS_ABA = ['home', 'calcada', 'ranking', 'mais'], TELAS_ATUALIZA = ['home', 'who', 'apoio', 'calcada', 'ranking', 'mais'];
 // nunca com algo digitado e ainda não salvo na tela (um apelido pela metade, por exemplo)
 const temDigitado = () => [...document.querySelectorAll('input:not([type=hidden]):not([type=checkbox]):not([type=radio]):not([type=range]), textarea')]
   .some(el => el.offsetParent !== null && el.value && el.value !== el.defaultValue);
 setInterval(() => {
   if (!novaVersao || recarregando || tentativasVersao(novaVersao) >= 2) return;
   if (document.visibilityState !== 'visible' || !livreParaAtualizar() || !TELAS_ATUALIZA.includes(screen) || temDigitado()) return;
-  if (Date.now() - ultimoToque < 8000) return;
-  toast(textoAtualizando());
+  if (Date.now() - ultimoToque < (screen === 'home' || screen === 'who' || screen === 'apoio' ? 8000 : 25000) || naMesaOnline()) return;
+  avisarAtualizando();
   const marca = ultimoToque;
   setTimeout(() => { if (ultimoToque === marca && livreParaAtualizar() && TELAS_ATUALIZA.includes(screen) && !temDigitado()) recarregarNovo(); }, 1200);
 }, 3000);
-function textoAtualizando() { return souAdmin() && novaVersao ? `Atualizando para a versão ${novaVersao.split('-')[0]}…` : 'Atualizando o jogo…'; }
+function avisarAtualizando() { if (souAdmin() && novaVersao) toast(`Atualizando para a versão ${novaVersao.split('-')[0]}…`); }   // 23/12: só o administrador vê
 function livreParaAtualizar() { return !(screen === 'game' || screen === 'sala' || screen === 'profile' || sheetKind); }
+const naMesaOnline = () => { try { return !!ON.ativo; } catch (e) { return false; } };
+// a versão nova já está guardada inteira no aparelho (o service worker dela assumiu): a troca é imediata, sem esperar a internet
+let versaoPronta = null, preparando = false;
+async function prepararVersao() {
+  if (preparando || !novaVersao || versaoPronta === novaVersao) return;
+  preparando = true; const v = novaVersao;
+  try { if (await esperarSwNovo(v, 100000)) versaoPronta = v; } catch (e) {}
+  preparando = false;
+}
+// trocou de aba ou saiu da mesa com a versão nova pronta: a aba aparece e a página nova entra nela, sem recado
+function trocarNaPassagem(de, para) {
+  if (!versaoPronta || versaoPronta !== novaVersao || recarregando || de === para || !TELAS_ABA.includes(para) || tentativasVersao(novaVersao) >= 2) return;
+  const marca = ultimoToque;
+  setTimeout(() => {
+    if (screen !== para || ultimoToque !== marca || recarregando || document.visibilityState !== 'visible' || !livreParaAtualizar() || temDigitado() || naMesaOnline()) return;
+    document.documentElement.classList.add('trocando'); setTimeout(() => document.documentElement.classList.remove('trocando'), 5000);   // um toque nesse meio segundo não se perde numa página que está saindo
+    recarregarNovo();
+  }, 450);
+}
 function avisoVersaoNova() {}   // 3.26.3: sem botão — a versão nova entra sozinha (veja acima)
 async function conferirVersao() {
   if (APP_BUILD.startsWith('__') || !('fetch' in window)) return;
@@ -22576,7 +22602,7 @@ async function conferirVersao() {
     const v = (await r.text()).trim();
     if (!/^[\w.-]{3,40}$/.test(v) || v === APP_BUILD) return;
     if (novaVersao !== v) { try { swReg && swReg.update(); } catch (e) {} }   // já começa a baixar a versão nova
-    novaVersao = v;
+    novaVersao = v; prepararVersao();
     atualizarQuandoLivre();
   } catch (e) {}
 }
@@ -22591,7 +22617,7 @@ function atualizarQuandoLivre() {
   window.__reloadWhenFree = true;   // entra sozinha quando sair do app
   const logoAoAbrir = (!mexeu && Date.now() - abriuEm < 15000) || (!mexeuDesdeVolta && Date.now() - voltouEm < 15000);
   if (logoAoAbrir && livreParaAtualizar() && document.visibilityState === 'visible') {
-    toast(textoAtualizando());
+    avisarAtualizando();
     setTimeout(() => { if ((!mexeu || !mexeuDesdeVolta) && livreParaAtualizar()) recarregarNovo(); else avisoVersaoNova(); }, 900);
     return;
   }
@@ -22627,7 +22653,8 @@ async function recarregarNovo(destino) {
   tentativasVersao(novaVersao, true);
   saveGame();
   const ir = destino || (screen === 'game' ? 'home' : screen);
-  try { if (profile) sessionStorage.setItem('dmz-voltar', JSON.stringify({ tela: ir, t: Date.now() })); } catch (e) {}
+  const scr = ir === screen && $('#scr' + ir[0].toUpperCase() + ir.slice(1));
+  try { if (profile) sessionStorage.setItem('dmz-voltar', JSON.stringify({ tela: ir, t: Date.now(), y: scr ? Math.round(scr.scrollTop) : 0, seg: ir === 'ranking' ? RNK.seg : null, jn: !!JN.usada })); } catch (e) {}
   const url = location.pathname + '?v=' + encodeURIComponent(novaVersao) + location.hash;   // ?v= faz o servidor mandar a página nova
   // sem apagar a tela: a página atual continua aparecendo até a nova estar pronta
   location.replace(url);
@@ -27016,6 +27043,23 @@ async function dnNatalCarregar() {
   }, 60000);
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') try { natalBuscar(); if (screen === 'home') natalFimVer(); } catch (e) {} });
   try { if (screen === 'home') renderHome(); else natalBuscar(); } catch (e) {}
+})();
+// ===== 23/12 (dono): atualizar sozinho, sem fechar e abrir. Por último, por cima de todas as camadas do show =====
+(function () {
+  const showTroca = show;
+  show = function (name) {
+    const de = screen, r = showTroca.apply(this, arguments);
+    try { if (de === 'game' && name !== 'game' && navigator.onLine !== false) conferirVersao(); trocarNaPassagem(de, screen); } catch (e) {}
+    return r;
+  };
+  // voltou de uma atualização: a mesma aba, a mesma parte do Ranking e o mesmo ponto da tela, sem repetir janela automática
+  const v = VOLTAR; if (!v || !profile) return;
+  try {
+    if (v.jn) JN.usada = true;
+    if (v.tela !== 'home' && TELAS_ABA.includes(v.tela)) { if (v.tela === 'ranking' && v.seg) { RNK.seg = v.seg; RNK.auto = false; RNK.pedido = true; if (v.seg === 'semana' || v.seg === 'mes') RK.aba = v.seg; } show(v.tela); }
+    if (v.y > 0) { const t0 = ultimoToque, el = $('#scr' + screen[0].toUpperCase() + screen.slice(1)); [60, 350, 900, 1800].forEach(ms => setTimeout(() => { if (ultimoToque === t0 && el && !el.hidden && Math.abs(el.scrollTop - v.y) > 4) el.scrollTop = v.y; }, ms)); }
+    if (v.tela === 'ranking' && v.seg) { const t1 = ultimoToque; [700, 1700, 3200].forEach(ms => setTimeout(() => { try { if (ultimoToque === t1 && screen === 'ranking' && RNK.seg !== v.seg && rnkSegs().some(x => x.id === v.seg)) { RNK.seg = v.seg; rnkAbasPintar(); } } catch (e) {} }, ms)); }   // o placar e a Copa só aparecem quando os dados chegam
+  } catch (e) {}
 })();
 </script>
 </body>
