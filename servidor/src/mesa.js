@@ -105,6 +105,7 @@ const TEMAS = ['madeira', 'garantido', 'caprichoso', 'encontro', 'feltro', 'pont
   'pupunha',   // 25/11: Pupunha
   'cachoeira', 'catedral', 'tacaca', 'sauim', 'cuias', 'alfandega', 'aruma',   // 09/12: 7 mesas novas dos sócios (ilustrações do dono)
   'palco',   // 16/12: Palco do Teatro (o Teatro Amazonas por dentro)
+  'calcadabairro', 'preguica',   // 23/12: Calçada do bairro e Bicho-preguiça (ilustrações do dono)
   'amazonas',   // 23/12: de volta (ilustração do dono, com os rios)
   'manaos',   // 23/12: Manáos (o bonde da belle époque, ilustração do dono)
   'sumauma', 'palafitas', 'anavilhanas'];   // 16/12: mais 3 mesas dos sócios (ilustrações do dono)
