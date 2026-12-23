@@ -6769,6 +6769,7 @@ const TURMA = 'a turma do bairro';
 // ---- Versões ----
 // A cada publicação: acrescente a nova versão no topo. O build usa este número e o celular de todo mundo se atualiza sozinho.
 const NOVIDADES = [
+  { v: '3.63.84', data: '23/12/2026', itens: ['Avatar com a cara de Manaus: 12 fundos novos, como o Teatro, a Ponte, a Ponta Negra e o Largo. Em Personalizar, na aba Avatar.', 'Acessórios novos para o avatar: arara-azul, tucano, sauim-de-coleira, paneiro de açaí, remo, leque, chapéu de tucumã, colar de sementes e brincos de pena.'] },
   { v: '3.63.83', data: '23/12/2026', itens: ['Agora na calçada: os desenhos de todos os eventos alinhados, na mesma altura.'] },
   { v: '3.63.82', data: '23/12/2026', itens: ['Mesa nova dos sócios: Manáos, a cidade do bonde na belle époque. Com a sua História da mesa.'] },
   { v: '3.63.81', data: '23/12/2026', itens: ['A mesa que você escolhe em Personalizar agora fica: ela não troca mais sozinha.', 'Jeito de jogar agora fica em Personalizar, na aba Jogada.', 'Ajuda e suporte refeita: respostas atualizadas e uma busca para achar rápido.', 'Ranking com título: a lista mostra a semana ou o mês que você está vendo.', 'Seu histórico e Suas estatísticas com números mais claros e corrigidos.', 'Contra a turma do bairro com cor nova na tela inicial.'] },
@@ -7401,6 +7402,33 @@ const FUNDO_SVG = { passeio: '<defs><linearGradient id="pc" x1="0" y1="0" x2="0"
 const TINTA = { nevou: '#f2df9f', loiro: '#d7a03f', ruivo: '#b4481d', azul: '#3a72e6', rosa: '#ef6aa9', roxo: '#8657d8' };
 const TINGIDO = new Set([TINTA.nevou, TINTA.azul, TINTA.rosa, TINTA.roxo, TINTA.loiro]);
 // fundo do avatar: cor lisa, desenho especial (FUNDO_SVG) ou degradê "g:#cor1:#cor2"
+// 23/12 (dono): fundos e acessórios de Manaus para o avatar (ilustrações dele no Gemini). Cada peça é um arquivo pequeno, buscado só
+// quando um avatar usa; até chegar (ou sem internet), o avatar aparece com a cor lisa e troca sozinho assim que a peça chega
+const AV_ARQ = {"f-floresta": "arte/av-f-floresta-fc716ff9.webp", "f-teatro": "arte/av-f-teatro-0aa207b4.webp", "f-ponte": "arte/av-f-ponte-3f68c022.webp", "f-pontanegra": "arte/av-f-pontanegra-85a49281.webp", "f-mercado": "arte/av-f-mercado-dcf5ee58.webp", "f-porto": "arte/av-f-porto-ac7bf74e.webp", "f-encontro": "arte/av-f-encontro-68c7611c.webp", "f-regia": "arte/av-f-regia-79e0c100.webp", "f-igapo": "arte/av-f-igapo-2d159ef9.webp", "f-flutuante": "arte/av-f-flutuante-567cb13e.webp", "f-noite": "arte/av-f-noite-c23aceff.webp", "araraazul": "arte/av-araraazul-fb2b729f.webp", "tucano": "arte/av-tucano-14025e5d.webp", "sauim": "arte/av-sauim-ccb780e4.webp", "paneiro": "arte/av-paneiro-0fd054d7.webp", "remo": "arte/av-remo-55828c36.webp", "leque": "arte/av-leque-8da5371f.webp", "chapeu": "arte/av-chapeu-f49959c4.webp", "brincoE": "arte/av-brincoE-4bd2fbc2.webp", "brincoD": "arte/av-brincoD-989ac181.webp"};
+const AV_FUNDO = {"floresta": [100, 0.0, 0.0, "#5e6240"], "teatro": [118, -15.0, -11.0, "#a78576"], "ponte": [125, -2.5, -10.5, "#353e5a"], "pontanegra": [100, 0.0, 0.0, "#b88b75"], "mercado": [110, -5.0, -1.0, "#b0947a"], "porto": [108, -4.0, -1.0, "#8a9a99"], "encontro": [116, -8.0, -2.0, "#a08b69"], "regia": [105, -2.5, -0.5, "#4d5d4a"], "igapo": [100, 0.0, 0.0, "#69725c"], "flutuante": [124, -1.0, -6.0, "#889996"], "noite": [100, 0.0, 0.0, "#24364a"]};   // largura, x, y e a cor lisa
+const AV_OBJ = {"araraazul": [61, 45, 30, 50], "tucano": [62.5, 55, 36, 36], "sauim": [61, 47, 36, 42], "paneiro": [55, 65, 31, 30], "remo": [61, 50, 35, 37], "leque": [58, 60, 30, 34]};
+const avDados = {}, avBusca = {}, avPend = new Map(); let avFaltou = 0, avVez = 0;
+function avPeca(n) {
+  if (avDados[n]) return avDados[n];
+  avFaltou++;
+  if (!avBusca[n]) avBusca[n] = fetch(AV_ARQ[n]).then(r => { if (!r.ok) throw new Error(r.status); return r.blob(); })
+    .then(b => new Promise((ok, no) => { const f = new FileReader(); f.onload = () => ok(f.result); f.onerror = no; f.readAsDataURL(b); }))
+    .then(u => { avDados[n] = 'data:image/webp;base64,' + String(u).split(',')[1]; clearTimeout(avVez); avVez = setTimeout(avRepinta, 50); })
+    .catch(() => { setTimeout(() => { delete avBusca[n]; }, 15000); });
+  return '';
+}
+function avRepinta() {   // os avatares que já estavam na tela só com a cor lisa ganham a peça
+  document.querySelectorAll('img[src^="data:image/svg"]').forEach(i => { const f = avPend.get(i.getAttribute('src')); if (f) i.src = f(); });
+}
+const avImg = (n, x, y, w, h) => { const u = avPeca(n); return u ? `<image href="${u}" x="${x}" y="${y}" width="${w}" height="${h}"/>` : `<!--${n}-->`; };
+function avGuarda(cache, chave, faz, denovo) {
+  const antes = avFaltou, u = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(faz());
+  if (avFaltou === antes) cache.set(chave, u); else { if (avPend.size > 500) avPend.clear(); avPend.set(u, denovo); }
+  return u;
+}
+const COLAR_SVG = '<circle cx="39.0" cy="70.8" r="1.55" fill="#3b1f3f" stroke="#1f0f22" stroke-width=".35"/><circle cx="38.6" cy="70.3" r="0.43" fill="#fff" opacity=".55"/><circle cx="39.6" cy="72.8" r="1.55" fill="#3b1f3f" stroke="#1f0f22" stroke-width=".35"/><circle cx="39.1" cy="72.3" r="0.43" fill="#fff" opacity=".55"/><circle cx="40.6" cy="74.7" r="1.55" fill="#e9c48a" stroke="#b98a4c" stroke-width=".35"/><circle cx="40.2" cy="74.2" r="0.43" fill="#fff" opacity=".55"/><circle cx="42.1" cy="76.3" r="1.55" fill="#3b1f3f" stroke="#1f0f22" stroke-width=".35"/><circle cx="41.7" cy="75.8" r="0.43" fill="#fff" opacity=".55"/><circle cx="44.1" cy="77.6" r="1.55" fill="#3b1f3f" stroke="#1f0f22" stroke-width=".35"/><circle cx="43.6" cy="77.1" r="0.43" fill="#fff" opacity=".55"/><circle cx="46.3" cy="78.5" r="1.55" fill="#3b1f3f" stroke="#1f0f22" stroke-width=".35"/><circle cx="45.9" cy="78.0" r="0.43" fill="#fff" opacity=".55"/><circle cx="48.8" cy="78.9" r="1.55" fill="#3b1f3f" stroke="#1f0f22" stroke-width=".35"/><circle cx="48.3" cy="78.4" r="0.43" fill="#fff" opacity=".55"/><circle cx="51.2" cy="78.9" r="1.55" fill="#e9c48a" stroke="#b98a4c" stroke-width=".35"/><circle cx="50.8" cy="78.4" r="0.43" fill="#fff" opacity=".55"/><circle cx="53.7" cy="78.5" r="1.55" fill="#3b1f3f" stroke="#1f0f22" stroke-width=".35"/><circle cx="53.2" cy="78.0" r="0.43" fill="#fff" opacity=".55"/><circle cx="55.9" cy="77.6" r="1.55" fill="#3b1f3f" stroke="#1f0f22" stroke-width=".35"/><circle cx="55.5" cy="77.1" r="0.43" fill="#fff" opacity=".55"/><circle cx="57.9" cy="76.3" r="1.55" fill="#3b1f3f" stroke="#1f0f22" stroke-width=".35"/><circle cx="57.4" cy="75.8" r="0.43" fill="#fff" opacity=".55"/><circle cx="59.4" cy="74.7" r="1.55" fill="#3b1f3f" stroke="#1f0f22" stroke-width=".35"/><circle cx="58.9" cy="74.2" r="0.43" fill="#fff" opacity=".55"/><circle cx="60.4" cy="72.8" r="1.55" fill="#e9c48a" stroke="#b98a4c" stroke-width=".35"/><circle cx="60.0" cy="72.3" r="0.43" fill="#fff" opacity=".55"/><circle cx="61.0" cy="70.8" r="1.55" fill="#3b1f3f" stroke="#1f0f22" stroke-width=".35"/><circle cx="60.5" cy="70.3" r="0.43" fill="#fff" opacity=".55"/><circle cx="35.1" cy="71.3" r="1.75" fill="#3b1f3f" stroke="#1f0f22" stroke-width=".35"/><circle cx="34.6" cy="70.8" r="0.49" fill="#fff" opacity=".55"/><circle cx="35.5" cy="73.7" r="1.75" fill="#3b1f3f" stroke="#1f0f22" stroke-width=".35"/><circle cx="35.1" cy="73.2" r="0.49" fill="#fff" opacity=".55"/><circle cx="36.4" cy="76.0" r="1.75" fill="#e9c48a" stroke="#b98a4c" stroke-width=".35"/><circle cx="36.0" cy="75.5" r="0.49" fill="#fff" opacity=".55"/><circle cx="37.8" cy="78.1" r="1.75" fill="#3b1f3f" stroke="#1f0f22" stroke-width=".35"/><circle cx="37.3" cy="77.6" r="0.49" fill="#fff" opacity=".55"/><circle cx="39.4" cy="79.9" r="1.75" fill="#3b1f3f" stroke="#1f0f22" stroke-width=".35"/><circle cx="39.0" cy="79.4" r="0.49" fill="#fff" opacity=".55"/><circle cx="41.4" cy="81.5" r="1.75" fill="#3b1f3f" stroke="#1f0f22" stroke-width=".35"/><circle cx="41.0" cy="81.0" r="0.49" fill="#fff" opacity=".55"/><circle cx="43.7" cy="82.7" r="1.75" fill="#3b1f3f" stroke="#1f0f22" stroke-width=".35"/><circle cx="43.2" cy="82.2" r="0.49" fill="#fff" opacity=".55"/><circle cx="46.1" cy="83.5" r="1.75" fill="#e9c48a" stroke="#b98a4c" stroke-width=".35"/><circle cx="45.7" cy="83.0" r="0.49" fill="#fff" opacity=".55"/><circle cx="48.7" cy="83.9" r="1.75" fill="#3b1f3f" stroke="#1f0f22" stroke-width=".35"/><circle cx="48.2" cy="83.4" r="0.49" fill="#fff" opacity=".55"/><circle cx="51.3" cy="83.9" r="1.75" fill="#3b1f3f" stroke="#1f0f22" stroke-width=".35"/><circle cx="50.9" cy="83.4" r="0.49" fill="#fff" opacity=".55"/><circle cx="53.9" cy="83.5" r="1.75" fill="#3b1f3f" stroke="#1f0f22" stroke-width=".35"/><circle cx="53.4" cy="83.0" r="0.49" fill="#fff" opacity=".55"/><circle cx="56.3" cy="82.7" r="1.75" fill="#3b1f3f" stroke="#1f0f22" stroke-width=".35"/><circle cx="55.9" cy="82.2" r="0.49" fill="#fff" opacity=".55"/><circle cx="58.6" cy="81.5" r="1.75" fill="#e9c48a" stroke="#b98a4c" stroke-width=".35"/><circle cx="58.1" cy="81.0" r="0.49" fill="#fff" opacity=".55"/><circle cx="60.6" cy="79.9" r="1.75" fill="#3b1f3f" stroke="#1f0f22" stroke-width=".35"/><circle cx="60.1" cy="79.4" r="0.49" fill="#fff" opacity=".55"/><circle cx="62.2" cy="78.1" r="1.75" fill="#3b1f3f" stroke="#1f0f22" stroke-width=".35"/><circle cx="61.8" cy="77.6" r="0.49" fill="#fff" opacity=".55"/><circle cx="63.6" cy="76.0" r="1.75" fill="#3b1f3f" stroke="#1f0f22" stroke-width=".35"/><circle cx="63.1" cy="75.5" r="0.49" fill="#fff" opacity=".55"/><circle cx="64.5" cy="73.7" r="1.75" fill="#3b1f3f" stroke="#1f0f22" stroke-width=".35"/><circle cx="64.0" cy="73.2" r="0.49" fill="#fff" opacity=".55"/><circle cx="64.9" cy="71.3" r="1.75" fill="#e9c48a" stroke="#b98a4c" stroke-width=".35"/><circle cx="64.5" cy="70.8" r="0.49" fill="#fff" opacity=".55"/>';
+FUNDO_SVG.largo = '<rect width="100" height="100" fill="#e4d8c1"/><path d="M-5 -13C8 -22 20 -22 33 -13S58 -4 71 -13S96 -22 109 -13V-6.5C96 -15.5 84 -15.5 71 -6.5S46 2.5 33 -6.5S8 -15.5 -5 -6.5Z" fill="#2c2621"/><path d="M-5 0C8 -9 20 -9 33 0S58 9 71 0S96 -9 109 0V6.5C96 -2.5 84 -2.5 71 6.5S46 15.5 33 6.5S8 -2.5 -5 6.5Z" fill="#2c2621"/><path d="M-5 13C8 4 20 4 33 13S58 22 71 13S96 4 109 13V19.5C96 10.5 84 10.5 71 19.5S46 28.5 33 19.5S8 10.5 -5 19.5Z" fill="#2c2621"/><path d="M-5 26C8 17 20 17 33 26S58 35 71 26S96 17 109 26V32.5C96 23.5 84 23.5 71 32.5S46 41.5 33 32.5S8 23.5 -5 32.5Z" fill="#2c2621"/><path d="M-5 39C8 30 20 30 33 39S58 48 71 39S96 30 109 39V45.5C96 36.5 84 36.5 71 45.5S46 54.5 33 45.5S8 36.5 -5 45.5Z" fill="#2c2621"/><path d="M-5 52C8 43 20 43 33 52S58 61 71 52S96 43 109 52V58.5C96 49.5 84 49.5 71 58.5S46 67.5 33 58.5S8 49.5 -5 58.5Z" fill="#2c2621"/><path d="M-5 65C8 56 20 56 33 65S58 74 71 65S96 56 109 65V71.5C96 62.5 84 62.5 71 71.5S46 80.5 33 71.5S8 62.5 -5 71.5Z" fill="#2c2621"/><path d="M-5 78C8 69 20 69 33 78S58 87 71 78S96 69 109 78V84.5C96 75.5 84 75.5 71 84.5S46 93.5 33 84.5S8 75.5 -5 84.5Z" fill="#2c2621"/><path d="M-5 91C8 82 20 82 33 91S58 100 71 91S96 82 109 91V97.5C96 88.5 84 88.5 71 97.5S46 106.5 33 97.5S8 88.5 -5 97.5Z" fill="#2c2621"/><path d="M-5 104C8 95 20 95 33 104S58 113 71 104S96 95 109 104V110.5C96 101.5 84 101.5 71 110.5S46 119.5 33 110.5S8 101.5 -5 110.5Z" fill="#2c2621"/><path d="M0 0V100M0 0H100M9 0V100M0 9H100M18 0V100M0 18H100M27 0V100M0 27H100M36 0V100M0 36H100M45 0V100M0 45H100M54 0V100M0 54H100M63 0V100M0 63H100M72 0V100M0 72H100M81 0V100M0 81H100M90 0V100M0 90H100M99 0V100M0 99H100" stroke="#8d7d66" stroke-opacity=".22" stroke-width=".5"/>';
+Object.keys(AV_FUNDO).forEach(n => Object.defineProperty(FUNDO_SVG, n, { get() { const [l, x, y, c] = AV_FUNDO[n]; return `<rect width="100" height="100" fill="${c}"/>${avImg('f-' + n, x, y, l, l)}`; } }));
 function fundoAvatar(bg) {
   if (FUNDO_SVG[bg]) return FUNDO_SVG[bg];
   const g = /^g:(#[0-9a-f]{6}):(#[0-9a-f]{6})$/i.exec(bg || '');
@@ -7409,7 +7437,7 @@ function fundoAvatar(bg) {
   return `<rect width="100" height="100" fill="${bg}"/>`;
 }
 // uma cor só do fundo (para as miniaturas da mão e da camisa)
-const fundoLiso = bg => /^g:/.test(bg || '') ? bg.split(':')[1] : FUNDO_SVG[bg] ? '#9cc3e8' : bg;
+const fundoLiso = bg => AV_FUNDO[bg] ? AV_FUNDO[bg][3] : /^g:/.test(bg || '') ? bg.split(':')[1] : FUNDO_SVG[bg] ? '#9cc3e8' : bg;
 // camisa: cor lisa, estampa de prêmio (CAMISA_SVG) ou "moletom:#cor", "regata:#cor", "time:#cor:#detalhe", "jaqueta:#cor"
 const CORPO = 'M12 104C14 80 30 71 50 71S86 80 88 104Z';
 function roupaAvatar(sh, skin, dk) {
@@ -7466,6 +7494,8 @@ function avatarSVG(a) {
       hair = sides(37);
       top = '<ellipse cx="50" cy="31.5" rx="31" ry="6.5" fill="#d9b46a"/><path d="M36 32C36 19.5 42 14.5 50 14.5S64 19.5 64 32Z" fill="#e8c983"/>'
         + '<path d="M36.3 27.5H63.7V31.5H36.3Z" fill="#8a3b26"/><ellipse cx="50" cy="33.2" rx="25" ry="2.6" fill="#c9a259" opacity=".6"/>'; break;
+    case 'tucuma':   // 23/12 (dono): chapéu de palha de tucumã
+      hair = sides(37); top = avImg('chapeu', 19, 4, 62, 41); break;
     // ---- 03/11: os cortes novos ----
     case 'degrade':   // degradê na régua, com a risquinha
       hair = fade + `<path d="M35.2 37C34.4 26.5 41.5 21.8 50 21.8S65.6 26.5 64.8 37C61 33 56 31.3 50 31.3S39 33 35.2 37Z" fill="${hc}"/><path d="M39.5 30.6L44.8 28.2" stroke="${skin}" stroke-width="1.1" stroke-linecap="round"/>`; break;
@@ -7503,7 +7533,7 @@ function avatarSVG(a) {
       top = `<path d="M32.4 38C32 23 40 17.8 50 17.8S68 23 67.6 38Z" fill="${cc}"/><path d="M43.4 38Q50 30.2 56.6 38Z" fill="${hc}"/><path d="M43 38.2H57" stroke="${cd}" stroke-width="1.7" stroke-linecap="round"/><path d="M50 18v19M40 21Q45 30 44.5 37M60 21Q55 30 55.5 37" stroke="${cd}" stroke-width=".7" fill="none" opacity=".6"/>`; break;
     }
   }
-  const capped = a.style === 'bone' || a.style === 'chapeu' || a.style === 'boneTras', stache = a.bigode || a.barba;
+  const capped = a.style === 'bone' || a.style === 'chapeu' || a.style === 'tucuma' || a.style === 'boneTras', stache = a.bigode || a.barba;
   const brow = a.brow || (TINGIDO.has(hc) ? '#3a2416' : hc);
   const olho = (x, fechado) => fechado ? `<path d="M${x - 2.7} 47q2.7 -2.4 5.4 0" stroke="${ink}" stroke-width="1.9" fill="none" stroke-linecap="round"/>`
     : `<circle cx="${x}" cy="46.5" r="2.1" fill="${ink}"/><circle cx="${x + 0.7}" cy="45.8" r=".7" fill="#fff" opacity=".85"/>`;
@@ -7530,6 +7560,8 @@ function avatarSVG(a) {
   // acessórios (03/11)
   let orelha = '', peito = '';
   if (a.argola) orelha += '<circle cx="32.4" cy="53.6" r="2.9" fill="none" stroke="#f2c14e" stroke-width="1.3"/><circle cx="67.6" cy="53.6" r="2.9" fill="none" stroke="#f2c14e" stroke-width="1.3"/>';
+  if (a.brinco) top += avImg('brincoE', 26.6, 51, 10, 21) + avImg('brincoD', 63.4, 51, 10, 21);
+  if (a.colar) peito += COLAR_SVG;
   if (a.corrente) peito += '<path d="M41 74Q50 86 59 74" stroke="#f2c14e" stroke-width="1.8" fill="none" stroke-dasharray="2.2 1"/><circle cx="50" cy="81.6" r="2.3" fill="#f2c14e" stroke="#b8862b" stroke-width=".7"/>';
   if (a.faixa) top += `<path d="M33.6 36.6Q50 29.8 66.4 36.6L66 40.2Q50 33.6 34 40.2Z" fill="${a.faixa}"/>`;
   let foneTop = '';
@@ -7541,7 +7573,7 @@ function avatarSVG(a) {
     top += foneTop;
   }
   // 18/11 (Natal): o gorro no lugar do boné, do chapéu e da faixa; o fone fica por cima dele
-  if (comGorro(a)) { top = GORRO_SVG + foneTop; if (a.style === 'coque') back = ''; }
+  if (comGorro(a)) { top = GORRO_SVG + foneTop + (a.brinco ? avImg('brincoE', 26.6, 51, 10, 21) + avImg('brincoD', 63.4, 51, 10, 21) : ''); if (a.style === 'coque') back = ''; }
   const r = roupaAvatar(a.shirt, skin, dk);
   return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><clipPath id="c"><circle cx="50" cy="50" r="50"/></clipPath></defs>'
     + `<g clip-path="url(#c)">${fundoAvatar(a.bg)}${back}`
@@ -7593,6 +7625,8 @@ const MAO_SVG = {
     + '<ellipse cx="-3" cy="-4" rx="5" ry="1.5" fill="#fff8e4" fill-opacity=".6"/></g>'
 };
 
+Object.keys(AV_OBJ).forEach(n => Object.defineProperty(MAO_SVG, n, { get() { return avImg(n, ...AV_OBJ[n]); } }));   // 23/12
+
 // ---- Avatar montável: o jogador escolhe cada parte. Vira um código curto ("c" + 8 letras) que vai para a mesa online. ----
 // Partes com "req" se ganham jogando (conquistas); com "plano" vêm no Plano Apoiador (escondidas enquanto os pagamentos estiverem desligados).
 // 03/11: fundos em degradê, mais vivos
@@ -7605,7 +7639,7 @@ const PARTES = {
     // 03/11: cortes da galera mais nova
     { v: 'degrade', n: 'Degradê' }, { v: 'topete', n: 'Topete' }, { v: 'blackpower', n: 'Black power' }, { v: 'trancas', n: 'Tranças' },
     { v: 'cachos', n: 'Cachos' }, { v: 'franja', n: 'Franja' }, { v: 'rabo', n: 'Rabo de cavalo' }, { v: 'boneTras', cap: '#1d1d1f', n: 'Boné pra trás' },
-    { v: 'boneTras', cap: '#f2f2ee', n: 'Boné branco pra trás' }],
+    { v: 'boneTras', cap: '#f2f2ee', n: 'Boné branco pra trás' }, { v: 'tucuma', n: 'Chapéu de tucumã', plano: true }],
   cor: [HAIR.preto, HAIR.castanho, HAIR.grisalho, HAIR.branco, TINTA.nevou, TINTA.loiro, TINTA.ruivo, TINTA.azul, TINTA.rosa, TINTA.roxo].map(v => ({ v })),
   pelos: [{ v: '', n: 'Nada' }, { v: 'bigode', n: 'Bigode' }, { v: 'barba', n: 'Barba' }, { v: 'cavanhaque', n: 'Cavanhaque' }],
   oculos: [{ v: '', n: 'Sem óculos' }, { v: 'oculos', n: 'Óculos' }, { v: 'escuros', n: 'Óculos escuros' }, { v: 'dourados', n: 'Óculos dourados' }, { v: 'quadrados', n: 'Óculos quadrados' }],
@@ -7622,11 +7656,14 @@ const PARTES = {
     { v: 'jaraqui', n: 'Jaraqui com farinha do Uarini', req: 'galo5' }, { v: 'kikao', n: 'Kikão', req: 'par25' }, { v: 'pirarucu', n: 'Pirarucu de casaca', req: 'jogo10' },
     { v: 'guarana', n: 'Cacho de guaraná', req: 'par100' }, { v: 'tapereba', n: 'Suco de taperebá', req: 'mis3' }, { v: 'acaicuia', n: 'Cuia de açaí', req: 'mis7' }, { v: 'sorvete', n: 'Sorvete de cupuaçu', req: 'mis15' }, { v: 'trofeu', n: 'Troféu do galo', req: 'galo10' }, { v: 'pedra', n: 'Carroça de sena', req: 'mao300' },
     { v: 'arara', n: 'Arara no ombro', req: 'bat10' }, { v: 'violao', n: 'Violão de seresta', req: 'boemio', soConquista: true }, { v: 'bolo', n: 'Fatia de bolo com vela', req: 'copa357', evento: true },
-    { v: 'bodo', n: 'Caldeira de bodó', req: 'bat50' }, { v: 'ovinha', n: 'Farinha ovinha', req: 'jogo5' }],   // 3.31: palminha virou guaraná; arara e bolo (Copa 357) entram no fim (a ordem é o código do avatar)
+    { v: 'bodo', n: 'Caldeira de bodó', req: 'bat50' }, { v: 'ovinha', n: 'Farinha ovinha', req: 'jogo5' },
+    { v: 'remo', n: 'Remo' }, { v: 'leque', n: 'Leque de palha' }, { v: 'paneiro', n: 'Paneiro de açaí' }, { v: 'araraazul', n: 'Arara-azul', plano: true }, { v: 'tucano', n: 'Tucano', plano: true }, { v: 'sauim', n: 'Sauim-de-coleira', plano: true }],   // 3.31: palminha virou guaraná; arara e bolo (Copa 357) entram no fim (a ordem é o código do avatar)
   fundo: ['#e5a650', '#8fbcc2', '#86c98f', '#d9825b', '#e9c46a', '#c77dab', '#8fb3d9', '#e58a6c', '#a7c97a', '#f3d29b', '#bcd3ee', '#cfc2b0'].map(v => ({ v })).concat([{ v: 'passeio', n: 'Passeio no Encontro das Águas', req: 'vit50' }])
-    .concat(FUNDOS_NOVOS.map(v => ({ v }))),
+    .concat(FUNDOS_NOVOS.map(v => ({ v })))
+    // 23/12 (dono): lugares de Manaus. A lista cabe no máximo 36 (uma letra do código)
+    .concat([{ v: 'largo', n: 'Largo de São Sebastião' }, { v: 'floresta', n: 'Floresta' }, { v: 'teatro', n: 'Teatro Amazonas', plano: true }, { v: 'ponte', n: 'Ponte Rio Negro', plano: true }, { v: 'pontanegra', n: 'Ponta Negra', plano: true }, { v: 'mercado', n: 'Mercado Adolpho Lisboa', plano: true }, { v: 'porto', n: 'Porto de Manaus', plano: true }, { v: 'encontro', n: 'Encontro das Águas', plano: true }, { v: 'regia', n: 'Vitória-régia', plano: true }, { v: 'igapo', n: 'Igapó', plano: true }, { v: 'flutuante', n: 'Casa flutuante', plano: true }, { v: 'noite', n: 'Noite no rio', plano: true }]),
   // 03/11: duas partes novas, no fim do código (avatar montado antes continua igual)
-  extra: [{ v: '', n: 'Nada' }, { v: 'fone', n: 'Fone' }, { v: 'foneRosa', n: 'Fone rosa' }, { v: 'argola', n: 'Argolas' }, { v: 'corrente', n: 'Corrente' }, { v: 'faixa', n: 'Faixa' }],
+  extra: [{ v: '', n: 'Nada' }, { v: 'fone', n: 'Fone' }, { v: 'foneRosa', n: 'Fone rosa' }, { v: 'argola', n: 'Argolas' }, { v: 'corrente', n: 'Corrente' }, { v: 'faixa', n: 'Faixa' }, { v: 'brinco', n: 'Brincos de pena' }, { v: 'colar', n: 'Colar de sementes de açaí', plano: true }],
   boca: [{ v: '', n: 'Sorriso' }, { v: 'dentes', n: 'Sorrisão' }, { v: 'piscada', n: 'Piscadinha' }, { v: 'debochado', n: 'De lado' }]
 };
 const ORDEM_PARTES = ['pele', 'cabelo', 'cor', 'pelos', 'oculos', 'roupa', 'mao', 'fundo', 'extra', 'boca'];
@@ -7650,7 +7687,7 @@ function avatarDoCodigo(code) {
   const cab = P('cabelo'), roupa = P('roupa'), pelos = P('pelos').v, ocu = P('oculos').v, ex = P('extra').v;
   const a = { id: code, custom: true, partes: d, bg: P('fundo').v, skin: P('pele').v, style: cab.v, cap: cab.cap, coroa: !!cab.coroa, hc: P('cor').v,
     shirt: roupa.v, mao: P('mao').v, oculos: ocu === 'oculos', escuros: ocu === 'escuros', dourados: ocu === 'dourados', quadrados: ocu === 'quadrados',
-    boca: P('boca').v, fone: ex === 'fone' ? true : ex === 'foneRosa' ? '#ef6aa9' : false, argola: ex === 'argola', corrente: ex === 'corrente', faixa: ex === 'faixa' ? '#e8505b' : '' };
+    boca: P('boca').v, fone: ex === 'fone' ? true : ex === 'foneRosa' ? '#ef6aa9' : false, argola: ex === 'argola', corrente: ex === 'corrente', brinco: ex === 'brinco', colar: ex === 'colar', faixa: ex === 'faixa' ? '#e8505b' : '' };
   // barba e bigode de cabelo pintado ficam escuros
   const pelo = TINGIDO.has(a.hc) ? HAIR.castanho : a.hc;
   if (pelos === 'bigode') a.bigode = pelo; else if (pelos === 'barba') a.barba = pelo; else if (pelos === 'cavanhaque') a.cavanhaque = pelo;
@@ -7663,9 +7700,8 @@ const avCache = new Map();
 const avCacheGorro = new Map();   // 18/11 (Natal): com gorro, guardado à parte
 function avatarURI(a) {
   const c = comGorro(a) ? avCacheGorro : avCache;
-  let u = c.get(a);
-  if (!u) { u = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(avatarSVG(a)); c.set(a, u); }
-  return u;
+  const u = c.get(a);
+  return u || avGuarda(c, a, () => avatarSVG(a), () => avatarURI(a));
 }
 const AVATARS = [
   { id: 'a1', bg: '#e5a650', skin: SKIN.moreno, style: 'curto', hc: HAIR.preto, shirt: '#245e6a' },
@@ -13736,12 +13772,12 @@ const LOCK_SVG = '<svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height=
 const MAIS_SVG = '<svg viewBox="0 0 24 24" class="cam" aria-hidden="true"><circle cx="12" cy="9" r="3.6" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M5.5 20c.6-3.6 3.2-5.6 6.5-5.6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><path d="M17.5 13.5v7M14 17h7" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>';
 const maoCache = new Map();
 // 10/11: a arara ocupa o ombro inteiro (a mesma da mesa): o ícone mostra esse pedaço do avatar, recortado num círculo
-const MAO_ICONE = { arara: [75, 73, 25] };
+const MAO_ICONE = { arara: [75, 73, 25], araraazul: [76, 70, 26], tucano: [80.5, 73, 20], sauim: [79, 68, 23], paneiro: [70.5, 80, 19], remo: [78.5, 68.5, 21], leque: [73, 77, 20] };
 function maoURI(v, bg) {
   const key = v + '|' + bg;
-  if (!maoCache.has(key)) maoCache.set(key, 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(
+  if (!maoCache.has(key)) return avGuarda(maoCache, key, () => (
     MAO_ICONE[v] ? (([x, y, r]) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${x - r} ${y - r} ${2 * r} ${2 * r}"><clipPath id="mi"><circle cx="${x}" cy="${y}" r="${r}"/></clipPath><circle cx="${x}" cy="${y}" r="${r}" fill="${fundoLiso(bg)}"/><g clip-path="url(#mi)">${MAO_SVG[v]}</g></svg>`)(MAO_ICONE[v])
-    : `<svg xmlns="http://www.w3.org/2000/svg" viewBox="51 63 40 40"><circle cx="71" cy="83" r="20" fill="${fundoLiso(bg)}"/>${MAO_SVG[v] || ''}</svg>`));
+    : `<svg xmlns="http://www.w3.org/2000/svg" viewBox="51 63 40 40"><circle cx="71" cy="83" r="20" fill="${fundoLiso(bg)}"/>${MAO_SVG[v] || ''}</svg>`), () => maoURI(v, bg));
   return maoCache.get(key);
 }
 // 3.31: camisa de prêmio aparece grande (no avatar pequeno quase não dava para ver)
@@ -13810,11 +13846,11 @@ const ABAS = [
   { id: 'fundo', nome: 'Fundo', partes: ['fundo'] }
 ];
 const TITULO = { pele: 'Cor da pele', cabelo: 'Cabelo', cor: 'Cor do cabelo', pelos: 'Barba e bigode', oculos: 'Óculos', roupa: 'Roupa', mao: 'Na mão', fundo: 'Fundo', extra: 'Acessórios', boca: 'Expressão' };
-const ROTULO_CURTO = { 'Tapioca com tucumã': 'Tapioca', 'Jaraqui com farinha do Uarini': 'Jaraqui', 'Pirarucu de casaca': 'Pirarucu', 'Camisa vermelha': 'Vermelha', 'Camisa azul': 'Azul', 'Cuia de tacacá': 'Tacacá', 'Tambaqui assado': 'Tambaqui', 'Óculos escuros': 'Escuros', 'Sem óculos': 'Sem', 'Óculos dourados': 'Dourados', 'Camisa da vitória-régia': 'Vitória-régia', 'Camisa do Encontro das Águas': 'Encontro', 'Camisa de onça-pintada': 'Onça', 'Cacho de guaraná': 'Guaraná', 'Arara no ombro': 'Arara', 'Fatia de bolo com vela': 'Bolo', 'Caldeira de bodó': 'Bodó', 'Farinha ovinha': 'Ovinha', 'Passeio no Encontro das Águas': 'Passeio', 'Troféu do galo': 'Troféu', 'Carroça de sena': 'Carroça', 'Suco de taperebá': 'Taperebá', 'Cuia de açaí': 'Açaí', 'Sorvete de cupuaçu': 'Sorvete',
+const ROTULO_CURTO = { 'Teatro Amazonas': 'Teatro', 'Ponte Rio Negro': 'Ponte', 'Mercado Adolpho Lisboa': 'Mercado', 'Porto de Manaus': 'Porto', 'Largo de São Sebastião': 'Largo', 'Casa flutuante': 'Flutu\u00adante', 'Encontro das Águas': 'Encontro', 'Chapéu de tucumã': 'Tucumã', 'Colar de sementes de açaí': 'Colar', 'Brincos de pena': 'Brincos', 'Sauim-de-coleira': 'Sauim', 'Paneiro de açaí': 'Paneiro', 'Leque de palha': 'Leque', 'Tapioca com tucumã': 'Tapioca', 'Jaraqui com farinha do Uarini': 'Jaraqui', 'Pirarucu de casaca': 'Pirarucu', 'Camisa vermelha': 'Vermelha', 'Camisa azul': 'Azul', 'Cuia de tacacá': 'Tacacá', 'Tambaqui assado': 'Tambaqui', 'Óculos escuros': 'Escuros', 'Sem óculos': 'Sem', 'Óculos dourados': 'Dourados', 'Camisa da vitória-régia': 'Vitória-régia', 'Camisa do Encontro das Águas': 'Encontro', 'Camisa de onça-pintada': 'Onça', 'Cacho de guaraná': 'Guaraná', 'Arara no ombro': 'Arara', 'Fatia de bolo com vela': 'Bolo', 'Caldeira de bodó': 'Bodó', 'Farinha ovinha': 'Ovinha', 'Passeio no Encontro das Águas': 'Passeio', 'Troféu do galo': 'Troféu', 'Carroça de sena': 'Carroça', 'Suco de taperebá': 'Taperebá', 'Cuia de açaí': 'Açaí', 'Sorvete de cupuaçu': 'Sorvete',
   'Chapéu de palha': 'Palha', 'Boné vermelho': 'Boné verm.', 'Boné pra trás': 'Pra trás', 'Boné branco pra trás': 'Pra trás branco', 'Rabo de cavalo': 'Rabo', 'Óculos quadrados': 'Quadrados',
   'Camisa de time verde': 'Time verde', 'Camisa de time laranja': 'Time laranja', 'Camisa de time branca': 'Time branca', 'Jaqueta jeans': 'Jeans', 'Moletom vermelho': 'Moletom verm.', 'Cavanhaque': 'Cavanha\u00adque' };
-const ES_NOVOS = { cabelo: 10, roupa: 15, fundo: 13 };   // onde começam as opções novas de 03/11
-const COM_ROTULO = new Set(['pelos', 'oculos', 'roupa', 'mao', 'extra', 'boca', 'cabelo']);
+const ES_NOVOS = { cabelo: 10, roupa: 15, fundo: 21, mao: 20, extra: 6 };   // onde começam as opções novas de 03/11
+const COM_ROTULO = new Set(['fundo', 'pelos', 'oculos', 'roupa', 'mao', 'extra', 'boca', 'cabelo']);
 let esDraft = null, esAba = 'cabelo', estiloVolta = 'home';
 const abaDaParte = k => (ABAS.find(t => t.partes.includes(k)) || ABAS[1]).id;
 // Abre a tela. "provar" já veste a peça (por exemplo, o prêmio de uma conquista) e "rolar" desce até as mesas.
@@ -13847,7 +13883,7 @@ function opcaoHTML(k, p, i) {
   return `<button type="button" class="es-op${livre ? '' : ' trancado'}" role="radio" aria-checked="${sel}" data-k="${k}" data-i="${i}" aria-label="${esc(nome || TITULO[k] + ' ' + (i + 1))}${livre ? '' : ', ainda não liberado'}">`
     + `<span class="es-th">${livre ? '' : `<i class="av-lock" aria-hidden="true">${LOCK_SVG}</i>`}<img src="${img}" alt="" loading="lazy" decoding="async"></span>`
     + (COM_ROTULO.has(k) && rot ? `<span class="es-n">${esc(rot)}</span>` : '')
-    + (livre ? '' : `<small>${p.plano ? 'Plano' : esc(conquistaDe(p.req).curto)}</small>`) + '</button>';
+    + (livre ? '' : `<small>${p.plano ? 'Sócio' : esc(conquistaDe(p.req).curto)}</small>`) + '</button>';
 }
 function renderEstilo() {
   if (!esDraft) esDraft = esBase();
@@ -13858,8 +13894,8 @@ function renderEstilo() {
   const aba = ABAS.find(t => t.id === esAba) || ABAS[1];
   $('#esOps').innerHTML = aba.partes.map(k => {
     // 03/11: os cortes, as roupas e os fundos novos aparecem primeiro (o código de cada um não muda)
-    const novos = ES_NOVOS[k] || 0, ops = PARTES[k].map((p, i) => [p, i]).filter(([p]) => parteVisivel(p))
-      .sort((x, y) => novos ? (y[1] >= novos) - (x[1] >= novos) || x[1] - y[1] : 0);
+    const novos = ES_NOVOS[k] || 0, ops = PARTES[k].map((p, i) => [p, i]).filter(([p]) => parteVisivel(p) && !(p.plano && menorDeIdade() && !temPlano()))   // 23/12: menor não vê peça de sócio
+      .sort((x, y) => novos ? (y[0].v === '') - (x[0].v === '') || (y[1] >= novos) - (x[1] >= novos) || x[1] - y[1] : 0);   // 23/12: "Nada" continua em primeiro
     const cols = k === 'pele' ? 5 : k === 'mao' || ops.length <= 3 ? 3 : 4;
     return `<p class="es-gk">${TITULO[k]}</p><div class="es-grid" style="--cols:${cols}" role="radiogroup" aria-label="${TITULO[k]}">${ops.map(([p, i]) => opcaoHTML(k, p, i)).join('')}</div>`;
   }).join('');
@@ -22624,7 +22660,7 @@ try { if ('ResizeObserver' in window && $('#boardWrap')) new ResizeObserver(en =
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && screen === 'game' && G) requestAnimationFrame(() => { try { renderBoard(); } catch (e) {} }); });
 
 // ---- Começo ----
-const APP_BUILD = '3.63.83-0dd5fd6a';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
+const APP_BUILD = '3.63.84-03249b05';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') saveGame(); });
 window.addEventListener('pagehide', saveGame);
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
