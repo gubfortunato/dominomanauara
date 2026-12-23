@@ -1,6 +1,6 @@
 // Dominó Manauara: guarda o jogo no celular para abrir rápido e funcionar sem internet.
 // Ao publicar uma versão nova, troque o número abaixo para os celulares baixarem tudo de novo.
-const CACHE = 'dominomanauara-3.63.99-fc492771';
+const CACHE = 'dominomanauara-3.64.0-e7e04b61';
 const FILES = [
   './',
   './index.html',
@@ -182,10 +182,10 @@ const ARTE_FILES = [
   './arte/i-0f0bcd9741.webp',
   './arte/i-145e8e67c5.webp',
   './arte/i-156e57a5bf.webp',
-  './arte/i-16dc7da0b1.webp',
+  './arte/rara-zerou-4f727cbe.webp',
   './arte/i-2a3b95a453.webp',
   './arte/i-2f9b6a777d.webp',
-  './arte/i-55413be138.webp',
+  './arte/rara-virada-f7fe6831.webp',
   './arte/i-6094b6804f.webp',
   './arte/i-7259cc4fde.webp',
   './arte/i-81b88cecd4.webp',
@@ -195,13 +195,13 @@ const ARTE_FILES = [
   './arte/i-8aac7e0c2e.webp',
   './arte/i-8c46f5ebe8.webp',
   './arte/i-8c67bd7eca.webp',
-  './arte/i-aebf73a481.webp',
-  './arte/i-bd6cc15c5c.webp',
+  './arte/rara-invicto-185d04be.webp',
+  './arte/rara-tresbat-f44d5d32.webp',
   './arte/i-be80863fbb.webp',
   './arte/i-c1f99cd779.webp',
   './arte/i-cbed67a51f.webp',
   './arte/i-dad1301a93.webp',
-  './arte/i-ec636491e6.webp',
+  './arte/rara-carroca-b6066902.webp',
   './arte/i-f5a2fe2ce8.webp',
   './arte/i-fa4273ff67.webp',
   './arte/m-alfandega-b1a8065081.webp',

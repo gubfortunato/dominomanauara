@@ -105,11 +105,26 @@ export async function minha(req, env, origin, h, url) {
     WHERE q.para = ? AND q.estado = 'aberto' AND NOT EXISTS (SELECT 1 FROM bloqueios x WHERE x.aparelho = q.de) ORDER BY q.em DESC LIMIT 30`, ap);
   const ch = await todos(env, `SELECT c.id, c.de AS ap, c.tipo, c.mesa, c.frase, c.em, c.estado, r.k, COALESCE(n.nome, r.nome) AS nome, COALESCE(n.av, r.av) AS av FROM rede_chamados c JOIN rede_gente r ON r.aparelho = c.de
     LEFT JOIN jogadores_nome n ON n.aparelho = c.de WHERE c.para = ?1 AND ((c.tipo = 'mesa' AND c.estado = 'aberto' AND c.em > ?2) OR (c.tipo = 'recado' AND c.estado IN ('aberto', 'lido') AND c.em > ?3)) ORDER BY c.em DESC LIMIT 20`, ap, agora - REDE.chamadoVale, agora - REDE.recadoVale);
-  let fts = new Map(); try { fts = await fotosDe(env, l.concat(ped, ch).map(x => x.ap)); } catch (e) {}
+  // 23/12: quem é da mesma Turma, apareceu nos últimos 30 dias e ainda não é amigo. Ficam de fora menor, bloqueado, quem desligou e quem já te pediu
+  const tur = await todos(env, `SELECT m.aparelho AS ap, r.k, COALESCE(n.nome, m.nome) AS nome, COALESCE(n.av, r.av) AS av, r.nv, p.visto_em, p.nv AS pnv, j.ultimo, s.ate, t.nome AS turma,
+      EXISTS (SELECT 1 FROM rede_pedidos q WHERE q.de = ?1 AND q.para = m.aparelho) AS enviado
+    FROM turma_membros eu JOIN turma_membros m ON m.turma = eu.turma AND m.aparelho <> eu.aparelho JOIN turmas t ON t.codigo = eu.turma JOIN jogadores j ON j.aparelho = m.aparelho
+      LEFT JOIN rede_gente r ON r.aparelho = m.aparelho LEFT JOIN jogadores_nome n ON n.aparelho = m.aparelho LEFT JOIN presenca p ON p.aparelho = m.aparelho LEFT JOIN planos s ON s.aparelho = m.aparelho
+    WHERE eu.aparelho = ?1 AND j.ultimo > ?2 AND COALESCE(n.menor, 0) <> 1 AND COALESCE(p.menor, 0) <> 1
+      AND NOT EXISTS (SELECT 1 FROM rede_amigos f WHERE (f.a = ?1 AND f.b = m.aparelho) OR (f.b = ?1 AND f.a = m.aparelho))
+      AND NOT EXISTS (SELECT 1 FROM rede_pedidos q WHERE q.de = m.aparelho AND q.para = ?1 AND q.estado = 'aberto')
+      AND NOT EXISTS (SELECT 1 FROM rede_off o WHERE o.aparelho = m.aparelho) AND NOT EXISTS (SELECT 1 FROM bloqueios x WHERE x.aparelho = m.aparelho)
+      AND NOT EXISTS (SELECT 1 FROM rede_bloq z WHERE (z.de = ?1 AND z.para = m.aparelho) OR (z.para = ?1 AND z.de = m.aparelho))
+    ORDER BY j.ultimo DESC LIMIT 30`, ap, agora - 30 * DIA);
+  let fts = new Map(); try { fts = await fotosDe(env, l.concat(ped, ch, tur).map(x => x.ap)); } catch (e) {}
   const base = x => ({ k: x.k, nome: nomeSeguro(x.nome), av: x.av || null, foto: fts.get(x.ap) || null });
   for (const x of l) {
     const on = !x.off && x.visto_em > agora - REDE.online;
     out.amigos.push(Object.assign(base(x), { nv: x.pnv || x.nv || 1, socio: x.ate > agora, on, onde: on ? ondeEsta(x) : null, ultimo: x.off ? null : x.ultimo || null, avisa: !!x.avisa && !x.off, desde: x.em }));
+  }
+  if (tur.length) {
+    out.turma = { nome: nomeSeguro(tur[0].turma), gente: [] };
+    for (const x of tur) if (idOk(x.ap)) out.turma.gente.push(Object.assign(base(x), { k: x.k || await chaveHall(x.ap), nv: x.pnv || x.nv || 1, socio: x.ate > agora, on: x.visto_em > agora - REDE.online, ultimo: x.ultimo || null, enviado: !!x.enviado }));
   }
   out.amigos.sort((x, y) => (y.on - x.on) || (y.ultimo || 0) - (x.ultimo || 0));
   for (const x of ped) { const e = await encontroDe(env, ap, x.ap); out.pedidos.push(Object.assign(base(x), { nv: x.nv || 1, socio: x.ate > agora, partidas: (e && e.total) || 0 })); }
@@ -205,7 +220,8 @@ export async function pedir(req, env, origin, h) {
   if (alvo === ap) return h.json({ erro: 'voce' }, 400, origin);
   if (await saoAmigos(env, ap, alvo)) return h.json({ ok: true, amigo: true }, 200, origin);
   if (await desligou(env, alvo) || await barrados(env, ap, alvo)) return h.json({ erro: 'nao-recebe' }, 409, origin);
-  if (!(await encontroDe(env, ap, alvo)) && !(await mesmaTurma(env, ap, alvo))) return h.json({ erro: 'encontro' }, 409, origin);
+  const jogaram = !!(await encontroDe(env, ap, alvo));
+  if (!jogaram && !(await mesmaTurma(env, ap, alvo))) return h.json({ erro: 'encontro' }, 409, origin);
   // o outro já tinha pedido (mesmo que você tenha dito "agora não" antes): os dois tocaram, viraram amigos
   if (await um(env, 'SELECT 1 AS x FROM rede_pedidos WHERE de = ? AND para = ?', alvo, ap)) {
     await virarAmigos(env, ap, alvo);
@@ -222,7 +238,7 @@ export async function pedir(req, env, origin, h) {
     env.DB.prepare('INSERT OR IGNORE INTO rede_gente (aparelho, k, nome, nv, em) VALUES (?, ?, ?, 1, ?)').bind(ap, await chaveHall(ap), eu, Date.now()),
     env.DB.prepare("INSERT OR IGNORE INTO rede_pedidos (de, para, em, estado) VALUES (?, ?, ?, 'aberto')").bind(ap, alvo, Date.now())]);
   await contar(env, 'pedido');
-  if (hoje < REDE.pushPedido) { try { await pushPara(env, alvo, 'rede-ped:' + (await chaveHall(ap)), { titulo: `${eu} quer ser seu amigo no dominó`, texto: 'Vocês já jogaram na mesma mesa. Toque para responder.', url: '/?abrir=rede' }); } catch (e) {} }
+  if (hoje < REDE.pushPedido) { try { await pushPara(env, alvo, 'rede-ped:' + (await chaveHall(ap)), { titulo: `${eu} quer ser seu amigo no dominó`, texto: `${jogaram ? 'Vocês já jogaram na mesma mesa' : 'É da sua Turma'}. Toque para responder.`, url: '/?abrir=rede' }); } catch (e) {} }
   return h.json({ ok: true, enviado: true }, 201, origin);
 }
 // POST /rede/responder {aparelho, k, aceitar}
