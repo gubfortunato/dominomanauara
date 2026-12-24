@@ -249,7 +249,7 @@ export async function avisosAgendados(env, agora) {
     out.push({ chave: `qa:${t.dia}:${k}:todos`, msg: k === '20' ? TEXTOS.quarta20Todos : TEXTOS.quartaTodos, para: 'naoSocios', caixa: false });
   }
   // 21/12: quinta, às 12h (o que não sair nessa rodada sai até as 15h) e às 20h. No dia 24/12, só o das 20h (de manhã sai o do presente de Natal)
-  if (t.sem === 4 && t.dia !== '2026-12-24' && ((t.h >= 12 && t.h <= 15) || t.h === 20))
+  if (t.sem === 4 && !/^2026-12-(24|31)$/.test(t.dia) && ((t.h >= 12 && t.h <= 15) || t.h === 20))
     out.push({ chave: `qn:${t.dia}:${t.h === 20 ? '20' : '12'}`, msg: t.h === 20 ? TEXTOS.quinta20 : TEXTOS.quinta12, para: 'todos', caixa: false });
   // 14/11: domingo, logo depois que o Domingão começa (15/12, dono: o Domingão é das 8h às 17h; o aviso sai às 9h, a primeira rotina
   // depois das 8h, e o que não sair nessa rodada sai às 10h; cada um recebe uma vez)
