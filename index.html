@@ -4288,6 +4288,9 @@ button.dn-ag:active{transform:scale(.98)}
   -webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 16px);mask-image:linear-gradient(to bottom,transparent 0,#000 16px)}
 /* 03/11 (pedido do dono: melhorar a tela do papo): como nos grupos do WhatsApp. Cada linha é avatar + balão; as
    mensagens seguidas da mesma pessoa ficam juntas (nome e avatar só na primeira) e o grupo seguinte ganha espaço. */
+/* 24/12 (dono): os balões cheios, que se destacam do fundo no claro e no escuro */
+.papo-lista{--pb:#2e2119;--pb-t:26%;--pb-s:0 1px 2px rgba(0,0,0,.35)}:root[data-theme="light"] .papo-lista{--pb:#fffaf0;--pb-t:17%;--pb-s:0 1px 2px rgba(70,42,18,.2)}
+@media (prefers-color-scheme: light){:root:not([data-theme="dark"]) .papo-lista{--pb:#fffaf0;--pb-t:17%;--pb-s:0 1px 2px rgba(70,42,18,.2)}}
 .papo-item{display:flex;align-items:flex-end;gap:8px;max-width:88%;align-self:flex-start;cursor:pointer}
 .papo-item.ini{margin-top:10px}
 .papo-item.eu{align-self:flex-end;cursor:default}
@@ -4295,11 +4298,11 @@ button.dn-ag:active{transform:scale(.98)}
 .papo-item.ini .papo-av{background:color-mix(in srgb, var(--pc, var(--glow)) 30%, var(--bg))}
 .papo-av img{width:100%;height:100%;display:block}
 .papo-av b{font-size:16px;font-weight:800;color:var(--pc, var(--fg))}
-.papo-bolha{min-width:0;background:var(--bg);border-radius:18px;padding:7px 12px 7px;overflow-wrap:anywhere;box-shadow:0 1px 0 rgba(0,0,0,.18)}
+.papo-bolha{min-width:0;background:var(--pb);border-radius:18px;padding:7px 12px 7px;overflow-wrap:anywhere;box-shadow:var(--pb-s)}
 .papo-item.ini:not(.eu) .papo-bolha{border-top-left-radius:6px}
 .papo-item.eu .papo-bolha{background:var(--tile);color:var(--pip)}
 .papo-item.eu.ini .papo-bolha{border-top-right-radius:6px}
-.papo-item[class*=" pc"] .papo-bolha{background:color-mix(in srgb, var(--pc) 9%, var(--bg))}
+.papo-item[class*=" pc"] .papo-bolha{background:color-mix(in srgb, var(--pc) var(--pb-t), var(--pb))}
 .papo-item.aberto .papo-bolha{box-shadow:0 0 0 2px var(--glow)}
 .papo-item.frase .papo-tx{font-weight:800}
 /* 28/10 (pedido do dono): uma cor por jogador, como nos grupos do WhatsApp: o nome na cor e o balão levemente tingido.
@@ -6895,6 +6898,7 @@ const TURMA = 'a turma do bairro';
 // ---- Versões ----
 // A cada publicação: acrescente a nova versão no topo. O build usa este número e o celular de todo mundo se atualiza sozinho.
 const NOVIDADES = [
+  { v: '3.64.23', data: '24/12/2026', itens: ['Papo de mesa: balões com mais contraste, cada pessoa com a sua cor.'] },
   { v: '3.64.22', data: '24/12/2026', itens: ['Papo de mesa: a barra do título agora é de madeira, separada da conversa.'] },
   { v: '3.64.21', data: '24/12/2026', itens: ['Ajuste na lista de quem está no app, só para o administrador.'] },
   { v: '3.64.20', data: '24/12/2026', itens: ['Réveillon no jogo: em 31/12 e 1º/01, o Início, a Calçada e as outras telas ficam no clima da virada. A mesa Réveillon na Ponta Negra fica livre para todos de 26/12 a 1º/01.', 'Na véspera de Ano Novo, 31/12, não tem Quinta das Duplas. Ela volta em 07/01.', 'Início: a pedra ao lado do nome fica sempre alinhada com ele.'] },
@@ -23323,7 +23327,7 @@ try { if ('ResizeObserver' in window && $('#boardWrap')) new ResizeObserver(en =
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && screen === 'game' && G) requestAnimationFrame(() => { try { renderBoard(); } catch (e) {} }); });
 
 // ---- Começo ----
-const APP_BUILD = '3.64.22-de23369c';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
+const APP_BUILD = '3.64.23-85d12268';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') saveGame(); });
 window.addEventListener('pagehide', saveGame);
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
