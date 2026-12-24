@@ -16,17 +16,17 @@ M = "date((%s - 14400000) / 1000, 'unixepoch')"
 P = M % 'pago_em'
 FORA = "aparelho NOT LIKE 'teste-%' AND aparelho NOT IN (SELECT aparelho FROM dono_aparelhos)"
 def z(t,sql): add(t, q(sql)); time.sleep(4)
-# 23/12: trofeus da estante: quantos aparelhos ja passaram de cada marca. So contas, sem aparelho nem nome. So SELECT
-B = f"""(SELECT CAST(json_extract(h,'$.partidas') AS INTEGER) AS p, CAST(json_extract(h,'$.partidasVencidas') AS INTEGER) AS v, CAST(json_extract(h,'$.batidas') AS INTEGER) AS b, CAST(json_extract(h,'$.galos') AS INTEGER) AS g, CAST(json_extract(h,'$.maos') AS INTEGER) AS m
+# 23/12: medalhas da calcada: quantos aparelhos ja cumpriram cada meta. So contas. So SELECT
+B = f"""(SELECT CAST(json_extract(h,'$.partidas') AS INTEGER) AS p, CAST(json_extract(h,'$.partidasVencidas') AS INTEGER) AS v, CAST(json_extract(h,'$.batidas') AS INTEGER) AS b, CAST(json_extract(h,'$.galos') AS INTEGER) AS g, CAST(json_extract(h,'$.maos') AS INTEGER) AS m, CAST(json_extract(h,'$.vitorias') AS INTEGER) AS j, COALESCE(CAST(json_extract(h,'$.missoesDias') AS INTEGER),0) AS d
  FROM (SELECT json_extract(dados,'$."dmz-historico"') AS h FROM progresso WHERE {FORA}) WHERE h IS NOT NULL AND json_valid(h))"""
-def faixas(c, l): return ', '.join(f"SUM({c} >= {x}) AS m{x}" for x in l)
-z('base', f"SELECT COUNT(*) AS com_historico, SUM(p >= 1) AS jogou, SUM(p >= 10) AS p10, SUM(p >= 50) AS p50, SUM(p) AS sp, SUM(v) AS sv, SUM(b) AS sb, SUM(g) AS sg, SUM(m) AS sm FROM {B}")
-z('partidas', f"SELECT {faixas('p',[100,250,500,1000,1500,2000,2500,3000,5000])}, MAX(p) AS maior FROM {B}")
-z('ganhas', f"SELECT {faixas('v',[100,250,500,750,1000,1500,2000,2500,3000])}, MAX(v) AS maior FROM {B}")
-z('batidas', f"SELECT {faixas('b',[100,250,500,1000,1500,2000,2500,3000,5000,7500])}, MAX(b) AS maior FROM {B}")
-z('galos', f"SELECT {faixas('g',[1,5,10,25,50,75,100,150,200,300])}, MAX(g) AS maior FROM {B}")
-z('raras pelo cartao', """SELECT COUNT(*) AS cartoes, SUM(substr(e,5,1)='1') AS sena, SUM(substr(e,6,1)='1') AS lavada, SUM(substr(e,7,1)='1') AS virada, SUM(substr(e,8,1)='1') AS invicto, SUM(substr(e,9,1)='1') AS quatro, SUM(substr(e,5,5)='11111') AS todas, SUM(substr(e,5,5)='00000') AS nenhuma FROM (SELECT json_extract(cartao,'$.est') AS e FROM rede_gente WHERE cartao IS NOT NULL AND aparelho NOT IN (SELECT aparelho FROM dono_aparelhos)) WHERE e IS NOT NULL""")
-z('raras por quantas partidas a pessoa jogou', """SELECT CASE WHEN n >= 1000 THEN 'd 1000+' WHEN n >= 300 THEN 'c 300 a 999' WHEN n >= 100 THEN 'b 100 a 299' ELSE 'a menos de 100' END AS jogou, COUNT(*) AS gente, SUM(substr(e,5,1)='1') AS sena, SUM(substr(e,6,1)='1') AS lavada, SUM(substr(e,7,1)='1') AS virada, SUM(substr(e,8,1)='1') AS invicto, SUM(substr(e,9,1)='1') AS quatro
- FROM (SELECT json_extract(r.cartao,'$.est') AS e, CAST(json_extract(json_extract(p.dados,'$."dmz-historico"'),'$.partidas') AS INTEGER) AS n FROM rede_gente r JOIN progresso p ON p.aparelho = r.aparelho WHERE r.cartao IS NOT NULL AND r.aparelho NOT IN (SELECT aparelho FROM dono_aparelhos)) WHERE e IS NOT NULL GROUP BY 1 ORDER BY 1""")
-z('conquistas feitas (cartao)', """SELECT COUNT(*) AS n, SUM(f >= 5) AS c5, SUM(f >= 10) AS c10, SUM(f >= 15) AS c15, SUM(f >= 20) AS c20, SUM(f >= 25) AS c25, MAX(f) AS maior FROM (SELECT CAST(substr(json_extract(cartao,'$.est'), instr(json_extract(cartao,'$.est'),'.')+1) AS INTEGER) AS f FROM rede_gente WHERE cartao IS NOT NULL AND aparelho NOT IN (SELECT aparelho FROM dono_aparelhos) AND json_extract(cartao,'$.est') LIKE '%.%')""")
+def f(c, l): return ', '.join(f"SUM({c} >= {x}) AS m{x}" for x in l)
+z('base', f"SELECT COUNT(*) AS n, SUM(p>=1) AS jogou, SUM(p>=25) AS p25 FROM {B}")
+z('vencidas', f"SELECT {f('v',[5,10,25,50,100,150,200,250,300,400,500])} FROM {B}")
+z('jogos', f"SELECT {f('j',[1,3,5,10,15,20,30,50,75,100])} FROM {B}")
+z('batidas', f"SELECT {f('b',[10,25,50,100,150,200,250,500])} FROM {B}")
+z('partidas', f"SELECT {f('p',[25,50,100,200,300,500,750])} FROM {B}")
+z('galos', f"SELECT {f('g',[1,3,5,10,15,20,25,40,50,75,100])} FROM {B}")
+z('maos', f"SELECT {f('m',[100,300,500,1000,1500,2000,3000])} FROM {B}")
+z('chaves do historico e das missoes', "SELECT (SELECT GROUP_CONCAT(DISTINCT key) FROM progresso, json_each(json_extract(dados,'$.\"dmz-historico\"'))) AS h, (SELECT GROUP_CONCAT(DISTINCT key) FROM progresso, json_each(json_extract(dados,'$.\"dmz-missoes\"'))) AS m")
+z('dias de missao', f"SELECT {f('d',[1,3,7,15,20,30,45,60])} FROM {B}")
 open(OUT, 'a', encoding='utf-8').write('\n'.join(L) + '\n')
