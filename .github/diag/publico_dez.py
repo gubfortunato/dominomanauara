@@ -54,8 +54,8 @@ add('certificado', [cert('dominomanauara.com.br'), cert('www.dominomanauara.com.
 def cf(url, corpo=None):
     try: return json.loads(_u.urlopen(_u.Request('https://api.cloudflare.com/client/v4' + url, data=json.dumps(corpo).encode() if corpo else None, headers={'Authorization': 'Bearer ' + TK, 'Content-Type': 'application/json'}), timeout=40).read())
     except _e.HTTPError as x: return {'erro': str(x.code) + ' ' + x.read().decode()[:160]}
-q = 'query($a: string!, $i: Time!, $f: Time!) { viewer { accounts(filter: {accountTag: $a}) { x: workersInvocationsAdaptive(limit: 3000, filter: {datetime_geq: $i, datetime_leq: $f}) { sum { requests errors } dimensions { datetimeMinute status } } } } }'
-j = cf('/graphql', {'query': q, 'variables': {'a': ACC, 'i': '2026-12-24T20:55:00Z', 'f': '2026-12-24T21:45:00Z'}}); o = {}
+qg = 'query($a: string!, $i: Time!, $f: Time!) { viewer { accounts(filter: {accountTag: $a}) { x: workersInvocationsAdaptive(limit: 3000, filter: {datetime_geq: $i, datetime_leq: $f}) { sum { requests errors } dimensions { datetimeMinute status } } } } }'
+j = cf('/graphql', {'query': qg, 'variables': {'a': ACC, 'i': '2026-12-24T20:55:00Z', 'f': '2026-12-24T21:45:00Z'}}); o = {}
 for x in ((((j.get('data') or {}).get('viewer') or {}).get('accounts') or [{}])[0].get('x') or []):
     d = o.setdefault(x['dimensions']['datetimeMinute'][11:16], {'ok': 0}); st = x['dimensions']['status']; d['ok' if st == 'success' else st] = d.get('ok' if st == 'success' else st, 0) + x['sum']['requests']; d['err'] = d.get('err', 0) + x['sum']['errors']
 add('servidor por minuto (UTC)', [{'m': k, **o[k]} for k in sorted(o)] or [{'erro': str(j)[:300]}])
