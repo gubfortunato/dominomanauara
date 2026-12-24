@@ -928,9 +928,9 @@ export async function resumoWidget(env, codigo, origin, h) {
   const d = new Date(Date.now() - 4 * 3600000), dia = d.toISOString().slice(0, 10), hoje = Date.parse(dia + 'T04:00:00Z'), ontem = hoje - DIA, mes = Date.parse(dia.slice(0, 8) + '01T04:00:00Z');
   const { results } = await env.DB.prepare("SELECT valor, pago_em FROM pedidos WHERE status = 'pago' AND pago_em >= ?").bind(Math.min(ontem, mes)).all();
   const soma = (de, ate) => { const l = (results || []).filter(x => x.pago_em >= de && x.pago_em < ate); return { n: l.length, total: Math.round(100 * l.reduce((s, x) => s + (Number(x.valor) || 0), 0)) / 100 }; };
-  let j = null;   // quem está na tela da partida (a presença do app, últimos 2 minutos); o offline só aparece com o aparelho na internet
-  try { j = await env.DB.prepare("SELECT COALESCE(SUM(modo = 'off'), 0) AS offline, COALESCE(SUM(modo = 'on'), 0) AS online FROM presenca WHERE tela = 'game' AND visto_em > ? AND aparelho NOT LIKE 'teste-%'").bind(Date.now() - 120000).first(); } catch (e) {}
-  return h.json({ dia, jogando: { online: (j && j.online) || 0, offline: (j && j.offline) || 0 }, hoje: soma(hoje, Infinity), ontem: soma(ontem, hoje), mes: soma(mes, Infinity) }, 200, origin);
+  let j = null;   // quem está com o app aberto (a mesma conta do "No app agora") e, desses, quem está numa partida (últimos 2 minutos); o offline só aparece com o aparelho na internet
+  try { j = await env.DB.prepare("SELECT COUNT(*) AS app, COALESCE(SUM(tela = 'game' AND modo = 'off'), 0) AS offline, COALESCE(SUM(tela = 'game' AND modo = 'on'), 0) AS online FROM presenca WHERE visto_em > ? AND aparelho NOT LIKE 'teste-publicacao-%'").bind(Date.now() - 120000).first(); } catch (e) {}
+  return h.json({ dia, app: (j && j.app) || 0, jogando: { online: (j && j.online) || 0, offline: (j && j.offline) || 0 }, hoje: soma(hoje, Infinity), ontem: soma(ontem, hoje), mes: soma(mes, Infinity) }, 200, origin);
 }
 
 // GET /dono/pagamentos -> resumo para a Área do dono (sem dados de quem pagou)
