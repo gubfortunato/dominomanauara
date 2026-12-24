@@ -3267,7 +3267,8 @@ body.com-abas #profileBack{display:none}
    sai um pouco da borda (antes aparecia pela metade) */
 .aba-cab .kicker .vivo-ponto{margin-left:5px}
 /* 3.27.1: aviso de quem abriu o jogo dentro do Instagram/Facebook */
-.dentro-app{display:grid;gap:4px;padding:12px 14px;border-radius:14px;border:1.5px solid var(--alert);background:color-mix(in srgb,var(--alert) 10%,var(--bg-2));font-size:15px;line-height:1.4;color:var(--fg)}
+.dentro-app[hidden]{display:none}.dentro-app .linkbtn{justify-self:start;margin-top:6px}
+.dentro-app{display:grid;gap:4px;padding:12px 14px;border-radius:14px;border:1.5px solid var(--line);background:color-mix(in srgb,var(--glow) 14%,var(--bg-2));font-size:15px;line-height:1.4;color:var(--fg)}
 .dentro-app b:first-child{font-size:16px}
 /* 3.27.1: mais respiro na aba Mais */
 .mais-lista{gap:14px}
@@ -6847,6 +6848,7 @@ const TURMA = 'a turma do bairro';
 // ---- Versões ----
 // A cada publicação: acrescente a nova versão no topo. O build usa este número e o celular de todo mundo se atualiza sozinho.
 const NOVIDADES = [
+  { v: '3.64.5', data: '23/12/2026', itens: ['Quem abre o jogo por dentro de outro aplicativo entra direto. O lembrete de guardar o jogo aparece no Início, depois da primeira partida.'] },
   { v: '3.64.4', data: '23/12/2026', itens: ['Início: nas telas maiores, a pedra do alto fica no lugar de sempre também no Natal.'] },
   { v: '3.64.3', data: '23/12/2026', itens: ['Calçada: "Criar a minha mesa" abre direto, sem passar pelo Início, e o Voltar leva de volta para a Calçada.'] },
   { v: '3.64.2', data: '23/12/2026', itens: ['Mesa do Mercado Adolpho Lisboa: agora com a rua na frente e a placa em cima do arco.'] },
@@ -18659,12 +18661,19 @@ const dentroDo = () => { const n = nomeDoApp(); return n === 'outro' ? 'de outro
 (function () {
   if (!dentroDeApp()) return;
   const ios = typeof isIOS === 'function' && isIOS();
-  const como = ios ? 'Toque nos três pontinhos (•••) e escolha <b>Abrir no navegador</b>.' : 'Toque nos três pontinhos (⋮) e escolha <b>Abrir no Chrome</b> (ou no navegador).';
-  const html = `<div class="dentro-app" role="note"><b>Você abriu o jogo dentro ${dentroDo()}</b><span>Por aqui o seu nível, os acessórios e o histórico podem se perder. ${como} Depois, instale o app na tela de início.</span></div>`;
+  const como = ios ? 'toque nos três pontinhos (•••) e escolha <b>Abrir no navegador</b>' : 'toque nos três pontinhos (⋮) e escolha <b>Abrir no Chrome</b> (ou no navegador)';
   const lead = $('#homeName') && $('#homeName').closest('p');
-  if (lead) lead.insertAdjacentHTML('afterend', html);
-  const acoes = $('#scrWho .entry-actions');
-  if (acoes) acoes.insertAdjacentHTML('beforebegin', html);
+  if (lead) lead.insertAdjacentHTML('afterend', '<div class="dentro-app" id="dentroApp" role="note" hidden></div>');
+  const renderHomeDentro = renderHome;
+  renderHome = function () {
+    const r = renderHomeDentro.apply(this, arguments), el = $('#dentroApp'), h = loadHist();
+    if (el) {
+      el.hidden = !(h.partidas || h.jogos);
+      const cod = !menorDeIdade();
+      if (!el.hidden) el.innerHTML = `<b>Guarde o seu jogo</b><span>Você está jogando dentro ${dentroDo()}, e por aqui o seu nível e o histórico podem se perder. ${cod ? `Anote o seu código, ${como}. Lá, o código traz tudo de volta.` : como[0].toUpperCase() + como.slice(1) + '.'}</span>${cod ? '<button type="button" class="linkbtn" data-vercodigo>Ver o meu código</button>' : ''}`;
+    }
+    return r;
+  };
   track('aberto-dentro-de-app', { app: nomeDoApp() });
 })();
 // ===== Dica de jogar tocando (3.27.1) =====
@@ -23155,7 +23164,7 @@ try { if ('ResizeObserver' in window && $('#boardWrap')) new ResizeObserver(en =
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && screen === 'game' && G) requestAnimationFrame(() => { try { renderBoard(); } catch (e) {} }); });
 
 // ---- Começo ----
-const APP_BUILD = '3.64.4-db4a9ea5';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
+const APP_BUILD = '3.64.5-efb318a4';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') saveGame(); });
 window.addEventListener('pagehide', saveGame);
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
