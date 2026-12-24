@@ -180,7 +180,7 @@ export async function guardarCartao(req, env, origin, h) {
   const b = await corpo(req), nao = b ? await porta(env, b.aparelho, b.menor) : ['formato', 400];
   if (nao) return h.json({ erro: nao[0] }, nao[1], origin);
   const n = v => Math.max(0, Math.min(999999, Math.floor(Number(v) || 0)));
-  const c = { vit: n(b.vit), galos: n(b.galos), est: /^[0-3]{4}[01]{3,5}(\.\d{1,3})?$/.test(String(b.est || '')) ? b.est : null,
+  const c = { vit: n(b.vit), galos: n(b.galos), est: /^[0-3]{4}[0-2]{3,5}(\.\d{1,3})?$/.test(String(b.est || '')) ? b.est : null,
     medalhas: (Array.isArray(b.medalhas) ? b.medalhas : []).filter(x => MEDALHA.test(String(x))).slice(0, 3), capa: TEMA.test(String(b.capa || '')) ? b.capa : null };
   await env.DB.prepare(`INSERT INTO rede_gente (aparelho, k, nome, av, nv, em, cartao) VALUES (?, ?, ?, ?, ?, ?, ?)
     ON CONFLICT (aparelho) DO UPDATE SET nome = excluded.nome, av = excluded.av, nv = excluded.nv, cartao = excluded.cartao`)

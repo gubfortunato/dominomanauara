@@ -675,6 +675,7 @@ async function eventoNoSino(env, agora) {
   try { await env.DB.prepare("DELETE FROM caixa WHERE chave LIKE 'evd:%' AND chave <> ?").bind('evd:' + dia).run(); } catch (e) {}
   let e = EVENTO_NO_SINO[sem], ate = 23;
   if (sem === 6) { const copa = copaAgora(agora).ativa; if (!copa) { const t = temaDoSabado(dia); e = ['sabado', `Hoje tem o ${t.nome}`, `Das 10h às 17h, vitória online vale 3 e ${t.regra}.`, 'ranking']; ate = 17; } }
+  if (dia === '2026-12-24') return null;   // 23/12 (dono): sem evento em 24/12/2026
   if (!e || h < 9 || h >= ate) return null;
   return await guardarNaCaixa(env, 'evd:' + dia, { titulo: e[1], texto: e[2], url: `/?abrir=${e[3]}&ev=${e[0]}` });
 }

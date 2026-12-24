@@ -1,6 +1,6 @@
 // Dominó Manauara: guarda o jogo no celular para abrir rápido e funcionar sem internet.
 // Ao publicar uma versão nova, troque o número abaixo para os celulares baixarem tudo de novo.
-const CACHE = 'dominomanauara-3.64.7-6644a82c';
+const CACHE = 'dominomanauara-3.64.8-a1bad13a';
 const FILES = [
   './',
   './index.html',
@@ -109,6 +109,7 @@ const ARTE_FILES = [
   './arte/av-f-mercado-dcf5ee58.webp',
   './arte/av-f-porto-ac7bf74e.webp',
   './arte/av-f-encontro-68c7611c.webp',
+  './arte/av-f-passeio-66f54af4.webp',
   './arte/av-f-regia-79e0c100.webp',
   './arte/av-f-igapo-2d159ef9.webp',
   './arte/av-f-flutuante-567cb13e.webp',
@@ -202,6 +203,16 @@ const ARTE_FILES = [
   './arte/i-cbed67a51f.webp',
   './arte/i-dad1301a93.webp',
   './arte/rara-carroca-b6066902.webp',
+  './arte/rara-carroca-bronze-a0df5e99.webp',
+  './arte/rara-zerou-bronze-8e7add24.webp',
+  './arte/rara-virada-bronze-86d23b98.webp',
+  './arte/rara-invicto-bronze-389dbafb.webp',
+  './arte/rara-tresbat-bronze-be6947bd.webp',
+  './arte/rara-carroca-ouro-8398bf8e.webp',
+  './arte/rara-zerou-ouro-9e605b46.webp',
+  './arte/rara-virada-ouro-b2eba73b.webp',
+  './arte/rara-invicto-ouro-a9a049b6.webp',
+  './arte/rara-tresbat-ouro-308f67ac.webp',
   './arte/i-f5a2fe2ce8.webp',
   './arte/i-fa4273ff67.webp',
   './arte/m-alfandega-b1a8065081.webp',

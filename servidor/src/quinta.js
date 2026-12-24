@@ -44,7 +44,7 @@ export async function anotarDuplas(env, m, quem, venc) {
 // A fila é um objeto só (a Mesa de nome "quinta"); cada mesa da Quinta é uma Mesa com m.quinta (mesa.js).
 const MANAUS = 4 * 3600000, DIA = 86400000;
 export const QUINTA = { inicio: 20, fim: 23, alvo: 100, vence: 2, mesas: 14, revanche: 120000, chegar: 60000, largou: 60000, entrePartidas: 20000, fimDisputa: 15000, comecar: 2500 };
-export function quintaAgora(t) { const d = new Date((t || Date.now()) - MANAUS), h = d.getUTCHours(); return d.getUTCDay() === 4 && h >= QUINTA.inicio && h < QUINTA.fim; }
+export function quintaAgora(t) { const d = new Date((t || Date.now()) - MANAUS), h = d.getUTCHours(); return d.getUTCDay() === 4 && h >= QUINTA.inicio && h < QUINTA.fim && d.toISOString().slice(0, 10) !== '2026-12-24'; }   // 23/12 (dono): em 24/12/2026 não tem Quinta das Duplas
 // QUINTA_TESTE = '1' liga a Quinta agora (só no teste local); COPA_AGORA muda a hora (testes)
 export const quintaValendo = env => (env && env.QUINTA_TESTE === '1') || quintaAgora(Number(env && env.COPA_AGORA) || Date.now());
 // a semana do placar: o dia da última quinta (Manaus); de sexta a quarta, o placar mostrado é o da quinta que passou

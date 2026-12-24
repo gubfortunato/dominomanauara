@@ -4589,6 +4589,7 @@ body.papo-aberto{overflow:hidden}
 .vt-cintila{position:absolute;right:6%;top:6%;width:9px;height:9px;background:#fff;clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%);animation:vtPisca 2.6s ease-in-out infinite}
 .vt-prat.joias.j2{grid-template-columns:repeat(2,1fr);padding:0 24%}
 .vitrine.grande .vt-est{height:118px}.vitrine.grande .vt-est img{max-height:118px}
+.vt-est.dourada .vt-cintila{background:#fff6cf}.est-lista .est-qd{margin-top:4px;font-weight:700}
 .est-ic .vt-est{height:50px}.est-ic .vt-est img{max-height:50px}
 @media (prefers-reduced-motion:reduce){.vt-cintila{animation:none}}
 .vt-svg.ouro{filter:drop-shadow(0 0 10px rgba(255,214,92,.55)) drop-shadow(0 3px 4px rgba(0,0,0,.5))}
@@ -5392,7 +5393,7 @@ html.mesa-off:not(.treino) #scrGame .table .seat:not(.nos)::before{content:'Turm
         <div class="ap-cmp-l" role="row"><b role="rowheader">Estatísticas detalhadas</b><span role="cell" class="ap-cmp-g"><span class="ap-nao" aria-label="não">—</span></span><span role="cell" class="ap-cmp-s"><svg class="ap-ok" viewBox="0 0 24 24" aria-label="sim"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span></div>
         <div class="ap-cmp-l" role="row"><b role="rowheader">Sua foto no lugar do avatar</b><span role="cell" class="ap-cmp-g"><span class="ap-nao" aria-label="não">—</span></span><span role="cell" class="ap-cmp-s"><svg class="ap-ok" viewBox="0 0 24 24" aria-label="sim"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span></div>
         <div class="ap-cmp-l" role="row"><b role="rowheader">Selo de sócio ao lado do nome</b><span role="cell" class="ap-cmp-g"><span class="ap-nao" aria-label="não">—</span></span><span role="cell" class="ap-cmp-s"><svg class="selo-ic selo-estrela" viewBox="-0.3 0 24.6 24" aria-label="sim"><path d="M12 1.3L14.88 8.94 23.03 9.32 16.66 14.41 18.82 22.28 12 17.8 5.18 22.28 7.34 14.41 0.97 9.32 9.12 8.94Z"/></svg></span></div>
-        <div class="ap-cmp-l" role="row"><b role="rowheader">Mesas</b><span role="cell" class="ap-cmp-g">Madeira, Vermelha e Azul</span><span role="cell" class="ap-cmp-s">Todas, e a sua, na cor que você escolher</span></div>
+        <div class="ap-cmp-l" role="row"><b role="rowheader">Mesas</b><span role="cell" class="ap-cmp-g" id="apCmpMesas">Madeira, Vermelha e Azul</span><span role="cell" class="ap-cmp-s">Todas, e a sua, na cor que você escolher</span></div>
         <div class="ap-cmp-l" role="row"><b role="rowheader">Pedras</b><span role="cell" class="ap-cmp-g">Marfim</span><span role="cell" class="ap-cmp-s">Todos os modelos e a do seu jeito (qualquer cor de pedra e de bolinha); a Dourada para o Campeão do Mês</span></div>
         <div class="ap-cmp-l" role="row"><b role="rowheader">Avatar</b><span role="cell" class="ap-cmp-g">Os avatares prontos</span><span role="cell" class="ap-cmp-s">Monte o seu, mais os exclusivos</span></div>
       </div>
@@ -6851,6 +6852,7 @@ const TURMA = 'a turma do bairro';
 // ---- Versões ----
 // A cada publicação: acrescente a nova versão no topo. O build usa este número e o celular de todo mundo se atualiza sozinho.
 const NOVIDADES = [
+  { v: '3.64.8', data: '23/12/2026', itens: ['Conquistas mais difíceis: as medalhas e as raras têm metas novas. Quem já tinha continua com elas.', 'Na estante, as raras que você já ganhou são de bronze. Cumprindo a meta nova, elas viram ouro.', 'O fundo Passeio do avatar é uma pintura nova do Encontro das Águas.', 'Offline: o botão Jogar mostra quantas partidas grátis você tem por dia, e o cartão pergunta se você quer continuar a partida guardada.', 'A lista das mesas livres para quem não é sócio agora inclui a mesa da época.'] },
   { v: '3.64.7', data: '23/12/2026', itens: ['Quem joga por dentro de outro aplicativo pode continuar no navegador com um toque, e o progresso vai junto.'] },
   { v: '3.64.6', data: '23/12/2026', itens: ['Quarta dos Amigos: a vitória na mesa rápida também conta no Placar da Quarta quando você e o seu parceiro são amigos no jogo.'] },
   { v: '3.64.5', data: '23/12/2026', itens: ['Quem abre o jogo por dentro de outro aplicativo entra direto. O lembrete de guardar o jogo aparece no Início, depois da primeira partida.'] },
@@ -7501,7 +7503,7 @@ function estrelaD(R, r) {
 // Águas (Orgulho de Manaus) e onça-pintada (Rei da batida). A floral e a do Teatro ficam só para avatares antigos.
 const CAMISA_SVG = { vitoria: '<clipPath id="cv"><path d="M12 104C14 80 30 71 50 71S86 80 88 104Z"/></clipPath><path d="M12 104C14 80 30 71 50 71S86 80 88 104Z" fill="#14606a"/><g clip-path="url(#cv)"><circle cx="25" cy="93" r="7.5" fill="#4f9a3c" stroke="#b5473d" stroke-width="1.1"/><circle cx="25" cy="93" r="5.2" fill="none" stroke="#6fb85a" stroke-width=".8"/><path d="M25 93L32.9 96.5L29.9 100.2Z" fill="#14606a"/><circle cx="51" cy="99" r="8.5" fill="#4f9a3c" stroke="#b5473d" stroke-width="1.1"/><circle cx="51" cy="99" r="6.2" fill="none" stroke="#6fb85a" stroke-width=".8"/><path d="M51 99L53.3 89.6L58.0 92.3Z" fill="#14606a"/><circle cx="76" cy="90" r="7" fill="#4f9a3c" stroke="#b5473d" stroke-width="1.1"/><circle cx="76" cy="90" r="4.7" fill="none" stroke="#6fb85a" stroke-width=".8"/><path d="M76 90L70.3 95.9L68.0 92.0Z" fill="#14606a"/><ellipse cx="38" cy="82.4" rx="1.5" ry="2.8" fill="#fbe8ee" transform="rotate(0 38 85)"/><ellipse cx="38" cy="82.4" rx="1.5" ry="2.8" fill="#fbe8ee" transform="rotate(60 38 85)"/><ellipse cx="38" cy="82.4" rx="1.5" ry="2.8" fill="#fbe8ee" transform="rotate(120 38 85)"/><ellipse cx="38" cy="82.4" rx="1.5" ry="2.8" fill="#fbe8ee" transform="rotate(180 38 85)"/><ellipse cx="38" cy="82.4" rx="1.5" ry="2.8" fill="#fbe8ee" transform="rotate(240 38 85)"/><ellipse cx="38" cy="82.4" rx="1.5" ry="2.8" fill="#fbe8ee" transform="rotate(300 38 85)"/><circle cx="38" cy="85" r="1.5" fill="#f2c230"/><ellipse cx="64" cy="94.4" rx="1.5" ry="2.8" fill="#f29ab6" transform="rotate(0 64 97)"/><ellipse cx="64" cy="94.4" rx="1.5" ry="2.8" fill="#f29ab6" transform="rotate(60 64 97)"/><ellipse cx="64" cy="94.4" rx="1.5" ry="2.8" fill="#f29ab6" transform="rotate(120 64 97)"/><ellipse cx="64" cy="94.4" rx="1.5" ry="2.8" fill="#f29ab6" transform="rotate(180 64 97)"/><ellipse cx="64" cy="94.4" rx="1.5" ry="2.8" fill="#f29ab6" transform="rotate(240 64 97)"/><ellipse cx="64" cy="94.4" rx="1.5" ry="2.8" fill="#f29ab6" transform="rotate(300 64 97)"/><circle cx="64" cy="97" r="1.5" fill="#f2c230"/></g>', encontro: '<clipPath id="ce"><path d="M12 104C14 80 30 71 50 71S86 80 88 104Z"/></clipPath><path d="M12 104C14 80 30 71 50 71S86 80 88 104Z" fill="#c98d4f"/><g clip-path="url(#ce)"><path d="M0 60H49Q44 74 51 83T48 96Q46 101 49 110H0Z" fill="#241a12"/><path d="M49 60Q44 74 51 83T48 96Q46 101 49 110" stroke="#ecd2a6" stroke-width="1.3" fill="none" opacity=".75"/><path d="M18 90q4 -2.2 8 0M27 99q4 -2.2 8 0M33 83q3 -1.8 6 0" stroke="#4a3727" stroke-width="1.1" fill="none" stroke-linecap="round"/><path d="M60 87q4 -2.2 8 0M69 97q4 -2.2 8 0M57 99q3 -1.8 6 0" stroke="#e4b47c" stroke-width="1.1" fill="none" stroke-linecap="round"/></g>', onca: '<clipPath id="co"><path d="M12 104C14 80 30 71 50 71S86 80 88 104Z"/></clipPath><path d="M12 104C14 80 30 71 50 71S86 80 88 104Z" fill="#dca443"/><g clip-path="url(#co)"><circle cx="21" cy="97" r="3" fill="#b9782b"/><circle cx="21" cy="97" r="3.6" fill="none" stroke="#2a1a10" stroke-width="1.5" stroke-dasharray="3.4 1.6"/><circle cx="33" cy="87" r="3" fill="#b9782b"/><circle cx="33" cy="87" r="3.6" fill="none" stroke="#2a1a10" stroke-width="1.5" stroke-dasharray="3.4 1.6"/><circle cx="45" cy="97" r="3" fill="#b9782b"/><circle cx="45" cy="97" r="3.6" fill="none" stroke="#2a1a10" stroke-width="1.5" stroke-dasharray="3.4 1.6"/><circle cx="59" cy="87" r="3" fill="#b9782b"/><circle cx="59" cy="87" r="3.6" fill="none" stroke="#2a1a10" stroke-width="1.5" stroke-dasharray="3.4 1.6"/><circle cx="69" cy="98" r="3" fill="#b9782b"/><circle cx="69" cy="98" r="3.6" fill="none" stroke="#2a1a10" stroke-width="1.5" stroke-dasharray="3.4 1.6"/><circle cx="80" cy="91" r="3" fill="#b9782b"/><circle cx="80" cy="91" r="3.6" fill="none" stroke="#2a1a10" stroke-width="1.5" stroke-dasharray="3.4 1.6"/><circle cx="31" cy="103" r="3" fill="#b9782b"/><circle cx="31" cy="103" r="3.6" fill="none" stroke="#2a1a10" stroke-width="1.5" stroke-dasharray="3.4 1.6"/><circle cx="57" cy="104" r="3" fill="#b9782b"/><circle cx="57" cy="104" r="3.6" fill="none" stroke="#2a1a10" stroke-width="1.5" stroke-dasharray="3.4 1.6"/><circle cx="27" cy="82" r="1.2" fill="#2a1a10"/><circle cx="73" cy="81" r="1.2" fill="#2a1a10"/><circle cx="39" cy="79" r="1.2" fill="#2a1a10"/><circle cx="62" cy="79" r="1.2" fill="#2a1a10"/><circle cx="51" cy="90" r="1.2" fill="#2a1a10"/></g>', floral: '<path d="M12 104C14 80 30 71 50 71S86 80 88 104Z" fill="#1f7a8c"/><g fill="#3f9a5a"><ellipse cx="29" cy="88" rx="3.2" ry="1.4" transform="rotate(-30 29 88)"/><ellipse cx="46" cy="90" rx="3.2" ry="1.4" transform="rotate(25 46 90)"/><ellipse cx="57" cy="93" rx="3.2" ry="1.4" transform="rotate(-20 57 93)"/><ellipse cx="73" cy="90" rx="3.2" ry="1.4" transform="rotate(35 73 90)"/><ellipse cx="36" cy="97" rx="3.2" ry="1.4" transform="rotate(15 36 97)"/><ellipse cx="64" cy="99" rx="3.2" ry="1.4" transform="rotate(-35 64 99)"/></g><g transform="translate(24 92)"><circle cx="2.4" cy="0.0" r="2.3" fill="#e8505b"/><circle cx="0.74" cy="2.28" r="2.3" fill="#e8505b"/><circle cx="-1.94" cy="1.41" r="2.3" fill="#e8505b"/><circle cx="-1.94" cy="-1.41" r="2.3" fill="#e8505b"/><circle cx="0.74" cy="-2.28" r="2.3" fill="#e8505b"/><circle r="1.2" fill="#f7d34a"/></g><g transform="translate(40 84)"><circle cx="2.4" cy="0.0" r="2.3" fill="#f2a7c3"/><circle cx="0.74" cy="2.28" r="2.3" fill="#f2a7c3"/><circle cx="-1.94" cy="1.41" r="2.3" fill="#f2a7c3"/><circle cx="-1.94" cy="-1.41" r="2.3" fill="#f2a7c3"/><circle cx="0.74" cy="-2.28" r="2.3" fill="#f2a7c3"/><circle r="1.2" fill="#f7d34a"/></g><g transform="translate(63 87)"><circle cx="2.4" cy="0.0" r="2.3" fill="#e8505b"/><circle cx="0.74" cy="2.28" r="2.3" fill="#e8505b"/><circle cx="-1.94" cy="1.41" r="2.3" fill="#e8505b"/><circle cx="-1.94" cy="-1.41" r="2.3" fill="#e8505b"/><circle cx="0.74" cy="-2.28" r="2.3" fill="#e8505b"/><circle r="1.2" fill="#f7d34a"/></g><g transform="translate(78 96)"><circle cx="2.4" cy="0.0" r="2.3" fill="#f2a7c3"/><circle cx="0.74" cy="2.28" r="2.3" fill="#f2a7c3"/><circle cx="-1.94" cy="1.41" r="2.3" fill="#f2a7c3"/><circle cx="-1.94" cy="-1.41" r="2.3" fill="#f2a7c3"/><circle cx="0.74" cy="-2.28" r="2.3" fill="#f2a7c3"/><circle r="1.2" fill="#f7d34a"/></g><g transform="translate(52 99)"><circle cx="2.4" cy="0.0" r="2.3" fill="#e8505b"/><circle cx="0.74" cy="2.28" r="2.3" fill="#e8505b"/><circle cx="-1.94" cy="1.41" r="2.3" fill="#e8505b"/><circle cx="-1.94" cy="-1.41" r="2.3" fill="#e8505b"/><circle cx="0.74" cy="-2.28" r="2.3" fill="#e8505b"/><circle r="1.2" fill="#f7d34a"/></g><g transform="translate(30 102)"><circle cx="2.4" cy="0.0" r="2.3" fill="#f2a7c3"/><circle cx="0.74" cy="2.28" r="2.3" fill="#f2a7c3"/><circle cx="-1.94" cy="1.41" r="2.3" fill="#f2a7c3"/><circle cx="-1.94" cy="-1.41" r="2.3" fill="#f2a7c3"/><circle cx="0.74" cy="-2.28" r="2.3" fill="#f2a7c3"/><circle r="1.2" fill="#f7d34a"/></g><g transform="translate(70 103)"><circle cx="2.4" cy="0.0" r="2.3" fill="#e8505b"/><circle cx="0.74" cy="2.28" r="2.3" fill="#e8505b"/><circle cx="-1.94" cy="1.41" r="2.3" fill="#e8505b"/><circle cx="-1.94" cy="-1.41" r="2.3" fill="#e8505b"/><circle cx="0.74" cy="-2.28" r="2.3" fill="#e8505b"/><circle r="1.2" fill="#f7d34a"/></g><path d="M41.5 72L50 81L44.5 84Z M58.5 72L50 81L55.5 84Z" fill="#f4efe4"/><g fill="#f4efe4"><circle cx="50" cy="88" r=".9"/><circle cx="50" cy="94" r=".9"/><circle cx="50" cy="100" r=".9"/></g>', teatro: '<path d="M12 104C14 80 30 71 50 71S86 80 88 104Z" fill="#f4f1ea"/><g transform="translate(0 -4.5)"><path d="M38.5 99.5h23v4.5h-23Z" fill="#e7a7a6"/><path d="M40 99.5V96h20v3.5Z" fill="#f0c7c4"/><path d="M41.5 96Q41.5 85.5 50 84.5Q58.5 85.5 58.5 96Z" fill="#2e6fb7"/><path d="M44 95.5Q44.5 88 50 86.5M50 86.5V95.5M56 95.5Q55.5 88 50 86.5" stroke="#f2c230" stroke-width="1.1" fill="none"/><path d="M42.6 91.5Q50 89.8 57.4 91.5" stroke="#2e9a52" stroke-width="1.1" fill="none"/><path d="M50 84.5V81.5" stroke="#7a6a5a" stroke-width="1"/><circle cx="50" cy="81" r=".9" fill="#7a6a5a"/></g>' };
 // 3.35: fundos especiais (prêmios): o passeio no Encontro das Águas (Orgulho de Manaus)
-const FUNDO_SVG = { passeio: '<defs><linearGradient id="pc" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6fa8e0"/><stop offset="1" stop-color="#d9ecf8"/></linearGradient></defs><rect width="100" height="100" fill="url(#pc)"/><ellipse cx="22" cy="20" rx="12" ry="4" fill="#fff" opacity=".85"/><ellipse cx="80" cy="14" rx="10" ry="3.4" fill="#fff" opacity=".8"/><path d="M0 46H100V52H0Z" fill="#3f7d3e"/><path d="M0 50H100V100H0Z" fill="#c98d4f"/><path d="M0 50H52Q44 64 54 78T46 100H0Z" fill="#241a12"/><path d="M52 50Q44 64 54 78T46 100" stroke="#ecd2a6" stroke-width="1.2" fill="none" opacity=".8"/><path d="M6 60q4 -2 8 0M16 70q4 -2 8 0M70 62q4 -2 8 0M80 74q4 -2 8 0" stroke="#fff" stroke-width=".8" fill="none" opacity=".35"/><g transform="translate(4 52)"><path d="M0 8H30L27 13H3Z" fill="#f4f4f0"/><path d="M1 10H29" stroke="#2a5ab0" stroke-width="1.6"/><path d="M5 8V3H24V8Z" fill="#f4f4f0"/><path d="M5 3H24V1H5Z" fill="#c8342a"/><path d="M7 5H10M12 5H15M17 5H20" stroke="#2a3a4a" stroke-width="1.4"/><path d="M-2 14Q14 17 32 13" stroke="#fff" stroke-width=".8" fill="none" opacity=".6"/></g>' };
+const FUNDO_SVG = { passeio: '' };
 // 03/11 (pedido do dono: "os avatares dão a sensação de que o jogo é só para os mais velhos"): cortes, cores, roupas,
 // acessórios e expressões da galera mais nova. Cabelo pintado (nevou, azul, rosa...) mantém a sobrancelha escura.
 const TINTA = { nevou: '#f2df9f', loiro: '#d7a03f', ruivo: '#b4481d', azul: '#3a72e6', rosa: '#ef6aa9', roxo: '#8657d8' };
@@ -7509,8 +7511,8 @@ const TINGIDO = new Set([TINTA.nevou, TINTA.azul, TINTA.rosa, TINTA.roxo, TINTA.
 // fundo do avatar: cor lisa, desenho especial (FUNDO_SVG) ou degradê "g:#cor1:#cor2"
 // 23/12 (dono): fundos e acessórios de Manaus para o avatar (ilustrações dele no Gemini). Cada peça é um arquivo pequeno, buscado só
 // quando um avatar usa; até chegar (ou sem internet), o avatar aparece com a cor lisa e troca sozinho assim que a peça chega
-const AV_ARQ = {"f-spalco": "arte/av-s-palco-cd9763d6.webp", "f-spalafitas": "arte/av-s-palafitas-299ef256.webp", "f-sarena": "arte/av-s-arena-6e38c399.webp", "f-smusa": "arte/av-s-musa-929fc196.webp", "f-smanaos": "arte/av-s-manaos-89f269cb.webp", "f-sskylinenoite": "arte/av-s-skylinenoite-d2356988.webp", "f-spalacio": "arte/av-s-palacio-4a099e4c.webp", "f-spraca": "arte/av-s-praca-bc17f566.webp", "f-sbarco": "arte/av-s-barco-72ff0349.webp", "f-scentro": "arte/av-s-centro-8640f96b.webp", "f-srelogio": "arte/av-s-relogio-22adc37c.webp", "f-scatedral": "arte/av-s-catedral-bbc8506c.webp", "f-sanavilhanas": "arte/av-s-anavilhanas-e790150b.webp", "f-scachoeira": "arte/av-s-cachoeira-2db5f65e.webp", "f-spalacete": "arte/av-s-palacete-c45f97fa.webp", "f-floresta": "arte/av-f-floresta-fc716ff9.webp", "f-teatro": "arte/av-f-teatro-0aa207b4.webp", "f-ponte": "arte/av-f-ponte-3f68c022.webp", "f-pontanegra": "arte/av-f-pontanegra-91fb4d36.webp", "f-mercado": "arte/av-f-mercado-dcf5ee58.webp", "f-porto": "arte/av-f-porto-ac7bf74e.webp", "f-encontro": "arte/av-f-encontro-68c7611c.webp", "f-regia": "arte/av-f-regia-79e0c100.webp", "f-igapo": "arte/av-f-igapo-2d159ef9.webp", "f-flutuante": "arte/av-f-flutuante-567cb13e.webp", "f-noite": "arte/av-f-noite-c23aceff.webp", "araraazul": "arte/av-araraazul-fb2b729f.webp", "tucano": "arte/av-tucano-14025e5d.webp", "sauim": "arte/av-sauim-ccb780e4.webp", "paneiro": "arte/av-paneiro-0fd054d7.webp", "remo": "arte/av-remo-55828c36.webp", "leque": "arte/av-leque-8da5371f.webp", "chapeu": "arte/av-chapeu-f49959c4.webp", "brincoE": "arte/av-brincoE-4bd2fbc2.webp", "brincoD": "arte/av-brincoD-989ac181.webp", "tacaca": "arte/av-tacaca-7ffbe779.webp", "tapioca": "arte/av-tapioca-1a453416.webp", "xcaboquinho": "arte/av-xcaboquinho-50e3583e.webp", "cupuacu": "arte/av-cupuacu-71e1b53d.webp", "tambaqui": "arte/av-tambaqui-646bda61.webp", "jaraqui": "arte/av-jaraqui-a2787f93.webp", "kikao": "arte/av-kikao-9190b06f.webp", "pirarucu": "arte/av-pirarucu-4cd42fb7.webp", "guarana": "arte/av-guarana-8fd92047.webp", "tapereba": "arte/av-tapereba-9677ce20.webp", "acaicuia": "arte/av-acaicuia-3d11314e.webp", "sorvete": "arte/av-sorvete-1c405360.webp", "trofeu": "arte/av-trofeu-4e6be919.webp", "arara": "arte/av-arara-1b73be96.webp", "violao": "arte/av-violao-5edbe7c1.webp", "bolo": "arte/av-bolo-f222fdbb.webp", "bodo": "arte/av-bodo-7e75012f.webp", "ovinha": "arte/av-ovinha-107d6dec.webp", "pedra": "arte/av-pedra-b9a9d9f9.webp"};
-const AV_FUNDO = {"spalco": [100, 0, 0, "#724729"], "spalafitas": [100, 0, 0, "#77583c"], "sarena": [100, 0, 0, "#655a54"], "smusa": [100, 0, 0, "#6a6c59"], "smanaos": [100, 0, 0, "#766143"], "sskylinenoite": [100, 0, 0, "#4d575c"], "spalacio": [100, 0, 0, "#978767"], "spraca": [100, 0, 0, "#aba597"], "sbarco": [100, 0, 0, "#868b8d"], "scentro": [100, 0, 0, "#899388"], "srelogio": [100, 0, 0, "#948063"], "scatedral": [100, 0, 0, "#976746"], "sanavilhanas": [100, 0, 0, "#72543c"], "scachoeira": [100, 0, 0, "#534a39"], "spalacete": [100, 0, 0, "#9c8065"], "floresta": [100, 0.0, 0.0, "#5e6240"], "teatro": [118, -15.0, -11.0, "#a78576"], "ponte": [125, -2.5, -10.5, "#353e5a"], "pontanegra": [100, 0, 0, "#a58c6f"], "mercado": [110, -5.0, -1.0, "#b0947a"], "porto": [108, -4.0, -1.0, "#8a9a99"], "encontro": [116, -8.0, -2.0, "#a08b69"], "regia": [105, -2.5, -0.5, "#4d5d4a"], "igapo": [100, 0.0, 0.0, "#69725c"], "flutuante": [124, -1.0, -6.0, "#889996"], "noite": [100, 0.0, 0.0, "#24364a"]};   // largura, x, y e a cor lisa
+const AV_ARQ = {"f-spalco": "arte/av-s-palco-cd9763d6.webp", "f-spalafitas": "arte/av-s-palafitas-299ef256.webp", "f-sarena": "arte/av-s-arena-6e38c399.webp", "f-smusa": "arte/av-s-musa-929fc196.webp", "f-smanaos": "arte/av-s-manaos-89f269cb.webp", "f-sskylinenoite": "arte/av-s-skylinenoite-d2356988.webp", "f-spalacio": "arte/av-s-palacio-4a099e4c.webp", "f-spraca": "arte/av-s-praca-bc17f566.webp", "f-sbarco": "arte/av-s-barco-72ff0349.webp", "f-scentro": "arte/av-s-centro-8640f96b.webp", "f-srelogio": "arte/av-s-relogio-22adc37c.webp", "f-scatedral": "arte/av-s-catedral-bbc8506c.webp", "f-sanavilhanas": "arte/av-s-anavilhanas-e790150b.webp", "f-scachoeira": "arte/av-s-cachoeira-2db5f65e.webp", "f-spalacete": "arte/av-s-palacete-c45f97fa.webp", "f-floresta": "arte/av-f-floresta-fc716ff9.webp", "f-teatro": "arte/av-f-teatro-0aa207b4.webp", "f-ponte": "arte/av-f-ponte-3f68c022.webp", "f-pontanegra": "arte/av-f-pontanegra-91fb4d36.webp", "f-mercado": "arte/av-f-mercado-dcf5ee58.webp", "f-porto": "arte/av-f-porto-ac7bf74e.webp", "f-passeio": "arte/av-f-passeio-66f54af4.webp", "f-encontro": "arte/av-f-encontro-68c7611c.webp", "f-regia": "arte/av-f-regia-79e0c100.webp", "f-igapo": "arte/av-f-igapo-2d159ef9.webp", "f-flutuante": "arte/av-f-flutuante-567cb13e.webp", "f-noite": "arte/av-f-noite-c23aceff.webp", "araraazul": "arte/av-araraazul-fb2b729f.webp", "tucano": "arte/av-tucano-14025e5d.webp", "sauim": "arte/av-sauim-ccb780e4.webp", "paneiro": "arte/av-paneiro-0fd054d7.webp", "remo": "arte/av-remo-55828c36.webp", "leque": "arte/av-leque-8da5371f.webp", "chapeu": "arte/av-chapeu-f49959c4.webp", "brincoE": "arte/av-brincoE-4bd2fbc2.webp", "brincoD": "arte/av-brincoD-989ac181.webp", "tacaca": "arte/av-tacaca-7ffbe779.webp", "tapioca": "arte/av-tapioca-1a453416.webp", "xcaboquinho": "arte/av-xcaboquinho-50e3583e.webp", "cupuacu": "arte/av-cupuacu-71e1b53d.webp", "tambaqui": "arte/av-tambaqui-646bda61.webp", "jaraqui": "arte/av-jaraqui-a2787f93.webp", "kikao": "arte/av-kikao-9190b06f.webp", "pirarucu": "arte/av-pirarucu-4cd42fb7.webp", "guarana": "arte/av-guarana-8fd92047.webp", "tapereba": "arte/av-tapereba-9677ce20.webp", "acaicuia": "arte/av-acaicuia-3d11314e.webp", "sorvete": "arte/av-sorvete-1c405360.webp", "trofeu": "arte/av-trofeu-4e6be919.webp", "arara": "arte/av-arara-1b73be96.webp", "violao": "arte/av-violao-5edbe7c1.webp", "bolo": "arte/av-bolo-f222fdbb.webp", "bodo": "arte/av-bodo-7e75012f.webp", "ovinha": "arte/av-ovinha-107d6dec.webp", "pedra": "arte/av-pedra-b9a9d9f9.webp"};
+const AV_FUNDO = {"passeio": [100, 0, 0, "#978570"], "spalco": [100, 0, 0, "#724729"], "spalafitas": [100, 0, 0, "#77583c"], "sarena": [100, 0, 0, "#655a54"], "smusa": [100, 0, 0, "#6a6c59"], "smanaos": [100, 0, 0, "#766143"], "sskylinenoite": [100, 0, 0, "#4d575c"], "spalacio": [100, 0, 0, "#978767"], "spraca": [100, 0, 0, "#aba597"], "sbarco": [100, 0, 0, "#868b8d"], "scentro": [100, 0, 0, "#899388"], "srelogio": [100, 0, 0, "#948063"], "scatedral": [100, 0, 0, "#976746"], "sanavilhanas": [100, 0, 0, "#72543c"], "scachoeira": [100, 0, 0, "#534a39"], "spalacete": [100, 0, 0, "#9c8065"], "floresta": [100, 0.0, 0.0, "#5e6240"], "teatro": [118, -15.0, -11.0, "#a78576"], "ponte": [125, -2.5, -10.5, "#353e5a"], "pontanegra": [100, 0, 0, "#a58c6f"], "mercado": [110, -5.0, -1.0, "#b0947a"], "porto": [108, -4.0, -1.0, "#8a9a99"], "encontro": [116, -8.0, -2.0, "#a08b69"], "regia": [105, -2.5, -0.5, "#4d5d4a"], "igapo": [100, 0.0, 0.0, "#69725c"], "flutuante": [124, -1.0, -6.0, "#889996"], "noite": [100, 0.0, 0.0, "#24364a"]};   // largura, x, y e a cor lisa
 const AV_OBJ = {"araraazul": [61, 45, 30, 50], "tucano": [62.5, 55, 36, 36], "sauim": [61, 47, 36, 42], "paneiro": [55, 65, 31, 30], "remo": [61, 50, 35, 37], "leque": [58, 60, 30, 34], "tacaca": [51.5, 65.5, 35.1, 31.0], "tapioca": [51.0, 67.2, 36.0, 27.6], "xcaboquinho": [51.0, 67.2, 36.0, 27.6], "cupuacu": [51.1, 65.5, 35.8, 31.0], "tambaqui": [51.0, 66.8, 36.0, 28.4], "jaraqui": [50.0, 63.1, 34.0, 30.7], "kikao": [51.0, 66.7, 36.0, 28.5], "pirarucu": [51.0, 67.6, 36.0, 26.8], "guarana": [55.3, 62.5, 29.4, 32.0], "tapereba": [56.9, 61.5, 25.2, 32.0], "acaicuia": [52.4, 65.5, 33.2, 31.0], "sorvete": [62.2, 59.0, 17.6, 33.0], "trofeu": [58.8, 59.3, 21.5, 33.0], "arara": [60.8, 46.3, 31.5, 49.5], "violao": [55.1, 62.0, 31.8, 36.0], "bolo": [52.0, 62.7, 33.0, 31.7], "bodo": [51.0, 66.2, 36.0, 29.5], "ovinha": [51.6, 65.5, 34.9, 31.0], "pedra": [61.4, 61.5, 19.2, 32.0]};
 const avDados = {}, avBusca = {}, avPend = new Map(); let avFaltou = 0, avVez = 0;
 function avPeca(n) {
@@ -8346,6 +8348,7 @@ function renderResume() {
 }
 $('#goResume').addEventListener('click', () => {
   const g = loadSavedGame(); if (!g) { renderResume(); return; }
+  guardadaOk = 0;
   g.names[0] = me; mode = 'off'; seatMe = 0; offSt = g; G = g;
   endDrag(); closeSheet(); show('game'); setFeed(); avisosJogou();
   if (G.phase === 'handEnd') schedule(showResult, 600); else proceed();
@@ -8355,7 +8358,7 @@ $('#goResume').addEventListener('click', () => {
 // pergunta antes. Vem antes da conta das partidas do dia (nada é gasto na pergunta)
 let guardadaOk = 0;
 document.addEventListener('click', e => {
-  const t = e.target.closest && e.target.closest('#startOffline'); if (!t) return;
+  const t = e.target.closest && e.target.closest('#startOffline, #goOffline'); if (!t) return;   // 23/12 (auditoria): já no cartão do Início
   const g = loadSavedGame();
   const comecou = g && !(g.phase === 'handEnd' && g.result && g.result.matchWinner != null) && ((g.chain || []).length || (g.handNo || 1) > 1 || g.score[0] + g.score[1] > 0);
   if (Date.now() - guardadaOk < 15000 || !comecou) return;   // 15 s: a conferência das partidas do dia toca no Começar de novo
@@ -8366,7 +8369,7 @@ document.addEventListener('click', e => {
     <button type="button" class="primary" id="gdContinuar" style="width:100%">Continuar a guardada</button>
     <button type="button" class="secondary" id="gdNova" style="width:100%;margin-top:8px">Apagar e começar uma nova</button>`);
   $('#gdContinuar').addEventListener('click', () => { track('offline-guardada-continua'); closeSheet(); $('#goResume').click(); });
-  $('#gdNova').addEventListener('click', () => { track('offline-guardada-nova'); closeSheet(); guardadaOk = Date.now(); setTimeout(() => t.click(), 60); });
+  $('#gdNova').addEventListener('click', () => { track('offline-guardada-nova'); closeSheet(); guardadaOk = Date.now() + (t.id === 'goOffline' ? 600000 : 0); setTimeout(() => t.click(), 60); });   // do cartão: não pergunta de novo no Começar
 }, true);
 // ---- Offline: montar a mesa ----
 const SEL = ['#selPartner', '#selLeft', '#selRight'];
@@ -12028,6 +12031,7 @@ function renderPrecos() {
   try { const b = bonusHoje(), r = $('#apCmpRapida'), a = $('#apCmpAmigos');   // 12/11: no bônus, o número do dia e até quando
     if (r) r.textContent = b ? `${limRapida()} partidas por dia até ${bonusAte()} (depois, 3)` : '5 partidas por dia';
     if (a) a.textContent = b ? `${limAmigos()} partidas por dia até ${bonusAte()} (depois, 1), ou 3 na mesa de um sócio` : '2 partidas por dia, ou 3 na mesa de um sócio'; } catch (e) {}
+  { const cm = $('#apCmpMesas'); if (cm) cm.textContent = juntaE(mesasLivresHoje()); }   // 23/12: com a mesa da época
   const ps = $('#apPasse'); if (ps) { ps.hidden = !pagamentosAtivos(); ps.innerHTML = `<b>Só quer jogar uns dias?</b> Passe de 7 dias por ${brl(precoDe('aps').valor)} ou de 15 dias por ${brl(precoDe('apq').valor)}, sem renovar`; }   // 01/12: e o quinzenal   // 12/11
 }
 $('#apPasse').addEventListener('click', () => abrirPasse('tela-socio'));
@@ -12395,7 +12399,7 @@ async function dnRedeCarregar() {
 }
 function dnRedeMostrar() {
   const j = DN_REDE.dados, c = t => j.conta[t] || [0, 0, 0], pl = (n, um, mais) => `${fmtN(n)} ${n === 1 ? um : mais}`;
-  $('#dnRedeR').textContent = `${pl(j.amizades, 'amizade feita', 'amizades feitas')} · ${pl(j.esperando, 'pedido esperando resposta', 'pedidos esperando resposta')}`;
+  $('#dnRedeR').textContent = `${pl(j.amizades, 'amizade feita', 'amizades feitas')} · ${pl(j.esperando, 'pedido esperando resposta', 'pedidos esperando resposta')}${Date.now() < Date.UTC(2027, 0, 22, 4) ? '. Contando desde 23/12, o dia da estreia.' : ''}`;
   const L = [['Pedidos de amizade', 'pedido'], ['Amizades feitas', 'amizade'], ['Chamados para a mesa', 'chamado'], ['Entraram na mesa', 'entrou', 1], ['Viraram partida', 'partida', 1], ['Partidas com amigos', 'juntos'], ['Recados', 'recado']];
   $('#dnRedeT').innerHTML = `<span></span><i>Hoje</i><i>7 dias</i><i>30 dias</i>` + L.map(([n, t, sub]) => `<span${sub ? ' class="sub"' : ''}>${n}</span>${c(t).map(v => `<b${v ? '' : ' class="zero"'}>${fmtN(v)}</b>`).join('')}`).join('');
   const ch = c('chamado')[2], vi = c('partida')[2], sai = [['nao', 'pedido não aceito', 'pedidos não aceitos'], ['desfez', 'amizade desfeita', 'amizades desfeitas'], ['bloqueou', 'bloqueio', 'bloqueios']].filter(x => c(x[0])[2]).map(x => pl(c(x[0])[2], x[1], x[2]));
@@ -13632,6 +13636,9 @@ const diaManaus = () => new Date(Date.now() - 4 * 3600000).toISOString().slice(0
 function copaHoje() { return diaManaus() === COPA.dia; }
 function copaGanha() { try { return !!store.get(COPA.chave); } catch (e) { return false; } }
 function marcarCopa() { if (copaHoje() && !copaGanha()) store.set(COPA.chave, String(Date.now())); }
+// 23/12 (dono: "tem que ser difícil"): as de prata e de ouro pedem mais; as de madeira são os primeiros passos. O número no id é o da meta
+// antiga (o id liga a medalha ao desenho e ao prêmio, por isso não muda). CQ_ANTES: a meta de antes, para quem já tinha a medalha
+const CQ_ANTES = { vit25: 25, vit50: 50, vit100: 100, jogo10: 10, bat50: 50, par100: 100, mao300: 300, galo10: 10, galo25: 25, mis15: 15, vit250: 250, par500: 500, bat250: 250, galo50: 50, mis30: 30 };
 const CONQUISTAS = [
   { id: 'galo1', nome: 'Primeiro galo', tx: 'Aplique um galo', feito: 'Aplicou o primeiro galo', curto: '1 galo', campo: 'galos', meta: 1 },
   { id: 'vit5', nome: 'Pegou o jeito', tx: 'Ganhe 5 partidas', feito: 'Ganhou 5 partidas', curto: '5 partidas', campo: 'partidasVencidas', meta: 5 },
@@ -13641,27 +13648,27 @@ const CONQUISTAS = [
   { id: 'vit10', nome: 'Caboco bom de pedra', tx: 'Ganhe 10 partidas', feito: 'Ganhou 10 partidas', curto: '10 partidas', campo: 'partidasVencidas', meta: 10 },
   { id: 'galo5', nome: 'Galo de briga', tx: 'Aplique 5 galos', feito: 'Aplicou 5 galos', curto: '5 galos', campo: 'galos', meta: 5 },
   { id: 'par25', nome: 'Freguês da calçada', tx: 'Jogue 25 partidas', feito: 'Jogou 25 partidas', curto: 'jogar 25', campo: 'partidas', meta: 25 },
-  { id: 'galo10', nome: 'Rei do galo', tx: 'Aplique 10 galos', feito: 'Aplicou 10 galos', curto: '10 galos', campo: 'galos', meta: 10 },
-  { id: 'vit25', nome: 'Lenda do bairro', tx: 'Ganhe 25 partidas', feito: 'Ganhou 25 partidas', curto: '25 partidas', campo: 'partidasVencidas', meta: 25 },
-  { id: 'jogo10', nome: 'Lenda das águas', tx: 'Ganhe 10 jogos completos', feito: 'Ganhou 10 jogos completos', curto: '10 jogos', campo: 'vitorias', meta: 10 },
-  { id: 'bat50', nome: 'Rei da batida', tx: 'Bata 50 vezes', feito: 'Bateu 50 vezes', curto: '50 batidas', campo: 'batidas', meta: 50 },
-  { id: 'vit50', nome: 'Orgulho de Manaus', tx: 'Ganhe 50 partidas', feito: 'Ganhou 50 partidas', curto: '50 partidas', campo: 'partidasVencidas', meta: 50 },
-  { id: 'par100', nome: 'Torcida fiel', tx: 'Jogue 100 partidas', feito: 'Jogou 100 partidas', curto: 'jogar 100', campo: 'partidas', meta: 100 },
-  { id: 'mao300', nome: 'Hora do dominó', tx: 'Jogue 300 mãos', feito: 'Jogou 300 mãos', curto: '300 mãos', campo: 'maos', meta: 300 },
+  { id: 'galo10', nome: 'Rei do galo', tx: 'Aplique 15 galos', feito: 'Aplicou 15 galos', curto: '15 galos', campo: 'galos', meta: 15 },
+  { id: 'vit25', nome: 'Lenda do bairro', tx: 'Ganhe 50 partidas', feito: 'Ganhou 50 partidas', curto: '50 partidas', campo: 'partidasVencidas', meta: 50 },
+  { id: 'jogo10', nome: 'Lenda das águas', tx: 'Ganhe 30 jogos completos', feito: 'Ganhou 30 jogos completos', curto: '30 jogos', campo: 'vitorias', meta: 30 },
+  { id: 'bat50', nome: 'Rei da batida', tx: 'Bata 100 vezes', feito: 'Bateu 100 vezes', curto: '100 batidas', campo: 'batidas', meta: 100 },
+  { id: 'vit50', nome: 'Orgulho de Manaus', tx: 'Ganhe 100 partidas', feito: 'Ganhou 100 partidas', curto: '100 partidas', campo: 'partidasVencidas', meta: 100 },
+  { id: 'par100', nome: 'Torcida fiel', tx: 'Jogue 200 partidas', feito: 'Jogou 200 partidas', curto: 'jogar 200', campo: 'partidas', meta: 200 },
+  { id: 'mao300', nome: 'Hora do dominó', tx: 'Jogue 1.000 mãos', feito: 'Jogou 1.000 mãos', curto: '1.000 mãos', campo: 'maos', meta: 1000 },
   { id: 'mis3', nome: 'Missão dada é missão cumprida', tx: 'Cumpra as missões do dia em 3 dias diferentes', feito: 'Cumpriu as missões em 3 dias diferentes', curto: '3 dias de missão', campo: 'missoesDias', meta: 3 },
   { id: 'mis7', nome: 'Freguês das missões', tx: 'Cumpra as missões do dia em 7 dias diferentes', feito: 'Cumpriu as missões em 7 dias diferentes', curto: '7 dias de missão', campo: 'missoesDias', meta: 7 },
-  { id: 'mis15', nome: 'Mestre das missões', tx: 'Cumpra as missões do dia em 15 dias diferentes', feito: 'Cumpriu as missões em 15 dias diferentes', curto: '15 dias de missão', campo: 'missoesDias', meta: 15 },
+  { id: 'mis15', nome: 'Mestre das missões', tx: 'Cumpra as missões do dia em 20 dias diferentes', feito: 'Cumpriu as missões em 20 dias diferentes', curto: '20 dias de missão', campo: 'missoesDias', meta: 20 },
   // 23/12 (dono): 10 novas, para quem joga muito. As três últimas contagens (mesas, eventos e parceiro) começaram do zero neste dia
-  { id: 'vit100', nome: 'Mestre da calçada', tx: 'Ganhe 100 partidas', feito: 'Ganhou 100 partidas', curto: '100 partidas', campo: 'partidasVencidas', meta: 100 },
-  { id: 'galo25', nome: 'Galo de raça', tx: 'Aplique 25 galos', feito: 'Aplicou 25 galos', curto: '25 galos', campo: 'galos', meta: 25 },
+  { id: 'vit100', nome: 'Mestre da calçada', tx: 'Ganhe 200 partidas', feito: 'Ganhou 200 partidas', curto: '200 partidas', campo: 'partidasVencidas', meta: 200 },
+  { id: 'galo25', nome: 'Galo de raça', tx: 'Aplique 40 galos', feito: 'Aplicou 40 galos', curto: '40 galos', campo: 'galos', meta: 40 },
   { id: 'mesa15', nome: 'Rodou Manaus', tx: 'Jogue uma partida em 15 mesas diferentes', feito: 'Jogou em 15 mesas diferentes', curto: '15 mesas', campo: 'mesas', meta: 15 },
   { id: 'sem6', nome: 'Semana cheia', tx: 'Jogue uma partida online em cada um dos 6 eventos da semana', feito: 'Jogou nos 6 eventos da semana', curto: '6 eventos', campo: 'evs', meta: 6, adulto: true },
   { id: 'dup10', nome: 'Parceiro de fé', tx: 'Ganhe 10 partidas online com o mesmo parceiro', feito: 'Ganhou 10 partidas com o mesmo parceiro', curto: '10 em dupla', campo: 'pars', meta: 10 },
-  { id: 'vit250', nome: 'Lenda viva de Manaus', tx: 'Ganhe 250 partidas', feito: 'Ganhou 250 partidas', curto: '250 partidas', campo: 'partidasVencidas', meta: 250 },
-  { id: 'par500', nome: 'Morador da calçada', tx: 'Jogue 500 partidas', feito: 'Jogou 500 partidas', curto: 'jogar 500', campo: 'partidas', meta: 500 },
-  { id: 'bat250', nome: 'Dono da batida', tx: 'Bata 250 vezes', feito: 'Bateu 250 vezes', curto: '250 batidas', campo: 'batidas', meta: 250 },
-  { id: 'galo50', nome: 'Dono do terreiro', tx: 'Aplique 50 galos', feito: 'Aplicou 50 galos', curto: '50 galos', campo: 'galos', meta: 50 },
-  { id: 'mis30', nome: 'Palavra cumprida', tx: 'Cumpra as missões do dia em 30 dias diferentes', feito: 'Cumpriu as missões em 30 dias diferentes', curto: '30 dias de missão', campo: 'missoesDias', meta: 30 },
+  { id: 'vit250', nome: 'Lenda viva de Manaus', tx: 'Ganhe 500 partidas', feito: 'Ganhou 500 partidas', curto: '500 partidas', campo: 'partidasVencidas', meta: 500 },
+  { id: 'par500', nome: 'Morador da calçada', tx: 'Jogue 1.000 partidas', feito: 'Jogou 1.000 partidas', curto: 'jogar 1.000', campo: 'partidas', meta: 1000 },
+  { id: 'bat250', nome: 'Dono da batida', tx: 'Bata 500 vezes', feito: 'Bateu 500 vezes', curto: '500 batidas', campo: 'batidas', meta: 500 },
+  { id: 'galo50', nome: 'Dono do terreiro', tx: 'Aplique 100 galos', feito: 'Aplicou 100 galos', curto: '100 galos', campo: 'galos', meta: 100 },
+  { id: 'mis30', nome: 'Palavra cumprida', tx: 'Cumpra as missões do dia em 45 dias diferentes', feito: 'Cumpriu as missões em 45 dias diferentes', curto: '45 dias de missão', campo: 'missoesDias', meta: 45 },
   { id: 'boemio', nome: 'Boêmio da Calçada', tx: 'Jogue 3 Sextas da Calçada seguidas, como sócio', feito: 'Jogou 3 Sextas da Calçada seguidas', curto: '3 sextas', campo: 'sextas', meta: 3, socio: true },   // 13/11: só sócios
   { id: 'copa357', nome: 'Copa 357 Anos', tx: 'Jogue uma mão no aniversário de Manaus (24/10)', feito: 'Jogou no aniversário de Manaus', curto: '24/10', campo: 'copa357', meta: 1, evento: true }
 ];
@@ -13734,7 +13741,13 @@ function cqAnotar(t, ganhou, cheia) {   // no fim de cada partida
     }
   } catch (e) {}
 }
-function progressoConquista(c, t) { if (c.campo === 'copa357') return copaGanha() ? 1 : 0; if (c.campo === 'sextas') return Math.min(c.meta, sextasSeguidas(t)); if (CQ_CONTA[c.campo]) return Math.min(c.meta, CQ_CONTA[c.campo](t || loadHist())); return Math.min(c.meta, (t || loadHist())[c.campo] || 0); }
+let cqAntTx = null, cqAntSet = new Set();
+function cqAntiga(id) {   // já tinha esta medalha antes das metas novas (guardado na estante, que vai na cópia do progresso)
+  if (!CQ_ANTES[id]) return false;
+  if (cqAntTx === null || cqAntTx !== (store.get(EST_KEY) || '')) { cqAntSet = new Set(estLer().cq || []); cqAntTx = store.get(EST_KEY) || ''; }
+  return cqAntSet.has(id);
+}
+function progressoConquista(c, t) { if (cqAntiga(c.id)) return c.meta; if (c.campo === 'copa357') return copaGanha() ? 1 : 0; if (c.campo === 'sextas') return Math.min(c.meta, sextasSeguidas(t)); if (CQ_CONTA[c.campo]) return Math.min(c.meta, CQ_CONTA[c.campo](t || loadHist())); return Math.min(c.meta, (t || loadHist())[c.campo] || 0); }
 // Conquista de data (Copa): some da lista depois do dia para quem não ganhou
 // conquista sem prêmio fica escondida (hoje todas têm prêmio de avatar)
 function conquistaVisivel(c) { return premiosDe(c.id).length > 0 && !(c.adulto && menorDeIdade()) && (!c.evento || Date.now() < COPA.fim || conquistaFeita(c.id)); }
@@ -13774,9 +13787,10 @@ function mesasDoDia(agora) {
 // 18/11 (Natal): a mesa da época, nos dias dela, é de graça para todo mundo
 const mesasDaEpoca = () => MESAS.filter(m => m.epoca && naEpoca(m)).map(m => m.id);
 const mesaGratis = id => MESAS_GRATIS.includes(id) || mesasDoDia().includes(id) || mesasDaEpoca().includes(id);
+const mesasLivresHoje = () => MESAS_GRATIS.concat(mesasDoDia(), mesasDaEpoca()).map(id => (MESAS.find(x => x.id === id) || {}).nome).filter(Boolean);   // 23/12
 // 05/11 (dono): mesa de sócio, com convite amigável e as mesas que estão liberadas hoje
 function avisoMesaSocio(nome) {
-  const hoje = MESAS_GRATIS.concat(mesasDoDia(), mesasDaEpoca()).map(id => (MESAS.find(x => x.id === id) || {}).nome).filter(Boolean);
+  const hoje = mesasLivresHoje();
   return `${nome ? nome + ' é' : 'Essa é'} uma mesa dos sócios. Seja Sócio da Calçada e jogue em todas as mesas de Manaus. Hoje, sem plano: ${juntaE(hoje)}.`;
 }
 const mesaDoSocio = p => !!p && Date.now() >= PLANOS_LANC && !mesaGratis(p.id) && !(p.evento && conquistaFeita(p.req)) && !temPlano() && !souAdmin();
@@ -14096,7 +14110,7 @@ function renderMesas(el) {
   const atual = mesaAtual().id, promo = $('#esPromo');
   // 28/10: até 4/11, todas liberadas; depois, sem plano, só as 3 grátis (o resto com cadeado)
   const socio = temPlano() || souAdmin(), antes = Date.now() < PLANOS_LANC;
-  if (!el && promo) { const tx = mesasNaPromo() ? PROMO_TX : socio ? '' : antes ? 'Até 4/11, todas as mesas liberadas para todos. A partir de 5/11, sem plano: Madeira, Vermelha e Azul; as outras são dos sócios da Calçada.' : 'Sem plano: Madeira, Vermelha e Azul. As outras mesas são dos sócios da Calçada.'; promo.hidden = !tx; promo.textContent = (antes || mesasNaPromo() ? '🎁 ' : '') + tx; }
+  if (!el && promo) { const tx = mesasNaPromo() ? PROMO_TX : socio ? '' : antes ? 'Até 4/11, todas as mesas liberadas para todos. A partir de 5/11, sem plano: Madeira, Vermelha e Azul; as outras são dos sócios da Calçada.' : `Hoje, sem plano: ${juntaE(mesasLivresHoje())}. As outras mesas são dos sócios da Calçada.`; promo.hidden = !tx; promo.textContent = (antes || mesasNaPromo() ? '🎁 ' : '') + tx; }
   if (!el) try { mjMesa($('#mjMesa')); } catch (e) {}
   (el || $('#esMesas')).innerHTML = mesasEmOrdem(!el && mjVe()).map(m => {
     const livre = mesaLivre(m);
@@ -14289,7 +14303,7 @@ function renderConquistas() {
   $('#esConq').innerHTML = CQ_AROS.map(([aro, nome]) => { const l = lista.filter(c => (CQ_ARO[c.id] || 'madeira') === aro); return !l.length ? '' : `<li class="es-cq-sep"><b>${nome}</b><small>${l.filter(c => progressoConquista(c, t) >= c.meta).length} de ${l.length}</small></li>` + l.map(c => {
     const n = progressoConquista(c, t), ok = n >= c.meta, pr = premiosDe(c.id), tranc = c.socio && !temPlano() && !ok;   // 13/11
     return `<li class="${ok ? 'feita' : ''}${tranc ? ' socio' : ''}"><span class="es-cq-ic">${medalhaCq(c) || iconePremio(pr[0], base)}${ok ? '<i class="es-ok" aria-hidden="true">✓</i>' : ''}</span>`
-      + `<span class="es-cq-tx"><b>${esc(c.nome)}</b><small>${esc(c.tx)} · ${ok ? 'feito' : tranc ? '🔒 Só para sócios' : `${n} de ${c.meta}`}</small>`
+      + `<span class="es-cq-tx"><b>${esc(c.nome)}</b><small>${esc(c.tx)} · ${ok ? (cqAntiga(c.id) && ((t || loadHist())[c.campo] || 0) < c.meta ? 'você já tinha' : 'feito') : tranc ? '🔒 Só para sócios' : `${fmtN(n)} de ${fmtN(c.meta)}`}</small>`
       + `<small class="es-premio">Prêmio no avatar: ${esc(juntaE(pr.map(premioFrase)))}</small>`
       + (ok ? '' : `<span class="es-bar" aria-hidden="true"><i style="width:${Math.round(100 * n / c.meta)}%"></i></span>`) + '</span></li>';
   }).join(''); }).join('');
@@ -16407,7 +16421,7 @@ function misDaPartida() {
   return missoesDoDia(s.dia, s).concat(desafioDoDia(s.dia)).filter(m => (s.prog[m.id] || 0) > (s.part.de[m.id] || 0)).map(m => ({ tx: m.tx, n: s.prog[m.id], meta: m.meta }));
 }
 function misGuardar(s) { store.set(MIS_KEY, JSON.stringify(s)); }
-const misPremios = () => [['mis3', 3], ['mis7', 7], ['mis15', 15], ['mis30', 30]].map(([id, n]) => { const pr = premiosDe(id)[0]; return { n, nome: pr ? pr.nome + emojiPremio(pr) : '' }; });   // 17/11: com o emoji
+const misPremios = () => ['mis3', 'mis7', 'mis15', 'mis30'].filter(id => !cqAntiga(id)).map(id => { const n = conquistaDe(id).meta, pr = premiosDe(id)[0]; return { n, nome: pr ? pr.nome + emojiPremio(pr) : '' }; });   // 17/11: com o emoji
 // partida extra no offline de quem não tem plano: cumpriu as três hoje
 const misPartidaExtra = () => { try { return misEstado().completo ? 1 : 0; } catch (e) { return 0; } };
 // O que cada jogada vale para as missões (você é sempre a cadeira 0, offline e online). G.events traz o que aconteceu
@@ -16737,11 +16751,12 @@ function naoContouTexto() {
   const venceu = !!(G.result && G.result.matchWinner === 0);
   const porque = v.noMeio ? 'Você entrou depois da 1ª mão.'
     : (v.tempos || 0) > (v.tolerado || 3) ? `A turma jogou por você mais de ${v.tolerado || 3} vezes.` : 'Um robô da turma assumiu a sua cadeira.';   // 15/12
+  const sabe = (misEstado().part || {}).k === misChavePartida();   // 23/12
   const anda = misDaPartida(), falta = venceu && rb.partida && missoesDoDia(misEstado().dia, misEstado()).concat(desafioDoDia(misEstado().dia)).some(m => /^Ganhe /.test(m.tx) && (misEstado().prog[m.id] || 0) < m.meta);
   const mis = anda.map(m => `<span class="nc-m">${esc(m.tx)}<b>${m.n >= m.meta ? 'feita' : `${m.n} de ${m.meta}`}</b></span>`).join('') + (falta ? '<small class="nc-o">A vitória não contou nas missões de ganhar partida</small>' : '');
   const lin = (k, v2, cl) => `<span class="nc-l${cl || ''}"><i>${k}</i><em>${v2}</em></span>`, obs = tx => `<small class="nc-o">${tx}</small>`;
   const cota = v.cotaFim === 'livre' ? lin('Partida grátis', 'não gastou') + obs('A 1ª do dia assim é por nossa conta') : v.cotaFim === 'gastou' ? lin('Partida grátis', 'gastou 1') + obs('Só a 1ª do dia assim não gasta') : '';
-  return `<b class="nc-t">${porque.replace(/\.$/, '')}</b>${lin('Ranking', 'não contou')}${cota}${lin('Missões', anda.length ? 'contaram' : 'nenhuma andou', ' nc-s')}${mis}`;
+  return `<b class="nc-t">${porque.replace(/\.$/, '')}</b>${lin('Ranking', 'não contou')}${cota}${sabe ? lin('Missões', anda.length ? 'contaram' : 'nenhuma andou', ' nc-s') : ''}${mis}`;
 }
 // Bolinha do nível nos cartões da mesa (offline: robôs com nível fixo; online: o nível que cada um mandou)
 const renderNv = render;
@@ -16818,21 +16833,39 @@ const EST_LINHAS = [
   { k: 'partidas', nome: 'Partidas jogadas', curto: 'Partidas', ic: 'pedra', un: ['partida jogada', 'partidas jogadas'] },
   { k: 'partidasVencidas', nome: 'Partidas ganhas', curto: 'Vitórias', ic: 'teatro', un: ['partida ganha', 'partidas ganhas'] },
   { k: 'batidas', nome: 'Batidas', curto: 'Batidas', ic: 'batida', un: ['batida', 'batidas'] },
-  { k: 'galos', nome: 'Galos', curto: 'Galos', ic: 'galo', un: ['galo', 'galos'], meta: [5, 25, 50] }];   // 18/11: sai 1 galo a cada ~43 partidas
+  { k: 'galos', nome: 'Galos', curto: 'Galos', ic: 'galo', un: ['galo', 'galos'], meta: [10, 50, 100] }];   // 23/12 (dono: "não tem que ser fácil"): era 5, 25 e 50; sai 1 galo a cada ~14 partidas
+// 23/12 (dono: "Pra ganhar os troféus não tem que ser fácil"): metas novas. Metade dos jogadores já tinha cada rara; agora cada uma sai, em
+// média, a cada 700 a 2.400 partidas (30 mil partidas simuladas no motor). Quem cumpre a meta nova ganha a dourada; quem já tinha a
+// estatueta continua com ela. n = quantas vezes precisa
 const EST_RARAS = [
-  { id: 'carroca', nome: 'Batida de sena', curto: 'Carroça', tx: 'Bata com a carroça de sena (6 e 6)' },   // 18/11: era qualquer carroça
-  { id: 'zerou', nome: 'Lavada', curto: 'Lavada', tx: 'Ganhe uma partida com a outra dupla abaixo de 50 pontos' },   // 18/11: no zero não saía nunca
-  { id: 'virada', nome: 'Virada', curto: 'Virada', tx: 'Ganhe uma partida depois de ficar 100 pontos ou mais atrás' },
-  { id: 'invicto', nome: 'Invicto', curto: 'Invicto', tx: 'Ganhe 6 partidas seguidas' },   // 18/11: era um jogo 2 x 0   // 18/11: tucano
-  { id: 'tresbat', nome: 'Quatro batidas seguidas', curto: '4 batidas', tx: 'Bata em quatro mãos seguidas na mesma partida' }];   // 18/11: eram três   // 18/11: tambaqui
+  { id: 'carroca', nome: 'Batida de sena', curto: 'Carroça', tx: 'Bata 10 vezes com a carroça de sena (6 e 6)', n: 10, un: 'batidas' },
+  { id: 'zerou', nome: 'Lavada', curto: 'Lavada', tx: 'Ganhe uma partida com a outra dupla abaixo de 30 pontos' },
+  { id: 'virada', nome: 'Virada', curto: 'Virada', tx: 'Ganhe uma partida depois de ficar 120 pontos ou mais atrás' },
+  { id: 'invicto', nome: 'Invicto', curto: 'Invicto', tx: 'Ganhe 10 partidas seguidas', n: 10, un: 'seguidas agora' },
+  { id: 'tresbat', nome: 'Quatro batidas seguidas', curto: '4 batidas', tx: 'Bata em quatro mãos seguidas, em 5 partidas diferentes', n: 5, un: 'partidas' }];
 const estMeta = l => (l && l.meta) || EST_META;
 const estTier = (n, l) => { const m = estMeta(l); return n >= m[2] ? 3 : n >= m[1] ? 2 : n >= m[0] ? 1 : 0; };
-function estLer() { try { return JSON.parse(store.get(EST_KEY) || '{}') || {}; } catch (e) { return {}; } }
+// 23/12: a passagem para as metas novas, uma vez por aparelho: guarda o troféu de galos que a pessoa já tinha, e a estatueta que ela já
+// tem conta como a primeira vez da meta nova
+function estLer() {
+  let e = {}; try { e = JSON.parse(store.get(EST_KEY) || '{}') || {}; } catch (x) {}
+  if (!e.v2) {
+    let g = 0; try { g = loadHist().galos || 0; } catch (x) {}
+    const r = e.raras || {};
+    e.v2 = 1; e.gt = Math.max(e.gt || 0, g >= 50 ? 3 : g >= 25 ? 2 : g >= 5 ? 1 : 0); e.ouro = e.ouro || {};
+    try { const h = loadHist(); e.cq = [...new Set((e.cq || []).concat(Object.keys(CQ_ANTES).filter(id => (h[conquistaDe(id).campo] || 0) >= CQ_ANTES[id])))]; } catch (x) {}   // as medalhas que já tinha
+    e.cont = Object.assign({ carroca: r.carroca ? 1 : 0, tresbat: r.tresbat ? 1 : 0 }, e.cont || {});
+    estGravar(e);
+  }
+  return e;
+}
+const estTierDe = (n, l) => Math.max(estTier(n, l), l.k === 'galos' ? estLer().gt || 0 : 0);
+const estFeito = (x, e) => x.id === 'invicto' ? Math.min(x.n, e.pseq || 0) : x.n ? Math.min(x.n, (e.cont || {})[x.id] || 0) : 0;
 function estGravar(e) { try { store.set(EST_KEY, JSON.stringify(e)); } catch (x) {} }
 function estanteMinha() {
-  const t = loadHist(), r = estLer().raras || {};
+  const t = loadHist(), e = estLer(), r = e.raras || {}, o = e.ouro || {};
   let feitas = 0; try { feitas = CONQUISTAS.filter(c => conquistaVisivel(c) && conquistaFeita(c.id)).length; } catch (x) {}
-  return { n: EST_LINHAS.map(l => t[l.k] || 0), tiers: EST_LINHAS.map(l => estTier(t[l.k] || 0, l)), raras: EST_RARAS.map(x => r[x.id] || 0), feitas };
+  return { n: EST_LINHAS.map(l => t[l.k] || 0), tiers: EST_LINHAS.map(l => estTierDe(t[l.k] || 0, l)), raras: EST_RARAS.map(x => o[x.id] ? 2 : r[x.id] ? 1 : 0), feitas };   // raras: 0 falta, 1 estatueta, 2 dourada
 }
 // 24/11 (dono: "como eu e a Erika somos adm do jogo, quero que coloque todos os troféus e prêmios na estante"): no aparelho de
 // administrador, a estante vem completa (ouro nas quatro linhas, as cinco raras e todas as conquistas da calçada), no Perfil e
@@ -16843,12 +16876,11 @@ estanteMinha = function () {
   const m = estanteDeVerdade.apply(this, arguments);
   if (!(typeof souAdmin === 'function' && souAdmin())) return m;
   let tot = m.feitas; try { tot = CONQUISTAS.filter(conquistaVisivel).length; } catch (e) {}
-  return Object.assign({}, m, { tiers: EST_LINHAS.map(() => 3), raras: m.raras.map(x => x || 1), feitas: Math.max(m.feitas, tot) });
+  return Object.assign({}, m, { tiers: EST_LINHAS.map(() => 3), raras: m.raras.map(() => 2), feitas: Math.max(m.feitas, tot) });
 };
-function estRarasVer() { const r = Object.assign({}, estLer().raras || {}); if (typeof souAdmin === 'function' && souAdmin()) EST_RARAS.forEach(x => { if (!r[x.id]) r[x.id] = 1; }); return r; }
-function estCod() { try { const m = estanteMinha(); return m.tiers.join('') + m.raras.map(x => x ? 1 : 0).join('') + '.' + Math.min(999, m.feitas); } catch (e) { return null; } }
+function estCod() { try { const m = estanteMinha(); return m.tiers.join('') + m.raras.join('') + '.' + Math.min(999, m.feitas); } catch (e) { return null; } }
 function estDoCod(c) {
-  const s = String(c || ''), m = s.match(/^([0-3]{4})([01]{3,5})(\.(\d{1,3}))?$/); if (!m) return null;   // 18/11: 3 raras (app antigo) ou 5
+  const s = String(c || ''), m = s.match(/^([0-3]{4})([0-2]{3,5})(\.(\d{1,3}))?$/); if (!m) return null;   // 18/11: 3 raras (app antigo) ou 5
   return { tiers: m[1].split('').map(Number), raras: EST_RARAS.map((x, i) => +(m[2][i] || 0)), feitas: m[4] != null ? +m[4] : null };
 }
 // Fim de cada mão (offline e online, você é sempre a cadeira 0): raras e troféus novos
@@ -16857,39 +16889,40 @@ function estDepoisDaMao(antes) {
   const r = G.result, e = estLer();
   const chave = [mode, (G.names || []).join(','), G.partida, r.handNo, r.kind, (r.score || []).join('-')].join('|');
   if (e.ult === chave) return;
-  e.ult = chave; e.raras = e.raras || {};
+  e.ult = chave; e.raras = e.raras || {}; e.ouro = e.ouro || {}; e.cont = e.cont || {};
   if (r.handNo === 1 || e.virK !== [mode, (G.names || []).join(','), G.partida].join('|')) { e.virK = [mode, (G.names || []).join(','), G.partida].join('|'); e.vir = 0; }
   e.vir = Math.max(e.vir || 0, (r.score[1] || 0) - (r.score[0] || 0));
   const novas = [];
-  const ganha = id => { if (!e.raras[id]) { e.raras[id] = Date.now(); novas.push(EST_RARAS.find(x => x.id === id)); } };
-  // 18/11 (o dono: "muito fácil"): só partidas de 200; sena, lavada (abaixo de 50), 6 partidas seguidas e 4 batidas seguidas
+  const ganha = id => { if (!e.ouro[id]) { e.ouro[id] = Date.now(); novas.push(EST_RARAS.find(x => x.id === id)); } };
+  const soma = id => { if (e.ouro[id]) return; e.cont[id] = (e.cont[id] || 0) + 1; if (e.cont[id] >= EST_RARAS.find(x => x.id === id).n) ganha(id); };
+  // só partidas de 200. 23/12: metas novas (veja EST_RARAS)
   const curta = (G.alvo || TARGET) < TARGET;
-  if (!curta && r.kind === 'batida' && r.p === 0 && r.carroca && G.lastKey === '6-6') ganha('carroca');
-  if (!curta && r.matchWinner === 0 && (r.score[1] || 0) < 50) ganha('zerou');
-  if (!curta && r.matchWinner === 0 && e.vir >= 100) ganha('virada');
+  if (!curta && r.kind === 'batida' && r.p === 0 && r.carroca && G.lastKey === '6-6') soma('carroca');
+  if (!curta && r.matchWinner === 0 && (r.score[1] || 0) < 30) ganha('zerou');
+  if (!curta && r.matchWinner === 0 && e.vir >= 120) ganha('virada');
   // partidas ganhas seguidas: quem largou uma partida no meio (sem fim) perde a sequência
   if (!curta) {
     if (r.handNo === 1 && e.pAberta) e.pseq = 0;
     if (r.matchWinner === 0) e.pseq = (e.pseq || 0) + 1; else if (r.matchWinner === 1) e.pseq = 0;
     e.pAberta = r.matchWinner == null;
-    if (e.pseq >= 6) ganha('invicto');
+    if (e.pseq >= 10) ganha('invicto');
   }
   // 18/11: três batidas seguidas na mesma partida (tambaqui) e jogo invicto, melhor de 3 ou de 5 (tucano)
   const kp = [mode, (G.names || []).join(','), G.partida].join('|');
   if (r.handNo === 1 || e.batK !== kp) { e.batK = kp; e.bat = 0; }
   e.bat = r.kind === 'batida' && r.p === 0 ? (e.bat || 0) + 1 : 0;
-  if (!curta && e.bat >= 4) ganha('tresbat');
+  if (!curta && e.bat === 4) soma('tresbat');   // uma vez por partida
   estGravar(e);
-  const t = loadHist(), sobe = EST_LINHAS.map((l, i) => ({ l, de: antes[i], para: estTier(t[l.k] || 0, l), n: t[l.k] || 0 })).filter(x => x.para > x.de);
+  const t = loadHist(), sobe = EST_LINHAS.map((l, i) => ({ l, de: antes[i], para: Math.max(estTier(t[l.k] || 0, l), l.k === 'galos' ? e.gt || 0 : 0), n: t[l.k] || 0 })).filter(x => x.para > x.de);
   const fala = [];
   sobe.forEach(x => fala.push([`🏆 Troféu de ${TIER_NOME[x.para]}!`, `${fmtN(estMeta(x.l)[x.para - 1])} ${x.l.un[1]}. Veja na sua estante, no Perfil.`]));
-  novas.forEach(x => fala.push(['Estatueta rara', `${x.nome}. Veja na sua estante, no Perfil.`]));
+  novas.forEach(x => fala.push(['Rara de ouro', `${x.nome}. Veja na sua estante, no Perfil.`]));
   fala.forEach((f, i) => setTimeout(() => { try { quandoLivre(() => aviso(f[0], f[1], 3800)); } catch (x) { toast(f[0] + ' ' + f[1]); } }, 1400 + i * 4200));
   if (fala.length) track('estante-nova');
 }
 const trackOfflineEst = trackOffline;
 trackOffline = function () {
-  let antes = [0, 0, 0, 0]; try { const t = loadHist(); antes = EST_LINHAS.map(l => estTier(t[l.k] || 0, l)); } catch (e) {}
+  let antes = [0, 0, 0, 0]; try { const t = loadHist(); antes = EST_LINHAS.map(l => estTierDe(t[l.k] || 0, l)); } catch (e) {}
   const r = trackOfflineEst.apply(this, arguments);
   try { estDepoisDaMao(antes); } catch (e) {}
   return r;
@@ -16919,8 +16952,10 @@ const EST_IMG = {
   invicto: 'arte/rara-invicto-185d04be.webp',
   tresbat: 'arte/rara-tresbat-f44d5d32.webp',
 };
-function vtEstatueta(ok, id) {
-  return `<span class="vt-est${ok ? '' : ' sombra'}"><img class="vt-svg joia" src="${EST_IMG[id] || ''}" alt="" draggable="false">${ok ? '<i class="vt-cintila" aria-hidden="true"></i>' : '<i class="vt-q" aria-hidden="true">?</i>'}</span>`;
+const EST_OURO = {"carroca": "arte/rara-carroca-ouro-8398bf8e.webp", "zerou": "arte/rara-zerou-ouro-9e605b46.webp", "virada": "arte/rara-virada-ouro-b2eba73b.webp", "invicto": "arte/rara-invicto-ouro-a9a049b6.webp", "tresbat": "arte/rara-tresbat-ouro-308f67ac.webp"};   // 23/12: a versão dourada de cada uma (as mesmas peças dele, no tom do ouro)
+const EST_BRONZE = {"carroca": "arte/rara-carroca-bronze-a0df5e99.webp", "zerou": "arte/rara-zerou-bronze-8e7add24.webp", "virada": "arte/rara-virada-bronze-86d23b98.webp", "invicto": "arte/rara-invicto-bronze-389dbafb.webp", "tresbat": "arte/rara-tresbat-bronze-be6947bd.webp"};   // 23/12 (dono: "vários já têm a estante cheia"): as da meta antiga
+function vtEstatueta(st, id) {   // st: 0 falta, 1 bronze (meta antiga), 2 ouro
+  return `<span class="vt-est${st ? '' : ' sombra'}${st === 2 ? ' dourada' : ''}"><img class="vt-svg joia${st === 2 ? ' ouro' : ''}" src="${(st === 2 ? EST_OURO : st ? EST_BRONZE : EST_IMG)[id] || ''}" alt="" draggable="false">${st === 2 ? '<i class="vt-cintila" aria-hidden="true"></i>' : st ? '' : '<i class="vt-q" aria-hidden="true">?</i>'}</span>`;
 }
 // a vitrine inteira: tiers (0 a 3) e raras (0/1) das linhas; sub = o que vai embaixo do nome na placa
 function vitrineHTML(nome, tiers, raras, subs, pe, grande) {
@@ -16928,7 +16963,7 @@ function vitrineHTML(nome, tiers, raras, subs, pe, grande) {
   return `<span class="vitrine${grande ? ' grande' : ''}"><span class="vt-topo"><span class="vt-placa-topo"><small>Estante de</small><b>${esc(nome)}</b></span></span>`
     + `<span class="vt-caixa"><i class="vt-lampada" aria-hidden="true"></i>`
     + `<span class="vt-prat">${EST_LINHAS.map((l, i) => slot(vtTaca(tiers[i], l.ic), !!tiers[i], l.curto, subs ? subs[i] : tiers[i] ? TIER_CAP[tiers[i]] : '', tiers[i] === 3)).join('')}</span><i class="vt-tabua" aria-hidden="true"></i>`
-    + [EST_RARAS.slice(0, 3), EST_RARAS.slice(3)].map((l, k) => `<span class="vt-prat joias${k ? ' j2' : ''}">${l.map(x => { const i = EST_RARAS.indexOf(x); return slot(vtEstatueta(!!raras[i], x.id), !!raras[i], x.curto, '', false); }).join('')}</span><i class="vt-tabua" aria-hidden="true"></i>`).join('')
+    + [EST_RARAS.slice(0, 3), EST_RARAS.slice(3)].map((l, k) => `<span class="vt-prat joias${k ? ' j2' : ''}">${l.map(x => { const i = EST_RARAS.indexOf(x); return slot(vtEstatueta(+raras[i] || 0, x.id), !!raras[i], x.curto, ['', 'Bronze', 'Ouro'][+raras[i] || 0], +raras[i] === 2); }).join('')}</span><i class="vt-tabua" aria-hidden="true"></i>`).join('')
     + `<i class="vt-vidro" aria-hidden="true"></i></span>` + (pe ? `<span class="vt-pe">${pe}</span>` : '') + '</span>';
 }
 const TIER_CAP = ['', 'Bronze', 'Prata', 'Ouro'];
@@ -16961,25 +16996,29 @@ function renderPerfilEstante() {
 }
 // A sua estante, com o caminho até o próximo troféu
 function abrirEstante() {
-  const m = estanteMinha(), v = nivelDe(nvEstado().xp), r = estRarasVer();
+  const m = estanteMinha(), v = nivelDe(nvEstado().xp), e = estLer(), r = e.raras || {}, o = e.ouro || {};
   let tot = 0; try { tot = CONQUISTAS.filter(conquistaVisivel).length; } catch (e) {}
   const dt = t => new Date(t - 4 * 3600000).toISOString().slice(0, 10).split('-').reverse().join('/');
   const linhas = EST_LINHAS.map((l, i) => {
     const n = m.n[i], tr = m.tiers[i], mt = estMeta(l), prox = mt[tr];
-    const tx = tr === 3 ? `Ouro · ${fmtN(n)} ${l.un[1]}` : `${tr ? TIER_CAP[tr] + ' · ' : ''}${fmtN(n)} de ${fmtN(prox)} para o ${TIER_NOME[tr + 1]}`;
-    const de = tr ? mt[tr - 1] : 0, pct = tr === 3 ? 100 : Math.round(100 * (n - de) / (prox - de));
+    const tx = tr === 3 ? `Ouro · ${fmtN(n)} ${l.un[1]}` : `${tr ? TIER_CAP[tr] + ' · ' : ''}${fmtN(n)} de ${fmtN(prox)} para ${tr === 1 ? 'a' : 'o'} ${TIER_NOME[tr + 1]}`;
+    const de = tr && n >= mt[tr - 1] ? mt[tr - 1] : 0, pct = tr === 3 ? 100 : Math.round(100 * (n - de) / (prox - de));
     return `<li><span class="est-ic">${vtTaca(tr, l.ic)}</span><span><b>${l.nome}</b><small>${tx}</small><span class="est-bar"><i style="width:${Math.max(0, Math.min(100, pct))}%"></i></span></span></li>`;
   }).join('');
-  const raras = EST_RARAS.map(x => `<li><span class="est-ic">${vtEstatueta(!!r[x.id], x.id)}</span><span><b>${x.nome}</b><small>${esc(x.tx)}${r[x.id] > 1 ? ' · conseguiu em ' + dt(r[x.id]) : ''}</small></span></li>`).join('');
+  const raras = EST_RARAS.map((x, i) => {
+    const st = m.raras[i], n = estFeito(x, e), falta = !o[x.id];
+    const quando = o[x.id] > 1 ? `Ouro em ${dt(o[x.id])}` : st === 1 ? `Bronze${r[x.id] > 1 ? ' em ' + dt(r[x.id]) : ''}. Falta a de ouro` : '';
+    return `<li><span class="est-ic">${vtEstatueta(st, x.id)}</span><span><b>${x.nome}</b><small>${esc(x.tx)}</small>${falta && x.n ? `<small>${n} de ${x.n} ${x.un}</small><span class="est-bar"><i style="width:${Math.round(100 * n / x.n)}%"></i></span>` : ''}${quando ? `<small class="est-qd">${quando}</small>` : ''}</span></li>`;
+  }).join('');
   let socio = false; try { socio = temPlano(); } catch (e) {}
   let camp = false; try { camp = souCampeao(); } catch (e) {}
   openSheet('info', `<p class="eyebrow">Estante</p><h2 id="sheetTitle">Sua estante</h2>
     ${vitrineHTML((profile && profile.name) || 'Você', m.tiers, m.raras, null, `Nível ${v.n} · ${esc(v.titulo)}`, true)}
     ${estSelos({ socio, campeao: camp })}${souAdmin() ? '<p class="note">Administrador: a sua estante vem completa. Os números abaixo são os seus de verdade.</p>' : ''}
-    <p class="es-gk">Troféus</p><ul class="est-lista">${linhas}</ul><p class="note">Bronze com 100, prata com 500 e ouro com 1.000. Galos: bronze com 5, prata com 25 e ouro com 50.</p>
-    <p class="es-gk">Raras da calçada</p><ul class="est-lista">${raras}</ul>
+    <p class="es-gk">Troféus</p><ul class="est-lista">${linhas}</ul><p class="note">Bronze com 100, prata com 500 e ouro com 1.000. Galos: bronze com 10, prata com 50 e ouro com 100.</p>
+    <p class="es-gk">Raras da calçada</p><ul class="est-lista">${raras}</ul><p class="note">Quem cumpre a meta ganha a de ouro. As de bronze são de quem ganhou com a meta antiga.</p>
     <p class="es-gk">Conquistas da calçada</p><p class="est-cq">${m.feitas} de ${tot}. Cada uma dá um item para o avatar. <button type="button" class="linkbtn" id="estConq">Ver conquistas</button></p>
-    <p class="note">Contam as partidas de 200 pontos, offline e online (as raras, desde 18/11). Quem abrir o seu cartão vê a sua estante.</p>
+    <p class="note">Contam as partidas de 200 pontos, offline e online. As metas das raras valem desde 24/12. Quem abrir o seu cartão vê a sua estante.</p>
     <button type="button" class="secondary" id="estFechar" style="width:100%">Fechar</button>`);
   $('#estFechar').addEventListener('click', closeSheet);
   $('#estConq').addEventListener('click', () => { closeSheet(); setTimeout(() => { try { abrirEstilo('profile', null, 'conquistas'); } catch (e) {} }, 250); });
@@ -17571,7 +17610,7 @@ function calcCabSexta() {
   const tit = document.querySelector('#scrCalcada .aba-tit'), sub = $('#calcSub'); if (!tit) return;
   const ev = typeof sxAgora === 'function' && sxAgora() === 'agora';
   const qa = !ev && typeof quaAgora === 'function' && quaAgora() === 'agora';   // 12/11: Quarta dos Amigos
-  tit.textContent = ev ? 'Sexta da Calçada' : qa ? 'Quarta dos Amigos' : manausDe(Date.now()).getUTCDay() === 0 ? 'Domingo na calçada' : 'Agora na calçada';   // 16/12 (dono): no domingo, "Domingo na calçada"   // 13/11 (dono): sem o foguinho no título (o 🤝 da Quarta fica na faixa)
+  tit.textContent = ev ? 'Sexta da Calçada' : qa ? 'Quarta dos Amigos' : /^12-2[45]$/.test(diaManaus().slice(5)) ? 'Feliz Natal' : manausDe(Date.now()).getUTCDay() === 0 ? 'Domingo na calçada' : 'Agora na calçada';   // 23/12 (dono): "Feliz Natal" em 24 e 25/12   // 16/12 (dono): no domingo, "Domingo na calçada"   // 13/11 (dono): sem o foguinho no título (o 🤝 da Quarta fica na faixa)
   tit.closest('.aba-cab').classList.toggle('sexta', ev || qa);
   try { sextaNoite(ev); } catch (e) {}
   try { domingoSol(); } catch (e) {}   // 14/11: Domingão da Calçada, das 10h às 18h   // 13/11: a Calçada vira rua à noite, com o varal de lâmpadas e o relógio
@@ -20003,7 +20042,7 @@ function desenharCqCard() {
   const med = p.c ? medalhaCq(p.c) : '';
   if (med) ic = med;
   box.innerHTML = `<span class="cq-ic${med ? ' tem-med' : ''}" aria-hidden="true">${ic}</span><span class="cq-tx"><span class="cq-k">Conquistas · ${p.feitas} de ${p.total}</span>`
-    + (p.c ? `<b>Próxima: ${esc(p.c.nome)}</b><small>${esc(p.c.tx)} · ${p.n} de ${p.c.meta}</small><span class="cq-bar" aria-hidden="true"><i style="width:${Math.round(100 * p.n / p.c.meta)}%"></i></span>`
+    + (p.c ? `<b>Próxima: ${esc(p.c.nome)}</b><small>${esc(p.c.tx)} · ${fmtN(p.n)} de ${fmtN(p.c.meta)}</small><span class="cq-bar" aria-hidden="true"><i style="width:${Math.round(100 * p.n / p.c.meta)}%"></i></span>`
       + (premioDaConquista(p.c) ? `<small class="cq-premio">Prêmio no avatar: ${esc(premioDaConquista(p.c))}</small>` : '')
       : '<b>Você ganhou todas!</b><small>Lenda da calçada.</small>')
     + `</span><span class="cq-go" aria-hidden="true">›</span>`;
@@ -20016,7 +20055,7 @@ function desenharCqCard() {
 function desenharNvCq() {
   const el = $('#nvCq'); if (!el) return;
   const p = proximaConquista(); el.hidden = !p || !p.c; if (el.hidden) return;
-  el.textContent = `🏆 Próxima conquista: ${p.c.nome} · ${p.n} de ${p.c.meta}`;
+  el.textContent = `🏆 Próxima conquista: ${p.c.nome} · ${fmtN(p.n)} de ${fmtN(p.c.meta)}`;
 }
 // ---- "falta pouco" no fim da mão e da partida ----
 // a conquista (de várias etapas) mais perto de sair, se já passou de 70%
@@ -20032,7 +20071,7 @@ function linhaFaltaPouco(onde, como) {
   if (!onde) return;
   const p = quaseConquista(); if (!p) return;
   const f = p.c.meta - p.n; let pr = ''; try { pr = juntaE(premiosDe(p.c.id).map(x => premioFrase(x) + emojiPremio(x))); } catch (e) {}   // 17/11: com emoji
-  onde.insertAdjacentHTML(como, `<p class="cq-falta">🏆 Falta pouco: <b>${esc(p.c.nome)}</b> · ${p.n} de ${p.c.meta}${pr ? ` <span>(no avatar: ${esc(pr)})</span>` : ''}</p>`);
+  onde.insertAdjacentHTML(como, `<p class="cq-falta">🏆 Falta pouco: <b>${esc(p.c.nome)}</b> · ${fmtN(p.n)} de ${fmtN(p.c.meta)}${pr ? ` <span>(no avatar: ${esc(pr)})</span>` : ''}</p>`);
 }
 const showResultMetas = showResult;
 showResult = function () {
@@ -20669,6 +20708,7 @@ function nuvemRestaurar(p, doServidor) {
   // 12/11: doServidor: o servidor já conferiu que o guardado é maior (não compara de novo)
   if (!doServidor && !(la[0] > ca[0] || (la[0] === ca[0] && la[1] > ca[1]))) return false;
   NUVEM_CHAVES.forEach(k => { if (typeof p.dados[k] === 'string') localStorage.setItem(k, p.dados[k]); });
+  if (typeof p.dados[EST_KEY] !== 'string') { try { const e = JSON.parse(store.get(EST_KEY) || '{}') || {}; delete e.v2; estGravar(e); } catch (x) {} }   // 23/12
   store.del(NUVEM_KEY); store.set(NUVEM_RESTAURADO, String(Date.now()));
   track('progresso-restaurado');
   toast(`Seu progresso veio junto (${la[1]} ${la[1] === 1 ? 'partida' : 'partidas'}). Abrindo de novo…`);
@@ -23209,7 +23249,7 @@ try { if ('ResizeObserver' in window && $('#boardWrap')) new ResizeObserver(en =
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && screen === 'game' && G) requestAnimationFrame(() => { try { renderBoard(); } catch (e) {} }); });
 
 // ---- Começo ----
-const APP_BUILD = '3.64.7-6644a82c';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
+const APP_BUILD = '3.64.8-a1bad13a';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') saveGame(); });
 window.addEventListener('pagehide', saveGame);
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
@@ -26486,6 +26526,8 @@ function hubJogar() {
   $('#goOffline').classList.toggle('hub-oculto', !b.hidden);
   // com o cartão do offline escondido, a conta do dia fica aqui
   let hoje = ''; try { if (oferta && (loadHist().partidas || 0) && offlineLimitado() && !hhOff() && !offConferindo()) hoje = `Offline · hoje ${Math.min(offlineUsoHoje(), offPorDia())} de ${offPorDia()} grátis`; } catch (e) {}
+  // 23/12 (auditoria): na 1ª vez também diz quantas são e que conta ao começar
+  try { if (!hoje && oferta && !(loadHist().partidas || 0) && offlineLimitado() && !hhOff()) hoje = `Offline · ${offPorDia()} grátis por dia`; } catch (e) {}
   $('#hubJogarTx').innerHTML = hoje ? `${esc(hoje)}<i>Conta ao começar a partida</i>` : 'Contra a turma do bairro';   // 22/12 (auditoria das 21h)
   // 22/12, 18h (dono: "as contas gratuitas novas sem o banner de sócio até completar as partidas grátis"): até lá, só o Jogar no alto e
   // nenhum banner na tela; depois, o Seja Sócio entra no lugar do Jogar, de vez
@@ -26794,7 +26836,7 @@ renderSala = function () {
 // o jogador chamar seu amigo e parceiro de costume para jogarem juntos contra outras duplas reais ou contra os robôs"): saiu a
 // fila. A pessoa chama o parceiro, ele senta e a partida começa na mesa rápida, os dois juntos: contra outra dupla, se tiver, ou
 // contra a turma do bairro. Quem está sozinho ganha um parceiro. Partida até 100. As regras ficam no servidor (quinta.js, mesa.js).
-function qnAgora(t) { const d = manausDe(t || Date.now()); if (d.getUTCDay() !== 4) return null; const h = d.getUTCHours(); return h >= 20 && h < 23 ? 'agora' : h < 20 ? 'hoje' : null; }
+function qnAgora(t) { const d = manausDe(t || Date.now()); if (d.getUTCDay() !== 4 || d.toISOString().slice(0, 10) === '2026-12-24') return null;   /* 23/12 (dono): em 24/12/2026 não tem (o servidor tem a mesma conta, em quinta.js) */ const h = d.getUTCHours(); return h >= 20 && h < 23 ? 'agora' : h < 20 ? 'hoje' : null; }
 function quintaCartao(q) {
   if (q === 'agora') return { tipo: 'quinta', ir: 'quinta', ck: 'Agora · até as 23h', vivo: true, ct: 'Quinta das Duplas', cd: 'Chame o seu parceiro e joguem juntos: a partida começa na hora.' };
   return { tipo: 'quinta', ir: 'quinta-hoje', ck: 'Hoje · das 20h às 23h', ct: 'Quinta das Duplas', cd: 'Combine com o seu parceiro: vocês dois contra outras duplas.' };
