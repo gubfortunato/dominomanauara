@@ -34,5 +34,5 @@ z('tabelas novas', "SELECT name FROM sqlite_master WHERE name IN ('parados','red
 z('parados', "SELECT COUNT(*) AS aparelhos, SUM(partidas) AS partidas, SUM(jogadas) AS jogadas, SUM(trocas) AS trocas, SUM(escapou) AS escapou FROM parados")
 z('contagem', "SELECT passo, modo, n FROM funil_uso WHERE dia='2026-12-24' AND (passo LIKE 'dentro-%' OR passo LIKE 'natal-%') ORDER BY passo, modo")
 z('presentes', "SELECT via, COUNT(*) AS n, MAX(datetime((em-14400000)/1000,'unixepoch')) AS ultimo FROM natal_presente GROUP BY via")
-z('partidas', "SELECT dia, partidas FROM vivo_dia ORDER BY dia DESC LIMIT 1")
+z('partidas b', "SELECT dia, partidas FROM vivo_dia ORDER BY dia DESC LIMIT 1")
 open(OUT, 'a', encoding='utf-8').write('\n'.join(L) + '\n')
