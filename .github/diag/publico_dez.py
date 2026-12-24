@@ -30,20 +30,7 @@ try:
         if len(g) == 4 and ((g[0] and g[2]) or (g[1] and g[3])): d['com_dupla'] += 1
     add('mesas jogando agora', [{'tipo': k, **v} for k, v in r.items()] + [{'status': st, 'chaves': list(j.keys())[:8] if isinstance(j, dict) else 'lista'}])
 except Exception as e: add('mesas jogando agora', [{'erro': repr(e)[:200], 'st': st}])
-def mesas_det():
-    st, tx = pega('https://api.gubfort.workers.dev/vivo/mesas')
-    try: ms = json.loads(tx).get('mesas') or []
-    except Exception: return [{'erro': st}]
-    o = []
-    for m in ms:
-        c = m.get('cad') or []; tp = {}
-        for x in c: tp[str(x.get('tipo') if x else None)] = tp.get(str(x.get('tipo') if x else None), 0) + 1
-        o.append({'publica': m.get('publica'), 'fase': m.get('fase'), 'espera': m.get('espera'), 'on': m.get('on'), 'cad': tp, 'fila': m.get('fila'), 'assist': m.get('assist')})
-    return o
-add('mesas detalhe', mesas_det())
-z('app aberto', "SELECT tela, modo, COUNT(*) AS n, SUM(menor) AS menores, SUM(nome IS NULL AND menor=0) AS sem_cadastro FROM presenca WHERE visto_em > (CAST(strftime('%s','now') AS INTEGER)*1000 - 120000) AND aparelho NOT LIKE 'teste-%' GROUP BY tela, modo ORDER BY n DESC")
-z('app total', "SELECT COUNT(*) AS n FROM presenca WHERE visto_em > (CAST(strftime('%s','now') AS INTEGER)*1000 - 120000) AND aparelho NOT LIKE 'teste-%'")
-z('assistindo ou na sala', "SELECT SUM(tela='game' AND modo='on' AND detalhe LIKE 'assistindo%') AS assistindo, SUM(tela='game' AND modo='on' AND (detalhe IS NULL OR detalhe NOT LIKE 'assistindo%')) AS sentado, SUM(tela='sala') AS sala FROM presenca WHERE visto_em > (CAST(strftime('%s','now') AS INTEGER)*1000 - 120000) AND aparelho NOT LIKE 'teste-%'")
-add('mesas detalhe 2', mesas_det())
+z('conta do widget', "SELECT COUNT(*) AS app, COALESCE(SUM(tela = 'game' AND modo = 'off'), 0) AS offline, COALESCE(SUM(tela = 'game' AND modo = 'on'), 0) AS online FROM presenca WHERE visto_em > (CAST(strftime('%s','now') AS INTEGER)*1000 - 120000) AND aparelho NOT LIKE 'teste-publicacao-%'")
+z('conta da lista do app', "SELECT SUM(menor=0 AND nome IS NOT NULL) AS com_nome, SUM(menor=1) AS menores, SUM(menor=0 AND nome IS NULL) AS sem_cadastro FROM presenca WHERE visto_em > (CAST(strftime('%s','now') AS INTEGER)*1000 - 120000) AND aparelho NOT LIKE 'teste-publicacao-%'")
 
 open(OUT, 'a', encoding='utf-8').write('\n'.join(L) + '\n')
