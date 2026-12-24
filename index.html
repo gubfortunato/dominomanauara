@@ -3270,6 +3270,9 @@ body.com-abas #profileBack{display:none}
 .dentro-app[hidden]{display:none}.dentro-app .linkbtn{justify-self:start;margin-top:6px}
 .dentro-app{display:grid;gap:4px;padding:12px 14px;border-radius:14px;border:1.5px solid var(--line);background:color-mix(in srgb,var(--glow) 14%,var(--bg-2));font-size:15px;line-height:1.4;color:var(--fg)}
 .dentro-app b:first-child{font-size:16px}
+a.dj-ir{display:grid;place-items:center;width:100%;box-sizing:border-box;text-decoration:none;text-align:center}
+#djNota{margin:12px 0 14px}
+#djNota.dj-forte{padding:10px 12px;border-radius:12px;border:1.5px solid var(--glow);color:var(--fg);font-size:15.5px}
 /* 3.27.1: mais respiro na aba Mais */
 .mais-lista{gap:14px}
 /* 01/12 (vídeo do dono, "faça esse"): a pílula da aba marcada desliza até a aba tocada, esticando no caminho, e um anel
@@ -6848,6 +6851,7 @@ const TURMA = 'a turma do bairro';
 // ---- Versões ----
 // A cada publicação: acrescente a nova versão no topo. O build usa este número e o celular de todo mundo se atualiza sozinho.
 const NOVIDADES = [
+  { v: '3.64.7', data: '23/12/2026', itens: ['Quem joga por dentro de outro aplicativo pode continuar no navegador com um toque, e o progresso vai junto.'] },
   { v: '3.64.6', data: '23/12/2026', itens: ['Quarta dos Amigos: a vitória na mesa rápida também conta no Placar da Quarta quando você e o seu parceiro são amigos no jogo.'] },
   { v: '3.64.5', data: '23/12/2026', itens: ['Quem abre o jogo por dentro de outro aplicativo entra direto. O lembrete de guardar o jogo aparece no Início, depois da primeira partida.'] },
   { v: '3.64.4', data: '23/12/2026', itens: ['Início: nas telas maiores, a pedra do alto fica no lugar de sempre também no Natal.'] },
@@ -18665,17 +18669,57 @@ const dentroDo = () => { const n = nomeDoApp(); return n === 'outro' ? 'de outro
   const como = ios ? 'toque nos três pontinhos (•••) e escolha <b>Abrir no navegador</b>' : 'toque nos três pontinhos (⋮) e escolha <b>Abrir no Chrome</b> (ou no navegador)';
   const lead = $('#homeName') && $('#homeName').closest('p');
   if (lead) lead.insertAdjacentHTML('afterend', '<div class="dentro-app" id="dentroApp" role="note" hidden></div>');
+  const jogou = () => { const h = loadHist(); return !!(h.partidas || h.jogos); };
   const renderHomeDentro = renderHome;
   renderHome = function () {
-    const r = renderHomeDentro.apply(this, arguments), el = $('#dentroApp'), h = loadHist();
+    const r = renderHomeDentro.apply(this, arguments), el = $('#dentroApp');
     if (el) {
-      el.hidden = !(h.partidas || h.jogos);
-      const cod = !menorDeIdade();
-      if (!el.hidden) el.innerHTML = `<b>Guarde o seu jogo</b><span>Você está jogando dentro ${dentroDo()}, e por aqui o seu nível e o histórico podem se perder. ${cod ? `Anote o seu código, ${como}. Lá, o código traz tudo de volta.` : como[0].toUpperCase() + como.slice(1) + '.'}</span>${cod ? '<button type="button" class="linkbtn" data-vercodigo>Ver o meu código</button>' : ''}`;
+      el.hidden = !jogou();
+      if (!el.hidden && !el.firstChild) el.innerHTML = `<b>Guarde o seu jogo</b><span>Você está jogando dentro ${dentroDo()}, e por aqui o seu nível e o histórico podem se perder.</span><button type="button" class="linkbtn" data-dentro>Abrir no navegador</button>`;
     }
     return r;
   };
+  const DJ_KEY = 'dmz-dentro-janela';
+  // o código vai no endereço para o progresso chegar junto; sem código (menor de idade ou sem internet), abre só o jogo
+  const djCod = () => { try { return menorDeIdade() ? '' : (temPlano() && (planoLocal() || {}).codigo) || progCodigo() || ''; } catch (e) { return ''; } };
+  const djLink = () => { const c = djCod(), alvo = location.host + '/' + (c ? '?levar=' + encodeURIComponent(c) : ''); return ios ? 'x-safari-https://' + alvo : `intent://${alvo}#Intent;scheme=https;end`; };
+  async function dentroJanela() {
+    if (sheetKind) return;
+    const menor = menorDeIdade();
+    openSheet('dentro', `<p class="eyebrow">Guarde o seu jogo</p><h2 id="sheetTitle">Continue no navegador</h2>
+      <p id="djTx"></p>
+      <a class="primary dj-ir" id="djIr" href="${djLink()}">${ios ? 'Abrir no Safari' : 'Abrir no navegador'}</a>
+      <p class="note" id="djNota"></p>
+      <button type="button" class="secondary" id="djNao" style="width:100%">Agora não</button>`);
+    // com o código à mão, ele aparece escrito: se o botão não abrir, é ele que leva o jogo
+    const textos = () => { const c = djCod(), t = $('#djTx'), n = $('#djNota'), a = $('#djIr'); if (!t || !n || !a) return;
+      t.textContent = `Você está jogando dentro ${dentroDo()}, e por aqui o seu nível pode se perder. No navegador ele fica guardado${c ? ', e o que você já fez vai junto' : ''}.`;
+      n.innerHTML = c ? `Se não abrir, anote o seu código, <b>${esc(codigoBonito(c))}</b>, ${como}.` : `Se não abrir, ${como}.`; a.href = djLink(); };
+    textos(); track('dentro-janela-ver');
+    $('#djIr').addEventListener('click', () => { track('dentro-janela-ir'); setTimeout(() => { const n = $('#djNota'); if (n && document.visibilityState === 'visible') n.classList.add('dj-forte'); }, 1800); });
+    $('#djNao').addEventListener('click', () => { track('dentro-janela-nao'); closeSheet(); });
+    if (!menor && !djCod()) { try { nuvemConferido = false; await Promise.race([nuvemEnviar(), new Promise(r => setTimeout(r, 4000))]); } catch (e) {} textos(); }
+  }
+  document.addEventListener('click', e => { if (e.target.closest && e.target.closest('[data-dentro]')) dentroJanela(); });
+  // sozinha, uma vez por aparelho: depois da primeira partida, já fora da mesa
+  setInterval(() => {
+    try {
+      if (store.get(DJ_KEY) || sheetKind || !profile || !jogou() || (screen !== 'home' && screen !== 'calcada') || document.visibilityState !== 'visible') return;
+      if (typeof avisoNaTela === 'function' && avisoNaTela()) return;
+      if (!janelaPode('direta')) return;
+      store.set(DJ_KEY, String(Date.now())); janelaAutoEm = Date.now(); dentroJanela();
+    } catch (e) {}
+  }, 1500);
   track('aberto-dentro-de-app', { app: nomeDoApp() });
+})();
+(function () {
+  try {
+    const q = new URLSearchParams(location.search), c = String(q.get('levar') || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+    if (!q.has('levar')) return;
+    q.delete('levar'); history.replaceState(history.state, '', location.pathname + (q.toString() ? '?' + q : '') + location.hash);
+    if (c.length !== 8 || dentroDeApp()) return;
+    setTimeout(() => { try { if (temPlano() || c === progCodigo()) return; track('dentro-levou'); trazerPlanoCodigo(c, null); } catch (e) {} }, 700);
+  } catch (e) {}
 })();
 // ===== Dica de jogar tocando (3.27.1) =====
 // Desde a 3.25 dá para tocar na pedra e depois na ponta, sem arrastar; quase ninguém sabia. Na primeira vez em que
@@ -23165,7 +23209,7 @@ try { if ('ResizeObserver' in window && $('#boardWrap')) new ResizeObserver(en =
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && screen === 'game' && G) requestAnimationFrame(() => { try { renderBoard(); } catch (e) {} }); });
 
 // ---- Começo ----
-const APP_BUILD = '3.64.6-609791ec';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
+const APP_BUILD = '3.64.7-6644a82c';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') saveGame(); });
 window.addEventListener('pagehide', saveGame);
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
