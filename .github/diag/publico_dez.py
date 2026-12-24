@@ -30,17 +30,7 @@ try:
         if len(g) == 4 and ((g[0] and g[2]) or (g[1] and g[3])): d['com_dupla'] += 1
     add('mesas jogando agora', [{'tipo': k, **v} for k, v in r.items()] + [{'status': st, 'chaves': list(j.keys())[:8] if isinstance(j, dict) else 'lista'}])
 except Exception as e: add('mesas jogando agora', [{'erro': repr(e)[:200], 'st': st}])
-def info():
-    r = subprocess.run(['wrangler', 'd1', 'info', 'dominomanauara', '--json'], capture_output=True, text=True)
-    try:
-        j = json.loads(r.stdout); return [{k: v for k, v in j.items() if k not in ('uuid', 'name')}]
-    except Exception: return [{'erro': (r.stderr or r.stdout or '')[-300:]}]
-add('banco 24h', info())
-def um_plano(sql):
-    r = subprocess.run(['wrangler', 'd1', 'execute', 'dominomanauara', '--remote', '--json', '--command', sql], capture_output=True, text=True)
-    try: return [json.loads(r.stdout)[0].get('meta', {})]
-    except Exception: return [{'erro': (r.stderr or '')[-200:]}]
-add('custo da leitura', um_plano("SELECT COUNT(*) AS n, COALESCE(SUM(tela='game' AND modo='on'),0) AS on_, COALESCE(SUM(tela='game' AND modo='off'),0) AS off_ FROM presenca WHERE visto_em > (CAST(strftime('%s','now') AS INTEGER)*1000 - 120000) AND aparelho NOT LIKE 'teste-%'"))
-z('linhas presenca', "SELECT COUNT(*) AS n FROM presenca")
+z('jogo por hora', "SELECT dia, hora, online, offline, online_max, offline_max, medidas FROM jogo_hora ORDER BY dia, hora")
+z('pico da hora', "SELECT dia, hora, maximo FROM pico_hora ORDER BY dia DESC, hora DESC LIMIT 2")
 
 open(OUT, 'a', encoding='utf-8').write('\n'.join(L) + '\n')
