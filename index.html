@@ -1175,6 +1175,12 @@ body{touch-action:manipulation}
 /* 02/12 (dono): o botão Revanche na festa do fim da partida (mesa online) */
 .festa #festaRev,.festa.deles #festaRev{width:100%;background:var(--nos);color:var(--nos-ink);border:0;box-shadow:0 10px 24px -12px rgba(0,0,0,.7)}
 .festa #festaOk.secondary{width:100%;max-width:340px;margin-top:2px;padding:13px;font-size:16px;background:transparent;color:#e6edf2;border:1.5px solid rgba(201,211,218,.45);box-shadow:none}
+/* 24/12 (jogador: "não aparece mais a opção de continuar na partida"): o botão que continua fica sempre à vista */
+.festa{overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none}.festa::-webkit-scrollbar{display:none}
+.festa-card>.nao-cabe{display:none!important}
+.festa.baixa .festa-trofeu{font-size:64px}.festa.baixa .festa-derrota{width:150px}.festa.baixa .festa-t{font-size:clamp(28px,8.6vw,38px)}.festa.baixa .festa-p{margin:4px 0 2px}.festa.baixa .primary{margin-top:8px;padding:14px}
+.res-fixo{position:sticky;bottom:calc(-20px - env(safe-area-inset-bottom,0px));z-index:3;margin:16px -20px calc(-20px - env(safe-area-inset-bottom,0px));padding:11px 20px calc(13px + env(safe-area-inset-bottom,0px));background:var(--bg-2);box-shadow:0 -1px 0 var(--line),0 -14px 22px -14px var(--shadow)}
+.res-fixo .primary{margin-top:0}.res-fixo .nota-todos{margin:8px 0 0;font-size:14.5px;line-height:1.35}
 .festa-rev-nota{margin:0;max-width:340px;font-size:14.5px;line-height:1.4;color:#c9d3da}
 .festa-rev-nota b{color:#fff}
 @media (prefers-reduced-motion:reduce){.festa-trofeu,.festa-card{animation:none}}
@@ -5066,8 +5072,13 @@ html.perfil-menor .card.ev-card.hh{background-image:url(happy/cartao3-m.webp)}
 .calc-aviso{position:relative}
 .calc-aviso-tx b{font-family:var(--font-display);font-weight:400;font-size:19.5px;line-height:1.1}
 .calc-aviso-tx small{font-size:14.5px;line-height:1.35}
-.calc-aviso{grid-template-columns:minmax(0,1fr) auto}.calc-aviso .calc-aviso-k{display:flex;align-items:center;gap:8px;margin:0 0 5px 4px}
+.calc-aviso{grid-template-columns:minmax(0,1fr) auto auto;column-gap:0}.calc-aviso-tx{grid-column:1}.calc-aviso-g{grid-column:2;margin-left:12px}.calc-aviso-go{grid-column:3;margin-left:12px}.calc-aviso .calc-aviso-k{display:flex;align-items:center;gap:8px;margin:0 0 5px 4px}
 .calc-aviso .natal-laco{right:16px;top:-22px;width:46px}
+/* 24/12 (dono): quem está jogando agora, no lado direito do botão */
+.calc-aviso-g{display:flex;align-items:center;justify-content:flex-end}.calc-aviso-g:empty{display:none}
+.calc-aviso-g>*{width:40px;height:40px;border-radius:50%;box-sizing:border-box;border:2.5px solid var(--bg-2);background:var(--bg);object-fit:cover;margin-left:-11px;flex:none}
+.calc-aviso-g>:first-child{margin-left:0}.calc-aviso-g>i{display:grid;place-items:center;font-style:normal;font-size:14px;font-weight:800;color:var(--wood-ink);background:var(--wood-1)}
+@media (max-width:380px){.calc-aviso-g>*{width:32px;height:32px;margin-left:-11px;border-width:2px}.calc-aviso-g>i{font-size:12px}.calc-aviso-g{margin-left:6px}.calc-aviso-go{margin-left:9px}}
 #scrHome #misCard{grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:0 12px;padding:14px 16px}
 #scrHome #misCard .mis-lista{display:none}
 #scrHome #misCard .ck{letter-spacing:.08em}
@@ -6898,6 +6909,7 @@ const TURMA = 'a turma do bairro';
 // ---- Versões ----
 // A cada publicação: acrescente a nova versão no topo. O build usa este número e o celular de todo mundo se atualiza sozinho.
 const NOVIDADES = [
+  { v: '3.64.24', data: '24/12/2026', itens: ['Fim da partida: o botão Próxima partida (ou Revanche) fica sempre à vista, sem precisar rolar a tela.', 'Início: Agora na calçada mostra quem está jogando.', 'Sócio da Calçada: a opção de pagar no Pix está mais fácil de achar.'] },
   { v: '3.64.23', data: '24/12/2026', itens: ['Papo de mesa: balões com mais contraste, cada pessoa com a sua cor.'] },
   { v: '3.64.22', data: '24/12/2026', itens: ['Papo de mesa: a barra do título agora é de madeira, separada da conversa.'] },
   { v: '3.64.21', data: '24/12/2026', itens: ['Ajuste na lista de quem está no app, só para o administrador.'] },
@@ -10918,6 +10930,8 @@ festa = function (r, depois) {
     const ok = $('#festaOk'); if (!ok || $('#festaRev')) return;
     ok.insertAdjacentHTML('beforebegin', `<button type="button" class="primary" id="festaRev">${rot}</button><p class="festa-rev-nota" id="festaRevNota" aria-live="polite"></p>`);
     ok.classList.remove('primary'); ok.classList.add('secondary');
+    setTimeout(() => { const f = document.getElementById('festaRev'); if (f && !$('#festa').hidden) f.focus({ preventScroll: true }); }, 70);
+    if (ok.textContent === 'Continuar') ok.textContent = 'Ver os pontos';   // 24/12: "Continuar" parecia continuar a partida, e só mostra os pontos
     $('#festaRev').addEventListener('click', () => { if (mandar({ t: 'proxima', seq })) { ON.revTocou = seq; track('revanche'); ok.click(); } });
     const tique = () => {
       const n = $('#festaRevNota'), el = $('#festa'); if (!n || !el || el.hidden || mode !== 'on' || !ON.vista) return;
@@ -10927,9 +10941,27 @@ festa = function (r, depois) {
       const fb = $('#festaRev'); if (fb) { const t = falta > 0 ? `${rot} · ${falta} s` : rot; if (fb.textContent !== t) fb.textContent = t; }   // 08/12: o tempo no botão
       setTimeout(tique, 250);
     };
-    tique();
+    tique(); festaCabe();
   });
 };
+// 24/12 (jogador, Android: "não aparece mais a opção de continuar na partida"): na festa, o que é extra sai de cena até o botão
+// caber na tela (a carroça de sena e o "Falta pouco" aparecem também nos pontos). A medida é a do cartão parado: na animação
+// de entrada ele está menor, e a conta saía errada
+function festaCabe() {
+  const el = $('#festa'), c = $('#festaCard'); if (!el || el.hidden || !c || !$('#festaRev')) return;
+  c.querySelectorAll('.nao-cabe').forEach(x => x.classList.remove('nao-cabe')); el.classList.remove('baixa');
+  const cs = getComputedStyle(el), lim = el.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom), passa = () => c.offsetHeight > lim;
+  const tira = q => { if (passa()) c.querySelectorAll(q).forEach(x => x.classList.add('nao-cabe')); };
+  tira('.festa-sena'); tira('.cq-falta'); if (passa()) el.classList.add('baixa'); tira('.rd-fim'); tira('.xp-seq');
+}
+addEventListener('resize', () => { try { festaCabe(); } catch (e) {} });
+// Na tela de pontos do fim da partida, o botão de continuar e o tempo dele ficam presos embaixo, sem precisar rolar
+function continuarAVista() {
+  const r = G && G.result, nb = $('#sheet #nextBtn'); if (sheetKind !== 'result' || !r || r.matchWinner == null || !nb) return;
+  let d = $('#sheet .res-fixo'); if (!d) { d = document.createElement('div'); d.className = 'res-fixo'; $('#sheet').appendChild(d); }
+  if (nb.parentNode !== d) d.prepend(nb);
+  const n = $('#sheet .nota-todos'); if (n && n.parentNode !== d) d.appendChild(n);
+}
 // 10/11 (pedido do dono): sair no meio da partida, com outras pessoas na mesa, conta como derrota no ranking e na Copa;
 // a 3ª no dia deixa 15 minutos sem mesa rápida. Queda de internet não conta se a pessoa voltar antes de a partida acabar.
 function meioDaPartidaComGente() {
@@ -12133,7 +12165,7 @@ function escolherMensal() {
   const cf = cartaoFalhou(), jaRenova = !!cf || temPlano() && renovaSozinho(), a = precoDe('apm'), u = precoDe('ap1');
   openSheet('mensal', `<p class="eyebrow">Sócio da Calçada · mensal</p><h2 id="sheetTitle">Como você quer o mês?</h2>
     ${cf ? '<p class="note">A renovação no cartão antigo continua ligada, mas a cobrança não passou. Pague 1 mês no Pix ou em outro cartão para continuar.</p>' : jaRenova ? '<p class="note">Você já renova sozinho no cartão. Se quiser, pague mais 1 mês avulso: o tempo soma.</p>' : `<button type="button" class="mn-op primary" id="mnTodo"><b>Todo mês no cartão</b><span>${a.promo ? condicaoDe('apm') + '.' : brl(a.valor) + ' por mês.'} Renova sozinho; cancela quando quiser aqui no app.</span></button>`}
-    <button type="button" class="mn-op ${u.pessoal || cf ? 'primary' : 'secondary'}" id="mnUm"><b>Só 1 mês</b><span>${brl(u.valor)} no Pix ou no cartão, sem renovar.${u.pessoal ? ` Seu preço da promoção: ${u.pessoal.usados + 1}º de ${u.pessoal.de} meses.` : ''}</span></button>
+    <button type="button" class="mn-op ${u.pessoal || cf ? 'primary' : 'secondary'}" id="mnUm"><b>Só 1 mês, no Pix</b><span>${brl(u.valor)}, sem renovar. Também dá para pagar no cartão.${u.pessoal ? ` Seu preço da promoção: ${u.pessoal.usados + 1}º de ${u.pessoal.de} meses.` : ''}</span></button>
     <button type="button" class="linkbtn" id="mnFechar" style="width:100%;margin-top:6px">Agora não</button>`);
   if ($('#mnTodo')) $('#mnTodo').addEventListener('click', e => pagarProduto('apm', e.currentTarget));
   $('#mnUm').addEventListener('click', e => pagarProduto('ap1', e.currentTarget));
@@ -12149,7 +12181,7 @@ function escolherPlano(k) {
   openSheet('plano-' + k, `<p class="eyebrow">Sócio da Calçada · ${nome}</p><h2 id="sheetTitle">${brl(x.valor)} ${tri ? 'por 3 meses' : 'por 1 ano'}</h2>
     ${cf ? '<p class="note">A renovação no cartão antigo continua ligada, mas a cobrança não passou. Pague uma vez só, no Pix ou em outro cartão, para continuar.</p>' : jaRenova ? '<p class="note">Você já renova sozinho no cartão. Este plano é outra assinatura: o tempo soma ao que você já tem.</p>' : ''}
     <button type="button" class="mn-op primary" id="plAssinar"${cf ? ' hidden' : ''}><b>${tri ? 'A cada 3 meses no cartão' : 'Todo ano no cartão'}</b><span>${x.promo ? `Preço de lançamento: ${condicaoDe(k)}.` : `${brl(x.valor)} ${cada}.`} Renova sozinho; cancela quando quiser aqui no app, e o tempo pago vale até o fim.</span></button>
-    <button type="button" class="mn-op ${cf ? 'primary' : 'secondary'}" id="plUma"><b>${tri ? 'Só 3 meses' : 'Só 1 ano'}</b><span>${brl(u.valor)} no Pix ou no cartão, sem renovar.</span></button>
+    <button type="button" class="mn-op ${cf ? 'primary' : 'secondary'}" id="plUma"><b>${tri ? 'Só 3 meses, no Pix' : 'Só 1 ano, no Pix'}</b><span>${brl(u.valor)}, sem renovar. Também dá para pagar no cartão.</span></button>
     <button type="button" class="linkbtn" id="plFecharP" style="width:100%;margin-top:6px">Agora não</button>`);
   $('#plAssinar').addEventListener('click', e => pagarProduto(k, e.currentTarget));
   $('#plUma').addEventListener('click', e => pagarProduto(k + 'u', e.currentTarget));
@@ -18379,6 +18411,10 @@ function abasVivo() {
   if (av.hidden) return;
   const lug = vagas.reduce((n, v) => n + (v.livres || 0), 0);
   $('#calcAvisoT').textContent = 'Agora na calçada';
+  // 24/12 (dono: "parece que falta algo nesse botão"): os rostos de quem está jogando agora (só gente; menor de 18 não vem com rosto)
+  const cx = $('#calcAvisoG'), gente = ms.flatMap(v => (v.cad || []).filter(c => c && !c.bot && c.nome && c.tipo !== 'saiu')), rosto = c => { const f = c.foto ? fotoAv(c) : null; if (f) return f; const a = avatarDe(c.av), u = a ? avatarURI(a) : ''; return u ? `<img src="${u}" alt="">` : ''; };
+  const l = gente.map(rosto).filter(Boolean), mx = innerWidth <= 380 ? 3 : 4, n = l.length > mx ? mx - 1 : l.length, h = l.slice(0, n).join('') + (l.length > n ? `<i>+${l.length - n}</i>` : '');
+  if (cx && cx.dataset.h !== h) { cx.dataset.h = h; cx.innerHTML = h; }
   $('#calcAvisoS').textContent = ms.length ? `${ms.length} ${ms.length === 1 ? 'mesa jogando' : 'mesas jogando'}${lug ? ` · ${lug} ${lug === 1 ? 'lugar vago' : 'lugares vagos'}` : ''}` : VIVO.veio ? 'Nenhuma mesa jogando. Abra a primeira' : 'Veja quem está jogando';
 }
 function renderMais() {
@@ -18518,7 +18554,7 @@ function abasMaisClique(k) {
   if (mt && pCab) pCab.after(mt);
   // aviso no início: mesas jogando agora (leva para a Calçada)
   const ref = $('#nvFaixa') || $('#apBanner');
-  if (ref) ref.insertAdjacentHTML('afterend', `<button type="button" class="calc-aviso" id="calcAviso" hidden><span class="calc-aviso-tx"><span class="kicker calc-aviso-k"><span class="vivo-ponto" aria-hidden="true"></span>Ao vivo</span><b id="calcAvisoT"></b><small id="calcAvisoS"></small></span><span class="calc-aviso-go" aria-hidden="true">›</span></button>`);
+  if (ref) ref.insertAdjacentHTML('afterend', `<button type="button" class="calc-aviso" id="calcAviso" hidden><span class="calc-aviso-tx"><span class="kicker calc-aviso-k"><span class="vivo-ponto" aria-hidden="true"></span>Ao vivo</span><b id="calcAvisoT"></b><small id="calcAvisoS"></small></span><span class="calc-aviso-g" id="calcAvisoG" aria-hidden="true"></span><span class="calc-aviso-go" aria-hidden="true">›</span></button>`);
   const av = $('#calcAviso'); if (av) av.addEventListener('click', () => { track('calcada-aviso'); irAba('calcada'); });
   $('#calcAbrir').addEventListener('click', () => {
     if (!profile || profile.idade === 'menor') { toast('A mesa rápida é para maiores de 18. Jogue com os amigos pelo número da mesa.'); return; }
@@ -21998,8 +22034,7 @@ function rdFimPor() {
   const ok = $('#festaRev') || $('#festaOk'), fe = $('#festa');
   if (fe && !fe.hidden && ok) {
     jaTem('#festaCard', () => ok.insertAdjacentHTML('beforebegin', h));
-    // aparelho baixo: o botão da revanche tem tempo e não pode sair da tela. Aí a lista fica só no resultado, a tela seguinte
-    const x = $('#festaCard .rd-fim'), cabe = () => $('#festaRev') || $('#festaOk'); if (x) { x.hidden = false; const b = cabe().getBoundingClientRect(); if (b.bottom > innerHeight - 10) x.hidden = true; }
+    festaCabe();   // aparelho baixo: o botão da revanche tem tempo e não pode sair da tela. Aí a lista fica só no resultado, a tela seguinte
   }
   if (sheetKind === 'result') jaTem('#sheet', () => { const t = $('#sheet .res-side .tally') || $('#sheet .res-side'); if (t) t.insertAdjacentHTML('afterend', h); });
 }
@@ -23236,6 +23271,7 @@ function showResult() {
     ${r.matchWinner != null ? sponsorResult() : ''}${r.gameWinner != null ? apoioInvite() : ''}</div></div>`);
   const ra = $('#resApoio'); if (ra) ra.addEventListener('click', () => openApoioSheet(true));
   readySlides();
+  queueMicrotask(() => { try { continuarAVista(); } catch (e) {} });   // 24/12: online e offline, no fim da partida
   $('#resHome').addEventListener('click', () => {
     closeSheet(); leaveGame(); show('home');
     toast('Jogo guardado. Para voltar, toque em "Continuar de onde parou".');
@@ -23327,7 +23363,7 @@ try { if ('ResizeObserver' in window && $('#boardWrap')) new ResizeObserver(en =
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && screen === 'game' && G) requestAnimationFrame(() => { try { renderBoard(); } catch (e) {} }); });
 
 // ---- Começo ----
-const APP_BUILD = '3.64.23-85d12268';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
+const APP_BUILD = '3.64.24-53a6b505';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') saveGame(); });
 window.addEventListener('pagehide', saveGame);
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
@@ -26092,6 +26128,8 @@ function emofTextos() {
   else if (EMOF.seq.n >= 3) l.push(`O outro lado bateu ${EMOF.seq.n} seguidas. Hora de virar o jogo.`);
   return l;
 }
+const resultadoOnlineVista = resultadoOnline;
+resultadoOnline = function () { const r = resultadoOnlineVista.apply(this, arguments); try { continuarAVista(); } catch (e) {} return r; };
 const showResultEmof = showResult;
 showResult = function () {
   const r = showResultEmof.apply(this, arguments);
