@@ -6844,6 +6844,7 @@ const TURMA = 'a turma do bairro';
 // ---- Versões ----
 // A cada publicação: acrescente a nova versão no topo. O build usa este número e o celular de todo mundo se atualiza sozinho.
 const NOVIDADES = [
+  { v: '3.64.3', data: '23/12/2026', itens: ['Calçada: "Criar a minha mesa" abre direto, sem passar pelo Início, e o Voltar leva de volta para a Calçada.'] },
   { v: '3.64.2', data: '23/12/2026', itens: ['Mesa do Mercado Adolpho Lisboa: agora com a rua na frente e a placa em cima do arco.'] },
   { v: '3.64.1', data: '23/12/2026', itens: ['O botão dos amigos se abre em todas as telas em que aparece, com o texto do que é novo.', 'Calçada: nas noites de evento, o desenho começa abaixo do botão e aparece inteiro.', 'Início: o enfeite de Natal fica em cima da pedra, no canto esquerdo.'] },
   { v: '3.64.0', data: '23/12/2026', itens: ['O botão dos amigos, no Início, se abre sozinho para mostrar o que é novo.', 'Estante: cinco troféus raros com desenho novo, a carroça, a bacia, o barco no banzeiro, a samaúma e a mão batendo a pedra.', 'Amigos: quem é da sua Turma aparece na tela, com o botão Adicionar.', 'No cartão do jogador, dá para ver a estante dele.'] },
@@ -9410,7 +9411,7 @@ const AJ = [
     a: () => 'No jogo offline, em <b>Monte a mesa</b>, e na mesa com os amigos, se os quatro aceitarem. É opcional: vem desligada. Quem tem 4 carroças anuncia e, jogando as 4 sem passar, ganha 40. Com 5 ou mais, escolhe misturar de novo ou ficar com 50.</p><p>Na mesa rápida ela não vale.', b: () => [] },
   { g: 'Amigos e Turma', k: 'amigos', q: 'Como jogo com os amigos?', p: 'criar mesa convite número código só pessoas sem robô',
     a: () => 'Na tela Jogar, toque em <b>Mesa com os amigos</b>, crie a mesa e mande o convite. Quem recebe toca no link e já senta. Também dá para entrar digitando o número da mesa.</p><p>Quer jogar só com gente conhecida, sem robô? Espere os quatro sentarem antes de começar.',
-    b: () => [['Jogar com os amigos', () => { show('home'); setTimeout(() => { const g = $('#goOnline'); if (g && !g.hidden) g.click(); }, 300); }]] },
+    b: () => [['Jogar com os amigos', () => irAmigos()]] },
   { g: 'Amigos e Turma', k: 'dupla', q: 'Quero jogar com o meu parceiro contra outra dupla', p: 'dupla irmão amigo juntos mesa rápida quinta', se: ajAdulto,
     a: () => 'Na tela Jogar, toque em <b>Em dupla com um amigo</b> e mande o convite. Quando ele sentar, vocês vão juntos para a mesa rápida, como parceiros.</p><p>Toda quinta, das 20h às 23h, tem a Quinta das Duplas: os dois começam a jogar na hora, sem fila.',
     b: () => [['Ir para a tela Jogar', () => show('home')]] },
@@ -11095,9 +11096,19 @@ $('#salaComecar').addEventListener('click', () => {
 });
 $('#salaSair').addEventListener('click', () => { sairDaMesa(); irCalcada(); toast('Você saiu da mesa.'); });   // 03/12: para a Calçada
 // 3.38.1: sozinho na mesa com os amigos — sai dela e vai jogar na Mesa rápida ou offline
-$('#salaIrRapida').addEventListener('click', () => { track('sala-sozinho-rapida'); sairDaMesa(); show('home'); mesaRapida(); });
+$('#salaIrRapida').addEventListener('click', () => { track('sala-sozinho-rapida'); const de = salaDe; sairDaMesa(); show('home'); mesaRapida(); salaDe = de; });
 $('#salaIrOffline').addEventListener('click', () => { track('sala-sozinho-offline'); sairDaMesa(); show('home'); setTimeout(() => $('#goOffline').click(), 60); });
-$('#salaBack').addEventListener('click', () => show('home'));   // continua sentado; volta pelo cartão "Voltar para a mesa"
+// 23/12 (dono): o "Voltar" da tela da mesa leva para a tela de onde a pessoa veio: quem veio da Calçada volta para a Calçada.
+// Continua sentado: o cartão "Voltar para a mesa" fica no Início
+let salaDe = 'home';
+const showSalaDe = show;
+show = function (name) { if (name === 'sala' && screen !== 'sala' && screen !== 'game') salaDe = screen; return showSalaDe.apply(this, arguments); };
+$('#salaBack').addEventListener('click', () => {
+  if (salaDe !== 'calcada') { show('home'); return; }
+  irCalcada(); if (mesaGuardada()) toast('Seu lugar na mesa está guardado. Para voltar, toque em Jogar e em "Voltar para a mesa".');
+});
+// vai direto para "Jogar com os amigos", de qualquer tela, sem mostrar o Início no caminho
+function irAmigos() { const g = $('#goOnline'); if (g && !g.hidden && onlineAtivo()) g.click(); else toast('A mesa online precisa de internet.'); }
 $('#salaConvite').addEventListener('click', () => track('mesa-online-convite'));
 
 // Início: cartão para voltar à mesa e convite que chegou por link
@@ -17255,7 +17266,7 @@ function quartaNoite(qa) {
   const fim = (() => { const d = manausDe(Date.now()); const min = Math.max(0, (23 - d.getUTCHours()) * 60 - d.getUTCMinutes()); return `${Math.floor(min / 60)}h${String(min % 60).padStart(2, '0')}`; })();
   fx.innerHTML = `<span class="cs-fogo" aria-hidden="true">🤝</span><span class="cs-tx"><b>${socio ? 'Sua mesa está liberada' : 'Mesa de sócio liberada'}</b><small>${socio ? 'Quem você chamar joga sem limite. E você ganha moral em dobro.' : 'Na mesa com os amigos de um sócio, você joga sem limite.'}</small></span><span class="cs-relogio"><small>termina em</small><b>${fim}</b></span>`
     + (socio ? '<button type="button" class="cs-chamar cs-criar" id="qaCriar">Criar a minha mesa e chamar a turma</button>' : `<button type="button" class="cs-chamar" id="qaChamar">${TURMA_IC}Chamar a turma pra Quarta</button>`);
-  if ($('#qaCriar')) $('#qaCriar').addEventListener('click', () => { track('quarta-criar-calcada'); show('home'); setTimeout(() => { const g = $('#goOnline'); if (g && !g.hidden) g.click(); }, 250); });
+  if ($('#qaCriar')) $('#qaCriar').addEventListener('click', () => { track('quarta-criar-calcada'); irAmigos(); });
   if ($('#qaChamar')) $('#qaChamar').addEventListener('click', () => {
     track('quarta-convite-calcada');
     convidarEvento('quarta');
@@ -20460,7 +20471,7 @@ function abrirPeloAviso(alvo, ver) {
   if (alvo === 'presente') { try { store.del('dmz-plano-conferido'); conferirPlano(true); } catch (e) {} return true; }   // 17/11: presente do dono
   if (alvo === 'dono') { if (!souAdmin()) return false; if (sheetKind) closeSheet(); show('dono'); setTimeout(() => { try { dnGrupoAbrir(DN_GRUPOS.findIndex(g => g[1].includes('dnBurlas')), true, false); } catch (e) {} const el = $('#dnBurlas'); if (el && !el.hidden) el.scrollIntoView({ block: 'start', behavior: 'smooth' }); }, 700); return true; }   // 12/11: aviso de burla para o dono (abre o grupo Dinheiro)
   if (alvo === 'relatorio') { if (!souAdmin()) return false; if (sheetKind) closeSheet(); show('dono'); setTimeout(() => { try { dnGrupoAbrir(DN_GRUPOS.findIndex(g => g[1].includes('dnRel')), true, false); } catch (e) {} const el = $('#dnRel'); if (el && !el.hidden) el.scrollIntoView({ block: 'start', behavior: 'smooth' }); }, 700); track('aviso-abrir-relatorio'); return true; }   // 13/11
-  if (alvo === 'amigos' && profile) { if (sheetKind) closeSheet(); if (screen !== 'home') show('home'); setTimeout(() => { const g = $('#goOnline'); if (g && !g.hidden) g.click(); }, 300); track('aviso-abrir-amigos'); return true; }   // 12/11: Quarta dos Amigos
+  if (alvo === 'amigos' && profile) { if (sheetKind) closeSheet(); setTimeout(irAmigos, 60); track('aviso-abrir-amigos'); return true; }   // 12/11: Quarta dos Amigos
   if (alvo === 'suporte') {   // 12/11: aviso da resposta do suporte: abre a conversa (não no meio de uma partida)
     if (!profile || ['game', 'sala', 'who'].includes(screen) || (typeof ON !== 'undefined' && (ON.ativo || ON.buscando))) return false;
     if (sheetKind) closeSheet(); if (!store.get(SUPKEY)) store.set(SUPKEY, String(Date.now()));
@@ -20471,7 +20482,7 @@ function abrirPeloAviso(alvo, ver) {
     if (!profile || ['game', 'sala', 'who'].includes(screen) || (typeof ON !== 'undefined' && (ON.ativo || ON.buscando))) return false;
     if (sheetKind) closeSheet();
     track('aviso-abrir-socio-' + (/^[a-z]{2,10}$/.test(ver || '') ? ver : 'x'));
-    if (ver === 'papo') { if (screen !== 'home') show('home'); setTimeout(() => { const g = $('#goOnline'); if (g && !g.hidden) g.click(); }, 300); return true; }
+    if (ver === 'papo') { setTimeout(irAmigos, 60); return true; }
     if (temPlano()) { if (ver === 'carteira') setTimeout(() => abrirCarteira(), 300); else if (ver === 'avatar') setTimeout(() => abrirEstilo('home'), 300); else if (ver === 'mesas') setTimeout(() => abrirMesas(false), 300); else if (ver === 'pedras') setTimeout(() => abrirPedras(), 300); return true; }   // 01/12: mesas e pedras
     if (ver === 'passe' && !(typeof menorDeIdade === 'function' && menorDeIdade()) && typeof pagamentosAtivos === 'function' && pagamentosAtivos()) { setTimeout(() => abrirPasse('dica'), 300); return true; }   // 01/12
     if ((typeof menorDeIdade === 'function' && menorDeIdade()) || !(typeof pagamentosAtivos === 'function' && pagamentosAtivos())) return true;
@@ -23139,7 +23150,7 @@ try { if ('ResizeObserver' in window && $('#boardWrap')) new ResizeObserver(en =
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && screen === 'game' && G) requestAnimationFrame(() => { try { renderBoard(); } catch (e) {} }); });
 
 // ---- Começo ----
-const APP_BUILD = '3.64.2-69fe7e55';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
+const APP_BUILD = '3.64.3-5b57276c';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') saveGame(); });
 window.addEventListener('pagehide', saveGame);
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
