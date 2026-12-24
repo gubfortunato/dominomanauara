@@ -16,12 +16,23 @@ M = "date((%s - 14400000) / 1000, 'unixepoch')"
 P = M % 'pago_em'
 FORA = "aparelho NOT LIKE 'teste-%' AND aparelho NOT IN (SELECT aparelho FROM dono_aparelhos)"
 def z(t,sql): add(t, q(sql)); time.sleep(4)
-# 23/12 21h28: o placar da Quarta parado: regra ou defeito? So contas, sem nome nem numero de mesa. So SELECT
+# 23/12 21h30: mesas com amigos funcionando? So contas (GET publico e SELECT), sem nome nem numero de mesa
 z('agora', "SELECT datetime('now','-4 hours') AS manaus")
-z('jogando online agora: rapida ou amigos', "SELECT CASE WHEN detalhe LIKE '%ápida%' OR detalhe LIKE '%apida%' OR detalhe LIKE '%publica%' THEN 'rapida' WHEN detalhe IS NULL OR detalhe = '' THEN 'sem detalhe' WHEN detalhe LIKE '%amigo%' THEN 'amigos' ELSE 'outro' END AS tipo, COUNT(*) AS n FROM presenca WHERE visto_em > (strftime('%s','now') * 1000 - 150000) AND modo = 'on' AND aparelho NOT LIKE 'teste-%' GROUP BY tipo")
-z('formato do detalhe (so letras)', "SELECT DISTINCT substr(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(COALESCE(detalhe,'-'),'0','#'),'1','#'),'2','#'),'3','#'),'4','#'),'5','#'),'6','#'),'7','#'),'8','#'),'9','#'),1,14) AS d FROM presenca WHERE visto_em > (strftime('%s','now') * 1000 - 150000) AND modo = 'on' LIMIT 6")
-z('duplas da quarta por hora da ultima partida', "SELECT dia, strftime('%H',(em-14400000)/1000,'unixepoch') AS h, COUNT(*) AS duplas, SUM(partidas) AS partidas FROM quarta_duplas WHERE dia >= '2026-12-02' GROUP BY dia, h ORDER BY dia, h")
-z('partidas com amigos de hoje e das quartas (sem plano)', "SELECT dia, SUM(partidas) AS partidas, SUM(mesas) AS mesas, SUM(partidas > 0) AS aparelhos FROM limites WHERE dia IN ('2026-12-16','2026-12-22','2026-12-23') GROUP BY dia")
-z('quarta de hoje', "SELECT COUNT(*) AS duplas, SUM(partidas) AS partidas, datetime((MAX(em)-14400000)/1000,'unixepoch') AS ultima FROM quarta_duplas WHERE dia = '2026-12-23'")
-z('quarta: sem plano na mesa de socio', "SELECT dia, COUNT(*) AS aparelhos, SUM(n) AS partidas FROM quarta_jog WHERE dia >= '2026-12-16' GROUP BY dia")
+st, tx = pega('https://api.gubfort.workers.dev/vivo/mesas')
+try:
+    j = json.loads(tx); ms = j.get('mesas') or j if isinstance(j, dict) else j
+    ms = ms if isinstance(ms, list) else []
+    r = {}
+    for m in ms:
+        k = 'rapida' if m.get('publica') else 'amigos'; h = sum(1 for c in (m.get('cad') or []) if c and not c.get('bot')); d = r.setdefault(k, {'mesas': 0, 'gente': 0, 'com_1': 0, 'com_2': 0, 'com_3_ou_4': 0, 'com_dupla': 0})
+        d['mesas'] += 1; d['gente'] += h; d['com_1' if h <= 1 else 'com_2' if h == 2 else 'com_3_ou_4'] += 1
+        g = [bool(c and not c.get('bot')) for c in (m.get('cad') or [])]
+        if len(g) == 4 and ((g[0] and g[2]) or (g[1] and g[3])): d['com_dupla'] += 1
+    add('mesas jogando agora', [{'tipo': k, **v} for k, v in r.items()] + [{'status': st, 'chaves': list(j.keys())[:8] if isinstance(j, dict) else 'lista'}])
+except Exception as e: add('mesas jogando agora', [{'erro': repr(e)[:200], 'st': st}])
+z('recusas sem app por dia', "SELECT dia, SUM(sem_app) AS sem_app FROM ritmo WHERE dia >= '2026-12-14' GROUP BY dia ORDER BY dia")
+z('partidas com amigos (sem plano) por dia', "SELECT dia, SUM(partidas) AS partidas, SUM(partidas > 0) AS aparelhos, SUM(mesas) AS mesas FROM limites WHERE dia >= '2026-12-14' GROUP BY dia ORDER BY dia")
+z('partidas entre amigos da lista, hoje', "SELECT tipo, n FROM rede_dia WHERE dia = '2026-12-23' ORDER BY tipo")
+z('duplas da quarta hoje', "SELECT COUNT(*) AS duplas, SUM(partidas) AS partidas, datetime((MAX(em)-14400000)/1000,'unixepoch') AS ultima FROM quarta_duplas WHERE dia = '2026-12-23'")
+z('chamados', "SELECT tipo, estado, COUNT(*) AS n FROM rede_chamados GROUP BY tipo, estado")
 open(OUT, 'a', encoding='utf-8').write('\n'.join(L) + '\n')
