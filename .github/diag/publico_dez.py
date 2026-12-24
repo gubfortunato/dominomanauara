@@ -16,17 +16,26 @@ M = "date((%s - 14400000) / 1000, 'unixepoch')"
 P = M % 'pago_em'
 FORA = "aparelho NOT LIKE 'teste-%' AND aparelho NOT IN (SELECT aparelho FROM dono_aparelhos)"
 def z(t,sql): add(t, q(sql)); time.sleep(4)
-# 23/12: medalhas da calcada: quantos aparelhos ja cumpriram cada meta. So contas. So SELECT
-B = f"""(SELECT CAST(json_extract(h,'$.partidas') AS INTEGER) AS p, CAST(json_extract(h,'$.partidasVencidas') AS INTEGER) AS v, CAST(json_extract(h,'$.batidas') AS INTEGER) AS b, CAST(json_extract(h,'$.galos') AS INTEGER) AS g, CAST(json_extract(h,'$.maos') AS INTEGER) AS m, CAST(json_extract(h,'$.vitorias') AS INTEGER) AS j, COALESCE(CAST(json_extract(h,'$.missoesDias') AS INTEGER),0) AS d
- FROM (SELECT json_extract(dados,'$."dmz-historico"') AS h FROM progresso WHERE {FORA}) WHERE h IS NOT NULL AND json_valid(h))"""
-def f(c, l): return ', '.join(f"SUM({c} >= {x}) AS m{x}" for x in l)
-z('base', f"SELECT COUNT(*) AS n, SUM(p>=1) AS jogou, SUM(p>=25) AS p25 FROM {B}")
-z('vencidas', f"SELECT {f('v',[5,10,25,50,100,150,200,250,300,400,500])} FROM {B}")
-z('jogos', f"SELECT {f('j',[1,3,5,10,15,20,30,50,75,100])} FROM {B}")
-z('batidas', f"SELECT {f('b',[10,25,50,100,150,200,250,500])} FROM {B}")
-z('partidas', f"SELECT {f('p',[25,50,100,200,300,500,750])} FROM {B}")
-z('galos', f"SELECT {f('g',[1,3,5,10,15,20,25,40,50,75,100])} FROM {B}")
-z('maos', f"SELECT {f('m',[100,300,500,1000,1500,2000,3000])} FROM {B}")
-z('chaves do historico e das missoes', "SELECT (SELECT GROUP_CONCAT(DISTINCT key) FROM progresso, json_each(json_extract(dados,'$.\"dmz-historico\"'))) AS h, (SELECT GROUP_CONCAT(DISTINCT key) FROM progresso, json_each(json_extract(dados,'$.\"dmz-missoes\"'))) AS m")
-z('dias de missao', f"SELECT {f('d',[1,3,7,15,20,30,45,60])} FROM {B}")
+# 23/12 (pedido do dono): impulsionamento do Reels, 23 a 27/12. Só SELECT, só totais por dia
+INI = 1797393600000   # 16/12/2026 0h em Manaus
+D = "date((j.primeiro - 14400000) / 1000, 'unixepoch')"
+JN = f"j.primeiro >= {INI} AND j.semente = 0 AND " + "j.aparelho NOT LIKE 'teste-%' AND j.aparelho NOT IN (SELECT da.aparelho FROM dono_aparelhos da)"
+JS = "EXISTS (SELECT 1 FROM planos pl WHERE pl.aparelho = j.aparelho AND pl.desde < j.primeiro - 600000)"   # sócio antigo que só trocou de aparelho
+z('novos_sem_socio_antigo', f"SELECT {D} AS dia, SUM(NOT js) AS novos, SUM(js) AS socio_antigo_em_aparelho_novo, SUM(NOT js AND h < 75600000) AS ate21h, SUM(NOT js AND jogou > 0) AS jogaram_mao, SUM(NOT js AND partidas > 0) AS terminaram_partida FROM (SELECT j.primeiro AS primeiro, (j.primeiro - 14400000) % 86400000 AS h, j.jogou AS jogou, j.partidas AS partidas, {JS} AS js FROM jogadores j WHERE {JN}) j GROUP BY dia ORDER BY dia")
+# 23/12 (dono: "não confunda novos com renovação sócio"): o aparelho é novo, mas a pessoa já era sócia? (mesma pessoa pagou antes em outro
+# aparelho; a conta de sócio é mais antiga que o aparelho; ou o mesmo apelido já tinha pago). Só totais
+ANTES = """(EXISTS (SELECT 1 FROM pagadores a JOIN pagadores b ON b.pessoa = a.pessoa AND b.pedido <> a.pedido JOIN pedidos o ON o.id = b.pedido WHERE a.pedido = p.id AND a.pessoa IS NOT NULL AND o.status = 'pago' AND o.pago_em < j.primeiro)
+ OR EXISTS (SELECT 1 FROM planos pl WHERE pl.aparelho = j.aparelho AND pl.desde < j.primeiro - 600000))"""
+z('vendas_de_novos', f"SELECT dia_da_chegada, ja_era_socio, COUNT(DISTINCT ap) AS aparelhos, SUM(ordem1) AS primeira_compra, COUNT(*) AS pagamentos, ROUND(SUM(valor), 2) AS valor, SUM(sem_id) AS sem_identificacao FROM (SELECT {D} AS dia_da_chegada, p.aparelho AS ap, p.valor AS valor, {ANTES} AS ja_era_socio, NOT EXISTS (SELECT 1 FROM pedidos x WHERE x.aparelho = p.aparelho AND x.status = 'pago' AND x.pago_em < p.pago_em) AS ordem1, NOT EXISTS (SELECT 1 FROM pagadores g WHERE g.pedido = p.id AND g.pessoa IS NOT NULL) AS sem_id FROM jogadores j JOIN pedidos p ON p.aparelho = j.aparelho WHERE {JN} AND p.status = 'pago' AND p.pago_em >= j.primeiro) GROUP BY dia_da_chegada, ja_era_socio ORDER BY dia_da_chegada")
+z('todas_as_vendas_por_dia', f"SELECT date((p.pago_em - 14400000) / 1000, 'unixepoch') AS dia, COUNT(*) AS pagamentos, SUM(j.primeiro >= {INI}) AS em_aparelho_novo FROM pedidos p LEFT JOIN jogadores j ON j.aparelho = p.aparelho WHERE p.status = 'pago' AND p.pago_em >= {INI} GROUP BY dia ORDER BY dia")
+z('presente_natal_em_novos', f"SELECT {D} AS dia, n.via AS via, COUNT(*) AS n FROM jogadores j JOIN natal_presente n ON n.aparelho = j.aparelho WHERE {JN} GROUP BY dia, via ORDER BY dia")
+z('entradas', "SELECT dia, modo, n FROM funil_uso WHERE passo = 'entrada' AND dia >= '2026-12-16' ORDER BY dia, modo")
+add('LEMBRETE', ['Usar SO ja_era_socio = 0 como venda de novo. Socio antigo que trocou de aparelho nao e novo nem venda nova. Renovacao nao conta. A base de 16 a 22/12 sai desta mesma consulta (nao usar os 366/9 escritos na tarefa). Impulsionamento: R$ 162 por 5 dias.'])
+add('hora', [int((time.time() * 1000 - 14400000) / 1000 % 86400 / 60)])
+z('social: conta por dia', "SELECT dia, tipo, n FROM rede_dia ORDER BY dia, tipo")
+z('social: chamados', "SELECT tipo, estado, COUNT(*) AS n FROM rede_chamados GROUP BY tipo, estado")
+z('social: amizades e pedidos', "SELECT (SELECT COUNT(*) FROM rede_amigos) AS linhas_amigos, (SELECT COUNT(DISTINCT a) FROM rede_amigos) AS com_amigo_a, (SELECT COUNT(*) FROM (SELECT a FROM rede_amigos UNION SELECT b FROM rede_amigos)) AS aparelhos_com_amigo, (SELECT COUNT(*) FROM rede_pedidos WHERE estado = 'aberto') AS pedidos_esperando, (SELECT COUNT(*) FROM rede_bloq) AS bloqueios, (SELECT COUNT(*) FROM rede_off) AS desligados")
+z('social: quem ja jogou com outra pessoa online', "SELECT COUNT(*) AS pares, SUM(juntos + juntos_v >= 2) AS pares_repetidos FROM rede_encontros")
+z('quarta: jogaram', "SELECT dia, COUNT(DISTINCT aparelho) AS aparelhos, SUM(n) AS partidas FROM quarta_jog WHERE dia >= '2026-12-02' GROUP BY dia ORDER BY dia")
+z('hoje ate agora', "SELECT dia, COUNT(DISTINCT aparelho) AS aparelhos FROM acessos_hora WHERE hora <= 20 AND dia IN ('2026-12-16','2026-12-22','2026-12-23') AND aparelho NOT LIKE 'teste-%' GROUP BY dia")
 open(OUT, 'a', encoding='utf-8').write('\n'.join(L) + '\n')
