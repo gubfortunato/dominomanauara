@@ -30,9 +30,6 @@ try:
         if len(g) == 4 and ((g[0] and g[2]) or (g[1] and g[3])): d['com_dupla'] += 1
     add('mesas jogando agora', [{'tipo': k, **v} for k, v in r.items()] + [{'status': st, 'chaves': list(j.keys())[:8] if isinstance(j, dict) else 'lista'}])
 except Exception as e: add('mesas jogando agora', [{'erro': repr(e)[:200], 'st': st}])
-z('recusas sem app por dia', "SELECT dia, SUM(sem_app) AS sem_app FROM ritmo WHERE dia >= '2026-12-14' GROUP BY dia ORDER BY dia")
-z('partidas com amigos (sem plano) por dia', "SELECT dia, SUM(partidas) AS partidas, SUM(partidas > 0) AS aparelhos, SUM(mesas) AS mesas FROM limites WHERE dia >= '2026-12-14' GROUP BY dia ORDER BY dia")
-z('partidas entre amigos da lista, hoje', "SELECT tipo, n FROM rede_dia WHERE dia = '2026-12-23' ORDER BY tipo")
-z('duplas da quarta hoje', "SELECT COUNT(*) AS duplas, SUM(partidas) AS partidas, datetime((MAX(em)-14400000)/1000,'unixepoch') AS ultima FROM quarta_duplas WHERE dia = '2026-12-23'")
-z('chamados', "SELECT tipo, estado, COUNT(*) AS n FROM rede_chamados GROUP BY tipo, estado")
+z('duplas da quarta hoje', "SELECT COUNT(*) AS duplas, SUM(partidas) AS partidas, SUM(vitorias) AS vitorias, datetime((MAX(em)-14400000)/1000,'unixepoch') AS ultima FROM quarta_duplas WHERE dia = '2026-12-23'")
+z('entre amigos da lista, hoje', "SELECT tipo, n FROM rede_dia WHERE dia = '2026-12-23' ORDER BY tipo")
 open(OUT, 'a', encoding='utf-8').write('\n'.join(L) + '\n')
