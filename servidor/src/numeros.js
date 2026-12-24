@@ -58,12 +58,12 @@ export async function anotarAcesso(env, b, agora, janelaPresenca) {
       const c = await env.DB.prepare("SELECT COUNT(*) AS n, COALESCE(SUM(tela = 'game' AND modo = 'on'), 0) AS on_, COALESCE(SUM(tela = 'game' AND modo = 'off'), 0) AS off_ FROM presenca WHERE visto_em > ? AND aparelho NOT LIKE 'teste-%'").bind(agora - janelaPresenca).first();
       const n = Math.max(1, (c && c.n) || 0);   // quem avisou agora está com o app aberto (a linha dele pode ser gravada logo depois)
       await env.DB.prepare(`INSERT INTO pico_hora (dia, hora, maximo, em) VALUES (?, ?, ?, ?)
-          ON CONFLICT (dia, hora) DO UPDATE SET em = CASE WHEN excluded.maximo > maximo THEN excluded.em ELSE em END, maximo = MAX(maximo, excluded.maximo)`)
+          ON CONFLICT (dia, hora) DO UPDATE SET em = excluded.em, maximo = excluded.maximo WHERE excluded.maximo > maximo`)
         .bind(dia, hora, n, agora).run();
       // 24/12: e quantos estão numa partida online e numa offline (só os totais da hora; sai da mesma leitura do pico)
       await env.DB.prepare(`INSERT INTO jogo_hora (dia, hora, online, offline, online_max, offline_max, medidas) VALUES (?1, ?2, ?3, ?4, ?3, ?4, 1)
           ON CONFLICT (dia, hora) DO UPDATE SET online = online + excluded.online, offline = offline + excluded.offline, online_max = MAX(online_max, excluded.online_max),
-          offline_max = MAX(offline_max, excluded.offline_max), medidas = medidas + 1`).bind(dia, hora, (c && c.on_) || 0, (c && c.off_) || 0).run();
+          offline_max = MAX(offline_max, excluded.offline_max), medidas = medidas + 1 WHERE medidas <= ?5`).bind(dia, hora, (c && c.on_) || 0, (c && c.off_) || 0, Math.floor(agora / 60000) % 60).run();   // uma por minuto, somando todas as cópias do servidor
     }
   } catch (e) {}   // sem escrita no banco (limite): o jogo segue; só o número fica sem esta pessoa
 }
