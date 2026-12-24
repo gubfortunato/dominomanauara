@@ -1,6 +1,7 @@
 // 21/12 (pedido do dono): presente de fim de ano, só de 24/12 00:00 a 25/12 23:59 (Manaus).
 //  - quem está sem plano e já usava o app antes do dia 24 ganha 7 dias de sócio ao abrir o app;
-//  - pessoa nova ganha os mesmos 7 dias se entrar pelo convite de alguém;
+//  - pessoa nova também ganha os mesmos 7 dias ao abrir (24/12, dono: "mesmo não sendo através de convites"); com convite, fica
+//    anotado quem convidou;
 //  - sócio pagante não recebe o presente: vira Embaixador e convida sem limite;
 //  - quem ganhou o presente também convida, sem limite (21/12, dono: "os convites são ilimitados");
 //  - passe de 7 ou 15 dias valendo: os 7 dias entram no fim do passe (e a pessoa também é Embaixadora);
@@ -103,10 +104,8 @@ export async function natal(req, env, origin, h, { conta, novoCodigo }) {
   let via = 'casa', padrinho = null;
   if (!(await jaUsava(env, ap, nome))) {
     const cod = conviteOk(b.convite);
-    if (!cod) return fecha({ pedeConvite: true, convite: null });
-    padrinho = await um(env, 'SELECT aparelho, nome, tipo FROM natal_convite WHERE codigo = ?', cod);
-    if (!padrinho || padrinho.aparelho === ap) return fecha({ pedeConvite: true, erroConvite: 'nao-existe' });
-    via = 'convite';
+    padrinho = cod ? await um(env, 'SELECT aparelho, nome, tipo FROM natal_convite WHERE codigo = ?', cod) : null;
+    if (padrinho && padrinho.aparelho !== ap) via = 'convite'; else { via = 'novo'; padrinho = null; }   // 24/12: sem convite também ganha
   }
   const ate = fimDoPresente(agora);
   if (!(await dar(env, ap, via, padrinho, p, ate, agora, novoCodigo))) {   // dois toques ao mesmo tempo: o primeiro valeu
@@ -173,7 +172,7 @@ export async function avisosNatal(env, agora) {
 export function publicoNatal(ev, naoFoi, agora, sobra) {
   const base = 'SELECT DISTINCT a.id, a.endpoint, a.p256dh, a.auth FROM avisos a JOIN avisos_id i ON i.endpoint = a.endpoint';
   const fora = `i.aparelho NOT IN (SELECT aparelho FROM bloqueios) AND i.aparelho NOT IN (SELECT aparelho FROM jogadores_nome WHERE menor = 1)`;
-  if (ev.para === 'natalSemPlano') return [`${base} JOIN jogadores j ON j.aparelho = i.aparelho WHERE j.primeiro < ${NATAL_INI} AND ${naoFoi} AND ${fora}
+  if (ev.para === 'natalSemPlano') return [`${base} JOIN jogadores j ON j.aparelho = i.aparelho WHERE j.primeiro < ${NATAL_FIM} AND ${naoFoi} AND ${fora}
       AND NOT EXISTS (SELECT 1 FROM avisos_id i2 JOIN planos p ON p.aparelho = i2.aparelho WHERE i2.endpoint = a.endpoint AND p.ate > ?)
       AND NOT EXISTS (SELECT 1 FROM natal_presente n WHERE n.aparelho = i.aparelho) ORDER BY a.id LIMIT ?`, [ev.chave, agora, sobra]];
   if (ev.para === 'natalSocios') return [`${base} JOIN planos p ON p.aparelho = i.aparelho WHERE p.ate > ? AND ${naoFoi} AND ${fora}
@@ -188,13 +187,13 @@ export function publicoNatal(ev, naoFoi, agora, sobra) {
 export async function donoNatal(req, env, origin, h) {
   if (!(await h.ehDono(req, env))) return h.json({ erro: 'nao-autorizado' }, 401, origin);
   const agora = relogio(env);
-  const t = await um(env, `SELECT COUNT(*) AS total, SUM(n.via = 'casa') AS casa, SUM(n.via = 'convite') AS convite, SUM(n.via = 'passe') AS passe,
+  const t = await um(env, `SELECT COUNT(*) AS total, SUM(n.via = 'casa') AS casa, SUM(n.via = 'convite') AS convite, SUM(n.via = 'passe') AS passe, SUM(n.via = 'novo') AS novo,
       SUM(EXISTS (SELECT 1 FROM planos p WHERE p.aparelho = n.aparelho AND p.ate = n.ate AND p.ate > ?1)) AS valendo,
       SUM(EXISTS (SELECT 1 FROM presenca s WHERE s.aparelho = n.aparelho AND s.visto_em > ?2)) AS online,
       SUM(n.via <> 'passe' AND EXISTS (SELECT 1 FROM pedidos d WHERE d.aparelho = n.aparelho AND d.status = 'pago' AND d.pago_em > n.em)) AS assinaram FROM natal_presente n`, agora, Date.now() - 120000) || {};
   const top = await todos(env, `SELECT COALESCE(c.nome, 'Sem apelido') AS nome, c.tipo, COUNT(*) AS n FROM natal_presente n JOIN natal_convite c ON c.aparelho = n.padrinho WHERE n.via = 'convite' GROUP BY c.aparelho ORDER BY n DESC, MIN(n.em) LIMIT 10`);
   const emb = await um(env, "SELECT SUM(tipo = 'socio') AS socios, SUM(tipo = 'presente') AS presenteados FROM natal_convite") || {};
-  return h.json({ agora, ini: NATAL_INI, fim: NATAL_FIM, aberto: naJanela(agora), pausado: await pausado(env), total: t.total || 0, casa: t.casa || 0, convite: t.convite || 0, passe: t.passe || 0,
+  return h.json({ agora, ini: NATAL_INI, fim: NATAL_FIM, aberto: naJanela(agora), pausado: await pausado(env), total: t.total || 0, casa: t.casa || 0, convite: t.convite || 0, passe: t.passe || 0, novo: t.novo || 0,
     valendo: t.valendo || 0, online: t.online || 0, assinaram: t.assinaram || 0, embaixadores: emb.socios || 0, presenteados: emb.presenteados || 0, top }, 200, origin);
 }
 // POST /dono/natal/pausar {pausar}: para (ou volta) a entrega de presentes e convites. Quem já ganhou continua com os 7 dias.

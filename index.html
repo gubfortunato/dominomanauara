@@ -6854,6 +6854,7 @@ const TURMA = 'a turma do bairro';
 // ---- Versões ----
 // A cada publicação: acrescente a nova versão no topo. O build usa este número e o celular de todo mundo se atualiza sozinho.
 const NOVIDADES = [
+  { v: '3.64.16', data: '24/12/2026', itens: ['Presente de Natal: quem chega ao jogo em 24 e 25/12 também ganha 7 dias de Sócio da Calçada, com ou sem convite (18 anos ou mais).'] },
   { v: '3.64.15', data: '24/12/2026', itens: ['Ajuste no texto do convite de Natal dos sócios.'] },
   { v: '3.64.14', data: '24/12/2026', itens: ['Os textos do sócio agora dizem direitinho onde tem papo: nas mesas com os amigos.'] },
   { v: '3.64.13', data: '24/12/2026', itens: ['Privacidade: explicada a contagem de avisos e convites do jogo.'] },
@@ -23259,7 +23260,7 @@ try { if ('ResizeObserver' in window && $('#boardWrap')) new ResizeObserver(en =
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && screen === 'game' && G) requestAnimationFrame(() => { try { renderBoard(); } catch (e) {} }); });
 
 // ---- Começo ----
-const APP_BUILD = '3.64.15-d20f044e';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
+const APP_BUILD = '3.64.16-8016748b';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') saveGame(); });
 window.addEventListener('pagehide', saveGame);
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
@@ -27750,7 +27751,7 @@ function natalSelo(x) {
 }
 function natalLinha(x) {
   if (!x.natal_ate || !x.natal_vale) return '';
-  const de = x.natal_via === 'convite' ? `convite de ${esc(x.natal_de || 'um jogador')}` : x.natal_via === 'casa' ? 'já jogava aqui' : 'comprou o passe';
+  const de = x.natal_via === 'convite' ? `convite de ${esc(x.natal_de || 'um jogador')}` : x.natal_via === 'casa' ? 'já jogava aqui' : x.natal_via === 'novo' ? 'chegou agora' : 'comprou o passe';
   return `${x.natal_ate > Date.now() ? 'Vale até' : 'Acabou em'} ${natalDM(x.natal_ate)} · ${de}`;
 }
 function natalFiltro(l) {
@@ -27785,7 +27786,7 @@ async function dnNatalCarregar() {
   const n = v => Number(v || 0).toLocaleString('pt-BR'), antes = j.agora < j.ini, depois = j.agora >= j.fim;
   const st = antes ? 'Começa em 24/12, às 00:00, e vai até 25/12, às 23:59 (Manaus).' : depois ? 'A entrega acabou em 25/12, às 23:59. Cada pessoa usa os 7 dias dela até o fim.'
     : j.pausado ? 'Pausado: ninguém novo ganha. Quem já ganhou continua com os 7 dias.' : 'Valendo agora, até 25/12, às 23:59 (Manaus).';
-  const caixas = [[(j.casa || 0) + (j.convite || 0), 'ganharam o presente'], [j.convite, 'desses, por convite'], [j.online, 'no app agora'], [j.valendo, 'com o tempo valendo'], [j.assinaram, 'ganharam e já assinaram'], [j.passe, 'passes com mais 7 dias']];
+  const caixas = [[(j.casa || 0) + (j.convite || 0) + (j.novo || 0), 'ganharam o presente'], [j.novo, 'desses, novos no jogo'], [j.convite, 'desses, por convite'], [j.online, 'no app agora'], [j.valendo, 'com o tempo valendo'], [j.assinaram, 'ganharam e já assinaram'], [j.passe, 'passes com mais 7 dias']];
   box.innerHTML = `<span class="ck">Presente de Natal</span><p class="dn-avn">${st}</p>
     <div class="nx-nums">${caixas.map(([v, t]) => `<div><b>${n(v)}</b><small>${t}</small></div>`).join('')}</div>
     ${j.top && j.top.length ? `<p class="dn-avn">Quem mais trouxe gente nova</p><ul class="nx-top">${j.top.map(x => `<li><b>${esc(x.nome)}</b><span>${n(x.n)} ${x.n === 1 ? 'pessoa' : 'pessoas'}${x.tipo === 'socio' ? ' · sócio' : ''}</span></li>`).join('')}</ul>` : ''}
