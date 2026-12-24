@@ -16,11 +16,14 @@ M = "date((%s - 14400000) / 1000, 'unixepoch')"
 P = M % 'pago_em'
 FORA = "aparelho NOT LIKE 'teste-%' AND aparelho NOT IN (SELECT aparelho FROM dono_aparelhos)"
 def z(t,sql): add(t, q(sql)); time.sleep(4)
-# 23/12 21h22: o movimento caiu por causa das festas? separa quem ja jogava de quem e novo. So contas. So SELECT
-T = "a.aparelho NOT LIKE 'teste-%'"
-PR = "date((j.primeiro-14400000)/1000,'unixepoch')"
-z('por semana: novos x antigos', f"SELECT s, MIN(dia) AS de, MAX(dia) AS ate, COUNT(DISTINCT aparelho) AS total, COUNT(DISTINCT CASE WHEN novo THEN aparelho END) AS novos, COUNT(DISTINCT CASE WHEN NOT novo THEN aparelho END) AS antigos FROM (SELECT a.dia, a.aparelho, CAST((julianday(a.dia) - julianday('2026-11-04')) / 7 AS INTEGER) AS s, {PR} >= date('2026-11-04', '+' || (7 * CAST((julianday(a.dia) - julianday('2026-11-04')) / 7 AS INTEGER)) || ' days') AND j.semente = 0 AS novo FROM acessos_hora a JOIN jogadores j ON j.aparelho = a.aparelho WHERE a.dia BETWEEN '2026-11-04' AND '2026-12-22' AND {T}) GROUP BY s ORDER BY s")
-z('por dia: quem chegou ha 7 dias ou mais', f"SELECT a.dia, COUNT(DISTINCT a.aparelho) AS antigos, COUNT(DISTINCT CASE WHEN a.hora BETWEEN 19 AND 23 THEN a.aparelho END) AS de_noite, COUNT(DISTINCT CASE WHEN a.hora BETWEEN 8 AND 17 THEN a.aparelho END) AS de_dia FROM acessos_hora a JOIN jogadores j ON j.aparelho = a.aparelho WHERE a.dia BETWEEN '2026-11-25' AND '2026-12-22' AND {T} AND (julianday(a.dia) - julianday({PR}) >= 7 OR j.semente = 1) GROUP BY a.dia ORDER BY a.dia")
-z('partidas de quem chegou ha 7 dias ou mais', f"SELECT a.dia, SUM(a.n) AS partidas, COUNT(DISTINCT a.aparelho) AS quem FROM partidas_dia a JOIN jogadores j ON j.aparelho = a.aparelho WHERE a.dia BETWEEN '2026-11-25' AND '2026-12-22' AND {T} AND (julianday(a.dia) - julianday({PR}) >= 7 OR j.semente = 1) GROUP BY a.dia ORDER BY a.dia")
-z('hoje ate 21h: antigos, contra as quartas', f"SELECT a.dia, COUNT(DISTINCT a.aparelho) AS antigos FROM acessos_hora a JOIN jogadores j ON j.aparelho = a.aparelho WHERE a.hora <= 20 AND a.dia IN ('2026-12-02','2026-12-09','2026-12-16','2026-12-23') AND {T} AND (julianday(a.dia) - julianday({PR}) >= 7 OR j.semente = 1) GROUP BY a.dia ORDER BY a.dia")
+# 23/12 21h25: "o jogo encheu mais, mas o ranking nao andou". So contas. So SELECT
+z('agora', "SELECT datetime('now','-4 hours') AS manaus")
+z('no app agora, por tela e modo', "SELECT modo, tela, COUNT(*) AS n FROM presenca WHERE visto_em > (strftime('%s','now') * 1000 - 150000) AND aparelho NOT LIKE 'teste-%' GROUP BY modo, tela ORDER BY n DESC")
+z('ranking por vitorias: linhas da semana mexidas por hora, hoje', "SELECT strftime('%H',(atualizado-14400000)/1000,'unixepoch') AS h, COUNT(*) AS aparelhos FROM ranking WHERE periodo LIKE 'S%' AND date((atualizado-14400000)/1000,'unixepoch') = '2026-12-23' GROUP BY h ORDER BY h")
+z('ultima mexida em cada tabela', "SELECT (SELECT datetime((MAX(atualizado)-14400000)/1000,'unixepoch') FROM ranking) AS ranking")
+z('tabelas com ranking ou pontos', "SELECT name FROM sqlite_master WHERE type='table' AND (name LIKE '%rank%' OR name LIKE '%ponto%' OR name LIKE 'rk%' OR name LIKE '%quarta%')")
+z('quarta: duplas de hoje', "SELECT COUNT(*) AS duplas, SUM(partidas) AS partidas, SUM(vitorias) AS vitorias, datetime((MAX(em)-14400000)/1000,'unixepoch') AS ultima FROM quarta_duplas WHERE dia = '2026-12-23'")
+z('mesas com amigos por meia hora', "SELECT strftime('%H',(criado_em-14400000)/1000,'unixepoch') || CASE WHEN strftime('%M',(criado_em-14400000)/1000,'unixepoch') >= '30' THEN ':30' ELSE ':00' END AS h, COUNT(*) AS n FROM mesas_criadas WHERE date((criado_em-14400000)/1000,'unixepoch') = '2026-12-23' AND strftime('%H',(criado_em-14400000)/1000,'unixepoch') >= '18' GROUP BY h ORDER BY h")
+z('encontros online por hora hoje', "SELECT strftime('%H',(em-14400000)/1000,'unixepoch') AS h, COUNT(*) AS pares FROM rede_encontros WHERE date((em-14400000)/1000,'unixepoch') = '2026-12-23' GROUP BY h ORDER BY h")
+z('partidas de hoje', "SELECT dia, partidas FROM vivo_dia WHERE dia >= '2026-12-22'")
 open(OUT, 'a', encoding='utf-8').write('\n'.join(L) + '\n')
