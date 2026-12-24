@@ -6852,6 +6852,7 @@ const TURMA = 'a turma do bairro';
 // ---- Versões ----
 // A cada publicação: acrescente a nova versão no topo. O build usa este número e o celular de todo mundo se atualiza sozinho.
 const NOVIDADES = [
+  { v: '3.64.10', data: '24/12/2026', itens: ['O cartão do presente de Natal também está na Calçada, em cima do Jogar agora.'] },
   { v: '3.64.9', data: '24/12/2026', itens: ['Presente de Natal: texto novo no convite dos sócios.'] },
   { v: '3.64.8', data: '23/12/2026', itens: ['Conquistas mais difíceis: as medalhas e as raras têm metas novas. Quem já tinha continua com elas.', 'Na estante, as raras que você já ganhou são de bronze. Cumprindo a meta nova, elas viram ouro.', 'O fundo Passeio do avatar é uma pintura nova do Encontro das Águas.', 'Offline: o botão Jogar mostra quantas partidas grátis você tem por dia, e o cartão pergunta se você quer continuar a partida guardada.', 'A lista das mesas livres para quem não é sócio agora inclui a mesa da época.'] },
   { v: '3.64.7', data: '23/12/2026', itens: ['Quem joga por dentro de outro aplicativo pode continuar no navegador com um toque, e o progresso vai junto.'] },
@@ -23250,7 +23251,7 @@ try { if ('ResizeObserver' in window && $('#boardWrap')) new ResizeObserver(en =
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && screen === 'game' && G) requestAnimationFrame(() => { try { renderBoard(); } catch (e) {} }); });
 
 // ---- Começo ----
-const APP_BUILD = '3.64.9-965bcc1a';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
+const APP_BUILD = '3.64.10-665ba935';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') saveGame(); });
 window.addEventListener('pagehide', saveGame);
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
@@ -27568,7 +27569,7 @@ async function natalBuscar(ja) {
         if (d.presente.via !== 'passe' && store.get(NX_BASE) == null) store.set(NX_BASE, String(loadHist().jogos || 0));   // para contar as partidas dos 7 dias
         if (!d.conta && !temPlano() && d.presente.ate > Date.now()) conferirPlano(true);
       }
-      if (screen === 'home') { if (d.conta) renderHome(); natalCartao(); natalTentar(); }
+      if (screen === 'home') { if (d.conta) renderHome(); natalCartao(); natalTentar(); } else if (screen === 'calcada') natalCartao();
       return d;
     } catch (e) { return null; } finally { NX.indo = null; }
   })();
@@ -27665,17 +27666,24 @@ function natalConvidar(de) { const x = NX.d; if (!x) return; track('natal-' + de
 function natalCartao() {
   const d = NX.d, base = $('#apBanner'); let c = $('#nxCard');
   const on = natalAberto() && natalPode() && d && d.aberto && (d.convite || d.pedeConvite);
+  let k = $('#nxCardC'); if (k && !on) k.hidden = true;   // 24/12 (dono): o mesmo cartão na Calçada, em cima do Jogar agora
   if (!on || !base) { if (c && !c.hidden) { c.hidden = true; try { natalEnfeites(); } catch (e) {} } return; }
   if (!c) {
     base.insertAdjacentHTML('afterend', '<button type="button" class="nx-card" id="nxCard"></button>'); c = $('#nxCard');
     c.addEventListener('click', () => natalConvidar('cartao'));
+  }
+  if (!k && $('#calcAbrir')) {
+    $('#calcAbrir').insertAdjacentHTML('beforebegin', '<button type="button" class="nx-card" id="nxCardC"></button>'); k = $('#nxCardC');
+    k.addEventListener('click', () => natalConvidar('calcada'));
   }
   const v = d.convite, n = v ? v.usados : 0;
   const t = d.embaixador ? [natalEmb() + ' da Calçada', 'Dê 7 dias de sócio a quem você quiser', n ? `${n} ${n === 1 ? 'pessoa já entrou' : 'pessoas já entraram'} pelo seu convite. Vale até 25/12.` : 'Família e amigos novos, até 25/12.', 'Convidar']
     : v ? ['Presente de Natal', 'Seus amigos também ganham', n ? `${n} ${n === 1 ? 'pessoa já entrou' : 'pessoas já entraram'} pelo seu convite. Vale até 25/12.` : `Dê 7 dias de sócio a quem ainda não joga, até 25/12. Os seus valem até ${natalDM(d.presente.ate)}.`, 'Enviar convite']
     : ['Presente de Natal', 'Recebeu um convite?', 'Digite o código e ganhe 7 dias de sócio.', 'Tenho um código'];
   c.hidden = false;
-  c.innerHTML = `<i>${t[0]}</i><b>${t[1]}</b><small>${t[2]}</small><em>${t[3]} ›</em>${natalNoAr() ? `<img class="natal-laco" src="${NATAL_ART.laco.uri}" alt="" aria-hidden="true">` : ''}`;
+  const miolo = `<i>${t[0]}</i><b>${t[1]}</b><small>${t[2]}</small><em>${t[3]} ›</em>`;
+  const cheio = miolo + (natalNoAr() ? `<img class="natal-laco" src="${NATAL_ART.laco.uri}" alt="" aria-hidden="true">` : '');   // o laço nos dois (24/12, dono)
+  c.innerHTML = cheio; if (k) { k.hidden = false; if (k.__h !== cheio) { k.innerHTML = cheio; k.__h = cheio; } }
   try { natalEnfeites(); } catch (e) {}
 }
 // os 7 dias acabaram: na próxima vez que abrir, a tela dos planos, uma vez. "Agora não" volta para o início e para as partidas do dia
@@ -27795,7 +27803,7 @@ async function dnNatalCarregar() {
   // app aberto na virada: ganha sem precisar fechar e abrir. E o quadro do administrador se atualiza sozinho
   setInterval(() => {
     if (document.visibilityState !== 'visible') return;
-    try { if (screen === 'dono' && souAdmin()) dnNatalCarregar(); if (natalAberto()) natalBuscar(); if (screen === 'home') natalCartao(); } catch (e) {}
+    try { if (screen === 'dono' && souAdmin()) dnNatalCarregar(); if (natalAberto()) natalBuscar(); if (screen === 'home' || screen === 'calcada') natalCartao(); } catch (e) {}
   }, 60000);
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') try { natalBuscar(); if (screen === 'home') natalFimVer(); } catch (e) {} });
   try { if (screen === 'home') renderHome(); else natalBuscar(); } catch (e) {}
