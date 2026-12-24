@@ -5377,7 +5377,7 @@ html.mesa-off:not(.treino) #scrGame .table .seat:not(.nos)::before{content:'Turm
         <div class="ap-cmp-l" role="row"><b role="rowheader">Mesa rápida online</b><span role="cell" class="ap-cmp-g" id="apCmpRapida">5 partidas por dia</span><span role="cell" class="ap-cmp-s">Sem limite</span></div>
         <div class="ap-cmp-l" role="row"><b role="rowheader">Mesas com os amigos</b><span role="cell" class="ap-cmp-g" id="apCmpAmigos">2 partidas por dia, ou 3 na mesa de um sócio</span><span role="cell" class="ap-cmp-s">Sem limite, e crie quantas mesas quiser</span></div>
         <div class="ap-cmp-l" role="row"><b role="rowheader">Jogo offline</b><span role="cell" class="ap-cmp-g">3 partidas por dia (4 cumprindo as missões)</span><span role="cell" class="ap-cmp-s">Sem limite</span></div>
-        <div class="ap-cmp-l" role="row"><b role="rowheader">Papo de mesa (com os amigos)</b><span role="cell" class="ap-cmp-g">Nas partidas do dia, e ouve os áudios</span><span role="cell" class="ap-cmp-s">Em todas as partidas, e manda áudio</span></div>
+        <div class="ap-cmp-l" role="row"><b role="rowheader">Papo (só nas mesas com os amigos)</b><span role="cell" class="ap-cmp-g">Frases prontas, e ouve os áudios</span><span role="cell" class="ap-cmp-s">Escreve e manda áudio</span></div>
         <!-- 11/11 (pedido do dono): a tabela mostra também a Sexta e a reta final do Desafio, como a oferta e a carta -->
         <div class="ap-cmp-l" role="row"><b role="rowheader">Sexta da Calçada (20h às 23h)</b><span role="cell" class="ap-cmp-g">Moral normal</span><span role="cell" class="ap-cmp-s">Moral em dobro</span></div>
         <div class="ap-cmp-l" role="row"><b role="rowheader">Quarta dos Amigos (20h às 23h)</b><span role="cell" class="ap-cmp-g">Sem limite só na mesa de um sócio</span><span role="cell" class="ap-cmp-s">Sua mesa liberada para a turma, e moral em dobro</span></div>
@@ -6854,6 +6854,7 @@ const TURMA = 'a turma do bairro';
 // ---- Versões ----
 // A cada publicação: acrescente a nova versão no topo. O build usa este número e o celular de todo mundo se atualiza sozinho.
 const NOVIDADES = [
+  { v: '3.64.14', data: '24/12/2026', itens: ['Os textos do sócio agora dizem direitinho onde tem papo: nas mesas com os amigos.'] },
   { v: '3.64.13', data: '24/12/2026', itens: ['Privacidade: explicada a contagem de avisos e convites do jogo.'] },
   { v: '3.64.12', data: '24/12/2026', itens: ['Ajustes internos.'] },
   { v: '3.64.11', data: '24/12/2026', itens: ['Enfeite de Natal no título da Calçada.'] },
@@ -12055,7 +12056,7 @@ function abrirPasse(origem, qual) {
   openSheet('passe', `<p class="eyebrow">Passes</p><h2 id="sheetTitle">Jogue sem limite por uns dias</h2>
     <div class="ps-opcoes" role="radiogroup" aria-label="Escolha o passe">${PS.map(p => `<button type="button" class="ps-op" role="radio" data-p="${p.id}">
       ${p.id === 'apq' ? '<i class="ps-tag">Mais em conta por dia</i>' : ''}<b>${p.nome}</b><span class="ps-val">${brl(precoDe(p.id).valor)}</span><small>${p.dias} dias, até ${ate(p.dias)}</small></button>`).join('')}</div>
-    <p>Enquanto o passe valer, você é Sócio da Calçada: partidas sem limite na mesa rápida, com os amigos e no offline, todas as mesas de Manaus, papo de mesa e ranking completo.</p>
+    <p>Enquanto o passe valer, você é Sócio da Calçada: partidas sem limite na mesa rápida, com os amigos e no offline, todas as mesas de Manaus, papo nas mesas com os amigos e ranking completo.</p>
     <p class="note">Pago uma vez só, no Pix ou no cartão. Não renova sozinho.</p>
     <div class="ps-cmp"><b>Vai jogar o mês todo?</b> Sendo sócio, sai por <b>${brl(m.valor)} por mês</b>${m.promo ? ` nos ${m.vezes} primeiros meses` : ''}. Dois passes quinzenais dariam ${brl(Math.round(precoDe('apq').valor * 200) / 100)}.</div>
     <div class="pr-acoes"><button type="button" class="primary" id="psPagar" style="width:100%"></button>
@@ -19713,7 +19714,7 @@ function convitePlano(motivo) {
     <p>${tx}</p>
     ${pessoa ? `<p class="pl-pessoa">As partidas grátis são por pessoa, não por aparelho: ${LIM_PESSOA.parecido ? `somando os seus outros aparelhos com apelido parecido com <b>${esc((profile && profile.name) || '')}</b>` : `somando o seu outro celular ou navegador com o apelido <b>${esc((profile && profile.name) || '')}</b>`}, as de hoje já foram jogadas.</p>` : ''}
     ${pode ? `<div class="pl-ap"><p><b>Quer continuar agora?</b> Sendo Sócio da Calçada, a calçada é sua o dia inteiro:</p>
-      <ul class="pr-lista pl-lista">${['<b>Partidas sem limite</b> na mesa rápida, com os amigos e no offline', (vit ? `<b>Todas as mesas de Manaus</b>, como a mesa ${esc(vit.nome)} que você jogou hoje` : '<b>Todas as mesas de Manaus</b>, do Teatro Amazonas ao Peixe-boi'), '<b>Papo de mesa</b>, foto na mesa e o selo ★ de sócio', '<b>Ranking completo</b> e as suas estatísticas'].map(t => `<li>${typeof CHECK !== 'undefined' ? CHECK : '✓'}<span>${t}</span></li>`).join('')}</ul>
+      <ul class="pr-lista pl-lista">${['<b>Partidas sem limite</b> na mesa rápida, com os amigos e no offline', (vit ? `<b>Todas as mesas de Manaus</b>, como a mesa ${esc(vit.nome)} que você jogou hoje` : '<b>Todas as mesas de Manaus</b>, do Teatro Amazonas ao Peixe-boi'), '<b>Papo nas mesas com os amigos</b>, foto na mesa e o selo ★ de sócio', '<b>Ranking completo</b> e as suas estatísticas'].map(t => `<li>${typeof CHECK !== 'undefined' ? CHECK : '✓'}<span>${t}</span></li>`).join('')}</ul>
       ${a}<p class="note">E você ainda ajuda o Dominó Manauara a crescer.</p></div>` : ''}
     ${resta.length ? `<p class="note">Enquanto isso, ainda dá para jogar ${juntaE(resta)}, se você não usou as partidas de lá.</p>` : ''}
     <div class="pr-acoes">${pode ? '<button type="button" class="primary" id="plVer" style="width:100%">Quero ser sócio</button>' : ''}
@@ -20761,7 +20762,7 @@ function cartaApoiador(forcar) {
       <li>${CHECK}<span><b>Campeão do Sábado e Copa dos Sócios:</b> só o sócio disputa os títulos, com o selo 🏅 do torneio de sábado e o troféu da Copa</span></li>
       ${dz && !dz.depois ? `<li>${CHECK}<span><b>Vitória em dobro</b> na reta final do Desafio das Confrarias (14 a 20/12): a sua dupla leva 2 pontos para a Turma</span></li>` : ''}
       <li>${CHECK}<span><b>Ranking completo</b> da semana e do mês, as suas estatísticas e a chance de ser o Rei da Calçada</span></li>
-      <li>${CHECK}<span><b>Papo de mesa</b> com os amigos em todas as partidas, com áudio</span></li>
+      <li>${CHECK}<span><b>Papo nas mesas com os amigos:</b> você escreve e manda áudio</span></li>
       <li>${CHECK}<span><b>Sua cara no jogo:</b> a sua foto no lugar do avatar, o selo ★, os avatares exclusivos, todas as mesas de Manaus, e a mesa e a pedra do seu jeito, nas cores que você escolher</span></li>
       <li>${CHECK}<span><b>Tudo vai com você</b> se trocar de celular: o plano, a foto, a Turma, o ranking e o progresso</span></li>
     </ul>
@@ -20816,12 +20817,12 @@ function avisoPromoSocio(forcar, motivo) {
     ${preco}
     <ul class="pr-lista">
       <li>${CHECK}<span><b>Partidas sem limite</b> na mesa rápida, com os amigos e no offline (até sem internet)</span></li>
-      <li>${CHECK}<span><b>Desafios sem limite</b> no Desafio das Confrarias, e na reta final a sua vitória vale o dobro para a Turma</span></li>
+      ${(dz => dz && !dz.depois)(typeof desafioAgora === 'function' ? desafioAgora() : null) ? `<li>${CHECK}<span><b>Desafios sem limite</b> no Desafio das Confrarias, e na reta final a sua vitória vale o dobro para a Turma</span></li>` : ''}
       <li>${CHECK}<span><b>Moral em dobro</b> na Sexta da Calçada, toda sexta das 20h às 23h</span></li>
       <li>${CHECK}<span><b>Quarta dos Amigos:</b> toda quarta, das 20h às 23h, a sua mesa fica liberada para a turma jogar sem limite</span></li>
       <li>${CHECK}<span><b>Campeão do Sábado e Copa dos Sócios:</b> só o sócio disputa os títulos, com o selo 🏅 do torneio de sábado e o troféu da Copa</span></li>
       <li>${CHECK}<span><b>Todas as mesas de Manaus:</b> Teatro Amazonas, Arara-Azul, Tucano, Encontro das Águas e muito mais</span></li>
-      <li>${CHECK}<span><b>Papo de mesa</b> liberado nas partidas com os amigos</span></li>
+      <li>${CHECK}<span><b>Papo nas mesas com os amigos:</b> você escreve e manda áudio</span></li>
       <li>${CHECK}<span><b>Seu avatar do seu jeito</b>, foto na mesa e o selo ★ de sócio</span></li>
       <li>${CHECK}<span><b>Ranking completo</b> da semana e do mês</span></li>
     </ul>
@@ -23257,7 +23258,7 @@ try { if ('ResizeObserver' in window && $('#boardWrap')) new ResizeObserver(en =
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && screen === 'game' && G) requestAnimationFrame(() => { try { renderBoard(); } catch (e) {} }); });
 
 // ---- Começo ----
-const APP_BUILD = '3.64.13-66e66f77';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
+const APP_BUILD = '3.64.14-cf162477';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') saveGame(); });
 window.addEventListener('pagehide', saveGame);
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
@@ -24747,7 +24748,7 @@ function hhConviteNaHome() {
   if (Date.now() > fim + 28 * 3600000 || !hhPara() || menorDeIdade() || !pagamentosAtivos()) return false;   // menor de 18: sem oferta de plano
   const preco = typeof precoDe === 'function' ? (precoDe('ap1').pessoal ? precoDe('ap1') : precoDe('apm')) : null;   // 01/12: o preço da promoção de quem entrou nela
   const a = preco ? (preco.pessoal ? `<span class="pl-preco"><b>${brl(preco.valor)} por mês</b><small>Seu preço da promoção: ${preco.pessoal.usados + 1}º de ${preco.pessoal.de} meses. Depois, ${brl(preco.normal)}.</small></span>` : preco.promo ? `<span class="pl-preco"><b>${brl(preco.valor)} por mês</b> nos 3 primeiros meses<small>Promoção até ${PROMO_DIA}. Depois, ${brl(preco.normal)} por mês.</small></span>` : `<span class="pl-preco"><b>${brl(preco.valor)} por mês</b><small>Cancela quando quiser.</small></span>`) : '';
-  const itens = ['<b>Partidas sem limite</b> na mesa rápida, com os amigos e no offline', '<b>Todas as mesas de Manaus</b>, do Teatro Amazonas ao Peixe-boi', '<b>Papo de mesa</b>, foto na mesa e o selo ★ de sócio', '<b>Moral em dobro</b> na Sexta da Calçada'];
+  const itens = ['<b>Partidas sem limite</b> na mesa rápida, com os amigos e no offline', '<b>Todas as mesas de Manaus</b>, do Teatro Amazonas ao Peixe-boi', '<b>Papo nas mesas com os amigos</b>, foto na mesa e o selo ★ de sócio', '<b>Moral em dobro</b> na Sexta da Calçada'];
   openSheet('hh', `<p class="eyebrow">Happy Hour</p><h2 id="sheetTitle">Gostou de jogar sem limite, ${esc(primeiroNome())}?</h2>
     <p>No Happy Hour você jogou sem limite. Sendo Sócio da Calçada, é assim todo dia:</p>
     <div class="pl-ap"><ul class="pr-lista pl-lista">${itens.map(t => `<li>${typeof CHECK !== 'undefined' ? CHECK : '✓'}<span>${t}</span></li>`).join('')}</ul>${a}</div>
