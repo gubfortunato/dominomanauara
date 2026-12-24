@@ -30,7 +30,12 @@ try:
         if len(g) == 4 and ((g[0] and g[2]) or (g[1] and g[3])): d['com_dupla'] += 1
     add('mesas jogando agora', [{'tipo': k, **v} for k, v in r.items()] + [{'status': st, 'chaves': list(j.keys())[:8] if isinstance(j, dict) else 'lista'}])
 except Exception as e: add('mesas jogando agora', [{'erro': repr(e)[:200], 'st': st}])
-z('conta do widget', "SELECT COUNT(*) AS app, COALESCE(SUM(tela = 'game' AND modo = 'off'), 0) AS offline, COALESCE(SUM(tela = 'game' AND modo = 'on'), 0) AS online FROM presenca WHERE visto_em > (CAST(strftime('%s','now') AS INTEGER)*1000 - 120000) AND aparelho NOT LIKE 'teste-publicacao-%'")
-z('conta da lista do app', "SELECT SUM(menor=0 AND nome IS NOT NULL) AS com_nome, SUM(menor=1) AS menores, SUM(menor=0 AND nome IS NULL) AS sem_cadastro FROM presenca WHERE visto_em > (CAST(strftime('%s','now') AS INTEGER)*1000 - 120000) AND aparelho NOT LIKE 'teste-publicacao-%'")
+z('msgs da hora', "SELECT COUNT(*) AS n, MIN(datetime((criado_em-14400000)/1000,'unixepoch')) AS a FROM mensagens WHERE criado_em BETWEEN 1798150500000 AND 1798150680000")
+z('pedidos dele', "SELECT produto, valor, status, marca IS NOT NULL AS marca, datetime((criado_em-14400000)/1000,'unixepoch') AS criado, datetime((pago_em-14400000)/1000,'unixepoch') AS pago, substr(checkout,1,4) AS ck FROM pedidos WHERE aparelho=(SELECT aparelho FROM mensagens WHERE criado_em BETWEEN 1798150500000 AND 1798150680000 ORDER BY id DESC LIMIT 1) ORDER BY criado_em DESC LIMIT 15")
+z('plano dele', "SELECT datetime((ate-14400000)/1000,'unixepoch') AS ate, datetime((desde-14400000)/1000,'unixepoch') AS desde FROM planos WHERE aparelho=(SELECT aparelho FROM mensagens WHERE criado_em BETWEEN 1798150500000 AND 1798150680000 ORDER BY id DESC LIMIT 1)")
+z('assinatura dele', "SELECT produto, status, valor, pagos, datetime((criado_em-14400000)/1000,'unixepoch') AS criado, datetime((cancelada_em-14400000)/1000,'unixepoch') AS cancelada FROM assinaturas WHERE aparelho=(SELECT aparelho FROM mensagens WHERE criado_em BETWEEN 1798150500000 AND 1798150680000 ORDER BY id DESC LIMIT 1) ORDER BY criado_em DESC LIMIT 5")
+z('presente dele', "SELECT via, datetime((ate-14400000)/1000,'unixepoch') AS ate, datetime((em-14400000)/1000,'unixepoch') AS em FROM natal_presente WHERE aparelho=(SELECT aparelho FROM mensagens WHERE criado_em BETWEEN 1798150500000 AND 1798150680000 ORDER BY id DESC LIMIT 1)")
+z('uso dele', "SELECT dia, n FROM partidas_dia WHERE aparelho=(SELECT aparelho FROM mensagens WHERE criado_em BETWEEN 1798150500000 AND 1798150680000 ORDER BY id DESC LIMIT 1) ORDER BY dia DESC LIMIT 5")
+z('pedidos por situacao 7d', "SELECT date((criado_em-14400000)/1000,'unixepoch') AS dia, produto, status, COUNT(*) AS n FROM pedidos WHERE criado_em > 1798084800000-6*86400000 GROUP BY dia, produto, status ORDER BY dia DESC, produto, status")
 
 open(OUT, 'a', encoding='utf-8').write('\n'.join(L) + '\n')
