@@ -6854,6 +6854,7 @@ const TURMA = 'a turma do bairro';
 // ---- Versões ----
 // A cada publicação: acrescente a nova versão no topo. O build usa este número e o celular de todo mundo se atualiza sozinho.
 const NOVIDADES = [
+  { v: '3.64.12', data: '24/12/2026', itens: ['Ajustes internos.'] },
   { v: '3.64.11', data: '24/12/2026', itens: ['Enfeite de Natal no título da Calçada.'] },
   { v: '3.64.10', data: '24/12/2026', itens: ['O cartão do presente de Natal também está na Calçada, em cima do Jogar agora.'] },
   { v: '3.64.9', data: '24/12/2026', itens: ['Presente de Natal: texto novo no convite dos sócios.'] },
@@ -18740,9 +18741,9 @@ const dentroDo = () => { const n = nomeDoApp(); return n === 'outro' ? 'de outro
     const textos = () => { const c = djCod(), t = $('#djTx'), n = $('#djNota'), a = $('#djIr'); if (!t || !n || !a) return;
       t.textContent = `Você está jogando dentro ${dentroDo()}, e por aqui o seu nível pode se perder. No navegador ele fica guardado${c ? ', e o que você já fez vai junto' : ''}.`;
       n.innerHTML = c ? `Se não abrir, anote o seu código, <b>${esc(codigoBonito(c))}</b>, ${como}.` : `Se não abrir, ${como}.`; a.href = djLink(); };
-    textos(); track('dentro-janela-ver');
-    $('#djIr').addEventListener('click', () => { track('dentro-janela-ir'); setTimeout(() => { const n = $('#djNota'); if (n && document.visibilityState === 'visible') n.classList.add('dj-forte'); }, 1800); });
-    $('#djNao').addEventListener('click', () => { track('dentro-janela-nao'); closeSheet(); });
+    textos(); track('dentro-janela-ver'); contaUso('dentro-ver');
+    $('#djIr').addEventListener('click', () => { track('dentro-janela-ir'); contaUso('dentro-ir'); setTimeout(() => { const n = $('#djNota'); if (n && document.visibilityState === 'visible') n.classList.add('dj-forte'); }, 1800); });
+    $('#djNao').addEventListener('click', () => { track('dentro-janela-nao'); contaUso('dentro-nao'); closeSheet(); });
     if (!menor && !djCod()) { try { nuvemConferido = false; await Promise.race([nuvemEnviar(), new Promise(r => setTimeout(r, 4000))]); } catch (e) {} textos(); }
   }
   document.addEventListener('click', e => { if (e.target.closest && e.target.closest('[data-dentro]')) dentroJanela(); });
@@ -18763,7 +18764,7 @@ const dentroDo = () => { const n = nomeDoApp(); return n === 'outro' ? 'de outro
     if (!q.has('levar')) return;
     q.delete('levar'); history.replaceState(history.state, '', location.pathname + (q.toString() ? '?' + q : '') + location.hash);
     if (c.length !== 8 || dentroDeApp()) return;
-    setTimeout(() => { try { if (temPlano() || c === progCodigo()) return; track('dentro-levou'); trazerPlanoCodigo(c, null); } catch (e) {} }, 700);
+    setTimeout(() => { try { if (temPlano() || c === progCodigo()) return; track('dentro-levou'); contaUso('dentro-levou'); trazerPlanoCodigo(c, null); } catch (e) {} }, 700);
   } catch (e) {}
 })();
 // ===== Dica de jogar tocando (3.27.1) =====
@@ -22179,16 +22180,16 @@ function instaPergunta() {
   const agora = Date.now();
   if (agora < IGP_INI || agora >= IGP_FIM || store.get(IGP_KEY) || !profile || menorDeIdade()) return false;
   if (screen !== 'home' || sheetKind || document.visibilityState !== 'visible') return false;
-  store.set(IGP_KEY, '1'); janelaAutoEm = agora; track('insta-pergunta-ver');
+  store.set(IGP_KEY, '1'); janelaAutoEm = agora; track('insta-pergunta-ver'); contaUso('insta-ver');
   const natal = agora < Date.parse('2026-12-26T00:00:00-04:00');
   openSheet('insta', `<p class="eyebrow">${natal ? 'Feliz Natal' : 'Dominó Manauara'}</p><h2 id="sheetTitle">Você já segue a gente no Instagram?</h2>
     <p class="pr-lead">É lá que saem as novidades do jogo, as dicas e os eventos da semana.</p>
     <a class="igp-perfil" href="https://www.instagram.com/dominomanauara/" target="_blank" rel="noopener"><img src="icons/icon-192-v4.png" alt=""><span><b>@dominomanauara</b><small>Dominó Manauara</small></span><i aria-hidden="true">›</i></a>
     <a class="primary igp-ir" id="igpIr" href="https://www.instagram.com/dominomanauara/" target="_blank" rel="noopener">Seguir no Instagram</a>
     <button type="button" class="secondary" id="igpJa" style="width:100%;margin-top:8px">Já sigo</button>`);
-  const foi = () => { track('insta-pergunta-ir'); setTimeout(() => { if (sheetKind === 'insta') closeSheet(); }, 400); };
+  const foi = () => { track('insta-pergunta-ir'); contaUso('insta-ir'); setTimeout(() => { if (sheetKind === 'insta') closeSheet(); }, 400); };
   $('#igpIr').addEventListener('click', foi); document.querySelector('.igp-perfil').addEventListener('click', foi);
-  $('#igpJa').addEventListener('click', () => { track('insta-pergunta-ja'); closeSheet(); toast('Que bom ter você lá.'); });
+  $('#igpJa').addEventListener('click', () => { track('insta-pergunta-ja'); contaUso('insta-ja'); closeSheet(); toast('Que bom ter você lá.'); });
   return true;
 }
 setInterval(() => { try { if (Date.now() >= IGP_INI && !store.get(IGP_KEY) && screen === 'home' && !sheetKind) pertencimentoNaHome(); } catch (e) {} }, 30000);   // às 17h, para quem já está com o app aberto
@@ -23255,7 +23256,7 @@ try { if ('ResizeObserver' in window && $('#boardWrap')) new ResizeObserver(en =
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && screen === 'game' && G) requestAnimationFrame(() => { try { renderBoard(); } catch (e) {} }); });
 
 // ---- Começo ----
-const APP_BUILD = '3.64.11-09c620d7';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
+const APP_BUILD = '3.64.12-675dcd55';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') saveGame(); });
 window.addEventListener('pagehide', saveGame);
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
@@ -26023,9 +26024,23 @@ function funil(passo) {
     if (f[passo] || (passo !== 'entrada' && !f.entrada)) return;   // só quem começou do zero neste aparelho
     if (passo === 'entrada' && (profile || loadHist().maos > 0)) return;
     f[passo] = 1; store.set(FUNIL_KEY, JSON.stringify(f));
-    const corpo = JSON.stringify({ passo, modo: funilModo() });
-    if (navigator.sendBeacon && navigator.sendBeacon(CONFIG.api + '/funil', new Blob([corpo], { type: 'text/plain' }))) return;
-    fetch(CONFIG.api + '/funil', { method: 'POST', headers: { 'content-type': 'text/plain' }, body: corpo, keepalive: true }).catch(() => {});
+    funilMandar(passo);
+  } catch (e) {}
+}
+function funilMandar(passo) {
+  const corpo = JSON.stringify({ passo, modo: funilModo() });
+  if (navigator.sendBeacon && navigator.sendBeacon(CONFIG.api + '/funil', new Blob([corpo], { type: 'text/plain' }))) return;
+  fetch(CONFIG.api + '/funil', { method: 'POST', headers: { 'content-type': 'text/plain' }, body: corpo, keepalive: true }).catch(() => {});
+}
+// 24/12 (dono): quantos aparelhos veem e tocam na janela "Continue no navegador", na pergunta do Instagram e no convite do Natal.
+// Vale para todos (não só para os novos), uma vez por aparelho em cada passo; o servidor guarda só a conta
+const CONTA_KEY = 'dmz-conta-uso';
+function contaUso(passo) {
+  try {
+    if (!CONFIG.api || semContar()) return;
+    let f = {}; try { f = JSON.parse(store.get(CONTA_KEY) || '{}') || {}; } catch (e) {}
+    if (f[passo]) return;
+    f[passo] = 1; store.set(CONTA_KEY, JSON.stringify(f)); funilMandar(passo);
   } catch (e) {}
 }
 setTimeout(() => { try { if (screen === 'who' && !profile) funil('entrada'); } catch (e) {} }, 800);
@@ -27598,8 +27613,8 @@ function natalBotoes(c, txt) {
 }
 function natalLigar(c, de) {
   const a = $('#nxChamar'), b = $('#nxCopiar');
-  if (a) a.addEventListener('click', () => { track('natal-convidar-' + de); window.open('https://wa.me/?text=' + encodeURIComponent(natalTexto(c)), '_blank', 'noopener'); });
-  if (b) b.addEventListener('click', async () => { track('natal-copiar'); try { await navigator.clipboard.writeText(natalTexto(c)); toast('Convite copiado. É só colar na conversa.'); } catch (e) { toast('Não deu para copiar. O código é ' + c + '.'); } });
+  if (a) a.addEventListener('click', () => { track('natal-convidar-' + de); contaUso('natal-convidar'); window.open('https://wa.me/?text=' + encodeURIComponent(natalTexto(c)), '_blank', 'noopener'); });
+  if (b) b.addEventListener('click', async () => { track('natal-copiar'); contaUso('natal-copiar'); try { await navigator.clipboard.writeText(natalTexto(c)); toast('Convite copiado. É só colar na conversa.'); } catch (e) { toast('Não deu para copiar. O código é ' + c + '.'); } });
 }
 const natalEntraram = c => c.usados ? `${c.usados} ${c.usados === 1 ? 'pessoa já entrou' : 'pessoas já entraram'} pelo seu convite` : 'Sem limite de convidados';
 const NX_NOTA = 'O presente é para quem ainda não joga e tem 18 anos ou mais. Os convites valem até 25/12, às 23h59 (horário de Manaus).';
@@ -27618,7 +27633,7 @@ function natalFolha(k) {
     $('#nxOk').addEventListener('click', closeSheet);
     if ($('#nxPassar')) $('#nxPassar').addEventListener('click', () => natalFolha('passar'));
   } else if (k === 'embaixador' && c) {
-    natalVisto('embaixador', true); track('natal-embaixador');
+    natalVisto('embaixador', true); track('natal-embaixador'); contaUso('natal-ver');
     natalAbrir(`<p class="eyebrow">Sócio da Calçada</p>
       <h2 id="sheetTitle">Você é ${natalEmb()} da Calçada${nome ? ', ' + nome : ''}</h2>
       <p class="nx-tx">É graças a sócios como você que a mesa continua de pé. Neste Natal, o presente passa pela sua mão: até 25/12, cada amigo ou parente que entrar pelo seu convite ganha <b>7 dias de sócio</b>.</p>
@@ -27628,7 +27643,7 @@ function natalFolha(k) {
       <p class="note">${NX_NOTA}</p>`);
     natalLigar(c.codigo, 'embaixador');
   } else if (k === 'passar' && c) {
-    track('natal-passar');
+    track('natal-passar'); contaUso('natal-ver');
     natalAbrir(`<p class="eyebrow">Presente de Natal</p>
       <h2 id="sheetTitle">Dê 7 dias de sócio aos seus amigos</h2>
       <p class="nx-tx">Quem ainda não joga e entrar pelo seu convite também ganha <b>7 dias de sócio</b>. Convide quantos quiser: os seus dias continuam os mesmos.</p>
