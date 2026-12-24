@@ -30,8 +30,14 @@ try:
         if len(g) == 4 and ((g[0] and g[2]) or (g[1] and g[3])): d['com_dupla'] += 1
     add('mesas jogando agora', [{'tipo': k, **v} for k, v in r.items()] + [{'status': st, 'chaves': list(j.keys())[:8] if isinstance(j, dict) else 'lista'}])
 except Exception as e: add('mesas jogando agora', [{'erro': repr(e)[:200], 'st': st}])
-z('vendas por dia', "SELECT date((pago_em-14400000)/1000,'unixepoch') AS dia, COUNT(*) AS n, ROUND(SUM(valor),2) AS total FROM pedidos WHERE status='pago' AND pago_em >= 1798084800000 - 10*86400000 GROUP BY dia ORDER BY dia")
-z('mes', "SELECT COUNT(*) AS n, ROUND(SUM(valor),2) AS total FROM pedidos WHERE status='pago' AND pago_em >= CAST(strftime('%s','2026-12-01 04:00:00') AS INTEGER)*1000")
-z('mes 11', "SELECT COUNT(*) AS n, ROUND(SUM(valor),2) AS total FROM pedidos WHERE status='pago' AND pago_em >= CAST(strftime('%s','2026-11-01 04:00:00') AS INTEGER)*1000 AND pago_em < CAST(strftime('%s','2026-12-01 04:00:00') AS INTEGER)*1000")
-z('partidas w', "SELECT dia, partidas FROM vivo_dia ORDER BY dia DESC LIMIT 2")
+z('jogando agora', "SELECT COALESCE(SUM(modo = 'off'), 0) AS offline, COALESCE(SUM(modo = 'on'), 0) AS online FROM presenca WHERE tela = 'game' AND visto_em > (CAST(strftime('%s','now') AS INTEGER)*1000 - 120000) AND aparelho NOT LIKE 'teste-%'")
+z('vendas w2', "SELECT COUNT(*) AS n, ROUND(SUM(valor),2) AS total, SUM(pago_em >= 1798084800000) AS hoje FROM pedidos WHERE status = 'pago' AND pago_em >= 1796097600000")
+z('partidas w2', "SELECT dia, partidas FROM vivo_dia ORDER BY dia DESC LIMIT 1")
+import urllib.request as _u, urllib.error as _e, json as _j
+def _p(c):
+    try: r=_u.urlopen(_u.Request('https://api.gubfort.workers.dev'+c,headers={'user-agent':'diag'}),timeout=20); return [r.status,r.read().decode()[:80]]
+    except _e.HTTPError as x: return [x.code,x.read().decode()[:80]]
+ROTAS=[{'rota nova':'errado','r':_p('/vivo/resumo/'+'0'*32)},{'rota nova':'nao existe','r':_p('/vivo/nadaaqui/x')}]
+add('rotas', _j.dumps(ROTAS))
+
 open(OUT, 'a', encoding='utf-8').write('\n'.join(L) + '\n')
