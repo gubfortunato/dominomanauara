@@ -30,6 +30,8 @@ try:
         if len(g) == 4 and ((g[0] and g[2]) or (g[1] and g[3])): d['com_dupla'] += 1
     add('mesas jogando agora', [{'tipo': k, **v} for k, v in r.items()] + [{'status': st, 'chaves': list(j.keys())[:8] if isinstance(j, dict) else 'lista'}])
 except Exception as e: add('mesas jogando agora', [{'erro': repr(e)[:200], 'st': st}])
-z('estantes', "SELECT SUM(est IS NOT NULL) AS com_estante, SUM(LENGTH(REPLACE(r,'0',''))=5) AS cinco, SUM(LENGTH(REPLACE(r,'0',''))=4) AS quatro, SUM(LENGTH(REPLACE(r,'0',''))=3) AS tres, SUM(LENGTH(REPLACE(r,'0',''))=2) AS duas, SUM(LENGTH(REPLACE(r,'0',''))=1) AS uma, SUM(LENGTH(REPLACE(r,'0',''))=0) AS nenhuma FROM (SELECT json_extract(cartao,'$.est') AS est, substr(json_extract(cartao,'$.est'),5,5) AS r FROM rede_gente WHERE json_extract(cartao,'$.est') IS NOT NULL)")
-z('linha de cima', "SELECT SUM(substr(est,1,1)='3') AS partidas_ouro, SUM(substr(est,2,1)='3') AS vitorias_ouro, SUM(substr(est,3,1)='3') AS batidas_ouro, SUM(substr(est,4,1)='3') AS galos_ouro, SUM(substr(est,1,4)='3333') AS todas_ouro, SUM(substr(est,1,4)='3333' AND substr(est,5,5)='11111') AS tudo, SUM(substr(est,1,1)='1') AS partidas_bronze, COUNT(*) AS n FROM (SELECT json_extract(cartao,'$.est') AS est FROM rede_gente WHERE json_extract(cartao,'$.est') IS NOT NULL)")
+z('duplas da quarta, final', "SELECT COUNT(*) AS duplas, SUM(partidas) AS partidas, SUM(vitorias) AS vitorias, datetime((MAX(em)-14400000)/1000,'unixepoch') AS ultima FROM quarta_duplas WHERE dia = '2026-12-23'")
+z('tabelas da copia', "SELECT name FROM sqlite_master WHERE type='table' AND name LIKE '%progresso%'")
+z('ultima partida contada', "SELECT dia, partidas FROM vivo_dia ORDER BY dia DESC LIMIT 2")
+z('entre amigos da lista, hoje', "SELECT tipo, n FROM rede_dia WHERE dia = '2026-12-23' ORDER BY tipo")
 open(OUT, 'a', encoding='utf-8').write('\n'.join(L) + '\n')
