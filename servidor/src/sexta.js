@@ -5,7 +5,7 @@ import { perfis } from './ranking.js';   // 17/11
 const MANAUS = 4 * 3600000, DIA = 86400000;
 const manaus = t => new Date(t - MANAUS);
 const diaM = t => manaus(t).toISOString().slice(0, 10);
-export function sextaAgora(t) { const d = manaus(t || Date.now()), h = d.getUTCHours(); return d.getUTCDay() === 5 && h >= 20 && h < 23; }
+export function sextaAgora(t) { const d = manaus(t || Date.now()), h = d.getUTCHours(); return d.getUTCDay() === 5 && h >= 20 && h < 23 && !/^(2026-12-25|2027-01-01)$/.test(diaM(t || Date.now())); }   // 24/12 (dono): em 25/12/2026 e 01/01/2027 não tem
 // SEXTA_TESTE = '1' liga a Sexta agora (só no teste local)
 export const sextaValendo = env => (env && env.SEXTA_TESTE === '1') || sextaAgora(Number(env && env.COPA_AGORA) || Date.now());
 const idOk = v => /^[a-z0-9-]{8,40}$/i.test(String(v || ''));

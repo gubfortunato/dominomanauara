@@ -51,7 +51,7 @@ export const limitesValem = (env, agora) => (agora || Date.now()) >= planosDesde
 // 17/11 (pedido do dono): Happy Hour da sexta, das 17h às 20h (Manaus). Quem não é sócio joga sem limite: os limites do
 // dia não barram nem contam (as partidas grátis do dia ficam inteiras para depois). As mesas de sócio continuam dos sócios.
 // HH_TESTE = '1' liga o Happy Hour agora (só no teste local).
-export function happyHourAgora(t) { const d = new Date((t || Date.now()) - 4 * 3600000), h = d.getUTCHours(); return d.getUTCDay() === 5 && h >= 17 && h < 20; }
+export function happyHourAgora(t) { const d = new Date((t || Date.now()) - 4 * 3600000), h = d.getUTCHours(); return d.getUTCDay() === 5 && h >= 17 && h < 20 && !/^(2026-12-25|2027-01-01)$/.test(d.toISOString().slice(0, 10)); }   // 24/12 (dono): em 25/12/2026 e 01/01/2027 não tem
 export const happyHour = env => (env && env.HH_TESTE === '1') || happyHourAgora(Number(env && env.COPA_AGORA) || Date.now());
 // os limites do grátis valendo agora: depois do começo dos planos e fora do Happy Hour
 export const limitesAgora = (env, agora) => limitesValem(env, agora) && !happyHour(env);

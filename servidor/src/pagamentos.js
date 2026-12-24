@@ -920,6 +920,19 @@ export async function donoDevolver(req, env, origin, h, id) {
   return h.json({ ok: true }, 200, origin);
 }
 
+// GET /vivo/resumo/<código> -> 24/12: para o widget do dono, só totais: vendas pagas (hoje, ontem e no mês, dia de Manaus) e quantos aparelhos estão numa partida agora.
+// Nada de quem pagou, de aparelho ou de produto. O código não fica aqui: só o sha256 dele; sem o código certo, responde como endereço que não existe.
+const CODIGO_WIDGET = '08d53343dfdbcd8f653bb3f7a26ce83f477bd32eddd8ce9e031341f097377cbb';
+export async function resumoWidget(env, codigo, origin, h) {
+  if (!/^[0-9a-f]{32}$/.test(codigo) || (await h.sha256(codigo)) !== CODIGO_WIDGET) return h.json({ erro: 'nao-encontrado' }, 404, origin);
+  const d = new Date(Date.now() - 4 * 3600000), dia = d.toISOString().slice(0, 10), hoje = Date.parse(dia + 'T04:00:00Z'), ontem = hoje - DIA, mes = Date.parse(dia.slice(0, 8) + '01T04:00:00Z');
+  const { results } = await env.DB.prepare("SELECT valor, pago_em FROM pedidos WHERE status = 'pago' AND pago_em >= ?").bind(Math.min(ontem, mes)).all();
+  const soma = (de, ate) => { const l = (results || []).filter(x => x.pago_em >= de && x.pago_em < ate); return { n: l.length, total: Math.round(100 * l.reduce((s, x) => s + (Number(x.valor) || 0), 0)) / 100 }; };
+  let j = null;   // quem está na tela da partida (a presença do app, últimos 2 minutos); o offline só aparece com o aparelho na internet
+  try { j = await env.DB.prepare("SELECT COALESCE(SUM(modo = 'off'), 0) AS offline, COALESCE(SUM(modo = 'on'), 0) AS online FROM presenca WHERE tela = 'game' AND visto_em > ? AND aparelho NOT LIKE 'teste-%'").bind(Date.now() - 120000).first(); } catch (e) {}
+  return h.json({ dia, jogando: { online: (j && j.online) || 0, offline: (j && j.offline) || 0 }, hoje: soma(hoje, Infinity), ontem: soma(ontem, hoje), mes: soma(mes, Infinity) }, 200, origin);
+}
+
 // GET /dono/pagamentos -> resumo para a Área do dono (sem dados de quem pagou)
 export async function donoPagamentos(req, env, origin, h) {
   if (!(await h.ehDono(req, env))) return h.json({ erro: 'nao-autorizado' }, 401, origin);

@@ -224,7 +224,8 @@ export async function avisosAgendados(env, agora) {
   const t = hm(agora), c = copaAgora(agora), out = [];
   const diaDe = ms => hm(ms).dia;
   // sexta: 12h (o que não sair nessa rodada sai até as 15h; cada um recebe uma vez) e 20h, quando começa (no dia da Copa, o texto junta as duas)
-  if (t.sem === 5 && ((t.h >= 12 && t.h <= 15) || t.h === 20)) {
+  // 24/12 (dono): em 25/12/2026 e 01/01/2027 não tem Happy Hour nem Sexta da Calçada, então nenhum aviso deles
+  if (t.sem === 5 && !/^(2026-12-25|2027-01-01)$/.test(t.dia) && ((t.h >= 12 && t.h <= 15) || t.h === 20)) {
     const copaHoje = diaDe(c.atual.inicio) === t.dia;
     // 17/11 (dono): quem não é sócio recebe o do Happy Hour (17h às 20h, sem limite), que já fala da Sexta às 20h
     if (t.h !== 20 && copaHoje) out.push({ chave: `sx:${t.dia}:12`, msg: TEXTOS.copa12(c.atual), para: 'todos', caixa: true });
@@ -232,7 +233,7 @@ export async function avisosAgendados(env, agora) {
     else out.push({ chave: `sx:${t.dia}:20`, msg: copaHoje ? TEXTOS.copa20(c.atual) : TEXTOS.sexta20, para: 'todos', caixa: copaHoje });
   }
   // 17/11 (pedido do dono): Happy Hour da sexta, às 17h (o que não sair nessa rodada sai às 18h), só para quem não é sócio
-  if (t.sem === 5 && (t.h === 17 || t.h === 18)) out.push({ chave: `hh:${t.dia}:17`, msg: TEXTOS.hh17, para: 'naoSocios', caixa: false });
+  if (t.sem === 5 && !/^(2026-12-25|2027-01-01)$/.test(t.dia) && (t.h === 17 || t.h === 18)) out.push({ chave: `hh:${t.dia}:17`, msg: TEXTOS.hh17, para: 'naoSocios', caixa: false });
   // 17/11 (pedido do dono): Segunda é de Lei, às 12h (o que não sair nessa rodada sai até as 15h) e às 20h, quando começa (08/12: era às 19h)
   if (t.sem === 1 && ((t.h >= 12 && t.h <= 15) || t.h === 20)) out.push({ chave: `sg:${t.dia}:${t.h === 20 ? '20' : '12'}`, msg: t.h === 20 ? TEXTOS.segunda20 : TEXTOS.segunda12, para: 'todos', caixa: false });
   // 01/12 (pedido do dono): Intervalo da Facul, às 12h (o que não sair nessa rodada sai até as 15h) e às 20h, quando começa

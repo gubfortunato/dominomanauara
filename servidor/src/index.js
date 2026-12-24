@@ -2,7 +2,7 @@
 // Caixa de mensagens "Fale com a gente", lembretes para jogar (Web Push), painel do dono e mesa online por convite.
 import { enviarPush } from './webpush.js';
 import { Mesa, chavePessoa, outraMesaDe, liberarEm } from './mesa.js';
-import { pagar, pedido, plano, trazerPlano, irmaoVer, irmaoTrazer, webhook, donoPagamentos, donoDevolver, donoAssinaturas, auditarAssinaturas, cobrancaFalhou, manterChaveAsaas, donoCortesia, donoPresenteBuscar, donoPresentear, donoPresenteTirar, guardarProgresso, verProgresso, donoApoiadores, cancelarAssinatura, precos, reajustesPendentes, contaDe, novoCodigo } from './pagamentos.js';
+import { pagar, pedido, plano, trazerPlano, irmaoVer, irmaoTrazer, webhook, donoPagamentos, donoDevolver, donoAssinaturas, auditarAssinaturas, cobrancaFalhou, manterChaveAsaas, donoCortesia, donoPresenteBuscar, donoPresentear, donoPresenteTirar, guardarProgresso, verProgresso, donoApoiadores, cancelarAssinatura, precos, reajustesPendentes, contaDe, novoCodigo, resumoWidget } from './pagamentos.js';
 import { natal, avisosNatal, publicoNatal, donoNatal, donoNatalPausar, PRESENTE_SQL } from './natal.js';   // 21/12: presente de fim de ano
 import { atuais, imagem, contar, donoLista, donoImagem, donoSalvar, donoApagar } from './patrocinadores.js';
 import { avisarDono } from './pessoa.js';
@@ -677,7 +677,7 @@ async function eventoNoSino(env, agora) {
   try { await env.DB.prepare("DELETE FROM caixa WHERE chave LIKE 'evd:%' AND chave <> ?").bind('evd:' + dia).run(); } catch (e) {}
   let e = EVENTO_NO_SINO[sem], ate = 23;
   if (sem === 6) { const copa = copaAgora(agora).ativa; if (!copa) { const t = temaDoSabado(dia); e = ['sabado', `Hoje tem o ${t.nome}`, `Das 10h às 17h, vitória online vale 3 e ${t.regra}.`, 'ranking']; ate = 17; } }
-  if (dia === '2026-12-24') return null;   // 23/12 (dono): sem evento em 24/12/2026
+  if (['2026-12-24', '2026-12-25', '2027-01-01'].includes(dia)) return null;   // 23 e 24/12 (dono): sem evento em 24 e 25/12/2026 e em 01/01/2027
   if (!e || h < 9 || h >= ate) return null;
   return await guardarNaCaixa(env, 'evd:' + dia, { titulo: e[1], texto: e[2], url: `/?abrir=${e[3]}&ev=${e[0]}` });
 }
@@ -926,6 +926,7 @@ export default {
       if (url.pathname === '/dono/cofre' && req.method === 'GET') return await donoCofre(env, origin);   // 10/11: troca da senha do dono
       if (url.pathname === '/dono/cofre' && req.method === 'POST') return await donoCofreTrocar(req, env, origin);
       if (url.pathname === '/vivo/hoje' && req.method === 'GET') return await vivo.hoje(env, origin, H);
+      if (url.pathname.startsWith('/vivo/resumo/') && req.method === 'GET') return await resumoWidget(env, url.pathname.slice(13), origin, { json, sha256 });   // 24/12: o widget do dono
       if (url.pathname === '/dono/mesas' && req.method === 'GET') {
         if (!(await ehDono(req, env))) return json({ erro: 'nao-autorizado' }, 401, origin);
         const r = await env.MESA.get(env.MESA.idFromName('fila')).fetch('https://mesa/fila/vivo?todas=1'); return json(await r.json(), 200, origin);
