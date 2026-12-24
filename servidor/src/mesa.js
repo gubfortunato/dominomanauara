@@ -2192,7 +2192,7 @@ export class Mesa {
     if (quem.length && intervaloValendo(this.env)) { try { await anotarIntervalo(this.env, m, quem); } catch (e) {} }   // 01/12: Placar do Intervalo
     if (quem.length && hhValendo(this.env)) { try { await anotarHH(this.env, m, quem); } catch (e) {} }   // 16/12: Placar do Happy Hour
     if (quem.length && sabadoValendo(this.env)) { try { await anotarSabado(this.env, m, quem); } catch (e) {} }   // 17/11: Sábado dos Torneios
-    if (quem.length && !m.publica && quartaValendo(this.env)) { try { await anotarQuarta(this.env, m, quem); } catch (e) {} }   // 13/11: Duplas da Quarta
+    if (quem.length && quartaValendo(this.env)) { try { await anotarQuarta(this.env, m, quem); } catch (e) {} }   // 13/11: Duplas da Quarta (23/12: na mesa rápida, só dupla de amigos da lista)
     // 21/12 (auditoria): o fim da partida diz a cada um em que placar do evento ela entrou (menor de 18 não entra em placar)
     const ev = segundaValendo(this.env) ? 'Placar da Segunda' : intervaloValendo(this.env) ? 'Placar do Intervalo' : hhValendo(this.env) ? 'Placar do Happy Hour' : sextaValendo(this.env) ? 'Placar da Sexta'
       : sabadoValendo(this.env) ? torneioDeHoje(this.env) : null;   // na Quarta, o placar é das duplas de parceiros

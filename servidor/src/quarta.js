@@ -69,9 +69,9 @@ export async function donoQuarta(req, env, origin, h) {
 
 // ---- 13/11 (pedido do dono): Duplas da Quarta. Das 20h às 23h de quarta, nas mesas com os amigos (não a rápida), cada
 // partida inteira conta para a dupla de parceiros (cadeiras 0 e 2, 1 e 3) quando os dois são pessoas que jogaram a partida
-// toda. Quem conta é o servidor. Dupla com menor de 18 não aparece. O placar fica na Calçada na Quarta e, com o resultado, na quinta.
+// toda. 23/12 (dono): na mesa rápida, conta quando os dois são amigos na lista (rede_amigos). Quem conta é o servidor. Dupla com menor de 18 não aparece. O placar fica na Calçada na Quarta e, com o resultado, na quinta.
 export async function anotarQuarta(env, m, quem) {
-  if (!m || m.publica) return;
+  if (!m) return;
   const dia = diaManaus(Date.now()), agora = Date.now(), por = {};
   for (const q of quem || []) if (idOk(q.id)) por[q.id] = q;
   for (const p of [0, 1]) {
@@ -79,6 +79,7 @@ export async function anotarQuarta(env, m, quem) {
     const qa = a && por[a.id], qb = b && por[b.id];
     if (!qa || !qb || qa.id === qb.id || qa.menor || qb.menor) continue;
     const [x, y] = [qa, qb].sort((u, v) => (u.id < v.id ? -1 : 1));
+    if (m.publica) { let am = null; try { am = await env.DB.prepare('SELECT 1 AS x FROM rede_amigos WHERE a = ? AND b = ?').bind(x.id, y.id).first(); } catch (e) {} if (!am) continue; }
     const g = m.sxG ? Math.min(6, (m.sxG[p] || 0) + (m.sxG[p + 2] || 0)) : 0;
     try {
       await env.DB.prepare(`INSERT INTO quarta_duplas (dia, chave, a, b, nome_a, nome_b, partidas, vitorias, galos, em) VALUES (?, ?, ?, ?, ?, ?, 1, ?, ?, ?)
