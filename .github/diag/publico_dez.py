@@ -30,7 +30,7 @@ try:
         if len(g) == 4 and ((g[0] and g[2]) or (g[1] and g[3])): d['com_dupla'] += 1
     add('mesas jogando agora', [{'tipo': k, **v} for k, v in r.items()] + [{'status': st, 'chaves': list(j.keys())[:8] if isinstance(j, dict) else 'lista'}])
 except Exception as e: add('mesas jogando agora', [{'erro': repr(e)[:200], 'st': st}])
-z('presente depois da 3.64.16', "SELECT via, COUNT(*) AS n, MAX(datetime((em-14400000)/1000,'unixepoch')) AS ultimo, SUM(EXISTS(SELECT 1 FROM jogadores_nome j WHERE j.aparelho=n.aparelho AND j.menor=1)) AS menor, SUM(EXISTS(SELECT 1 FROM bloqueios j WHERE j.aparelho=n.aparelho)) AS bloqueado, SUM(via<>'passe' AND ate<>1798775999999) AS ate_errado FROM natal_presente n GROUP BY via")
-z('avisos natal', "SELECT chave, COUNT(*) AS n FROM avisos_ev WHERE chave LIKE 'natal26%' GROUP BY chave")
-z('na tela', "SELECT COUNT(*) AS n FROM presenca WHERE visto_em > CAST(strftime('%s','now') AS INTEGER)*1000 - 60000")
+z('presente por via agora', "SELECT via, COUNT(*) AS n, MAX(datetime((em-14400000)/1000,'unixepoch')) AS ultimo, SUM(EXISTS(SELECT 1 FROM avisos_id i JOIN avisos a ON a.endpoint=i.endpoint WHERE i.aparelho=n.aparelho)) AS com_avisos, SUM(EXISTS(SELECT 1 FROM partidas_dia d WHERE d.dia='2026-12-24' AND d.aparelho=n.aparelho)) AS jogou_hoje, SUM(EXISTS(SELECT 1 FROM pedidos o WHERE o.aparelho=n.aparelho AND o.status='pago')) AS ja_pagou FROM natal_presente n GROUP BY via")
+z('novos da semana com avisos', "SELECT COUNT(*) AS novos, SUM(EXISTS(SELECT 1 FROM avisos_id i JOIN avisos a ON a.endpoint=i.endpoint WHERE i.aparelho=j.aparelho)) AS com_avisos, SUM(EXISTS(SELECT 1 FROM pedidos o WHERE o.aparelho=j.aparelho AND o.status='pago')) AS pagou FROM jogadores j WHERE semente=0 AND primeiro>=1797480000000 AND primeiro<1798084800000 AND aparelho NOT LIKE 'teste-%'")
+z('novos de hoje', "SELECT COUNT(*) AS novos, SUM(EXISTS(SELECT 1 FROM natal_presente n WHERE n.aparelho=j.aparelho)) AS com_presente FROM jogadores j WHERE semente=0 AND primeiro>=1798084800000 AND aparelho NOT LIKE 'teste-%'")
 open(OUT, 'a', encoding='utf-8').write('\n'.join(L) + '\n')
