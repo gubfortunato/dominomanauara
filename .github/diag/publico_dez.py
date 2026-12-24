@@ -30,8 +30,7 @@ try:
         if len(g) == 4 and ((g[0] and g[2]) or (g[1] and g[3])): d['com_dupla'] += 1
     add('mesas jogando agora', [{'tipo': k, **v} for k, v in r.items()] + [{'status': st, 'chaves': list(j.keys())[:8] if isinstance(j, dict) else 'lista'}])
 except Exception as e: add('mesas jogando agora', [{'erro': repr(e)[:200], 'st': st}])
-z('duplas da quarta, final', "SELECT COUNT(*) AS duplas, SUM(partidas) AS partidas, SUM(vitorias) AS vitorias, datetime((MAX(em)-14400000)/1000,'unixepoch') AS ultima FROM quarta_duplas WHERE dia = '2026-12-23'")
-z('tabelas da copia', "SELECT name FROM sqlite_master WHERE type='table' AND name LIKE '%progresso%'")
-z('ultima partida contada', "SELECT dia, partidas FROM vivo_dia ORDER BY dia DESC LIMIT 2")
-z('entre amigos da lista, hoje', "SELECT tipo, n FROM rede_dia WHERE dia = '2026-12-23' ORDER BY tipo")
+z('lista agora', "SELECT COUNT(*) AS nos_50s, SUM(p.aparelho IN (SELECT aparelho FROM dono_aparelhos)) AS do_dono FROM presenca p WHERE p.visto_em > (strftime('%s','now')*1000 - 50000)")
+z('conta de teste do dono (so sinais, sem nome nem codigo)', "SELECT ROUND((strftime('%s','now')*1000 - p.visto_em)/1000.0) AS seg_atras, p.tela, p.modo, COALESCE(p.menor,0) AS menor, (p.aparelho IN (SELECT aparelho FROM dono_aparelhos)) AS aparelho_do_dono, (p.aparelho LIKE 'teste-%') AS teste, (p.aparelho IN (SELECT aparelho FROM bloqueios)) AS bloq FROM presenca p WHERE REPLACE(REPLACE(lower(p.nome),'í','i'),'Í','i') LIKE 'lais%' ORDER BY p.visto_em DESC LIMIT 5")
+z('mesmo nome em jogadores (so contagem)', "SELECT COUNT(*) AS n FROM jogadores_nome WHERE REPLACE(REPLACE(lower(nome),'í','i'),'Í','i') LIKE 'lais%'")
 open(OUT, 'a', encoding='utf-8').write('\n'.join(L) + '\n')
