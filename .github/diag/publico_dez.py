@@ -30,6 +30,9 @@ try:
         if len(g) == 4 and ((g[0] and g[2]) or (g[1] and g[3])): d['com_dupla'] += 1
     add('mesas jogando agora', [{'tipo': k, **v} for k, v in r.items()] + [{'status': st, 'chaves': list(j.keys())[:8] if isinstance(j, dict) else 'lista'}])
 except Exception as e: add('mesas jogando agora', [{'erro': repr(e)[:200], 'st': st}])
+z('nps geral', "SELECT COUNT(*) AS n, ROUND(100.0*(SUM(nota>=9)-SUM(nota<=6))/COUNT(*)) AS nps, MIN(date((em-14400000)/1000,'unixepoch')) AS de FROM nps")
+z('nps por socio', "SELECT socio, COUNT(*) AS n, ROUND(100.0*(SUM(nota>=9)-SUM(nota<=6))/COUNT(*)) AS nps FROM nps GROUP BY socio")
+z('nps por gatilho', "SELECT gatilho, COUNT(*) AS n, ROUND(100.0*(SUM(nota>=9)-SUM(nota<=6))/COUNT(*)) AS nps FROM nps GROUP BY gatilho ORDER BY n DESC")
+z('nps colunas', "SELECT name FROM pragma_table_info('nps')")
 z('duplas da quarta hoje', "SELECT COUNT(*) AS duplas, SUM(partidas) AS partidas, SUM(vitorias) AS vitorias, datetime((MAX(em)-14400000)/1000,'unixepoch') AS ultima FROM quarta_duplas WHERE dia = '2026-12-23'")
-z('entre amigos da lista, hoje', "SELECT tipo, n FROM rede_dia WHERE dia = '2026-12-23' ORDER BY tipo")
 open(OUT, 'a', encoding='utf-8').write('\n'.join(L) + '\n')
