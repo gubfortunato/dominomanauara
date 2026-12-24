@@ -248,6 +248,9 @@ CREATE TABLE IF NOT EXISTS jogadores_nome (aparelho TEXT PRIMARY KEY, nome TEXT,
 CREATE TABLE IF NOT EXISTS acessos_hora (dia TEXT NOT NULL, hora INTEGER NOT NULL, aparelho TEXT NOT NULL, PRIMARY KEY (dia, hora, aparelho));
 -- o maior número de pessoas com o app aberto ao mesmo tempo em cada hora
 CREATE TABLE IF NOT EXISTS pico_hora (dia TEXT NOT NULL, hora INTEGER NOT NULL, maximo INTEGER NOT NULL, em INTEGER, PRIMARY KEY (dia, hora));
+-- 24/12: quantos estavam jogando online e offline em cada hora (soma das medidas, o maior e quantas medidas). Só totais
+CREATE TABLE IF NOT EXISTS jogo_hora (dia TEXT NOT NULL, hora INTEGER NOT NULL, online INTEGER NOT NULL DEFAULT 0, offline INTEGER NOT NULL DEFAULT 0,
+  online_max INTEGER NOT NULL DEFAULT 0, offline_max INTEGER NOT NULL DEFAULT 0, medidas INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (dia, hora));
 -- partidas (200 pontos) terminadas por dia e aparelho, offline e online
 CREATE TABLE IF NOT EXISTS partidas_dia (dia TEXT NOT NULL, aparelho TEXT NOT NULL, n INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (dia, aparelho));
 -- quem já existia antes da contagem (uma tabela por vez: o D1 recusa um SELECT composto grande)

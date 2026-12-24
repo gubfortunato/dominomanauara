@@ -55,11 +55,15 @@ export async function anotarAcesso(env, b, agora, janelaPresenca) {
     VISTO.set(id, { dh, dia, partidas: partidas != null ? partidas : u.partidas, maos: maos != null ? maos : u.maos, nome: u.nome });
     if (agora - ultPico > 60000) {
       ultPico = agora;
-      const c = await env.DB.prepare("SELECT COUNT(*) AS n FROM presenca WHERE visto_em > ? AND aparelho NOT LIKE 'teste-%'").bind(agora - janelaPresenca).first();
+      const c = await env.DB.prepare("SELECT COUNT(*) AS n, COALESCE(SUM(tela = 'game' AND modo = 'on'), 0) AS on_, COALESCE(SUM(tela = 'game' AND modo = 'off'), 0) AS off_ FROM presenca WHERE visto_em > ? AND aparelho NOT LIKE 'teste-%'").bind(agora - janelaPresenca).first();
       const n = Math.max(1, (c && c.n) || 0);   // quem avisou agora está com o app aberto (a linha dele pode ser gravada logo depois)
       await env.DB.prepare(`INSERT INTO pico_hora (dia, hora, maximo, em) VALUES (?, ?, ?, ?)
           ON CONFLICT (dia, hora) DO UPDATE SET em = CASE WHEN excluded.maximo > maximo THEN excluded.em ELSE em END, maximo = MAX(maximo, excluded.maximo)`)
         .bind(dia, hora, n, agora).run();
+      // 24/12: e quantos estão numa partida online e numa offline (só os totais da hora; sai da mesma leitura do pico)
+      await env.DB.prepare(`INSERT INTO jogo_hora (dia, hora, online, offline, online_max, offline_max, medidas) VALUES (?1, ?2, ?3, ?4, ?3, ?4, 1)
+          ON CONFLICT (dia, hora) DO UPDATE SET online = online + excluded.online, offline = offline + excluded.offline, online_max = MAX(online_max, excluded.online_max),
+          offline_max = MAX(offline_max, excluded.offline_max), medidas = medidas + 1`).bind(dia, hora, (c && c.on_) || 0, (c && c.off_) || 0).run();
     }
   } catch (e) {}   // sem escrita no banco (limite): o jogo segue; só o número fica sem esta pessoa
 }
@@ -135,6 +139,7 @@ export async function limparNumeros(env) {
   const corte = diaDe(Date.now() - 60 * DIA);
   try { await env.DB.prepare('DELETE FROM acessos_hora WHERE dia < ?').bind(corte).run(); } catch (e) {}
   try { await env.DB.prepare('DELETE FROM pico_hora WHERE dia < ?').bind(corte).run(); } catch (e) {}
+  try { await env.DB.prepare('DELETE FROM jogo_hora WHERE dia < ?').bind(corte).run(); } catch (e) {}   // 24/12
   try { await env.DB.prepare('DELETE FROM partidas_dia WHERE dia < ?').bind(corte).run(); } catch (e) {}
 }
 
