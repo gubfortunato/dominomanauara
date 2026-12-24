@@ -30,20 +30,17 @@ try:
         if len(g) == 4 and ((g[0] and g[2]) or (g[1] and g[3])): d['com_dupla'] += 1
     add('mesas jogando agora', [{'tipo': k, **v} for k, v in r.items()] + [{'status': st, 'chaves': list(j.keys())[:8] if isinstance(j, dict) else 'lista'}])
 except Exception as e: add('mesas jogando agora', [{'erro': repr(e)[:200], 'st': st}])
-z('presenca 2', "SELECT tela, modo, COUNT(*) AS n FROM presenca WHERE visto_em > (CAST(strftime('%s','now') AS INTEGER)*1000 - 120000) AND tela='game' GROUP BY modo")
-z('ranking por semana', "SELECT periodo, COUNT(*) AS aparelhos, SUM(jogadas) AS jogadas, SUM(atualizado>=1798084800000) AS hoje FROM ranking WHERE periodo LIKE 'S2026-12-%' OR periodo='M2026-12' GROUP BY periodo ORDER BY periodo")
-z('soma por semana', "SELECT CASE WHEN dia>='2026-12-21' THEN 'S21' WHEN dia>='2026-12-14' THEN 'S14' WHEN dia>='2026-12-07' THEN 'S07' ELSE 'antes' END AS s, SUM(n) AS soma FROM partidas_dia WHERE dia>='2026-12-07' GROUP BY s")
-z('presenteados hoje', "SELECT COUNT(*) AS aparelhos, SUM(n) AS partidas FROM partidas_dia WHERE dia='2026-12-24' AND aparelho IN (SELECT aparelho FROM natal_presente WHERE via<>'passe')")
-z('presenteados seg a qua', "SELECT dia, COUNT(*) AS aparelhos, SUM(n) AS partidas FROM partidas_dia WHERE dia>='2026-12-17' AND aparelho IN (SELECT aparelho FROM natal_presente WHERE via<>'passe') GROUP BY dia ORDER BY dia DESC")
-z('presenteados online semana', "SELECT COUNT(*) AS aparelhos, SUM(jogadas) AS jogadas, SUM(atualizado>=1798084800000) AS online_hoje FROM ranking WHERE periodo='S2026-12-21' AND aparelho IN (SELECT aparelho FROM natal_presente WHERE via<>'passe')")
-z('presenteados limites seg a qua', "SELECT dia, SUM(publicas) AS rapida, SUM(partidas) AS amigos FROM limites WHERE dia>='2026-12-21' AND aparelho IN (SELECT aparelho FROM natal_presente WHERE via<>'passe') GROUP BY dia")
-z('presenteados intervalo', "SELECT dia, SUM(n) AS n FROM intervalo_uso WHERE dia>='2026-12-21' AND aparelho IN (SELECT aparelho FROM natal_presente WHERE via<>'passe') GROUP BY dia")
-z('presenteados offline', "SELECT dia, SUM(n) AS n, SUM(n>0) AS ap FROM offline_uso WHERE dia>='2026-12-17' AND aparelho IN (SELECT aparelho FROM natal_presente WHERE via<>'passe') GROUP BY dia")
-z('socios por dia', "SELECT dia, COUNT(*) AS aparelhos, SUM(n) AS partidas FROM partidas_dia WHERE dia>='2026-12-17' AND aparelho IN (SELECT aparelho FROM planos WHERE ate > 1798140000000) AND aparelho NOT IN (SELECT aparelho FROM natal_presente WHERE via<>'passe') GROUP BY dia ORDER BY dia DESC")
-z('socios online semana', "SELECT COUNT(*) AS aparelhos, SUM(jogadas) AS jogadas, SUM(atualizado>=1798084800000) AS online_hoje FROM ranking WHERE periodo='S2026-12-21' AND aparelho IN (SELECT aparelho FROM planos WHERE ate > 1798140000000) AND aparelho NOT IN (SELECT aparelho FROM natal_presente WHERE via<>'passe')")
-z('novos por dia b', "SELECT date((primeiro-14400000)/1000,'unixepoch') AS dia, COUNT(*) AS novos, SUM(partidas>0) AS fim, SUM(aparelho IN (SELECT aparelho FROM ranking WHERE periodo='M2026-12')) AS online_fim FROM jogadores WHERE semente=0 AND primeiro >= 1798084800000-10*86400000 GROUP BY dia ORDER BY dia DESC")
-z('muito hoje', "SELECT SUM(n>=20) AS mais20, SUM(CASE WHEN n>=20 THEN n END) AS partidas20, SUM(n>=10) AS mais10, SUM(CASE WHEN n>=10 THEN n END) AS partidas10 FROM partidas_dia WHERE dia='2026-12-24'")
-z('muito hoje sem online hoje', "SELECT COUNT(*) AS ap, SUM(n) AS partidas FROM partidas_dia WHERE dia='2026-12-24' AND aparelho NOT IN (SELECT aparelho FROM ranking WHERE periodo='S2026-12-21' AND atualizado>=1798084800000)")
-z('sem online ontem', "SELECT COUNT(*) AS ap, SUM(n) AS partidas FROM partidas_dia WHERE dia='2026-12-23' AND aparelho NOT IN (SELECT aparelho FROM ranking WHERE periodo='S2026-12-21')")
+def info():
+    r = subprocess.run(['wrangler', 'd1', 'info', 'dominomanauara', '--json'], capture_output=True, text=True)
+    try:
+        j = json.loads(r.stdout); return [{k: v for k, v in j.items() if k not in ('uuid', 'name')}]
+    except Exception: return [{'erro': (r.stderr or r.stdout or '')[-300:]}]
+add('banco 24h', info())
+def um_plano(sql):
+    r = subprocess.run(['wrangler', 'd1', 'execute', 'dominomanauara', '--remote', '--json', '--command', sql], capture_output=True, text=True)
+    try: return [json.loads(r.stdout)[0].get('meta', {})]
+    except Exception: return [{'erro': (r.stderr or '')[-200:]}]
+add('custo da leitura', um_plano("SELECT COUNT(*) AS n, COALESCE(SUM(tela='game' AND modo='on'),0) AS on_, COALESCE(SUM(tela='game' AND modo='off'),0) AS off_ FROM presenca WHERE visto_em > (CAST(strftime('%s','now') AS INTEGER)*1000 - 120000) AND aparelho NOT LIKE 'teste-%'"))
+z('linhas presenca', "SELECT COUNT(*) AS n FROM presenca")
 
 open(OUT, 'a', encoding='utf-8').write('\n'.join(L) + '\n')
