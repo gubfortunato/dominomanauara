@@ -3844,6 +3844,7 @@ html.nx-so :is(#vivoPresLista,#dnNoAppLista) li:not([data-nx]){display:none}
 .dn-graf .g-cruz{stroke:rgba(239,226,204,.45);stroke-width:1}
 .dn-graf .g-pt{stroke:#2a1b11;stroke-width:2}
 .dn-graf .g-fim{font-size:11px;font-weight:700;font-variant-numeric:tabular-nums}
+#dnParadosL strong{color:#ffd27a;font-weight:800}
 .dn-cr-funil{display:grid;gap:7px;margin:2px 0 4px}
 .dn-cr-mot ul{list-style:none;margin:0 0 12px;padding:0;display:grid;gap:4px}
 .dn-cr-mot li{display:flex;justify-content:space-between;gap:12px;font-size:14.5px;line-height:1.35;padding:6px 0;border-bottom:1px solid rgba(255,255,255,.1)}
@@ -5734,6 +5735,12 @@ html.mesa-off:not(.treino) #scrGame .table .seat:not(.nos)::before{content:'Turm
       <input type="search" class="dn-ap-busca" id="dnPrBusca" placeholder="Apelido do jogador" autocomplete="off" aria-label="Apelido do jogador">
       <ul class="dn-joglista" id="dnPrLista"></ul>
     </div>
+    <!-- 24/12 (dono): quem deixa o tempo acabar estando na mesa -->
+    <div class="dn-list wood dn-jog" id="dnParados" hidden>
+      <span class="ck">Quem deixa o robô jogar</span>
+      <p class="dn-avn" id="dnParadosR">Carregando…</p>
+      <ul class="dn-joglista" id="dnParadosL"></ul>
+    </div>
     <div class="dn-list wood dn-jog" id="dnBurlas" hidden>
       <span class="ck">Possíveis burlas dos limites</span>
       <p class="dn-avn" id="dnBurlasR">Carregando…</p>
@@ -6854,6 +6861,7 @@ const TURMA = 'a turma do bairro';
 // ---- Versões ----
 // A cada publicação: acrescente a nova versão no topo. O build usa este número e o celular de todo mundo se atualiza sozinho.
 const NOVIDADES = [
+  { v: '3.64.17', data: '24/12/2026', itens: ['Bloquear: quem você bloqueia não cai mais com você na mesma mesa rápida, a partir da próxima mesa.', 'Mesa online: depois de 2 vezes seguidas sem jogar (eram 3), um robô da turma assume a cadeira, para ninguém ficar esperando. É só voltar para retomar o lugar.', 'Presente de Natal: dá para ligar um aviso antes de os 7 dias acabarem.'] },
   { v: '3.64.16', data: '24/12/2026', itens: ['Presente de Natal: quem chega ao jogo em 24 e 25/12 também ganha 7 dias de Sócio da Calçada, com ou sem convite (18 anos ou mais).'] },
   { v: '3.64.15', data: '24/12/2026', itens: ['Ajuste no texto do convite de Natal dos sócios.'] },
   { v: '3.64.14', data: '24/12/2026', itens: ['Os textos do sócio agora dizem direitinho onde tem papo: nas mesas com os amigos.'] },
@@ -8932,7 +8940,7 @@ const EV_NOMES = {
   'feedback-ver': 'Viram o pedido de opinião', 'feedback-nota-4': 'Opinião: 😍 tô gostando muito', 'feedback-nota-3': 'Opinião: 🙂 tá bom',
   'turma-escudo-salvo': 'Escudos de Turma escolhidos', 'turma-escudo-socio': 'Viram o convite de sócio do escudo da Turma',
   'feedback-nota-2': 'Opinião: 😐 mais ou menos', 'feedback-nota-1': 'Opinião: 😕 não tô gostando', 'feedback-enviou': 'Opinião escrita enviada',
-  'tempo-robo': 'Saíram da cadeira por 3 vezes seguidas sem jogar', 'tempo-robo-voltou': 'Voltaram para a mesa depois de sair por tempo'
+  'tempo-robo': 'Saíram da cadeira por ficar sem jogar', 'tempo-robo-voltou': 'Voltaram para a mesa depois de sair por tempo'
 };
 const EV_SEMPRE = ['abertura', 'jogo-novo', 'convite', 'instalou', 'patrocinio-clique'];
 function dnEventos(rows) {
@@ -9423,7 +9431,7 @@ const AJ = [
     a: () => 'Em <b>Perfil › Personalizar</b>, nas abas <b>Mesa</b> e <b>Pedras</b>. A mesa que você escolher ali fica valendo no jogo offline e nas mesas que você cria. Quer variar? Desmarque <b>Sempre na mesa que eu escolher</b>.</p><p>Na mesa rápida, a mesa é sorteada para todos; na mesa de um amigo, vale a de quem criou.' + (ajAdulto() ? ' Sem plano, as mesas são Madeira, Vermelha e Azul, e a pedra é a Marfim.' : ''),
     b: () => [['Escolher a mesa', () => abrirEstilo('ajuda', null, 'mesa')], ['Escolher as pedras', () => abrirEstilo('ajuda', null, 'pedras')]] },
   { g: 'Na mesa', k: 'tempo', q: 'Quanto tempo tenho para jogar?', p: 'demora segundos relógio lento parado',
-    a: () => 'Na mesa online, 25 segundos por jogada. Passou do tempo, a turma do bairro joga por você naquela vez. Depois de 3 vezes seguidas, um robô assume a sua cadeira, para ninguém ficar esperando; é só voltar para retomar o lugar.</p><p>Na mesa com os amigos, o sócio que criou escolhe entre 15, 20 e 25 segundos.', b: () => [] },
+    a: () => 'Na mesa online, 25 segundos por jogada. Passou do tempo, a turma do bairro joga por você naquela vez. Depois de 2 vezes seguidas, um robô assume a sua cadeira, para ninguém ficar esperando; é só voltar para retomar o lugar.</p><p>Na mesa com os amigos, o sócio que criou escolhe entre 15, 20 e 25 segundos.', b: () => [] },
   { g: 'Na mesa', k: 'robo', q: 'Robô na mesa e quem sai no meio da partida', p: 'abandonar caiu internet derrota',
     a: () => 'Quando alguém sai ou a internet cai, um robô joga no lugar até a pessoa voltar, com a marca "robô" no nome. O robô parceiro não mata a sua pedra: joga na outra ponta, a não ser para bater ou fazer muito ponto.</p><p>Sair no meio de uma partida com outras pessoas conta como derrota no ranking e na Copa. Queda de internet não conta, se você voltar antes de a partida acabar. E, se foi o seu parceiro que saiu e a dupla perdeu, a derrota não conta para você.', b: () => [] },
   { g: 'Na mesa', k: 'papo', q: 'Como converso com a mesa?', p: 'chat papo áudio mensagem reagir frase não aparece', se: ajAdulto,
@@ -9443,7 +9451,7 @@ const AJ = [
     a: () => 'Com o código de quem criou a Turma, qualquer um entra. Sem o código, o sócio pode tocar em <b>Pedir para entrar</b> numa Turma com vaga, e quem decide lá aceita.</p><p>Para montar a sua, toque em <b>Criar Turma</b>, dê um nome e mande o código para os amigos.',
     b: () => [['Ver as Turmas', () => abrirTurma()]] },
   { g: 'Amigos e Turma', k: 'amizade', q: 'Como faço amigos no jogo?', p: 'amizade adicionar pedido cartão recado chamar bloquear denunciar rede', se: ajAdulto,
-    a: () => 'No fim da partida online, em <b>Com quem você jogou</b>, toque em <b>Adicionar</b>. Quando os dois tocam, a amizade está feita. Quem é da sua Turma aparece na tela dos amigos, sem precisar jogar antes. Seus amigos ficam no botão ao lado do sino, no alto da tela: dali você chama para a mesa ou manda um recado pronto. Para o chamado chegar com o jogo fechado, a pessoa precisa estar com os avisos ligados.</p><p>Toque no nome de um jogador para ver o cartão dele, com as vitórias, os galos e as medalhas. Para não aparecer nem receber pedidos, desligue em <b>Perfil › Meu cartão</b>. No cartão da pessoa também dá para bloquear e denunciar.',
+    a: () => 'No fim da partida online, em <b>Com quem você jogou</b>, toque em <b>Adicionar</b>. Quando os dois tocam, a amizade está feita. Quem é da sua Turma aparece na tela dos amigos, sem precisar jogar antes. Seus amigos ficam no botão ao lado do sino, no alto da tela: dali você chama para a mesa ou manda um recado pronto. Para o chamado chegar com o jogo fechado, a pessoa precisa estar com os avisos ligados.</p><p>Toque no nome de um jogador para ver o cartão dele, com as vitórias, os galos e as medalhas. Para não aparecer nem receber pedidos, desligue em <b>Perfil › Meu cartão</b>. No cartão da pessoa também dá para bloquear e denunciar: quem você bloqueia não manda mais nada para você e não cai mais com você na mesa rápida.',
     b: () => [['Ver os amigos', () => rdAbrir()], ['Ver o meu cartão', () => rdMeuCartao()]] },
   { g: 'Eventos, ranking e avisos', k: 'eventos', q: 'Quais são os eventos da semana?', p: 'segunda terça quarta quinta sexta sábado horário intervalo happy hour torneio', se: ajAdulto,
     a: () => 'No horário de Manaus:</p><ul class="aj-ev"><li><b>Segunda</b>Segunda é de Lei, das 20h às 23h</li><li><b>Terça</b>Intervalo da Facul, das 20h às 23h: partidas até 100</li><li><b>Quarta</b>Quarta dos Amigos, das 20h às 23h</li><li><b>Quinta</b>Quinta das Duplas, das 20h às 23h: partidas até 100</li><li><b>Sexta</b>Happy Hour, das 17h às 20h, e Sexta da Calçada, das 20h às 23h</li><li><b>Sábado</b>Torneio, das 10h às 17h</li></ul><p>O placar de cada noite fica na aba <b>Ranking</b> até o próximo evento.',
@@ -10525,7 +10533,7 @@ $('#back').addEventListener('click', e => { if (e.target.id === 'back' && sheetK
 // 24/11: deixou o tempo acabar 3 vezes seguidas: a turma do bairro assumiu a cadeira. A mesa fica guardada para voltar
 function avisoTempoRobo(n) {
   openSheet('info', `<p class="eyebrow">Mesa online</p><h2 id="sheetTitle">A turma do bairro assumiu a sua cadeira</h2>
-    <p>O tempo acabou ${n || 3} vezes seguidas e a mesa ficou esperando. Um robô da turma está jogando no seu lugar.</p>
+    <p>O tempo acabou ${n || 2} vezes seguidas e a mesa ficou esperando. Um robô da turma está jogando no seu lugar.</p>
     <p>Quer voltar? Você retoma a sua cadeira na hora.</p>
     <button type="button" class="primary" id="tempoVoltar" style="width:100%">Voltar para a mesa</button>
     <button type="button" class="secondary" id="tempoDepois" style="width:100%;margin-top:8px">Agora não</button>`);
@@ -10587,7 +10595,7 @@ function receberOnline(m) {
       sairDaMesa();
       { const fe = $('#festa'); if (fe && !fe.hidden) fe.hidden = true; }   // 02/12: a festa do fim da partida não fica por cima do início
       // 3.41: trocar o apelido: no lugar do aviso rápido, a janela que leva ao perfil (ao voltar para o início)
-      if (m.cod === 'apelido' && profile && profile.name) store.set(APKEY, profile.name); else if (!/^limite/.test(m.cod)) toast(ERROS_MESA[m.cod]);   // 05/11: no limite, só a janela amigável
+      if (m.cod === 'apelido' && profile && profile.name) store.set(APKEY, profile.name); else if (!/^limite/.test(m.cod)) toast(m.outra ? 'Essa mesa não tem lugar agora. Escolha outra.' : ERROS_MESA[m.cod]);   // 05/11: no limite, só a janela amigável
       const acabou = m.cod === 'nao-existe' || m.cod === 'encerrada' || m.cod === 'bloqueado' || m.cod === 'apelido' || m.cod === 'limite' || m.cod === 'limite-rapida' || m.cod === 'limite-desafio' || m.cod === 'revanche';   // 3.25: mesa encerrada (ou bloqueio) volta para o início
       // 03/12 (dono): mesa encerrada, que não existe mais ou que seguiu na revanche sem você: para a Calçada (limite, bloqueio e apelido: Início)
       const praCalcada = m.cod === 'nao-existe' || m.cod === 'encerrada' || m.cod === 'revanche', fora = () => praCalcada ? irCalcada() : show('home');
@@ -10695,7 +10703,7 @@ function aplicarJogo(m) {
       const n = m.tempos || 0, lim = m.tolerado || 3;
       ZOOM_BLOQ = Date.now() + 1500;   // 08/12
       toast(!m.porTempo ? (n <= lim ? 'Você ficou sem conexão e a turma jogou essa por você. A partida continua valendo.' : 'Você ficou sem conexão e a turma jogou por você de novo. Esta partida não conta mais pra você no ranking.')   // 15/12
-        : m.seguidosMax && m.seguidos === m.seguidosMax - 1 ? 'O tempo acabou de novo e a turma jogou por você. Mais uma vez seguida e um robô da turma assume a sua cadeira.'   // 24/11
+        : m.seguidosMax && m.seguidos === m.seguidosMax - 1 ? 'O tempo acabou e a turma jogou essa por você. Mais uma vez seguida e um robô da turma assume a sua cadeira.'   // 24/11
         : !n ? `Passou dos ${(ON.vista && ON.vista.vezS) || VEZ_S} segundos: a turma jogou essa por você.`
         : n < lim ? 'O tempo acabou e a turma jogou essa por você. A partida continua valendo.'
         : n === lim ? 'O tempo acabou e a turma jogou essa por você. Na próxima, a partida deixa de contar pra você.'
@@ -12422,6 +12430,17 @@ function dnRedeMostrar() {
   $('#dnRedeL').innerHTML = j.ev.length ? j.ev.map(x => { const [k, t, s] = li(x); return `<li class="dnr-e${k ? ' ' + k : ''}"><time>${q(x.em)}</time><span>${t}<small>${s}</small></span></li>`; }).join('') : '<li class="dn-jog-vazio">Nada nos últimos 7 dias.</li>';   // (o "Ver mais" das listas do administrador já corta)
 }
 setInterval(() => { try { const b = $('#dnRede'); if (screen === 'dono' && b && !b.hidden && b.offsetParent && document.visibilityState === 'visible') dnRedeCarregar(); } catch (e) {} }, 30000);
+// 24/12 (dono): quem deixa o tempo acabar estando na mesa, nos últimos 7 dias. Só aparece quem repete; queda de internet não entra
+async function dnParadosCarregar() {
+  const box = $('#dnParados'); if (!box) return;
+  box.hidden = !CONFIG.api || !souAdmin(); if (box.hidden) return;
+  try {
+    const r = await fetch(CONFIG.api + '/dono/parados', { headers: { 'x-admin-key': dono.admin } }); if (!r.ok) throw new Error('http');
+    const j = await r.json(), pl = (n, a, b) => `${Number(n || 0).toLocaleString('pt-BR')} ${Number(n) === 1 ? a : b}`, dm = d => d ? `${d.slice(8)}/${d.slice(5, 7)}` : '';
+    $('#dnParadosR').textContent = j.aparelhos ? `Últimos 7 dias${j.desde ? `, desde ${dm(j.desde)}` : ''}: em ${pl(j.partidas, 'partida', 'partidas')} alguém estava na mesa e deixou o tempo acabar. O robô assumiu a cadeira ${pl(j.trocas, 'vez', 'vezes')}. ${j.escapou ? `${pl(j.escapou, 'derrota não contou', 'derrotas não contaram')} por isso.` : 'Nenhuma derrota deixou de contar por isso.'} Queda de internet não entra.` : 'Ainda sem dados: a contagem começou em 24/12.';
+    $('#dnParadosL').innerHTML = (j.lista || []).length ? j.lista.map(x => `<li><span class="dn-jog-t"><b>${esc(x.nome || 'Sem apelido')}</b><small>${x.escapou ? `<strong>${pl(x.escapou, 'derrota não contou', 'derrotas não contaram')}</strong> · ` : ''}${esc([`${pl(x.partidas, 'partida', 'partidas')}${x.jogou ? ` de ${x.jogou}` : ''}`, `o robô jogou ${pl(x.jogadas, 'vez', 'vezes')}`, x.trocas ? `perdeu a cadeira ${pl(x.trocas, 'vez', 'vezes')}` : '', `última em ${dm(x.ultimo)}`].filter(Boolean).join(' · '))}</small></span></li>`).join('') : (j.aparelhos ? '<li class="dn-jog-vazio">Ninguém repetiu nos últimos 7 dias.</li>' : '');
+  } catch (e) { $('#dnParadosR').textContent = 'Não deu para carregar agora.'; }
+}
 async function dnBurlasCarregar() {
   const box = $('#dnBurlas'); if (!box) return;
   box.hidden = !CONFIG.api || !souAdmin(); if (box.hidden) return;
@@ -12467,7 +12486,7 @@ document.addEventListener('click', async e => {
   } catch (er) { toast('Não deu agora. Tente de novo.'); }
   dnBurlasCarregar(); if (typeof dnAplCarregar === 'function') dnAplCarregar(); if (typeof dnTmCarregar === 'function') dnTmCarregar();
 });
-renderDono = function () { renderDonoBase(); dnPagCarregar(); try { dnAssinCarregar(); } catch (e) {} dnApoiadoresCarregar(); dnBurlasCarregar(); dnQuartaCarregar(); dnRelCarregar(); dnTreinoCarregar(); dnRedeCarregar(); };
+renderDono = function () { renderDonoBase(); dnPagCarregar(); try { dnAssinCarregar(); } catch (e) {} dnApoiadoresCarregar(); dnBurlasCarregar(); dnParadosCarregar(); dnQuartaCarregar(); dnRelCarregar(); dnTreinoCarregar(); dnRedeCarregar(); };
 // 17/11 (pedido do dono): dar presente a um jogador (busca pelo apelido; dois toques para confirmar)
 const DN_PR = { t: null, lista: [], agora: 0 };
 const PR_ROT = { hoje: 'Sem limite hoje', d7: '7 dias', d30: '30 dias', d365: '1 ano', vitalicio: 'Para sempre' };
@@ -15441,7 +15460,7 @@ function avisarTroca(m, antes) {
     // 09/12 (auditoria: "o parceiro mudou sem nenhuma mensagem"): na mesa, o aviso vai para o topo (como o do tempo) e diz quando é o parceiro
     const parc = m.cad[(m.minha + 2) % 4], ehParc = !!(parc && t.entraram.includes(parc.nome));
     const av = tx => { if (screen === 'game' && mode === 'on') misChip(`🔄 ${ehParc ? '<b>Novo parceiro:</b> ' : ''}${esc(tx)}`, '', 8000); else toast(tx); };
-    if (t.robo) av(`${juntar(t.sairam)} ${t.motivo === 'conexao' ? 'ficou sem conexão' : t.motivo === 'tempo' ? 'ficou 3 vezes seguidas sem jogar' : 'saiu da mesa'}. ${juntar(t.entraram)}, robô da turma do bairro, entrou no lugar.`);   // 24/11: tempo
+    if (t.robo) av(`${juntar(t.sairam)} ${t.motivo === 'conexao' ? 'ficou sem conexão' : t.motivo === 'tempo' ? 'ficou 2 vezes seguidas sem jogar' : 'saiu da mesa'}. ${juntar(t.entraram)}, robô da turma do bairro, entrou no lugar.`);   // 24/11: tempo
     else if (t.volta) av(`${juntar(t.entraram)} voltou para a mesa no lugar de ${juntar(t.sairam)}.`);
     else av(t.ficam.length ? `${juntar(t.entraram)} ${n > 1 ? 'entraram' : 'entrou'}. Quem come jaraqui não sai mais daqui!` : `${juntar(t.entraram)} entrou no lugar de ${juntar(t.sairam)}.`);
   }
@@ -20280,7 +20299,7 @@ try { $('#cpaRnk').addEventListener('click', () => abrirCampea('ranking')); } ca
 const DN_GRUPOS = [
   ['Relatório do dia', ['dnRel'], true],   // 13/11: os números de ontem, os destaques e o parcial de hoje
   ['Precisa de você', ['dnNpsVer', 'dnMsgs', 'dnPapo', 'dnFotos', 'dnRobo'], true],   // 09/12: a satisfação (NPS) com as respostas novas para tratar
-  ['Jogadores', ['dnNoApp', 'dnRede', 'dnNatal', 'dnFilas', 'dnRitmo', 'dnJog', 'dnPresente'], true],   // 18/11: quem joga e quem sumiu   // 17/11: presentes
+  ['Jogadores', ['dnNoApp', 'dnRede', 'dnNatal', 'dnFilas', 'dnRitmo', 'dnParados', 'dnJog', 'dnPresente'], true],   // 18/11: quem joga e quem sumiu   // 17/11: presentes
   ['Números do jogo', ['dnNum', 'dnQuarta', 'dnTreino'], true],
   ['Crescimento e conversão', ['dnCresc'], true],   // 17/11 (pedido do dono): conversão x novos, curvas de subida e queda   // 13/11: robô que treina toda noite   // 12/11: Quarta dos Amigos e convites   // 03/11: jogadores desde o início, partidas, horários e picos
   ['Dinheiro', ['dnPag', 'dnAssin', 'dnApoiadores', 'dnBurlas', 'dnPatroCard', 'dnAnuncieLink'], false],
@@ -20747,6 +20766,7 @@ function cartaApoiador(forcar) {
   // 03/11 (pedido do dono: ver tudo o que o sócio vê): o administrador com plano de sócio também recebe a carta (uma vez)
   if (!forcar && dl && dl.cortesia && !dl.total && !temPlano()) return;
   if (typeof menorDeIdade === 'function' && menorDeIdade()) return;
+  if (!forcar && natalAviso(true)) return;   // 24/12: no presente de Natal, primeiro o aviso de antes de acabar; a carta fica para a próxima vez
   store.set(CARTA_KEY, String(Date.now()));
   const p = planoLocal() || {}, cod = p.codigo ? codigoBonito(p.codigo) : null;
   const nome = profile && profile.name ? esc(profile.name) : '';
@@ -21753,7 +21773,7 @@ async function abrirCartao(k, base) {
 }
 function rdBloquear(c) {
   const n = esc(c.nome), ops = [['apelido', 'O apelido é ofensivo'], ['foto', 'A foto é imprópria'], ['jogo', 'Atrapalha a partida de propósito'], ['recado', 'Incomoda com recados ou pedidos']];
-  openSheet('cartao', `<p class="eyebrow">Cartão do jogador</p><h2 id="sheetTitle">Bloquear ${n}?</h2><p class="pr-lead">${n} não manda mais pedido, recado nem chamado para você, e não fica sabendo. Na mesa rápida vocês ainda podem cair juntos.</p>
+  openSheet('cartao', `<p class="eyebrow">Cartão do jogador</p><h2 id="sheetTitle">Bloquear ${n}?</h2><p class="pr-lead">${n} não manda mais pedido, recado nem chamado para você, e não fica sabendo. A partir da próxima mesa, vocês também não caem mais juntos na mesa rápida.</p>
     <div class="rd-op"><button type="button" data-m=""><span>Só bloquear</span></button></div>
     <p class="rd-k">Bloquear e denunciar</p><div class="rd-op">${ops.map(([m, t]) => `<button type="button" data-m="${m}"><span>${t}</span></button>`).join('')}</div>
     <button type="button" class="secondary" id="rdVolta" style="width:100%;margin-top:12px">Cancelar</button>`);
@@ -22210,7 +22230,7 @@ function pertencimentoNaHome() {
   // 2. evento ao vivo (ou que acabou de acabar). Quem chegou depois da novidade não vê a novidade
   if (tenta('evento', [() => { quartaConvite(); return !!sheetKind; }, () => chegouEm() < Date.parse('2026-12-21T04:00:00Z') && campeaNaHome(), sextaResumoNaHome, desafioConviteNaHome])) { dsConviteHoje = true; return; }
   // 23/12: ligar os avisos, depois da primeira partida (também para quem acabou de chegar)
-  if (tenta('direta', [() => avisosNaHome()])) return;
+  if (tenta('direta', [() => natalAviso(true), () => avisosNaHome()])) return;   // 24/12: quem está nos 7 dias do presente vê a pergunta do presente
   // 3. instalar  4. dicas
   if (JN.instalar && tenta('instalar', [() => { JN.instalar = false; perguntarInstalar(); return true; }])) return;
   if (tenta('dica', [() => { avisarConquistas(); return !!sheetKind; }, codigoNaHome, () => chegouEm() < Date.parse('2026-11-13T04:00:00Z') && pedrasNaHome(), fotoAvisoNaHome, dicaDoDia])) dsConviteHoje = true;
@@ -23260,7 +23280,7 @@ try { if ('ResizeObserver' in window && $('#boardWrap')) new ResizeObserver(en =
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && screen === 'game' && G) requestAnimationFrame(() => { try { renderBoard(); } catch (e) {} }); });
 
 // ---- Começo ----
-const APP_BUILD = '3.64.16-8016748b';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
+const APP_BUILD = '3.64.17-bd172176';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') saveGame(); });
 window.addEventListener('pagehide', saveGame);
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
@@ -27426,7 +27446,7 @@ function avisoPlanoEstado() {
 }
 function avisoPlanoTexto(e, ate) {
   const q = ate ? `Seu plano vale até ${dataBR(ate)}. ` : '';
-  return e === 'ligar' ? `${q}Ligue os avisos e a gente te avisa 3 dias antes de acabar e no dia em que acabar.`
+  return e === 'ligar' ? `${q}Ligue os avisos e a gente te avisa ${presenteNatal() ? 'um dia antes de acabar' : '3 dias antes de acabar e no dia em que acabar'}.`
     : e === 'bloqueado' ? `${q}As notificações estão bloqueadas neste aparelho. Para receber o aviso antes do plano acabar, libere em ${isIOS() ? `Ajustes do ${nomeIOS()} › Notificações › Dominó` : 'configurações do navegador › Notificações'}.`
     : `${q}No ${nomeIOS()}, o aviso antes do plano acabar só chega com o app na tela de início: toque em Compartilhar e depois em "Adicionar à Tela de Início".`;
 }
@@ -27634,7 +27654,7 @@ function natalFolha(k) {
       <p class="nx-boas">Feliz Natal e mesa cheia!</p>
       <button type="button" class="primary" id="nxOk">Jogar como sócio</button>
       ${c ? '<button type="button" class="secondary" id="nxPassar">Convidar amigos: eles também ganham</button><p class="note">Pode convidar depois: o convite fica no cartão do início e na aba Mais, até 25/12.</p>' : ''}`);
-    $('#nxOk').addEventListener('click', closeSheet);
+    $('#nxOk').addEventListener('click', () => { if (!natalAviso()) closeSheet(); });
     if ($('#nxPassar')) $('#nxPassar').addEventListener('click', () => natalFolha('passar'));
   } else if (k === 'embaixador' && c) {
     natalVisto('embaixador', true); track('natal-embaixador'); contaUso('natal-ver');
@@ -27678,6 +27698,33 @@ function natalFolha(k) {
     $('#nxUsar').addEventListener('click', usar);
     $('#nxIn').addEventListener('keydown', e => { if (e.key === 'Enter') usar(); });
   }
+}
+// 24/12 (dono): o presente acaba e quase ninguém tem os avisos ligados (11 de 77): sem eles, ninguém fica sabendo. Depois de "Jogar
+// como sócio", o jogo pergunta se quer ser avisado antes de acabar; quem já tinha ganhado vê uma vez, ao abrir. No iPhone fora da tela
+// de início, ensina a instalar. Dentro de outro app (Instagram) não pergunta: lá os avisos não funcionam
+function natalAviso(sozinha) {
+  const g = presenteNatal(); if (!g || g.ate <= Date.now() || dentroDeApp() || natalVisto('aviso')) return false;
+  const e = avisosJanEstado(); if (!e) return false;
+  natalVisto('aviso', true); store.set(AVJAN, JSON.stringify({ n: avisosJanLer().n + 1, em: Date.now() })); store.set(AVAUTO, '1');   // vale como a pergunta dos avisos desta semana
+  if (e === 'instalar') store.set(INSTVISTO, String(Date.now()));
+  if (sozinha) janelaAutoEm = Date.now();
+  contaUso('natal-aviso-ver');
+  natalAbrir(`<p class="eyebrow">Presente de Natal</p>
+    <h2 id="sheetTitle">Quer um aviso antes do presente acabar?</h2>
+    <p class="nx-tx">Seus 7 dias de sócio valem até <b>${natalDia(g.ate)}</b>. ${e === 'ligar' ? 'Com os avisos ligados, a gente te lembra um dia antes. Também avisa quando um amigo te chamar para a mesa.'
+      : `No ${nomeIOS()}, o aviso só chega com o jogo na tela de início. É rápido, e a gente mostra como.`}</p>
+    <button type="button" class="primary" id="nxAvSim">${e === 'ligar' ? 'Ligar avisos' : 'Ver como instalar'}</button>
+    <button type="button" class="secondary" id="nxAvNao">Agora não</button>
+    ${e === 'ligar' ? '<p class="note">O aparelho vai perguntar: toque em <b>Permitir</b>. Para desligar depois, é no seu Perfil.</p>' : ''}`);
+  $('#nxAvNao').addEventListener('click', () => { contaUso('natal-aviso-nao'); closeSheet(); });
+  $('#nxAvSim').addEventListener('click', async ev => {
+    if (e === 'instalar') { contaUso('natal-aviso-inst'); closeSheet(); abrirInstalar(true); return; }
+    ev.currentTarget.disabled = true; store.set(AVPED, String(Date.now()));
+    await ligarAvisos(true, true); closeSheet();
+    if (avisosLigados()) contaUso('natal-aviso-ligou');
+    toast(avisosLigados() ? 'Pronto. A gente te avisa um dia antes de acabar.' : Notification.permission === 'granted' ? 'Pronto. Os avisos ligam assim que a internet voltar.' : 'Sem problema. Se mudar de ideia, o seu Perfil mostra como ligar.');
+  });
+  return true;
 }
 function natalErro(d) {
   return d.erroConvite === 'nao-existe' ? 'Esse código não existe. Confira com quem te mandou.' : '';

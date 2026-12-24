@@ -6,7 +6,8 @@
 import { diaBR } from './planos.js';
 export const PASSOS_FUNIL = ['entrada', 'comecar', 'perfil', 'bv-aprender', 'bv-ja', 'bv-pulou', 'licao', 'treino', 'mao', 'mao-fim', 'partida-fim',
   // 24/12 (dono): quantos aparelhos veem e tocam na janela "Continue no navegador", na pergunta do Instagram e no convite do Natal
-  'dentro-ver', 'dentro-ir', 'dentro-nao', 'dentro-levou', 'insta-ver', 'insta-ir', 'insta-ja', 'natal-ver', 'natal-convidar', 'natal-copiar'];
+  'dentro-ver', 'dentro-ir', 'dentro-nao', 'dentro-levou', 'insta-ver', 'insta-ir', 'insta-ja', 'natal-ver', 'natal-convidar', 'natal-copiar',
+  'natal-aviso-ver', 'natal-aviso-ligou', 'natal-aviso-inst', 'natal-aviso-nao'];
 const MODOS = ['navegador', 'app', 'dentro'];
 // POST /funil {passo, modo} (o app manda pelo sendBeacon, como texto)
 export async function anotarFunil(req, env, origin, h) {

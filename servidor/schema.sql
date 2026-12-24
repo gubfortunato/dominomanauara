@@ -304,6 +304,11 @@ CREATE TABLE IF NOT EXISTS socio_marcas (
   em INTEGER NOT NULL,
   PRIMARY KEY (codigo, marca)
 );
+-- 24/12 (dono): quem deixa o tempo acabar estando na mesa (o robô joga por ele), por dia e aparelho, só para o administrador. 30 dias.
+-- partidas: em quantas isso aconteceu; jogadas: quantas o robô fez; trocas: vezes que o robô assumiu a cadeira; escapou: derrotas que
+-- não contaram porque o robô jogou demais por ela (todas com a pessoa conectada). Queda de internet não entra; menor de 18 também não
+CREATE TABLE IF NOT EXISTS parados (dia TEXT NOT NULL, aparelho TEXT NOT NULL, partidas INTEGER NOT NULL DEFAULT 0, jogadas INTEGER NOT NULL DEFAULT 0,
+  trocas INTEGER NOT NULL DEFAULT 0, escapou INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (dia, aparelho));
 -- 10/11: partidas abandonadas no dia por aparelho (a 3ª deixa 15 min sem mesa rápida), guardadas por 2 dias
 CREATE TABLE IF NOT EXISTS abandonos (
   dia TEXT NOT NULL,
@@ -465,6 +470,7 @@ CREATE TABLE IF NOT EXISTS rede_chamados (id INTEGER PRIMARY KEY AUTOINCREMENT, 
 CREATE INDEX IF NOT EXISTS rede_chamados_para ON rede_chamados (para, estado, em);
 CREATE INDEX IF NOT EXISTS rede_chamados_de ON rede_chamados (de, em);
 CREATE TABLE IF NOT EXISTS rede_bloq (de TEXT NOT NULL, para TEXT NOT NULL, em INTEGER NOT NULL, PRIMARY KEY (de, para));
+CREATE INDEX IF NOT EXISTS rede_bloq_para ON rede_bloq (para);   -- 24/12: quem não pode cair na mesma mesa rápida
 CREATE TABLE IF NOT EXISTS rede_off (aparelho TEXT PRIMARY KEY, em INTEGER NOT NULL);
 
 -- 23/12 (dono: "ver essas amizades se formando"): quantas vezes cada coisa da rede aconteceu no dia. Só a conta, sem quem. As linhas de

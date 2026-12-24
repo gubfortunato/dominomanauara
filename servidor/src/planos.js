@@ -186,6 +186,17 @@ export async function limiteHerdado(env, rede, tipo, aparelho, nome) {
   if (await limiteDoApelido(env, tipo, aparelho, nome)) { await anotarBurla(env, tipo, 'apelido', aparelho, nome); return true; }
   return false;
 }
+// GET /dono/parados (24/12, dono): quem deixou o tempo acabar estando na mesa, nos últimos 7 dias. Só aparece quem repete
+export async function donoParados(req, env, origin, h) {
+  if (!(await h.ehDono(req, env))) return h.json({ erro: 'nao-autorizado' }, 401, origin);
+  const desde = diaBR(Date.now() - 6 * DIA), tudo = async (q, ...a) => { try { const { results } = await env.DB.prepare(q).bind(...a).all(); return results || []; } catch (e) { return []; } };
+  const t = (await tudo('SELECT COUNT(DISTINCT aparelho) AS aparelhos, SUM(partidas) AS partidas, SUM(trocas) AS trocas, SUM(escapou) AS escapou, MIN(dia) AS desde FROM parados WHERE dia >= ?', desde))[0] || {};
+  const l = await tudo(`SELECT (SELECT nome FROM jogadores_nome j WHERE j.aparelho = p.aparelho) AS nome, SUM(p.partidas) AS partidas, SUM(p.jogadas) AS jogadas, SUM(p.trocas) AS trocas, SUM(p.escapou) AS escapou, MAX(p.dia) AS ultimo,
+      (SELECT SUM(d.n) FROM partidas_dia d WHERE d.aparelho = p.aparelho AND d.dia >= ?1) AS jogou
+    FROM parados p WHERE p.dia >= ?1 GROUP BY p.aparelho HAVING SUM(p.escapou) > 0 OR SUM(p.trocas) >= 2 OR SUM(p.partidas) >= 4
+    ORDER BY SUM(p.escapou) DESC, SUM(p.trocas) DESC, SUM(p.partidas) DESC LIMIT 40`, desde);
+  return h.json({ desde: t.desde || null, aparelhos: t.aparelhos || 0, partidas: t.partidas || 0, trocas: t.trocas || 0, escapou: t.escapou || 0, lista: l }, 200, origin);
+}
 // GET /dono/burlas: os limites herdados de hoje e de ontem, e os aparelhos novos de hoje com o apelido de quem bateu o
 // limite e que ainda assim jogaram (apelido comum, ou chegaram antes desta regra). Só para o administrador.
 export async function donoBurlas(req, env, origin, h, vigiados) {

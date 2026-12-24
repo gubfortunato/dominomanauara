@@ -26,6 +26,13 @@ const nomeSeguro = n => { const s = String(n || '').replace(/[\u0000-\u001f<>]/g
 const menorDe = async (env, ap) => !!(await um(env, 'SELECT 1 AS x FROM jogadores_nome WHERE aparelho = ?1 AND menor = 1 UNION SELECT 1 FROM presenca WHERE aparelho = ?1 AND menor = 1 LIMIT 1', ap));
 const desligou = async (env, ap) => !!(await um(env, 'SELECT 1 AS x FROM rede_off WHERE aparelho = ?', ap));
 const barrados = async (env, x, y) => !!(await um(env, 'SELECT 1 AS x FROM rede_bloq WHERE (de = ?1 AND para = ?2) OR (de = ?2 AND para = ?1) LIMIT 1', x, y));
+// 24/12 (dono): quem não pode cair na mesma mesa rápida que esta pessoa (ou que a dupla dela): quem ela bloqueou e quem a bloqueou.
+// Se o banco falhar, segue sem a lista: a pessoa joga do mesmo jeito
+export async function naoJuntos(env, ids) {
+  const l = [...new Set((ids || []).map(x => String(x || '')).filter(Boolean))].slice(0, 2), out = new Set();
+  for (const ap of l) for (const r of await todos(env, 'SELECT para AS x FROM rede_bloq WHERE de = ?1 UNION SELECT de FROM rede_bloq WHERE para = ?1 LIMIT 300', ap)) out.add(r.x);
+  return [...out];
+}
 const saoAmigos = async (env, x, y) => { const [a, b] = par(x, y); return !!(await um(env, 'SELECT 1 AS x FROM rede_amigos WHERE a = ? AND b = ?', a, b)); };
 
 // 23/12 (dono): a conta do dia, para o administrador ver se a rede funciona. Nunca atrapalha o que a pessoa fez

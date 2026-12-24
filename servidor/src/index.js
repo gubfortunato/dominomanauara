@@ -21,7 +21,7 @@ import * as rede from './rede.js';   // 23/12: amigos, cartão do jogador e cham
 import * as duelos from './duelos.js';   // 25/11: Duelo entre sócios
 import { bloqueado, bloqueioPorBurla, donoJogadores, donoBloquear, donoDesbloquear, limparVistos, apelidoBarrado, donoApelido, exigeApp, appAberto, anotarRitmo, donoRobos, pegaPeloApelido, donoApelidos } from './bloqueio.js';
 import { donoPapo, donoPapoApagar } from './papo.js';
-import { limitesValem, limitesAgora, happyHour, temPlano, usoDoDia, somarUso, LIMITE, tipoRapida, limiteRapida, marcaRede, aparelhoDesde, limiteHerdado, limiteDoIrmao, donoBurlas, bonusConfig, salRede } from './planos.js';
+import { limitesValem, limitesAgora, happyHour, temPlano, usoDoDia, somarUso, LIMITE, tipoRapida, limiteRapida, marcaRede, aparelhoDesde, limiteHerdado, limiteDoIrmao, donoBurlas, donoParados, bonusConfig, salRede } from './planos.js';
 import { limitePessoa, donoVigiaTirar, donoVigiaVoltar, vigiados } from './pessoa.js';
 import { donoQuarta, quartaPlacar } from './quarta.js';   // 12/11: Quarta dos Amigos (13/11: e as Duplas da Quarta)
 import { anotarSuporte, suporteDoAparelho, suporteLido, donoResponder, juntarSuporte } from './suporte.js';   // 12/11: conversa com o suporte
@@ -246,8 +246,9 @@ async function mesaRapida(req, env, origin) {
     if (!uso[tr] && await limiteHerdado(env, rede, tr, b && b.id, b && b.nome)) return json({ erro: 'limite-rapida', limite: lr }, 403, origin);   // 10/11: rede ou apelido
     if (await limiteDoIrmao(env, tr, b && b.id, b && b.nome)) return json({ erro: 'limite-rapida', limite: lr }, 403, origin);   // 10/11 (desligado): outro aparelho com o mesmo apelido
   } else if (b && b.id) await aparelhoDesde(env, b.id);
+  const evita = await rede.naoJuntos(env, [b.id, duplaCom]);   // 24/12 (dono): quem bloqueou (ou foi bloqueado) não cai na mesma mesa
   const res = await env.MESA.get(env.MESA.idFromName('fila')).fetch('https://mesa/fila', { method: 'POST',
-    body: JSON.stringify({ id: b.id, nome: b.nome, av: b.av, bairro: b.bairro, nv: b.nv, agora: b && b.agora ? 1 : undefined, nova: b && b.nova ? 1 : undefined,
+    body: JSON.stringify({ evita: evita.length ? evita : undefined, id: b.id, nome: b.nome, av: b.av, bairro: b.bairro, nv: b.nv, agora: b && b.agora ? 1 : undefined, nova: b && b.nova ? 1 : undefined,
       duplaCom: duplaCom || undefined, duplaPess: duplaPess || undefined, dupla: /^\d{5}$/.test(String((b && b.dupla) || '')) ? String(b.dupla) : undefined }) });   // 25/11: jogar agora; 01/12: mesa nova; 08/12: dupla
   const j = await res.json().catch(() => ({}));
   if (duplaCom && /^\d{5}$/.test(String(j.codigo || ''))) {   // 08/12: a sala avisa o parceiro
@@ -466,6 +467,7 @@ async function faxinaPrivacidade(env) {
   await q('DELETE FROM vigia_tentativas WHERE em < ?', agora - 30 * DIA);
   await q('DELETE FROM campeoes WHERE em < ?', agora - 400 * DIA);   // 24/11: Hall da Fama, 13 meses
   await q('DELETE FROM turma_pedidos WHERE em < ?', agora - 30 * DIA);   // 25/11: pedidos para entrar numa Turma, 30 dias
+  await q('DELETE FROM parados WHERE dia < ?', new Date(agora - 30 * DIA - 4 * 3600000).toISOString().slice(0, 10));   // 24/12: quem deixa o tempo acabar, 30 dias
   await q('DELETE FROM duelos WHERE em < ?', agora - 30 * DIA);   // 25/11: os desafios do Duelo entre sócios, 30 dias (o placar fica)
   await q('DELETE FROM progresso WHERE atualizado < ? AND aparelho NOT IN (SELECT aparelho FROM planos)', agora - 400 * DIA); await q('DELETE FROM progresso_codigos WHERE em < ? AND aparelho NOT IN (SELECT aparelho FROM progresso)', agora - 400 * DIA);   // 22/12: quem não é sócio, 13 meses sem jogar
   await q('DELETE FROM turma_fora WHERE em < ?', agora - 400 * DIA);   // 25/11: quem foi tirado de uma Turma, 13 meses
@@ -884,6 +886,7 @@ export default {
       if (url.pathname === '/dono/crescimento' && req.method === 'GET') return await donoCrescimento(req, env, origin, H, url);   // 17/11: conversão e curvas
       if (url.pathname === '/dono/ritmo' && req.method === 'GET') return await donoRitmo(req, env, origin, H);   // 18/11: quem joga e quem sumiu
       if (url.pathname === '/dono/rede' && req.method === 'GET') return await rede.donoRede(req, env, origin, H);   // 23/12: as amizades e os chamados
+      if (url.pathname === '/dono/parados' && req.method === 'GET') return await donoParados(req, env, origin, H);   // 24/12: quem deixa o robô jogar
       if (url.pathname === '/dono/burlas' && req.method === 'GET') return await donoBurlas(req, env, origin, H, vigiados);   // 10/11: possíveis burlas dos limites (12/11: e os apelidos em vigia)
       if (url.pathname === '/dono/quarta' && req.method === 'GET') return await donoQuarta(req, env, origin, H);   // 12/11: Quarta dos Amigos e convites
       if (url.pathname === '/dono/vigia/tirar' && req.method === 'POST') return await donoVigiaTirar(req, env, origin, H);   // 12/11: o dono tira da vigia (e desfaz o bloqueio automático)

@@ -10,7 +10,7 @@ import { fotoPublica } from './fotos.js';
 import { pontuar, nomeDaTurma, apelido as apelidoNaTurma, edicao, campeaDesafioAte, avisarConfronto } from './turmas.js';
 import { somarVivo } from './vivo.js';
 import { somarRanking, reiDaSemana, anotarAbandono, campeaoDoMes } from './ranking.js';
-import { anotarEncontros } from './rede.js';   // 23/12: quem jogou com quem
+import { anotarEncontros, naoJuntos } from './rede.js';   // 23/12: quem jogou com quem
 import { chaveHall } from './chaves.js';
 import { anotarDuelo } from './duelos.js';   // 25/11: o placar do Duelo entre sócios
 import { bloqueado, bloqueioPorBurla, visto, apelidoBarrado, exigeApp, appAberto, anotarRitmo, RAPIDA_MS, pegaPeloApelido } from './bloqueio.js';
@@ -69,7 +69,7 @@ const FILA = { mesas: 20, idade: 60 * 60 * 1000 };   // mesas rápidas lembradas
 // 28/10: quadro das mesas na fila: vale 30 min sem notícia, some depois de 3 h, até 80 mesas; a mesa repete a cada 5 min jogando
 const QUADRO = { validade: 30 * 60000, guarda: 3 * 3600000, max: 80, renova: 5 * 60000 };
 const SILENCIO = 50000;
-const TEMPO_SEGUIDOS = 3;   // 24/11 (sugestão de jogadores, aprovada pelo dono): 3 vezes seguidas sem jogar e um robô da turma assume a cadeira
+const TEMPO_SEGUIDOS = 2;   // 24/11 (sugestão de jogadores, aprovada pelo dono): vezes seguidas sem jogar para um robô da turma assumir a cadeira. 24/12 (dono): 2 (eram 3)
 const CINCO_MS = 20000;   // 09/12 (regra das carroças): quem tirou 5 carroças tem 20 s para escolher; sem escolha, mistura de novo
 // 16/12 (jogador: "joguei fazendo branco pro parceiro, depois o jogo mudou minha pedra pra 3 dizendo que demorei"): o relógio do
 // celular chega atrasado (o tempo da internet na ida do aviso) e a jogada também leva um tempo para chegar; quem jogava no último
@@ -257,6 +257,12 @@ export class Mesa {
     const m = this.m; if (!m || !id) return false;
     return m.cad.some(c => c && (c.id === id || c.lugarDe === id)) || (m.fila || []).some(c => c.id === id) || this.chegandoDe(id) >= 0;   // 25/11: e quem espera a próxima mão
   }
+  // 24/12 (dono): quem bloqueia não cai mais na mesma mesa rápida com a pessoa. l = os códigos de quem não pode estar junto
+  temAlguemDe(l) {
+    const m = this.m; if (!m || !Array.isArray(l) || !l.length) return false;
+    const s = new Set(l), aqui = m.cad.filter(Boolean).map(c => c.bot ? c.lugarDe : c.saiu ? null : c.id).concat(Object.values(m.chegando || {}).map(c => c && c.id), m.guarda ? [m.guarda.id] : []);
+    return aqui.some(x => x && s.has(x));
+  }
   // 25/11: quem chegou no meio da mão e espera a próxima para sentar (a cadeira continua com o robô até lá)
   chegandoDe(id) { const c = this.m && this.m.chegando; if (!c || !id) return -1; const k = Object.keys(c).find(x => c[x] && c[x].id === id); return k == null ? -1 : Number(k); }
   reservada(k) { return !!(this.m && this.m.chegando && this.m.chegando[k]); }
@@ -318,11 +324,13 @@ export class Mesa {
     // 28/10: pelo quadro, pula a mesa que acabou ou que não serve agora (a não ser que a pessoa já esteja nela)
     const q = await this.quadro(), acabaram = this.acabaram || new Set();
     l = l.filter(x => !acabaram.has(x.codigo));
+    const evita = new Set(Array.isArray(b.evita) ? b.evita : []);   // 24/12
     const naoServe = (x, so) => {
       const e = q.get(x.codigo), j = e && e.resumo;
       if (!j || agora - e.t >= QUADRO.validade || (Array.isArray(j.ids) && j.ids.includes(String(b.id || '')))) return false;
       // 09/12 (auditoria; aprovado pelo dono): partida já rolando, só se ainda estiver na 1ª mão (quem chega joga a partida inteira);
       // depois disso, a fila procura outra mesa ou abre uma nova
+      if (evita.size && Array.isArray(j.ids) && j.ids.some(i => evita.has(i))) return true;
       return j.fase !== so || !j.publica || !(so === 'espera' ? j.vagaEspera : j.vagaJogo) || (so === 'jogo' && !j.mao1);
     };
     // 17/11 (pedido do dono: "o Desafio está meio devagar"): com o Desafio valendo, quem é de Turma vai primeiro para uma
@@ -348,7 +356,7 @@ export class Mesa {
     }
     // 21/12: na Quinta, a dupla de amigos senta do outro lado de quem já está esperando (ou na 1ª mão contra a turma do bairro)
     if (b.duplaCom && Array.isArray(b.duplaPess) && quintaValendo(this.env)) {
-      const par = await this.acharPar({ pess: b.duplaPess });
+      const par = await this.acharPar({ pess: b.duplaPess, evita: b.evita });
       if (par.codigo) return fim(par.codigo, false);
     }
     const fases = b.nova ? [] : ['espera', 'jogo'], cands = [];
@@ -388,7 +396,7 @@ export class Mesa {
     l.sort((a, c) => c.resumo.dl - a.resumo.dl || (c.resumo.humanos || 0) - (a.resumo.humanos || 0) || c.t - a.t);
     for (const x of l.slice(0, 8)) {
       try {
-        const r = await this.env.MESA.get(this.env.MESA.idFromName(x.codigo)).fetch('https://mesa/reservar-par', { method: 'POST', body: JSON.stringify({ pess: b.pess, soDupla: b.soDupla ? 1 : undefined }) });
+        const r = await this.env.MESA.get(this.env.MESA.idFromName(x.codigo)).fetch('https://mesa/reservar-par', { method: 'POST', body: JSON.stringify({ pess: b.pess, evita: b.evita, soDupla: b.soDupla ? 1 : undefined }) });
         if (r.status === 200) return { codigo: x.codigo };
       } catch (e) {}
     }
@@ -510,7 +518,7 @@ export class Mesa {
     if (m.fase !== 'espera' && !(m.fase === 'jogo' && this.primeiraMao())) return nao(409);
     const pess = (Array.isArray(b && b.pess) ? b.pess : []).map(x => this.pessoa(x));
     if (pess.length !== 2 || pess.some(x => !x || x.menor) || pess[0].id === pess[1].id) return nao(400);
-    if (m.cad.some(c => c && pess.some(x => x.id === c.id))) return nao(409);
+    if (m.cad.some(c => c && pess.some(x => x.id === c.id)) || this.temAlguemDe(b.evita)) return nao(409);
     const w = [1, 0].find(w => this.ladoLivre(w) && [1 - w, 3 - w].filter(k => this.ehGente(k)).length >= (b.soDupla ? 2 : 1));
     if (w == null || (m.fase === 'espera' && !this.vagaDeDupla())) return nao(409);
     const sairam = [];
@@ -531,7 +539,7 @@ export class Mesa {
     if (w == null || !this.ladoLivre(1 - w) || !m.cad[1 - w] || !m.cad[3 - w]) return false;
     const pess = [m.cad[w], m.cad[w + 2]].map(c => this.pq(c)), ids = pess.map(x => x.id);
     this.indo = Date.now(); let cod = null;
-    try { const r = await this.env.MESA.get(this.env.MESA.idFromName('fila')).fetch('https://mesa/fila/juntar', { method: 'POST', body: JSON.stringify({ codigo: m.codigo, pess, soDupla: 1 }) }); cod = (await r.json()).codigo; } catch (e) {}
+    try { const evita = await naoJuntos(this.env, ids), r = await this.env.MESA.get(this.env.MESA.idFromName('fila')).fetch('https://mesa/fila/juntar', { method: 'POST', body: JSON.stringify({ codigo: m.codigo, pess, evita: evita.length ? evita : undefined, soDupla: 1 }) }); cod = (await r.json()).codigo; } catch (e) {}
     this.indo = 0;
     if (!/^\d{5}$/.test(String(cod || '')) || this.m !== m) return false;
     for (const ws of this.ctx.getWebSockets()) {
@@ -628,6 +636,7 @@ export class Mesa {
     if (!quem) return Response.json({ erro: 'dados' }, { status: 400 });
     if (await bloqueado(this.env, quem.id)) return Response.json({ erro: 'bloqueado' }, { status: 403 });
     if (await apelidoBarrado(this.env, quem.id, quem.nome)) return Response.json({ erro: 'apelido' }, { status: 403 });   // 3.41
+    if (this.temAlguemDe(b.evita) && !this.jaNaMesa(quem.id)) return Response.json({ erro: 'cheia' }, { status: 409 });   // 24/12: a fila procura outra
     let p = m.cad.findIndex(c => c && c.id === quem.id);
     // 08/12: dupla na mesa rápida: o parceiro senta na cadeira guardada para ele (na frente de quem chamou)
     const gd = m.guarda && m.guarda.id === quem.id && String(b.dupla || '') === m.codigo ? m.guarda : null;
@@ -838,6 +847,8 @@ export class Mesa {
       if (!jaEstava && !this.mesaDesafio() && !livre && !(quem.uso[tipo] || 0) && await limiteHerdado(this.env, att.rede, tipo, quem.id, quem.nome)) return this.recusar(ws, pubLim ? 'limite-rapida' : 'limite');   // 10/11: rede ou apelido
       if (!jaEstava && !this.mesaDesafio() && !livre && await limiteDoIrmao(this.env, tipo, quem.id, quem.nome)) return this.recusar(ws, pubLim ? 'limite-rapida' : 'limite');   // 10/11 (desligado): outro aparelho com o mesmo apelido
     } else if (!jaEstava) await aparelhoDesde(this.env, quem.id);
+    // 24/12 (dono): quem bloqueou (ou foi bloqueado por) alguém desta mesa rápida não senta. A resposta é neutra: ninguém descobre o bloqueio
+    if (m.publica && !att.so && !jaEstava && !this.jaNaMesa(quem.id) && m.cad.some(c => c && (!c.bot || c.lugarDe)) && this.temAlguemDe(await naoJuntos(this.env, [quem.id]))) return this.recusar(ws, 'cheia', { outra: 1 });
     quem.rede = att.rede || null;
     // 24/11 (dono, print do papo: "tava jogando em duas mesas"): uma mesa por vez. Quem já tem a cadeira aqui volta sempre;
     // quem chega (ou volta para a cadeira guardada pelo robô) e está sentado e conectado em outra mesa, não senta
@@ -1393,7 +1404,7 @@ export class Mesa {
     }
     return -1;
   }
-  // o tempo acabou 3 vezes seguidas (conectado): W.O.
+  // o tempo acabou TEMPO_SEGUIDOS vezes seguidas (conectado): W.O.
   quintaSeguidos(p) {
     const m = this.m, c = m.cad[p]; if (!c || c.bot || !c.id || !this.conectado(p)) return false;
     const s = m.seguidos || (m.seguidos = [0, 0, 0, 0]); s[p] = (s[p] || 0) + 1;
@@ -1633,6 +1644,7 @@ export class Mesa {
     const id = c.id;
     if (!this.substituir(p, 'tempo')) return;
     s[p] = 0; this.contarTempo('troca');   // 03/12
+    (m.tTroca || (m.tTroca = [0, 0, 0, 0]))[p]++;   // 24/12
     for (const ws of this.ctx.getWebSockets()) {
       const a = ws.deserializeAttachment() || {};
       if (a.id === id) { this.enviar(ws, { t: 'tempo', n: TEMPO_SEGUIDOS }); try { ws.close(4005, 'tempo'); } catch (e) {} }
@@ -2020,7 +2032,7 @@ export class Mesa {
     return m.pensa.ms;
   }
   // 03/12 (dono: reavaliar os 20 s): quantas vezes o tempo acabou e o robô jogou por alguém, por dia, sem quem nem a mesa.
-  // esgotou: estava conectado; sem_conexao: caiu (10 s); troca: 3 vezes seguidas e o robô assumiu a cadeira
+  // esgotou: estava conectado; sem_conexao: caiu (10 s); troca: TEMPO_SEGUIDOS vezes seguidas e o robô assumiu a cadeira
   contarTempo(k) { const m = this.m; if (!m) return; m.tz = m.tz || {}; m.tz[k] = (m.tz[k] || 0) + 1; }
   async gravarTempos() {
     const m = this.m, tz = m && m.tz; if (!tz) return; delete m.tz;
@@ -2094,6 +2106,7 @@ export class Mesa {
       // duas, até TEMPO_TOLERADO vezes na partida ela segue valendo; antes, uma queda só já fazia a partida não contar
       const t = m.tempos || (m.tempos = [0, 0, 0, 0]);
       t[p] = (t[p] || 0) + 1;
+      if (this.conectado(p)) (m.tEsg || (m.tEsg = [0, 0, 0, 0]))[p]++;   // 24/12: estava na mesa (não caiu)
       const soMao = t[p] <= TEMPO_TOLERADO;
       this.marcarRobo(p, soMao);
       applyMove(G, p, this.jogadaDaVez(G, p));   // 11/12: a pedra que a pessoa levantou, se levantou
@@ -2176,13 +2189,26 @@ export class Mesa {
   }
   // Ranking (3.29): quem estava em cada cadeira quando a partida começou (só conta quem jogou a partida inteira)
   inicioDePartida() {
-    const m = this.m; delete m.cotaFim; delete m.evFim; m.naPartida = m.cad.map(c => c && !c.bot && c.id ? c.id : null); m.sxG = [0, 0, 0, 0]; m.sxC = [0, 0, 0, 0];   // 13/11 (17/11: carroças)
+    const m = this.m; delete m.tEsg; delete m.tTroca; delete m.cotaFim; delete m.evFim; m.naPartida = m.cad.map(c => c && !c.bot && c.id ? c.id : null); m.sxG = [0, 0, 0, 0]; m.sxC = [0, 0, 0, 0];   // 13/11 (17/11: carroças)
     m.naPartidaInfo = m.cad.map(c => c && !c.bot && c.id ? { nome: c.nome, av: c.av || null, nv: c.nv || 1, menor: !!c.menor } : null);   // 10/11: para quem abandonar
+  }
+  // 24/12 (dono): "jogadores param de jogar somente para o robô jogar por eles?" Só mede, para o administrador ver quem repete: nada muda
+  // no ranking nem na partida
+  async anotarParados(vencedor) {
+    const m = this.m, st = [], dia = diaBR(Date.now()); if (!m.naPartida || (!m.tEsg && !m.tTroca)) return;
+    m.naPartida.forEach((id, p) => {
+      const i = (m.naPartidaInfo || [])[p], jog = (m.tEsg || [])[p] || 0, troca = (m.tTroca || [])[p] || 0, c = m.cad[p];
+      if (!id || !i || i.menor || (!jog && !troca)) return;
+      const escapou = c && !c.bot && !c.saiu && c.id === id && p % 2 !== vencedor && !!(m.robo && m.robo.partida[p]) && jog > TEMPO_TOLERADO ? 1 : 0;
+      st.push(this.env.DB.prepare('INSERT INTO parados (dia, aparelho, partidas, jogadas, trocas, escapou) VALUES (?, ?, 1, ?, ?, ?) ON CONFLICT (dia, aparelho) DO UPDATE SET partidas = partidas + 1, jogadas = jogadas + excluded.jogadas, trocas = trocas + excluded.trocas, escapou = escapou + excluded.escapou').bind(dia, id, jog, troca, escapou));
+    });
+    if (st.length) await this.env.DB.batch(st);
   }
   async contarRanking() {
     const m = this.m, G = m.G, r = G && G.result;
     if (!G || G.phase !== 'handEnd' || !r || r.matchWinner == null || r.ranking) return;
     r.ranking = true;
+    try { await this.anotarParados(r.matchWinner); } catch (e) {}   // 24/12
     if ((G.alvo || 200) < 200 && !G.intervalo) return;   // 18/11: partida até 100 ou 150 não conta (ranking, placares da semana, abandono). 01/12: a partida do intervalo conta
     const quem = quemContaNoRanking(m, r.matchWinner);
     if (quem.length) { try { await somarRanking(this.env, quem); } catch (e) {} }
@@ -2219,6 +2245,7 @@ export class Mesa {
     if (m.naPartidaInfo) m.naPartidaInfo[p] = { nome: quem.nome, av: quem.av || null, nv: quem.nv || 1, menor: !!quem.menor };
     if (m.robo) m.robo.partida[p] = false;
     if (m.tempos) m.tempos[p] = 0;
+    if (m.tEsg) m.tEsg[p] = 0; if (m.tTroca) m.tTroca[p] = 0;   // 24/12
   }
   sentarChegando(nova, forca) {
     const m = this.m, ch = m && m.chegando; if (!ch || !m.G) return;
