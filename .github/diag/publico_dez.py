@@ -30,22 +30,9 @@ try:
         if len(g) == 4 and ((g[0] and g[2]) or (g[1] and g[3])): d['com_dupla'] += 1
     add('mesas jogando agora', [{'tipo': k, **v} for k, v in r.items()] + [{'status': st, 'chaves': list(j.keys())[:8] if isinstance(j, dict) else 'lista'}])
 except Exception as e: add('mesas jogando agora', [{'erro': repr(e)[:200], 'st': st}])
-import os
-K = os.environ.get('ASAAS_API_KEY', ''); AS = 'https://api-sandbox.asaas.com/v3' if '_hmlg_' in K else 'https://api.asaas.com/v3'
-def aget(u):   # so GET
-    try:
-        r = urllib.request.urlopen(urllib.request.Request(AS + u, headers={'access_token': K, 'User-Agent': 'dominomanauara', 'accept': 'application/json'}), timeout=25); return json.loads(r.read().decode())
-    except urllib.error.HTTPError as e: return {'erro': e.code}
-    except Exception as e: return {'erro': repr(e)[:80]}
-V = q("SELECT a.pedido, a.aparelho, a.assinatura, a.produto, a.valor, a.promo, a.pagos, a.status, datetime((a.criado_em-14400000)/1000,'unixepoch') AS assinou, u.alertas, datetime((u.em-14400000)/1000,'unixepoch') AS conferida, (SELECT nome FROM jogadores_nome j WHERE j.aparelho=a.aparelho) AS nome, (SELECT datetime((ate-14400000)/1000,'unixepoch') FROM planos p WHERE p.aparelho=a.aparelho) AS plano_ate, (SELECT ate > CAST(strftime('%s','now') AS INTEGER)*1000 FROM planos p WHERE p.aparelho=a.aparelho) AS valendo, (SELECT datetime((ultimo-14400000)/1000,'unixepoch') FROM jogadores j WHERE j.aparelho=a.aparelho) AS abriu_ultimo, (SELECT partidas FROM jogadores j WHERE j.aparelho=a.aparelho) AS partidas, (SELECT via FROM natal_presente n WHERE n.aparelho=a.aparelho) AS natal, (SELECT COUNT(*) FROM avisos_id i JOIN avisos v ON v.endpoint=i.endpoint WHERE i.aparelho=a.aparelho) AS tem_avisos, (SELECT GROUP_CONCAT(datetime((enviado_em-14400000)/1000,'unixepoch')) FROM lembretes_plano l WHERE l.aparelho=a.aparelho) AS avisos_enviados FROM assinaturas a JOIN assinaturas_auditoria u ON u.pedido=a.pedido WHERE u.alertas LIKE '%vencida%' AND a.aparelho NOT LIKE 'teste-%'")
-out = []
-for v in V:
-    if 'erro' in v: out.append(v); continue
-    ped = q("SELECT produto, valor, status, datetime((criado_em-14400000)/1000,'unixepoch') AS criado, datetime((pago_em-14400000)/1000,'unixepoch') AS pago FROM pedidos WHERE aparelho = '%s' ORDER BY criado_em" % v['aparelho'].replace("'", ''))
-    pg = aget('/subscriptions/%s/payments?limit=30' % v['assinatura']); sub = aget('/subscriptions/%s' % v['assinatura'])
-    cob = [{k: x.get(k) for k in ('status', 'value', 'originalDueDate', 'dueDate', 'paymentDate', 'confirmedDate', 'dateCreated', 'billingType')} for x in pg.get('data', [])] or pg
-    v2 = {k: v[k] for k in v if k not in ('aparelho', 'pedido', 'assinatura')}
-    out.append({'caso': v2, 'pedidos_jogo': [x for x in ped if x.get('status') in ('pago','devolvido')], 'pedidos_nao_pagos': sum(1 for x in ped if x.get('status') not in ('pago','devolvido')), 'asaas_cobrancas': cob, 'asaas_assinatura': {k: sub.get(k) for k in ('status', 'value', 'cycle', 'nextDueDate', 'deleted', 'erro')}})
-add('vencidas', out)
-z('todas as ativas', "SELECT a.status, COUNT(*) AS n, SUM(u.alertas LIKE '%vencida%') AS vencidas, SUM(u.alertas='[]') AS sem_alerta FROM assinaturas a LEFT JOIN assinaturas_auditoria u ON u.pedido=a.pedido WHERE a.aparelho NOT LIKE 'teste-%' GROUP BY a.status")
+z('tempo da vez por dia', "SELECT dia, k, n FROM tempo_uso WHERE dia >= '2026-12-14' ORDER BY dia DESC, k")
+z('abandonos', "SELECT dia, COUNT(*) AS aparelhos, SUM(n) AS partidas, SUM(n>=3) AS com_trava FROM abandonos GROUP BY dia ORDER BY dia DESC LIMIT 3")
+z('partidas por dia', "SELECT dia, partidas FROM vivo_dia ORDER BY dia DESC LIMIT 11")
+z('mensagens sobre isso 30d', "SELECT COUNT(*) AS n FROM mensagens WHERE criado_em > (CAST(strftime('%s','now') AS INTEGER)*1000 - 2592000000) AND (texto LIKE '%parado%' OR texto LIKE '%não joga%' OR texto LIKE '%nao joga%' OR texto LIKE '%robô jog%' OR texto LIKE '%robo jog%' OR texto LIKE '%deixa o tempo%')")
+z('denuncias por motivo', "SELECT CASE WHEN texto LIKE '%de propósito%' THEN 'jogo' WHEN texto LIKE '%recados ou pedidos%' THEN 'recado' WHEN texto LIKE '%foto impr%' THEN 'foto' ELSE 'apelido' END AS motivo, COUNT(*) AS n FROM mensagens WHERE texto LIKE 'Denúncia pelo Cart%' GROUP BY motivo")
 open(OUT, 'a', encoding='utf-8').write('\n'.join(L) + '\n')
