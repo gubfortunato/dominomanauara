@@ -3669,18 +3669,16 @@ body.jogo-noite.jogo-quarta #scrGame{--bg:#14241d;--bg-2:#1e3329;--muted:#bccdc1
 .nx-card:active{transform:scale(.99)}
 .nx-entrada{margin:0;padding:11px 14px;border-radius:14px;background:#0d1628;color:#f8efd9;font-size:15.5px;line-height:1.35;text-align:center;box-shadow:inset 0 0 0 1.5px rgba(239,193,92,.6)}
 /* área do administrador: o selo do presente nas listas, o filtro e os números */
-.nx-selo{display:inline-block;justify-self:start;margin:2px 0;padding:2px 9px;border-radius:999px;background:#b3261e;color:#fff !important;font-size:12.5px;font-weight:800;line-height:1.45;white-space:nowrap}
-.nx-selo.passe{background:#8a5a12}.nx-selo.pago{background:#2c7a4f}.nx-selo.fim{background:#5c6470}
-.vivo-pl-t .nx-selo{margin:2px 7px 2px 0}
+.nx-emo{margin-left:6px;font-size:16px;line-height:1;vertical-align:-1px;white-space:nowrap}.nx-leg .nx-emo{margin:0;font-size:18px}
 .nx-l{display:block;font-size:13.5px;color:var(--muted)}
 .nx-chips{display:flex;flex-wrap:wrap;gap:7px;margin:2px 0 6px}
 .nx-chips button{font:inherit;font-size:14px;font-weight:700;padding:7px 13px;border-radius:999px;border:1.5px solid var(--line);background:transparent;color:inherit;cursor:pointer}
 .nx-chips button[aria-pressed="true"]{background:#b3261e;border-color:#b3261e;color:#fff}
 .nx-leg{margin:0 0 9px;padding:9px 12px;border-radius:12px;background:rgba(0,0,0,.18);font-size:14px}
 .nx-leg summary{font-weight:700;cursor:pointer}
-.nx-leg dl{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:6px 11px;margin:9px 0 2px}
+.nx-leg dl{display:grid;grid-template-columns:22px 1fr;align-items:center;gap:7px 10px;margin:9px 0 2px}
 .nx-leg dt{line-height:1}.nx-leg dd{margin:0;line-height:1.3}.nx-leg i{font-style:normal;font-weight:700;opacity:.75}
-.nx-leg .nx-selo{margin:0}
+
 html.nx-so :is(#vivoPresLista,#dnNoAppLista) li:not([data-nx]){display:none}
 .nx-nums{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:4px 0 10px}
 .nx-nums div{display:grid;align-content:start;gap:2px;padding:10px;border-radius:12px;background:rgba(0,0,0,.18)}
@@ -5888,7 +5886,7 @@ const EI_MAPA = { '👑': 'coroa', '🏆': 'trofeu', '🥇': 'ouro', '🥈': 'pr
     const ch = Object.keys(EI_MAPA).sort((a, b) => b.length - a.length);
     const RX = new RegExp('(' + ch.join('|') + ')\\uFE0F?', 'gu');
     const PULA = /^(SCRIPT|STYLE|TEXTAREA|OPTION|TITLE|NOSCRIPT|SELECT|DM-E|CANVAS)$/;
-    const FORA = 'dm-e, #minhaFala, .bubble, .reacoes, .papo-tx, .papo-bolha, [contenteditable]';
+    const FORA = 'dm-e, .nx-emo, #minhaFala, .bubble, .reacoes, .papo-tx, .papo-bolha, [contenteditable]';
     const XH = 'http://www.w3.org/1999/xhtml';
     const tem = s => { RX.lastIndex = 0; return !!s && RX.test(s); };
     function texto(t) {
@@ -6887,6 +6885,7 @@ const TURMA = 'a turma do bairro';
 // ---- Versões ----
 // A cada publicação: acrescente a nova versão no topo. O build usa este número e o celular de todo mundo se atualiza sozinho.
 const NOVIDADES = [
+  { v: '3.64.21', data: '24/12/2026', itens: ['Ajuste na lista de quem está no app, só para o administrador.'] },
   { v: '3.64.20', data: '24/12/2026', itens: ['Réveillon no jogo: em 31/12 e 1º/01, o Início, a Calçada e as outras telas ficam no clima da virada. A mesa Réveillon na Ponta Negra fica livre para todos de 26/12 a 1º/01.', 'Na véspera de Ano Novo, 31/12, não tem Quinta das Duplas. Ela volta em 07/01.', 'Início: a pedra ao lado do nome fica sempre alinhada com ele.'] },
   { v: '3.64.19', data: '24/12/2026', itens: ['Nos feriados de 25/12 e 1º/01 não tem Happy Hour nem Sexta da Calçada. O torneio de sábado continua.'] },
   { v: '3.64.18', data: '24/12/2026', itens: ['Presente de Natal: nos 2 últimos dias, o jogo avisa ao abrir que os 7 dias estão acabando e mostra as suas partidas como sócio.'] },
@@ -17848,7 +17847,7 @@ async function vivoPresenca(agora) {
     // 3.26.2: tempo real — só quem está com o app aberto agora; quem sai some na hora
     const extras = [j.semCadastro ? `${j.semCadastro} na entrada, sem cadastro` : '', j.menores ? `${j.menores} ${j.menores === 1 ? 'menor de 18' : 'menores de 18'}, sem nome` : ''].filter(Boolean);
     box.innerHTML = `<span class="vivo-pk"><span class="vivo-ponto vivo-ponto-p" aria-hidden="true"></span>No app agora · ${n} ${n === 1 ? 'pessoa' : 'pessoas'}</span>${extras.length ? `<small class="vivo-pjan">${extras.join(' · ')}</small>` : ''}` +
-      (l.length ? natalFiltro(l) + `<ul class="vivo-pl2" id="vivoPresLista">${l.map(x => `<li${x.natal_ate ? ' data-nx' : ''}><span class="vivo-pl-t"><b>${x.socio && !natalSo(x) ? '<span class="vivo-socio" title="Sócio" aria-label="sócio">★ </span>' : ''}${esc(x.nome || 'Sem apelido')}${x.aparelho === meu ? ' (você)' : ''}</b> <span>${presOnde(x)}${x.detalhe ? ' · ' + presDet(x) : ''}</span>${natalSelo(x) ? `<span class="nx-l">${natalSelo(x)}${natalLinha(x)}</span>` : ''}${x.bloq ? ' <em>bloqueado</em>' : x.trocar ? ' <em>trocando o apelido</em>' : ''}</span>`
+      (l.length ? natalFiltro(l) + `<ul class="vivo-pl2" id="vivoPresLista">${l.map(x => `<li${x.natal_ate ? ' data-nx' : ''}><span class="vivo-pl-t"><b>${x.socio && !natalSo(x) ? '<span class="vivo-socio" title="Sócio" aria-label="sócio">★ </span>' : ''}${esc(x.nome || 'Sem apelido')}${natalSelo(x)}${x.aparelho === meu ? ' (você)' : ''}</b> <span>${presOnde(x)}${x.detalhe ? ' · ' + presDet(x) : ''}</span>${natalLinha(x) ? `<span class="nx-l">${natalLinha(x)}</span>` : ''}${x.bloq ? ' <em>bloqueado</em>' : x.trocar ? ' <em>trocando o apelido</em>' : ''}</span>`
         // 28/10 (pedido do dono): Derrubar (pedir outro apelido) em cada linha; o Bloquear continua na Área do administrador
         + (x.aparelho && x.aparelho !== meu && x.nome && !x.bloq && !x.trocar ? `<button type="button" class="vivo-derrubar" data-derrubar="${esc(x.aparelho)}" data-nome="${esc(x.nome)}">Derrubar</button>` : '')
         // 28/10 (pedido do dono): e Desbloquear na linha de quem está bloqueado
@@ -18109,7 +18108,7 @@ async function dnAgoraCarregar() {
     const extras = [j.semCadastro ? `${j.semCadastro} na entrada, sem cadastro` : '', j.menores ? `${j.menores} ${j.menores === 1 ? 'menor de 18' : 'menores de 18'}, sem nome` : ''].filter(Boolean);
     natalFiltroDono(l);
     $('#dnNoAppLista').innerHTML = (l.length ? l.map(x => `<li class="${x.bloq ? 'bloq' : ''}"${x.natal_ate ? ' data-nx' : ''}><span class="dn-jog-r">${dnJogRosto(x)}</span>
-        <span class="dn-jog-t"><b>${x.socio && !natalSo(x) ? '<span class="vivo-socio" title="Sócio" aria-label="sócio">★ </span>' : ''}${esc(x.nome || 'Sem apelido')}</b>${natalSelo(x)}<small>${esc(typeof presOnde === 'function' ? presOnde(x) : '')}${x.detalhe ? ' · ' + esc(x.detalhe) : ''}${x.trocar && !x.bloq ? ' · trocando o apelido' : ''}${natalLinha(x) ? `<br>${natalLinha(x)}` : ''}</small></span>
+        <span class="dn-jog-t"><b>${x.socio && !natalSo(x) ? '<span class="vivo-socio" title="Sócio" aria-label="sócio">★ </span>' : ''}${esc(x.nome || 'Sem apelido')}${natalSelo(x)}</b><small>${esc(typeof presOnde === 'function' ? presOnde(x) : '')}${x.detalhe ? ' · ' + esc(x.detalhe) : ''}${x.trocar && !x.bloq ? ' · trocando o apelido' : ''}${natalLinha(x) ? `<br>${natalLinha(x)}` : ''}</small></span>
         ${x.bloq ? `<span class="dn-jog-acoes"><span class="dn-jog-st">bloqueado</span><button type="button" class="linkbtn dn-jog-b" data-desbloq="${esc(x.aparelho)}">Desbloquear</button></span>` : `<span class="dn-jog-acoes">${x.trocar ? '' : `<button type="button" class="linkbtn dn-jog-b" data-apelido="${esc(x.aparelho)}" data-nome="${esc(x.nome || '')}">Derrubar</button>`}<button type="button" class="linkbtn dn-jog-b" data-bloq="${esc(x.aparelho)}">Bloquear</button></span>`}</li>`).join('')
       : '<li class="dn-jog-vazio">Ninguém com o app aberto agora, além de você.</li>') + (extras.length ? `<li class="dn-jog-vazio">${esc(extras.join(' · '))}</li>` : '');
   } catch (e) { $('#dnNoAppLista').innerHTML = '<li class="dn-jog-vazio">Não deu para carregar agora.</li>'; }
@@ -23313,7 +23312,7 @@ try { if ('ResizeObserver' in window && $('#boardWrap')) new ResizeObserver(en =
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && screen === 'game' && G) requestAnimationFrame(() => { try { renderBoard(); } catch (e) {} }); });
 
 // ---- Começo ----
-const APP_BUILD = '3.64.20-990b5422';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
+const APP_BUILD = '3.64.21-c12f8a5a';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') saveGame(); });
 window.addEventListener('pagehide', saveGame);
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
@@ -27909,11 +27908,14 @@ async function natalPeloAviso() {
 }
 // ---- área do administrador: quem está com o presente, na lista de quem está no app agora ----
 const natalSo = x => !!(x.natal_ate && x.natal_vale && x.natal_via !== 'passe');   // o tempo dele é só do presente (sem a estrela de sócio)
+// 24/12 (dono): no lugar das etiquetas coloridas, um sinal ao lado do nome
+const NX_EMO = { presente: ['🎁', 'Presente de Natal'], assinou: ['✅', 'Ganhou e assinou'], acabou: ['❌', 'Acabou o presente'], passe: ['7️⃣', 'Passe de 7 dias'] };
+const nxEmo = k => `<span class="nx-emo" role="img" aria-label="${NX_EMO[k][1]}" title="${NX_EMO[k][1]}">${NX_EMO[k][0]}</span>`;
 function natalSelo(x) {
   if (!x.natal_ate) return '';
-  if (!x.natal_vale) return x.socio ? '<span class="nx-selo pago">Ganhou e assinou</span>' : '';
-  if (x.natal_via === 'passe') return '<span class="nx-selo passe">Passe + 7 dias</span>';
-  return x.natal_ate > Date.now() ? '<span class="nx-selo">Presente de Natal</span>' : '<span class="nx-selo fim">Presente acabou</span>';
+  if (!x.natal_vale) return x.socio ? nxEmo('assinou') : '';
+  if (x.natal_via === 'passe') return nxEmo('passe');
+  return nxEmo(x.natal_ate > Date.now() ? 'presente' : 'acabou');
 }
 function natalLinha(x) {
   if (!x.natal_ate || !x.natal_vale) return '';
@@ -27929,9 +27931,9 @@ function natalFiltro(l) {
 // 21/12 (dono: "coloque uma legenda para eu lembrar o que significa cada cor"): fica aberta; quem fecha, fica fechada neste aparelho
 const NX_LEG = 'dmz-natal-legenda';
 function natalLegenda() {
-  const it = [['<span class="vivo-socio">★</span>', 'Sócio: plano pago ou cortesia'], ['<span class="nx-selo">Presente de Natal</span>', 'Está nos 7 dias grátis'], ['<span class="nx-selo passe">Passe + 7 dias</span>', 'Pagou o passe e ganhou mais 7 dias'],
-    ['<span class="nx-selo pago">Ganhou e assinou</span>', 'Ganhou o presente e depois comprou um plano'], ['<span class="nx-selo fim">Presente acabou</span>', 'Os 7 dias terminaram e não assinou'], ['<i>Sem nada</i>', 'Sem plano e sem presente']];
-  return `<details class="nx-leg"${store.get(NX_LEG) === 'fechada' ? '' : ' open'}><summary>O que significa cada cor</summary><dl>${it.map(([a, b]) => `<dt>${a}</dt><dd>${b}</dd>`).join('')}</dl></details>`;
+  const it = [['<span class="vivo-socio">★</span>', '<b>Sócio</b>: plano pago ou cortesia'], [nxEmo('presente'), '<b>Presente de Natal</b>: está nos 7 dias grátis'], [nxEmo('passe'), '<b>Passe de 7 dias</b>: pagou o passe e ganhou mais 7 dias'],
+    [nxEmo('assinou'), '<b>Ganhou e assinou</b>: teve o presente e depois comprou um plano'], [nxEmo('acabou'), '<b>Acabou o presente</b>: os 7 dias terminaram e não assinou'], ['', '<b>Sem sinal</b>: sem plano e sem presente']];
+  return `<details class="nx-leg"${store.get(NX_LEG) === 'fechada' ? '' : ' open'}><summary>O que significa cada sinal</summary><dl>${it.map(([a, b]) => `<dt>${a}</dt><dd>${b}</dd>`).join('')}</dl></details>`;
 }
 document.addEventListener('toggle', e => { if (e.target.classList && e.target.classList.contains('nx-leg') && e.isTrusted) store.set(NX_LEG, e.target.open ? 'aberta' : 'fechada'); }, true);
 function natalFiltroDono(l) {
