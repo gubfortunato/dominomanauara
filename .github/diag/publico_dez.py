@@ -30,9 +30,8 @@ try:
         if len(g) == 4 and ((g[0] and g[2]) or (g[1] and g[3])): d['com_dupla'] += 1
     add('mesas jogando agora', [{'tipo': k, **v} for k, v in r.items()] + [{'status': st, 'chaves': list(j.keys())[:8] if isinstance(j, dict) else 'lista'}])
 except Exception as e: add('mesas jogando agora', [{'erro': repr(e)[:200], 'st': st}])
-z('tabelas novas', "SELECT name FROM sqlite_master WHERE name IN ('parados','rede_bloq_para')")
-z('parados', "SELECT COUNT(*) AS aparelhos, SUM(partidas) AS partidas, SUM(jogadas) AS jogadas, SUM(trocas) AS trocas, SUM(escapou) AS escapou FROM parados")
-z('contagem', "SELECT passo, modo, n FROM funil_uso WHERE dia='2026-12-24' AND (passo LIKE 'dentro-%' OR passo LIKE 'natal-%') ORDER BY passo, modo")
-z('presentes', "SELECT via, COUNT(*) AS n, MAX(datetime((em-14400000)/1000,'unixepoch')) AS ultimo FROM natal_presente GROUP BY via")
-z('partidas b', "SELECT dia, partidas FROM vivo_dia ORDER BY dia DESC LIMIT 1")
+z('vendas por dia', "SELECT date((pago_em-14400000)/1000,'unixepoch') AS dia, COUNT(*) AS n, ROUND(SUM(valor),2) AS total FROM pedidos WHERE status='pago' AND pago_em >= 1798084800000 - 10*86400000 GROUP BY dia ORDER BY dia")
+z('mes', "SELECT COUNT(*) AS n, ROUND(SUM(valor),2) AS total FROM pedidos WHERE status='pago' AND pago_em >= CAST(strftime('%s','2026-12-01 04:00:00') AS INTEGER)*1000")
+z('mes 11', "SELECT COUNT(*) AS n, ROUND(SUM(valor),2) AS total FROM pedidos WHERE status='pago' AND pago_em >= CAST(strftime('%s','2026-11-01 04:00:00') AS INTEGER)*1000 AND pago_em < CAST(strftime('%s','2026-12-01 04:00:00') AS INTEGER)*1000")
+z('partidas w', "SELECT dia, partidas FROM vivo_dia ORDER BY dia DESC LIMIT 2")
 open(OUT, 'a', encoding='utf-8').write('\n'.join(L) + '\n')
