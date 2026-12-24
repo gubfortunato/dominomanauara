@@ -6861,6 +6861,7 @@ const TURMA = 'a turma do bairro';
 // ---- Versões ----
 // A cada publicação: acrescente a nova versão no topo. O build usa este número e o celular de todo mundo se atualiza sozinho.
 const NOVIDADES = [
+  { v: '3.64.18', data: '24/12/2026', itens: ['Presente de Natal: nos 2 últimos dias, o jogo avisa ao abrir que os 7 dias estão acabando e mostra as suas partidas como sócio.'] },
   { v: '3.64.17', data: '24/12/2026', itens: ['Bloquear: quem você bloqueia não cai mais com você na mesma mesa rápida, a partir da próxima mesa.', 'Mesa online: depois de 2 vezes seguidas sem jogar (eram 3), um robô da turma assume a cadeira, para ninguém ficar esperando. É só voltar para retomar o lugar.', 'Presente de Natal: dá para ligar um aviso antes de os 7 dias acabarem.'] },
   { v: '3.64.16', data: '24/12/2026', itens: ['Presente de Natal: quem chega ao jogo em 24 e 25/12 também ganha 7 dias de Sócio da Calçada, com ou sem convite (18 anos ou mais).'] },
   { v: '3.64.15', data: '24/12/2026', itens: ['Ajuste no texto do convite de Natal dos sócios.'] },
@@ -8434,6 +8435,7 @@ function trackOffline() {
     // 15/12 (NPS): o parceiro saiu no meio e a dupla perdeu: a derrota não entra no histórico de quem ficou
     const semParceiro = mode === 'on' && !!(ON.vista && ON.vista.parceiroSaiu);
     if (r.matchWinner != null && ((G.alvo || TARGET) >= TARGET || G.intervalo) && !(semParceiro && r.matchWinner !== 0)) { t.partidas++; if (r.matchWinner === 0) t.partidasVencidas++; }   // 18/11: só as de 200
+    if (r.matchWinner != null) try { natalPartida(r.matchWinner === 0); } catch (e) {}   // 24/12: as partidas dos 7 dias do presente
     if (r.matchWinner != null) cqAnotar(t, r.matchWinner === 0, (G.alvo || TARGET) >= TARGET || !!G.intervalo);   // 23/12
     if (r.gameWinner != null && !(semParceiro && r.gameWinner !== 0)) { t.jogos++; if (r.gameWinner === 0) t.vitorias++; }
   });
@@ -10245,6 +10247,7 @@ function avisosJanEstado() {
 const nomeIOS = () => /iphone|ipod/i.test(navigator.userAgent) ? 'iPhone' : 'iPad';   // 23/12 (dono): tem gente que joga em tablet
 function avisosNaHome(forcar) {
   const e = avisosJanEstado(), v = avisosJanLer();
+  try { if (!forcar && presenteNatal() && !natalVisto('aviso') && !dentroDeApp()) return false; } catch (x) {}   // 24/12: nos 7 dias do presente, a pergunta é a do presente
   if (!e || (!forcar && ((loadHist().partidas || 0) < 1 || v.n >= AVJAN_DIAS.length || Date.now() - v.em < AVJAN_DIAS[v.n] * 864e5))) return false;
   store.set(AVJAN, JSON.stringify({ n: v.n + 1, em: Date.now() })); store.set(AVAUTO, '1');
   if (e === 'instalar') store.set(INSTVISTO, String(Date.now()));   // a pergunta de instalar da semana já vai nesta
@@ -20766,7 +20769,7 @@ function cartaApoiador(forcar) {
   // 03/11 (pedido do dono: ver tudo o que o sócio vê): o administrador com plano de sócio também recebe a carta (uma vez)
   if (!forcar && dl && dl.cortesia && !dl.total && !temPlano()) return;
   if (typeof menorDeIdade === 'function' && menorDeIdade()) return;
-  if (!forcar && natalAviso(true)) return;   // 24/12: no presente de Natal, primeiro o aviso de antes de acabar; a carta fica para a próxima vez
+  if (!forcar && (natalAcabando() || natalAviso(true))) return;   // 24/12: no presente de Natal, primeiro o aviso de antes de acabar; a carta fica para a próxima vez
   store.set(CARTA_KEY, String(Date.now()));
   const p = planoLocal() || {}, cod = p.codigo ? codigoBonito(p.codigo) : null;
   const nome = profile && profile.name ? esc(profile.name) : '';
@@ -22226,6 +22229,7 @@ function pertencimentoNaHome() {
   const tenta = (tipo, l) => l.some(f => { try { return janelaPode(tipo) && f(); } catch (e) { return false; } });
   // 1. resposta a algo que a pessoa fez
   if (tenta('direta', [rdChamadoNaHome, suporteNaHome, copaComemorar, campComemorar, casaComemorar, rdPedidoNaHome, rdAmigoNaHome])) return;
+  if (tenta('direta', [natalAcabando])) return;   // 24/12: os 2 últimos dias do presente de Natal
   if (tenta('direta', [instaPergunta])) return;   // 23/12
   // 2. evento ao vivo (ou que acabou de acabar). Quem chegou depois da novidade não vê a novidade
   if (tenta('evento', [() => { quartaConvite(); return !!sheetKind; }, () => chegouEm() < Date.parse('2026-12-21T04:00:00Z') && campeaNaHome(), sextaResumoNaHome, desafioConviteNaHome])) { dsConviteHoje = true; return; }
@@ -23280,7 +23284,7 @@ try { if ('ResizeObserver' in window && $('#boardWrap')) new ResizeObserver(en =
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && screen === 'game' && G) requestAnimationFrame(() => { try { renderBoard(); } catch (e) {} }); });
 
 // ---- Começo ----
-const APP_BUILD = '3.64.17-bd172176';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
+const APP_BUILD = '3.64.18-d62dcaec';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') saveGame(); });
 window.addEventListener('pagehide', saveGame);
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
@@ -27654,7 +27658,7 @@ function natalFolha(k) {
       <p class="nx-boas">Feliz Natal e mesa cheia!</p>
       <button type="button" class="primary" id="nxOk">Jogar como sócio</button>
       ${c ? '<button type="button" class="secondary" id="nxPassar">Convidar amigos: eles também ganham</button><p class="note">Pode convidar depois: o convite fica no cartão do início e na aba Mais, até 25/12.</p>' : ''}`);
-    $('#nxOk').addEventListener('click', () => { if (!natalAviso()) closeSheet(); });
+    $('#nxOk').addEventListener('click', closeSheet);
     if ($('#nxPassar')) $('#nxPassar').addEventListener('click', () => natalFolha('passar'));
   } else if (k === 'embaixador' && c) {
     natalVisto('embaixador', true); track('natal-embaixador'); contaUso('natal-ver');
@@ -27699,19 +27703,24 @@ function natalFolha(k) {
     $('#nxIn').addEventListener('keydown', e => { if (e.key === 'Enter') usar(); });
   }
 }
-// 24/12 (dono): o presente acaba e quase ninguém tem os avisos ligados (11 de 77): sem eles, ninguém fica sabendo. Depois de "Jogar
-// como sócio", o jogo pergunta se quer ser avisado antes de acabar; quem já tinha ganhado vê uma vez, ao abrir. No iPhone fora da tela
-// de início, ensina a instalar. Dentro de outro app (Instagram) não pergunta: lá os avisos não funcionam
+// as partidas jogadas e ganhas durante os 7 dias, neste aparelho
+const NX_JOG = 'dmz-natal-jogadas';
+function natalJog() { try { return Object.assign({ p: 0, v: 0 }, JSON.parse(store.get(NX_JOG) || '{}') || {}); } catch (e) { return { p: 0, v: 0 }; } }
+function natalPartida(ganhou) { const g = presenteNatal(); if (!g || g.ate <= Date.now()) return; const c = natalJog(); c.p++; if (ganhou) c.v++; store.set(NX_JOG, JSON.stringify(c)); }
+// 24/12 (dono): o presente acaba e quase ninguém tem os avisos ligados (11 de 77): sem eles, ninguém fica sabendo. O jogo pergunta se a
+// pessoa quer um aviso antes de acabar depois da primeira vitória como sócio, já fora da mesa (perguntar junto com o presente não deu: os
+// 3 primeiros disseram não), ou ao abrir o app noutro dia. Uma vez só. No iPhone fora da tela de início, ensina a instalar. Dentro de
+// outro app (Instagram) não pergunta: lá os avisos não funcionam
 function natalAviso(sozinha) {
   const g = presenteNatal(); if (!g || g.ate <= Date.now() || dentroDeApp() || natalVisto('aviso')) return false;
-  const e = avisosJanEstado(); if (!e) return false;
+  const e = avisosJanEstado(), venceu = natalJog().v > 0; if (!e || !(venceu || diaNum(Date.now()) > diaNum(g.desde || 0))) return false;
   natalVisto('aviso', true); store.set(AVJAN, JSON.stringify({ n: avisosJanLer().n + 1, em: Date.now() })); store.set(AVAUTO, '1');   // vale como a pergunta dos avisos desta semana
   if (e === 'instalar') store.set(INSTVISTO, String(Date.now()));
   if (sozinha) janelaAutoEm = Date.now();
   contaUso('natal-aviso-ver');
   natalAbrir(`<p class="eyebrow">Presente de Natal</p>
     <h2 id="sheetTitle">Quer um aviso antes do presente acabar?</h2>
-    <p class="nx-tx">Seus 7 dias de sócio valem até <b>${natalDia(g.ate)}</b>. ${e === 'ligar' ? 'Com os avisos ligados, a gente te lembra um dia antes. Também avisa quando um amigo te chamar para a mesa.'
+    <p class="nx-tx">${venceu ? 'Você já venceu como sócio, e os seus 7 dias valem' : 'Seus 7 dias de sócio valem'} até <b>${natalDia(g.ate)}</b>. ${e === 'ligar' ? 'Com os avisos ligados, a gente te lembra um dia antes. Também avisa quando um amigo te chamar para a mesa.'
       : `No ${nomeIOS()}, o aviso só chega com o jogo na tela de início. É rápido, e a gente mostra como.`}</p>
     <button type="button" class="primary" id="nxAvSim">${e === 'ligar' ? 'Ligar avisos' : 'Ver como instalar'}</button>
     <button type="button" class="secondary" id="nxAvNao">Agora não</button>
@@ -27724,6 +27733,31 @@ function natalAviso(sozinha) {
     if (avisosLigados()) contaUso('natal-aviso-ligou');
     toast(avisosLigados() ? 'Pronto. A gente te avisa um dia antes de acabar.' : Notification.permission === 'granted' ? 'Pronto. Os avisos ligam assim que a internet voltar.' : 'Sem problema. Se mudar de ideia, o seu Perfil mostra como ligar.');
   });
+  return true;
+}
+// depois da primeira vitória, assim que a pessoa sai da mesa (Início ou Calçada). É a única janela que pode vir na mesma abertura da do
+// presente; depois dela, nenhuma outra
+setInterval(() => {
+  try {
+    if ((screen !== 'home' && screen !== 'calcada') || sheetKind || document.visibilityState !== 'visible' || !profile || !natalJog().v || natalVisto('aviso')) return;
+    if ((typeof avisoNaTela === 'function' && avisoNaTela()) || !$('#goMesa').hidden || partidaMeio() || Date.now() - janelaAutoEm < 20000) return;
+    if (natalAviso(true)) JN.usada = true;
+  } catch (e) {}
+}, 1500);
+// 24/12 (dono): nos 2 últimos dias do presente, ao abrir, uma janela por dia: o que a pessoa jogou e os planos. Alcança quem não tem os avisos
+function natalAcabando() {
+  const g = presenteNatal(); if (!g || g.ate <= Date.now() || !natalPode()) return false;
+  const d = diaNum(g.ate) - diaNum(Date.now()), k = d === 1 ? 'amanha' : 'hoje'; if (d > 1 || natalVisto(k)) return false;
+  natalVisto(k, true); janelaAutoEm = Date.now(); contaUso('natal-acaba-ver');
+  const { p, v } = natalJog(), nome = profile && profile.name ? ', ' + esc(profile.name) : '';
+  natalAbrir(`<p class="eyebrow">Presente de Natal</p>
+    <h2 id="sheetTitle">Seu presente acaba ${d === 1 ? 'amanhã' : 'hoje'}${nome}</h2>
+    <p class="nx-tx">${p > 1 ? `Você já jogou <b>${p} partidas</b> como sócio${v ? ` e venceu <b>${v}</b>` : ''}.` : `${d === 1 ? 'Hoje e amanhã' : 'Hoje'} você ainda joga sem limite, em todas as mesas.`} Sem plano, a mesa rápida tem ${limRapida()} partidas por dia.</p>
+    <p class="nx-tx">Quer continuar sócio? Escolhendo um plano agora, o tempo novo soma ao que falta do presente.</p>
+    <button type="button" class="primary" id="nxAcSim">Ver os planos</button>
+    <button type="button" class="secondary" id="nxAcNao">Agora não</button>`);
+  $('#nxAcNao').addEventListener('click', closeSheet);
+  $('#nxAcSim').addEventListener('click', () => { contaUso('natal-acaba-planos'); closeSheet(); store.set('dmz-socio-origem', 'natal-acabando'); abrirApoio('home'); store.set('dmz-socio-origem', 'natal-acabando'); setTimeout(() => { const el = $('#apEscolhaK'); if (el) el.scrollIntoView({ block: 'start', behavior: 'smooth' }); }, 420); });
   return true;
 }
 function natalErro(d) {
@@ -27766,7 +27800,7 @@ async function natalFimVer(pelo) {
   natalVisto('fim', true); janelaAutoEm = Date.now(); track('natal-fim');
   store.set('dmz-socio-origem', 'natal-fim');
   abrirApoio('home'); store.set('dmz-socio-origem', 'natal-fim');
-  const b = store.get(NX_BASE), n = b == null ? 0 : (loadHist().jogos || 0) - Number(b);
+  const n = natalJog().p; contaUso('natal-fim-ver');   // 24/12: partidas mesmo (antes contava "jogos", a melhor de 3)
   setTimeout(() => {
     if (screen !== 'apoio' || sheetKind) return;
     natalAbrir(`<p class="eyebrow">Presente de Natal</p>
@@ -27775,7 +27809,7 @@ async function natalFimVer(pelo) {
       <button type="button" class="primary" id="nxPlanos">Eu quero</button>
       <button type="button" class="secondary" id="nxNao">Agora não</button>
       <p class="note">Sem plano, você continua jogando com as partidas de todo dia.</p>`);
-    $('#nxPlanos').addEventListener('click', () => { track('natal-fim-planos'); closeSheet(); setTimeout(() => { const el = $('#apEscolhaK'); if (el) el.scrollIntoView({ block: 'start', behavior: 'smooth' }); }, 260); });
+    $('#nxPlanos').addEventListener('click', () => { track('natal-fim-planos'); contaUso('natal-fim-planos'); closeSheet(); setTimeout(() => { const el = $('#apEscolhaK'); if (el) el.scrollIntoView({ block: 'start', behavior: 'smooth' }); }, 260); });
     $('#nxNao').addEventListener('click', () => { track('natal-fim-nao'); closeSheet(); show('home'); });
   }, 420);
 }
