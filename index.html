@@ -2153,6 +2153,8 @@ html.natal #scrWho .entry-head{margin-top:34px}
 .natal-neve-topo{position:absolute;left:0;right:0;top:-16px;width:100%;aspect-ratio:612.5 / 55;height:auto;pointer-events:none;z-index:1;filter:drop-shadow(0 3px 3px rgba(0,0,0,.2))}
 .natal-card .natal-bolas{top:6px}
 .aba-cab{position:relative}
+.tt-natal{display:inline-block;height:1.25em;width:auto;margin:-.5em 0 0 .32em;vertical-align:-.23em;pointer-events:none;filter:drop-shadow(0 3px 5px rgba(0,0,0,.25))}
+.aba-tit:has(> .tt-natal){white-space:nowrap}
 .natal-aba{position:absolute;right:0;top:0;height:54px;width:auto;pointer-events:none;filter:drop-shadow(0 4px 6px rgba(0,0,0,.25))}
 /* 08/12 (dono, com foto do Android: a caneca em cima do "s" de "Sábado dos Torneios"): com o enfeite no canto, o título não
    passa por baixo dele (quebra a linha antes) */
@@ -6852,6 +6854,7 @@ const TURMA = 'a turma do bairro';
 // ---- Versões ----
 // A cada publicação: acrescente a nova versão no topo. O build usa este número e o celular de todo mundo se atualiza sozinho.
 const NOVIDADES = [
+  { v: '3.64.11', data: '24/12/2026', itens: ['Enfeite de Natal no título da Calçada.'] },
   { v: '3.64.10', data: '24/12/2026', itens: ['O cartão do presente de Natal também está na Calçada, em cima do Jogar agora.'] },
   { v: '3.64.9', data: '24/12/2026', itens: ['Presente de Natal: texto novo no convite dos sócios.'] },
   { v: '3.64.8', data: '23/12/2026', itens: ['Conquistas mais difíceis: as medalhas e as raras têm metas novas. Quem já tinha continua com elas.', 'Na estante, as raras que você já ganhou são de bronze. Cumprindo a meta nova, elas viram ouro.', 'O fundo Passeio do avatar é uma pintura nova do Encontro das Águas.', 'Offline: o botão Jogar mostra quantas partidas grátis você tem por dia, e o cartão pergunta se você quer continuar a partida guardada.', 'A lista das mesas livres para quem não é sócio agora inclui a mesa da época.'] },
@@ -17613,6 +17616,7 @@ function calcCabSexta() {
   const ev = typeof sxAgora === 'function' && sxAgora() === 'agora';
   const qa = !ev && typeof quaAgora === 'function' && quaAgora() === 'agora';   // 12/11: Quarta dos Amigos
   tit.textContent = ev ? 'Sexta da Calçada' : qa ? 'Quarta dos Amigos' : /^12-2[45]$/.test(diaManaus().slice(5)) ? 'Feliz Natal' : manausDe(Date.now()).getUTCDay() === 0 ? 'Domingo na calçada' : 'Agora na calçada';   // 23/12 (dono): "Feliz Natal" em 24 e 25/12   // 16/12 (dono): no domingo, "Domingo na calçada"   // 13/11 (dono): sem o foguinho no título (o 🤝 da Quarta fica na faixa)
+  if (tit.textContent === 'Feliz Natal' && natalNoAr() && NATAL_ART.presentes) tit.insertAdjacentHTML('beforeend', `<img class="tt-natal" src="${NATAL_ART.presentes.uri}" alt="" aria-hidden="true">`);   // 24/12 (dono)
   tit.closest('.aba-cab').classList.toggle('sexta', ev || qa);
   try { sextaNoite(ev); } catch (e) {}
   try { domingoSol(); } catch (e) {}   // 14/11: Domingão da Calçada, das 10h às 18h   // 13/11: a Calçada vira rua à noite, com o varal de lâmpadas e o relógio
@@ -23251,7 +23255,7 @@ try { if ('ResizeObserver' in window && $('#boardWrap')) new ResizeObserver(en =
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && screen === 'game' && G) requestAnimationFrame(() => { try { renderBoard(); } catch (e) {} }); });
 
 // ---- Começo ----
-const APP_BUILD = '3.64.10-665ba935';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
+const APP_BUILD = '3.64.11-09c620d7';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') saveGame(); });
 window.addEventListener('pagehide', saveGame);
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
