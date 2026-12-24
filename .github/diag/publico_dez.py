@@ -41,31 +41,19 @@ def ver(u, ua='iphone', segue=True):
         o = _u.build_opener() if segue else _u.build_opener(NR); r = o.open(_u.Request(u, headers={'User-Agent': UAS[ua]}), timeout=20); b = r.read(); return {'u': u, 'ua': ua, 'st': r.status, 'kb': len(b) // 1024, 'fim': r.geturl(), 'srv': r.headers.get('server'), 'seg': round(time.time() - t, 2)}
     except _e.HTTPError as x: return {'u': u, 'ua': ua, 'st': x.code, 'para': x.headers.get('location'), 'srv': x.headers.get('server')}
     except Exception as x: return {'u': u, 'ua': ua, 'erro': repr(x)[:180]}
-add('site', [ver('https://dominomanauara.com.br/'), ver('https://dominomanauara.com.br/', 'instagram'), ver('http://dominomanauara.com.br/', segue=False), ver('https://www.dominomanauara.com.br/', segue=False), ver('http://www.dominomanauara.com.br/', segue=False), ver('https://dominomanauara.com.br/versao.txt'), ver('https://dominomanauara.com.br/sw.js'), ver('https://dominomanauara.com.br/index.html'), ver('https://gubfortunato.github.io/dominomanauara/', segue=False), ver('https://api.gubfort.workers.dev/saude'), ver('https://dominomanauara.com/', segue=False)])
-def dns(n):
-    try: return sorted({x[4][0] for x in socket.getaddrinfo(n, 443)})
-    except Exception as x: return repr(x)[:80]
-add('dns', [{'n': n, 'ip': dns(n)} for n in ('dominomanauara.com.br', 'www.dominomanauara.com.br')])
-def cert(n):
-    try:
-        with socket.create_connection((n, 443), timeout=15) as k, ssl.create_default_context().wrap_socket(k, server_hostname=n) as w: c = w.getpeercert(); return {'n': n, 'ate': c['notAfter'], 'nomes': [x[1] for x in c['subjectAltName']]}
-    except Exception as x: return {'n': n, 'erro': repr(x)[:160]}
-add('certificado', [cert('dominomanauara.com.br'), cert('www.dominomanauara.com.br')])
-def cf(url, corpo=None):
-    try: return json.loads(_u.urlopen(_u.Request('https://api.cloudflare.com/client/v4' + url, data=json.dumps(corpo).encode() if corpo else None, headers={'Authorization': 'Bearer ' + TK, 'Content-Type': 'application/json'}), timeout=40).read())
-    except _e.HTTPError as x: return {'erro': str(x.code) + ' ' + x.read().decode()[:160]}
-qg = 'query($a: string!, $i: Time!, $f: Time!) { viewer { accounts(filter: {accountTag: $a}) { x: workersInvocationsAdaptive(limit: 3000, filter: {datetime_geq: $i, datetime_leq: $f}) { sum { requests errors } dimensions { datetimeMinute status } } } } }'
-j = cf('/graphql', {'query': qg, 'variables': {'a': ACC, 'i': '2026-12-24T20:55:00Z', 'f': '2026-12-24T21:45:00Z'}}); o = {}
-for x in ((((j.get('data') or {}).get('viewer') or {}).get('accounts') or [{}])[0].get('x') or []):
-    d = o.setdefault(x['dimensions']['datetimeMinute'][11:16], {'ok': 0}); st = x['dimensions']['status']; d['ok' if st == 'success' else st] = d.get('ok' if st == 'success' else st, 0) + x['sum']['requests']; d['err'] = d.get('err', 0) + x['sum']['errors']
-add('servidor por minuto (UTC)', [{'m': k, **o[k]} for k in sorted(o)] or [{'erro': str(j)[:300]}])
-def st(u):
-    try: return json.loads(_u.urlopen(_u.Request(u, headers={'User-Agent': 'diag'}), timeout=20).read())
-    except Exception as x: return {'erro': repr(x)[:120]}
-gi = st('https://www.githubstatus.com/api/v2/incidents.json'); add('github incidentes', [{'nome': x['name'], 'ini': x['created_at'], 'fim': x.get('resolved_at'), 'impacto': x['impact'], 'pecas': [c['name'] for c in x.get('components', [])]} for x in gi.get('incidents', [])[:5]] or [gi])
-ci = st('https://www.cloudflarestatus.com/api/v2/incidents.json'); add('cloudflare incidentes', [{'nome': x['name'], 'ini': x['created_at'], 'fim': x.get('resolved_at'), 'impacto': x['impact']} for x in ci.get('incidents', [])[:8]] or [ci])
-z('gente por hora', "SELECT dia, hora, COUNT(*) AS n FROM acessos_hora WHERE dia IN ('2026-12-24','2026-12-23','2026-12-17') AND hora BETWEEN 15 AND 18 GROUP BY dia, hora ORDER BY hora, dia")
-z('novos por hora', "SELECT strftime('%H', (primeiro-14400000)/1000,'unixepoch') AS h, COUNT(*) AS n FROM jogadores WHERE semente=0 AND primeiro>=1798084800000 GROUP BY h ORDER BY h")
-z('colunas mensagens', "SELECT name FROM pragma_table_info('mensagens')")
+def js(u, h=None):
+    try: return json.loads(_u.urlopen(_u.Request(u, headers=dict({'User-Agent': 'diag'}, **(h or {}))), timeout=20).read())
+    except Exception as x: return {'erro': repr(x)[:140]}
+def doh(n, t): 
+    g = js('https://dns.google/resolve?name=%s&type=%s' % (n, t)); c = js('https://cloudflare-dns.com/dns-query?name=%s&type=%s' % (n, t), {'accept': 'application/dns-json'})
+    return {'n': n, 't': t, 'google': [g.get('Status'), [a['data'] for a in g.get('Answer', [])], g.get('erro')], 'cloudflare': [c.get('Status'), [a['data'] for a in c.get('Answer', [])], c.get('erro')]}
+add('dns publico', [doh('dominomanauara.com.br', 'A'), doh('dominomanauara.com.br', 'AAAA'), doh('dominomanauara.com.br', 'NS'), doh('www.dominomanauara.com.br', 'A'), doh('dominomanauara.com', 'A'), doh('dominomanauara.com', 'NS')])
+rd = js('https://rdap.registro.br/domain/dominomanauara.com.br'); add('registro do dominio', [{'situacao': rd.get('status'), 'datas': [(e.get('eventAction'), e.get('eventDate')) for e in rd.get('events', [])], 'erro': rd.get('erro')}])
+z('pedidos dele', "SELECT produto, valor, status, datetime((criado_em-14400000)/1000,'unixepoch') AS criado, datetime((pago_em-14400000)/1000,'unixepoch') AS pago FROM pedidos WHERE aparelho=(SELECT s.aparelho FROM suporte s JOIN mensagens m ON m.id=s.msg WHERE m.criado_em BETWEEN 1798150500000 AND 1798150680000 LIMIT 1) ORDER BY criado_em DESC LIMIT 15")
+z('plano dele', "SELECT datetime((ate-14400000)/1000,'unixepoch') AS ate, datetime((desde-14400000)/1000,'unixepoch') AS desde FROM planos WHERE aparelho=(SELECT s.aparelho FROM suporte s JOIN mensagens m ON m.id=s.msg WHERE m.criado_em BETWEEN 1798150500000 AND 1798150680000 LIMIT 1)")
+z('assinatura dele', "SELECT produto, status, valor, pagos, datetime((criado_em-14400000)/1000,'unixepoch') AS criado, datetime((pago_em-14400000)/1000,'unixepoch') AS pago, datetime((cancelada_em-14400000)/1000,'unixepoch') AS cancelada FROM assinaturas WHERE aparelho=(SELECT s.aparelho FROM suporte s JOIN mensagens m ON m.id=s.msg WHERE m.criado_em BETWEEN 1798150500000 AND 1798150680000 LIMIT 1) ORDER BY criado_em DESC LIMIT 5")
+z('presente dele', "SELECT datetime((ate-14400000)/1000,'unixepoch') AS ate FROM natal_presente WHERE aparelho=(SELECT s.aparelho FROM suporte s JOIN mensagens m ON m.id=s.msg WHERE m.criado_em BETWEEN 1798150500000 AND 1798150680000 LIMIT 1)")
+z('acessos dele hoje', "SELECT dia, hora FROM acessos_hora WHERE dia>='2026-12-23' AND aparelho=(SELECT s.aparelho FROM suporte s JOIN mensagens m ON m.id=s.msg WHERE m.criado_em BETWEEN 1798150500000 AND 1798150680000 LIMIT 1) ORDER BY dia, hora")
+z('funil hoje mais usados', "SELECT passo, SUM(n) AS n FROM funil_uso WHERE dia='2026-12-24' GROUP BY passo ORDER BY n DESC LIMIT 60")
 
 open(OUT, 'a', encoding='utf-8').write('\n'.join(L) + '\n')
