@@ -4670,6 +4670,16 @@ body.papo-aberto{overflow:hidden}
 .papo-mudo[aria-pressed="true"]{background:none;color:var(--glow)}
 .papo-x{width:40px;height:40px;font-size:24px;background:none;color:var(--muted);display:grid;place-items:center;padding:0;margin-right:-6px}
 .papo-lista{-webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 28px);mask-image:linear-gradient(to bottom,transparent 0,#000 28px);padding-top:14px}
+/* 24/12 (dono): a barra do papo é de madeira, separada da conversa */
+.papo-cab{flex:none;display:flex;flex-direction:column;position:relative;z-index:1;margin:-16px -16px 0;padding:16px 16px 11px;border-radius:22px 22px 0 0;touch-action:none;color:var(--wood-ink);
+  background:repeating-linear-gradient(92deg, rgba(255,235,205,.025) 0 2px, transparent 2px 7px),repeating-linear-gradient(88deg, rgba(0,0,0,.08) 0 1px, transparent 1px 13px),linear-gradient(var(--wood-1), var(--wood-2));
+  box-shadow:inset 0 -2px 0 var(--wood-edge),0 7px 14px -9px rgba(0,0,0,.5)}
+:root[data-theme="dark"] .papo-cab{background:repeating-linear-gradient(92deg, rgba(255,235,205,.03) 0 2px, transparent 2px 7px),linear-gradient(#523624, #3a2618)}   /* no escuro, a madeira mais clara que a conversa */
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .papo-cab{background:repeating-linear-gradient(92deg, rgba(255,235,205,.03) 0 2px, transparent 2px 7px),linear-gradient(#523624, #3a2618)}}
+.papo-cab .papo-topo{margin:0}
+.papo-cab .papo-pega{background:color-mix(in srgb, var(--wood-ink) 34%, transparent)}
+.papo-cab .papo-tit small,.papo-cab .papo-mudo{color:#cdb796}.papo-cab .papo-mudo[aria-pressed="true"]{color:#f0b45e}.papo-cab .papo-x{color:var(--wood-ink)}
+.papo-cab .papo-gente img,.papo-cab .papo-gente b{box-shadow:0 0 0 2px var(--wood-2)}
 /* 03/11: treino (lições e partida com dicas) */
 .coach{margin:6px 12px 2px;padding:12px 14px;border-radius:16px;background:color-mix(in srgb, var(--glow) 14%, var(--bg-2));border:1.5px solid color-mix(in srgb, var(--glow) 45%, transparent);display:grid;gap:6px;flex:none;color:var(--fg);box-shadow:0 8px 20px -10px rgba(0,0,0,.5)}
 .coach .secondary{color:var(--fg);border-color:color-mix(in srgb, var(--fg) 30%, transparent);background:transparent}   /* 03/11: no tema claro o texto herdava a cor clara da mesa */
@@ -6885,6 +6895,7 @@ const TURMA = 'a turma do bairro';
 // ---- Versões ----
 // A cada publicação: acrescente a nova versão no topo. O build usa este número e o celular de todo mundo se atualiza sozinho.
 const NOVIDADES = [
+  { v: '3.64.22', data: '24/12/2026', itens: ['Papo de mesa: a barra do título agora é de madeira, separada da conversa.'] },
   { v: '3.64.21', data: '24/12/2026', itens: ['Ajuste na lista de quem está no app, só para o administrador.'] },
   { v: '3.64.20', data: '24/12/2026', itens: ['Réveillon no jogo: em 31/12 e 1º/01, o Início, a Calçada e as outras telas ficam no clima da virada. A mesa Réveillon na Ponta Negra fica livre para todos de 26/12 a 1º/01.', 'Na véspera de Ano Novo, 31/12, não tem Quinta das Duplas. Ela volta em 07/01.', 'Início: a pedra ao lado do nome fica sempre alinhada com ele.'] },
   { v: '3.64.19', data: '24/12/2026', itens: ['Nos feriados de 25/12 e 1º/01 não tem Happy Hour nem Sexta da Calçada. O torneio de sábado continua.'] },
@@ -19132,12 +19143,12 @@ const VOZ_GIRA = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5a8
   document.body.insertAdjacentHTML('beforeend', `<div class="papo-flutua" id="papoFlutua" hidden role="status"></div>
   <div class="papo-painel" id="papoPainel" hidden>
     <div class="papo-caixa" role="dialog" aria-modal="true" aria-labelledby="papoTitulo">
-      <div class="papo-pega" aria-hidden="true"></div>
+      <div class="papo-cab"><div class="papo-pega" aria-hidden="true"></div>
       <div class="papo-topo">
         <div class="papo-tit"><h2 id="papoTitulo">Papo de mesa</h2><small id="papoSub"></small></div>
         <button type="button" class="papo-mudo" id="papoMudo" aria-pressed="false"></button>
         <button type="button" class="papo-x" id="papoFechar" aria-label="Fechar o papo">×</button>
-      </div>
+      </div></div>
       <button type="button" class="papo-vez" id="papoVez" hidden>É a sua vez. Toque para voltar ao jogo</button>
       <ol class="papo-lista" id="papoLista" aria-live="polite"></ol>
       <div class="papo-frases" id="papoFrases"></div>
@@ -23312,7 +23323,7 @@ try { if ('ResizeObserver' in window && $('#boardWrap')) new ResizeObserver(en =
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && screen === 'game' && G) requestAnimationFrame(() => { try { renderBoard(); } catch (e) {} }); });
 
 // ---- Começo ----
-const APP_BUILD = '3.64.21-c12f8a5a';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
+const APP_BUILD = '3.64.22-de23369c';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') saveGame(); });
 window.addEventListener('pagehide', saveGame);
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
