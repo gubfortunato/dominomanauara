@@ -21,10 +21,18 @@ INI = 1797393600000   # 16/12/2026 0h em Manaus
 D = "date((j.primeiro - 14400000) / 1000, 'unixepoch')"
 JN = f"j.primeiro >= {INI} AND j.semente = 0 AND " + "j.aparelho NOT LIKE 'teste-%' AND j.aparelho NOT IN (SELECT da.aparelho FROM dono_aparelhos da)"
 JS = "EXISTS (SELECT 1 FROM planos pl WHERE pl.aparelho = j.aparelho AND pl.desde < j.primeiro - 600000)"   # sócio antigo que só trocou de aparelho
-z('mesas rapidas criadas por hora', "SELECT strftime('%d %H', (criado_em-14400000)/1000,'unixepoch') AS h, COUNT(*) AS n FROM mesas_criadas WHERE criado_em > unixepoch()*1000-36*3600000 GROUP BY h ORDER BY h")
-z('faixa de mesas_criadas', "SELECT COUNT(*) AS n, datetime((MIN(criado_em)-14400000)/1000,'unixepoch') AS de, datetime((MAX(criado_em)-14400000)/1000,'unixepoch') AS ate FROM mesas_criadas")
-z('uso mesa rapida e amigos por dia', "SELECT dia, SUM(publicas) AS rapidas, SUM(partidas) AS amigos, SUM(mesas) AS mesas, COUNT(*) AS ap FROM limites WHERE dia >= '2026-12-18' GROUP BY dia ORDER BY dia")
-z('usos no app', "SELECT dia, passo, SUM(n) AS n FROM funil_uso WHERE dia >= '2026-12-22' AND passo LIKE '%rapida%' GROUP BY dia, passo")
-z('tentou jogar com o app: bloqueios da rede (nao juntos)', "SELECT COUNT(*) AS n FROM rede_bloqueio")
+import urllib.request as _u
+def _p(u):
+    r = _u.urlopen(_u.Request(u, headers={'User-Agent': 'Mozilla/5.0 (iPhone) Safari/604.1', 'Origin': 'https://dominomanauara.com.br'}), timeout=20); return r.status, r.read().decode()
+z('agora', "SELECT datetime((unixepoch()*1000-14400000)/1000,'unixepoch') AS manaus")
+for rodada in range(6):
+    try:
+        ms = json.loads(_p('https://api.gubfort.workers.dev/vivo/mesas')[1]).get('mesas') or []
+        add('mesas %d' % rodada, [{'rapidas': sum(1 for v in ms if v.get('publica')), 'amigos': sum(1 for v in ms if v.get('publica') is False), 'gente': sum(v.get('on') or 0 for v in ms), 'vagas': sum(v.get('livres') or 0 for v in ms)}])
+    except Exception as e: add('mesas', [{'erro': repr(e)[:200]}])
+    time.sleep(20)
+z('mesas criadas nos ultimos 15 min', "SELECT strftime('%H:%M', (criado_em-14400000)/1000,'unixepoch') AS h, COUNT(*) AS n FROM mesas_criadas WHERE criado_em > unixepoch()*1000-15*60000 GROUP BY h ORDER BY h")
+z('presenca', "SELECT tela, modo, COUNT(*) AS n FROM presenca WHERE visto_em > (unixepoch()*1000-120000) GROUP BY tela, modo")
+z('partidas rapidas por hora: acessos', "SELECT dia, hora, online, offline, medidas FROM jogo_hora ORDER BY dia, hora")
 
 open(OUT, 'a', encoding='utf-8').write('\n'.join(L) + '\n')
