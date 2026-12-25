@@ -56,8 +56,7 @@ def quant(nome, filtros, grupos, ini, fim, lim=60, ordena=1):
 EV = F('$workers.eventType', 'eq', 'fetch', 'string'); EN = F('$metadata.type', 'eq', 'cf-worker-event', 'string')
 C0 = 1798184709000   # 3.64.33 no ar
 ENT = '$workers.entrypoint'; CL = '$workers.event.request.cf.colo'
-z('nps p2', "SELECT CASE WHEN q LIKE '%\"p2\"%' THEN 1 ELSE 0 END AS respondeu_p2, SUM(q LIKE '%\"mesas\"%') AS mesas, SUM(q LIKE '%\"amigos\"%') AS amigos, SUM(q LIKE '%\"eventos\"%') AS eventos, SUM(q LIKE '%\"ranking\"%') AS ranking, SUM(q LIKE '%\"missoes\"%') AS missoes, SUM(q LIKE '%\"offline\"%') AS offline, COUNT(*) AS n FROM nps WHERE status IS NULL OR status != 'teste' GROUP BY 1")
-z('nps exemplo', "SELECT json_extract(q, '$.p2') AS p2, COUNT(*) AS n FROM nps WHERE (status IS NULL OR status != 'teste') AND q LIKE '%p2%' GROUP BY 1 ORDER BY 2 DESC LIMIT 25")
-# rodada 1798184889.1706743
+z('nps p2 certo', "SELECT COUNT(*) AS n, SUM(json_extract(q, '$.p2') LIKE '%\"amigos\"%') AS amigos, SUM(json_extract(q, '$.p2') LIKE '%\"mesas\"%') AS mesas, SUM(json_extract(q, '$.p2') LIKE '%\"eventos\"%') AS eventos, SUM(json_extract(q, '$.p2') LIKE '%\"ranking\"%') AS ranking, SUM(json_extract(q, '$.p2') LIKE '%\"missoes\"%') AS missoes, SUM(json_extract(q, '$.p2') LIKE '%\"offline\"%') AS offline, SUM(json_extract(q, '$.p2') LIKE '%\"outro\"%') AS outro FROM nps WHERE (status IS NULL OR status != 'teste') AND json_extract(q, '$.p2') IS NOT NULL")
+# rodada 1798184971.2095816
 
 open(OUT, 'a', encoding='utf-8').write('\n'.join(L) + '\n')
