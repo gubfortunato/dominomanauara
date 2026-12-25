@@ -51,12 +51,16 @@ def quant(nome, filtros, grupos, ini, fim, lim=60, ordena=1):
     except Exception as e: add(nome, [repr(e)[:100], str(r)[:700]])
     time.sleep(1)
 EV = F('$workers.eventType', 'eq', 'fetch', 'string'); EN = F('$metadata.type', 'eq', 'cf-worker-event', 'string')
-C0 = 1798167240000   # 24/12 22h54 em Manaus: já com o conserto
-tel('status depois do conserto', [EV, EN], [(ST, 'number')], ini=C0, fim=ag)
-tel('erros 500 depois do conserto', [EV, EN, F(ST, 'gte', 500)], [TG, (ST, 'number')], ini=C0, fim=ag)
-tel('mesa rapida depois do conserto', [EV, EN, F(TG, 'eq', 'POST /mesa/rapida', 'string')], [(ST, 'number')], ini=C0, fim=ag)
-tel('registros de erro', [F('$metadata.level', 'eq', 'error', 'string')], ['$metadata.message'], ini=C0, fim=ag, lim=20)
-tel('404 e 429', [EV, EN, F(ST, 'gte', 400), F(ST, 'lt', 500)], [TG, (ST, 'number')], ini=C0, fim=ag, lim=20)
-quant('mesa rapida tempo', [EV, EN, F(TG, 'eq', 'POST /mesa/rapida', 'string')], [TG], C0, ag, 5)
+C0 = 1798176060000   # 25/12 1h21 em Manaus
+VER = '$workers.scriptVersion.id'
+tel('pos status', [EV, EN], [(ST, 'number')], ini=C0, fim=ag)
+tel('pos rapida', [EV, EN, F(TG, 'eq', 'POST /mesa/rapida', 'string')], [(ST, 'number'), VER, CL], ini=C0, fim=ag)
+tel('pos versoes', [EV, EN], [VER], ini=C0, fim=ag)
+tel('pos erros', [F('$metadata.level', 'eq', 'error', 'string')], ['$metadata.message'], ini=C0, fim=ag, lim=20)
+z('falhas', "SELECT hora, rota, n, erro FROM falhas LIMIT 20")
+D7 = ag - 7 * DD
+quant('rotas 7 dias', [EV, EN], [TG], D7, ag, 90)
+quant('mesa DO por tipo', [F('$workers.entrypoint', 'eq', 'Mesa', 'string'), EN], [CL], ag - DD, ag, 20)
+y = cf('/accounts/%s/subscriptions' % ACC); add('planos cf', [json.dumps({'nome': (x.get('rate_plan') or {}).get('public_name'), 'preco': x.get('price')}) for x in y.get('result') or []] or [str(y)[:200]])
 
 open(OUT, 'a', encoding='utf-8').write('\n'.join(L) + '\n')
