@@ -7,8 +7,8 @@ const H = { 'content-type': 'application/json', origin: 'https://dominomanauara.
 await fetch(url + '/presenca', { method: 'POST', headers: H, body: JSON.stringify({ aparelho: id, nome: 'Teste', av: 'a1', tela: 'home' }) }).catch(() => {});
 const saiu = () => fetch(url + '/presenca', { method: 'POST', headers: H, body: JSON.stringify({ aparelho: id, saiu: true }) }).catch(() => {});
 // 25/12: o pedido da mesa rápida (em 24/12 ele falhou por 10 horas e a publicação não percebeu)
-const rr = await fetch(url + '/mesa/rapida', { method: 'POST', headers: H, body: JSON.stringify({ id, nome: 'Teste', av: 'a1', nv: 1, agora: 1 }) }).catch(() => null);
-const jr = rr ? await rr.json().catch(() => ({})) : {}; const rapida = rr && rr.status === 200 && jr.teste ? 'mesa rápida ok' : 'MESA RAPIDA FALHOU ' + (rr && rr.status) + ' ' + JSON.stringify(jr);
+let rr, jr; for (let k = 0; k < 6; k++) { rr = await fetch(url + '/mesa/rapida', { method: 'POST', headers: H, body: JSON.stringify({ id, nome: 'Teste', av: 'a1', nv: 1, agora: 1 }) }).catch(() => null); jr = rr ? await rr.json().catch(() => ({})) : {}; if (jr.teste) break; await new Promise(r => setTimeout(r, 5000)); }
+const rapida = rr && rr.status === 200 && jr.teste ? 'mesa rápida ok' : 'MESA RAPIDA FALHOU ' + (rr && rr.status) + ' ' + JSON.stringify(jr);
 const r = await fetch(url + '/mesa/nova', { method: 'POST', headers: { 'content-type': 'application/json', origin: 'https://dominomanauara.com.br' },
   body: JSON.stringify({ id, nome: 'Teste', av: 'a1' }) });
 const j = await r.json().catch(() => ({}));

@@ -11,6 +11,8 @@ enabled = true
 [vars]
 # Resumo (SHA-256) da chave do dono. A chave em si nunca fica aqui.
 VERSAO = "__VERSAO__"
+# 25/12: "0" desliga o atendimento perto do banco (perto.js) e volta tudo a ser como antes
+PERTO_LIGADO = "1"
 ADMIN_HASH = "e57e78a3bb0d8127b02226822dbc4fe943bb5ddd711696f032bcf36adf28589c"
 
 # IA que confere as fotos da mesa online (Workers AI). Se o token não puder usar, a publicação tira esta parte e as fotos esperam o administrador.
@@ -34,6 +36,14 @@ database_id = "__D1_ID__"
 name = "MESA"
 class_name = "Mesa"
 
+[[durable_objects.bindings]]
+name = "PERTO"
+class_name = "Perto"
+
 [[migrations]]
 tag = "v1"
 new_sqlite_classes = ["Mesa"]
+
+[[migrations]]
+tag = "v2"
+new_sqlite_classes = ["Perto"]

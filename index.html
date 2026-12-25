@@ -1708,6 +1708,7 @@ a.primary.igp-ir{display:flex;align-items:center;justify-content:center;width:10
 .bubble.reacao{z-index:4}
 .minha-fala{position:absolute;left:0;bottom:calc(100% + 8px);z-index:5;max-width:90%;background:var(--tile);color:var(--pip);font-size:19.5px;font-weight:800;padding:7px 14px;border-radius:12px;box-shadow:0 6px 16px rgba(0,0,0,.35);opacity:0;transform:translateY(6px) scale(.9);transition:opacity .2s, transform .2s;pointer-events:none;white-space:nowrap}
 .minha-fala.show{opacity:1;transform:none}
+body.assistindo .minha-fala{left:auto;right:0;bottom:-3px;max-width:62%;font-size:17px;padding:6px 13px;box-shadow:0 2px 8px rgba(0,0,0,.18)}   /* 25/12 (dono, com print): ao lado do nome */
 /* Mesa rápida: sem número nem convite (é com quem estiver online) */
 #scrSala.publica .sala-num,#scrSala.publica .sala-convite{display:none}
 /* Chamada da mesa rápida: aviso no alto da tela */
@@ -4199,6 +4200,9 @@ button.dn-ag:active{transform:scale(.98)}
 /* 3.33 (pedido do dono): "Mesa oferecida por" e a logo do patrocinador mais visíveis na mesa (antes, 32% de opacidade) */
 .mesa-patro{opacity:.85;padding:3px 10px 3px 6px;border-radius:999px;background:rgba(0,0,0,.32);font-size:13.5px;bottom:6px}
 .mesa-patro img{max-height:24px;filter:none}
+.mesa-patro{transition:opacity .25s}   /* 25/12 (dono, com print): nunca meio coberta pelas pedras (marcaLivre) */
+.mesa-patro[data-onde="alto"]{bottom:auto;top:10px}
+.mesa-patro[data-onde="some"]{opacity:0}
 #scrGame .mesa-patro .mp-pedra{position:static;inset:auto;display:block;width:14px;height:27px;flex:none;margin:-1px 3px -1px 8px;transform:rotate(14deg)}   /* 22/12 (dono): "Anuncie no Dominó Manauara" */
 /* 3.35: mesa na sala, esperando começar (só o administrador vê) */
 .vivo-mesa.espera{opacity:.86;border-style:dashed}
@@ -6910,6 +6914,7 @@ const TURMA = 'a turma do bairro';
 // ---- Versões ----
 // A cada publicação: acrescente a nova versão no topo. O build usa este número e o celular de todo mundo se atualiza sozinho.
 const NOVIDADES = [
+  { v: '3.64.28', data: '25/12/2026', itens: ['Personalizar: os fundos do avatar separados em lugares e cores.', 'Mesa: a marca do patrocinador não fica mais atrás das pedras.', 'Ranking, amigos e a busca de mesa abrem mais rápido.'] },
   { v: '3.64.27', data: '25/12/2026', itens: ['Correções no servidor e na lista de amigos.'] },
   { v: '3.64.26', data: '24/12/2026', itens: ['Início: Agora na calçada mostra quantas pessoas estão online e todas as mesas jogando, online e offline.'] },
   { v: '3.64.25', data: '24/12/2026', itens: ['Calçada: quem está jogando offline agora também aparece, depois das mesas online, com a mesa e o placar.', 'Início: Agora na calçada conta quem joga online e offline.'] },
@@ -7844,7 +7849,8 @@ const avCacheGorro = new Map();   // 18/11 (Natal): com gorro, guardado à parte
 function avatarURI(a) {
   const c = comGorro(a) ? avCacheGorro : avCache;
   const u = c.get(a);
-  return u || avGuarda(c, a, () => avatarSVG(a), () => avatarURI(a));
+  const sem = semGorro;   // 25/12: o desenho refeito quando a imagem chega respeita a tela (no Personalizar, sem gorro)
+  return u || avGuarda(c, a, () => avatarSVG(a), () => { const antes = semGorro; semGorro = sem; try { return avatarURI(a); } finally { semGorro = antes; } });
 }
 const AVATARS = [
   { id: 'a1', bg: '#e5a650', skin: SKIN.moreno, style: 'curto', hc: HAIR.preto, shirt: '#245e6a' },
@@ -10035,7 +10041,7 @@ function porVistaMesa(svg, vb) {
   if (!mudou || reduz || screen !== 'game') return;
   const t0 = performance.now(), D = 260, ease = x => 1 - Math.pow(1 - x, 3);
   const passo = agora => {
-    const e = ease(Math.min(1, (agora - t0) / D)), v = de.map((x, k) => x + (fim[k] - x) * e);
+    const e = ease(Math.max(0, Math.min(1, (agora - t0) / D))), v = de.map((x, k) => x + (fim[k] - x) * e);
     if (vbAnim) vbAnim.agora = v;
     svg.setAttribute('viewBox', txt(v));
     if (e < 1 && vbAnim) vbAnim.raf = requestAnimationFrame(passo); else vbAnim = null;
@@ -14205,7 +14211,13 @@ function renderEstilo() {
     const novos = ES_NOVOS[k] || 0, ops = PARTES[k].map((p, i) => [p, i]).filter(([p]) => parteVisivel(p) && !((p.plano || p.req === 'sem6') && menorDeIdade() && !temPlano()))   // 23/12: menor não vê peça de sócio
       .sort((x, y) => novos ? (y[0].v === '') - (x[0].v === '') || (y[1] >= novos) - (x[1] >= novos) || x[1] - y[1] : 0);   // 23/12: "Nada" continua em primeiro
     const cols = k === 'pele' ? 5 : k === 'mao' || ops.length <= 3 ? 3 : 4;
-    return `<p class="es-gk">${TITULO[k]}</p><div class="es-grid" style="--cols:${cols}" role="radiogroup" aria-label="${TITULO[k]}">${ops.map(([p, i]) => opcaoHTML(k, p, i)).join('')}</div>`;
+    const grade = (tit, l) => l.length ? `<p class="es-gk">${tit}</p><div class="es-grid" style="--cols:${cols}" role="radiogroup" aria-label="${tit}">${l.map(([p, i]) => opcaoHTML(k, p, i)).join('')}</div>` : '';
+    if (k === 'fundo') {   // 25/12 (dono: "por que o Passeio tá separado dos outros?"): a ordem é só da tela, o código de cada fundo não muda
+      const lug = ops.filter(([p]) => p.n), pa = lug.findIndex(([p]) => p.v === 'passeio'), en = p => p.v === 'encontro';
+      if (pa >= 0) { const [x] = lug.splice(pa, 1), e = lug.findIndex(([p]) => en(p)); lug.splice(e < 0 ? lug.length : e + 1, 0, x); }
+      return grade('Fundo: lugares', lug) + grade('Fundo: cores', ops.filter(([p]) => !p.n));
+    }
+    return grade(TITULO[k], ops);
   }).join('');
   // Botão: usar, já é o seu, ou ainda não liberado (dá para provar antes de ganhar)
   const travadas = ORDEM_PARTES.map(k => PARTES[k][esDraft[k]]).filter(p => !parteLivre(p));
@@ -22829,12 +22841,24 @@ function renderBoard() {
     pecas.push(['n' + z.side, `<g class="zone nao" data-side="${z.side}" aria-hidden="true"><rect class="z-body" x="${f2(p.x - w / 2 + .04)}" y="${f2(p.y - h / 2 + .04)}" width="${f2(w - .08)}" height="${f2(h - .08)}" rx=".13"/></g>`]);
   });
   trocarFilhos(svg, pecas, true);
+  try { marcaLivre(wrap, vb, pos.concat(bTiles.map(b => b.pos))); } catch (e) {}   // 25/12
   try { zoomSegueLogo(); } catch (e) {}   // 03/12: o zoom acompanha cada desenho da mesa, como antes
   try { deslizarPedras(svg, pos, bTiles); } catch (e) {}
   if (showZones && drag) drag.zones = $$('#board .zone').map(g => ({ side: g.dataset.side, el: g.querySelector('.z-body'), g, ok: !g.classList.contains('nao') }));
   if (pendingFly) { const pf = pendingFly; pendingFly = null; flyIn(pf); }
 }
 
+// 25/12 (dono, com print de quem assistia: "Anuncie no Dominó Manauara" pela metade, atrás das pedras): as pedras continuam podendo
+// ir até embaixo (24/11). Chegaram na marca, ela vai para o alto da mesa; sem lugar livre, some até abrir espaço. Mão nova, volta para baixo
+function marcaLivre(wrap, v, pecas) {
+  const el = wrap.querySelector('.mesa-patro'); if (!el || !el.offsetHeight || !v || !v.w) return;
+  if (parseFloat(getComputedStyle(el).bottom) < 0) { el.removeAttribute('data-onde'); return; }   // celular deitado: ela fica fora da mesa
+  const W = wrap.clientWidth, H = wrap.clientHeight, k = Math.min(W / v.w, H / v.h), ox = (W - v.w * k) / 2, oy = (H - v.h * k) / 2, m = el.offsetWidth / 2 + 4, h = el.offsetHeight + 14;
+  const bate = (t, b) => pecas.some(p => { const hw = (p.o === 'h' ? 1 : .5) * k, hh = (p.o === 'h' ? .5 : 1) * k, x = ox + (p.x - v.x) * k, y = oy + (p.y - v.y) * k; return x - hw < W / 2 + m && x + hw > W / 2 - m && y - hh < b && y + hh > t; });
+  const livre = { baixo: !bate(H - h, H), alto: !bate(0, h) };
+  let o = pecas.length <= 1 ? 'baixo' : el.dataset.onde || 'baixo'; if (!livre[o]) o = livre.baixo ? 'baixo' : livre.alto ? 'alto' : 'some';
+  if (el.dataset.onde !== o) el.dataset.onde = o;
+}
 // ---- A pedra jogada vai voando de quem jogou até o lugar dela na mesa ----
 let pendingFly = null, flying = null, lastDrop = null;
 // 09/12 (auditoria: "pedra gigante parada no canto de cima durante a reconexão"): os voos em andamento; com o app em segundo
@@ -23402,7 +23426,7 @@ try { if ('ResizeObserver' in window && $('#boardWrap')) new ResizeObserver(en =
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && screen === 'game' && G) requestAnimationFrame(() => { try { renderBoard(); } catch (e) {} }); });
 
 // ---- Começo ----
-const APP_BUILD = '3.64.27-5838f12a';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
+const APP_BUILD = '3.64.28-5b696f15';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') saveGame(); });
 window.addEventListener('pagehide', saveGame);
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {

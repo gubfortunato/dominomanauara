@@ -7,6 +7,7 @@ import { natal, avisosNatal, publicoNatal, donoNatal, donoNatalPausar, PRESENTE_
 import { atuais, imagem, contar, donoLista, donoImagem, donoSalvar, donoApagar } from './patrocinadores.js';
 import { avisarDono } from './pessoa.js';
 import { anotarFalha, limparFalhas } from './falhas.js';   // 25/12
+import { irPerto, fazPerto, saudePerto } from './perto.js';   // 25/12
 import * as fotos from './fotos.js';
 import * as turmas from './turmas.js';
 import * as offline from './offline.js';
@@ -215,7 +216,7 @@ async function novaMesa(req, env, origin) {
   if (!uso && b && b.id) await aparelhoDesde(env, b.id);
   for (let k = 0; k < 8; k++) {
     const codigo = String(10000 + Math.floor(Math.random() * 90000));
-    const stub = env.MESA.get(env.MESA.idFromName(codigo));
+    const stub = env.MESA.get(env.MESA.idFromName(codigo), { locationHint: 'enam' });   // 25/12: a mesa nasce no leste dos EUA (o mais perto do Brasil que existe), de onde quer que o pedido seja atendido
     const res = await stub.fetch('https://mesa/criar', { method: 'POST', body: JSON.stringify({ id: b.id, nome: b.nome, av: b.av, nv: b.nv, codigo, uso, apoiador: apoia, desafio: vs, outros: outrosP, paraDupla: b && b.dupla && !vs ? (b.dupla === 'quinta' ? 'quinta' : true) : undefined }) });
     if (res.status === 201) {
       try { await env.DB.prepare('INSERT INTO mesas_criadas (marca, criado_em) VALUES (?, ?)').bind(marca, Date.now()).run(); } catch (e) {}   // limite do banco: a mesa vale assim mesmo
@@ -749,13 +750,15 @@ async function mudarStatus(req, env, origin, id) {
   return json({ ok: true }, 200, origin);
 }
 
-export default {
+const PRINCIPAL = {
   async fetch(req, env, ctx) {
     bonusConfig(env);   // 05/11: fim do bônus de 15 dias (BONUS_ATE só no teste)
     const url = new URL(req.url);
     const origin = req.headers.get('origin') || '';
     if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors(origin) });
+    if (!(ctx && ctx.perto)) { const p = await irPerto(req, url, env); if (p.res) return p.res; req = p.req; }   // 25/12: as telas de várias consultas são atendidas perto do banco
     try {
+      if (url.pathname === '/saude/perto' && req.method === 'GET') return json(await saudePerto(env), 200, origin);
       if (url.pathname === '/saude') return json({ ok: true, servico: 'dominomanauara', mesa: !!env.MESA, pagamentos: !!env.ASAAS_API_KEY, ia: !!env.AI, versao: env.VERSAO || null }, 200, origin);
       if (url.pathname === '/mesa/nova' && req.method === 'POST') return await novaMesa(req, env, origin);
       if (url.pathname === '/mesa/rapida' && req.method === 'POST') return await mesaRapida(req, env, origin);
@@ -1006,3 +1009,5 @@ export default {
   }
 };
 export { lembretesDoDia, lembretesPlano, lembreteDaData, avisosDeEvento, rotinaEventos, eventoNoSino };
+export default PRINCIPAL;
+export const Perto = fazPerto(PRINCIPAL);   // 25/12: o atendimento perto do banco (perto.js)
