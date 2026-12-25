@@ -29,7 +29,7 @@ def cf(url, corpo=None):
     except Exception as x: return {'erro': repr(x)[:200]}
 ag = int(time.time() * 1000)
 def tel(nome, filtros, grupos, dias=7, lim=200, ini=None, fim=None):
-    q = {'queryId': 'aud', 'view': 'calculations', 'limit': lim, 'timeframe': {'from': ini or ag - int(dias * 86400000), 'to': fim or ag}, 'parameters': {'datasets': ['cloudflare-workers'], 'filters': filtros, 'calculations': [{'operator': 'count'}], 'groupBys': [{'type': g[1] if isinstance(g, tuple) else 'string', 'value': g[0] if isinstance(g, tuple) else g} for g in grupos]}}
+    q = {'queryId': 'aud', 'view': 'calculations', 'limit': lim, 'timeframe': {'from': ini or ag - int(dias * 86400000), 'to': fim or ag}, 'parameters': {'datasets': ['cloudflare-workers'], 'filters': filtros, 'calculations': [{'operator': 'count'}], 'limit': lim, 'groupBys': [{'type': g[1] if isinstance(g, tuple) else 'string', 'value': g[0] if isinstance(g, tuple) else g} for g in grupos]}}
     r = cf('/accounts/%s/workers/observability/telemetry/query' % ACC, q)
     try:
         ls = []
@@ -40,13 +40,18 @@ def tel(nome, filtros, grupos, dias=7, lim=200, ini=None, fim=None):
     time.sleep(1)
 F = lambda k, o, v, t='number': {'key': k, 'operation': o, 'type': t, 'value': v}
 ST = '$workers.event.response.status'; TG = '$metadata.trigger'
-tel('500 por pedido 7d', [F(ST, 'gte', 500)], [TG, (ST, 'number')])
-for d in range(0, 5):
-    f0 = 1798171200000 - (d) * 86400000   # 25/12 0h Manaus
-    tel('500 em %s' % time.strftime('%d/%m', time.gmtime((f0 - 86400000 - 14400000) / 1000 + 3600)), [F(ST, 'gte', 500)], [TG], ini=f0 - 86400000, fim=min(f0, ag), lim=40)
-tel('erros por mensagem 7d', [F('$metadata.level', 'eq', 'error', 'string')], ['$metadata.message'], lim=60)
-tel('metadata.error 7d', [{'key': '$metadata.error', 'operation': 'exists', 'type': 'string'}], ['$metadata.error', TG], lim=80)
-tel('4xx por pedido 2d', [F(ST, 'gte', 400), F(ST, 'lt', 500)], [TG, (ST, 'number')], dias=2, lim=120)
-tel('outcome 7d', [], ['$workers.outcome'], lim=30)
+H = 3600000; d24 = 1798084800000
+for h in (0, 6, 11, 12, 13, 15, 17, 19, 21, 22, 23): tel('rapida %02dh' % h, [F(TG, 'eq', 'POST /mesa/rapida', 'string')], [(ST, 'number')], ini=d24 + h * H, fim=d24 + (h + 1) * H, lim=10)
+for dia, a in (('25/12', d24 + 86400000), ('24/12', d24), ('23/12', d24 - 86400000), ('22/12', d24 - 2 * 86400000)): tel('4xx ' + dia, [F(ST, 'gte', 400), F(ST, 'lt', 500)], [TG, (ST, 'number')], ini=a, fim=min(ag, a + 86400000), lim=100)
+tel('volume 24/12', [F(ST, 'lt', 400)], [TG], ini=d24, fim=d24 + 86400000, lim=100)
+tel('nulo codigo', [F('$metadata.message', 'includes', "reading 'codigo'", 'string')], ['$workers.eventType', '$workers.entrypoint', '$metadata.trigger'], lim=20)
+r = cf('/accounts/%s/workers/observability/telemetry/query' % ACC, {'queryId': 'aud', 'view': 'events', 'limit': 5, 'timeframe': {'from': ag - 7 * 86400000, 'to': ag}, 'parameters': {'datasets': ['cloudflare-workers'], 'filters': [F('$metadata.message', 'includes', "reading 'codigo'", 'string')]}})
+try:
+    for e in (r['result']['events'] or {}).get('events', [])[:4]:
+        add('evento nulo', [json.dumps({'t': e.get('timestamp'), 'src': str(e.get('source'))[:900], 'wt': (e.get('$workers') or {}).get('eventType'), 'oc': (e.get('$workers') or {}).get('outcome')}, ensure_ascii=False)])
+except Exception as x: add('evento nulo', [repr(x), str(r)[:400]])
+tel('avisos no log 3d', [F('$metadata.level', 'in', 'warn,error', 'string')], ['$metadata.message'], dias=3, lim=60)
+tel('logs por mensagem 3d', [F('$metadata.type', 'eq', 'cf-worker', 'string')], ['$metadata.messageTemplate'], dias=2, lim=60)
+tel('crons', [F('$workers.eventType', 'eq', 'cron', 'string')], ['$workers.outcome', '$metadata.trigger'], dias=3, lim=40)
 
 open(OUT, 'a', encoding='utf-8').write('\n'.join(L) + '\n')
