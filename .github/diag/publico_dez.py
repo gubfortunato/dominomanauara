@@ -24,7 +24,7 @@ JS = "EXISTS (SELECT 1 FROM planos pl WHERE pl.aparelho = j.aparelho AND pl.desd
 import urllib.request as _u
 def _p(u):
     r = _u.urlopen(_u.Request(u, headers={'User-Agent': 'Mozilla/5.0 (iPhone) Safari/604.1', 'Origin': 'https://dominomanauara.com.br'}), timeout=20); return r.status, r.read().decode()
-z('agora', "SELECT datetime((unixepoch()*1000-14400000)/1000,'unixepoch') AS manaus")
+z('agora', "SELECT datetime(unixepoch()-14400,'unixepoch') AS manaus")
 for rodada in range(6):
     try:
         ms = json.loads(_p('https://api.gubfort.workers.dev/vivo/mesas')[1]).get('mesas') or []
