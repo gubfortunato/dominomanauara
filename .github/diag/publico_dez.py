@@ -56,19 +56,18 @@ def quant(nome, filtros, grupos, ini, fim, lim=60, ordena=1):
 EV = F('$workers.eventType', 'eq', 'fetch', 'string'); EN = F('$metadata.type', 'eq', 'cf-worker-event', 'string')
 C0 = 1798217671000   # 3.64.35 no ar
 ENT = '$workers.entrypoint'; CL = '$workers.event.request.cf.colo'
-z('avisos', "SELECT chave, COUNT(*) AS n, strftime('%H:%M',MIN(em)/1000-14400,'unixepoch') AS de, strftime('%H:%M',MAX(em)/1000-14400,'unixepoch') AS ate FROM avisos_ev WHERE chave IN ('natal26:convida','natal26:ultima') GROUP BY 1")
-z('com os dois', "SELECT COUNT(*) AS n FROM avisos_ev a JOIN avisos_ev b ON b.aviso=a.aviso WHERE a.chave='natal26:convida' AND b.chave='natal26:ultima'")
-z('entregues desde 14h', "SELECT COUNT(*) AS n FROM avisos a WHERE a.ultimo_envio >= 1798221600000 AND EXISTS (SELECT 1 FROM avisos_ev e WHERE e.aviso=a.id AND e.chave IN ('natal26:convida','natal26:ultima'))")
-z('sairam da lista', "SELECT COUNT(DISTINCT e.aviso) AS n FROM avisos_ev e WHERE e.chave IN ('natal26:convida','natal26:ultima') AND NOT EXISTS (SELECT 1 FROM avisos a WHERE a.id=e.aviso)")
-z('inscritos', "SELECT COUNT(*) AS n FROM avisos")
-z('sino', "SELECT id, titulo, url, strftime('%H:%M',em/1000-14400,'unixepoch') AS h FROM caixa WHERE chave='natal26:convida'")
-z('presentes hoje', "SELECT via, COUNT(*) AS n FROM natal_presente WHERE em >= 1798171200000 GROUP BY 1")
-z('presentes total', "SELECT via, COUNT(*) AS n FROM natal_presente GROUP BY 1")
-z('presentes desde 12h55', "SELECT via, COUNT(*) AS n FROM natal_presente WHERE em >= 1798217700000 GROUP BY 1")
-z('presentes desde 14h', "SELECT via, COUNT(*) AS n FROM natal_presente WHERE em >= 1798221600000 GROUP BY 1")
-z('quem trouxe', "SELECT COUNT(DISTINCT padrinho) AS n FROM natal_presente WHERE via='convite'")
-z('funil', "SELECT dia, passo, SUM(n) AS n FROM funil_uso WHERE passo IN ('natal-ver','natal-convidar','natal-copiar','natal-ultimo-ver','natal-ultimo-ir') GROUP BY 1,2 ORDER BY 1,2")
-z('falhas', "SELECT * FROM falhas ORDER BY 1 DESC LIMIT 6")
-# rodada 1798222121.9858255
+SOC = """s AS (SELECT p.aparelho AS ap, MIN(d.pago_em) AS ini, CASE WHEN n.aparelho IS NOT NULL AND n.ate = p.ate THEN MAX(COALESCE(n.ate_antes, 0), p.desde) ELSE p.ate END AS fim
+  FROM planos p JOIN pedidos d ON d.aparelho = p.aparelho AND d.status = 'pago' LEFT JOIN natal_presente n ON n.aparelho = p.aparelho
+  WHERE p.aparelho NOT LIKE 'teste-%' AND p.aparelho NOT IN (SELECT aparelho FROM cortesias) AND p.aparelho NOT IN (SELECT aparelho FROM dono_aparelhos) GROUP BY p.aparelho)"""
+DIAS = "dd(t0) AS (SELECT 1795838400000 UNION ALL SELECT t0 + 86400000 FROM dd WHERE t0 < 1798171200000), dias AS (SELECT t0, date(t0/1000 - 14400, 'unixepoch') AS dia FROM dd)"
+BASE = "v AS (SELECT dias.dia, s.ap FROM dias JOIN s ON s.ini < dias.t0 + 86400000 AND s.fim > dias.t0)"
+AC = "ac AS (SELECT dia, aparelho, MIN(hora) AS h0, COUNT(*) AS nh FROM acessos_hora WHERE dia >= '2026-11-28' GROUP BY 1, 2)"
+z('socios por dia', "WITH RECURSIVE " + DIAS + ", " + SOC + ", " + BASE + ", " + AC + " SELECT v.dia, COUNT(*) AS socios, COUNT(ac.aparelho) AS abriu, SUM(ac.h0 < 14) AS ate14, SUM(ac.nh) AS horas, COUNT(pd.aparelho) AS jogou, SUM(pd.n) AS partidas FROM v LEFT JOIN ac ON ac.dia = v.dia AND ac.aparelho = v.ap LEFT JOIN partidas_dia pd ON pd.dia = v.dia AND pd.aparelho = v.ap GROUP BY 1 ORDER BY 1")
+z('painel fixo: pagou antes de 08/12 e vale ate depois de hoje', "WITH RECURSIVE " + DIAS + ", " + SOC + ", " + AC + ", f AS (SELECT ap FROM s WHERE ini < 1796702400000 AND fim > 1798257600000) SELECT dias.dia, (SELECT COUNT(*) FROM f) AS painel, COUNT(ac.aparelho) AS abriu, SUM(ac.h0 < 14) AS ate14, COUNT(pd.aparelho) AS jogou, SUM(pd.n) AS partidas FROM dias CROSS JOIN f LEFT JOIN ac ON ac.dia = dias.dia AND ac.aparelho = f.ap LEFT JOIN partidas_dia pd ON pd.dia = dias.dia AND pd.aparelho = f.ap GROUP BY 1 ORDER BY 1")
+z('todos os aparelhos por dia', "WITH ac AS (SELECT dia, aparelho, MIN(hora) AS h0 FROM acessos_hora WHERE dia >= '2026-11-28' AND aparelho NOT LIKE 'teste-%' GROUP BY 1, 2) SELECT dia, COUNT(*) AS abriu, SUM(h0 < 14) AS ate14 FROM ac GROUP BY 1 ORDER BY 1")
+z('todos: jogaram', "SELECT dia, COUNT(*) AS jogou, SUM(n) AS partidas FROM partidas_dia WHERE dia >= '2026-11-28' AND aparelho NOT LIKE 'teste-%' GROUP BY 1 ORDER BY 1")
+z('hoje, socios de agora: ultimo dia que abriu', "WITH " + SOC + " SELECT COALESCE((SELECT MAX(dia) FROM acessos_hora a WHERE a.aparelho = s.ap), 'nunca/antes') AS ultimo, COUNT(*) AS n FROM s WHERE s.fim > " + str(A) + " AND s.ini < " + str(A) + " GROUP BY 1 ORDER BY 1 DESC")
+z('abriu em algum dia da janela de 3 dias', "WITH " + SOC + ", j(k, a, b, t0, t1) AS (VALUES ('02-04/12','2026-12-02','2026-12-04',1796184000000,1796443200000),('09-11/12','2026-12-09','2026-12-11',1796788800000,1797048000000),('16-18/12','2026-12-16','2026-12-18',1797393600000,1797652800000),('20-22/12','2026-12-20','2026-12-22',1797739200000,1797998400000),('23-25/12','2026-12-23','2026-12-25',1797998400000,1798257600000)) SELECT j.k, COUNT(*) AS socios, SUM(EXISTS (SELECT 1 FROM acessos_hora a WHERE a.aparelho = s.ap AND a.dia BETWEEN j.a AND j.b)) AS abriu FROM j JOIN s ON s.ini < j.t0 AND s.fim > j.t1 - 86400000 GROUP BY 1 ORDER BY 1")
+# rodada 1798224223.0573273
 
 open(OUT, 'a', encoding='utf-8').write('\n'.join(L) + '\n')
