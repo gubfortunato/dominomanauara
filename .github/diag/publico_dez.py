@@ -54,44 +54,17 @@ def quant(nome, filtros, grupos, ini, fim, lim=60, ordena=1):
     except Exception as e: add(nome, [repr(e)[:100], str(r)[:700]])
     time.sleep(1)
 EV = F('$workers.eventType', 'eq', 'fetch', 'string'); EN = F('$metadata.type', 'eq', 'cf-worker-event', 'string')
-# 25/12: uma conta so, pedida pelo dono (so SELECT; o apelido nao aparece aqui, so o resumo). Sai criptografado.
-import hashlib, unicodedata, re
-ALVO = '7d68c3e93d922d97e6554ec76919ed86c1ad9b5196c0b959003c92f595a5c80b'
-def nrm(x): return re.sub(r'[^a-z0-9]', '', unicodedata.normalize('NFD', str(x or '').lower()))
-def bate(x):
-    n = nrm(x); return any(hashlib.sha256(n[i:i + 7].encode()).hexdigest() == ALVO for i in range(0, max(1, len(n) - 6)))
-aps = {}
-for tb, col in (('jogadores_nome', 'nome'), ('jogadores_vistos', 'nome'), ('presenca', 'nome'), ('ranking', 'nome')):
-    for r in q(f"SELECT DISTINCT aparelho AS a, {col} AS n FROM {tb} WHERE {col} IS NOT NULL"):
-        if r.get('n') and bate(r['n']): aps.setdefault(r['a'], set()).add(tb + ':' + r['n'])
-def lst(): return ','.join("'" + a.replace("'", '') + "'" for a in aps) or "''"
-for r in q(f"SELECT DISTINCT p2.aparelho AS a FROM pagadores g1 JOIN pedidos p1 ON p1.id = g1.pedido JOIN pagadores g2 ON g2.pessoa = g1.pessoa JOIN pedidos p2 ON p2.id = g2.pedido WHERE p1.aparelho IN ({lst()})"):
-    if r.get('a'): aps.setdefault(r['a'], set()).add('mesmo pagador')
-ids = {a: 'ap%d' % (i + 1) for i, a in enumerate(aps)}
-add('contas', [{'id': ids[a], 'de': sorted(v)} for a, v in aps.items()])
-def zz(t, sql):
-    r = q(sql)
-    for x in r:
-        if 'aparelho' in x: x['aparelho'] = ids.get(x['aparelho'], '?')
-    add(t, r); time.sleep(1)
-DH = lambda c: f"datetime(({c} - 14400000) / 1000, 'unixepoch')"
-IN = f"aparelho IN ({lst()})"
-zz('jogador', f"SELECT aparelho, {DH('primeiro')} AS primeiro, {DH('ultimo')} AS ultimo, partidas, maos, semente FROM jogadores WHERE {IN}")
-zz('pedidos', f"SELECT aparelho, produto, valor, status, {DH('criado_em')} AS criado, {DH('pago_em')} AS pago FROM pedidos WHERE {IN} ORDER BY criado_em")
-zz('plano', f"SELECT aparelho, {DH('desde')} AS desde, {DH('ate')} AS ate FROM planos WHERE {IN}")
-zz('natal', f"SELECT aparelho, via, {DH('em')} AS em, {DH('ate_antes')} AS ate_antes, {DH('ate')} AS ate FROM natal_presente WHERE {IN}")
-zz('presentes dono', f"SELECT aparelho, tipo, {DH('em')} AS em, {DH('ate')} AS ate FROM presentes_dono WHERE {IN}")
-zz('assinaturas', f"SELECT aparelho, produto, status, valor, {DH('criado_em')} AS criado, {DH('pago_em')} AS pago, {DH('cancelada_em')} AS cancelada, pagos FROM assinaturas WHERE {IN}")
-zz('cortesia', f"SELECT aparelho, nivel FROM cortesias WHERE {IN}")
-zz('dias', f"SELECT a.aparelho, a.dia, COUNT(*) AS horas, (SELECT p.n FROM partidas_dia p WHERE p.aparelho = a.aparelho AND p.dia = a.dia) AS partidas FROM acessos_hora a WHERE a.{IN} GROUP BY a.aparelho, a.dia ORDER BY a.dia")
-zz('limites', f"SELECT aparelho, dia, mesas, partidas, publicas FROM limites WHERE {IN} ORDER BY dia")
-zz('offline', f"SELECT aparelho, dia, n FROM offline_uso WHERE {IN} ORDER BY dia")
-zz('aviso ligado', f"SELECT aparelho, COUNT(*) AS n FROM avisos_id WHERE {IN} GROUP BY aparelho")
-zz('mensagens', f"SELECT aparelho, tipo, status, texto, {DH('criado_em')} AS em FROM mensagens WHERE {IN} ORDER BY criado_em")
-zz('ranking', f"SELECT aparelho, periodo, ganhas, jogadas FROM ranking WHERE {IN} ORDER BY periodo")
-z('falhas', "SELECT hora, rota, n, erro FROM falhas LIMIT 20")
-C0 = 1798236900000
-tel('erros', [F('$metadata.level', 'eq', 'error', 'string')], ['$metadata.message'], ini=C0, fim=ag, lim=20)
-# rodada 1798237266.1248565
+# 25/12: quantos abrem o pagamento e nao pagam (so SELECT, so totais)
+FP = "p.aparelho IS NOT NULL AND p.aparelho NOT LIKE 'teste-%' AND p.aparelho NOT IN (SELECT aparelho FROM dono_aparelhos)"
+ANT = "EXISTS (SELECT 1 FROM pedidos x WHERE x.aparelho = p.aparelho AND x.status = 'pago' AND x.pago_em < p.criado_em)"
+P1 = "EXISTS (SELECT 1 FROM pedidos y WHERE y.aparelho = p.aparelho AND y.status = 'pago' AND y.pago_em >= p.criado_em AND y.pago_em < p.criado_em + 86400000)"
+PS = "EXISTS (SELECT 1 FROM pedidos y WHERE y.aparelho = p.aparelho AND y.status = 'pago' AND y.pago_em >= p.criado_em)"
+for nome, ini in (('desde 05/11', 1793851200000), ('desde 07/12', 1796616000000)):
+    z('abriu ' + nome, f"SELECT renova, COUNT(*) AS aparelhos, SUM(p1) AS pagou_24h, SUM(ps) AS pagou_depois, SUM(n) AS pedidos FROM (SELECT p.aparelho, {ANT} AS renova, MAX({P1}) AS p1, MAX({PS}) AS ps, COUNT(*) AS n FROM pedidos p WHERE {FP} AND p.criado_em >= {ini} AND p.criado_em < {A} - 3600000 GROUP BY p.aparelho, renova) GROUP BY renova")
+    z('por produto ' + nome, f"SELECT p.produto, {ANT} AS renova, COUNT(*) AS n, SUM(p.status = 'pago') AS pagos FROM pedidos p WHERE {FP} AND p.criado_em >= {ini} AND p.criado_em < {A} - 3600000 GROUP BY p.produto, renova")
+z('tempo ate pagar', f"SELECT {ANT} AS renova, COUNT(*) AS n, AVG(p.pago_em - p.criado_em) / 1000 AS media_s, SUM(p.pago_em - p.criado_em < 120000) AS ate2min, SUM(p.pago_em - p.criado_em BETWEEN 120000 AND 300000) AS de2a5, SUM(p.pago_em - p.criado_em > 300000) AS mais5 FROM pedidos p WHERE {FP} AND p.status = 'pago' AND p.produto IN ('ap1', 'aps', 'apq', 'ap3u', 'ap12u') GROUP BY renova")
+z('socios com aviso ligado', f"SELECT COUNT(*) AS socios, SUM(EXISTS (SELECT 1 FROM avisos_id i JOIN avisos v ON v.endpoint = i.endpoint WHERE i.aparelho = l.aparelho)) AS com_aviso FROM planos l WHERE l.ate > {A} AND l.ate < {A} + 45 * 86400000 AND l.aparelho NOT IN (SELECT aparelho FROM dono_aparelhos) AND EXISTS (SELECT 1 FROM pedidos p WHERE p.aparelho = l.aparelho AND p.status = 'pago') AND NOT EXISTS (SELECT 1 FROM natal_presente np WHERE np.aparelho = l.aparelho AND np.ate = l.ate)")
+z('cliente guardado', "SELECT COUNT(*) AS pagos, SUM(EXISTS (SELECT 1 FROM pagadores g WHERE g.pedido = p.id AND g.cliente IS NOT NULL)) AS com_cliente FROM pedidos p WHERE p.status = 'pago'")
+# rodada 1798239857.689137
 
 open(OUT, 'a', encoding='utf-8').write('\n'.join(L) + '\n')
