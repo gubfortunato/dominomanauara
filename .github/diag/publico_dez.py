@@ -27,6 +27,9 @@ def cf(url, corpo=None):
     try: return json.loads(_u.urlopen(_u.Request('https://api.cloudflare.com/client/v4' + url, data=json.dumps(corpo).encode() if corpo else None, headers={'Authorization': 'Bearer ' + TK, 'Content-Type': 'application/json'}), timeout=60).read())
     except _e.HTTPError as x: return {'erro': str(x.code) + ' ' + x.read().decode()[:400]}
     except Exception as x: return {'erro': repr(x)[:200]}
+def cf2(u):
+    try: return json.loads(_u.urlopen(_u.Request(u, headers={'User-Agent': 'diag', 'Origin': 'https://dominomanauara.com.br'}), timeout=30).read())
+    except Exception as x: return {'erro': repr(x)[:200]}
 ag = int(time.time() * 1000)
 def tel(nome, filtros, grupos, dias=7, lim=200, ini=None, fim=None):
     q = {'queryId': 'aud', 'view': 'calculations', 'limit': lim, 'timeframe': {'from': ini or ag - int(dias * 86400000), 'to': fim or ag}, 'parameters': {'datasets': ['cloudflare-workers'], 'filters': filtros, 'calculations': [{'operator': 'count'}], 'limit': lim, 'groupBys': [{'type': g[1] if isinstance(g, tuple) else 'string', 'value': g[0] if isinstance(g, tuple) else g} for g in grupos]}}
@@ -54,14 +57,13 @@ EV = F('$workers.eventType', 'eq', 'fetch', 'string'); EN = F('$metadata.type', 
 C0 = 1798176060000   # 25/12 1h21 em Manaus
 VER = '$workers.scriptVersion.id'
 CL = '$workers.event.request.cf.colo'
-tel('pos status', [EV, EN], [(ST, 'number')], ini=C0, fim=ag)
 tel('pos rapida', [EV, EN, F(TG, 'eq', 'POST /mesa/rapida', 'string')], [(ST, 'number'), VER, CL], ini=C0, fim=ag)
-tel('pos versoes', [EV, EN], [VER], ini=C0, fim=ag)
 tel('pos erros', [F('$metadata.level', 'eq', 'error', 'string')], ['$metadata.message'], ini=C0, fim=ag, lim=20)
-z('falhas', "SELECT hora, rota, n, erro FROM falhas LIMIT 20")
-D7 = ag - 7 * DD
-quant('rotas 7 dias', [EV, EN], [TG], D7, ag, 90)
-quant('mesa DO por tipo', [F('$workers.entrypoint', 'eq', 'Mesa', 'string'), EN], [CL], ag - DD, ag, 20)
-y = cf('/accounts/%s/subscriptions' % ACC); add('planos cf', [json.dumps({'nome': (x.get('rate_plan') or {}).get('public_name'), 'preco': x.get('price')}) for x in y.get('result') or []] or [str(y)[:200]])
+for a in range(6):
+    t0 = C0 + a * 120000
+    if t0 < ag: tel('mesa eventos +%dmin' % (a * 2), [F('$workers.entrypoint', 'eq', 'Mesa', 'string'), EN], ['$workers.eventType', '$workers.outcome', VER], ini=t0, fim=min(ag, t0 + 120000), lim=12)
+for v in range(3):
+    m = cf2('https://api.gubfort.workers.dev/vivo/mesas')
+    add('mesas agora %d' % v, [json.dumps(x, ensure_ascii=False)[:700] for x in (m.get('mesas') or [])] or [str(m)[:400]]); time.sleep(12)
 
 open(OUT, 'a', encoding='utf-8').write('\n'.join(L) + '\n')
