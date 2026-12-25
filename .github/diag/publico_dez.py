@@ -40,24 +40,19 @@ def tel(nome, filtros, grupos, dias=7, lim=200, ini=None, fim=None):
     time.sleep(1)
 F = lambda k, o, v, t='number': {'key': k, 'operation': o, 'type': t, 'value': v}
 ST = '$workers.event.response.status'; TG = '$metadata.trigger'
-H = 3600000; d24 = 1798084800000; DD = 86400000
-tel('500 depois da correcao', [F(ST, 'gte', 500)], [TG], ini=d24 + 23 * H, fim=ag, lim=40)
-tel('rapida depois da correcao', [F(TG, 'eq', 'POST /mesa/rapida', 'string')], [(ST, 'number')], ini=d24 + 23 * H, fim=ag, lim=10)
-tel('erros depois da correcao', [F('$metadata.level', 'eq', 'error', 'string')], ['$metadata.message'], ini=d24 + 23 * H, fim=ag, lim=20)
-tel('lentos', [F('$workers.wallTimeMs', 'gt', 4000), F('$workers.eventType', 'eq', 'fetch', 'string')], [TG], dias=2, lim=25)
-z('agora', "SELECT datetime(unixepoch()-14400,'unixepoch') AS manaus")
-z('planos vencidos com assinatura ativa', "SELECT COUNT(*) AS n FROM assinaturas a JOIN planos p ON p.aparelho=a.aparelho WHERE a.status='ativa' AND p.ate < unixepoch()*1000")
-z('pagos sem plano', "SELECT COUNT(*) AS n FROM pedidos p WHERE p.status='pago' AND p.pago_em > unixepoch()*1000-6*86400000 AND NOT EXISTS (SELECT 1 FROM planos x WHERE x.aparelho=p.aparelho AND x.ate > unixepoch()*1000)")
-z('pedidos presos em aberto ha mais de 3h', "SELECT produto, COUNT(*) AS n FROM pedidos WHERE status='aberto' AND criado_em < unixepoch()*1000-10800000 AND criado_em > unixepoch()*1000-5*86400000 GROUP BY produto")
-z('presente natal: plano ligado', "SELECT n.via, COUNT(*) AS n, SUM(p.ate IS NOT NULL AND p.ate > unixepoch()*1000) AS valendo, SUM(p.ate IS NULL) AS sem_plano FROM natal_presente n LEFT JOIN planos p ON p.aparelho=n.aparelho GROUP BY n.via")
-z('acabam', "SELECT date((ate-14400000)/1000,'unixepoch') AS dia, COUNT(*) AS n FROM planos WHERE ate BETWEEN unixepoch()*1000 AND unixepoch()*1000+9*86400000 GROUP BY dia")
-z('bloqueios', "SELECT motivo, COUNT(*) AS n, SUM(em > unixepoch()*1000-3*86400000) AS n3d FROM bloqueios GROUP BY motivo ORDER BY n DESC LIMIT 12")
-z('apelidos a trocar', "SELECT COUNT(*) AS n FROM apelidos_trocar")
-z('mensagens 4 dias', "SELECT date((criado_em-14400000)/1000,'unixepoch') AS dia, tipo, status, COUNT(*) AS n FROM mensagens WHERE criado_em > unixepoch()*1000-4*86400000 GROUP BY dia, tipo, status ORDER BY dia")
-z('abandonos 3d', "SELECT name FROM sqlite_master WHERE type='table' AND name LIKE '%abandono%'")
-z('avisos', "SELECT COUNT(*) AS n, SUM(ultimo_envio > unixepoch()*1000-86400000) AS enviados24h FROM avisos")
-z('tamanho', "SELECT (SELECT COUNT(*) FROM jogadores) AS jogadores, (SELECT COUNT(*) FROM planos WHERE ate > unixepoch()*1000) AS socios, (SELECT COUNT(*) FROM presenca) AS presenca, (SELECT COUNT(*) FROM progresso) AS progresso, (SELECT MAX(LENGTH(dados)) FROM progresso) AS maior")
-z('progresso perto do limite', "SELECT SUM(LENGTH(dados) > 50000) AS acima50k, SUM(LENGTH(dados) > 60000) AS acima60k FROM progresso")
-z('relatorios', "SELECT dia, LENGTH(dados) AS t FROM relatorios ORDER BY dia DESC LIMIT 4")
+H = 3600000; d24 = 1798084800000; DD = 86400000; WT = '$workers.wallTimeMs'
+def quant(nome, filtros, grupos, ini, fim, lim=60, ordena=1):
+    q = {'queryId': 'aud', 'view': 'calculations', 'limit': lim, 'timeframe': {'from': ini, 'to': fim}, 'parameters': {'datasets': ['cloudflare-workers'], 'filters': filtros, 'calculations': [{'operator': 'count'}, {'operator': 'median', 'key': WT, 'keyType': 'number'}, {'operator': 'p90', 'key': WT, 'keyType': 'number'}, {'operator': 'p99', 'key': WT, 'keyType': 'number'}], 'limit': lim, 'groupBys': [{'type': 'string', 'value': g} for g in grupos]}}
+    r = cf('/accounts/%s/workers/observability/telemetry/query' % ACC, q); d = {}
+    try:
+        for c in r['result']['calculations']:
+            for a in c.get('aggregates') or []: d.setdefault(' '.join(str(g.get('value')) for g in a.get('groups') or []), {})[c.get('calculation') or c.get('operator') or c.get('alias') or '?'] = round(a.get('value') or 0)
+        add(nome, [json.dumps([k, v]) for k, v in sorted(d.items(), key=lambda x: -max([y for y in x[1].values()] or [0]))[:lim]])
+    except Exception as e: add(nome, [repr(e)[:100], str(r)[:700]])
+    time.sleep(1)
+EV = F('$workers.eventType', 'eq', 'fetch', 'string'); EN = F('$metadata.type', 'eq', 'cf-worker-event', 'string')
+quant('tempo por pedido 24/12', [EV, EN, F(TG, 'in', 'GET /ranking,GET /rede/jogou,GET /turma,GET /campeoes,POST /offline,POST /natal,GET /plano,POST /mesa/rapida,POST /mesa/nova,POST /presenca,GET /vivo/mesas,GET /rede,POST /rede/pedir,GET /vivo/hoje,POST /pagar,GET /precos,POST /progresso,GET /saude,GET /quarta/placar,GET /ranking/campeao,GET /caixa,GET /foto/status,GET /suporte', 'string')], [TG], d24, d24 + DD, 60)
+for dia in range(-5, 1): quant('ranking e jogou dia %d' % (24 + dia), [EV, EN, F(TG, 'in', 'GET /ranking,GET /rede/jogou,GET /turma,GET /plano,POST /mesa/rapida', 'string')], [TG], d24 + dia * DD, d24 + (dia + 1) * DD, 20)
+for h in (3, 9, 13, 17, 19, 21, 23): quant('por hora %02dh' % h, [EV, EN, F(TG, 'in', 'GET /ranking,GET /rede/jogou,GET /turma,GET /plano,POST /presenca', 'string')], [TG], d24 + h * H, d24 + (h + 1) * H, 20)
 
 open(OUT, 'a', encoding='utf-8').write('\n'.join(L) + '\n')
