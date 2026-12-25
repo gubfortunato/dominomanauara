@@ -54,24 +54,10 @@ def quant(nome, filtros, grupos, ini, fim, lim=60, ordena=1):
     except Exception as e: add(nome, [repr(e)[:100], str(r)[:700]])
     time.sleep(1)
 EV = F('$workers.eventType', 'eq', 'fetch', 'string'); EN = F('$metadata.type', 'eq', 'cf-worker-event', 'string')
-C0 = 1798235100000   # 25/12 17h45, depois da 3.64.39
-ENT = '$workers.entrypoint'; CL = '$workers.event.request.cf.colo'
-tel('por entrada', [EN, EV], [ENT, (ST, 'number')], ini=C0, fim=ag, lim=20)
-SN = {'key': ENT, 'operation': 'is_null', 'type': 'string'}
-quant('BORDA', [EV, EN, SN, F(TG, 'in', 'GET /plano,GET /ranking,GET /turma,GET /campeoes,GET /rede,GET /rede/jogou,POST /offline,POST /mesa/rapida,POST /mesa/nova,GET /uso,GET /ranking/campeao,POST /rede/pedir', 'string')], [TG], C0, ag, 40)
-tel('BORDA status', [EV, EN, SN], [(ST, 'number')], ini=C0, fim=ag, lim=12)
-quant('perto', [EV, EN, F(ENT, 'eq', 'Perto', 'string')], [TG], C0, ag, 45)
-tel('erros', [F('$metadata.level', 'eq', 'error', 'string')], ['$metadata.message'], ini=C0, fim=ag, lim=20)
-
-MSG='$metadata.message'
-tel('ws status', [EV, EN, F('$workers.event.request.path', 'ends_with', '/ws', 'string')], [ENT, (ST, 'number'), '$workers.outcome'], ini=C0-3600000, fim=ag, lim=20)
-tel('ws status 17h45+', [EV, EN, F('$workers.event.request.path', 'ends_with', '/ws', 'string')], [ENT, (ST, 'number'), '$workers.outcome'], ini=C0, fim=ag, lim=20)
-tel('outcomes', [EN], ['$workers.eventType', '$workers.outcome'], ini=C0, fim=ag, lim=30)
+z('pedidos', "SELECT date((criado_em - 14400000) / 1000, 'unixepoch') AS dia, status, COUNT(*) AS n, COUNT(DISTINCT aparelho) AS ap FROM pedidos WHERE criado_em >= 1797393600000 AND aparelho NOT LIKE 'teste-%' AND aparelho NOT IN (SELECT aparelho FROM dono_aparelhos) GROUP BY dia, status ORDER BY dia")
+z('ultimo pago', "SELECT datetime((MAX(pago_em) - 14400000) / 1000, 'unixepoch') AS em, COUNT(*) AS n FROM pedidos WHERE status = 'pago' AND pago_em >= 1798084800000")
+z('presentes', "SELECT date((em - 14400000) / 1000, 'unixepoch') AS dia, COUNT(*) AS n FROM natal_presente GROUP BY dia")
 z('falhas', "SELECT hora, rota, n, erro FROM falhas LIMIT 20")
-for u in ('versao.txt', 'arte/m-pontedeferro-8ad8d425c3.webp', 'arte/h-pontedeferro-064020c1.webp'):
-    try: rr = _u.urlopen(_u.Request('https://dominomanauara.com.br/' + u, headers={'User-Agent': 'diag'}), timeout=30); bb = rr.read(); add('site mesa ' + u, [str(rr.status) + ' ' + str(len(bb)) + (' ' + bb.decode()[:30] if u.endswith('txt') else '')])
-    except Exception as e: add('site mesa ' + u, [repr(e)[:120]])
-for v in range(2): add('saude perto', [json.dumps(cf2('https://api.gubfort.workers.dev/saude/perto'))]); time.sleep(3)
-# rodada 1798235789.615979
+# rodada 1798236146.907511
 
 open(OUT, 'a', encoding='utf-8').write('\n'.join(L) + '\n')
