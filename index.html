@@ -2371,6 +2371,22 @@ img.foto-online{-webkit-touch-callout:none;-webkit-user-select:none;user-select:
 .pf-perso .pf-m{border-radius:12px;box-shadow:inset 0 0 0 2px var(--glow)}.pf-perso .pf-pd{width:64px;border-radius:0;overflow:visible}.pf-perso .pf-pd svg{width:62px;height:auto;display:block}
 .pf-perso em{position:absolute;top:-8px;right:6px;padding:2px 8px;border-radius:999px;background:var(--nos);color:var(--bg-2);font-style:normal;font-size:12.5px;font-weight:800}
 .pf-topo.pf-socio .pf-perso-k{color:#cdb48f}.pf-topo.pf-socio .pf-perso button{background:rgba(246,207,106,.08);color:#f2e7d5;border-color:rgba(246,207,106,.4)}.pf-topo.pf-socio .pf-perso em{background:#f6cf6a;color:#2a1a08}
+/* 25/12: a página Histórias das mesas */
+.hs-filtros{flex:none;display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:0 -16px 2px;padding:2px 16px 6px;-webkit-overflow-scrolling:touch}
+.hs-filtros::-webkit-scrollbar{display:none}
+.hs-filtros button{flex:none;min-height:44px;padding:9px 16px;border-radius:999px;border:1.5px solid var(--line);background:var(--bg-2);color:var(--fg);font:inherit;font-size:15px;font-weight:700;cursor:pointer;white-space:nowrap}
+.hs-filtros button[aria-pressed="true"]{background:var(--nos);border-color:var(--nos);color:var(--bg-2)}
+.hs-sec{margin:14px 0 0}
+.hs-sec:first-child{margin-top:0}
+.hs-sec > h3{display:flex;align-items:baseline;gap:8px;margin:0 0 10px;font-size:18px;font-weight:800;color:var(--fg)}
+.hs-sec > h3 small{font-size:14px;font-weight:700;color:var(--muted)}
+.hs-gr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media (min-width:700px){.hs-gr{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.hs-c{position:relative;display:block;width:100%;aspect-ratio:36/34;padding:0;border:1.5px solid var(--line);border-radius:18px;overflow:hidden;background:#2a1d12;font:inherit;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.hs-c:active{transform:scale(.985)}
+.hs-c img,.hs-c .hs-cor{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.hs-c::after{content:"";position:absolute;inset:0;background:linear-gradient(rgba(16,10,6,0) 48%,rgba(16,10,6,.5) 72%,rgba(16,10,6,.84))}
+.hs-c b{position:absolute;left:13px;right:12px;bottom:11px;z-index:1;color:#fff6e4;font-size:16.5px;font-weight:800;line-height:1.18;text-shadow:0 1px 5px rgba(0,0,0,.55)}
 /* 17/11: História da mesa */
 .hm-link{display:block;width:100%;margin:12px 0 0;font:inherit;font-size:15.5px;font-weight:700;color:var(--fg);background:var(--bg);border:1.5px solid var(--line);border-radius:14px;padding:13px 14px;text-align:left;cursor:pointer;line-height:1.3}
 .hm-link b{color:var(--nos)}
@@ -5552,6 +5568,12 @@ html.mesa-off:not(.treino) #scrGame .table .seat:not(.nos)::before{content:'Turm
     </div>
   </section>
 
+  <section class="screen panel" id="scrHistorias" hidden>
+    <button type="button" class="backbtn" id="hsBack">← Voltar</button>
+    <div><p class="kicker" id="hsK">Manaus e o Amazonas</p><h2 class="brand" style="font-size:30px">Histórias das mesas</h2></div>
+    <div class="hs-filtros" id="hsFiltros" role="group" aria-label="Escolha o assunto"></div>
+    <div id="hsLista"></div>
+  </section>
   <section class="screen panel" id="scrAnuncie" hidden>
     <button type="button" class="backbtn" id="anuncieBack">← Voltar</button>
     <div><p class="kicker">Para empresas</p><h2 class="brand" style="font-size:30px">A sua marca na mesa de quem joga</h2></div>
@@ -6515,11 +6537,13 @@ function arrumarPonta(T, B, memo, serve) {
   for (const arm of ['R', 'L', 'U', 'D']) {
     const ms = memo.slots[arm] || [];
     if (n[arm] <= ms.length) continue;   // esta ponta não cresceu
+    let bom = null, nota = Infinity;
     for (let m = 1; m <= Math.min(4, ms.length); m++) for (const j of PONTA_JEITOS) {
       mesaMemoUso = memo;
       const l = layoutBorda(T, B, Object.assign({ memoAte: { [arm]: ms.length - m } }, j));
-      if (serve(l)) return l;
+      if (serve(l)) { const v = notaMesa({ B, l }, memo); if (v < nota - 1e-9) { nota = v; bom = l; } }
     }
+    if (bom) { mesaBordas = B; mesaMemoUso = { B, slots: bom.slots }; return bom; }
   }
   return null;
 }
@@ -6549,12 +6573,27 @@ function arrumarMesa(T, L, A, memo, K, zonas) {
       if (lp) return { k, B: B0, l: lp };
     }
     const C = borda(0, 0);
-    for (const B of dx0 || dy0 ? [B0, C] : [C]) { r = tentar(B, null); if (r) return r; }
-    if (MESA_OP.rente) for (const j of [null, { rente: 1 }]) for (const x of [0, .5, -.5, 1, -1]) { if (!j && !x) continue; r = tentar(borda(x, 0), null, j); if (r) return r; }
-    for (const B of dx0 || dy0 ? [B0, C] : [C]) for (const j of MESA_JEITOS) { r = tentar(B, null, j); if (r) return r; }
+    // 25/12 (dono, com print de quem assistia: "poderia ter avançado um pouco mais pra esquerda"): quem entra no meio da mão recebe a
+    // mesa montada de uma vez, e ficava o primeiro jeito que coubesse. Agora compara todos e fica com o que mais usa os lados
+    let bom = null, nota = Infinity; const ver = x => { if (!x) return false; const v = notaMesa(x, memo); if (v < nota - 1e-9) { nota = v; bom = x; } return nota < .15; };
+    const fica = () => { mesaBordas = bom.B; mesaMemoUso = { B: bom.B, slots: bom.l.slots }; return bom; };
+    for (const B of dx0 || dy0 ? [B0, C] : [C]) if (ver(tentar(B, null))) return fica();
+    if (MESA_OP.rente) for (const j of [null, { rente: 1 }]) for (const x of [0, .5, -.5, 1, -1]) { if (!j && !x) continue; if (ver(tentar(borda(x, 0), null, j))) return fica(); }
+    for (const B of dx0 || dy0 ? [B0, C] : [C]) for (const j of MESA_JEITOS) if (ver(tentar(B, null, j))) return fica();
+    if (bom) return fica();
     if (MESA_OP.busca) { r = buscarMesa(T, borda, dx0, dy0, memo, tentar); if (r) return r; }
   }
   return null;
+}
+// quanto sobrou de mesa na frente de cada ponta que já virou (menos é melhor), mais as pedras que trocariam de lugar
+function notaMesa(x, memo) {
+  const B = x.B, dx = B.dx || 0, fim = { R: dx + B.xb, L: B.xb - dx, U: B.yt, D: B.yb }, ini = { R: 'E', L: 'W', U: 'N', D: 'S' }; let v = Math.abs(dx) * .2;
+  for (const a of ['R', 'L', 'U', 'D']) {
+    const sl = x.l.slots[a]; if (!sl.some(m => m.st.d !== ini[a])) continue;
+    const vai = Math.max(...sl.map(m => a === 'R' ? m.r[1] : a === 'L' ? -m.r[0] : a === 'U' ? -m.r[2] : m.r[3])); v += Math.max(0, fim[a] - vai - .5) * (a === 'U' || a === 'D' ? .5 : 1);
+  }
+  if (memo && memo.slots) for (const a of ['R', 'L', 'U', 'D']) (memo.slots[a] || []).forEach((m, i) => { const n = x.l.slots[a][i]; if (n && (n.pos.o !== m.pos.o || Math.abs(n.pos.x - m.pos.x) + Math.abs(n.pos.y - m.pos.y) > .01)) v += .3; });
+  return v;
 }
 // 25/12 (dono, com print: "o lado direito poderia ter avançado mais"): a ponta ia até a borda e a carroça nova não coube por um triz;
 // a mesa recolhia a ponta inteira para perto do meio. Antes de tirar qualquer pedra do lugar, a mesa se afasta só o que falta
@@ -6938,6 +6977,7 @@ const TURMA = 'a turma do bairro';
 // ---- Versões ----
 // A cada publicação: acrescente a nova versão no topo. O build usa este número e o celular de todo mundo se atualiza sozinho.
 const NOVIDADES = [
+  { v: '3.64.33', data: '25/12/2026', itens: ['Histórias das mesas: agora uma página com todas, com foto e separadas por assunto. Fica em Mais.', 'Quem entra para assistir no meio da mão vê as pontas indo até a borda da mesa.'] },
   { v: '3.64.32', data: '25/12/2026', itens: ['A mesa aproveita melhor as pontas: a pedra que já foi jogada quase não sai mais do lugar.', 'A marca do patrocinador fica sempre no mesmo lugar, embaixo.'] },
   { v: '3.64.31', data: '25/12/2026', itens: ['Mesa Jiu-jitsu: a história agora fala das academias, dos bairros e de quem treina em Manaus.'] },
   { v: '3.64.30', data: '25/12/2026', itens: ['Na sua vez, a pedra aparece transparente no lugar onde vai ficar, em vez do tracejado.', 'Sexta da Calçada: a rua inteira no desenho e as cores acompanhando.'] },
@@ -8139,7 +8179,7 @@ function toast(msg) {
   clearTimeout(toast.t); toast.t = setTimeout(() => { el.hidden = true; }, 4200);
 }
 // Troca de tela com fade: a tela atual some suave e a próxima aparece suave.
-const SCREENS = ['Who', 'Profile', 'Home', 'Setup', 'Sala', 'Game', 'Dono', 'Fale', 'Ajuda', 'Anuncie', 'Apoio', 'Patro', 'Instalar', 'Estilo', 'Calcada', 'Mais', 'Ranking'];   // 12/11: Ajuda
+const SCREENS = ['Who', 'Profile', 'Home', 'Setup', 'Sala', 'Game', 'Dono', 'Fale', 'Ajuda', 'Anuncie', 'Apoio', 'Patro', 'Instalar', 'Estilo', 'Calcada', 'Mais', 'Ranking', 'Historias'];   // 12/11: Ajuda
 let showTimer = null, showRaf = 0;
 function show(name) {
   screen = name;
@@ -8168,6 +8208,7 @@ function show(name) {
     if (name === 'patro') renderPatroTela();
     if (name === 'instalar') renderInstalar();
     if (name === 'estilo') renderEstilo();
+    if (name === 'historias') hsDesenhar();   // 25/12
     if (name === 'game' && G) render();
     if (!reduce) showRaf = requestAnimationFrame(() => { showRaf = requestAnimationFrame(() => { next.classList.remove('pre-in'); void next.offsetWidth; next.classList.add('fade-in'); }); });
   };
@@ -14866,10 +14907,33 @@ function imgHistoria(m) {
   const v = (m.bg || '').match(/var\(--img-[\w-]+-sw\)/);
   return v ? `${v[0]} center/cover no-repeat, ${(m.bg.match(/#[0-9a-f]{3,6}\s*$/i) || ['#333'])[0]}` : fundoMesa(m);
 }
+// 25/12 (dono: "queria que tivesse um lugar melhor onde pudesse ver a história de cada mesa"): antes, Mais › Histórias das mesas abria uma
+// história só, e para achar outra era Próxima, Próxima… Agora é uma página com todas, por assunto
+const HS_MINI = {"natal":"h-natal-b9790d3a.webp","reveillon":"h-reveillon-8c1863fc.webp","manaos":"h-manaos-54fd826a.webp","boteco":"h-boteco-e70a768c.webp","plastico":"h-plastico-c7d10df5.webp","mesadebar":"h-mesadebar-ae7ff33d.webp","muiracatiara":"h-muiracatiara-149993c0.webp","jiujitsu":"h-jiujitsu-3e37c213.webp","calcadabairro":"h-calcadabairro-fe1ea276.webp","preguica":"h-preguica-76100049.webp","amazonas":"h-amazonas-23b4df2a.webp","encontro":"h-encontro-77e207dd.webp","feltro":"h-feltro-f71320fa.webp","pontanegra":"h-pontanegra-cf0b6c8e.webp","acai":"h-acai-c48a7690.webp","ponte":"h-ponte-5d5ff004.webp","rionegro":"h-rionegro-c5dd1c12.webp","tucuma":"h-tucuma-a3c2115a.webp","guarana":"h-guarana-03e311b3.webp","flutuantes":"h-flutuantes-1ea6ea89.webp","justica":"h-justica-64974319.webp","pupunha":"h-pupunha-13ae66f5.webp","cachoeira":"h-cachoeira-56655121.webp","catedral":"h-catedral-a9d425d8.webp","tacaca":"h-tacaca-c5ff6e86.webp","sauim":"h-sauim-b5e93429.webp","cuias":"h-cuias-4a63d5a6.webp","alfandega":"h-alfandega-2f9b0474.webp","palco":"h-palco-782b7d72.webp","sumauma":"h-sumauma-11738541.webp","palafitas":"h-palafitas-a7b3ca0a.webp","anavilhanas":"h-anavilhanas-bc7e7300.webp","aruma":"h-aruma-7ff871cc.webp","arena":"h-arena-26882e17.webp","mercado":"h-mercado-c3a3e8c8.webp","vitoria":"h-vitoria-683d04ca.webp","calcadao":"h-calcadao-7dbaa887.webp","centro":"h-centro-5f2d71b2.webp","relogio":"h-relogio-61217072.webp","teatro":"h-teatro-fbe7ec92.webp","palacio":"h-palacio-c7a8efaf.webp","chamine":"h-chamine-e2540632.webp","arara":"h-arara-3fc8a9e9.webp","boto":"h-boto-ba4ea49e.webp","beiradao":"h-beiradao-cca2d218.webp","barco":"h-barco-2dbc733a.webp","skylinenoite":"h-skylinenoite-e99fcaa6.webp","metropole":"h-metropole-fceca472.webp","palacete":"h-palacete-991a016b.webp","onca":"h-onca-fcf44bda.webp","pirarucu":"h-pirarucu-f16f0db2.webp","tucunare":"h-tucunare-da353225.webp","tambaqui":"h-tambaqui-cc231f38.webp","pordosol":"h-pordosol-edb2667e.webp","araraazul":"h-araraazul-4f3a1a3d.webp","tucano":"h-tucano-ac514abe.webp","peixeboi":"h-peixeboi-52685b54.webp","igreja":"h-igreja-47f71eb9.webp"};
+const HS_GRUPOS = [
+  { id: 'lugares', t: 'Lugares e monumentos', c: 'Lugares', k: ['Lugar de Manaus', 'Monumento de Manaus'] },
+  { id: 'bichos', t: 'Bichos e peixes', c: 'Bichos', k: ['Bicho da Amazônia', 'Bicho do Brasil', 'Peixe da Amazônia'] },
+  { id: 'rios', t: 'Rios e natureza', c: 'Rios', k: ['Rio da Amazônia', 'Natureza'] },
+  { id: 'plantas', t: 'Frutas e plantas', c: 'Frutas e plantas', k: ['Fruta da Amazônia', 'Planta da Amazônia'] },
+  { id: 'tradicao', t: 'Tradição e cultura', c: 'Tradição', k: null }   // o resto
+];
+const HS = { filtro: '', volta: 'mais', topo: 0 };
+const hsGrupo = m => { const k = (HIST_MESA[m.id] || {}).k; return (HS_GRUPOS.find(g => g.k && g.k.includes(k)) || HS_GRUPOS[HS_GRUPOS.length - 1]).id; };
+function hsLista() { const l = mesasComHistoria(); return HS_GRUPOS.filter(g => !HS.filtro || g.id === HS.filtro).flatMap(g => l.filter(m => hsGrupo(m) === g.id)); }
+function hsAbrir() { if (screen !== 'historias') HS.volta = screen; HS.filtro = ''; HS.topo = 0; show('historias'); }
+function hsDesenhar() {
+  const l = mesasComHistoria(), bt = (id, tx) => `<button type="button" data-f="${id}" aria-pressed="${HS.filtro === id}">${tx}</button>`;
+  $('#hsFiltros').innerHTML = bt('', `Todas · ${l.length}`) + HS_GRUPOS.map(g => bt(g.id, g.c)).join('');
+  $('#hsLista').innerHTML = HS_GRUPOS.filter(g => !HS.filtro || g.id === HS.filtro).map(g => { const ms = l.filter(m => hsGrupo(m) === g.id); return !ms.length ? '' : `<section class="hs-sec"><h3>${g.t} <small>${ms.length}</small></h3><div class="hs-gr">${ms.map(m =>
+    `<button type="button" class="hs-c" data-h="${m.id}" aria-label="História da mesa ${esc(m.nome)}">${HS_MINI[m.id] ? `<img src="arte/${HS_MINI[m.id]}" alt="" loading="lazy" decoding="async" width="360" height="340">` : `<span class="hs-cor" style="background:${fundoMesa(m)}"></span>`}<b>${esc(m.nome)}</b></button>`).join('')}</div></section>`; }).join('');
+}
+$('#hsFiltros').addEventListener('click', e => { const b = e.target.closest('[data-f]'); if (!b) return; HS.filtro = b.dataset.f; track('historias-filtro'); const x = $('#hsFiltros').scrollLeft; hsDesenhar(); $('#hsFiltros').scrollLeft = x; });
+$('#hsLista').addEventListener('click', e => { const b = e.target.closest('[data-h]'); if (b) { track('historias-ler'); abrirHistoria(b.dataset.h); } });
+$('#hsBack').addEventListener('click', () => { if (HS.volta === 'estilo') show('estilo'); else show(HS.volta === 'historias' ? 'mais' : HS.volta || 'mais'); });
 function linkHistoria(m) { return `${LIVRO_SVG}História da mesa <b>${esc(m.nome)}</b> <span aria-hidden="true">›</span>`; }
 const LIVRO_SVG = '<svg class="hm-livro" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6.5C10.2 5.2 7.6 4.6 4 4.8v13.4c3.6-.2 6.2.4 8 1.7 1.8-1.3 4.4-1.9 8-1.7V4.8c-3.6-.2-6.2.4-8 1.7zM12 6.5v13.4" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/></svg>';
 function abrirHistoria(id) {
-  const lista = mesasComHistoria(); if (!lista.length) return;
+  const naPagina = screen === 'historias', lista = naPagina ? hsLista() : mesasComHistoria(); if (!lista.length) return;
   let i = lista.findIndex(m => m.id === id); if (i < 0) i = 0;
   const m = lista[i], h = HIST_MESA[m.id], sub = subMesa(m), n = lista.length;
   const livre = mesaLivre(m), atual = mesaAtual().id === m.id, alheia = mesaAlheia(), jogo = screen === 'game';
@@ -14886,7 +14950,9 @@ function abrirHistoria(id) {
     ${pode ? '<button type="button" class="primary" id="hmSocio" style="width:100%;margin-bottom:10px">Ser Sócio da Calçada</button>' : ''}
     <div class="hm-nav"><button type="button" class="secondary" id="hmAnt">‹ Anterior</button><button type="button" class="secondary" id="hmProx">Próxima ›</button></div>
     <p class="hm-n">${i + 1} de ${n} histórias</p>
+    ${!jogo && !naPagina && ABA_RAIZ.concat('estilo').includes(screen) ? '<button type="button" class="hm-link" id="hmTodas">' + LIVRO_SVG + 'Todas as histórias <span aria-hidden="true">›</span></button>' : ''}
     ${jogo ? '<button type="button" class="secondary" id="hmMenu" style="width:100%;margin-top:10px">Voltar ao menu</button>' : ''}`);
+  if ($('#hmTodas')) $('#hmTodas').addEventListener('click', () => { track('historias-todas'); closeSheet(); hsAbrir(); });
   $('#hmAnt').addEventListener('click', () => abrirHistoria(lista[(i - 1 + n) % n].id));
   $('#hmProx').addEventListener('click', () => abrirHistoria(lista[(i + 1) % n].id));
   if ($('#hmUsar')) $('#hmUsar').addEventListener('click', () => {
@@ -18374,7 +18440,7 @@ const MENU_ABAS = [
   { id: 'calcada', nome: 'Calçada', telas: ['calcada'] },
   { id: 'ranking', nome: 'Ranking', telas: ['ranking'] },   // 17/11
   { id: 'profile', nome: 'Perfil', telas: ['profile', 'estilo'] },
-  { id: 'mais', nome: 'Mais', telas: ['mais', 'apoio', 'fale', 'ajuda', 'anuncie', 'patro', 'instalar', 'dono'] }
+  { id: 'mais', nome: 'Mais', telas: ['mais', 'historias', 'apoio', 'fale', 'ajuda', 'anuncie', 'patro', 'instalar', 'dono'] }
 ];
 const SUB_MAIS = ['apoio', 'fale', 'ajuda', 'anuncie', 'patro', 'instalar', 'dono'];
 let abaVolta = null;   // sub-tela aberta pela aba Mais: o "Voltar" dela volta para Mais (e não para o início)
@@ -18595,7 +18661,7 @@ function abasMaisClique(k) {
   else if (k === 'regras') clica('howBtn');
   else if (k === 'aprender') abrirAprender();
   else if (k === 'hall') abrirCampeoes();   // 25/11
-  else if (k === 'historia') abrirHistoria(mesaAtual().id);   // 17/11
+  else if (k === 'historia') hsAbrir();   // 17/11; 25/12: a página com todas
   else if (k === 'som') abrirSom();
   else if (k === 'apoio') clica('footApoio');
   else if (k === 'codigo') abrirCodigoSocio();
@@ -23467,7 +23533,7 @@ try { if ('ResizeObserver' in window && $('#boardWrap')) new ResizeObserver(en =
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && screen === 'game' && G) requestAnimationFrame(() => { try { renderBoard(); } catch (e) {} }); });
 
 // ---- Começo ----
-const APP_BUILD = '3.64.32-6d07add9';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
+const APP_BUILD = '3.64.33-640fcf6a';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') saveGame(); });
 window.addEventListener('pagehide', saveGame);
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
