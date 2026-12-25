@@ -16,41 +16,22 @@ M = "date((%s - 14400000) / 1000, 'unixepoch')"
 P = M % 'pago_em'
 FORA = "aparelho NOT LIKE 'teste-%' AND aparelho NOT IN (SELECT aparelho FROM dono_aparelhos)"
 def z(t,sql): add(t, q(sql)); time.sleep(4)
-# 23/12 21h30: mesas com amigos funcionando? So contas (GET publico e SELECT), sem nome nem numero de mesa
-z('agora', "SELECT datetime('now','-4 hours') AS manaus")
-st, tx = pega('https://api.gubfort.workers.dev/vivo/mesas')
-try:
-    j = json.loads(tx); ms = j.get('mesas') or j if isinstance(j, dict) else j
-    ms = ms if isinstance(ms, list) else []
-    r = {}
-    for m in ms:
-        k = 'rapida' if m.get('publica') else 'amigos'; h = sum(1 for c in (m.get('cad') or []) if c and not c.get('bot')); d = r.setdefault(k, {'mesas': 0, 'gente': 0, 'com_1': 0, 'com_2': 0, 'com_3_ou_4': 0, 'com_dupla': 0})
-        d['mesas'] += 1; d['gente'] += h; d['com_1' if h <= 1 else 'com_2' if h == 2 else 'com_3_ou_4'] += 1
-        g = [bool(c and not c.get('bot')) for c in (m.get('cad') or [])]
-        if len(g) == 4 and ((g[0] and g[2]) or (g[1] and g[3])): d['com_dupla'] += 1
-    add('mesas jogando agora', [{'tipo': k, **v} for k, v in r.items()] + [{'status': st, 'chaves': list(j.keys())[:8] if isinstance(j, dict) else 'lista'}])
-except Exception as e: add('mesas jogando agora', [{'erro': repr(e)[:200], 'st': st}])
-import os, datetime as _d, urllib.request as _u, urllib.error as _e, ssl, socket
-ACC = os.environ.get('CLOUDFLARE_ACCOUNT_ID'); TK = os.environ.get('CLOUDFLARE_API_TOKEN')
-UAS = {'iphone': 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_6 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.6 Mobile/15E148 Safari/604.1', 'instagram': 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_6 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 Instagram 400.0.0.0'}
-class NR(_u.HTTPRedirectHandler):
-    def redirect_request(self, *a): return None
-def ver(u, ua='iphone', segue=True):
-    t = time.time()
-    try:
-        o = _u.build_opener() if segue else _u.build_opener(NR); r = o.open(_u.Request(u, headers={'User-Agent': UAS[ua]}), timeout=20); b = r.read(); return {'u': u, 'ua': ua, 'st': r.status, 'kb': len(b) // 1024, 'fim': r.geturl(), 'srv': r.headers.get('server'), 'seg': round(time.time() - t, 2)}
-    except _e.HTTPError as x: return {'u': u, 'ua': ua, 'st': x.code, 'para': x.headers.get('location'), 'srv': x.headers.get('server')}
-    except Exception as x: return {'u': u, 'ua': ua, 'erro': repr(x)[:180]}
-def js(u, h=None):
-    try: return json.loads(_u.urlopen(_u.Request(u, headers=dict({'User-Agent': 'diag'}, **(h or {}))), timeout=20).read())
-    except Exception as x: return {'erro': repr(x)[:140]}
-def doh(n, t): 
-    g = js('https://dns.google/resolve?name=%s&type=%s' % (n, t)); c = js('https://cloudflare-dns.com/dns-query?name=%s&type=%s' % (n, t), {'accept': 'application/dns-json'})
-    return {'n': n, 't': t, 'google': [g.get('Status'), [a['data'] for a in g.get('Answer', [])], g.get('erro')], 'cloudflare': [c.get('Status'), [a['data'] for a in c.get('Answer', [])], c.get('erro')]}
-rc = js('https://rdap.verisign.com/com/v1/domain/dominomanauara.com'); add('dominio .com', [{'situacao': rc.get('status'), 'datas': [(e.get('eventAction'), e.get('eventDate')) for e in rc.get('events', [])], 'registrador': [((v.get('vcardArray') or [0, []])[1][1:2]) for v in rc.get('entities', []) if 'registrar' in v.get('roles', [])], 'erro': rc.get('erro')}])
-add('abre o .com', [ver('http://dominomanauara.com/', segue=False), ver('http://www.dominomanauara.com/', segue=False), ver('https://www.dominomanauara.com/', segue=False), ver('http://dominomanauara.com/')])
-add('erros de digitacao', [dict(n=n, r=js('https://dns.google/resolve?name=' + n + '&type=A').get('Status')) for n in ('dominomanauara.com', 'domino-manauara.com.br', 'dominomanaura.com.br', 'dominomanauaras.com.br', 'dominomanauara.app', 'dominomanauara.app.br')])
-z('tabelas', "SELECT name FROM sqlite_master WHERE type='table' AND (name LIKE '%erro%' OR name LIKE '%partida%' OR name LIKE '%resultado%' OR name LIKE '%historico%' OR name LIKE '%jogou%')")
-z('partidas por dia dele', "SELECT dia, n FROM partidas_dia WHERE dia>='2026-12-20' AND aparelho=(SELECT s.aparelho FROM suporte s JOIN mensagens m ON m.id=s.msg WHERE m.criado_em BETWEEN 1798150500000 AND 1798150680000 LIMIT 1) ORDER BY dia")
-
+# 23/12 (pedido do dono): impulsionamento do Reels, 23 a 27/12. Só SELECT, só totais por dia
+INI = 1797393600000   # 16/12/2026 0h em Manaus
+D = "date((j.primeiro - 14400000) / 1000, 'unixepoch')"
+JN = f"j.primeiro >= {INI} AND j.semente = 0 AND " + "j.aparelho NOT LIKE 'teste-%' AND j.aparelho NOT IN (SELECT da.aparelho FROM dono_aparelhos da)"
+JS = "EXISTS (SELECT 1 FROM planos pl WHERE pl.aparelho = j.aparelho AND pl.desde < j.primeiro - 600000)"   # sócio antigo que só trocou de aparelho
+z('novos_sem_socio_antigo', f"SELECT {D} AS dia, SUM(NOT js) AS novos, SUM(js) AS socio_antigo_em_aparelho_novo, SUM(NOT js AND h < 75600000) AS ate21h, SUM(NOT js AND jogou > 0) AS jogaram_mao, SUM(NOT js AND partidas > 0) AS terminaram_partida FROM (SELECT j.primeiro AS primeiro, (j.primeiro - 14400000) % 86400000 AS h, j.jogou AS jogou, j.partidas AS partidas, {JS} AS js FROM jogadores j WHERE {JN}) j GROUP BY dia ORDER BY dia")
+# 23/12 (dono: "não confunda novos com renovação sócio"): o aparelho é novo, mas a pessoa já era sócia? (mesma pessoa pagou antes em outro
+# aparelho; a conta de sócio é mais antiga que o aparelho; ou o mesmo apelido já tinha pago). Só totais
+ANTES = """(EXISTS (SELECT 1 FROM pagadores a JOIN pagadores b ON b.pessoa = a.pessoa AND b.pedido <> a.pedido JOIN pedidos o ON o.id = b.pedido WHERE a.pedido = p.id AND a.pessoa IS NOT NULL AND o.status = 'pago' AND o.pago_em < j.primeiro)
+ OR EXISTS (SELECT 1 FROM planos pl WHERE pl.aparelho = j.aparelho AND pl.desde < j.primeiro - 600000))"""
+z('vendas_de_novos', f"SELECT dia_da_chegada, ja_era_socio, COUNT(DISTINCT ap) AS aparelhos, SUM(ordem1) AS primeira_compra, COUNT(*) AS pagamentos, ROUND(SUM(valor), 2) AS valor, SUM(sem_id) AS sem_identificacao FROM (SELECT {D} AS dia_da_chegada, p.aparelho AS ap, p.valor AS valor, {ANTES} AS ja_era_socio, NOT EXISTS (SELECT 1 FROM pedidos x WHERE x.aparelho = p.aparelho AND x.status = 'pago' AND x.pago_em < p.pago_em) AS ordem1, NOT EXISTS (SELECT 1 FROM pagadores g WHERE g.pedido = p.id AND g.pessoa IS NOT NULL) AS sem_id FROM jogadores j JOIN pedidos p ON p.aparelho = j.aparelho WHERE {JN} AND p.status = 'pago' AND p.pago_em >= j.primeiro) GROUP BY dia_da_chegada, ja_era_socio ORDER BY dia_da_chegada")
+z('todas_as_vendas_por_dia', f"SELECT date((p.pago_em - 14400000) / 1000, 'unixepoch') AS dia, COUNT(*) AS pagamentos, SUM(j.primeiro >= {INI}) AS em_aparelho_novo FROM pedidos p LEFT JOIN jogadores j ON j.aparelho = p.aparelho WHERE p.status = 'pago' AND p.pago_em >= {INI} GROUP BY dia ORDER BY dia")
+z('presente_natal_em_novos', f"SELECT {D} AS dia, n.via AS via, COUNT(*) AS n FROM jogadores j JOIN natal_presente n ON n.aparelho = j.aparelho WHERE {JN} GROUP BY dia, via ORDER BY dia")
+z('entradas', "SELECT dia, modo, n FROM funil_uso WHERE passo = 'entrada' AND dia >= '2026-12-16' ORDER BY dia, modo")
+# 24/12 08h16 (3.64.12): janela 'Continue no navegador', pergunta do Instagram e convite do Natal; em aparelhos, so conta a partir daqui
+z('contagem_janelas', "SELECT dia, passo, modo, n FROM funil_uso WHERE passo LIKE 'dentro-%' OR passo LIKE 'insta-%' OR passo LIKE 'natal-%' ORDER BY dia, passo, modo")
+add('LEMBRETE', ['desde 24/12 11h33 (3.64.16) todo novo de 18+ ganha 7 dias de socio: as vendas de novos em 24 e 25/12 caem por isso, nao por causa do anuncio; dizer isso no relatorio', 'Usar SO ja_era_socio = 0 como venda de novo. Socio antigo que trocou de aparelho nao e novo nem venda nova. Renovacao nao conta. A base de 16 a 22/12 sai desta mesma consulta (nao usar os 366/9 escritos na tarefa). Impulsionamento: R$ 162 por 5 dias.'])
+add('hora', [int((time.time() * 1000 - 14400000) / 1000 % 86400 / 60)])
 open(OUT, 'a', encoding='utf-8').write('\n'.join(L) + '\n')
