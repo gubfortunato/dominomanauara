@@ -11,6 +11,7 @@ import * as turmas from './turmas.js';
 import * as offline from './offline.js';
 import * as vivo from './vivo.js';
 import * as presenca from './presenca.js';
+import { nomeOfensivo } from './motor.js';   // 24/12
 import { completarPagadores } from './pessoas.js';   // 22/12: quem pagou cada pedido antigo (contar sócios por pessoa)
 import { anotarFunil } from './funil.js';   // 02/12: o caminho de entrada, sem saber quem
 import { donoNumeros, limparNumeros, donoCrescimento, donoRitmo } from './numeros.js';
@@ -55,6 +56,23 @@ const MESAS_POR_HORA = 20;
 // 28/10: as listas iguais para todos (mesas ao vivo, mesa rápida) ficam alguns segundos guardadas no próprio Worker:
 // a pergunta de cada celular não acorda a fila. No teste local, CACHE_LISTA_MS (ou CACHE_VIVO_MS) muda o tempo.
 const LISTAS = new Map();
+// 24/12 (dono: "mostrar as mesas offline iguais às online"): quem está jogando offline agora: quantos e, de até 12, o apelido, o avatar, a
+// mesa e o placar (o que o app já avisa a cada minuto). Menor de 18, quem não tem cadastro e quem precisa trocar o apelido: só na conta.
+// Lido no máximo uma vez a cada 30 s; se o banco falhar, a lista das mesas vai sem ele
+let FORA = { t: 0, v: null };
+async function jogandoFora(env) {
+  if (Date.now() - FORA.t < 30000) return FORA.v;
+  FORA.t = Date.now();
+  try {
+    const l = (await env.DB.prepare(`SELECT p.nome, p.av, p.menor, p.detalhe, (SELECT 1 FROM apelidos_trocar t WHERE t.aparelho = p.aparelho) AS oc, (SELECT 1 FROM bloqueios b WHERE b.aparelho = p.aparelho) AS bl
+      FROM presenca p WHERE p.visto_em > ? AND p.tela = 'game' AND p.modo = 'off' AND p.aparelho NOT LIKE 'teste-%' ORDER BY p.visto_em DESC LIMIT 500`).bind(Date.now() - 120000).all()).results || [];
+    FORA.v = { n: l.length, mesas: l.filter(x => !x.menor && x.nome && !x.oc && !x.bl && !nomeOfensivo(x.nome)).slice(0, 12).map(x => {
+      const m = String(x.detalhe || '').match(/^(?:(.{1,40}) · )?(\d{1,4}) × (\d{1,4})$/);
+      return { nome: x.nome, av: x.av && x.av !== 'foto' ? x.av : null, mesa: m && m[1] || null, placar: m ? [Number(m[2]), Number(m[3])] : [0, 0] };
+    }) };
+  } catch (e) { FORA.v = null; }
+  return FORA.v;
+}
 async function daFila(env, caminho) {
   const f = Number(env.TEMPO_FATOR) || 1;
   const ms = env.CACHE_LISTA_MS != null ? Number(env.CACHE_LISTA_MS) : env.CACHE_VIVO_MS != null ? Number(env.CACHE_VIVO_MS) : f < 1 ? 0 : 8000;
@@ -929,9 +947,9 @@ export default {
       if (url.pathname.startsWith('/vivo/resumo/') && req.method === 'GET') return await resumoWidget(env, url.pathname.slice(13), origin, { json, sha256 });   // 24/12: o widget do dono
       if (url.pathname === '/dono/mesas' && req.method === 'GET') {
         if (!(await ehDono(req, env))) return json({ erro: 'nao-autorizado' }, 401, origin);
-        const r = await env.MESA.get(env.MESA.idFromName('fila')).fetch('https://mesa/fila/vivo?todas=1'); return json(await r.json(), 200, origin);
+        const r = await env.MESA.get(env.MESA.idFromName('fila')).fetch('https://mesa/fila/vivo?todas=1'); return json(Object.assign({}, await r.json(), { fora: await jogandoFora(env) }), 200, origin);
       }
-      if (url.pathname === '/vivo/mesas' && req.method === 'GET') return json(await daFila(env, '/fila/vivo'), 200, origin);
+      if (url.pathname === '/vivo/mesas' && req.method === 'GET') return json(Object.assign({}, await daFila(env, '/fila/vivo'), { fora: await jogandoFora(env) }), 200, origin);
       if (url.pathname === '/vivo/conta' && req.method === 'POST') return await vivo.conta(req, env, origin, H);
       if (url.pathname === '/caixa' && req.method === 'GET') return await caixaLista(env, origin);   // 3.41
       if (url.pathname === '/avisos/chave' && req.method === 'GET') return json({ chave: env.VAPID_PUBLIC || null }, env.VAPID_PUBLIC ? 200 : 503, origin);

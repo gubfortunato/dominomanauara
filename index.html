@@ -5074,6 +5074,7 @@ html.perfil-menor .card.ev-card.hh{background-image:url(happy/cartao3-m.webp)}
 .calc-aviso-tx small{font-size:14.5px;line-height:1.35}
 .calc-aviso{grid-template-columns:minmax(0,1fr) auto auto;column-gap:0}.calc-aviso-tx{grid-column:1}.calc-aviso-g{grid-column:2;margin-left:12px}.calc-aviso-go{grid-column:3;margin-left:12px}.calc-aviso .calc-aviso-k{display:flex;align-items:center;gap:8px;margin:0 0 5px 4px}
 .calc-aviso .natal-laco{right:16px;top:-22px;width:46px}
+.vivo-fora{margin-top:0}.vivo-fora[hidden]{display:none}.vivo-cheia-st .vf-pt{color:var(--muted)}.vf-mais{margin-top:10px}
 /* 24/12 (dono): quem está jogando agora, no lado direito do botão */
 .calc-aviso-g{display:flex;align-items:center;justify-content:flex-end}.calc-aviso-g:empty{display:none}
 .calc-aviso-g>*{width:40px;height:40px;border-radius:50%;box-sizing:border-box;border:2.5px solid var(--bg-2);background:var(--bg);object-fit:cover;margin-left:-11px;flex:none}
@@ -6909,6 +6910,7 @@ const TURMA = 'a turma do bairro';
 // ---- Versões ----
 // A cada publicação: acrescente a nova versão no topo. O build usa este número e o celular de todo mundo se atualiza sozinho.
 const NOVIDADES = [
+  { v: '3.64.25', data: '24/12/2026', itens: ['Calçada: quem está jogando offline agora também aparece, depois das mesas online, com a mesa e o placar.', 'Início: Agora na calçada conta quem joga online e offline.'] },
   { v: '3.64.24', data: '24/12/2026', itens: ['Fim da partida: o botão Próxima partida (ou Revanche) fica sempre à vista, sem precisar rolar a tela.', 'Início: Agora na calçada mostra quem está jogando.', 'Sócio da Calçada: a opção de pagar no Pix está mais fácil de achar.'] },
   { v: '3.64.23', data: '24/12/2026', itens: ['Papo de mesa: balões com mais contraste, cada pessoa com a sua cor.'] },
   { v: '3.64.22', data: '24/12/2026', itens: ['Papo de mesa: a barra do título agora é de madeira, separada da conversa.'] },
@@ -17790,7 +17792,7 @@ async function vivoMesas(agora) {
     const j = vivoDetalhes() ? await dnMsgPedir('/dono/mesas') : await (await fetch(CONFIG.api + '/vivo/mesas', { cache: 'no-store' })).json();
     const chave = (v, i) => v.codigo || 'amigos-' + i;   // mesa com os amigos (público) vem sem número
     const antes = new Map(VIVO.mesas.map((v, i) => [chave(v, i), v]));
-    VIVO.veio = true;
+    VIVO.veio = true; VIVO.fora = j.fora && j.fora.n > 0 ? j.fora : null;   // 24/12: quem joga offline
     VIVO.mesas = (j.mesas || []).map((v, i) => {
       const a = antes.get(chave(v, i)), txt = VIVO_LANCE(v);
       return Object.assign(v, { txt, quando: a && a.txt === txt ? a.quando : Date.now() });
@@ -17806,7 +17808,27 @@ function vivoFila(v) {
   const f = v.fila || []; if (!f.length) return '';
   return `<span class="vivo-fila"><b>Fila:</b> ${f.map((c, i) => `<span class="vivo-g${c.on ? ' on' : ''}">${i + 1}º ${esc(c.nome)}${c.menor ? ' <small>(menor)</small>' : ''}</span>`).join('')}</span>`;
 }
+// 24/12 (dono): "mostrar as mesas offline iguais às online, mas com a informação de offline". Vêm depois das mesas online, porque nelas não dá
+// para entrar nem assistir: as 4 primeiras à vista e o resto no "Ver todas"
+let FORA_TODAS = false;
+function vivoForaHTML() {
+  const f = VIVO.fora; if (!f || !(f.mesas || []).length) return '';
+  const l = f.mesas, ver = FORA_TODAS ? l : l.slice(0, 4), an = '<i class="vivo-anon bot" aria-hidden="true"></i>';
+  return `<div class="vivo-lista">${ver.map(x => {
+    const m = MESAS.find(k => k.nome === x.mesa) || MESAS[0], a = x.av ? avatarDe(x.av) : null, u = a ? avatarURI(a) : '';
+    return `<div class="vivo-mesa cheia" role="group" aria-label="${esc(x.nome)}: jogando offline, ${esc(m.nome)}"><span class="vivo-sw" style="background:${fundoMesa(m)}"></span>
+      <span class="vivo-tx"><b>${esc(m.nome)}</b><span class="vivo-gl"><span class="vivo-gp">${esc(x.nome)}</span><span class="vivo-rb">+3</span></span><em>Partida rolando</em></span>
+      <span class="vivo-pl"><span class="vivo-rostos">${u ? `<img src="${u}" alt="">` : `<i>${esc(x.nome.slice(0, 1).toUpperCase())}</i>`}${an}</span><b>${x.placar[0]} × ${x.placar[1]}</b><span class="vivo-rostos">${an}${an}</span></span><span class="vivo-acoes"><span class="vivo-st vivo-cheia-st"><span class="vf-pt" aria-hidden="true">●</span> Offline · contra a turma do bairro</span></span></div>`; }).join('')}</div>
+    ${!FORA_TODAS && l.length > ver.length ? `<button type="button" class="calc-nova vf-mais" id="vivoForaMais">Ver mais mesas offline</button>` : ''}`;
+}
+function vivoForaDesenha() {
+  const el = $('#vivoFora'); if (!el) return;
+  const h = vivoForaHTML(); el.hidden = !h; if (el.dataset.h === h) return;
+  el.dataset.h = h; el.innerHTML = h;
+  const b = $('#vivoForaMais'); if (b) b.addEventListener('click', () => { FORA_TODAS = true; track('calcada-offline-todas'); vivoForaDesenha(); });
+}
 function vivoDesenha() {
+  try { vivoForaDesenha(); } catch (e) {}
   try { calcCabSexta(); } catch (e) {}   // 11/11: a Sexta da Calçada começa (ou acaba) com a aba aberta
   const box = $('#vivoLista'); if (!box) return;
   try { const dv = $('#calcDcVivo'), h = desafioAgora().aberto ? dcAoVivo() : ''; if (dv) { dv.hidden = !h; if (dv.dataset.h !== h) { dv.dataset.h = h; dv.innerHTML = h; } dcVvCaber(dv); } } catch (e) {}   // 17/11; 08/12: nomes compridos cabem
@@ -17950,6 +17972,7 @@ function entrarAoVivo(codigo) {
     <div class="vivo-hoje" id="vivoHoje" hidden></div>
     <h3 class="vivo-tit" id="vivoTit" hidden><i class="mt-ponto" aria-hidden="true"></i>Mesas abertas</h3>
     <div class="vivo-lista" id="vivoLista" aria-live="polite"></div>
+    <section class="vivo-fora" id="vivoFora" hidden></section>
     <div class="vivo-pres" id="vivoPres" hidden></div></section>`);
   vivoDesenha();
   VIVO.timer = setInterval(vivoTique, 2000);
@@ -18413,9 +18436,11 @@ function abasVivo() {
   $('#calcAvisoT').textContent = 'Agora na calçada';
   // 24/12 (dono: "parece que falta algo nesse botão"): os rostos de quem está jogando agora (só gente; menor de 18 não vem com rosto)
   const cx = $('#calcAvisoG'), gente = ms.flatMap(v => (v.cad || []).filter(c => c && !c.bot && c.nome && c.tipo !== 'saiu')), rosto = c => { const f = c.foto ? fotoAv(c) : null; if (f) return f; const a = avatarDe(c.av), u = a ? avatarURI(a) : ''; return u ? `<img src="${u}" alt="">` : ''; };
-  const l = gente.map(rosto).filter(Boolean), mx = innerWidth <= 380 ? 3 : 4, n = l.length > mx ? mx - 1 : l.length, h = l.slice(0, n).join('') + (l.length > n ? `<i>+${l.length - n}</i>` : '');
+  // 24/12 (dono): quem joga offline também conta; primeiro os rostos da mesa online. O número é o de todos que estão jogando (menor de 18 só na conta)
+  const fora = VIVO.fora || { n: 0, mesas: [] }, tot = ms.reduce((a, v) => a + (v.on || 0), 0) + fora.n;
+  const l = gente.concat(fora.mesas || []).map(rosto).filter(Boolean), qt = Math.max(tot, l.length), mx = innerWidth <= 380 ? 3 : 4, n = qt > mx ? Math.min(mx - 1, l.length) : Math.min(mx, l.length), h = l.slice(0, n).join('') + (n && qt > n ? `<i>+${qt - n}</i>` : '');
   if (cx && cx.dataset.h !== h) { cx.dataset.h = h; cx.innerHTML = h; }
-  $('#calcAvisoS').textContent = ms.length ? `${ms.length} ${ms.length === 1 ? 'mesa jogando' : 'mesas jogando'}${lug ? ` · ${lug} ${lug === 1 ? 'lugar vago' : 'lugares vagos'}` : ''}` : VIVO.veio ? 'Nenhuma mesa jogando. Abra a primeira' : 'Veja quem está jogando';
+  $('#calcAvisoS').textContent = tot ? `${tot} jogando${lug ? ` · ${lug} ${lug === 1 ? 'lugar vago' : 'lugares vagos'}` : ms.length ? ` · ${ms.length} ${ms.length === 1 ? 'mesa online' : 'mesas online'}` : ''}` : ms.length ? `${ms.length} ${ms.length === 1 ? 'mesa online' : 'mesas online'}` : VIVO.veio ? 'Nenhuma mesa jogando. Abra a primeira' : 'Veja quem está jogando';
 }
 function renderMais() {
   const el = id => document.getElementById(id);
@@ -23363,7 +23388,7 @@ try { if ('ResizeObserver' in window && $('#boardWrap')) new ResizeObserver(en =
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && screen === 'game' && G) requestAnimationFrame(() => { try { renderBoard(); } catch (e) {} }); });
 
 // ---- Começo ----
-const APP_BUILD = '3.64.24-53a6b505';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
+const APP_BUILD = '3.64.25-16dd5c07';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') saveGame(); });
 window.addEventListener('pagehide', saveGame);
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
