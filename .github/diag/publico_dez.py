@@ -21,18 +21,16 @@ INI = 1797393600000   # 16/12/2026 0h em Manaus
 D = "date((j.primeiro - 14400000) / 1000, 'unixepoch')"
 JN = f"j.primeiro >= {INI} AND j.semente = 0 AND " + "j.aparelho NOT LIKE 'teste-%' AND j.aparelho NOT IN (SELECT da.aparelho FROM dono_aparelhos da)"
 JS = "EXISTS (SELECT 1 FROM planos pl WHERE pl.aparelho = j.aparelho AND pl.desde < j.primeiro - 600000)"   # sócio antigo que só trocou de aparelho
-import urllib.request as _u
-def _p(u):
-    r = _u.urlopen(_u.Request(u, headers={'User-Agent': 'Mozilla/5.0 (iPhone) Safari/604.1', 'Origin': 'https://dominomanauara.com.br'}), timeout=20); return r.status, r.read().decode()
-z('agora', "SELECT datetime(unixepoch()-14400,'unixepoch') AS manaus")
-for rodada in range(6):
-    try:
-        ms = json.loads(_p('https://api.gubfort.workers.dev/vivo/mesas')[1]).get('mesas') or []
-        add('mesas %d' % rodada, [{'rapidas': sum(1 for v in ms if v.get('publica')), 'amigos': sum(1 for v in ms if v.get('publica') is False), 'gente': sum(v.get('on') or 0 for v in ms), 'vagas': sum(v.get('livres') or 0 for v in ms)}])
-    except Exception as e: add('mesas', [{'erro': repr(e)[:200]}])
-    time.sleep(20)
-z('mesas criadas nos ultimos 15 min', "SELECT strftime('%H:%M', (criado_em-14400000)/1000,'unixepoch') AS h, COUNT(*) AS n FROM mesas_criadas WHERE criado_em > unixepoch()*1000-15*60000 GROUP BY h ORDER BY h")
-z('presenca', "SELECT tela, modo, COUNT(*) AS n FROM presenca WHERE visto_em > (unixepoch()*1000-120000) GROUP BY tela, modo")
-z('partidas rapidas por hora: acessos', "SELECT dia, hora, online, offline, medidas FROM jogo_hora ORDER BY dia, hora")
+import os, urllib.request as _u, urllib.error as _e
+ACC = os.environ.get('CLOUDFLARE_ACCOUNT_ID'); TK = os.environ.get('CLOUDFLARE_API_TOKEN')
+def cf(url, corpo=None):
+    try: return json.loads(_u.urlopen(_u.Request('https://api.cloudflare.com/client/v4' + url, data=json.dumps(corpo).encode() if corpo else None, headers={'Authorization': 'Bearer ' + TK, 'Content-Type': 'application/json'}), timeout=60).read())
+    except _e.HTTPError as x: return {'erro': str(x.code) + ' ' + x.read().decode()[:400]}
+    except Exception as x: return {'erro': repr(x)[:200]}
+ag = int(time.time() * 1000)
+r = cf('/accounts/%s/workers/observability/telemetry/keys' % ACC, {'timeframe': {'from': ag - 3600000, 'to': ag}, 'limit': 100})
+add('chaves', [str(r)[:1500]])
+q = {'queryId': 'aud', 'view': 'calculations', 'limit': 100, 'timeframe': {'from': ag - 3 * 86400000, 'to': ag}, 'parameters': {'datasets': ['cloudflare-workers'], 'filters': [{'key': '$workers.event.response.status', 'operation': 'gte', 'type': 'number', 'value': 500}], 'calculations': [{'operator': 'count'}], 'groupBys': [{'type': 'string', 'value': '$metadata.trigger'}]}}
+r = cf('/accounts/%s/workers/observability/telemetry/query' % ACC, q); add('respostas 500', [str(r)[:3000]])
 
 open(OUT, 'a', encoding='utf-8').write('\n'.join(L) + '\n')
