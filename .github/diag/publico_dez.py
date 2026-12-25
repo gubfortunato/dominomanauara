@@ -54,19 +54,44 @@ def quant(nome, filtros, grupos, ini, fim, lim=60, ordena=1):
     except Exception as e: add(nome, [repr(e)[:100], str(r)[:700]])
     time.sleep(1)
 EV = F('$workers.eventType', 'eq', 'fetch', 'string'); EN = F('$metadata.type', 'eq', 'cf-worker-event', 'string')
-C0 = 1798237200000   # 25/12 18h20
-ENT = '$workers.entrypoint'; CL = '$workers.event.request.cf.colo'
-tel('por entrada', [EN, EV], [ENT, (ST, 'number')], ini=C0, fim=ag, lim=20)
-SN = {'key': ENT, 'operation': 'is_null', 'type': 'string'}
-quant('BORDA', [EV, EN, SN, F(TG, 'in', 'GET /plano,GET /ranking,GET /turma,GET /campeoes,GET /rede,GET /rede/jogou,POST /offline,POST /mesa/rapida,POST /mesa/nova,GET /uso,GET /ranking/campeao,POST /rede/pedir', 'string')], [TG], C0, ag, 40)
-tel('BORDA status', [EV, EN, SN], [(ST, 'number')], ini=C0, fim=ag, lim=12)
-quant('perto', [EV, EN, F(ENT, 'eq', 'Perto', 'string')], [TG], C0, ag, 45)
-tel('erros', [F('$metadata.level', 'eq', 'error', 'string')], ['$metadata.message'], ini=C0, fim=ag, lim=20)
+# 25/12: uma conta so, pedida pelo dono (so SELECT; o apelido nao aparece aqui, so o resumo). Sai criptografado.
+import hashlib, unicodedata, re
+ALVO = '7d68c3e93d922d97e6554ec76919ed86c1ad9b5196c0b959003c92f595a5c80b'
+def nrm(x): return re.sub(r'[^a-z0-9]', '', unicodedata.normalize('NFD', str(x or '').lower()))
+def bate(x):
+    n = nrm(x); return any(hashlib.sha256(n[i:i + 7].encode()).hexdigest() == ALVO for i in range(0, max(1, len(n) - 6)))
+aps = {}
+for tb, col in (('jogadores_nome', 'nome'), ('jogadores_vistos', 'nome'), ('presenca', 'nome'), ('ranking', 'nome')):
+    for r in q(f"SELECT DISTINCT aparelho AS a, {col} AS n FROM {tb} WHERE {col} IS NOT NULL"):
+        if r.get('n') and bate(r['n']): aps.setdefault(r['a'], set()).add(tb + ':' + r['n'])
+def lst(): return ','.join("'" + a.replace("'", '') + "'" for a in aps) or "''"
+for r in q(f"SELECT DISTINCT p2.aparelho AS a FROM pagadores g1 JOIN pedidos p1 ON p1.id = g1.pedido JOIN pagadores g2 ON g2.pessoa = g1.pessoa JOIN pedidos p2 ON p2.id = g2.pedido WHERE p1.aparelho IN ({lst()})"):
+    if r.get('a'): aps.setdefault(r['a'], set()).add('mesmo pagador')
+ids = {a: 'ap%d' % (i + 1) for i, a in enumerate(aps)}
+add('contas', [{'id': ids[a], 'de': sorted(v)} for a, v in aps.items()])
+def zz(t, sql):
+    r = q(sql)
+    for x in r:
+        if 'aparelho' in x: x['aparelho'] = ids.get(x['aparelho'], '?')
+    add(t, r); time.sleep(1)
+DH = lambda c: f"datetime(({c} - 14400000) / 1000, 'unixepoch')"
+IN = f"aparelho IN ({lst()})"
+zz('jogador', f"SELECT aparelho, {DH('primeiro')} AS primeiro, {DH('ultimo')} AS ultimo, partidas, maos, semente FROM jogadores WHERE {IN}")
+zz('pedidos', f"SELECT aparelho, produto, valor, status, {DH('criado_em')} AS criado, {DH('pago_em')} AS pago FROM pedidos WHERE {IN} ORDER BY criado_em")
+zz('plano', f"SELECT aparelho, {DH('desde')} AS desde, {DH('ate')} AS ate FROM planos WHERE {IN}")
+zz('natal', f"SELECT aparelho, via, {DH('em')} AS em, {DH('ate_antes')} AS ate_antes, {DH('ate')} AS ate FROM natal_presente WHERE {IN}")
+zz('presentes dono', f"SELECT aparelho, tipo, {DH('em')} AS em, {DH('ate')} AS ate FROM presentes_dono WHERE {IN}")
+zz('assinaturas', f"SELECT aparelho, produto, status, valor, {DH('criado_em')} AS criado, {DH('pago_em')} AS pago, {DH('cancelada_em')} AS cancelada, pagos FROM assinaturas WHERE {IN}")
+zz('cortesia', f"SELECT aparelho, nivel FROM cortesias WHERE {IN}")
+zz('dias', f"SELECT a.aparelho, a.dia, COUNT(*) AS horas, (SELECT p.n FROM partidas_dia p WHERE p.aparelho = a.aparelho AND p.dia = a.dia) AS partidas FROM acessos_hora a WHERE a.{IN} GROUP BY a.aparelho, a.dia ORDER BY a.dia")
+zz('limites', f"SELECT aparelho, dia, mesas, partidas, publicas FROM limites WHERE {IN} ORDER BY dia")
+zz('offline', f"SELECT aparelho, dia, n FROM offline_uso WHERE {IN} ORDER BY dia")
+zz('aviso ligado', f"SELECT aparelho, COUNT(*) AS n FROM avisos_id WHERE {IN} GROUP BY aparelho")
+zz('mensagens', f"SELECT aparelho, tipo, status, texto, {DH('criado_em')} AS em FROM mensagens WHERE {IN} ORDER BY criado_em")
+zz('ranking', f"SELECT aparelho, periodo, ganhas, jogadas FROM ranking WHERE {IN} ORDER BY periodo")
 z('falhas', "SELECT hora, rota, n, erro FROM falhas LIMIT 20")
-for u in ('versao.txt', 'arte/m-pontedeferro-8ad8d425c3.webp', 'arte/h-pontedeferro-064020c1.webp'):
-    try: rr = _u.urlopen(_u.Request('https://dominomanauara.com.br/' + u, headers={'User-Agent': 'diag'}), timeout=30); bb = rr.read(); add('site mesa ' + u, [str(rr.status) + ' ' + str(len(bb)) + (' ' + bb.decode()[:30] if u.endswith('txt') else '')])
-    except Exception as e: add('site mesa ' + u, [repr(e)[:120]])
-for v in range(2): add('saude perto', [json.dumps(cf2('https://api.gubfort.workers.dev/saude/perto'))]); time.sleep(3)
-# rodada 1798237163.2764306
+C0 = 1798236900000
+tel('erros', [F('$metadata.level', 'eq', 'error', 'string')], ['$metadata.message'], ini=C0, fim=ag, lim=20)
+# rodada 1798237266.1248565
 
 open(OUT, 'a', encoding='utf-8').write('\n'.join(L) + '\n')
