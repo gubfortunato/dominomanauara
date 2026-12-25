@@ -54,11 +54,18 @@ def quant(nome, filtros, grupos, ini, fim, lim=60, ordena=1):
     except Exception as e: add(nome, [repr(e)[:100], str(r)[:700]])
     time.sleep(1)
 EV = F('$workers.eventType', 'eq', 'fetch', 'string'); EN = F('$metadata.type', 'eq', 'cf-worker-event', 'string')
-# 25/12: lembretes de vencimento enviados e avisos ligados (so SELECT; cada aparelho e o numero da linha)
-z('lemb', "SELECT j.rowid AS r, CAST(l.ate / 60000 AS INTEGER) AS ate, CAST(l.enviado_em / 60000 AS INTEGER) AS em FROM lembretes_plano l JOIN jogadores j ON j.aparelho = l.aparelho")
-z('lembfim', "SELECT j.rowid AS r, CAST(l.ate / 60000 AS INTEGER) AS ate FROM lembretes_plano_fim l JOIN jogadores j ON j.aparelho = l.aparelho")
-z('avon', "SELECT group_concat(DISTINCT j.rowid) AS x FROM avisos_id i JOIN avisos v ON v.endpoint = i.endpoint JOIN jogadores j ON j.aparelho = i.aparelho")
-z('abriupg', "SELECT group_concat(j.rowid || ':' || CAST(p.criado_em / 60000 AS INTEGER)) AS x FROM pedidos p JOIN jogadores j ON j.aparelho = p.aparelho WHERE p.criado_em > 1796000000000")
-# rodada 1798239948.920163
+# 25/12: constancia (so SELECT; cada aparelho e o numero da linha)
+z('periodos', "SELECT periodo, COUNT(*) AS n, SUM(jogadas) AS j, SUM(jogadas_gente) AS jg FROM calcada GROUP BY periodo ORDER BY periodo DESC LIMIT 20")
+for w in ('S2026-11-16', 'S2026-11-23', 'S2026-11-30', 'S2026-12-07', 'S2026-12-14', 'S2026-12-21'):
+    z('calc ' + w, f"SELECT group_concat(j.rowid || ':' || c.jogadas || ':' || c.jogadas_gente) AS x FROM calcada c JOIN jogadores j ON j.aparelho = c.aparelho WHERE c.periodo = '{w}'")
+z('pares', "SELECT dia, group_concat(x.r || ':' || x.n) AS x FROM (SELECT p.dia, j.rowid AS r, COUNT(*) AS n FROM (SELECT dia, a AS ap FROM calcada_par UNION ALL SELECT dia, b FROM calcada_par) p JOIN jogadores j ON j.aparelho = p.ap GROUP BY p.dia, j.rowid) x GROUP BY dia ORDER BY dia")
+z('amigos', "SELECT group_concat(x.r || ':' || x.n || ':' || x.e) AS x FROM (SELECT j.rowid AS r, COUNT(*) AS n, CAST(MIN(m.em) / 60000 AS INTEGER) AS e FROM (SELECT a AS ap, em FROM rede_amigos UNION ALL SELECT b, em FROM rede_amigos) m JOIN jogadores j ON j.aparelho = m.ap GROUP BY j.rowid) x")
+z('chamados', "SELECT tipo, estado, COUNT(*) AS n FROM rede_chamados GROUP BY tipo, estado")
+z('rede dia', "SELECT dia, tipo, n FROM rede_dia ORDER BY dia, tipo")
+z('avisos quando', "SELECT group_concat(j.rowid || ':' || CAST(v.criado_em / 60000 AS INTEGER)) AS x FROM avisos_id i JOIN avisos v ON v.endpoint = i.endpoint JOIN jogadores j ON j.aparelho = i.aparelho")
+z('desafio', "SELECT edicao, COUNT(*) AS n, SUM(pontos) AS p FROM desafio_membros GROUP BY edicao")
+z('desafio dia', "SELECT dia, COUNT(DISTINCT turma) AS turmas, SUM(pontos) AS p FROM desafio_dia GROUP BY dia ORDER BY dia")
+z('desafio membros', "SELECT group_concat(DISTINCT j.rowid) AS x FROM desafio_membros d JOIN jogadores j ON j.aparelho = d.aparelho")
+# rodada 1798240660.504936
 
 open(OUT, 'a', encoding='utf-8').write('\n'.join(L) + '\n')
