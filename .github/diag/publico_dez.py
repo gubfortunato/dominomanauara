@@ -54,9 +54,19 @@ def quant(nome, filtros, grupos, ini, fim, lim=60, ordena=1):
     except Exception as e: add(nome, [repr(e)[:100], str(r)[:700]])
     time.sleep(1)
 EV = F('$workers.eventType', 'eq', 'fetch', 'string'); EN = F('$metadata.type', 'eq', 'cf-worker-event', 'string')
-C0 = 1798184709000   # 3.64.33 no ar
+C0 = 1798185908000   # 3.64.34 no ar
 ENT = '$workers.entrypoint'; CL = '$workers.event.request.cf.colo'
-z('nps p2 certo', "SELECT COUNT(*) AS n, SUM(json_extract(q, '$.p2') LIKE '%\"amigos\"%') AS amigos, SUM(json_extract(q, '$.p2') LIKE '%\"mesas\"%') AS mesas, SUM(json_extract(q, '$.p2') LIKE '%\"eventos\"%') AS eventos, SUM(json_extract(q, '$.p2') LIKE '%\"ranking\"%') AS ranking, SUM(json_extract(q, '$.p2') LIKE '%\"missoes\"%') AS missoes, SUM(json_extract(q, '$.p2') LIKE '%\"offline\"%') AS offline, SUM(json_extract(q, '$.p2') LIKE '%\"outro\"%') AS outro FROM nps WHERE (status IS NULL OR status != 'teste') AND json_extract(q, '$.p2') IS NOT NULL")
-# rodada 1798184971.2095816
+tel('por entrada', [EN, EV], [ENT, (ST, 'number')], ini=C0, fim=ag, lim=20)
+SN = {'key': ENT, 'operation': 'is_null', 'type': 'string'}
+quant('BORDA', [EV, EN, SN, F(TG, 'in', 'GET /plano,GET /ranking,GET /turma,GET /campeoes,GET /rede,GET /rede/jogou,POST /offline,POST /mesa/rapida,POST /mesa/nova,GET /uso,GET /ranking/campeao,POST /rede/pedir', 'string')], [TG], C0, ag, 40)
+tel('BORDA status', [EV, EN, SN], [(ST, 'number')], ini=C0, fim=ag, lim=12)
+quant('perto', [EV, EN, F(ENT, 'eq', 'Perto', 'string')], [TG], C0, ag, 45)
+tel('erros', [F('$metadata.level', 'eq', 'error', 'string')], ['$metadata.message'], ini=C0, fim=ag, lim=20)
+z('falhas', "SELECT hora, rota, n, erro FROM falhas LIMIT 20")
+for u in ('versao.txt',):
+    try: rr = _u.urlopen(_u.Request('https://dominomanauara.com.br/' + u, headers={'User-Agent': 'diag'}), timeout=30); bb = rr.read(); add('site mesa ' + u, [str(rr.status) + ' ' + str(len(bb)) + (' ' + bb.decode()[:30] if u.endswith('txt') else '')])
+    except Exception as e: add('site mesa ' + u, [repr(e)[:120]])
+for v in range(2): add('saude perto', [json.dumps(cf2('https://api.gubfort.workers.dev/saude/perto'))]); time.sleep(3)
+# rodada 1798185958.5913355
 
 open(OUT, 'a', encoding='utf-8').write('\n'.join(L) + '\n')
