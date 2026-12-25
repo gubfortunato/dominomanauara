@@ -56,17 +56,18 @@ def quant(nome, filtros, grupos, ini, fim, lim=60, ordena=1):
 EV = F('$workers.eventType', 'eq', 'fetch', 'string'); EN = F('$metadata.type', 'eq', 'cf-worker-event', 'string')
 C0 = 1798185908000   # 3.64.34 no ar
 ENT = '$workers.entrypoint'; CL = '$workers.event.request.cf.colo'
-tel('por entrada', [EN, EV], [ENT, (ST, 'number')], ini=C0, fim=ag, lim=20)
-SN = {'key': ENT, 'operation': 'is_null', 'type': 'string'}
-quant('BORDA', [EV, EN, SN, F(TG, 'in', 'GET /plano,GET /ranking,GET /turma,GET /campeoes,GET /rede,GET /rede/jogou,POST /offline,POST /mesa/rapida,POST /mesa/nova,GET /uso,GET /ranking/campeao,POST /rede/pedir', 'string')], [TG], C0, ag, 40)
-tel('BORDA status', [EV, EN, SN], [(ST, 'number')], ini=C0, fim=ag, lim=12)
-quant('perto', [EV, EN, F(ENT, 'eq', 'Perto', 'string')], [TG], C0, ag, 45)
-tel('erros', [F('$metadata.level', 'eq', 'error', 'string')], ['$metadata.message'], ini=C0, fim=ag, lim=20)
-z('falhas', "SELECT hora, rota, n, erro FROM falhas LIMIT 20")
-for u in ('versao.txt',):
-    try: rr = _u.urlopen(_u.Request('https://dominomanauara.com.br/' + u, headers={'User-Agent': 'diag'}), timeout=30); bb = rr.read(); add('site mesa ' + u, [str(rr.status) + ' ' + str(len(bb)) + (' ' + bb.decode()[:30] if u.endswith('txt') else '')])
-    except Exception as e: add('site mesa ' + u, [repr(e)[:120]])
-for v in range(2): add('saude perto', [json.dumps(cf2('https://api.gubfort.workers.dev/saude/perto'))]); time.sleep(3)
-# rodada 1798185958.5913355
+z('inscritos', "SELECT COUNT(*) AS n FROM avisos")
+z('ja sairam', "SELECT chave, COUNT(*) AS n FROM avisos_ev WHERE chave LIKE 'natal26:%' GROUP BY 1")
+z('presentes', "SELECT via, COUNT(*) AS n FROM natal_presente GROUP BY 1")
+z('presentes por dia', "SELECT date(em/1000-14400,'unixepoch') AS d, via, COUNT(*) AS n FROM natal_presente GROUP BY 1,2")
+z('convites', "SELECT tipo, COUNT(*) AS n FROM natal_convite GROUP BY 1")
+z('quem trouxe alguem', "SELECT COUNT(DISTINCT padrinho) AS n FROM natal_presente WHERE via='convite'")
+z('passos', "SELECT dia, passo, COUNT(*) AS linhas FROM funil_uso WHERE passo LIKE 'natal-%' GROUP BY 1,2 ORDER BY 1,2")
+z('alcance: pode convidar (tem convite)', "SELECT COUNT(DISTINCT a.id) AS n FROM avisos a JOIN avisos_id i ON i.endpoint=a.endpoint JOIN natal_convite c ON c.aparelho=i.aparelho WHERE i.aparelho NOT IN (SELECT aparelho FROM bloqueios) AND i.aparelho NOT IN (SELECT aparelho FROM jogadores_nome WHERE menor = 1)")
+z('alcance: ainda sem presente e sem plano', "SELECT COUNT(DISTINCT a.id) AS n FROM avisos a JOIN avisos_id i ON i.endpoint=a.endpoint WHERE i.aparelho NOT IN (SELECT aparelho FROM bloqueios) AND i.aparelho NOT IN (SELECT aparelho FROM jogadores_nome WHERE menor = 1) AND NOT EXISTS (SELECT 1 FROM avisos_id i2 JOIN planos p ON p.aparelho=i2.aparelho WHERE i2.endpoint=a.endpoint AND p.ate>(CAST(strftime('%s','now') AS INTEGER)*1000)) AND NOT EXISTS (SELECT 1 FROM natal_presente n WHERE n.aparelho=i.aparelho)")
+z('alcance: nenhum dos dois', "SELECT COUNT(DISTINCT a.id) AS n FROM avisos a JOIN avisos_id i ON i.endpoint=a.endpoint WHERE i.aparelho NOT IN (SELECT aparelho FROM bloqueios) AND i.aparelho NOT IN (SELECT aparelho FROM jogadores_nome WHERE menor = 1) AND NOT EXISTS (SELECT 1 FROM avisos_id i3 JOIN natal_convite c ON c.aparelho=i3.aparelho WHERE i3.endpoint=a.endpoint) AND EXISTS (SELECT 1 FROM avisos_id i2 JOIN planos p ON p.aparelho=i2.aparelho WHERE i2.endpoint=a.endpoint AND p.ate>(CAST(strftime('%s','now') AS INTEGER)*1000))")
+z('pausa', "SELECT chave FROM marcos WHERE chave LIKE 'natal26%'")
+z('caixa agora', "SELECT id, chave, titulo, url, em FROM caixa ORDER BY id DESC LIMIT 6")
+# rodada 1798214777.0774632
 
 open(OUT, 'a', encoding='utf-8').write('\n'.join(L) + '\n')
