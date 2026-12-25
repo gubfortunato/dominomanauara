@@ -24,14 +24,12 @@ JS = "EXISTS (SELECT 1 FROM planos pl WHERE pl.aparelho = j.aparelho AND pl.desd
 import urllib.request as _u
 def _p(u):
     r = _u.urlopen(_u.Request(u, headers={'User-Agent': 'Mozilla/5.0 (iPhone) Safari/604.1', 'Origin': 'https://dominomanauara.com.br'}), timeout=20); return r.status, r.read().decode()
-try:
-    st, c = _p('https://api.gubfort.workers.dev/vivo/mesas'); j = json.loads(c); f = j.get('fora') or {}; ms = f.get('mesas') or []
-    add('conferencia', [{'st': st, 'online': len(j.get('mesas') or []), 'offline_n': f.get('n'), 'offline_cartoes': len(ms), 'campos': sorted({k for x in ms for k in x}), 'com_mesa': sum(bool(x.get('mesa')) for x in ms), 'com_avatar': sum(bool(x.get('av')) for x in ms)}])
-except Exception as e: add('conferencia', [{'erro': repr(e)[:200]}])
-add('site', [{'versao': _p('https://dominomanauara.com.br/versao.txt?x=1')[1].strip(), 'privacidade_nova': 'Quem está jogando offline, com internet' in _p('https://dominomanauara.com.br/privacidade.html?x=1')[1]}])
-z('presenca offline', "SELECT COUNT(*) AS n, SUM(menor) AS menores, SUM(nome IS NULL) AS sem_nome FROM presenca WHERE visto_em > (unixepoch()*1000-120000) AND tela='game' AND modo='off' AND aparelho NOT LIKE 'teste-%'")
-
-z('jogo_hora', "SELECT hora, online, offline, medidas, online_max, offline_max FROM jogo_hora WHERE dia='2026-12-24' ORDER BY hora DESC LIMIT 5")
-z('presenca agora', "SELECT tela, modo, COUNT(*) AS n FROM presenca WHERE visto_em > (unixepoch()*1000-120000) AND aparelho NOT LIKE 'teste-%' GROUP BY tela, modo ORDER BY n DESC")
+for rodada in range(4):
+    try:
+        j = json.loads(_p('https://api.gubfort.workers.dev/vivo/mesas')[1]); f = j.get('fora') or {}; ms = [v for v in (j.get('mesas') or []) if not v.get('espera')]
+        add('cartao %d' % rodada, [{'on_por_mesa': [v.get('on') for v in ms], 'gente_na_cadeira': [sum(1 for c in (v.get('cad') or []) if c and not c.get('bot')) for v in ms], 'tipos': [[(c or {}).get('tipo') for c in (v.get('cad') or [])] for v in ms], 'offline': f.get('n'), 'total_do_cartao': sum(v.get('on') or 0 for v in ms) + (f.get('n') or 0)}])
+    except Exception as e: add('cartao', [{'erro': repr(e)[:200]}])
+    z('lista %d' % rodada, "SELECT COUNT(*) AS no_app, SUM(tela='game' AND modo='off') AS jogando_off, SUM(tela='game' AND modo='on') AS jogando_on, SUM(tela='game' AND modo='on' AND detalhe LIKE 'assistindo%') AS assistindo, SUM(tela='sala') AS sala, SUM(tela NOT IN ('game','sala')) AS outras_telas, SUM(aparelho LIKE 'teste-%') AS testes FROM presenca WHERE visto_em > (unixepoch()*1000-120000)")
+    time.sleep(35)
 
 open(OUT, 'a', encoding='utf-8').write('\n'.join(L) + '\n')
