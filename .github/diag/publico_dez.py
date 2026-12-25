@@ -32,6 +32,9 @@ z('presente_natal_em_novos', f"SELECT {D} AS dia, n.via AS via, COUNT(*) AS n FR
 z('entradas', "SELECT dia, modo, n FROM funil_uso WHERE passo = 'entrada' AND dia >= '2026-12-16' ORDER BY dia, modo")
 # 24/12 08h16 (3.64.12): janela 'Continue no navegador', pergunta do Instagram e convite do Natal; em aparelhos, so conta a partir daqui
 z('contagem_janelas', "SELECT dia, passo, modo, n FROM funil_uso WHERE passo LIKE 'dentro-%' OR passo LIKE 'insta-%' OR passo LIKE 'natal-%' ORDER BY dia, passo, modo")
+z('funil por modo', "SELECT dia, passo, modo, n FROM funil_uso WHERE dia >= '2026-12-22' AND passo IN ('entrada','comecar','perfil','mao','mao-fim','partida-fim') ORDER BY dia, modo, passo")
+z('tentativas de compra', "SELECT date((criado_em-14400000)/1000,'unixepoch') AS dia, SUM(status='pago') AS pagos, SUM(status='expirado') AS expirados, SUM(status='pendente') AS pendentes, SUM(status NOT IN ('pago','expirado','pendente','cancelado')) AS outros FROM pedidos WHERE criado_em > 1798084800000-8*86400000 GROUP BY dia ORDER BY dia")
+z('novos 23 apos 21h', "SELECT strftime('%H',(primeiro-14400000)/1000,'unixepoch') AS h, COUNT(*) AS n FROM jogadores WHERE semente=0 AND primeiro BETWEEN 1797998400000 AND 1798084799999 GROUP BY h ORDER BY h")
 add('LEMBRETE', ['desde 24/12 11h33 (3.64.16) todo novo de 18+ ganha 7 dias de socio: as vendas de novos em 24 e 25/12 caem por isso, nao por causa do anuncio; dizer isso no relatorio', 'Usar SO ja_era_socio = 0 como venda de novo. Socio antigo que trocou de aparelho nao e novo nem venda nova. Renovacao nao conta. A base de 16 a 22/12 sai desta mesma consulta (nao usar os 366/9 escritos na tarefa). Impulsionamento: R$ 162 por 5 dias.'])
 add('hora', [int((time.time() * 1000 - 14400000) / 1000 % 86400 / 60)])
 open(OUT, 'a', encoding='utf-8').write('\n'.join(L) + '\n')
