@@ -54,16 +54,14 @@ def quant(nome, filtros, grupos, ini, fim, lim=60, ordena=1):
     except Exception as e: add(nome, [repr(e)[:100], str(r)[:700]])
     time.sleep(1)
 EV = F('$workers.eventType', 'eq', 'fetch', 'string'); EN = F('$metadata.type', 'eq', 'cf-worker-event', 'string')
-C0 = 1798176060000   # 25/12 1h21 em Manaus
-VER = '$workers.scriptVersion.id'
-CL = '$workers.event.request.cf.colo'
-tel('pos rapida', [EV, EN, F(TG, 'eq', 'POST /mesa/rapida', 'string')], [(ST, 'number'), VER, CL], ini=C0, fim=ag)
-tel('pos erros', [F('$metadata.level', 'eq', 'error', 'string')], ['$metadata.message'], ini=C0, fim=ag, lim=20)
-for a in range(6):
-    t0 = C0 + a * 120000
-    if t0 < ag: tel('mesa eventos +%dmin' % (a * 2), [F('$workers.entrypoint', 'eq', 'Mesa', 'string'), EN], ['$workers.eventType', '$workers.outcome', VER], ini=t0, fim=min(ag, t0 + 120000), lim=12)
-for v in range(3):
-    m = cf2('https://api.gubfort.workers.dev/vivo/mesas')
-    add('mesas agora %d' % v, [json.dumps(x, ensure_ascii=False)[:700] for x in (m.get('mesas') or [])] or [str(m)[:400]]); time.sleep(12)
+C0 = 1798178260000   # 25/12 1h57m40 em Manaus: 3.64.28 no ar
+ENT = '$workers.entrypoint'; CL = '$workers.event.request.cf.colo'
+tel('por entrada', [EN, EV], [ENT, (ST, 'number')], ini=C0, fim=ag, lim=20)
+quant('na borda', [EV, EN, F(ENT, 'eq', 'default', 'string')], [TG], C0, ag, 45)
+quant('perto', [EV, EN, F(ENT, 'eq', 'Perto', 'string')], [TG], C0, ag, 45)
+tel('erros', [F('$metadata.level', 'eq', 'error', 'string')], ['$metadata.message'], ini=C0, fim=ag, lim=20)
+z('falhas', "SELECT hora, rota, n, erro FROM falhas LIMIT 20")
+for v in range(2): add('saude perto', [json.dumps(cf2('https://api.gubfort.workers.dev/saude/perto'))]); time.sleep(3)
+# rodada 1798178201.3650625
 
 open(OUT, 'a', encoding='utf-8').write('\n'.join(L) + '\n')
