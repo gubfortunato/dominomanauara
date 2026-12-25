@@ -7002,6 +7002,7 @@ const TURMA = 'a turma do bairro';
 // ---- Versões ----
 // A cada publicação: acrescente a nova versão no topo. O build usa este número e o celular de todo mundo se atualiza sozinho.
 const NOVIDADES = [
+  { v: '3.64.40', data: '25/12/2026', itens: ['Se o tempo para continuar acabar na tela de pontos, ela fecha sozinha e a janela mostra o placar final, com o botão para jogar de novo.'] },
   { v: '3.64.39', data: '25/12/2026', itens: ['Na sua vez, o lugar onde a pedra pode entrar volta a aparecer tracejado e vazio, na posição certa.'] },
   { v: '3.64.38', data: '25/12/2026', itens: ['Mesa nova para os sócios: Ponte de ferro, a da Sete de Setembro, com a história dela.'] },
   { v: '3.64.37', data: '25/12/2026', itens: ['Mesa nova para os sócios: Céu de papagaio, com a história dela.', 'Mesa de plástico: o aviso da jogada fica escrito direto na mesa, sem o quadro claro atrás.'] },
@@ -23591,7 +23592,7 @@ try { if ('ResizeObserver' in window && $('#boardWrap')) new ResizeObserver(en =
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && screen === 'game' && G) requestAnimationFrame(() => { try { renderBoard(); } catch (e) {} }); });
 
 // ---- Começo ----
-const APP_BUILD = '3.64.39-5f42b3cd';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
+const APP_BUILD = '3.64.40-feeea664';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') saveGame(); });
 window.addEventListener('pagehide', saveGame);
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
@@ -27451,13 +27452,13 @@ setInterval(() => { try { const agora = Date.now(); $$('.seat .bubble.show, #min
 const receberOnlineRev = receberOnline;
 receberOnline = function (m) {
   let fim = null;
-  try { if (m && m.t === 'erro' && m.cod === 'revanche' && G && G.result && G.result.score) { const r = G.result; fim = { nos: r.score[0], eles: r.score[1], ganhou: r.matchWinner === 0 }; } } catch (e) {}
+  try { if (m && m.t === 'erro' && m.cod === 'revanche' && G && G.result && G.result.score) { const r = G.result; fim = { nos: r.score[0], eles: r.score[1], ganhou: r.matchWinner === 0, bt: r.matchWinner !== 0 ? 'Revanche' : r.gameWinner != null ? 'Jogar de novo' : 'Próxima partida' }; } } catch (e) {}
   const r = receberOnlineRev.apply(this, arguments);
   if (fim) setTimeout(() => {
     try {
       if (sheetKind) return;
       openSheet('info', `<p class="eyebrow">Mesa rápida</p><h2 id="sheetTitle">Você saiu da mesa</h2>
-        <p>O tempo para tocar em <b>Revanche</b> acabou, e a turma seguiu sem você.</p>
+        <p>O tempo para tocar em <b>${fim.bt}</b> acabou, e a turma seguiu sem você.</p>
         <p class="rev-fim">Placar final da partida: <b>Nós ${fim.nos} × ${fim.eles} Eles</b>${fim.ganhou ? ' · vocês venceram!' : ''}</p>
         <button type="button" class="primary" id="revFimJogar" style="width:100%">Jogar de novo na mesa rápida</button>
         <button type="button" class="secondary" id="revFimOk" style="width:100%;margin-top:8px">Fechar</button>`);
@@ -27884,6 +27885,19 @@ receberOnline = function (m) {
       ON.fixaEnviada = ON.cod; const t = temaOnline(mesaEscolhida().id);
       if (v.tema !== t && mandar({ t: 'mesa', id: t })) v.tema = t;
     }
+  } catch (e) {}
+  return r;
+};
+// 25/12 (dono: "Não consigo sair dessa tela"): a mesa tirou a pessoa (o tempo da revanche acabou, a mesa foi encerrada) com a
+// tela de pontos ou o menu da mesa abertos: eles ficavam por cima da Calçada, com o tempo parado, e "Jogar de novo" dizia
+// "Sem conexão com a mesa". Agora fecham junto. A janela que a própria mensagem abriu (o aviso, o convite) fica
+const receberOnlineFolha = receberOnline;
+receberOnline = function (m) {
+  const naMesa = screen === 'game' && mode === 'on', k = sheetKind, el = $('#sheet').firstElementChild;
+  const r = receberOnlineFolha.apply(this, arguments);
+  const parou = () => mode !== 'on' && sheetKind === k && $('#sheet').firstElementChild === el;
+  try {   // no limite do dia, a janela do Sócio já troca a tela de pontos: só fecha se ela não abrir
+    if (naMesa && (k === 'result' || k === 'rules') && parou()) { if (m && /^limite/.test(m.cod || '')) setTimeout(() => { try { if (parou()) closeSheet(); } catch (e) {} }, 900); else closeSheet(); }
   } catch (e) {}
   return r;
 };
