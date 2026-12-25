@@ -31,4 +31,7 @@ except Exception as e: add('conferencia', [{'erro': repr(e)[:200]}])
 add('site', [{'versao': _p('https://dominomanauara.com.br/versao.txt?x=1')[1].strip(), 'privacidade_nova': 'Quem está jogando offline, com internet' in _p('https://dominomanauara.com.br/privacidade.html?x=1')[1]}])
 z('presenca offline', "SELECT COUNT(*) AS n, SUM(menor) AS menores, SUM(nome IS NULL) AS sem_nome FROM presenca WHERE visto_em > (unixepoch()*1000-120000) AND tela='game' AND modo='off' AND aparelho NOT LIKE 'teste-%'")
 
+z('jogo_hora', "SELECT hora, online, offline, medidas, online_max, offline_max FROM jogo_hora WHERE dia='2026-12-24' ORDER BY hora DESC LIMIT 5")
+z('presenca agora', "SELECT tela, modo, COUNT(*) AS n FROM presenca WHERE visto_em > (unixepoch()*1000-120000) AND aparelho NOT LIKE 'teste-%' GROUP BY tela, modo ORDER BY n DESC")
+
 open(OUT, 'a', encoding='utf-8').write('\n'.join(L) + '\n')
