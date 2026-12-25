@@ -60,13 +60,15 @@ const LISTAS = new Map();
 // mesa e o placar (o que o app já avisa a cada minuto). Menor de 18, quem não tem cadastro e quem precisa trocar o apelido: só na conta.
 // Lido no máximo uma vez a cada 30 s; se o banco falhar, a lista das mesas vai sem ele
 let FORA = { t: 0, v: null };
-async function jogandoFora(env) {
-  if (Date.now() - FORA.t < 30000) return FORA.v;
+// 21h23 (dono: o número não batia com a lista "No app agora"): app = todos com o app aberto, a mesma conta da lista. ja: lê na hora (administrador)
+async function jogandoFora(env, ja) {
+  if (!ja && Date.now() - FORA.t < 30000) return FORA.v;
   FORA.t = Date.now();
   try {
-    const l = (await env.DB.prepare(`SELECT p.nome, p.av, p.menor, p.detalhe, (SELECT 1 FROM apelidos_trocar t WHERE t.aparelho = p.aparelho) AS oc, (SELECT 1 FROM bloqueios b WHERE b.aparelho = p.aparelho) AS bl
-      FROM presenca p WHERE p.visto_em > ? AND p.tela = 'game' AND p.modo = 'off' AND p.aparelho NOT LIKE 'teste-%' ORDER BY p.visto_em DESC LIMIT 500`).bind(Date.now() - 120000).all()).results || [];
-    FORA.v = { n: l.length, mesas: l.filter(x => !x.menor && x.nome && !x.oc && !x.bl && !nomeOfensivo(x.nome)).slice(0, 12).map(x => {
+    const todos = (await env.DB.prepare(`SELECT p.tela, p.modo, (p.aparelho LIKE 'teste-%') AS te, p.nome, p.av, p.menor, p.detalhe, (SELECT 1 FROM apelidos_trocar t WHERE t.aparelho = p.aparelho) AS oc, (SELECT 1 FROM bloqueios b WHERE b.aparelho = p.aparelho) AS bl
+      FROM presenca p WHERE p.visto_em > ? AND p.aparelho NOT LIKE 'teste-publicacao-%' ORDER BY p.visto_em DESC LIMIT 1000`).bind(Date.now() - 120000).all()).results || [];
+    const l = todos.filter(x => x.tela === 'game' && x.modo === 'off' && !x.te);
+    FORA.v = { app: todos.length, n: l.length, mesas: l.filter(x => !x.menor && x.nome && !x.oc && !x.bl && !nomeOfensivo(x.nome)).slice(0, 12).map(x => {
       const m = String(x.detalhe || '').match(/^(?:(.{1,40}) · )?(\d{1,4}) × (\d{1,4})$/);
       return { nome: x.nome, av: x.av && x.av !== 'foto' ? x.av : null, mesa: m && m[1] || null, placar: m ? [Number(m[2]), Number(m[3])] : [0, 0] };
     }) };
@@ -947,7 +949,7 @@ export default {
       if (url.pathname.startsWith('/vivo/resumo/') && req.method === 'GET') return await resumoWidget(env, url.pathname.slice(13), origin, { json, sha256 });   // 24/12: o widget do dono
       if (url.pathname === '/dono/mesas' && req.method === 'GET') {
         if (!(await ehDono(req, env))) return json({ erro: 'nao-autorizado' }, 401, origin);
-        const r = await env.MESA.get(env.MESA.idFromName('fila')).fetch('https://mesa/fila/vivo?todas=1'); return json(Object.assign({}, await r.json(), { fora: await jogandoFora(env) }), 200, origin);
+        const r = await env.MESA.get(env.MESA.idFromName('fila')).fetch('https://mesa/fila/vivo?todas=1'); return json(Object.assign({}, await r.json(), { fora: await jogandoFora(env, true) }), 200, origin);
       }
       if (url.pathname === '/vivo/mesas' && req.method === 'GET') return json(Object.assign({}, await daFila(env, '/fila/vivo'), { fora: await jogandoFora(env) }), 200, origin);
       if (url.pathname === '/vivo/conta' && req.method === 'POST') return await vivo.conta(req, env, origin, H);

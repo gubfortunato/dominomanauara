@@ -6910,6 +6910,7 @@ const TURMA = 'a turma do bairro';
 // ---- Versões ----
 // A cada publicação: acrescente a nova versão no topo. O build usa este número e o celular de todo mundo se atualiza sozinho.
 const NOVIDADES = [
+  { v: '3.64.26', data: '24/12/2026', itens: ['Início: Agora na calçada mostra quantas pessoas estão online e todas as mesas jogando, online e offline.'] },
   { v: '3.64.25', data: '24/12/2026', itens: ['Calçada: quem está jogando offline agora também aparece, depois das mesas online, com a mesa e o placar.', 'Início: Agora na calçada conta quem joga online e offline.'] },
   { v: '3.64.24', data: '24/12/2026', itens: ['Fim da partida: o botão Próxima partida (ou Revanche) fica sempre à vista, sem precisar rolar a tela.', 'Início: Agora na calçada mostra quem está jogando.', 'Sócio da Calçada: a opção de pagar no Pix está mais fácil de achar.'] },
   { v: '3.64.23', data: '24/12/2026', itens: ['Papo de mesa: balões com mais contraste, cada pessoa com a sua cor.'] },
@@ -17792,7 +17793,7 @@ async function vivoMesas(agora) {
     const j = vivoDetalhes() ? await dnMsgPedir('/dono/mesas') : await (await fetch(CONFIG.api + '/vivo/mesas', { cache: 'no-store' })).json();
     const chave = (v, i) => v.codigo || 'amigos-' + i;   // mesa com os amigos (público) vem sem número
     const antes = new Map(VIVO.mesas.map((v, i) => [chave(v, i), v]));
-    VIVO.veio = true; VIVO.fora = j.fora && j.fora.n > 0 ? j.fora : null;   // 24/12: quem joga offline
+    VIVO.veio = true; VIVO.fora = j.fora || null; VIVO.app = (j.fora && j.fora.app) || 0;   // 24/12: quem joga offline e quantos estão com o app aberto
     VIVO.mesas = (j.mesas || []).map((v, i) => {
       const a = antes.get(chave(v, i)), txt = VIVO_LANCE(v);
       return Object.assign(v, { txt, quando: a && a.txt === txt ? a.quando : Date.now() });
@@ -17913,6 +17914,7 @@ async function vivoPresenca(agora) {
     const j = await dnMsgPedir('/dono/presenca');
     const l = j.agora || [], meu = meuId(), ref = j.agoraServidor || Date.now();
     const n = l.length + (j.menores || 0) + (j.semCadastro || 0);
+    VIVO.app = n; try { abasVivo(); } catch (e) {}   // 24/12: o cartão do Início com o mesmo número desta lista
     // 3.26.2: tempo real — só quem está com o app aberto agora; quem sai some na hora
     const extras = [j.semCadastro ? `${j.semCadastro} na entrada, sem cadastro` : '', j.menores ? `${j.menores} ${j.menores === 1 ? 'menor de 18' : 'menores de 18'}, sem nome` : ''].filter(Boolean);
     box.innerHTML = `<span class="vivo-pk"><span class="vivo-ponto vivo-ponto-p" aria-hidden="true"></span>No app agora · ${n} ${n === 1 ? 'pessoa' : 'pessoas'}</span>${extras.length ? `<small class="vivo-pjan">${extras.join(' · ')}</small>` : ''}` +
@@ -17951,7 +17953,7 @@ function vivoTique() {
   if (!vivoMostra() || document.visibilityState !== 'visible') return;
   // 3.27: na Calçada, atualiza a cada poucos segundos; no início, de vez em quando (para o aviso "mesas jogando agora")
   if (screen === 'calcada') { vivoHoje(); vivoMesas(); vivoPresenca(); }
-  else if (screen === 'home' && Date.now() - VIVO.buscadoEm > 60000) vivoMesas(true);
+  else if (screen === 'home' && Date.now() - VIVO.buscadoEm > (souAdmin() ? 15000 : 60000)) vivoMesas(true);
 }
 // Entrar numa mesa da lista: mesmo cuidado da mesa rápida (maiores de 18, uma mesa por vez); senta no lugar de um robô
 function entrarAoVivo(codigo) {
@@ -18436,11 +18438,12 @@ function abasVivo() {
   $('#calcAvisoT').textContent = 'Agora na calçada';
   // 24/12 (dono: "parece que falta algo nesse botão"): os rostos de quem está jogando agora (só gente; menor de 18 não vem com rosto)
   const cx = $('#calcAvisoG'), gente = ms.flatMap(v => (v.cad || []).filter(c => c && !c.bot && c.nome && c.tipo !== 'saiu')), rosto = c => { const f = c.foto ? fotoAv(c) : null; if (f) return f; const a = avatarDe(c.av), u = a ? avatarURI(a) : ''; return u ? `<img src="${u}" alt="">` : ''; };
-  // 24/12 (dono): quem joga offline também conta; primeiro os rostos da mesa online. O número é o de todos que estão jogando (menor de 18 só na conta)
-  const fora = VIVO.fora || { n: 0, mesas: [] }, tot = ms.reduce((a, v) => a + (v.on || 0), 0) + fora.n;
+  // 24/12 (dono): quem joga offline também conta; primeiro os rostos da mesa online. O número é o de todos com o app aberto, o mesmo da lista "No app agora" (21h23)
+  const fora = VIVO.fora || { n: 0, mesas: [] }, jg = ms.reduce((a, v) => a + (v.on || 0), 0) + fora.n, tot = VIVO.app || jg;
   const l = gente.concat(fora.mesas || []).map(rosto).filter(Boolean), qt = Math.max(tot, l.length), mx = innerWidth <= 380 ? 3 : 4, n = qt > mx ? Math.min(mx - 1, l.length) : Math.min(mx, l.length), h = l.slice(0, n).join('') + (n && qt > n ? `<i>+${qt - n}</i>` : '');
   if (cx && cx.dataset.h !== h) { cx.dataset.h = h; cx.innerHTML = h; }
-  $('#calcAvisoS').textContent = tot ? `${tot} jogando${lug ? ` · ${lug} ${lug === 1 ? 'lugar vago' : 'lugares vagos'}` : ms.length ? ` · ${ms.length} ${ms.length === 1 ? 'mesa online' : 'mesas online'}` : ''}` : ms.length ? `${ms.length} ${ms.length === 1 ? 'mesa online' : 'mesas online'}` : VIVO.veio ? 'Nenhuma mesa jogando. Abra a primeira' : 'Veja quem está jogando';
+  const pl = (n, a, b) => `${n} ${n === 1 ? a : b}`, mt = ms.length + fora.n, resto = !mt ? 'abra uma mesa' : lug ? `${pl(mt, 'mesa', 'mesas')} · ${pl(lug, 'vaga', 'vagas')}` : pl(mt, 'mesa jogando', 'mesas jogando');   // 21h41 (dono): as mesas offline também contam
+  $('#calcAvisoS').textContent = jg || tot > 1 ? `${tot} online · ${resto}` : VIVO.veio ? 'Nenhuma mesa jogando. Abra a primeira' : 'Veja quem está jogando';
 }
 function renderMais() {
   const el = id => document.getElementById(id);
@@ -23388,7 +23391,7 @@ try { if ('ResizeObserver' in window && $('#boardWrap')) new ResizeObserver(en =
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && screen === 'game' && G) requestAnimationFrame(() => { try { renderBoard(); } catch (e) {} }); });
 
 // ---- Começo ----
-const APP_BUILD = '3.64.25-16dd5c07';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
+const APP_BUILD = '3.64.26-96f49994';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') saveGame(); });
 window.addEventListener('pagehide', saveGame);
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
