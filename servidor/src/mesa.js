@@ -116,6 +116,7 @@ const TEMAS = ['madeira', 'garantido', 'caprichoso', 'encontro', 'feltro', 'pont
   'cachoeira', 'catedral', 'tacaca', 'sauim', 'cuias', 'alfandega', 'aruma',   // 09/12: 7 mesas novas dos sócios (ilustrações do dono)
   'palco',   // 16/12: Palco do Teatro (o Teatro Amazonas por dentro)
   'boteco', 'plastico', 'mesadebar', 'muiracatiara',   // 23/12: os tampos (ilustrações do dono)
+  'pontedeferro',   // 25/12: Ponte de ferro (ilustração do dono)
   'papagaio',   // 25/12: Céu de papagaio (cenário do dono)
   'jiujitsu',   // 25/12: homenagem ao jiu-jitsu amazonense (ilustração do dono)
   'calcadabairro', 'preguica',   // 23/12: Calçada do bairro e Bicho-preguiça (ilustrações do dono)
