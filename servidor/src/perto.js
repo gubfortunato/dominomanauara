@@ -8,7 +8,7 @@ const GET = new Set(['/plano', '/plano/irmao', '/uso', '/ranking', '/ranking/cam
 // só pedidos que podem ser repetidos sem estrago (procurar mesa, conferir o limite, pedir ou aceitar amizade)
 const POST = new Set(['/mesa/rapida', '/mesa/nova', '/offline', '/rede/pedir', '/rede/responder', '/rede/cartao']);
 export const vaiPerto = (metodo, caminho) => metodo === 'GET' ? GET.has(caminho) || caminho.startsWith('/dono/') : metodo === 'POST' && POST.has(caminho);
-export const QTOS = 3;
+export const QTOS = 2;   // 25/12: o terceiro nasceu em Dallas, longe do banco (San José)
 const alvo = (env, i) => env.PERTO.get(env.PERTO.idFromName('perto-' + i), { locationHint: 'wnam' });
 let pausaAte = 0;
 export async function irPerto(req, url, env) {
