@@ -54,17 +54,11 @@ def quant(nome, filtros, grupos, ini, fim, lim=60, ordena=1):
     except Exception as e: add(nome, [repr(e)[:100], str(r)[:700]])
     time.sleep(1)
 EV = F('$workers.eventType', 'eq', 'fetch', 'string'); EN = F('$metadata.type', 'eq', 'cf-worker-event', 'string')
-# 25/12: quantos abrem o pagamento e nao pagam (so SELECT, so totais)
-FP = "p.aparelho IS NOT NULL AND p.aparelho NOT LIKE 'teste-%' AND p.aparelho NOT IN (SELECT aparelho FROM dono_aparelhos)"
-ANT = "EXISTS (SELECT 1 FROM pedidos x WHERE x.aparelho = p.aparelho AND x.status = 'pago' AND x.pago_em < p.criado_em)"
-P1 = "EXISTS (SELECT 1 FROM pedidos y WHERE y.aparelho = p.aparelho AND y.status = 'pago' AND y.pago_em >= p.criado_em AND y.pago_em < p.criado_em + 86400000)"
-PS = "EXISTS (SELECT 1 FROM pedidos y WHERE y.aparelho = p.aparelho AND y.status = 'pago' AND y.pago_em >= p.criado_em)"
-for nome, ini in (('desde 05/11', 1793851200000), ('desde 07/12', 1796616000000)):
-    z('abriu ' + nome, f"SELECT renova, COUNT(*) AS aparelhos, SUM(p1) AS pagou_24h, SUM(ps) AS pagou_depois, SUM(n) AS pedidos FROM (SELECT p.aparelho, {ANT} AS renova, MAX({P1}) AS p1, MAX({PS}) AS ps, COUNT(*) AS n FROM pedidos p WHERE {FP} AND p.criado_em >= {ini} AND p.criado_em < {A} - 3600000 GROUP BY p.aparelho, renova) GROUP BY renova")
-    z('por produto ' + nome, f"SELECT p.produto, {ANT} AS renova, COUNT(*) AS n, SUM(p.status = 'pago') AS pagos FROM pedidos p WHERE {FP} AND p.criado_em >= {ini} AND p.criado_em < {A} - 3600000 GROUP BY p.produto, renova")
-z('tempo ate pagar', f"SELECT {ANT} AS renova, COUNT(*) AS n, AVG(p.pago_em - p.criado_em) / 1000 AS media_s, SUM(p.pago_em - p.criado_em < 120000) AS ate2min, SUM(p.pago_em - p.criado_em BETWEEN 120000 AND 300000) AS de2a5, SUM(p.pago_em - p.criado_em > 300000) AS mais5 FROM pedidos p WHERE {FP} AND p.status = 'pago' AND p.produto IN ('ap1', 'aps', 'apq', 'ap3u', 'ap12u') GROUP BY renova")
-z('socios com aviso ligado', f"SELECT COUNT(*) AS socios, SUM(EXISTS (SELECT 1 FROM avisos_id i JOIN avisos v ON v.endpoint = i.endpoint WHERE i.aparelho = l.aparelho)) AS com_aviso FROM planos l WHERE l.ate > {A} AND l.ate < {A} + 45 * 86400000 AND l.aparelho NOT IN (SELECT aparelho FROM dono_aparelhos) AND EXISTS (SELECT 1 FROM pedidos p WHERE p.aparelho = l.aparelho AND p.status = 'pago') AND NOT EXISTS (SELECT 1 FROM natal_presente np WHERE np.aparelho = l.aparelho AND np.ate = l.ate)")
-z('cliente guardado', "SELECT COUNT(*) AS pagos, SUM(EXISTS (SELECT 1 FROM pagadores g WHERE g.pedido = p.id AND g.cliente IS NOT NULL)) AS com_cliente FROM pedidos p WHERE p.status = 'pago'")
-# rodada 1798239857.689137
+# 25/12: lembretes de vencimento enviados e avisos ligados (so SELECT; cada aparelho e o numero da linha)
+z('lemb', "SELECT j.rowid AS r, CAST(l.ate / 60000 AS INTEGER) AS ate, CAST(l.enviado_em / 60000 AS INTEGER) AS em FROM lembretes_plano l JOIN jogadores j ON j.aparelho = l.aparelho")
+z('lembfim', "SELECT j.rowid AS r, CAST(l.ate / 60000 AS INTEGER) AS ate FROM lembretes_plano_fim l JOIN jogadores j ON j.aparelho = l.aparelho")
+z('avon', "SELECT group_concat(DISTINCT j.rowid) AS x FROM avisos_id i JOIN avisos v ON v.endpoint = i.endpoint JOIN jogadores j ON j.aparelho = i.aparelho")
+z('abriupg', "SELECT group_concat(j.rowid || ':' || CAST(p.criado_em / 60000 AS INTEGER)) AS x FROM pedidos p JOIN jogadores j ON j.aparelho = p.aparelho WHERE p.criado_em > 1796000000000")
+# rodada 1798239948.920163
 
 open(OUT, 'a', encoding='utf-8').write('\n'.join(L) + '\n')
