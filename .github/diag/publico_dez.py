@@ -56,18 +56,20 @@ def quant(nome, filtros, grupos, ini, fim, lim=60, ordena=1):
 EV = F('$workers.eventType', 'eq', 'fetch', 'string'); EN = F('$metadata.type', 'eq', 'cf-worker-event', 'string')
 C0 = 1798217671000   # 3.64.35 no ar
 ENT = '$workers.entrypoint'; CL = '$workers.event.request.cf.colo'
-SOC = """s AS (SELECT p.aparelho AS ap, MIN(d.pago_em) AS ini, CASE WHEN n.aparelho IS NOT NULL AND n.ate = p.ate THEN MAX(COALESCE(n.ate_antes, 0), p.desde) ELSE p.ate END AS fim
+SOC = """s AS (SELECT p.aparelho AS ap, MIN(d.pago_em) AS ini, MAX(d.pago_em) AS ultpg, CASE WHEN n.aparelho IS NOT NULL AND n.ate = p.ate THEN MAX(COALESCE(n.ate_antes, 0), p.desde) ELSE p.ate END AS fim, (n.aparelho IS NOT NULL AND n.ate = p.ate AND n.via <> 'passe') AS gift,
+  EXISTS (SELECT 1 FROM assinaturas a WHERE a.aparelho = p.aparelho AND a.status = 'ativa') AS renova
   FROM planos p JOIN pedidos d ON d.aparelho = p.aparelho AND d.status = 'pago' LEFT JOIN natal_presente n ON n.aparelho = p.aparelho
   WHERE p.aparelho NOT LIKE 'teste-%' AND p.aparelho NOT IN (SELECT aparelho FROM cortesias) AND p.aparelho NOT IN (SELECT aparelho FROM dono_aparelhos) GROUP BY p.aparelho)"""
-DIAS = "dd(t0) AS (SELECT 1795838400000 UNION ALL SELECT t0 + 86400000 FROM dd WHERE t0 < 1798171200000), dias AS (SELECT t0, date(t0/1000 - 14400, 'unixepoch') AS dia FROM dd)"
-BASE = "v AS (SELECT dias.dia, s.ap FROM dias JOIN s ON s.ini < dias.t0 + 86400000 AND s.fim > dias.t0)"
-AC = "ac AS (SELECT dia, aparelho, MIN(hora) AS h0, COUNT(*) AS nh FROM acessos_hora WHERE dia >= '2026-11-28' GROUP BY 1, 2)"
-z('socios por dia', "WITH RECURSIVE " + DIAS + ", " + SOC + ", " + BASE + ", " + AC + " SELECT v.dia, COUNT(*) AS socios, COUNT(ac.aparelho) AS abriu, SUM(ac.h0 < 14) AS ate14, SUM(ac.nh) AS horas, COUNT(pd.aparelho) AS jogou, SUM(pd.n) AS partidas FROM v LEFT JOIN ac ON ac.dia = v.dia AND ac.aparelho = v.ap LEFT JOIN partidas_dia pd ON pd.dia = v.dia AND pd.aparelho = v.ap GROUP BY 1 ORDER BY 1")
-z('painel fixo: pagou antes de 08/12 e vale ate depois de hoje', "WITH RECURSIVE " + DIAS + ", " + SOC + ", " + AC + ", f AS (SELECT ap FROM s WHERE ini < 1796702400000 AND fim > 1798257600000) SELECT dias.dia, (SELECT COUNT(*) FROM f) AS painel, COUNT(ac.aparelho) AS abriu, SUM(ac.h0 < 14) AS ate14, COUNT(pd.aparelho) AS jogou, SUM(pd.n) AS partidas FROM dias CROSS JOIN f LEFT JOIN ac ON ac.dia = dias.dia AND ac.aparelho = f.ap LEFT JOIN partidas_dia pd ON pd.dia = dias.dia AND pd.aparelho = f.ap GROUP BY 1 ORDER BY 1")
-z('todos os aparelhos por dia', "WITH ac AS (SELECT dia, aparelho, MIN(hora) AS h0 FROM acessos_hora WHERE dia >= '2026-11-28' AND aparelho NOT LIKE 'teste-%' GROUP BY 1, 2) SELECT dia, COUNT(*) AS abriu, SUM(h0 < 14) AS ate14 FROM ac GROUP BY 1 ORDER BY 1")
-z('todos: jogaram', "SELECT dia, COUNT(*) AS jogou, SUM(n) AS partidas FROM partidas_dia WHERE dia >= '2026-11-28' AND aparelho NOT LIKE 'teste-%' GROUP BY 1 ORDER BY 1")
-z('hoje, socios de agora: ultimo dia que abriu', "WITH " + SOC + " SELECT COALESCE((SELECT MAX(dia) FROM acessos_hora a WHERE a.aparelho = s.ap), 'nunca/antes') AS ultimo, COUNT(*) AS n FROM s WHERE s.fim > " + str(A) + " AND s.ini < " + str(A) + " GROUP BY 1 ORDER BY 1 DESC")
-z('abriu em algum dia da janela de 3 dias', "WITH " + SOC + ", j(k, a, b, t0, t1) AS (VALUES ('02-04/12','2026-12-02','2026-12-04',1796184000000,1796443200000),('09-11/12','2026-12-09','2026-12-11',1796788800000,1797048000000),('16-18/12','2026-12-16','2026-12-18',1797393600000,1797652800000),('20-22/12','2026-12-20','2026-12-22',1797739200000,1797998400000),('23-25/12','2026-12-23','2026-12-25',1797998400000,1798257600000)) SELECT j.k, COUNT(*) AS socios, SUM(EXISTS (SELECT 1 FROM acessos_hora a WHERE a.aparelho = s.ap AND a.dia BETWEEN j.a AND j.b)) AS abriu FROM j JOIN s ON s.ini < j.t0 AND s.fim > j.t1 - 86400000 GROUP BY 1 ORDER BY 1")
-# rodada 1798224223.0573273
+DF = "date(fim/1000 - 14400, 'unixepoch')"
+UP = "(SELECT d.produto FROM pedidos d WHERE d.aparelho = s.ap AND d.status = 'pago' ORDER BY d.pago_em DESC LIMIT 1)"
+z('relatorios oficiais', "SELECT dia, json_extract(dados, '$.socios') AS socios, json_extract(dados, '$.novos') AS novos, json_extract(dados, '$.pessoas') AS pessoas FROM relatorios WHERE dia >= '2026-12-07' ORDER BY dia")
+z('chaves do relatorio', "SELECT group_concat(k.key) AS ks FROM relatorios r, json_each(r.dados) k WHERE r.dia = '2026-12-24'")
+z('acabaram por dia', "WITH " + SOC + " SELECT " + DF + " AS dia, COUNT(*) AS acabou, SUM(gift) AS ganhou_presente, SUM(renova) AS com_assinatura, SUM(EXISTS (SELECT 1 FROM acessos_hora a WHERE a.aparelho = s.ap AND a.dia >= '2026-12-23')) AS abriu_23a25 FROM s WHERE fim BETWEEN 1796529600000 AND " + str(A) + " GROUP BY 1 ORDER BY 1")
+z('primeiro pagamento por dia', "WITH " + SOC + " SELECT date(ini/1000 - 14400, 'unixepoch') AS dia, COUNT(*) AS n FROM s WHERE ini >= 1796529600000 GROUP BY 1 ORDER BY 1")
+z('pagou de novo por dia (renovou)', "WITH " + SOC + " SELECT date(d.pago_em/1000 - 14400, 'unixepoch') AS dia, COUNT(DISTINCT d.aparelho) AS n FROM pedidos d JOIN s ON s.ap = d.aparelho WHERE d.status = 'pago' AND d.pago_em > s.ini + 60000 AND d.pago_em >= 1796529600000 GROUP BY 1 ORDER BY 1")
+z('acabaram 16 a 25/12: que plano era', "WITH " + SOC + " SELECT " + UP + " AS produto, COUNT(*) AS n, SUM(gift) AS ganhou_presente, SUM(EXISTS (SELECT 1 FROM acessos_hora a WHERE a.aparelho = s.ap AND a.dia >= '2026-12-23')) AS abriu_23a25 FROM s WHERE fim BETWEEN 1797393600000 AND " + str(A) + " GROUP BY 1 ORDER BY 2 DESC")
+z('vao acabar ate 10/01, por dia', "WITH " + SOC + " SELECT " + DF + " AS dia, COUNT(*) AS n, SUM(renova) AS renova_sozinho, SUM(EXISTS (SELECT 1 FROM acessos_hora a WHERE a.aparelho = s.ap AND a.dia >= '2026-12-19')) AS abriu_7d FROM s WHERE fim > " + str(A) + " AND fim < 1799640000000 AND ini < " + str(A) + " GROUP BY 1 ORDER BY 1")
+z('ja foram socios e estao com o presente', "WITH " + SOC + " SELECT COUNT(*) AS n, SUM(fim >= 1797393600000) AS acabou_desde_16 FROM s WHERE gift = 1")
+# rodada 1798224326.3467112
 
 open(OUT, 'a', encoding='utf-8').write('\n'.join(L) + '\n')
