@@ -447,17 +447,15 @@ html g.ouro .t-div{stroke:rgba(70,52,30,.42)}
 .ht.lift{opacity:.25;transform:translateY(4px)}
 .dragtile{position:fixed;left:0;top:0;z-index:40;pointer-events:none;will-change:transform;width:calc(var(--tw)*1.3);aspect-ratio:1/2;transform:translate(-50%,-112%) rotate(-5deg);filter:drop-shadow(0 12px 14px var(--shadow))}
 .dragtile svg{width:100%;height:100%;display:block}
-/* 25/12 (dono): a pedra transparente no lugar onde vai ficar, com um contorno de luz que respira (antes, um tracejado com a palavra) */
-.zone .z-body{fill:none;stroke:#ffcf70;stroke-width:.075}
-.zone .z-luz{fill:rgba(255,196,92,.30);stroke:none;filter:blur(.05px)}
-.zone .z-pedra{opacity:.62}
-.zone.toque .z-luz{animation:zLuz 1.5s ease-in-out infinite}.zone.toque .z-pedra{animation:zPedra 1.5s ease-in-out infinite}
-@keyframes zLuz{50%{fill:rgba(255,196,92,.62)}}@keyframes zPedra{50%{opacity:.82}}
-.zone.over .z-pedra{opacity:1}.zone.over .z-luz{fill:rgba(255,196,92,.8)}
-@media (prefers-reduced-motion:reduce){.zone.toque .z-luz,.zone.toque .z-pedra{animation:none}}
+/* 25/12 (dono): o tracejado de volta, no lugar e na posição certos, sem pedra dentro (a pedra transparente parecia já jogada) */
+.zone .z-fundo{fill:rgba(22,13,5,.50);stroke:rgba(22,13,5,.42);stroke-width:.17}
+.zone .z-body{fill:rgba(255,200,96,.07);stroke:#ffcf70;stroke-width:.085;stroke-dasharray:.58 .42;stroke-linecap:butt}
+.zone.toque .z-body{animation:zLuz 1.6s ease-in-out infinite}
+@keyframes zLuz{50%{fill:rgba(255,200,96,.26)}}
+@media (prefers-reduced-motion:reduce){.zone.toque .z-body{animation:none}}
 .zone .z-hit{fill:transparent;stroke:none}   /* 24/11: a área de toque maior, invisível */
-.zone .z-tx{fill:var(--glow);font-family:var(--font-body);font-weight:700;font-size:.4px;text-anchor:middle}
-.zone.over .z-body{stroke-width:.11}
+.zone .z-tx{fill:#ffe2a6;font-family:var(--font-body);font-weight:700;font-size:.335px;text-anchor:middle;pointer-events:none}
+.zone.over .z-body{fill:rgba(255,200,96,.45);stroke-width:.12;stroke-dasharray:none}.zone.over .z-tx{fill:#fff}
 .ht.wait{opacity:.6}
 .ht.back{cursor:default}
 .ht.shake{animation:shake .3s}
@@ -1565,7 +1563,7 @@ a.primary.igp-ir{display:flex;align-items:center;justify-content:center;width:10
 .versao-nova{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:60;padding:10px 16px;border-radius:999px;border:0;background:var(--wood-2);color:var(--wood-ink);font:inherit;font-size:15.5px;box-shadow:0 6px 20px var(--shadow);cursor:pointer;white-space:nowrap}
 .versao-nova b{color:var(--glow)}
 /* 3.27.1: a ponta que vai receber a pedra fica bem marcada durante o arraste */
-.zone.over .z-body{stroke-width:.13}
+.zone.over .z-body{fill:rgba(255,200,96,.55);stroke-width:.14;stroke-dasharray:none}
 /* 3.28 (pedido do dono: "aumentar um pouco mais a mesa pra baixo"): a parte de baixo (você, a vez e a mão) ficou mais
    justa — menos folga entre a linha "Vez de…" e as pedras e entre os blocos — e a mesa ganha esse espaço */
 #scrGame.game{gap:6px;padding-bottom:6px}
@@ -2071,6 +2069,8 @@ html[data-mesa="plastico"] #scrGame .table::after{background:none}   /* a sombra
 html[data-mesa="plastico"] .table .seat{background:rgba(16,23,30,.78)!important}
 html[data-mesa="plastico"] #scrGame .feed{color:#1b242b;font-weight:600;padding-left:5px;text-shadow:0 0 3px rgba(238,241,242,.85)}   /* a mesa é clara: letra escura, sem quadro */
 html[data-mesa="plastico"] .table.clara::before{opacity:0}
+html[data-mesa="plastico"] #board .z-tx{fill:#ffe2a6;transform:none}
+html[data-mesa="plastico"] .zone .z-fundo{fill:rgba(22,13,5,.70);stroke:rgba(22,13,5,.62)}   /* na mesa clara, o fundo do tracejado é mais escuro */
 html[data-mesa="plastico"] #board text{fill:#46535d;transform:translateY(1.75px)}   /* embaixo do furo do guarda-sol */
 html[data-mesa="plastico"] .lupa,html[data-mesa="plastico"] .ends:not(.hit){background-color:rgba(16,23,30,.80)}
 html[data-mesa="plastico"] .mesa-patro{background:rgba(16,23,30,.62);opacity:.95}
@@ -7002,6 +7002,7 @@ const TURMA = 'a turma do bairro';
 // ---- Versões ----
 // A cada publicação: acrescente a nova versão no topo. O build usa este número e o celular de todo mundo se atualiza sozinho.
 const NOVIDADES = [
+  { v: '3.64.39', data: '25/12/2026', itens: ['Na sua vez, o lugar onde a pedra pode entrar volta a aparecer tracejado e vazio, na posição certa.'] },
   { v: '3.64.38', data: '25/12/2026', itens: ['Mesa nova para os sócios: Ponte de ferro, a da Sete de Setembro, com a história dela.'] },
   { v: '3.64.37', data: '25/12/2026', itens: ['Mesa nova para os sócios: Céu de papagaio, com a história dela.', 'Mesa de plástico: o aviso da jogada fica escrito direto na mesa, sem o quadro claro atrás.'] },
   { v: '3.64.36', data: '25/12/2026', itens: ['Mesa de plástico: agora é branca, com a sombra da mangueira.'] },
@@ -22987,20 +22988,30 @@ function renderBoard() {
   G.chain.forEach((c, i) => { const k = tkey([c.a, c.b]); pecas.push(['t' + k, rotulo(tileSVG(pos[i], tcls(k)), pos[i], k)]); });
   bTiles.forEach(b => { pecas.push(['t' + b.key, rotulo(tileSVG(b.pos, tcls(b.key)), b.pos, b.key)]); });
   freshKey = null;
+  // 25/12: onde a pedra cai em cada ponta. Se dois tracejados se encostam (as pontas se encontraram), cada um mostra só a metade presa na sua ponta
+  const ondeCai = {};
+  if (showZones) {
+    zones.forEach(z => { const q = pedraNaPonta(z) || z.pos; ondeCai[z.side] = { x: q.x, y: q.y, w: q.o === 'h' ? 2 : 1, h: q.o === 'h' ? 1 : 2, q }; });
+    const ls = Object.keys(ondeCai), toca = (a, b) => Math.abs(a.x - b.x) < (a.w + b.w) / 2 - .05 && Math.abs(a.y - b.y) < (a.h + b.h) / 2 - .05;
+    ls.filter(l => ls.some(k => k !== l && toca(ondeCai[l], ondeCai[k]))).map(l => {
+      const o = ondeCai[l], v = (openEnds(G).find(e => e.side === l) || {}).v, d = o.q.v1 === v ? -.5 : .5;
+      return o.q.v1 === o.q.v2 ? null : [l, { x: o.x + (o.w > o.h ? d : 0), y: o.y + (o.h > o.w ? d : 0), w: 1, h: 1, q: o.q }];
+    }).forEach(m => { if (m) ondeCai[m[0]] = m[1]; });
+  }
   if (showZones) zones.forEach(z => {
     const p = z.pos, w = p.o === 'h' ? 2 : 1, h = p.o === 'h' ? 1 : 2;
     // 24/11 (sugestão de jogador: "o bucho tá muito perto, joguei no lugar errado"): a área de toque passa da ponta desenhada
     // (0,45 de pedra para cada lado, sem chegar na ponta vizinha: elas ficam a 2 pedras ou mais) e, na ponta em pé, a palavra
     // fica de pé também (antes saía para fora da ponta)
     const ZT = .45, pe = p.o !== 'h' && z.side !== 'C';
-// 25/12 (dono: "o tracejado do jogue aqui na mesa poderia melhorar"): no lugar do tracejado com a palavra de lado, a própria pedra,
-    // transparente, do jeito que vai ficar na mesa. Tocar nela (ou soltar em cima) joga
-    const q = pedraNaPonta(z), pq = q || p, qw = pq.o === 'h' ? 2 : 1, qh = pq.o === 'h' ? 1 : 2, onde = z.side === 'C' ? 'para abrir a mesa' : z.side === 'U' || z.side === 'D' ? 'no bucho' : 'na ponta';
+// 25/12 (dono): o tracejado mostra o lugar e a posição exatos (a carroça, atravessada), sem desenhar a pedra: transparente, ela parecia já jogada.
+    // A palavra fica sempre deitada, para ler sem virar a cabeça. Tocar no tracejado (ou soltar em cima) joga
+    const pq = ondeCai[z.side], qw = pq.w, qh = pq.h, onde = z.side === 'C' ? 'para abrir a mesa' : z.side === 'U' || z.side === 'D' ? 'no bucho' : 'na ponta';
+    const caixa = (c, m, r, mais) => `<rect class="${c}" x="${f2(pq.x - qw / 2 + m)}" y="${f2(pq.y - qh / 2 + m)}" width="${f2(qw - 2 * m)}" height="${f2(qh - 2 * m)}" rx="${r}"${mais || ''}/>`;
+    const tx = `<text class="z-tx" x="${f2(pq.x)}" y="${f2(pq.y + .11)}">aqui</text>`;
     pecas.push(['z' + z.side, `<g class="zone${drag && drag.side === z.side ? ' over' : ''}${drag ? '' : ' toque'}" data-side="${z.side}" role="button" aria-label="Jogar aqui, ${onde}">
       <rect class="z-hit" x="${f2(p.x - w / 2 - ZT)}" y="${f2(p.y - h / 2 - ZT)}" width="${f2(w + 2 * ZT)}" height="${f2(h + 2 * ZT)}" rx=".3"/>
-      <rect class="z-luz" x="${f2(pq.x - qw / 2 - .07)}" y="${f2(pq.y - qh / 2 - .07)}" width="${f2(qw + .14)}" height="${f2(qh + .14)}" rx=".22"/>
-      ${q ? tileSVG(q, 'z-pedra', false) : ''}
-      <rect class="z-body" x="${f2(pq.x - qw / 2 + .03)}" y="${f2(pq.y - qh / 2 + .03)}" width="${f2(qw - .06)}" height="${f2(qh - .06)}" rx=".14"/></g>`]);
+      ${caixa('z-fundo', .07, .13)}${caixa('z-body', .07, .13, ` pathLength="${qw + qh > 2 ? 24 : 16}"`)}${tx}</g>`]);
   });
   if (showZones) zonasNao.forEach(z => {
     const p = z.pos, w = p.o === 'h' ? 2 : 1, h = p.o === 'h' ? 1 : 2;
@@ -23580,7 +23591,7 @@ try { if ('ResizeObserver' in window && $('#boardWrap')) new ResizeObserver(en =
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && screen === 'game' && G) requestAnimationFrame(() => { try { renderBoard(); } catch (e) {} }); });
 
 // ---- Começo ----
-const APP_BUILD = '3.64.38-9748aa5c';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
+const APP_BUILD = '3.64.39-5f42b3cd';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') saveGame(); });
 window.addEventListener('pagehide', saveGame);
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
@@ -24529,7 +24540,7 @@ function renderJogada() {
   // o desenho: a ponta da mesa (6), a pedra 6-3 chegando e, no "Confirmar antes", ela levantada com a ponta marcada
   const mesa = tileSVG({ x: -1.1, y: 0, o: 'h', v1: 2, v2: 6 });
   const des = conf => `<span class="jg-d" aria-hidden="true"><svg viewBox="-2.3 -1.25 4.7 2.7">${mesa}${conf
-    ? `<rect x="-.02" y="-.52" width="2.04" height="1.04" rx=".16" fill="rgba(243,192,99,.22)" stroke="#f3c063" stroke-width=".08" stroke-dasharray=".2 .14"/><g transform="translate(.24 .36) rotate(-7 1 .5)">${tileSVG({ x: 1, y: 0, o: 'h', v1: 6, v2: 3 })}</g>`
+    ? `<rect x=".05" y="-.45" width="1.9" height=".9" rx=".13" pathLength="24" fill="rgba(255,200,96,.16)" stroke="#ffcf70" stroke-width=".09" stroke-dasharray=".58 .42"/><g transform="translate(.24 .36) rotate(-7 1 .5)">${tileSVG({ x: 1, y: 0, o: 'h', v1: 6, v2: 3 })}</g>`
     : tileSVG({ x: 1.02, y: 0, o: 'h', v1: 6, v2: 3 })}</svg></span>`;
   const op = (v, t, d) => `<button type="button" class="jg-op" role="radio" aria-checked="${v === on}" data-jg="${v ? 1 : 0}">${des(v)}<span><b>${t}</b><small>${d}</small></span><i aria-hidden="true"></i></button>`;
   box.innerHTML = op(false, 'Soltou, jogou', 'A pedra vai direto para a ponta. É o jeito mais rápido.') + op(true, 'Confirmar antes', 'A pedra fica levantada e só vai quando você toca na ponta marcada.');
