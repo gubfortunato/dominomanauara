@@ -28,9 +28,25 @@ def cf(url, corpo=None):
     except _e.HTTPError as x: return {'erro': str(x.code) + ' ' + x.read().decode()[:400]}
     except Exception as x: return {'erro': repr(x)[:200]}
 ag = int(time.time() * 1000)
-r = cf('/accounts/%s/workers/observability/telemetry/keys' % ACC, {'timeframe': {'from': ag - 3600000, 'to': ag}, 'limit': 100})
-add('chaves', [str(r)[:1500]])
-q = {'queryId': 'aud', 'view': 'calculations', 'limit': 100, 'timeframe': {'from': ag - 3 * 86400000, 'to': ag}, 'parameters': {'datasets': ['cloudflare-workers'], 'filters': [{'key': '$workers.event.response.status', 'operation': 'gte', 'type': 'number', 'value': 500}], 'calculations': [{'operator': 'count'}], 'groupBys': [{'type': 'string', 'value': '$metadata.trigger'}]}}
-r = cf('/accounts/%s/workers/observability/telemetry/query' % ACC, q); add('respostas 500', [str(r)[:3000]])
+def tel(nome, filtros, grupos, dias=7, lim=200, ini=None, fim=None):
+    q = {'queryId': 'aud', 'view': 'calculations', 'limit': lim, 'timeframe': {'from': ini or ag - int(dias * 86400000), 'to': fim or ag}, 'parameters': {'datasets': ['cloudflare-workers'], 'filters': filtros, 'calculations': [{'operator': 'count'}], 'groupBys': [{'type': g[1] if isinstance(g, tuple) else 'string', 'value': g[0] if isinstance(g, tuple) else g} for g in grupos]}}
+    r = cf('/accounts/%s/workers/observability/telemetry/query' % ACC, q)
+    try:
+        ls = []
+        for c in r['result']['calculations']:
+            for a in c.get('aggregates') or []: ls.append([a.get('count', a.get('value'))] + [str(g.get('value'))[:170] for g in a.get('groups') or []])
+        ls.sort(key=lambda x: -(x[0] or 0)); add(nome, [json.dumps(x, ensure_ascii=False) for x in ls[:lim]])
+    except Exception as e: add(nome, [repr(e)[:100], str(r)[:500]])
+    time.sleep(1)
+F = lambda k, o, v, t='number': {'key': k, 'operation': o, 'type': t, 'value': v}
+ST = '$workers.event.response.status'; TG = '$metadata.trigger'
+tel('500 por pedido 7d', [F(ST, 'gte', 500)], [TG, (ST, 'number')])
+for d in range(0, 5):
+    f0 = 1798171200000 - (d) * 86400000   # 25/12 0h Manaus
+    tel('500 em %s' % time.strftime('%d/%m', time.gmtime((f0 - 86400000 - 14400000) / 1000 + 3600)), [F(ST, 'gte', 500)], [TG], ini=f0 - 86400000, fim=min(f0, ag), lim=40)
+tel('erros por mensagem 7d', [F('$metadata.level', 'eq', 'error', 'string')], ['$metadata.message'], lim=60)
+tel('metadata.error 7d', [{'key': '$metadata.error', 'operation': 'exists', 'type': 'string'}], ['$metadata.error', TG], lim=80)
+tel('4xx por pedido 2d', [F(ST, 'gte', 400), F(ST, 'lt', 500)], [TG, (ST, 'number')], dias=2, lim=120)
+tel('outcome 7d', [], ['$workers.outcome'], lim=30)
 
 open(OUT, 'a', encoding='utf-8').write('\n'.join(L) + '\n')
