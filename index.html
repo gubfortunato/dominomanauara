@@ -447,10 +447,17 @@ html g.ouro .t-div{stroke:rgba(70,52,30,.42)}
 .ht.lift{opacity:.25;transform:translateY(4px)}
 .dragtile{position:fixed;left:0;top:0;z-index:40;pointer-events:none;will-change:transform;width:calc(var(--tw)*1.3);aspect-ratio:1/2;transform:translate(-50%,-112%) rotate(-5deg);filter:drop-shadow(0 12px 14px var(--shadow))}
 .dragtile svg{width:100%;height:100%;display:block}
-.zone .z-body{fill:rgba(243,192,99,.10);stroke:var(--glow);stroke-width:.06;stroke-dasharray:.16 .1}
+/* 25/12 (dono): a pedra transparente no lugar onde vai ficar, com um contorno de luz que respira (antes, um tracejado com a palavra) */
+.zone .z-body{fill:none;stroke:#ffcf70;stroke-width:.075}
+.zone .z-luz{fill:rgba(255,196,92,.30);stroke:none;filter:blur(.05px)}
+.zone .z-pedra{opacity:.62}
+.zone.toque .z-luz{animation:zLuz 1.5s ease-in-out infinite}.zone.toque .z-pedra{animation:zPedra 1.5s ease-in-out infinite}
+@keyframes zLuz{50%{fill:rgba(255,196,92,.62)}}@keyframes zPedra{50%{opacity:.82}}
+.zone.over .z-pedra{opacity:1}.zone.over .z-luz{fill:rgba(255,196,92,.8)}
+@media (prefers-reduced-motion:reduce){.zone.toque .z-luz,.zone.toque .z-pedra{animation:none}}
 .zone .z-hit{fill:transparent;stroke:none}   /* 24/11: a área de toque maior, invisível */
 .zone .z-tx{fill:var(--glow);font-family:var(--font-body);font-weight:700;font-size:.4px;text-anchor:middle}
-.zone.over .z-body{fill:rgba(243,192,99,.38);stroke-width:.1;stroke-dasharray:none}
+.zone.over .z-body{stroke-width:.11}
 .ht.wait{opacity:.6}
 .ht.back{cursor:default}
 .ht.shake{animation:shake .3s}
@@ -1558,7 +1565,7 @@ a.primary.igp-ir{display:flex;align-items:center;justify-content:center;width:10
 .versao-nova{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:60;padding:10px 16px;border-radius:999px;border:0;background:var(--wood-2);color:var(--wood-ink);font:inherit;font-size:15.5px;box-shadow:0 6px 20px var(--shadow);cursor:pointer;white-space:nowrap}
 .versao-nova b{color:var(--glow)}
 /* 3.27.1: a ponta que vai receber a pedra fica bem marcada durante o arraste */
-.zone.over .z-body{fill:rgba(243,192,99,.55);stroke-width:.14;stroke-dasharray:none}
+.zone.over .z-body{stroke-width:.13}
 /* 3.28 (pedido do dono: "aumentar um pouco mais a mesa pra baixo"): a parte de baixo (você, a vez e a mão) ficou mais
    justa — menos folga entre a linha "Vez de…" e as pedras e entre os blocos — e a mesa ganha esse espaço */
 #scrGame.game{gap:6px;padding-bottom:6px}
@@ -3468,7 +3475,7 @@ body.jogo-sol #scrGame{--bg:#fff1d6;--bg-2:#fff8ea;--fg:#2a1a0c;--muted:#6c5640;
 #scrGame > .mesa-arte::after{content:'';position:absolute;inset:0}
 #scrGame > .mesa-arte .mesa-lua{position:absolute;z-index:2;top:calc(env(safe-area-inset-top,0px) + 10px);left:calc(75% - 18px);width:58px;aspect-ratio:240/184;background:center/contain no-repeat}
 #scrGame > .mesa-arte .mesa-lua.letreiro{width:49px;left:calc(75% - 14px);top:calc(env(safe-area-inset-top,0px) + 12px);aspect-ratio:186/140;background-image:url(happy/letreiro.webp)}
-#scrGame > .mesa-arte[data-t="sx"]::after{background:linear-gradient(180deg,rgba(18,14,34,.42),rgba(18,14,34,.62))}
+#scrGame > .mesa-arte[data-t="sx"]::after{background:linear-gradient(180deg,rgba(20,16,13,.42),rgba(20,16,13,.62))}
 #scrGame > .mesa-arte[data-t="hh"]::after{background:linear-gradient(180deg,rgba(14,9,31,.1),rgba(14,9,31,.35))}
 #scrGame > .mesa-arte[data-t="dom"]::after{background:rgba(255,241,214,.12)}
 body.jogo-arte #mesaNoite[data-t="sx"],body.jogo-arte #mesaSol{display:none}
@@ -3476,7 +3483,7 @@ body.jogo-hh{background:#100a20}
 body.jogo-hh #scrGame{--bg:#100a20;--bg-2:#1e1535;--fg:#f6ecff;--muted:#cbbde6;--line:rgba(255,120,220,.2);--nos:#ffc95a;--eles:#7ff0ff;color:var(--fg);isolation:isolate}
 #scrGame .mesa-sol .ms-sol{position:absolute;top:calc(2 * env(safe-area-inset-top,0px) - 26px);left:38px;width:118px;height:118px}
 @media (orientation: landscape) and (max-height: 560px){#scrGame .mesa-sol .ms-sol{top:auto;bottom:8px;left:8px}}
-.ev-card.sexta{background:linear-gradient(90deg,rgba(14,12,30,.55) 0%,rgba(14,12,30,.25) 50%,rgba(14,12,30,0) 72%),#121026 url(sexta/rua-cartao.webp) right center/cover no-repeat}   /* 15/12: a arte da Sexta */
+.ev-card.sexta{background:#14100d url(sexta/noite-cartao.webp) right center/cover no-repeat}   /* 15/12: a arte da Sexta */
 .ev-card.sexta :is(.ct,.cd){max-width:66%}.ev-card.sexta .ct-lua{display:none}
 .ev-card .ct-lua{display:inline-block;width:.92em;height:.92em;vertical-align:-.1em;margin-right:.28em;filter:drop-shadow(0 0 7px rgba(255,205,90,.6))}
 /* 13/11: Sexta da Calçada à noite (só na aba Calçada, das 20h às 23h de sexta) */
@@ -3485,8 +3492,8 @@ body.calc-noite #scrCalcada .aba-tit{color:#ffe2b0;text-shadow:0 0 18px rgba(255
 body.calc-noite #calcCorpo .vivo-mesa{box-shadow:0 0 0 1px rgba(255,190,110,.22),0 10px 26px rgba(255,140,50,.10)}
 /* 15/12 (dono: "uma calçada de uma rua típica de Manaus com uma mesa e pessoas jogando dominó à noite"): a arte da Sexta.
    A rua fica em cima, de ponta a ponta da tela, e a Calçada começa logo abaixo da mesa de dominó */
-body.calc-noite.calc-sx{--bg:#120c22;--bg-2:#1f1838;background:#120c22}
-body.calc-sx #scrCalcada{background:#120c22}   /* 16/12 (dono): o céu com a lua cheia */
+body.calc-noite.calc-sx{--bg:#14100d;--bg-2:#231b15;--muted:#cbbba4;background:#14100d}   /* 25/12: o escuro da rua */
+body.calc-sx #scrCalcada{background:#14100d}   /* 16/12 (dono): o céu com a lua cheia */
 /* 15/12 (dono): a arte do evento atrás da Calçada, rolando junto. Ao rolar, um véu escuro vai cobrindo a arte para não atrapalhar a leitura */
 #scrCalcada.com-arte{position:relative;isolation:isolate}
 /* 16/12 (dono: "o fundo do evento na tela não tá cobrindo toda a tela do aparelho"): nos eventos com arte, a Calçada começa no
@@ -3497,8 +3504,8 @@ body.calc-sx #scrCalcada,body.calc-quarta #scrCalcada,body.calc-segunda #scrCalc
 @media(min-width:640px){#scrCalcada > .arte-fundo{-webkit-mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent);mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent)}}   /* 21/12: no tablet, a arte se mistura com a página dos lados */
 body.calc-sx #scrCalcada .varal{display:none}
 body.calc-sx #scrCalcada .aba-cab{padding-top:var(--sx-ceu,0px)}
-body.calc-sx #scrCalcada .aba-tit,body.calc-sx #calcSub{text-shadow:0 2px 10px rgba(10,8,22,.9),0 0 2px rgba(10,8,22,.9)}
-body.calc-sx #calcSexta{background:rgba(30,24,52,.82);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+body.calc-sx #scrCalcada .aba-tit,body.calc-sx #calcSub{text-shadow:0 2px 10px rgba(10,7,4,.9),0 0 2px rgba(10,7,4,.9)}
+body.calc-sx #calcSexta{background:rgba(36,28,21,.86);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
 body.calc-noite #calcCorpo .vivo-mesa.livre{background:linear-gradient(180deg,rgba(255,170,80,.14),rgba(255,170,80,.05)),var(--bg-2)}
 #scrCalcada .varal{display:block;width:calc(100% + 32px);height:96px;margin:-10px -16px -6px;overflow:visible}
 #scrCalcada .varal .est{fill:#fff6dc;animation:sxBrilho 3.2s ease-in-out infinite;animation-delay:var(--d)}
@@ -3517,6 +3524,7 @@ body.calc-noite #calcCorpo .vivo-mesa.livre{background:linear-gradient(180deg,rg
 body.jogo-noite{background:radial-gradient(120% 70% at 50% 0%,#33224f 0%,#170f2a 55%,#0d0918 100%) fixed}
 body.papo-aberto .assistir-faixa{display:none}   /* 13/11: com o papo aberto, a faixa "Assistindo" não cobre o fim do papo */
 body.jogo-noite #scrGame{--bg:#120c22;--bg-2:#1e1634;--fg:#f6ecdc;--muted:#c9bbdc;--line:rgba(255,214,160,.2);--nos:#e5a650;--eles:#8fbcc2;--alert:#e58a6c;--ok:#86c98f;color:var(--fg);isolation:isolate}
+body.jogo-noite:has(#scrGame > .mesa-arte[data-t="sx"]){background:#14100d}body.jogo-noite #scrGame:has(> .mesa-arte[data-t="sx"]){--bg:#14100d;--bg-2:#231b15;--muted:#cbbba4}   /* 25/12: a Sexta no escuro da rua */
 body.jogo-noite #scrGame .score .meta .pt{opacity:1}
 #scrGame .mesa-noite{position:absolute;inset:0;pointer-events:none;z-index:-1;opacity:.85}
 #scrGame .mesa-noite .mn-est{position:absolute;inset:0;width:100%;height:100%}
@@ -3585,15 +3593,15 @@ body.jogo-noite.jogo-quarta #scrGame{--bg:#14241d;--bg-2:#1e3329;--muted:#bccdc1
 .sxp-nome.sxp-rosto{display:flex;align-items:center;gap:9px;min-width:0;white-space:normal;overflow:visible}
 .sxp-rosto b{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 /* 17/11 (pedido do dono): a arte de cada noite em cima do placar: varal de lâmpadas (Sexta), giz (Quarta) e neon (Segunda) */
-#sxPlacar{background:#1e1634;border:0;--fg:#f6ecdc;--muted:#bfb0d4;--nos:#e5a650;color:var(--fg);box-shadow:0 0 0 1px rgba(255,200,120,.25),0 8px 24px rgba(40,20,80,.25)}
+#sxPlacar{background:#1b1510;border:0;--fg:#f6ecdc;--muted:#cbbba4;--nos:#e5a650;color:var(--fg);box-shadow:0 0 0 1px rgba(255,200,120,.25),0 8px 24px rgba(40,20,80,.25)}
 #sxPlacar::before,#qaPlacar::before,#sgPlacar::before{content:'';display:block;height:80px;margin:-14px -16px -2px;border-radius:16px 16px 0 0}
-#sxPlacar::before{height:auto;aspect-ratio:5/2;background:#1e1634 url(sexta/rua-ranking.webp) right center/cover no-repeat}   /* 16/12: o céu com a lua */   /* 15/12 (dono): a arte da rua à noite (antes, o varal desenhado) */
-#sxPlacar{background:#1e1634;position:relative}
+#sxPlacar::before{height:auto;aspect-ratio:5/2;background:#1b1510 url(sexta/noite-ranking.webp) right center/cover no-repeat}   /* 16/12: o céu com a lua */   /* 15/12 (dono): a arte da rua à noite (antes, o varal desenhado) */
+#sxPlacar{background:#1b1510;position:relative}
 /* 15/12 (dono: "o título, o ao vivo e o resultado e a data poderiam subir para ficar ao lado do desenho"): no céu, à esquerda da rua */
-#scrRanking #sxPlacar .sxp-tit,#sxPlacar .sxp-tit{position:absolute;top:0;left:0;width:56%;aspect-ratio:1.4;box-sizing:border-box;padding:10px 6px 12px 16px;flex-direction:column;justify-content:center;align-items:flex-start;gap:6px;text-shadow:0 2px 10px rgba(10,8,24,.95)}
+#scrRanking #sxPlacar .sxp-tit,#sxPlacar .sxp-tit{position:absolute;top:0;left:0;width:56%;aspect-ratio:1.4;box-sizing:border-box;padding:10px 6px 12px 16px;flex-direction:column;justify-content:center;align-items:flex-start;gap:6px;text-shadow:0 2px 10px rgba(10,7,4,.95)}
 /* o mesmo tamanho ao vivo e no resultado, ocupando o céu ao lado do desenho */
 #scrRanking #sxPlacar .sxp-tit b,#sxPlacar .sxp-tit b{font-family:var(--font-display);font-weight:400;font-size:min(31px,7.4vw);line-height:1.06;color:#ffe2b0;text-wrap:balance}
-#scrRanking #sxPlacar .sxp-tit small,#sxPlacar .sxp-tit small{font-size:14px;white-space:normal;color:#e3d6f5}
+#scrRanking #sxPlacar .sxp-tit small,#sxPlacar .sxp-tit small{font-size:14px;white-space:normal;color:#e6dac6}
 #qaPlacar::before{height:auto;aspect-ratio:5/2;margin:-16px -18px 4px;border-radius:16px 16px 0 0;background:url(quarta/ranking.webp) center/cover no-repeat}   /* 16/12: o quadro pintado */
 #qaPlacar.ev-destaque::before{margin:-18px -18px 4px}
 /* 17/12: o Placar da Quinta no Ranking: as duas pedras pintadas, o título no vão à esquerda (o mesmo padrão dos outros) */
@@ -4959,8 +4967,8 @@ body:is(.calc-noite,.calc-qnf,.calc-hhf) :is(.vivo-tx em.quente,.vivo-assistir){
 .card.ev-card:is(.segunda,.intervalo,.quarta,.quinta,.hh,.sexta,.sabado) .cd{min-height:4.35em;font-size:16.5px;line-height:1.45;opacity:1}
 .card.ev-card.hh{background:url(happy/cartao2.webp) center top/100% auto no-repeat,#0e0b22}
 html.perfil-menor .card.ev-card.hh{background-image:url(happy/cartao2-m.webp)}
-.card.ev-card.sexta{background:url(sexta/rua-cartao.webp) center top/100% auto no-repeat,#121026}
-.card.ev-card.sexta .cd{color:#ded6f0}.card.ev-card.sexta .ct{color:#f6ecdc}.card.ev-card.sexta .vivo-ponto{--bg-2:#121026}
+.card.ev-card.sexta{background:url(sexta/noite-cartao.webp) center top/100% auto no-repeat,#14100d}
+.card.ev-card.sexta .cd{color:#e6dac6}.card.ev-card.sexta .ct{color:#f6ecdc}.card.ev-card.sexta .vivo-ponto{--bg-2:#14100d}.card.ev-card.sexta :is(.ck,.ct,.cd){text-shadow:0 1px 6px rgba(10,7,4,.85)}
 .card.ev-card.quarta .cd{color:#dfe7dc}
 .card.ev-card.intervalo{padding-left:48px;background:url(intervalo/material-cartao.webp) center top/auto calc(26vw + 1px) no-repeat,linear-gradient(180deg,#1f2d4d 0 26vw,transparent 26vw),
   radial-gradient(circle,var(--bg) 3.6px,transparent 4.2px) 9px calc(26vw + 12px)/18px 22px repeat-y,linear-gradient(90deg,transparent 37px,rgba(224,82,90,.6) 37px 38.5px,transparent 38.5px) 0 26vw/100% 100% no-repeat,
@@ -5007,7 +5015,7 @@ html.perfil-menor .card.ev-card.hh{background-image:url(happy/cartao2-m.webp)}
 .card.ev-card.quinta{background:url(quinta/dupla-cartao.webp) center top/100% auto no-repeat,#0e2526}
 .card.ev-card.hh{background:url(happy/cartao3.webp) center top/100% auto no-repeat,#0e0b22}
 html.perfil-menor .card.ev-card.hh{background-image:url(happy/cartao3-m.webp)}
-.card.ev-card.sexta{background:url(sexta/rua-cartao.webp) center top/100% auto no-repeat,#121026}
+.card.ev-card.sexta{background:url(sexta/noite-cartao.webp) center top/100% auto no-repeat,#14100d}
 .card.ev-card.intervalo{--iv-h:min(23vw,172px);padding-left:48px;background:url(intervalo/material-cartao.webp) center top/auto calc(var(--iv-h) + 1px) no-repeat,linear-gradient(180deg,#1f2d4d 0 var(--iv-h),transparent var(--iv-h)),
   radial-gradient(circle,var(--bg) 3.6px,transparent 4.2px) 9px calc(var(--iv-h) + 12px)/18px 22px repeat-y,linear-gradient(90deg,transparent 37px,rgba(224,82,90,.6) 37px 38.5px,transparent 38.5px) 0 var(--iv-h)/100% 100% no-repeat,
   repeating-linear-gradient(180deg,transparent 0 23px,rgba(64,118,210,.22) 23px 24px) 0 calc(var(--iv-h) + 8px),#fbf8ef}
@@ -6916,6 +6924,7 @@ const TURMA = 'a turma do bairro';
 // ---- Versões ----
 // A cada publicação: acrescente a nova versão no topo. O build usa este número e o celular de todo mundo se atualiza sozinho.
 const NOVIDADES = [
+  { v: '3.64.30', data: '25/12/2026', itens: ['Na sua vez, a pedra aparece transparente no lugar onde vai ficar, em vez do tracejado.', 'Sexta da Calçada: a rua inteira no desenho e as cores acompanhando.'] },
   { v: '3.64.29', data: '25/12/2026', itens: ['Mesa nova: Jiu-jitsu, em homenagem ao jiu-jitsu amazonense, com a história dela.', 'Sexta da Calçada: arte nova, com a rua da mesa Calçada do bairro.'] },
   { v: '3.64.28', data: '25/12/2026', itens: ['Personalizar: os fundos do avatar separados em lugares e cores.', 'Mesa: a marca do patrocinador não fica mais atrás das pedras.', 'Ranking, amigos e a busca de mesa abrem mais rápido.'] },
   { v: '3.64.27', data: '25/12/2026', itens: ['Correções no servidor e na lista de amigos.'] },
@@ -17552,7 +17561,7 @@ function mesaArte() {
   if (!t) { if (a) a.remove(); return; }
   if (a && a.dataset.t === t) return;
   if (a) a.remove();
-  const src = { sx: 'sexta/rua-ceu.webp', hh: 'happy/ceu.webp', dom: 'domingo/fundo.webp' }[t];   // 16/12: na mesa, o letreiro grande de antes
+  const src = { sx: 'sexta/noite-ceu.webp', hh: 'happy/ceu.webp', dom: 'domingo/fundo.webp' }[t];   // 16/12: na mesa, o letreiro grande de antes
   // 16/12 (dono): na Sexta, o céu sem a lua atrás da mesa e a lua com as nuvens pequena, no espaço livre do alto (entre o Menu e o placar Eles)
   g.insertAdjacentHTML('afterbegin', `<div class="mesa-arte" data-t="${t}" aria-hidden="true" style="background-image:url(${src})">${t === 'hh' ? '<i class="mesa-lua letreiro"></i>' : ''}</div>`);   // 21/12 (dono: "os desenhos não ficaram bem enquadrados"): o letreiro inteiro, pequeno, no alto
 }
@@ -17590,7 +17599,7 @@ function sextaNoite(ev) {
   document.body.classList.toggle('calc-noite', !!ev && screen === 'calcada');
   document.body.classList.toggle('calc-sx', !!ev && screen === 'calcada');   // 15/12: a arte da rua à noite
   const cab = document.querySelector('#scrCalcada .aba-cab'); if (!cab) return;
-  if (ev) { cab.style.removeProperty('--sx-ceu'); cab.style.setProperty('--sx-ceu', arteNoAlto(cab, 'sx', 'sexta/rua-fundo.webp', '#120c22')); }
+  if (ev) { cab.style.removeProperty('--sx-ceu'); cab.style.setProperty('--sx-ceu', arteNoAlto(cab, 'sx', 'sexta/noite-fundo.webp', '#14100d')); }
   let fx = $('#calcSexta');
   if (!ev) { calcArte('sx', null); if (fx) fx.hidden = true; const v = $('#scrCalcada .varal'); if (v) v.remove(); return; }
   if (!$('#scrCalcada .varal')) cab.insertAdjacentHTML('beforebegin', VARAL);
@@ -17658,25 +17667,25 @@ async function sextaImagem(x) {
   try { const c = new AbortController(); setTimeout(() => c.abort(), 2500); const j = await (await fetch(`${CONFIG.api}/sexta/placar?id=${encodeURIComponent(meuId())}&dia=${x.dia}`, { signal: c.signal })).json(); if (j && j.eu) pos = j.eu.pos; } catch (e) {}
   const cv = document.createElement('canvas'); cv.width = 1080; cv.height = 1350; const g = cv.getContext('2d');
   // 15/12 (dono): a arte da rua à noite em cima; o título no céu e os números da noite embaixo, na rua escura
-  g.fillStyle = '#131023'; g.fillRect(0, 0, 1080, 1350);
-  await new Promise(ok => { const im = new Image(); im.onload = () => { g.drawImage(im, 0, 0, 1080, 1350); ok(); }; im.onerror = ok; im.src = 'sexta/rua-resumo.webp'; });
+  g.fillStyle = '#120e0b'; g.fillRect(0, 0, 1080, 1350);
+  await new Promise(ok => { const im = new Image(); im.onload = () => { g.drawImage(im, 0, 0, 1080, 1350); ok(); }; im.onerror = ok; im.src = 'sexta/noite-resumo.webp'; });
   try { await document.fonts.load('80px "Alfa Slab One"'); await document.fonts.load('700 40px Figtree'); } catch (e) {}
   const tit = '"Alfa Slab One", Georgia, serif', corpo = 'Figtree, system-ui, sans-serif';
-  g.textAlign = 'left'; g.fillStyle = '#ffe2b0'; g.shadowColor = 'rgba(10,8,25,.95)'; g.shadowBlur = 24;   // 16/12: à esquerda; a lua fica à direita
+  g.textAlign = 'left'; g.fillStyle = '#ffe2b0'; g.shadowColor = 'rgba(10,7,4,.95)'; g.shadowBlur = 24;   // 16/12: à esquerda; a lua fica à direita
   g.font = `78px ${tit}`; g.fillText('Sexta da Calçada', 64, 118);
-  const d = new Date(x.dia + 'T12:00:00Z'); g.fillStyle = '#efe4ff'; g.font = `600 36px ${corpo}`;
+  const d = new Date(x.dia + 'T12:00:00Z'); g.fillStyle = '#f1e6d2'; g.font = `600 36px ${corpo}`;
   g.fillText(`${primeiroNome()} · ${String(d.getUTCDate()).padStart(2, '0')}/${String(d.getUTCMonth() + 1).padStart(2, '0')}`, 66, 172); g.shadowBlur = 0; g.textAlign = 'center';
   const nums = [[x.partidas, x.partidas === 1 ? 'partida' : 'partidas'], [x.vitorias, x.vitorias === 1 ? 'vitória' : 'vitórias'], [x.galos, x.galos === 1 ? 'galo' : 'galos'], [x.moral, 'de moral']];
   nums.forEach(([n, l], i) => {
     const cx = 160 + i * 253, cy = 1000;
-    g.fillStyle = 'rgba(14,11,30,.72)'; g.beginPath(); g.roundRect(cx - 118, cy - 108, 236, 190, 30); g.fill();
+    g.fillStyle = 'rgba(18,13,9,.74)'; g.beginPath(); g.roundRect(cx - 118, cy - 108, 236, 190, 30); g.fill();
     g.strokeStyle = 'rgba(255,210,122,.28)'; g.lineWidth = 2; g.stroke();
     const t = String(n); g.fillStyle = '#ffd27a'; g.font = `${t.length > 3 ? 64 : 84}px ${tit}`; g.fillText(t, cx, cy + 4);
     g.fillStyle = '#f6ecdc'; g.font = `600 32px ${corpo}`; g.fillText(l, cx, cy + 56);
   });
   if (pos) { g.fillStyle = '#ffe2b0'; g.font = `700 40px ${corpo}`; g.fillText(`🏆 ${pos}º lugar no Placar da Sexta`, 540, 1150); }
   g.fillStyle = '#f6ecdc'; g.font = `44px ${tit}`; g.fillText('Dominó Manauara', 540, 1240);
-  g.fillStyle = '#bfb0d4'; g.font = `500 30px ${corpo}`; g.fillText('dominomanauara.com.br · toda sexta, das 20h às 23h', 540, 1292);
+  g.fillStyle = '#cbbba4'; g.font = `500 30px ${corpo}`; g.fillText('dominomanauara.com.br · toda sexta, das 20h às 23h', 540, 1292);
   return cv.toDataURL('image/png');
 }
 // Placar da Sexta: vitórias e galos nas mesas online, contados pelo servidor (na Calçada, durante a Sexta e no sábado)
@@ -22680,6 +22689,18 @@ function dropZones() {
     return { side: e.side, pos };
   });
 }
+// 25/12 (dono): a pedra escolhida (ou arrastada) já no lugar e na posição em que vai ficar em cada ponta (a carroça, atravessada)
+function pedraNaPonta(z) {
+  try {
+    const i = drag && drag.moved ? drag.i : pedraEscolhida() ? escolha.i : null, t = i == null ? null : G.hands[seatMe][i]; if (!t) return null;
+    const v = z.side === 'C' ? null : (openEnds(G).find(e => e.side === z.side) || {}).v, sim = cloneT(G);
+    if (z.side === 'C') { sim.chain = [{ a: t[0], b: t[1] }]; sim.center = 0; } else place(sim, z.side === 'L' ? (t[1] === v ? t : [t[1], t[0]]) : (t[0] === v ? t : [t[1], t[0]]), z.side);
+    const l = layoutTable(sim, Xmax), q = z.side === 'C' ? l.main[0] : z.side === 'L' ? l.main[0] : z.side === 'R' ? l.main[sim.chain.length - 1] : l[z.side][l[z.side].length - 1];
+    if (!q) return null;
+    const l0 = layoutTable(G, Xmax), bate = x => pedrasSobrepostas({ main: l0.main.concat([x]), U: l0.U, D: l0.D });
+    return (mesaBordas && !naBorda(q, mesaBordas)) || (G.chain.length && bate(q) && !bate(z.pos)) ? Object.assign({}, z.pos, { v1: z.pos.v1 === v ? v : t[0] === v ? t[1] : t[0], v2: z.pos.v1 === v ? (t[0] === v ? t[1] : t[0]) : v }) : q;
+  } catch (e) { return null; }
+}
 // 03/11: alguma pedra cobre outra? (cada pedra: 2 × 1, deitada ou em pé)
 function pedrasSobrepostas(lay) {
   const r = [];
@@ -22842,10 +22863,14 @@ function renderBoard() {
     // (0,45 de pedra para cada lado, sem chegar na ponta vizinha: elas ficam a 2 pedras ou mais) e, na ponta em pé, a palavra
     // fica de pé também (antes saía para fora da ponta)
     const ZT = .45, pe = p.o !== 'h' && z.side !== 'C';
-    pecas.push(['z' + z.side, `<g class="zone${drag && drag.side === z.side ? ' over' : ''}${drag ? '' : ' toque'}" data-side="${z.side}">
+// 25/12 (dono: "o tracejado do jogue aqui na mesa poderia melhorar"): no lugar do tracejado com a palavra de lado, a própria pedra,
+    // transparente, do jeito que vai ficar na mesa. Tocar nela (ou soltar em cima) joga
+    const q = pedraNaPonta(z), pq = q || p, qw = pq.o === 'h' ? 2 : 1, qh = pq.o === 'h' ? 1 : 2, onde = z.side === 'C' ? 'para abrir a mesa' : z.side === 'U' || z.side === 'D' ? 'no bucho' : 'na ponta';
+    pecas.push(['z' + z.side, `<g class="zone${drag && drag.side === z.side ? ' over' : ''}${drag ? '' : ' toque'}" data-side="${z.side}" role="button" aria-label="Jogar aqui, ${onde}">
       <rect class="z-hit" x="${f2(p.x - w / 2 - ZT)}" y="${f2(p.y - h / 2 - ZT)}" width="${f2(w + 2 * ZT)}" height="${f2(h + 2 * ZT)}" rx=".3"/>
-      <rect class="z-body" x="${f2(p.x - w / 2 + .04)}" y="${f2(p.y - h / 2 + .04)}" width="${f2(w - .08)}" height="${f2(h - .08)}" rx=".13"/>
-      <text class="z-tx" x="${f2(p.x)}" y="${f2(pe ? p.y : p.y + .15)}"${pe ? ` dominant-baseline="central" transform="rotate(-90 ${f2(p.x)} ${f2(p.y)})"` : ''}>${z.side === 'C' ? (drag ? 'solte aqui' : 'toque aqui') : z.side === 'U' || z.side === 'D' ? 'bucho' : 'ponta'}</text></g>`]);
+      <rect class="z-luz" x="${f2(pq.x - qw / 2 - .07)}" y="${f2(pq.y - qh / 2 - .07)}" width="${f2(qw + .14)}" height="${f2(qh + .14)}" rx=".22"/>
+      ${q ? tileSVG(q, 'z-pedra', false) : ''}
+      <rect class="z-body" x="${f2(pq.x - qw / 2 + .03)}" y="${f2(pq.y - qh / 2 + .03)}" width="${f2(qw - .06)}" height="${f2(qh - .06)}" rx=".14"/></g>`]);
   });
   if (showZones) zonasNao.forEach(z => {
     const p = z.pos, w = p.o === 'h' ? 2 : 1, h = p.o === 'h' ? 1 : 2;
@@ -23437,7 +23462,7 @@ try { if ('ResizeObserver' in window && $('#boardWrap')) new ResizeObserver(en =
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && screen === 'game' && G) requestAnimationFrame(() => { try { renderBoard(); } catch (e) {} }); });
 
 // ---- Começo ----
-const APP_BUILD = '3.64.29-b9ecef56';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
+const APP_BUILD = '3.64.30-83a2fbdd';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') saveGame(); });
 window.addEventListener('pagehide', saveGame);
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
