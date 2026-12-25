@@ -40,19 +40,24 @@ def tel(nome, filtros, grupos, dias=7, lim=200, ini=None, fim=None):
     time.sleep(1)
 F = lambda k, o, v, t='number': {'key': k, 'operation': o, 'type': t, 'value': v}
 ST = '$workers.event.response.status'; TG = '$metadata.trigger'
-H = 3600000; d24 = 1798084800000; UA = '$workers.event.request.headers.user-agent'
-for nome, a in (('24', d24), ('23', d24 - 86400000), ('22', d24 - 2 * 86400000), ('21', d24 - 3 * 86400000)): tel('volume quarta ' + nome, [F(TG, 'in', 'GET /quarta/placar,GET /vivo/mesas,POST /presenca,GET /segunda/placar,GET /sexta/placar', 'string')], [TG], ini=a, fim=a + 86400000, lim=20)
-for h in (1, 4, 8, 12, 16, 20, 23): tel('quarta por hora %02dh' % h, [F(TG, 'eq', 'GET /quarta/placar', 'string')], ['$workers.event.request.headers.user-agent'], ini=d24 + h * H, fim=d24 + (h + 1) * H, lim=12)
-tel('quarta por cidade 24', [F(TG, 'eq', 'GET /quarta/placar', 'string')], ['$workers.event.request.cf.city', '$workers.event.request.headers.user-agent'], ini=d24, fim=d24 + 86400000, lim=20)
-r = cf('/accounts/%s/workers/observability/telemetry/query' % ACC, {'queryId': 'aud', 'view': 'events', 'limit': 1, 'timeframe': {'from': d24 + 20 * H, 'to': d24 + 21 * H}, 'parameters': {'datasets': ['cloudflare-workers'], 'filters': [F(TG, 'eq', 'GET /quarta/placar', 'string')]}})
-try:
-    e = r['result']['events']['events'][0]; add('campos', [json.dumps(sorted((e.get('$workers') or {}).get('event', {}).get('request', {}).keys())), json.dumps(sorted(((e.get('$workers') or {}).get('event', {}).get('request', {}).get('headers') or {}).keys())), json.dumps(sorted(((e.get('$workers') or {}).get('event', {}).get('request', {}).get('cf') or {}).keys())), json.dumps({k: v for k, v in (e.get('$metadata') or {}).items() if k in ('type', 'level', 'trigger', 'origin', 'service')})])
-except Exception as x: add('campos', [repr(x), str(r)[:600]])
-tel('log dos aparelhos 3d', [F('$metadata.message', 'includes', 'cliente:', 'string')], ['$metadata.message'], dias=3, lim=80)
-tel('ua dos 500 da rapida', [F(TG, 'eq', 'POST /mesa/rapida', 'string'), F(ST, 'eq', 500)], ['$workers.event.request.headers.user-agent'], dias=2, lim=200)
-tel('origem dos 403 da rapida 24', [F(TG, 'eq', 'POST /mesa/rapida', 'string'), F(ST, 'eq', 403)], ['$workers.event.request.headers.origin'], dias=2, lim=20)
-tel('404 responder', [F(TG, 'eq', 'POST /rede/responder', 'string')], [(ST, 'number'), '$workers.event.request.headers.user-agent'], dias=3, lim=60)
-tel('progresso 429', [F(TG, 'eq', 'POST /progresso', 'string'), F(ST, 'eq', 429)], ['$workers.event.request.headers.user-agent'], dias=4, lim=30)
-tel('tempo longo', [F('$workers.wallTimeMs', 'gt', 5000)], [TG, '$workers.eventType'], dias=2, lim=40)
+H = 3600000; d24 = 1798084800000; DD = 86400000
+tel('500 depois da correcao', [F(ST, 'gte', 500)], [TG], ini=d24 + 23 * H, fim=ag, lim=40)
+tel('rapida depois da correcao', [F(TG, 'eq', 'POST /mesa/rapida', 'string')], [(ST, 'number')], ini=d24 + 23 * H, fim=ag, lim=10)
+tel('erros depois da correcao', [F('$metadata.level', 'eq', 'error', 'string')], ['$metadata.message'], ini=d24 + 23 * H, fim=ag, lim=20)
+tel('lentos', [F('$workers.wallTimeMs', 'gt', 4000), F('$workers.eventType', 'eq', 'fetch', 'string')], [TG], dias=2, lim=25)
+z('agora', "SELECT datetime(unixepoch()-14400,'unixepoch') AS manaus")
+z('planos vencidos com assinatura ativa', "SELECT COUNT(*) AS n FROM assinaturas a JOIN planos p ON p.aparelho=a.aparelho WHERE a.status='ativa' AND p.ate < unixepoch()*1000")
+z('pagos sem plano', "SELECT COUNT(*) AS n FROM pedidos p WHERE p.status='pago' AND p.pago_em > unixepoch()*1000-6*86400000 AND NOT EXISTS (SELECT 1 FROM planos x WHERE x.aparelho=p.aparelho AND x.ate > unixepoch()*1000)")
+z('pedidos presos em aberto ha mais de 3h', "SELECT produto, COUNT(*) AS n FROM pedidos WHERE status='aberto' AND criado_em < unixepoch()*1000-10800000 AND criado_em > unixepoch()*1000-5*86400000 GROUP BY produto")
+z('presente natal: plano ligado', "SELECT n.via, COUNT(*) AS n, SUM(p.ate IS NOT NULL AND p.ate > unixepoch()*1000) AS valendo, SUM(p.ate IS NULL) AS sem_plano FROM natal_presente n LEFT JOIN planos p ON p.aparelho=n.aparelho GROUP BY n.via")
+z('acabam', "SELECT date((ate-14400000)/1000,'unixepoch') AS dia, COUNT(*) AS n FROM planos WHERE ate BETWEEN unixepoch()*1000 AND unixepoch()*1000+9*86400000 GROUP BY dia")
+z('bloqueios', "SELECT motivo, COUNT(*) AS n, SUM(em > unixepoch()*1000-3*86400000) AS n3d FROM bloqueios GROUP BY motivo ORDER BY n DESC LIMIT 12")
+z('apelidos a trocar', "SELECT COUNT(*) AS n FROM apelidos_trocar")
+z('mensagens 4 dias', "SELECT date((criado_em-14400000)/1000,'unixepoch') AS dia, tipo, status, COUNT(*) AS n FROM mensagens WHERE criado_em > unixepoch()*1000-4*86400000 GROUP BY dia, tipo, status ORDER BY dia")
+z('abandonos 3d', "SELECT name FROM sqlite_master WHERE type='table' AND name LIKE '%abandono%'")
+z('avisos', "SELECT COUNT(*) AS n, SUM(ultimo_envio > unixepoch()*1000-86400000) AS enviados24h FROM avisos")
+z('tamanho', "SELECT (SELECT COUNT(*) FROM jogadores) AS jogadores, (SELECT COUNT(*) FROM planos WHERE ate > unixepoch()*1000) AS socios, (SELECT COUNT(*) FROM presenca) AS presenca, (SELECT COUNT(*) FROM progresso) AS progresso, (SELECT MAX(LENGTH(dados)) FROM progresso) AS maior")
+z('progresso perto do limite', "SELECT SUM(LENGTH(dados) > 50000) AS acima50k, SUM(LENGTH(dados) > 60000) AS acima60k FROM progresso")
+z('relatorios', "SELECT dia, LENGTH(dados) AS t FROM relatorios ORDER BY dia DESC LIMIT 4")
 
 open(OUT, 'a', encoding='utf-8').write('\n'.join(L) + '\n')
