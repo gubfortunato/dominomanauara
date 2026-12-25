@@ -4210,9 +4210,6 @@ button.dn-ag:active{transform:scale(.98)}
 /* 3.33 (pedido do dono): "Mesa oferecida por" e a logo do patrocinador mais visíveis na mesa (antes, 32% de opacidade) */
 .mesa-patro{opacity:.85;padding:3px 10px 3px 6px;border-radius:999px;background:rgba(0,0,0,.32);font-size:13.5px;bottom:6px}
 .mesa-patro img{max-height:24px;filter:none}
-.mesa-patro{transition:opacity .25s}   /* 25/12 (dono, com print): nunca meio coberta pelas pedras (marcaLivre) */
-.mesa-patro[data-onde="alto"]{bottom:auto;top:10px}
-.mesa-patro[data-onde="some"]{opacity:0}
 #scrGame .mesa-patro .mp-pedra{position:static;inset:auto;display:block;width:14px;height:27px;flex:none;margin:-1px 3px -1px 8px;transform:rotate(14deg)}   /* 22/12 (dono): "Anuncie no Dominó Manauara" */
 /* 3.35: mesa na sala, esperando começar (só o administrador vê) */
 .vivo-mesa.espera{opacity:.86;border-style:dashed}
@@ -6528,7 +6525,7 @@ function arrumarPonta(T, B, memo, serve) {
 }
 // 21/12: arruma a mão na mesa em pé e devolve { k, B, l }: o afastamento, as bordas e o lugar de cada pedra. L e A: largura e
 // altura da mesa em unidades; memo: como a mesa estava; K: o afastamento de agora; zonas(B): as pontas para soltar cabem?
-const MESA_OP = { desliza: true, guarda: true, busca: 120, buscaAnda: true, ms: 40, maxDx: 2, maxDy: 2, vazio: true, vazioMin: 1, espelha: true, beira: true, rente: true, segue: 1, oposto: 1, reto: .04 };
+const MESA_OP = { desliza: true, guarda: true, busca: 120, buscaAnda: true, ms: 40, maxDx: 2, maxDy: 2, vazio: true, vazioMin: 1, espelha: true, beira: true, rente: true, segue: 1, oposto: 1, reto: .04, semMexer: .08 };
 function arrumarMesa(T, L, A, memo, K, zonas) {
   for (let k = K; k <= 2.7; k *= MESA_PASSO) {
     const wu = L * k, hu = A * k, borda = (dx, dy) => ({ xb: wu / 2, dx, yt: hu / 2 - dy, yb: hu / 2 + dy });
@@ -6547,6 +6544,7 @@ function arrumarMesa(T, L, A, memo, K, zonas) {
         r = deslizarMesa(borda, dx0, dy0, memo, tentar); if (r) return r;
         if (MESA_OP.rente) { r = tentar(B0, memo, { rente: 1 }) || deslizarMesa(borda, dx0, dy0, memo, tentar, { rente: 1 }); if (r) return r; }
       }
+      const af = MESA_OP.semMexer ? afastarSemMexer(T, L, A, memo, k, dx0, dy0, tentar) : null; if (af) return af;
       const lp = arrumarPonta(T, B0, { B: B0, slots: memo.slots }, l => cabe(l, B0));
       if (lp) return { k, B: B0, l: lp };
     }
@@ -6555,6 +6553,22 @@ function arrumarMesa(T, L, A, memo, K, zonas) {
     if (MESA_OP.rente) for (const j of [null, { rente: 1 }]) for (const x of [0, .5, -.5, 1, -1]) { if (!j && !x) continue; r = tentar(borda(x, 0), null, j); if (r) return r; }
     for (const B of dx0 || dy0 ? [B0, C] : [C]) for (const j of MESA_JEITOS) { r = tentar(B, null, j); if (r) return r; }
     if (MESA_OP.busca) { r = buscarMesa(T, borda, dx0, dy0, memo, tentar); if (r) return r; }
+  }
+  return null;
+}
+// 25/12 (dono, com print: "o lado direito poderia ter avançado mais"): a ponta ia até a borda e a carroça nova não coube por um triz;
+// a mesa recolhia a ponta inteira para perto do meio. Antes de tirar qualquer pedra do lugar, a mesa se afasta só o que falta
+// (até 8% no total), deslizando para o lado com folga
+function afastarSemMexer(T, L, A, memo, k, dx0, dy0, tentar) {
+  const ex = [0, 0, 0, 0]; for (const a of ['R', 'L', 'U', 'D']) for (const m of (memo.slots[a] || [])) { ex[0] = Math.min(ex[0], m.r[0]); ex[1] = Math.max(ex[1], m.r[1]); ex[2] = Math.min(ex[2], m.r[2]); ex[3] = Math.max(ex[3], m.r[3]); }
+  for (let i = 0; i <= 12; i++) {
+    const kk = k * (1 + i / 100); if (i && kk > 1 + MESA_OP.semMexer + 1e-9) return null;
+    const xb = L * kk / 2, yb = A * kk / 2, da = (v0, lo, hi, m) => [v0, hi, lo, (lo + hi) / 2].map(v => Math.max(-m, Math.min(m, v))).filter((v, j, q) => v >= lo - 1e-6 && v <= hi + 1e-6 && q.indexOf(v) === j);
+    // até onde a mesa desliza com todas as pedras de agora dentro dela
+    const xs = da(dx0, ex[1] - xb, ex[0] + xb, MESA_OP.maxDx), ys = da(dy0, ex[3] - yb, ex[2] + yb, MESA_OP.maxDy), t = [];
+    for (const dx of xs) for (const dy of ys) t.push([dx, dy]);
+    t.sort((a, b) => Math.hypot(a[0] - dx0, a[1] - dy0) - Math.hypot(b[0] - dx0, b[1] - dy0));
+    for (const [dx, dy] of t) { const r = tentar({ xb, dx, yt: yb - dy, yb: yb + dy }, memo, { rente: 1 }); if (r) return Object.assign(r, { k: kk }); }
   }
   return null;
 }
@@ -6924,6 +6938,7 @@ const TURMA = 'a turma do bairro';
 // ---- Versões ----
 // A cada publicação: acrescente a nova versão no topo. O build usa este número e o celular de todo mundo se atualiza sozinho.
 const NOVIDADES = [
+  { v: '3.64.32', data: '25/12/2026', itens: ['A mesa aproveita melhor as pontas: a pedra que já foi jogada quase não sai mais do lugar.', 'A marca do patrocinador fica sempre no mesmo lugar, embaixo.'] },
   { v: '3.64.31', data: '25/12/2026', itens: ['Mesa Jiu-jitsu: a história agora fala das academias, dos bairros e de quem treina em Manaus.'] },
   { v: '3.64.30', data: '25/12/2026', itens: ['Na sua vez, a pedra aparece transparente no lugar onde vai ficar, em vez do tracejado.', 'Sexta da Calçada: a rua inteira no desenho e as cores acompanhando.'] },
   { v: '3.64.29', data: '25/12/2026', itens: ['Mesa nova: Jiu-jitsu, em homenagem ao jiu-jitsu amazonense, com a história dela.', 'Sexta da Calçada: arte nova, com a rua da mesa Calçada do bairro.'] },
@@ -22879,24 +22894,12 @@ function renderBoard() {
     pecas.push(['n' + z.side, `<g class="zone nao" data-side="${z.side}" aria-hidden="true"><rect class="z-body" x="${f2(p.x - w / 2 + .04)}" y="${f2(p.y - h / 2 + .04)}" width="${f2(w - .08)}" height="${f2(h - .08)}" rx=".13"/></g>`]);
   });
   trocarFilhos(svg, pecas, true);
-  try { marcaLivre(wrap, vb, pos.concat(bTiles.map(b => b.pos))); } catch (e) {}   // 25/12
   try { zoomSegueLogo(); } catch (e) {}   // 03/12: o zoom acompanha cada desenho da mesa, como antes
   try { deslizarPedras(svg, pos, bTiles); } catch (e) {}
   if (showZones && drag) drag.zones = $$('#board .zone').map(g => ({ side: g.dataset.side, el: g.querySelector('.z-body'), g, ok: !g.classList.contains('nao') }));
   if (pendingFly) { const pf = pendingFly; pendingFly = null; flyIn(pf); }
 }
 
-// 25/12 (dono, com print de quem assistia: "Anuncie no Dominó Manauara" pela metade, atrás das pedras): as pedras continuam podendo
-// ir até embaixo (24/11). Chegaram na marca, ela vai para o alto da mesa; sem lugar livre, some até abrir espaço. Mão nova, volta para baixo
-function marcaLivre(wrap, v, pecas) {
-  const el = wrap.querySelector('.mesa-patro'); if (!el || !el.offsetHeight || !v || !v.w) return;
-  if (parseFloat(getComputedStyle(el).bottom) < 0) { el.removeAttribute('data-onde'); return; }   // celular deitado: ela fica fora da mesa
-  const W = wrap.clientWidth, H = wrap.clientHeight, k = Math.min(W / v.w, H / v.h), ox = (W - v.w * k) / 2, oy = (H - v.h * k) / 2, m = el.offsetWidth / 2 + 4, h = el.offsetHeight + 14;
-  const bate = (t, b) => pecas.some(p => { const hw = (p.o === 'h' ? 1 : .5) * k, hh = (p.o === 'h' ? .5 : 1) * k, x = ox + (p.x - v.x) * k, y = oy + (p.y - v.y) * k; return x - hw < W / 2 + m && x + hw > W / 2 - m && y - hh < b && y + hh > t; });
-  const livre = { baixo: !bate(H - h, H), alto: !bate(0, h) };
-  let o = pecas.length <= 1 ? 'baixo' : el.dataset.onde || 'baixo'; if (!livre[o]) o = livre.baixo ? 'baixo' : livre.alto ? 'alto' : 'some';
-  if (el.dataset.onde !== o) el.dataset.onde = o;
-}
 // ---- A pedra jogada vai voando de quem jogou até o lugar dela na mesa ----
 let pendingFly = null, flying = null, lastDrop = null;
 // 09/12 (auditoria: "pedra gigante parada no canto de cima durante a reconexão"): os voos em andamento; com o app em segundo
@@ -23464,7 +23467,7 @@ try { if ('ResizeObserver' in window && $('#boardWrap')) new ResizeObserver(en =
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && screen === 'game' && G) requestAnimationFrame(() => { try { renderBoard(); } catch (e) {} }); });
 
 // ---- Começo ----
-const APP_BUILD = '3.64.31-e273782d';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
+const APP_BUILD = '3.64.32-6d07add9';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') saveGame(); });
 window.addEventListener('pagehide', saveGame);
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
