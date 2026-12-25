@@ -53,6 +53,7 @@ def quant(nome, filtros, grupos, ini, fim, lim=60, ordena=1):
 EV = F('$workers.eventType', 'eq', 'fetch', 'string'); EN = F('$metadata.type', 'eq', 'cf-worker-event', 'string')
 C0 = 1798176060000   # 25/12 1h21 em Manaus
 VER = '$workers.scriptVersion.id'
+CL = '$workers.event.request.cf.colo'
 tel('pos status', [EV, EN], [(ST, 'number')], ini=C0, fim=ag)
 tel('pos rapida', [EV, EN, F(TG, 'eq', 'POST /mesa/rapida', 'string')], [(ST, 'number'), VER, CL], ini=C0, fim=ag)
 tel('pos versoes', [EV, EN], [VER], ini=C0, fim=ag)
