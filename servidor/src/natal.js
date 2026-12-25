@@ -146,11 +146,13 @@ export async function levarPresente(env, de, para) {
   }
 }
 
-// ---- avisos no celular (só maiores de 18 têm avisos). Nada disso vai para a caixa de notificações, que é igual para todos ----
+// ---- avisos no celular (só maiores de 18 têm avisos). Só o do último dia (convida) vai para a caixa de notificações, que é igual para todos ----
 const hm = t => { const d = new Date(t - MANAUS); return { dia: d.toISOString().slice(0, 10), h: d.getUTCHours() }; };
 export const AVISOS_NATAL = {
   presente: { titulo: 'Seu presente de Natal chegou', texto: 'Você ganhou 7 dias de Sócio da Calçada, com tudo liberado. Abra o app até amanhã para começar a valer.', url: '/?abrir=natal' },
-  ultima: { titulo: 'Seu presente de Natal ainda está aqui', texto: 'São 7 dias de Sócio da Calçada, com tudo liberado. Abra o app hoje, até a meia-noite, para ganhar.', url: '/?abrir=natal' },
+  ultima: { titulo: 'Seu presente de Natal ainda está aqui', texto: 'São 7 dias de Sócio da Calçada, com tudo liberado. Abra o jogo até 25/12, às 23h59, para ganhar e convidar amigos e familiares.', url: '/?abrir=natal' },
+  // 25/12 (dono): o último dia de convidar. ev=natal: no sino, não aparece para menor de 18; "até 25/12" faz o sino tirar depois do dia
+  convida: { titulo: 'O presente de Natal termina hoje', texto: 'Dê 7 dias de Sócio da Calçada aos amigos e familiares que ainda não jogam. Convide quantos quiser, até 25/12, às 23h59.', url: '/?abrir=natal&ev=natal' },
   embaixador: { titulo: 'Você é Embaixador da Calçada', texto: 'Neste Natal, o presente passa pela sua mão: dê 7 dias de sócio para quem você quiser chamar para a mesa, até amanhã.', url: '/?abrir=natal' },
   vespera: { titulo: 'Seu presente vale até amanhã', texto: 'Amanhã é o último dia dos seus 7 dias de sócio. Aproveite a mesa sem limite.', url: '/' },
   fim: { titulo: 'Seus 7 dias de presente acabaram', texto: 'Gostou de jogar sem limite? Escolha seu plano e continue sócio.', url: '/?abrir=natal' }
@@ -159,7 +161,8 @@ export async function avisosNatal(env, agora) {
   const t = hm(agora), out = []; if (t.dia < '2026-12-24' || t.dia > '2027-01-20') return out;
   const parado = await pausado(env);
   if (!parado && t.dia === '2026-12-24' && t.h >= 9 && t.h <= 11) out.push({ chave: 'natal26:presente', para: 'natalSemPlano', msg: AVISOS_NATAL.presente }, { chave: 'natal26:embaixador', para: 'natalSocios', msg: AVISOS_NATAL.embaixador });
-  if (!parado && t.dia === '2026-12-25' && t.h >= 17 && t.h <= 19) out.push({ chave: 'natal26:ultima', para: 'natalSemPlano', msg: AVISOS_NATAL.ultima });
+  // 25/12 (dono): das 14h às 19h, um aviso só para cada pessoa: quem ainda não abriu o presente, e quem já pode convidar (este vai também no sino, para todos)
+  if (!parado && t.dia === '2026-12-25' && t.h >= 14 && t.h <= 19) out.push({ chave: 'natal26:ultima', para: 'natalSemPlano', msg: AVISOS_NATAL.ultima }, { chave: 'natal26:convida', para: 'natalConvida', caixa: true, msg: AVISOS_NATAL.convida });
   // véspera (quem acaba amanhã) e o dia seguinte ao fim, de manhã; cada pessoa recebe uma vez de cada
   if (t.h >= 9 && t.h <= 11) {
     const hoje = Date.parse(t.dia + 'T00:00:00-04:00');
@@ -177,6 +180,8 @@ export function publicoNatal(ev, naoFoi, agora, sobra) {
       AND NOT EXISTS (SELECT 1 FROM natal_presente n WHERE n.aparelho = i.aparelho) ORDER BY a.id LIMIT ?`, [ev.chave, agora, sobra]];
   if (ev.para === 'natalSocios') return [`${base} JOIN planos p ON p.aparelho = i.aparelho WHERE p.ate > ? AND ${naoFoi} AND ${fora}
       AND (EXISTS (SELECT 1 FROM pedidos d WHERE d.aparelho = p.aparelho AND d.status = 'pago') OR EXISTS (SELECT 1 FROM cortesias c WHERE c.aparelho = p.aparelho)) AND NOT ${PRESENTE_SQL('p', agora)} ORDER BY a.id LIMIT ?`, [agora, ev.chave, sobra]];
+  if (ev.para === 'natalConvida') return [`${base} WHERE ${naoFoi} AND ${fora} AND NOT EXISTS (SELECT 1 FROM avisos_ev u WHERE u.aviso = a.id AND u.chave = 'natal26:ultima')
+      AND (EXISTS (SELECT 1 FROM natal_convite v WHERE v.aparelho = i.aparelho) OR EXISTS (SELECT 1 FROM planos p WHERE p.aparelho = i.aparelho AND p.ate > ? AND (EXISTS (SELECT 1 FROM pedidos d WHERE d.aparelho = p.aparelho AND d.status = 'pago') OR EXISTS (SELECT 1 FROM cortesias c WHERE c.aparelho = p.aparelho)))) ORDER BY a.id LIMIT ?`, [ev.chave, agora, sobra]];
   if (ev.para === 'natalPresente') return [`${base} JOIN planos p ON p.aparelho = i.aparelho JOIN natal_presente n ON n.aparelho = p.aparelho AND n.ate = p.ate
       WHERE n.ate >= ? AND n.ate < ? AND ${naoFoi} AND ${fora} ORDER BY a.id LIMIT ?`, [ev.de, ev.ate, ev.chave, sobra]];
   return null;

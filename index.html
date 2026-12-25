@@ -3674,6 +3674,15 @@ body.jogo-noite.jogo-quarta #scrGame{--bg:#14241d;--bg-2:#1e3329;--muted:#bccdc1
 .nx-folha .folha-x{background:rgba(9,15,28,.72);box-shadow:0 0 0 1px rgba(248,239,217,.28)}
 .nx-arte{height:clamp(150px,27vh,232px);margin:0 -20px -34px;background:#0d1628 url(arte/m-natal-1e95b39e50.webp) 50% 7%/100% auto no-repeat;-webkit-mask:linear-gradient(#000 58%,transparent);mask:linear-gradient(#000 58%,transparent)}
 .nx-folha .eyebrow{position:relative;color:#efc15c}
+/* 25/12 (dono: "tipo pop up"): a janela do último dia fica no meio da tela */
+.back.nx-meio{align-items:center;padding:16px}
+.sheet.nx-pop{max-width:400px;max-height:92%;border-radius:26px;padding-bottom:20px;box-shadow:0 0 0 1.5px rgba(239,193,92,.55),0 24px 60px rgba(0,0,0,.55);animation:nxPop .34s cubic-bezier(.2,.9,.3,1.12)}
+.nx-pop .folha-alca{display:none}
+.nx-pop h2{max-width:none;padding-right:0;margin-right:0;text-wrap:balance}
+.nx-pop .nx-ja{margin:-4px 0 14px;font-size:16px;font-weight:700;color:#efc15c}
+@media (max-height:720px){.nx-pop .nx-arte{height:128px}}
+@keyframes nxPop{from{opacity:0;transform:scale(.92) translateY(14px)}}
+@media (prefers-reduced-motion:reduce){.sheet.nx-pop{animation:none}}
 .nx-folha h2{position:relative;font-size:29px}
 .nx-tx{margin:0 0 14px;font-size:17.5px;line-height:1.45}
 .nx-boas{margin:0 0 14px;font-family:var(--font-display);font-size:18.5px;color:#efc15c}
@@ -6982,6 +6991,7 @@ const TURMA = 'a turma do bairro';
 // ---- Versões ----
 // A cada publicação: acrescente a nova versão no topo. O build usa este número e o celular de todo mundo se atualiza sozinho.
 const NOVIDADES = [
+  { v: '3.64.35', data: '25/12/2026', itens: ['Presente de Natal: no último dia, uma janela lembra que o convite termina às 23h59, e o aviso leva direto para o convite.'] },
   { v: '3.64.34', data: '25/12/2026', itens: ['Calçada: no fim da tela, um atalho para as Histórias das mesas.'] },
   { v: '3.64.33', data: '25/12/2026', itens: ['Histórias das mesas: agora uma página com todas, com foto e separadas por assunto. Fica em Mais.', 'Quem entra para assistir no meio da mão vê as pontas indo até a borda da mesa.'] },
   { v: '3.64.32', data: '25/12/2026', itens: ['A mesa aproveita melhor as pontas: a pedra que já foi jogada quase não sai mais do lugar.', 'A marca do patrocinador fica sempre no mesmo lugar, embaixo.'] },
@@ -23540,7 +23550,7 @@ try { if ('ResizeObserver' in window && $('#boardWrap')) new ResizeObserver(en =
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && screen === 'game' && G) requestAnimationFrame(() => { try { renderBoard(); } catch (e) {} }); });
 
 // ---- Começo ----
-const APP_BUILD = '3.64.34-557b5483';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
+const APP_BUILD = '3.64.35-8d119ff2';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') saveGame(); });
 window.addEventListener('pagehide', saveGame);
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
@@ -27901,11 +27911,14 @@ function natalVisto(k, marcar) {
 const natalEmb = () => profile && profile.sexo === 'f' ? 'Embaixadora' : 'Embaixador';
 const natalDia = ms => new Date(ms).toLocaleDateString('pt-BR', { day: 'numeric', month: 'long', timeZone: 'America/Manaus' });
 const natalDM = ms => new Date(ms).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', timeZone: 'America/Manaus' });
+const natalUltimoDia = () => natalAberto() && Date.now() >= NX_FIM - 86400000;
 // qual folha ainda falta mostrar para esta pessoa
 function natalPendente() {
   const d = NX.d; if (!d || !d.aberto || !natalPode()) return null;
-  if (d.embaixador) return natalVisto('embaixador') ? null : 'embaixador';
-  if (d.presente && d.presente.ate > Date.now()) return natalVisto('presente') ? null : 'presente';
+  if (d.embaixador && !natalVisto('embaixador')) return 'embaixador';
+  if (!d.embaixador && d.presente && d.presente.ate > Date.now() && !natalVisto('presente')) return 'presente';
+  if (d.convite && natalUltimoDia() && !natalVisto('ultimo') && !JN.usada) return 'ultimo';   // 25/12
+  if (d.embaixador || (d.presente && d.presente.ate > Date.now())) return null;
   if (d.pedeConvite && d.erroConvite && store.get(NX_COD)) return 'pedir';   // chegou pelo link, mas o convite não valeu
   return null;
 }
@@ -27949,7 +27962,7 @@ function natalTentar() {
 }
 function natalAbrir(html) { openSheet('natal', '<div class="nx-arte" aria-hidden="true"></div>' + html); }
 const natalLink = c => 'https://dominomanauara.com.br/?natal=' + c;
-const natalTexto = c => `Feliz Natal! Te dei 7 dias de sócio no Dominó Manauara, o dominó de calçada de Manaus. Entra pelo meu link até 25/12 e senta na minha mesa.\n\n${natalLink(c)}\n\nSe o jogo pedir, o código é ${c}.`;
+const natalTexto = c => `Feliz Natal! Te dei 7 dias de sócio no Dominó Manauara, o dominó de calçada de Manaus. ${Date.now() >= NX_FIM - 86400000 ? 'Entra pelo meu link até hoje, 25/12, às 23h59,' : 'Entra pelo meu link até 25/12'} e senta na minha mesa.\n\n${natalLink(c)}\n\nSe o jogo pedir, o código é ${c}.`;
 function natalBotoes(c, txt) {
   return `<button type="button" class="primary" id="nxChamar">${TURMA_IC}${txt}</button><button type="button" class="secondary" id="nxCopiar">Copiar o convite</button>`;
 }
@@ -27962,6 +27975,20 @@ const natalEntraram = c => c.usados ? `${c.usados} ${c.usados === 1 ? 'pessoa j�
 const NX_NOTA = 'O presente é para quem ainda não joga e tem 18 anos ou mais. Os convites valem até 25/12, às 23h59 (horário de Manaus).';
 function natalFolha(k) {
   const d = NX.d || {}, g = d.presente, c = d.convite, nome = profile && profile.name ? esc(profile.name) : '';
+  if (natalUltimoDia() && (k === 'embaixador' || k === 'passar' || k === 'ultimo')) natalVisto('ultimo', true);   // já viu o convite hoje: a janela do último dia não repete
+  if (k === 'ultimo' && c) {
+    track('natal-ultimo'); contaUso('natal-ultimo-ver');
+    NX.pop = true; natalAbrir(`<p class="eyebrow">Termina hoje, às 23h59</p>
+      <h2 id="sheetTitle">Ainda dá tempo de presentear</h2>
+      <p class="nx-tx">Cada amigo ou familiar que ainda não joga ganha <b>7 dias de Sócio da Calçada</b> pelo seu convite. Convide quantos quiser.</p>
+      ${c.usados ? `<p class="nx-ja">${natalEntraram(c)}.</p>` : ''}
+      <button type="button" class="primary" id="nxChamar">${TURMA_IC}Convidar família e amigos</button>
+      <button type="button" class="secondary" id="nxNao">Agora não</button>
+      <p class="note">18 anos ou mais. Horário de Manaus.</p>`); NX.pop = false;
+    $('#nxChamar').addEventListener('click', () => contaUso('natal-ultimo-ir')); natalLigar(c.codigo, 'ultimo');
+    $('#nxNao').addEventListener('click', closeSheet);
+    return;
+  }
   if (k === 'presente' && g) {
     natalVisto('presente', true); track('natal-presente');
     const de = g.via === 'convite' && g.de ? esc(g.de) : '';
@@ -28094,9 +28121,9 @@ function natalCartao() {
     $('#calcAbrir').insertAdjacentHTML('beforebegin', '<button type="button" class="nx-card" id="nxCardC"></button>'); k = $('#nxCardC');
     k.addEventListener('click', () => natalConvidar('calcada'));
   }
-  const v = d.convite, n = v ? v.usados : 0;
-  const t = d.embaixador ? [natalEmb() + ' da Calçada', 'Dê 7 dias de sócio a quem você quiser', n ? `${n} ${n === 1 ? 'pessoa já entrou' : 'pessoas já entraram'} pelo seu convite. Vale até 25/12.` : 'Família e amigos novos, até 25/12.', 'Convidar']
-    : v ? ['Presente de Natal', 'Seus amigos também ganham', n ? `${n} ${n === 1 ? 'pessoa já entrou' : 'pessoas já entraram'} pelo seu convite. Vale até 25/12.` : `Dê 7 dias de sócio a quem ainda não joga, até 25/12. Os seus valem até ${natalDM(d.presente.ate)}.`, 'Enviar convite']
+  const v = d.convite, n = v ? v.usados : 0, ult = Date.now() >= NX_FIM - 86400000;   // 25/12 (dono): o último dia, com a hora
+  const t = d.embaixador ? [natalEmb() + ' da Calçada', 'Dê 7 dias de sócio a quem você quiser', n ? `${n} ${n === 1 ? 'pessoa já entrou' : 'pessoas já entraram'} pelo seu convite. ${ult ? 'Termina hoje, às 23h59.' : 'Vale até 25/12.'}` : ult ? 'Termina hoje, às 23h59. Convide quantos quiser.' : 'Família e amigos novos, até 25/12.', 'Convidar']
+    : v ? ['Presente de Natal', 'Seus amigos também ganham', n ? `${n} ${n === 1 ? 'pessoa já entrou' : 'pessoas já entraram'} pelo seu convite. ${ult ? 'Termina hoje, às 23h59.' : 'Vale até 25/12.'}` : ult ? '7 dias de sócio para quantos você quiser chamar. Termina hoje, às 23h59.' : `Dê 7 dias de sócio a quem ainda não joga, até 25/12. Os seus valem até ${natalDM(d.presente.ate)}.`, 'Enviar convite']
     : ['Presente de Natal', 'Recebeu um convite?', 'Digite o código e ganhe 7 dias de sócio.', 'Tenho um código'];
   c.hidden = false;
   const miolo = `<i>${t[0]}</i><b>${t[1]}</b><small>${t[2]}</small><em>${t[3]} ›</em>`;
@@ -28134,7 +28161,8 @@ async function natalPeloAviso() {
   if (!natalAberto()) return;
   const d = await natalBuscar(true); if (!d || sheetKind || screen !== 'home') return;
   clearInterval(NX.timer);
-  if (d.embaixador) natalFolha('embaixador'); else if (d.presente) natalFolha('presente'); else if (d.pedeConvite) natalFolha('pedir');
+  if (d.embaixador) natalFolha('embaixador'); else if (d.presente) natalFolha(d.convite && natalVisto('presente') ? 'passar' : 'presente');   // 25/12: quem já viu o presente vai direto ao convite
+  else if (d.pedeConvite) natalFolha('pedir');
 }
 // ---- área do administrador: quem está com o presente, na lista de quem está no app agora ----
 const natalSo = x => !!(x.natal_ate && x.natal_vale && x.natal_via !== 'passe');   // o tempo dele é só do presente (sem a estrela de sócio)
@@ -28202,7 +28230,7 @@ async function dnNatalCarregar() {
 (function () {
   // a folha do Natal tem as cores dela (a noite no Largo)
   const abrirNx = openSheet;
-  openSheet = function (kind) { $('#sheet').classList.toggle('nx-folha', kind === 'natal'); return abrirNx.apply(this, arguments); };
+  openSheet = function (kind) { $('#sheet').classList.toggle('nx-folha', kind === 'natal'); $('#sheet').classList.toggle('nx-pop', kind === 'natal' && !!NX.pop); $('#back').classList.toggle('nx-meio', kind === 'natal' && !!NX.pop); return abrirNx.apply(this, arguments); };
   // chegou pelo link de um convite: guarda o código e limpa o endereço
   try {
     const q = new URLSearchParams(location.search), c = (q.get('natal') || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
