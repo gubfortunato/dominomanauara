@@ -54,22 +54,19 @@ def quant(nome, filtros, grupos, ini, fim, lim=60, ordena=1):
     except Exception as e: add(nome, [repr(e)[:100], str(r)[:700]])
     time.sleep(1)
 EV = F('$workers.eventType', 'eq', 'fetch', 'string'); EN = F('$metadata.type', 'eq', 'cf-worker-event', 'string')
-C0 = 1798217671000   # 3.64.35 no ar
+C0 = 1798228044000   # 3.64.36 no ar
 ENT = '$workers.entrypoint'; CL = '$workers.event.request.cf.colo'
-SOC = """s AS (SELECT p.aparelho AS ap, MIN(d.pago_em) AS ini, MAX(d.pago_em) AS ultpg, CASE WHEN n.aparelho IS NOT NULL AND n.ate = p.ate THEN MAX(COALESCE(n.ate_antes, 0), p.desde) ELSE p.ate END AS fim, (n.aparelho IS NOT NULL AND n.ate = p.ate AND n.via <> 'passe') AS gift,
-  EXISTS (SELECT 1 FROM assinaturas a WHERE a.aparelho = p.aparelho AND a.status = 'ativa') AS renova
-  FROM planos p JOIN pedidos d ON d.aparelho = p.aparelho AND d.status = 'pago' LEFT JOIN natal_presente n ON n.aparelho = p.aparelho
-  WHERE p.aparelho NOT LIKE 'teste-%' AND p.aparelho NOT IN (SELECT aparelho FROM cortesias) AND p.aparelho NOT IN (SELECT aparelho FROM dono_aparelhos) GROUP BY p.aparelho)"""
-DF = "date(fim/1000 - 14400, 'unixepoch')"
-UP = "(SELECT d.produto FROM pedidos d WHERE d.aparelho = s.ap AND d.status = 'pago' ORDER BY d.pago_em DESC LIMIT 1)"
-z('relatorios oficiais', "SELECT dia, json_extract(dados, '$.socios') AS socios, json_extract(dados, '$.novos') AS novos, json_extract(dados, '$.pessoas') AS pessoas FROM relatorios WHERE dia >= '2026-12-07' ORDER BY dia")
-z('chaves do relatorio', "SELECT group_concat(k.key) AS ks FROM relatorios r, json_each(r.dados) k WHERE r.dia = '2026-12-24'")
-z('acabaram por dia', "WITH " + SOC + " SELECT " + DF + " AS dia, COUNT(*) AS acabou, SUM(gift) AS ganhou_presente, SUM(renova) AS com_assinatura, SUM(EXISTS (SELECT 1 FROM acessos_hora a WHERE a.aparelho = s.ap AND a.dia >= '2026-12-23')) AS abriu_23a25 FROM s WHERE fim BETWEEN 1796529600000 AND " + str(A) + " GROUP BY 1 ORDER BY 1")
-z('primeiro pagamento por dia', "WITH " + SOC + " SELECT date(ini/1000 - 14400, 'unixepoch') AS dia, COUNT(*) AS n FROM s WHERE ini >= 1796529600000 GROUP BY 1 ORDER BY 1")
-z('pagou de novo por dia (renovou)', "WITH " + SOC + " SELECT date(d.pago_em/1000 - 14400, 'unixepoch') AS dia, COUNT(DISTINCT d.aparelho) AS n FROM pedidos d JOIN s ON s.ap = d.aparelho WHERE d.status = 'pago' AND d.pago_em > s.ini + 60000 AND d.pago_em >= 1796529600000 GROUP BY 1 ORDER BY 1")
-z('acabaram 16 a 25/12: que plano era', "WITH " + SOC + " SELECT " + UP + " AS produto, COUNT(*) AS n, SUM(gift) AS ganhou_presente, SUM(EXISTS (SELECT 1 FROM acessos_hora a WHERE a.aparelho = s.ap AND a.dia >= '2026-12-23')) AS abriu_23a25 FROM s WHERE fim BETWEEN 1797393600000 AND " + str(A) + " GROUP BY 1 ORDER BY 2 DESC")
-z('vao acabar ate 10/01, por dia', "WITH " + SOC + " SELECT " + DF + " AS dia, COUNT(*) AS n, SUM(renova) AS renova_sozinho, SUM(EXISTS (SELECT 1 FROM acessos_hora a WHERE a.aparelho = s.ap AND a.dia >= '2026-12-19')) AS abriu_7d FROM s WHERE fim > " + str(A) + " AND fim < 1799640000000 AND ini < " + str(A) + " GROUP BY 1 ORDER BY 1")
-z('ja foram socios e estao com o presente', "WITH " + SOC + " SELECT COUNT(*) AS n, SUM(fim >= 1797393600000) AS acabou_desde_16 FROM s WHERE gift = 1")
-# rodada 1798224326.3467112
+tel('por entrada', [EN, EV], [ENT, (ST, 'number')], ini=C0, fim=ag, lim=20)
+SN = {'key': ENT, 'operation': 'is_null', 'type': 'string'}
+quant('BORDA', [EV, EN, SN, F(TG, 'in', 'GET /plano,GET /ranking,GET /turma,GET /campeoes,GET /rede,GET /rede/jogou,POST /offline,POST /mesa/rapida,POST /mesa/nova,GET /uso,GET /ranking/campeao,POST /rede/pedir', 'string')], [TG], C0, ag, 40)
+tel('BORDA status', [EV, EN, SN], [(ST, 'number')], ini=C0, fim=ag, lim=12)
+quant('perto', [EV, EN, F(ENT, 'eq', 'Perto', 'string')], [TG], C0, ag, 45)
+tel('erros', [F('$metadata.level', 'eq', 'error', 'string')], ['$metadata.message'], ini=C0, fim=ag, lim=20)
+z('falhas', "SELECT hora, rota, n, erro FROM falhas LIMIT 20")
+for u in ('versao.txt', 'arte/m-plastico-3e9a4f3f1f.webp', 'arte/h-plastico-e02b6761.webp'):
+    try: rr = _u.urlopen(_u.Request('https://dominomanauara.com.br/' + u, headers={'User-Agent': 'diag'}), timeout=30); bb = rr.read(); add('site mesa ' + u, [str(rr.status) + ' ' + str(len(bb)) + (' ' + bb.decode()[:30] if u.endswith('txt') else '')])
+    except Exception as e: add('site mesa ' + u, [repr(e)[:120]])
+for v in range(2): add('saude perto', [json.dumps(cf2('https://api.gubfort.workers.dev/saude/perto'))]); time.sleep(3)
+# rodada 1798228167.565937
 
 open(OUT, 'a', encoding='utf-8').write('\n'.join(L) + '\n')
