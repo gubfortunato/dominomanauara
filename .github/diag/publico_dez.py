@@ -54,7 +54,7 @@ def quant(nome, filtros, grupos, ini, fim, lim=60, ordena=1):
     except Exception as e: add(nome, [repr(e)[:100], str(r)[:700]])
     time.sleep(1)
 EV = F('$workers.eventType', 'eq', 'fetch', 'string'); EN = F('$metadata.type', 'eq', 'cf-worker-event', 'string')
-C0 = 1798181702000   # 3.64.30 no ar
+C0 = 1798183873000   # 3.64.32 no ar
 ENT = '$workers.entrypoint'; CL = '$workers.event.request.cf.colo'
 tel('por entrada', [EN, EV], [ENT, (ST, 'number')], ini=C0, fim=ag, lim=20)
 SN = {'key': ENT, 'operation': 'is_null', 'type': 'string'}
@@ -63,10 +63,10 @@ tel('BORDA status', [EV, EN, SN], [(ST, 'number')], ini=C0, fim=ag, lim=12)
 quant('perto', [EV, EN, F(ENT, 'eq', 'Perto', 'string')], [TG], C0, ag, 45)
 tel('erros', [F('$metadata.level', 'eq', 'error', 'string')], ['$metadata.message'], ini=C0, fim=ag, lim=20)
 z('falhas', "SELECT hora, rota, n, erro FROM falhas LIMIT 20")
-for u in ('versao.txt', 'sexta/noite-cartao.webp', 'sexta/noite-fundo.webp', 'sexta/noite-ranking.webp', 'sexta/noite-resumo.webp', 'sexta/noite-ceu.webp'):
+for u in ('versao.txt',):
     try: rr = _u.urlopen(_u.Request('https://dominomanauara.com.br/' + u, headers={'User-Agent': 'diag'}), timeout=30); bb = rr.read(); add('site mesa ' + u, [str(rr.status) + ' ' + str(len(bb)) + (' ' + bb.decode()[:30] if u.endswith('txt') else '')])
     except Exception as e: add('site mesa ' + u, [repr(e)[:120]])
 for v in range(2): add('saude perto', [json.dumps(cf2('https://api.gubfort.workers.dev/saude/perto'))]); time.sleep(3)
-# rodada 1798181764.9874957
+# rodada 1798183949.7290714
 
 open(OUT, 'a', encoding='utf-8').write('\n'.join(L) + '\n')
