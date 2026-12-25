@@ -2065,8 +2065,16 @@ html[data-mesa="sumauma"] .table.wood{--wood-1:#1c1a0e;--wood-2:#12110a;--wood-e
 /* 23/12 (dono): tampos de verdade. No celular comprido, a borda da mesa aparece inteira; na tela mais curta, a imagem cobre a partir de cima (os objetos não deformam) */
 html[data-mesa="boteco"] .table.wood{--wood-1:#5e1512;--wood-2:#2c0b0a;--wood-edge:#c96a4a;
   background:radial-gradient(120% 90% at 50% 45%, transparent 50%, rgba(20,4,2,.30)), linear-gradient(rgba(24,5,3,.44), rgba(24,5,3,.10) 22%, rgba(24,5,3,.12) 74%, rgba(24,5,3,.42)), var(--img-boteco-sw) center top/100% 100% no-repeat, #2c0b0a}
-html[data-mesa="plastico"] .table.wood{--wood-1:#6b4a10;--wood-2:#3a2608;--wood-edge:#f0cf62;
-  background:radial-gradient(120% 90% at 50% 45%, transparent 50%, rgba(70,34,0,.26)), linear-gradient(rgba(62,30,0,.62), rgba(80,40,0,.20) 21%, rgba(80,40,0,.18) 74%, rgba(58,28,0,.62) 90%, rgba(58,28,0,.70)), var(--img-plastico-sw) center top/100% 100% no-repeat, #3a2608}
+html[data-mesa="plastico"] .table.wood{--wood-1:#4d565e;--wood-2:#23292f;--wood-edge:#e9eded;   /* 25/12 (dono): branca */
+  background:linear-gradient(rgba(16,22,28,.38), rgba(16,22,28,.16) 10%, rgba(16,22,28,0.06) 20%, rgba(16,22,28,0.06) 84%, rgba(16,22,28,.13)), var(--img-plastico-sw) center top/100% 100% no-repeat, #23292f}
+html[data-mesa="plastico"] #scrGame .table::after{background:none}   /* a sombra de todas as mesas deixava o branco cinza */
+html[data-mesa="plastico"] .table .seat{background:rgba(16,23,30,.78)!important}
+html[data-mesa="plastico"] #scrGame .feed{color:#1b242b;font-weight:600;flex:0 1 auto;margin-right:auto;padding:3px 10px;border-radius:11px;background:rgba(246,248,248,.82)}
+html[data-mesa="plastico"] #scrGame .feed:empty{background:none}
+html[data-mesa="plastico"] .table.clara::before{opacity:0}
+html[data-mesa="plastico"] #board text{fill:#46535d;transform:translateY(1.75px)}   /* embaixo do furo do guarda-sol */
+html[data-mesa="plastico"] .lupa,html[data-mesa="plastico"] .ends:not(.hit){background-color:rgba(16,23,30,.80)}
+html[data-mesa="plastico"] .mesa-patro{background:rgba(16,23,30,.62);opacity:.95}
 html[data-mesa="mesadebar"] .table.wood{--wood-1:#2b160d;--wood-2:#170b06;--wood-edge:#c79a4c;
   background:radial-gradient(120% 90% at 50% 45%, transparent 50%, rgba(0,0,0,.26)), linear-gradient(rgba(12,6,3,.26), rgba(12,6,3,.06) 24%, rgba(12,6,3,.10)), var(--img-mesadebar-sw) center top/100% 100% no-repeat, #170b06}
 html[data-mesa="muiracatiara"] .table.wood{--wood-1:#4a2413;--wood-2:#241008;--wood-edge:#e0a96a;
@@ -6991,6 +6999,7 @@ const TURMA = 'a turma do bairro';
 // ---- Versões ----
 // A cada publicação: acrescente a nova versão no topo. O build usa este número e o celular de todo mundo se atualiza sozinho.
 const NOVIDADES = [
+  { v: '3.64.36', data: '25/12/2026', itens: ['Mesa de plástico: agora é branca, com a sombra da mangueira.'] },
   { v: '3.64.35', data: '25/12/2026', itens: ['Presente de Natal: no último dia, uma janela lembra que o convite termina às 23h59, e o aviso leva direto para o convite.'] },
   { v: '3.64.34', data: '25/12/2026', itens: ['Calçada: no fim da tela, um atalho para as Histórias das mesas.'] },
   { v: '3.64.33', data: '25/12/2026', itens: ['Histórias das mesas: agora uma página com todas, com foto e separadas por assunto. Fica em Mais.', 'Quem entra para assistir no meio da mão vê as pontas indo até a borda da mesa.'] },
@@ -11569,7 +11578,7 @@ imgArq('alfandega', 'arte/m-alfandega-b1a8065081.webp');
 imgArq('sumauma', 'arte/m-sumauma-23501c7a3f.webp');   // 16/12: Sumaúma (ilustração que o dono fez no Gemini)
 // 23/12: quatro tampos (ilustrações do dono no Gemini)
 imgArq('boteco', 'arte/m-boteco-8dbb12eb39.webp');
-imgArq('plastico', 'arte/m-plastico-de33645440.webp');
+imgArq('plastico', 'arte/m-plastico-3e9a4f3f1f.webp');
 imgArq('mesadebar', 'arte/m-mesadebar-16cb5e39cb.webp');
 imgArq('muiracatiara', 'arte/m-muiracatiara-26415679a2.webp');
 imgArq('jiujitsu', 'arte/m-jiujitsu-3004eb5817.webp');   // 25/12: ilustração do dono (Gemini)
@@ -11615,7 +11624,7 @@ const MESAS = [
   // 28/10 (pedido do dono): primeiro Madeira, Vermelha e Azul; depois as demais
   { id: 'manaos', nome: 'Manáos', bg: 'var(--img-manaos-sw) 34% 58%/165% auto no-repeat, #1c140d' },   // 23/12 (dono): mesa nova, dos sócios
   { id: 'boteco', nome: 'Mesa de boteco', bg: 'var(--img-boteco-sw) 22% 17%/190% auto no-repeat, #2c0b0a' },   // 23/12 (dono): os tampos, dos sócios
-  { id: 'plastico', nome: 'Mesa de plástico', bg: 'var(--img-plastico-sw) 50% 50%/150% auto no-repeat, #2f2509' },
+  { id: 'plastico', nome: 'Mesa de plástico', bg: 'var(--img-plastico-sw) 50% 50%/150% auto no-repeat, #d9dddf' },
   { id: 'mesadebar', nome: 'Mesa de bar', bg: 'var(--img-mesadebar-sw) 82% 16%/190% auto no-repeat, #170b06' },
   { id: 'muiracatiara', nome: 'Muiracatiara', bg: 'var(--img-muiracatiara-sw) 50% 14%/130% auto no-repeat, #241008' },
   { id: 'jiujitsu', nome: 'Jiu-jitsu', bg: 'var(--img-jiujitsu-sw) 50% 27%/170% auto no-repeat, #0e1626' },   // 25/12 (dono): homenagem ao jiu-jitsu amazonense, dos sócios
@@ -14066,7 +14075,7 @@ const SUB_MESA = {
   palco: 'O Teatro Amazonas visto do palco',   // 16/12: mesa nova
   sumauma: 'A árvore rainha da Amazônia',   // 16/12: mesa nova
   boteco: 'De ferro, descascada e cheia de história',   // 23/12: os tampos
-  plastico: 'A amarela da calçada, na sombra da mangueira',
+  plastico: 'A branca da calçada, na sombra da mangueira',
   mesadebar: 'Luz baixa e a última partida da noite',
   muiracatiara: 'A madeira rajada da Amazônia',
   jiujitsu: 'Da beira do Rio Negro para o mundo',   // 25/12
@@ -14925,7 +14934,7 @@ function imgHistoria(m) {
 }
 // 25/12 (dono: "queria que tivesse um lugar melhor onde pudesse ver a história de cada mesa"): antes, Mais › Histórias das mesas abria uma
 // história só, e para achar outra era Próxima, Próxima… Agora é uma página com todas, por assunto
-const HS_MINI = {"natal":"h-natal-b9790d3a.webp","reveillon":"h-reveillon-8c1863fc.webp","manaos":"h-manaos-54fd826a.webp","boteco":"h-boteco-e70a768c.webp","plastico":"h-plastico-c7d10df5.webp","mesadebar":"h-mesadebar-ae7ff33d.webp","muiracatiara":"h-muiracatiara-149993c0.webp","jiujitsu":"h-jiujitsu-3e37c213.webp","calcadabairro":"h-calcadabairro-fe1ea276.webp","preguica":"h-preguica-76100049.webp","amazonas":"h-amazonas-23b4df2a.webp","encontro":"h-encontro-77e207dd.webp","feltro":"h-feltro-f71320fa.webp","pontanegra":"h-pontanegra-cf0b6c8e.webp","acai":"h-acai-c48a7690.webp","ponte":"h-ponte-5d5ff004.webp","rionegro":"h-rionegro-c5dd1c12.webp","tucuma":"h-tucuma-a3c2115a.webp","guarana":"h-guarana-03e311b3.webp","flutuantes":"h-flutuantes-1ea6ea89.webp","justica":"h-justica-64974319.webp","pupunha":"h-pupunha-13ae66f5.webp","cachoeira":"h-cachoeira-56655121.webp","catedral":"h-catedral-a9d425d8.webp","tacaca":"h-tacaca-c5ff6e86.webp","sauim":"h-sauim-b5e93429.webp","cuias":"h-cuias-4a63d5a6.webp","alfandega":"h-alfandega-2f9b0474.webp","palco":"h-palco-782b7d72.webp","sumauma":"h-sumauma-11738541.webp","palafitas":"h-palafitas-a7b3ca0a.webp","anavilhanas":"h-anavilhanas-bc7e7300.webp","aruma":"h-aruma-7ff871cc.webp","arena":"h-arena-26882e17.webp","mercado":"h-mercado-c3a3e8c8.webp","vitoria":"h-vitoria-683d04ca.webp","calcadao":"h-calcadao-7dbaa887.webp","centro":"h-centro-5f2d71b2.webp","relogio":"h-relogio-61217072.webp","teatro":"h-teatro-fbe7ec92.webp","palacio":"h-palacio-c7a8efaf.webp","chamine":"h-chamine-e2540632.webp","arara":"h-arara-3fc8a9e9.webp","boto":"h-boto-ba4ea49e.webp","beiradao":"h-beiradao-cca2d218.webp","barco":"h-barco-2dbc733a.webp","skylinenoite":"h-skylinenoite-e99fcaa6.webp","metropole":"h-metropole-fceca472.webp","palacete":"h-palacete-991a016b.webp","onca":"h-onca-fcf44bda.webp","pirarucu":"h-pirarucu-f16f0db2.webp","tucunare":"h-tucunare-da353225.webp","tambaqui":"h-tambaqui-cc231f38.webp","pordosol":"h-pordosol-edb2667e.webp","araraazul":"h-araraazul-4f3a1a3d.webp","tucano":"h-tucano-ac514abe.webp","peixeboi":"h-peixeboi-52685b54.webp","igreja":"h-igreja-47f71eb9.webp"};
+const HS_MINI = {"natal":"h-natal-b9790d3a.webp","reveillon":"h-reveillon-8c1863fc.webp","manaos":"h-manaos-54fd826a.webp","boteco":"h-boteco-e70a768c.webp","plastico":"h-plastico-e02b6761.webp","mesadebar":"h-mesadebar-ae7ff33d.webp","muiracatiara":"h-muiracatiara-149993c0.webp","jiujitsu":"h-jiujitsu-3e37c213.webp","calcadabairro":"h-calcadabairro-fe1ea276.webp","preguica":"h-preguica-76100049.webp","amazonas":"h-amazonas-23b4df2a.webp","encontro":"h-encontro-77e207dd.webp","feltro":"h-feltro-f71320fa.webp","pontanegra":"h-pontanegra-cf0b6c8e.webp","acai":"h-acai-c48a7690.webp","ponte":"h-ponte-5d5ff004.webp","rionegro":"h-rionegro-c5dd1c12.webp","tucuma":"h-tucuma-a3c2115a.webp","guarana":"h-guarana-03e311b3.webp","flutuantes":"h-flutuantes-1ea6ea89.webp","justica":"h-justica-64974319.webp","pupunha":"h-pupunha-13ae66f5.webp","cachoeira":"h-cachoeira-56655121.webp","catedral":"h-catedral-a9d425d8.webp","tacaca":"h-tacaca-c5ff6e86.webp","sauim":"h-sauim-b5e93429.webp","cuias":"h-cuias-4a63d5a6.webp","alfandega":"h-alfandega-2f9b0474.webp","palco":"h-palco-782b7d72.webp","sumauma":"h-sumauma-11738541.webp","palafitas":"h-palafitas-a7b3ca0a.webp","anavilhanas":"h-anavilhanas-bc7e7300.webp","aruma":"h-aruma-7ff871cc.webp","arena":"h-arena-26882e17.webp","mercado":"h-mercado-c3a3e8c8.webp","vitoria":"h-vitoria-683d04ca.webp","calcadao":"h-calcadao-7dbaa887.webp","centro":"h-centro-5f2d71b2.webp","relogio":"h-relogio-61217072.webp","teatro":"h-teatro-fbe7ec92.webp","palacio":"h-palacio-c7a8efaf.webp","chamine":"h-chamine-e2540632.webp","arara":"h-arara-3fc8a9e9.webp","boto":"h-boto-ba4ea49e.webp","beiradao":"h-beiradao-cca2d218.webp","barco":"h-barco-2dbc733a.webp","skylinenoite":"h-skylinenoite-e99fcaa6.webp","metropole":"h-metropole-fceca472.webp","palacete":"h-palacete-991a016b.webp","onca":"h-onca-fcf44bda.webp","pirarucu":"h-pirarucu-f16f0db2.webp","tucunare":"h-tucunare-da353225.webp","tambaqui":"h-tambaqui-cc231f38.webp","pordosol":"h-pordosol-edb2667e.webp","araraazul":"h-araraazul-4f3a1a3d.webp","tucano":"h-tucano-ac514abe.webp","peixeboi":"h-peixeboi-52685b54.webp","igreja":"h-igreja-47f71eb9.webp"};
 const HS_GRUPOS = [
   { id: 'lugares', t: 'Lugares e monumentos', c: 'Lugares', k: ['Lugar de Manaus', 'Monumento de Manaus'] },
   { id: 'bichos', t: 'Bichos e peixes', c: 'Bichos', k: ['Bicho da Amazônia', 'Bicho do Brasil', 'Peixe da Amazônia'] },
@@ -23550,7 +23559,7 @@ try { if ('ResizeObserver' in window && $('#boardWrap')) new ResizeObserver(en =
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && screen === 'game' && G) requestAnimationFrame(() => { try { renderBoard(); } catch (e) {} }); });
 
 // ---- Começo ----
-const APP_BUILD = '3.64.35-8d119ff2';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
+const APP_BUILD = '3.64.36-0fb9253f';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') saveGame(); });
 window.addEventListener('pagehide', saveGame);
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
