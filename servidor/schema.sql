@@ -484,3 +484,5 @@ INSERT OR IGNORE INTO rede_dia (dia, tipo, n) SELECT '2026-12-23', 'amizade', CO
 INSERT OR IGNORE INTO rede_dia (dia, tipo, n) SELECT '2026-12-23', 'chamado', COUNT(*) FROM rede_chamados WHERE tipo = 'mesa';
 INSERT OR IGNORE INTO rede_dia (dia, tipo, n) SELECT '2026-12-23', 'entrou', COUNT(*) FROM rede_chamados WHERE tipo = 'mesa' AND estado = 'aceito';
 INSERT OR IGNORE INTO rede_dia (dia, tipo, n) SELECT '2026-12-23', 'recado', COUNT(*) FROM rede_chamados WHERE tipo = 'recado';
+-- 25/12: falhas do servidor por hora (de Manaus) e pedido, só o caminho e a mensagem do erro; 30 dias (falhas.js)
+CREATE TABLE IF NOT EXISTS falhas (hora TEXT NOT NULL, rota TEXT NOT NULL, n INTEGER NOT NULL DEFAULT 0, erro TEXT, PRIMARY KEY (hora, rota));

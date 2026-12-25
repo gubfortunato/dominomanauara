@@ -6,6 +6,7 @@ import { pagar, pedido, plano, trazerPlano, irmaoVer, irmaoTrazer, webhook, dono
 import { natal, avisosNatal, publicoNatal, donoNatal, donoNatalPausar, PRESENTE_SQL } from './natal.js';   // 21/12: presente de fim de ano
 import { atuais, imagem, contar, donoLista, donoImagem, donoSalvar, donoApagar } from './patrocinadores.js';
 import { avisarDono } from './pessoa.js';
+import { anotarFalha, limparFalhas } from './falhas.js';   // 25/12
 import * as fotos from './fotos.js';
 import * as turmas from './turmas.js';
 import * as offline from './offline.js';
@@ -268,6 +269,7 @@ async function mesaRapida(req, env, origin) {
     if (await limiteDoIrmao(env, tr, b && b.id, b && b.nome)) return json({ erro: 'limite-rapida', limite: lr }, 403, origin);   // 10/11 (desligado): outro aparelho com o mesmo apelido
   } else if (b && b.id) await aparelhoDesde(env, b.id);
   let evita = []; try { evita = await naoJuntos(env, [b.id, duplaCom]); } catch (e) {}   // 24/12 (dono): quem bloqueou (ou foi bloqueado) não cai na mesma mesa; se a lista falhar, a mesa sai assim mesmo
+  if (/^teste-publicacao-/.test(String(b.id || ''))) return json({ ok: true, teste: true }, 200, origin);   // 25/12: o teste da publicação passa por tudo e para aqui (não senta em mesa de ninguém)
   const res = await env.MESA.get(env.MESA.idFromName('fila')).fetch('https://mesa/fila', { method: 'POST',
     body: JSON.stringify({ evita: evita.length ? evita : undefined, id: b.id, nome: b.nome, av: b.av, bairro: b.bairro, nv: b.nv, agora: b && b.agora ? 1 : undefined, nova: b && b.nova ? 1 : undefined,
       duplaCom: duplaCom || undefined, duplaPess: duplaPess || undefined, dupla: /^\d{5}$/.test(String((b && b.dupla) || '')) ? String(b.dupla) : undefined }) });   // 25/11: jogar agora; 01/12: mesa nova; 08/12: dupla
@@ -974,6 +976,7 @@ export default {
     } catch (e) {
       // Registro do erro (só o caminho e a mensagem, sem dados de jogador) para enxergar a causa nos logs.
       try { console.error('falha', url.pathname, (e && e.name) || '', String((e && e.message) || e).slice(0, 300)); } catch (x) {}
+      try { ctx.waitUntil(anotarFalha(env, url.pathname, (e && e.message) || e).catch(() => {})); } catch (x) {}   // 25/12: repetiu, avisa o dono
       return json({ erro: 'servidor' }, 500, origin);
     }
   },
@@ -992,6 +995,7 @@ export default {
       ctx.waitUntil(rotinaEventos(env)); return; }
     ctx.waitUntil(rotinaEventos(env));   // 10/11: Copa (apuração e avisos), Sexta da Calçada e tempo de casa
     ctx.waitUntil(rede.limparRede(env).catch(() => {}));   // 23/12
+    ctx.waitUntil(limparFalhas(env));   // 25/12
     ctx.waitUntil(limparNumeros(env));   // 03/11: acessos por hora guardados por 60 dias
     if (hora === 13) ctx.waitUntil(relatorioDiario(env).catch(() => {}));   // 13/11: 9h em Manaus: o relatório de ontem no celular do dono
     ctx.waitUntil(alertas(env).catch(() => {}));   // 13/11: pagamentos parados ou movimento baixo

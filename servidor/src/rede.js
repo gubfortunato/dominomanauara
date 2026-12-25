@@ -253,7 +253,7 @@ export async function responder(req, env, origin, h) {
   const b = await corpo(req), nao = b ? await porta(env, b.aparelho, b.menor) : ['formato', 400];
   if (nao) return h.json({ erro: nao[0] }, nao[1], origin);
   const de = await acharPorK(env, b.k), p = de && await um(env, 'SELECT estado FROM rede_pedidos WHERE de = ? AND para = ?', de, b.aparelho);
-  if (!p) return h.json({ erro: 'nao-achei' }, 404, origin);
+  if (!p) return b.aceitar && de && await saoAmigos(env, de, b.aparelho) ? h.json({ ok: true, amigo: true, ja: true }, 200, origin) : h.json({ erro: 'nao-achei' }, 404, origin);   // 25/12
   if (!b.aceitar) { await env.DB.prepare("UPDATE rede_pedidos SET estado = 'nao', em = ? WHERE de = ? AND para = ?").bind(Date.now(), de, b.aparelho).run(); await contar(env, 'nao'); return h.json({ ok: true, amigo: false }, 200, origin); }
   if (await bloqueado(env, de) || await barrados(env, de, b.aparelho)) return h.json({ erro: 'nao-achei' }, 404, origin);
   await virarAmigos(env, b.aparelho, de);

@@ -6910,6 +6910,7 @@ const TURMA = 'a turma do bairro';
 // ---- Versões ----
 // A cada publicação: acrescente a nova versão no topo. O build usa este número e o celular de todo mundo se atualiza sozinho.
 const NOVIDADES = [
+  { v: '3.64.27', data: '25/12/2026', itens: ['Correções no servidor e na lista de amigos.'] },
   { v: '3.64.26', data: '24/12/2026', itens: ['Início: Agora na calçada mostra quantas pessoas estão online e todas as mesas jogando, online e offline.'] },
   { v: '3.64.25', data: '24/12/2026', itens: ['Calçada: quem está jogando offline agora também aparece, depois das mesas online, com a mesa e o placar.', 'Início: Agora na calçada conta quem joga online e offline.'] },
   { v: '3.64.24', data: '24/12/2026', itens: ['Fim da partida: o botão Próxima partida (ou Revanche) fica sempre à vista, sem precisar rolar a tela.', 'Início: Agora na calçada mostra quem está jogando.', 'Sócio da Calçada: a opção de pagar no Pix está mais fácil de achar.'] },
@@ -19144,6 +19145,16 @@ function toqueOuClique(el, fn) {
 function vozSessao(tipo) { try { if (navigator.audioSession) navigator.audioSession.type = tipo; } catch (e) {} }
 function vozSessaoNormal() { vozSessao(typeof SOM !== 'undefined' && SOM && SOM.ctx ? 'ambient' : 'auto'); }
 // registro do que acontece no áudio, para achar problema de celular (só o passo, o erro, a versão e o tipo de celular)
+// 25/12 (auditoria): erro de tela no aparelho do jogador vai para o registro do servidor (só a mensagem, a versão e o tipo de aparelho; no máximo 3 por abertura)
+(function () {
+  let n = 0; const ja = new Set(), manda = tx => {
+    const e = String(tx || '').slice(0, 200); if (n >= 3 || !e || ja.has(e) || /^Script error|ResizeObserver|Load failed|Failed to fetch|NetworkError|AbortError/i.test(e)) return;
+    n++; ja.add(e);
+    try { if (CONFIG.api && navigator.onLine !== false) fetch(CONFIG.api + '/cliente/log', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ onde: 'erro-tela:' + (typeof screen === 'string' ? screen : ''), erro: e, v: typeof APP_VERSION !== 'undefined' ? APP_VERSION : '' }), keepalive: true }).catch(() => {}); } catch (x) {}
+  };
+  addEventListener('error', ev => { if (ev && ev.message) manda(`${ev.message} (${ev.lineno || 0}:${ev.colno || 0})`); });
+  addEventListener('unhandledrejection', ev => { const r = ev && ev.reason; manda('promessa: ' + ((r && r.message) || r || '')); });
+})();
 function vozLog(passo, erro) {
   try { if (CONFIG.api) fetch(CONFIG.api + '/cliente/log', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ onde: 'voz-' + passo, erro: String(erro || '').slice(0, 200), v: typeof APP_VERSION !== 'undefined' ? APP_VERSION : '' }), keepalive: true }).catch(() => {}); } catch (e) {}
 }
@@ -21815,7 +21826,7 @@ document.addEventListener('click', async e => {
     if (d.entrar) { const c = RD.dados.chamados.find(x => String(x.id) === d.entrar); b.disabled = false; if (c) rdEntrar(c); return; }
     if (d.addamigo) j = await rdPost('/rede/pedir', { k: d.addamigo }); else j = await rdPost('/rede/responder', { k: d.sim || d.nao, aceitar: !!d.sim });
   } catch (x) {}
-  if (!j || !j.ok) { b.disabled = false; b.textContent = antes; rdErro(j); return; }
+  if (!j || !j.ok) { b.disabled = false; b.textContent = antes; rdErro(j); if (j && j.erro === 'nao-achei' && (d.sim || d.nao)) rdBuscar(true); return; }   // 25/12: o pedido não existe mais: atualiza a lista
   if (d.addamigo) {
     track(j.amigo ? 'rede-amigo' : 'rede-pedir'); b.textContent = j.amigo ? 'Amigos' : 'Enviado';
     if (j.amigo) toast(`${acha(d.addamigo).nome || d.n || 'Vocês'} agora é da sua lista de amigos.`);
@@ -23391,7 +23402,7 @@ try { if ('ResizeObserver' in window && $('#boardWrap')) new ResizeObserver(en =
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && screen === 'game' && G) requestAnimationFrame(() => { try { renderBoard(); } catch (e) {} }); });
 
 // ---- Começo ----
-const APP_BUILD = '3.64.26-96f49994';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
+const APP_BUILD = '3.64.27-5838f12a';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') saveGame(); });
 window.addEventListener('pagehide', saveGame);
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {

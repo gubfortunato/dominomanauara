@@ -91,7 +91,7 @@ jobs:
           # espera a versão nova chegar (a saúde passa a dizer "mesa")
           for i in $(seq 1 18); do s=$(curl -s "$url/saude"); echo "$s" | grep -q "\"versao\":\"${GITHUB_SHA::7}\"" && break; sleep 5; done
           log "saúde: $s"
-          log "mesa online: $(node teste_publicado.mjs "$url" 2>&1 | tail -1)"
+          mr=$(node teste_publicado.mjs "$url" 2>&1 | tail -1); log "mesa online: $mr"
           log "ia das fotos: $(curl -s "$url/saude/ia")"
           log "voz do papo: $(curl -s "$url/saude/voz")"   # 10/11: a transcrição aceita os áudios do iPhone (mp4) e do Android (webm)?
           for i in 1 2 3 4 5 6; do k=$(curl -s "$url/avisos/chave" | jq -c '{chave_publica: (.chave != null)}'); echo "$k" | grep -q true && break; sleep 10; done
@@ -137,6 +137,8 @@ jobs:
             log "asaas: falta o segredo ASAAS_API_KEY no GitHub (pagamentos desligados)"
           fi
           log "url: $url"
+          # 25/12: a mesa rápida falhou depois de publicar: a publicação aparece como falha
+          echo "$mr" | grep -q "mesa rápida ok" || { log "ERRO: a mesa rápida não respondeu"; exit 1; }
       - name: Guardar o resultado
         if: always()
         shell: bash

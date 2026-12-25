@@ -6,10 +6,13 @@ const id = 'teste-publicacao-' + Date.now().toString(36);
 const H = { 'content-type': 'application/json', origin: 'https://dominomanauara.com.br' };
 await fetch(url + '/presenca', { method: 'POST', headers: H, body: JSON.stringify({ aparelho: id, nome: 'Teste', av: 'a1', tela: 'home' }) }).catch(() => {});
 const saiu = () => fetch(url + '/presenca', { method: 'POST', headers: H, body: JSON.stringify({ aparelho: id, saiu: true }) }).catch(() => {});
+// 25/12: o pedido da mesa rápida (em 24/12 ele falhou por 10 horas e a publicação não percebeu)
+const rr = await fetch(url + '/mesa/rapida', { method: 'POST', headers: H, body: JSON.stringify({ id, nome: 'Teste', av: 'a1', nv: 1, agora: 1 }) }).catch(() => null);
+const jr = rr ? await rr.json().catch(() => ({})) : {}; const rapida = rr && rr.status === 200 && jr.teste ? 'mesa rápida ok' : 'MESA RAPIDA FALHOU ' + (rr && rr.status) + ' ' + JSON.stringify(jr);
 const r = await fetch(url + '/mesa/nova', { method: 'POST', headers: { 'content-type': 'application/json', origin: 'https://dominomanauara.com.br' },
   body: JSON.stringify({ id, nome: 'Teste', av: 'a1' }) });
 const j = await r.json().catch(() => ({}));
-if (r.status !== 201) { console.log('criar mesa: código ' + r.status + ' ' + JSON.stringify(j)); await saiu(); process.exit(0); }
+if (r.status !== 201) { console.log(rapida + ' | criar mesa: código ' + r.status + ' ' + JSON.stringify(j)); await saiu(); process.exit(0); }
 const resumo = await new Promise(res => {
   const ws = new WebSocket(url.replace(/^http/, 'ws') + '/mesa/' + j.codigo + '/ws', { headers: { origin: H.origin } });   // 3.41: a mesa só aceita a conexão vinda do app
   const t = setTimeout(() => res('sem resposta em 10 s'), 10000);
@@ -22,6 +25,6 @@ const resumo = await new Promise(res => {
   };
   ws.onerror = () => { clearTimeout(t); res('erro no WebSocket'); };
 });
-console.log(`mesa ${j.codigo}: ${resumo}`);
+console.log(`${rapida} | mesa ${j.codigo}: ${resumo}`);
 await saiu();
 setTimeout(() => process.exit(0), 600);

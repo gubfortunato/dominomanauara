@@ -863,6 +863,7 @@ export class Mesa {
       }
     }
     try { await apelidoNaTurma(this.env, quem.id, quem.nome); } catch (e) {}
+    if (this.m !== m) return this.recusar(ws, 'nao-existe');   // 25/12: a mesa acabou enquanto a gente conferia
     let p = m.cad.findIndex(c => c && c.id === quem.id), espera = false;   // 25/11: espera = chegou no meio da mão
     if (m.quinta && p < 0) return this.recusar(ws, 'cheia');   // 08/12: na mesa da Quinta só sentam as duplas que a fila chamou
     const f = (m.fila || []).findIndex(c => c.id === quem.id);
@@ -1300,7 +1301,7 @@ export class Mesa {
   }
   // a outra mesa em que a pessoa está sentada e conectada (pergunta à fila e confirma com a própria mesa); erro: deixa entrar
   async liberarEm(codigo, quem) { await liberarEm(this.env, codigo, quem.id, quem.pe); }
-  async outraMesa(quem) { return outraMesaDe(this.env, quem.id, quem.pe, this.m.codigo); }
+  async outraMesa(quem) { return outraMesaDe(this.env, quem.id, quem.pe, this.m ? this.m.codigo : ''); }   // 25/12: a mesa pode ter acabado
   recusar(ws, cod, extra) { this.enviar(ws, Object.assign({ t: 'erro', cod }, extra || {})); try { ws.close(4000, cod); } catch (e) {} }   // 12/11: extra (pessoa: o limite é por pessoa)
   nomeUnico(nome, p) {
     const usados = this.m.cad.filter((c, k) => c && k !== p).concat(this.m.fila || []).map(c => c.nome.toLowerCase());
