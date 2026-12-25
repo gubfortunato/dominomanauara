@@ -40,18 +40,19 @@ def tel(nome, filtros, grupos, dias=7, lim=200, ini=None, fim=None):
     time.sleep(1)
 F = lambda k, o, v, t='number': {'key': k, 'operation': o, 'type': t, 'value': v}
 ST = '$workers.event.response.status'; TG = '$metadata.trigger'
-H = 3600000; d24 = 1798084800000
-for h in (0, 6, 11, 12, 13, 15, 17, 19, 21, 22, 23): tel('rapida %02dh' % h, [F(TG, 'eq', 'POST /mesa/rapida', 'string')], [(ST, 'number')], ini=d24 + h * H, fim=d24 + (h + 1) * H, lim=10)
-for dia, a in (('25/12', d24 + 86400000), ('24/12', d24), ('23/12', d24 - 86400000), ('22/12', d24 - 2 * 86400000)): tel('4xx ' + dia, [F(ST, 'gte', 400), F(ST, 'lt', 500)], [TG, (ST, 'number')], ini=a, fim=min(ag, a + 86400000), lim=100)
-tel('volume 24/12', [F(ST, 'lt', 400)], [TG], ini=d24, fim=d24 + 86400000, lim=100)
-tel('nulo codigo', [F('$metadata.message', 'includes', "reading 'codigo'", 'string')], ['$workers.eventType', '$workers.entrypoint', '$metadata.trigger'], lim=20)
-r = cf('/accounts/%s/workers/observability/telemetry/query' % ACC, {'queryId': 'aud', 'view': 'events', 'limit': 5, 'timeframe': {'from': ag - 7 * 86400000, 'to': ag}, 'parameters': {'datasets': ['cloudflare-workers'], 'filters': [F('$metadata.message', 'includes', "reading 'codigo'", 'string')]}})
+H = 3600000; d24 = 1798084800000; UA = '$workers.event.request.headers.user-agent'
+for nome, a in (('24', d24), ('23', d24 - 86400000), ('22', d24 - 2 * 86400000), ('21', d24 - 3 * 86400000)): tel('volume quarta ' + nome, [F(TG, 'in', 'GET /quarta/placar,GET /vivo/mesas,POST /presenca,GET /segunda/placar,GET /sexta/placar', 'string')], [TG], ini=a, fim=a + 86400000, lim=20)
+for h in (1, 4, 8, 12, 16, 20, 23): tel('quarta por hora %02dh' % h, [F(TG, 'eq', 'GET /quarta/placar', 'string')], ['$workers.event.request.headers.user-agent'], ini=d24 + h * H, fim=d24 + (h + 1) * H, lim=12)
+tel('quarta por cidade 24', [F(TG, 'eq', 'GET /quarta/placar', 'string')], ['$workers.event.request.cf.city', '$workers.event.request.headers.user-agent'], ini=d24, fim=d24 + 86400000, lim=20)
+r = cf('/accounts/%s/workers/observability/telemetry/query' % ACC, {'queryId': 'aud', 'view': 'events', 'limit': 1, 'timeframe': {'from': d24 + 20 * H, 'to': d24 + 21 * H}, 'parameters': {'datasets': ['cloudflare-workers'], 'filters': [F(TG, 'eq', 'GET /quarta/placar', 'string')]}})
 try:
-    for e in (r['result']['events'] or {}).get('events', [])[:4]:
-        add('evento nulo', [json.dumps({'t': e.get('timestamp'), 'src': str(e.get('source'))[:900], 'wt': (e.get('$workers') or {}).get('eventType'), 'oc': (e.get('$workers') or {}).get('outcome')}, ensure_ascii=False)])
-except Exception as x: add('evento nulo', [repr(x), str(r)[:400]])
-tel('avisos no log 3d', [F('$metadata.level', 'in', 'warn,error', 'string')], ['$metadata.message'], dias=3, lim=60)
-tel('logs por mensagem 3d', [F('$metadata.type', 'eq', 'cf-worker', 'string')], ['$metadata.messageTemplate'], dias=2, lim=60)
-tel('crons', [F('$workers.eventType', 'eq', 'cron', 'string')], ['$workers.outcome', '$metadata.trigger'], dias=3, lim=40)
+    e = r['result']['events']['events'][0]; add('campos', [json.dumps(sorted((e.get('$workers') or {}).get('event', {}).get('request', {}).keys())), json.dumps(sorted(((e.get('$workers') or {}).get('event', {}).get('request', {}).get('headers') or {}).keys())), json.dumps(sorted(((e.get('$workers') or {}).get('event', {}).get('request', {}).get('cf') or {}).keys())), json.dumps({k: v for k, v in (e.get('$metadata') or {}).items() if k in ('type', 'level', 'trigger', 'origin', 'service')})])
+except Exception as x: add('campos', [repr(x), str(r)[:600]])
+tel('log dos aparelhos 3d', [F('$metadata.message', 'includes', 'cliente:', 'string')], ['$metadata.message'], dias=3, lim=80)
+tel('ua dos 500 da rapida', [F(TG, 'eq', 'POST /mesa/rapida', 'string'), F(ST, 'eq', 500)], ['$workers.event.request.headers.user-agent'], dias=2, lim=200)
+tel('origem dos 403 da rapida 24', [F(TG, 'eq', 'POST /mesa/rapida', 'string'), F(ST, 'eq', 403)], ['$workers.event.request.headers.origin'], dias=2, lim=20)
+tel('404 responder', [F(TG, 'eq', 'POST /rede/responder', 'string')], [(ST, 'number'), '$workers.event.request.headers.user-agent'], dias=3, lim=60)
+tel('progresso 429', [F(TG, 'eq', 'POST /progresso', 'string'), F(ST, 'eq', 429)], ['$workers.event.request.headers.user-agent'], dias=4, lim=30)
+tel('tempo longo', [F('$workers.wallTimeMs', 'gt', 5000)], [TG, '$workers.eventType'], dias=2, lim=40)
 
 open(OUT, 'a', encoding='utf-8').write('\n'.join(L) + '\n')
