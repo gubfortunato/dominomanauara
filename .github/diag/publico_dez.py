@@ -52,7 +52,19 @@ def quant(nome, filtros, grupos, ini, fim, lim=60, ordena=1):
     time.sleep(1)
 EV = F('$workers.eventType', 'eq', 'fetch', 'string'); EN = F('$metadata.type', 'eq', 'cf-worker-event', 'string')
 quant('tempo por pedido 24/12', [EV, EN, F(TG, 'in', 'GET /ranking,GET /rede/jogou,GET /turma,GET /campeoes,POST /offline,POST /natal,GET /plano,POST /mesa/rapida,POST /mesa/nova,POST /presenca,GET /vivo/mesas,GET /rede,POST /rede/pedir,GET /vivo/hoje,POST /pagar,GET /precos,POST /progresso,GET /saude,GET /quarta/placar,GET /ranking/campeao,GET /caixa,GET /foto/status,GET /suporte', 'string')], [TG], d24, d24 + DD, 60)
-for dia in range(-5, 1): quant('ranking e jogou dia %d' % (24 + dia), [EV, EN, F(TG, 'in', 'GET /ranking,GET /rede/jogou,GET /turma,GET /plano,POST /mesa/rapida', 'string')], [TG], d24 + dia * DD, d24 + (dia + 1) * DD, 20)
-for h in (3, 9, 13, 17, 19, 21, 23): quant('por hora %02dh' % h, [EV, EN, F(TG, 'in', 'GET /ranking,GET /rede/jogou,GET /turma,GET /plano,POST /presenca', 'string')], [TG], d24 + h * H, d24 + (h + 1) * H, 20)
+CL = '$workers.event.request.cf.colo'
+tel('onde o servidor roda 24/12', [EV, EN, F(TG, 'eq', 'GET /plano', 'string')], [CL, '$workers.event.request.cf.city'], ini=d24, fim=d24 + DD, lim=25)
+tel('colo geral', [EV, EN, F(TG, 'eq', 'POST /presenca', 'string')], [CL], ini=d24, fim=d24 + DD, lim=25)
+quant('plano por colo', [EV, EN, F(TG, 'eq', 'GET /plano', 'string')], [CL], d24, d24 + DD, 12)
+quant('hoje por colo', [EV, EN, F(TG, 'eq', 'GET /vivo/hoje', 'string')], [CL], d24, d24 + DD, 12)
+quant('mesas (DO) por tipo', [F('$workers.entrypoint', 'eq', 'Mesa', 'string'), EN], [TG], d24, d24 + DD, 25)
+quant('mesas ws', [F('$workers.eventType', 'eq', 'hibernatableWebSocket', 'string'), EN], ['$workers.eventType'], d24, d24 + DD, 5)
+r = cf('/accounts/%s/d1/database' % ACC); add('bancos', [json.dumps({k: v for k, v in x.items() if k not in ('uuid', 'name')}) for x in r.get('result') or []] or [str(r)[:300]])
+for x in r.get('result') or []:
+    if x.get('name') == 'dominomanauara':
+        y = cf('/accounts/%s/d1/database/%s' % (ACC, x['uuid'])); add('banco', [json.dumps({k: v for k, v in (y.get('result') or {}).items() if k not in ('uuid', 'name')})])
+        for sql in ('SELECT 1 AS um', 'SELECT COUNT(*) AS n FROM jogadores'):
+            y = cf('/accounts/%s/d1/database/%s/query' % (ACC, x['uuid']), {'sql': sql}); add('meta', [json.dumps(((y.get('result') or [{}])[0]).get('meta'))])
+y = cf('/accounts/%s/workers/scripts/api/settings' % ACC); add('config', [json.dumps({k: v for k, v in (y.get('result') or {}).items() if k in ('placement', 'usage_model', 'compatibility_date', 'observability', 'limits', 'placement_mode')})] if y.get('result') else [str(y)[:300]])
 
 open(OUT, 'a', encoding='utf-8').write('\n'.join(L) + '\n')
