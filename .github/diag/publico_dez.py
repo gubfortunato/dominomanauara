@@ -57,7 +57,8 @@ EV = F('$workers.eventType', 'eq', 'fetch', 'string'); EN = F('$metadata.type', 
 C0 = 1798178260000   # 25/12 1h57m40 em Manaus: 3.64.28 no ar
 ENT = '$workers.entrypoint'; CL = '$workers.event.request.cf.colo'
 tel('por entrada', [EN, EV], [ENT, (ST, 'number')], ini=C0, fim=ag, lim=20)
-quant('na borda', [EV, EN, F(ENT, 'eq', 'default', 'string')], [TG], C0, ag, 45)
+quant('na borda', [EV, EN], [ENT, TG], C0, ag, 90)
+quant('antes (24/12)', [EV, EN, F(TG, 'in', 'GET /plano,GET /ranking,GET /turma,GET /campeoes,GET /rede,GET /rede/jogou,POST /offline,POST /mesa/rapida,POST /mesa/nova,GET /uso,GET /plano/irmao,GET /ranking/campeao', 'string')], [TG], d24, d24 + DD, 30)
 quant('perto', [EV, EN, F(ENT, 'eq', 'Perto', 'string')], [TG], C0, ag, 45)
 tel('erros', [F('$metadata.level', 'eq', 'error', 'string')], ['$metadata.message'], ini=C0, fim=ag, lim=20)
 z('falhas', "SELECT hora, rota, n, erro FROM falhas LIMIT 20")
