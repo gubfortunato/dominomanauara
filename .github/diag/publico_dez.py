@@ -21,11 +21,16 @@ INI = 1797393600000   # 16/12/2026 0h em Manaus
 D = "date((j.primeiro - 14400000) / 1000, 'unixepoch')"
 JN = f"j.primeiro >= {INI} AND j.semente = 0 AND " + "j.aparelho NOT LIKE 'teste-%' AND j.aparelho NOT IN (SELECT da.aparelho FROM dono_aparelhos da)"
 JS = "EXISTS (SELECT 1 FROM planos pl WHERE pl.aparelho = j.aparelho AND pl.desde < j.primeiro - 600000)"   # sócio antigo que só trocou de aparelho
-z('contador', "SELECT * FROM vivo_dia WHERE dia >= '2026-12-18' ORDER BY dia")
-z('offline por aparelho', "SELECT dia, SUM(n) AS partidas, COUNT(*) AS aparelhos FROM offline_uso WHERE dia >= '2026-12-18' GROUP BY dia ORDER BY dia")
-z('terminadas por aparelho (as duas)', "SELECT dia, SUM(n) AS n, COUNT(*) AS aparelhos FROM partidas_dia WHERE dia >= '2026-12-18' GROUP BY dia ORDER BY dia")
-z('online por aparelho (limites)', "SELECT * FROM limites WHERE 0")
-z('colunas limites', "SELECT name FROM pragma_table_info('limites')")
-z('jogo do dia', "SELECT dia, SUM(online) AS on_, SUM(offline) AS off_, SUM(medidas) AS med FROM jogo_hora GROUP BY dia")
+import urllib.request as _u
+def _p(u):
+    r = _u.urlopen(_u.Request(u, headers={'User-Agent': 'Mozilla/5.0 (iPhone) Safari/604.1', 'Origin': 'https://dominomanauara.com.br'}), timeout=20); return r.status, r.read().decode()
+add('versao no ar', [_p('https://dominomanauara.com.br/versao.txt?x=26')[1].strip()])
+for rodada in range(3):
+    try:
+        j = json.loads(_p('https://api.gubfort.workers.dev/vivo/mesas')[1]); f = j.get('fora') or {}; ms = [v for v in (j.get('mesas') or []) if not v.get('espera')]
+        add('cartao %d' % rodada, [{'online': f.get('app'), 'mesas': len(ms) + (f.get('n') or 0), 'mesas_online': len(ms), 'mesas_offline': f.get('n'), 'vagas': sum(v.get('livres') or 0 for v in ms if v.get('publica') is not False and not v.get('fechada'))}])
+    except Exception as e: add('cartao', [{'erro': repr(e)[:200]}])
+    z('lista %d' % rodada, "SELECT COUNT(*) AS no_app_agora, SUM(tela='game' AND modo='off') AS offline, SUM(tela='game' AND modo='on') AS na_mesa_online FROM presenca WHERE visto_em > (unixepoch()*1000-120000) AND aparelho NOT LIKE 'teste-publicacao-%'")
+    time.sleep(31)
 
 open(OUT, 'a', encoding='utf-8').write('\n'.join(L) + '\n')
