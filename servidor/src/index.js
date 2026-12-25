@@ -19,6 +19,7 @@ import * as rk from './ranking.js';
 import * as campeoes from './campeoes.js';   // 24/11: Galeria dos Campeões e Hall da Fama
 import { avisosDicas } from './dicas.js';   // 25/11: a dica da semana (sexta de manhã)
 import * as rede from './rede.js';   // 23/12: amigos, cartão do jogador e chamados
+import { naoJuntos } from './rede.js';   // 24/12: pelo nome: em mesaRapida, 'rede' é a marca da rede de internet
 import * as duelos from './duelos.js';   // 25/11: Duelo entre sócios
 import { bloqueado, bloqueioPorBurla, donoJogadores, donoBloquear, donoDesbloquear, limparVistos, apelidoBarrado, donoApelido, exigeApp, appAberto, anotarRitmo, donoRobos, pegaPeloApelido, donoApelidos } from './bloqueio.js';
 import { donoPapo, donoPapoApagar } from './papo.js';
@@ -266,7 +267,7 @@ async function mesaRapida(req, env, origin) {
     if (!uso[tr] && await limiteHerdado(env, rede, tr, b && b.id, b && b.nome)) return json({ erro: 'limite-rapida', limite: lr }, 403, origin);   // 10/11: rede ou apelido
     if (await limiteDoIrmao(env, tr, b && b.id, b && b.nome)) return json({ erro: 'limite-rapida', limite: lr }, 403, origin);   // 10/11 (desligado): outro aparelho com o mesmo apelido
   } else if (b && b.id) await aparelhoDesde(env, b.id);
-  const evita = await rede.naoJuntos(env, [b.id, duplaCom]);   // 24/12 (dono): quem bloqueou (ou foi bloqueado) não cai na mesma mesa
+  let evita = []; try { evita = await naoJuntos(env, [b.id, duplaCom]); } catch (e) {}   // 24/12 (dono): quem bloqueou (ou foi bloqueado) não cai na mesma mesa; se a lista falhar, a mesa sai assim mesmo
   const res = await env.MESA.get(env.MESA.idFromName('fila')).fetch('https://mesa/fila', { method: 'POST',
     body: JSON.stringify({ evita: evita.length ? evita : undefined, id: b.id, nome: b.nome, av: b.av, bairro: b.bairro, nv: b.nv, agora: b && b.agora ? 1 : undefined, nova: b && b.nova ? 1 : undefined,
       duplaCom: duplaCom || undefined, duplaPess: duplaPess || undefined, dupla: /^\d{5}$/.test(String((b && b.dupla) || '')) ? String(b.dupla) : undefined }) });   // 25/11: jogar agora; 01/12: mesa nova; 08/12: dupla
