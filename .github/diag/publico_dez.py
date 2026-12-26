@@ -54,19 +54,18 @@ def quant(nome, filtros, grupos, ini, fim, lim=60, ordena=1):
     except Exception as e: add(nome, [repr(e)[:100], str(r)[:700]])
     time.sleep(1)
 EV = F('$workers.eventType', 'eq', 'fetch', 'string'); EN = F('$metadata.type', 'eq', 'cf-worker-event', 'string')
-C0 = 1798302794282   # depois da subida
-ENT = '$workers.entrypoint'; CL = '$workers.event.request.cf.colo'
-tel('por entrada', [EN, EV], [ENT, (ST, 'number')], ini=C0, fim=ag, lim=20)
-SN = {'key': ENT, 'operation': 'is_null', 'type': 'string'}
-quant('BORDA', [EV, EN, SN, F(TG, 'in', 'GET /plano,GET /ranking,GET /turma,GET /campeoes,GET /rede,GET /rede/jogou,POST /offline,POST /mesa/rapida,POST /mesa/nova,GET /uso,GET /ranking/campeao,POST /rede/pedir', 'string')], [TG], C0, ag, 40)
-tel('BORDA status', [EV, EN, SN], [(ST, 'number')], ini=C0, fim=ag, lim=12)
-quant('perto', [EV, EN, F(ENT, 'eq', 'Perto', 'string')], [TG], C0, ag, 45)
-tel('erros', [F('$metadata.level', 'eq', 'error', 'string')], ['$metadata.message'], ini=C0, fim=ag, lim=20)
-z('falhas', "SELECT hora, rota, n, erro FROM falhas LIMIT 20")
-for u in ('versao.txt', 'arte/m-pontedeferro-8ad8d425c3.webp', 'arte/h-pontedeferro-064020c1.webp'):
-    try: rr = _u.urlopen(_u.Request('https://dominomanauara.com.br/' + u, headers={'User-Agent': 'diag'}), timeout=30); bb = rr.read(); add('site mesa ' + u, [str(rr.status) + ' ' + str(len(bb)) + (' ' + bb.decode()[:30] if u.endswith('txt') else '')])
-    except Exception as e: add('site mesa ' + u, [repr(e)[:120]])
-for v in range(2): add('saude perto', [json.dumps(cf2('https://api.gubfort.workers.dev/saude/perto'))]); time.sleep(3)
-# rodada 1798302996.288647
-
+import hashlib, re as _re
+def baixa(u):
+    try:
+        r = _u.urlopen(_u.Request(u, headers={'User-Agent': 'Mozilla/5.0 (iPhone; CPU iPhone OS 26_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.1 Mobile/15E148 Safari/604.1'}), timeout=30); d = r.read(); return r, d
+    except _e.HTTPError as x: return x, b''
+    except Exception as x: return None, repr(x)[:120].encode()
+for h in ('https://dominomanauara.com.br', 'https://www.dominomanauara.com.br', 'http://dominomanauara.com.br', 'https://dominomanauara.com'):
+    for c in ('/favicon.ico', '/icons/fav-96.png', '/icons/fav-192.png', '/icons/icon-192-v4.png', '/icons/icon-192.png', '/apple-touch-icon.png', '/icons/apple-touch-icon-v4.png', '/favicon.png'):
+        r, d = baixa(h + c); add(h + c, [getattr(r, 'status', getattr(r, 'code', None)), len(d), hashlib.md5(d).hexdigest(), getattr(r, 'url', ''), {k: r.headers.get(k) for k in ('cache-control', 'last-modified', 'age', 'server')} if r is not None else d.decode()])
+    r, d = baixa(h + '/'); add(h + ' html', _re.findall(r'<link rel="[^"]*icon"[^>]*>', d.decode('utf-8', 'ignore'))[:6])
+r, d = baixa('https://dominomanauara.com.br/manifest.webmanifest'); add('manifesto', [d.decode()[:900]])
+for u in ('https://www.google.com/s2/favicons?domain=dominomanauara.com.br&sz=64', 'https://t1.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://dominomanauara.com.br&size=64'):
+    r, d = baixa(u); import base64; add('google ' + u[:40], [getattr(r, 'status', None), len(d), base64.b64encode(d).decode()[:14000]])
+# rodada 1798304123.109289
 open(OUT, 'a', encoding='utf-8').write('\n'.join(L) + '\n')
