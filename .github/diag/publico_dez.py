@@ -54,29 +54,19 @@ def quant(nome, filtros, grupos, ini, fim, lim=60, ordena=1):
     except Exception as e: add(nome, [repr(e)[:100], str(r)[:700]])
     time.sleep(1)
 EV = F('$workers.eventType', 'eq', 'fetch', 'string'); EN = F('$metadata.type', 'eq', 'cf-worker-event', 'string')
-# 25/12: uma conta (pedido do dono): progresso sumido (so SELECT; sem apelido, foto, perfil nem amigos). Sai criptografado
-import hashlib, unicodedata, re
-def nrm(x): return re.sub(r'[^a-z0-9]', '', unicodedata.normalize('NFD', str(x or '').lower()))
-aps = set()
-for r in q("SELECT DISTINCT t.aparelho AS a, t.nome AS n FROM jogadores_nome t JOIN planos l ON l.aparelho = t.aparelho WHERE l.ate > 1800849600000 AND l.ate < 1801100000000"):
-    if hashlib.sha256(nrm(r.get('n'))[:5].encode()).hexdigest() == '904294d8c54b1c63e40832fa1d95bcde534b310df6d42882ce4baf28f3e0184a': aps.add(r['a'])
-add('contas', [len(aps)])
-LI = ','.join("'" + x.replace("'", '') + "'" for x in aps) or "''"
-for x in q(f"SELECT dados, atualizado FROM progresso WHERE aparelho IN ({LI})"):
-    d = json.loads(x['dados'])
-    add('chaves', [k + ' ' + str(len(v)) for k, v in d.items()])
-    for k, v in d.items():
-        if k not in ('dmz-foto', 'dmz-perfil', 'dmz-amigos-conhecidos', 'dmz-cartao-medalhas'): add(k, [v[:3000]])
-    try: p = json.loads(d.get('dmz-perfil') or '{}'); add('perfil sem nome', [{k: (v if k in ('nivel', 'idade', 'av') else '...') for k, v in p.items()}])
-    except Exception as e: add('perfil sem nome', [repr(e)[:80]])
-z('nv presenca', f"SELECT nv, tela, datetime((visto_em - 14400000) / 1000, 'unixepoch') AS visto FROM presenca WHERE aparelho IN ({LI})")
-z('nv ranking', f"SELECT periodo, nv, ganhas, jogadas, datetime((atualizado - 14400000) / 1000, 'unixepoch') AS em FROM ranking WHERE aparelho IN ({LI}) ORDER BY atualizado")
-z('nv calcada', f"SELECT periodo, nv, pontos, ganhas, jogadas, jogadas_gente FROM calcada WHERE aparelho IN ({LI}) ORDER BY periodo")
-z('nv rede', f"SELECT nv, datetime((em - 14400000) / 1000, 'unixepoch') AS em FROM rede_gente WHERE aparelho IN ({LI})")
-z('msgs', f"SELECT tipo, substr(texto, 1, 200) AS texto, versao, datetime((criado_em - 14400000) / 1000, 'unixepoch') AS em FROM mensagens WHERE criado_em > 1798250000000 ORDER BY criado_em DESC LIMIT 6")
-C0 = 1798252200000   # 25/12 22h30
+C0 = 1798297080000   # depois da subida
+ENT = '$workers.entrypoint'; CL = '$workers.event.request.cf.colo'
+tel('por entrada', [EN, EV], [ENT, (ST, 'number')], ini=C0, fim=ag, lim=20)
+SN = {'key': ENT, 'operation': 'is_null', 'type': 'string'}
+quant('BORDA', [EV, EN, SN, F(TG, 'in', 'GET /plano,GET /ranking,GET /turma,GET /campeoes,GET /rede,GET /rede/jogou,POST /offline,POST /mesa/rapida,POST /mesa/nova,GET /uso,GET /ranking/campeao,POST /rede/pedir', 'string')], [TG], C0, ag, 40)
+tel('BORDA status', [EV, EN, SN], [(ST, 'number')], ini=C0, fim=ag, lim=12)
+quant('perto', [EV, EN, F(ENT, 'eq', 'Perto', 'string')], [TG], C0, ag, 45)
 tel('erros', [F('$metadata.level', 'eq', 'error', 'string')], ['$metadata.message'], ini=C0, fim=ag, lim=20)
 z('falhas', "SELECT hora, rota, n, erro FROM falhas LIMIT 20")
-# rodada 1798252373.3489535
+for u in ('versao.txt', 'arte/m-pontedeferro-8ad8d425c3.webp', 'arte/h-pontedeferro-064020c1.webp'):
+    try: rr = _u.urlopen(_u.Request('https://dominomanauara.com.br/' + u, headers={'User-Agent': 'diag'}), timeout=30); bb = rr.read(); add('site mesa ' + u, [str(rr.status) + ' ' + str(len(bb)) + (' ' + bb.decode()[:30] if u.endswith('txt') else '')])
+    except Exception as e: add('site mesa ' + u, [repr(e)[:120]])
+for v in range(2): add('saude perto', [json.dumps(cf2('https://api.gubfort.workers.dev/saude/perto'))]); time.sleep(3)
+# rodada 1798297369.5597813
 
 open(OUT, 'a', encoding='utf-8').write('\n'.join(L) + '\n')
