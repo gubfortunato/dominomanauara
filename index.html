@@ -3553,7 +3553,7 @@ body.calc-noite #calcCorpo .vivo-mesa.livre{background:linear-gradient(180deg,rg
 /* 13/11: a mesa de jogo na Sexta: fundo de noite, cantos escurecidos e o varal no alto (atrás de tudo) */
 /* 13/11 (bug do papo à noite): a cor de fundo (--bg) muda só dentro da tela do jogo; o papo e as outras folhas ficam com as cores de sempre */
 body.jogo-noite{background:radial-gradient(120% 70% at 50% 0%,#33224f 0%,#170f2a 55%,#0d0918 100%) fixed}
-body.papo-aberto .assistir-faixa{display:none}   /* 13/11: com o papo aberto, a faixa "Assistindo" não cobre o fim do papo */
+body.papo-aberto .assistir-faixa,.back:not([hidden]) ~ .assistir-faixa{display:none}   /* 13/11: com o papo aberto, a faixa "Assistindo" não cobre o fim do papo */
 body.jogo-noite #scrGame{--bg:#120c22;--bg-2:#1e1634;--fg:#f6ecdc;--muted:#c9bbdc;--line:rgba(255,214,160,.2);--nos:#e5a650;--eles:#8fbcc2;--alert:#e58a6c;--ok:#86c98f;color:var(--fg);isolation:isolate}
 body.jogo-noite:has(#scrGame > .mesa-arte[data-t="sx"]){background:#14100d}body.jogo-noite #scrGame:has(> .mesa-arte[data-t="sx"]){--bg:#14100d;--bg-2:#231b15;--muted:#cbbba4}   /* 25/12: a Sexta no escuro da rua */
 body.jogo-noite #scrGame .score .meta .pt{opacity:1}
@@ -7004,6 +7004,7 @@ const TURMA = 'a turma do bairro';
 // ---- Versões ----
 // A cada publicação: acrescente a nova versão no topo. O build usa este número e o celular de todo mundo se atualiza sozinho.
 const NOVIDADES = [
+  { v: '3.64.43', data: '26/12/2026', itens: ['As pedras dos outros jogadores caem mais rápido na mesa. A última pedra da mão continua devagar.', 'Para quem está assistindo: a barra Parar de assistir não cobre mais o último botão das janelas.', 'História da Mesa de plástico mais curta, sem a curiosidade.'] },
   { v: '3.64.42', data: '26/12/2026', itens: ['Sábado: o nome do torneio agora fica dentro do cartão, do tamanho dos cartões dos outros eventos, e o título da Calçada continua Agora na calçada.', 'As pedras do jogo agora aparecem nos botões de jogar do Intervalo da Facul, do Happy Hour e do torneio de sábado.'] },
   { v: '3.64.41', data: '25/12/2026', itens: ['Se a internet falhar bem na hora da sua jogada, o jogo percebe em poucos segundos, volta para a mesa e manda a jogada de novo sozinho.'] },
   { v: '3.64.40', data: '25/12/2026', itens: ['Se o tempo para continuar acabar na tela de pontos, ela fecha sozinha e a janela mostra o placar final, com o botão para jogar de novo.'] },
@@ -14807,8 +14808,7 @@ const HIST_MESA = {
     s: 'Uma carroça de sena batida em mesa de ferro se ouve da esquina.' },
   plastico: { k: 'Tradição de Manaus', p: [
     'A mesa de plástico é a cara da calçada: leve, fácil de carregar e de guardar. Juntou quatro, alguém aparece com ela e com as cadeiras.',
-    'O furo do meio é do guarda-sol. Em Manaus, a sombra da mangueira faz o mesmo serviço.'],
-    s: 'Nesta mesa, a primeira pedra da partida cai em cima do furo ou bem pertinho dele.' },
+    'O furo do meio é do guarda-sol. Em Manaus, a sombra da mangueira faz o mesmo serviço.'] },
   mesadebar: { k: 'Tradição de Manaus', p: [
     'Madeira escura, cantoneira de latão e a luz baixa do lustre. É a mesa da última partida da noite, quando a rua já está quieta.',
     'Na cumbuca tem castanha-da-amazônia. Ela vem da castanheira, uma das maiores árvores da floresta, que chega a 50 metros de altura.'],
@@ -23103,7 +23103,7 @@ function flyIn(pf) {
     const pos = (pf.p - base() + 4) % 4;
     const src = pos === 0 ? $('#hand') : $(`.seat[data-pos="${pos}"] .av`);
     const r = src.getBoundingClientRect();
-    sx = r.left + r.width / 2; sy = r.top + r.height / 2; s0 = .45; r0 = (Math.random() < .5 ? -1 : 1) * (20 + Math.random() * 20); dur = batidaLenta ? 1150 : 560;
+    sx = r.left + r.width / 2; sy = r.top + r.height / 2; s0 = .45; r0 = (Math.random() < .5 ? -1 : 1) * (20 + Math.random() * 20); dur = batidaLenta ? 1150 : 420;
   }
   batidaLenta = false;
   const tx = tr.left + tr.width / 2, ty = tr.top + tr.height / 2;
@@ -23612,7 +23612,7 @@ try { if ('ResizeObserver' in window && $('#boardWrap')) new ResizeObserver(en =
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && screen === 'game' && G) requestAnimationFrame(() => { try { renderBoard(); } catch (e) {} }); });
 
 // ---- Começo ----
-const APP_BUILD = '3.64.42-86e4a3d6';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
+const APP_BUILD = '3.64.43-9ca61238';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') saveGame(); });
 window.addEventListener('pagehide', saveGame);
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
@@ -24529,7 +24529,7 @@ const flyInSom = flyIn;
 flyIn = function (pf) {
   const info = SOM.pts.get(pf.key); SOM.pts.delete(pf.key);
   const minha = pf.p === seatMe, reduz = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const dur = minha && lastDrop && Date.now() - lastDrop.t < 4000 ? 260 : (batidaLenta ? 1150 : 560);
+  const dur = minha && lastDrop && Date.now() - lastDrop.t < 4000 ? 260 : (batidaLenta ? 1150 : 420);
   const pousa = () => { tocar('pedra', 0, minha ? 1.1 : 0.9); if (info && info.pts) tocar('ponto', 60, info.nosso); if (minha) haptico(info && info.pts ? [15, 50, 25] : [12]); };
   setTimeout(pousa, reduz ? 0 : dur - 10);
   return flyInSom.apply(this, arguments);
