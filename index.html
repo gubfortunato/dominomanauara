@@ -3780,7 +3780,12 @@ html.nx-so :is(#vivoPresLista,#dnNoAppLista) li:not([data-nx]){display:none}
 #sbPlacar::before{position:relative;height:auto;aspect-ratio:2.6/1;background:linear-gradient(180deg,transparent 62%,var(--bg-2)),var(--sb-img,none) var(--sb-x,50%) var(--sb-y,38%)/var(--sb-tam,cover) no-repeat;-webkit-mask-image:linear-gradient(90deg,transparent,#000 var(--sb-borda,0%),#000 calc(100% - var(--sb-borda,0%)),transparent);mask-image:linear-gradient(90deg,transparent,#000 var(--sb-borda,0%),#000 calc(100% - var(--sb-borda,0%)),transparent);-webkit-mask-size:var(--sb-mtam,100% 100%);mask-size:var(--sb-mtam,100% 100%);-webkit-mask-position:var(--sb-x,50%) 0;mask-position:var(--sb-x,50%) 0;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat}
 #sbPlacar::after{content:'';position:absolute;z-index:-1;left:0;right:0;top:0;aspect-ratio:2.6/1;border-radius:16px 16px 0 0;background:linear-gradient(180deg,transparent 62%,var(--bg-2)),var(--sb-img,none) center/cover no-repeat;filter:blur(12px) brightness(.82) saturate(1.1);clip-path:inset(0 round 16px 16px 0 0)}
 .sb-placar .sxp-n{display:grid;justify-items:end;line-height:1.15}.sb-placar .sxp-n small{font-size:12px}
-.sb-regra{margin:0;font-size:14px;line-height:1.4;color:var(--muted)}
+.sb-regra{margin:0;font-size:15px;line-height:1.4;color:var(--muted)}
+.sb-como{display:grid;grid-template-columns:1fr 1fr;gap:10px}.sb-como p{margin:0;padding:9px 10px 11px;border-radius:12px;background:rgba(238,243,255,.09);text-align:center}.sb-como b{display:block;font-family:var(--font-display);font-weight:400;font-size:min(22px,5.4vw);line-height:1.15;color:#ffd66b}.sb-como span{display:block;margin-top:2px;font-size:14px;line-height:1.25;color:var(--fg);text-wrap:balance}
+.sb-ics{display:flex;align-items:center;flex:none;margin-right:-4px}.sb-ics:empty{display:none}.sb-ics .nome-selo{margin:0 2px 0 0}
+.sb-nm{display:grid;min-width:0;line-height:1.2}.sb-nm em{font-style:normal;font-size:12px;font-weight:700;color:#ffd66b;white-space:nowrap}
+.sb-placar .sxp-pt{font-style:normal}
+@media (max-width:389px){.sb-placar .sxp-pt{display:block;height:0;overflow:hidden}.sb-nm em{white-space:normal;line-height:1.15}}
 .sb-campeao{margin:0;padding:9px 12px;border-radius:12px;background:color-mix(in srgb,#f2c14e 16%,transparent);font-size:15px;line-height:1.35}
 .sb-titulo{margin-right:2px}
 #scrRanking:not([data-seg="hoje"]) #sbPlacar{display:none}
@@ -7004,6 +7009,7 @@ const TURMA = 'a turma do bairro';
 // ---- Versões ----
 // A cada publicação: acrescente a nova versão no topo. O build usa este número e o celular de todo mundo se atualiza sozinho.
 const NOVIDADES = [
+  { v: '3.64.45', data: '26/12/2026', itens: ['Placar do torneio de sábado mais simples: dois quadros mostram quanto vale cada coisa, e quem está levando o título aparece com "Campeão até agora" embaixo do nome.', 'Placar do torneio: em celular pequeno, o nome de quem lidera não some mais.'] },
   { v: '3.64.44', data: '26/12/2026', itens: ['Assistindo uma mesa: o botão da História agora volta para a mesa. Antes, abria o menu de quem está jogando.', 'Quem para de assistir e vai para a Calçada não fica mais com a barra Assistindo por cima das abas.'] },
   { v: '3.64.43', data: '26/12/2026', itens: ['As pedras dos outros jogadores caem mais rápido na mesa. A última pedra da mão continua devagar.', 'Para quem está assistindo: a barra Parar de assistir não cobre mais o último botão das janelas.', 'História da Mesa de plástico mais curta, sem a curiosidade.'] },
   { v: '3.64.42', data: '26/12/2026', itens: ['Sábado: o nome do torneio agora fica dentro do cartão, do tamanho dos cartões dos outros eventos, e o título da Calçada continua Agora na calçada.', 'As pedras do jogo agora aparecem nos botões de jogar do Intervalo da Facul, do Happy Hour e do torneio de sábado.'] },
@@ -23625,7 +23631,7 @@ try { if ('ResizeObserver' in window && $('#boardWrap')) new ResizeObserver(en =
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && screen === 'game' && G) requestAnimationFrame(() => { try { renderBoard(); } catch (e) {} }); });
 
 // ---- Começo ----
-const APP_BUILD = '3.64.44-9afaa0d5';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
+const APP_BUILD = '3.64.45-e63441ea';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') saveGame(); });
 window.addEventListener('pagehide', saveGame);
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
@@ -25387,6 +25393,7 @@ async function sabadoPlacarBuscar() {
   try { if (screen === 'calcada') calcRankResumo(); } catch (e) {}
   return SBP.j;
 }
+const SB_VALE = { galo: ['1 ponto', 'cada galo'], carroca: ['2 pontos', 'cada batida de carroça'], maratona: ['1 ponto', 'cada partida até o fim'] };
 function sabadoPlacarDesenhar() {
   const cab = $('#rnkAncora'); if (!cab) return;
   let box = $('#sbPlacar');
@@ -25404,12 +25411,13 @@ function sabadoPlacarDesenhar() {
     const vit = n => `${n} ${n === 1 ? 'vitória' : 'vitórias'}`, pts = n => `${n} ${n === 1 ? 'ponto' : 'pontos'}`;
     const extra = q => t.id === 'galo' ? ` · ${q.galos} ${q.galos === 1 ? 'galo' : 'galos'}` : t.id === 'carroca' ? ` · ${q.carrocas} ${q.carrocas === 1 ? 'carroça' : 'carroças'}` : ` · ${q.partidas} ${q.partidas === 1 ? 'partida' : 'partidas'}`;
     const lin = (j.top || []).map((q, i) => `<li${j.eu && j.eu.pos === i + 1 ? ' class="eu"' : ''}><span class="sxp-pos">${med[i] || (i + 1) + 'º'}</span>`
-      + `<span class="sxp-nome sxp-rosto"><span class="rk-face">${rkRosto(q.av, q.nome, q.foto)}</span><b>${j.titulo === i + 1 ? '<span class="sb-titulo" title="Campeão do Sábado">🏅</span>' : ''}${q.socio ? `<span class="nome-selo rk-socio" title="Sócio da Calçada">${seloEstrela()}</span>` : ''}${esc(q.nome)}</b></span>`
-      + `<span class="sxp-n"><span><b>${q.pontos}</b> ${q.pontos === 1 ? 'ponto' : 'pontos'}</span><small>${vit(q.vitorias)}${extra(q)}</small></span></li>`).join('');
+      + `<span class="sxp-nome sxp-rosto"><span class="rk-face">${rkRosto(q.av, q.nome, q.foto)}</span><span class="sb-ics">${q.socio ? `<span class="nome-selo rk-socio" title="Sócio da Calçada">${seloEstrela()}</span>` : ''}</span><span class="sb-nm"><b>${esc(q.nome)}</b>${j.titulo === i + 1 ? `<em>${j.aoVivo ? 'Campeão até agora' : 'Campeão do Sábado'}</em>` : ''}</span></span>`
+      + `<span class="sxp-n"><span><b>${q.pontos}</b> ${q.pontos === 1 ? 'ponto' : 'pontos'}</span><small>${vit(q.vitorias)}<i class="sxp-pt"> · </i>${extra(q).slice(3)}</small></span></li>`).join('');
     const pode = typeof podeVirarSocio === 'function' && podeVirarSocio() && !temPlano();
     const lider1 = j.aoVivo && j.eu && j.eu.pos === 1 && !temPlano();
-    const htmlNovo = `<p class="sxp-tit"><b>${esc(t.nome)}</b><small>${j.aoVivo ? '<span class="vivo-ponto vivo-ponto-p" aria-hidden="true"></span>ao vivo · mesas online' : 'resultado de ' + d}</small></p>`
-      + `<p class="sb-regra">Vitória vale 3 e ${t.regra}.${j.aoVivo ? ' Vai até as 17h. O 🏅 marca o sócio que leva o título de Campeão do Sábado.' : ''}</p>`
+    const htmlNovo = `<p class="sxp-tit"><b>${esc(t.nome)}</b><small>${j.aoVivo ? '<span class="vivo-ponto vivo-ponto-p" aria-hidden="true"></span>ao vivo · acaba às 17h' : 'resultado de ' + d}</small></p>`
+      + `<div class="sb-como"><p><b>3 pontos</b><span>cada vitória</span></p><p><b>${SB_VALE[t.id][0]}</b><span>${SB_VALE[t.id][1]}</span></p></div>`   // 26/12 (dono: "Não entendi")
+      + (j.aoVivo ? '<p class="sb-regra">O 1º sócio da lista será o Campeão do Sábado.</p>' : '')
       + (j.campeao ? `<p class="sb-campeao">🏅 Campeão do Sábado: <b>${esc(j.campeao.nome)}</b>${j.campeao.eu ? ' (você!)' : ''}. O selo fica na mesa até o próximo sábado.</p>` : '')
       + (lin ? `<ol>${lin}</ol>` : `<p class="sxp-vazio">${j.aoVivo ? 'Ninguém pontuou ainda: a primeira vitória aparece aqui.' : 'Ninguém pontuou nesse sábado.'}</p>`)
       + (j.eu && j.eu.pos > (j.top || []).length ? `<p class="sxp-eu">Você: ${j.eu.pos}º · ${pts(j.eu.pontos)}</p>` : '')
