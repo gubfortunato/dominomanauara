@@ -54,20 +54,52 @@ def quant(nome, filtros, grupos, ini, fim, lim=60, ordena=1):
     except Exception as e: add(nome, [repr(e)[:100], str(r)[:700]])
     time.sleep(1)
 EV = F('$workers.eventType', 'eq', 'fetch', 'string'); EN = F('$metadata.type', 'eq', 'cf-worker-event', 'string')
-# 25/12: queixa "nao deixa jogar": a conta de quem reclamou (so SELECT; o apelido nao aparece, so o resumo). Sai criptografado
+# 25/12: uma conta (pedido do dono): plano renovado e progresso sumido (so SELECT; o apelido nao aparece, so o resumo). Sai criptografado
 import hashlib, unicodedata, re
 def nrm(x): return re.sub(r'[^a-z0-9]', '', unicodedata.normalize('NFD', str(x or '').lower()))
-aps = set()
+aps = {}
 for tb in ('jogadores_nome', 'presenca'):
-    for r in q(f"SELECT DISTINCT t.aparelho AS a, t.nome AS n FROM {tb} t JOIN planos l ON l.aparelho = t.aparelho WHERE t.nome IS NOT NULL AND l.ate > 1799900000000 AND l.ate < 1800200000000"):
-        if r.get('n') and hashlib.sha256(nrm(r['n']).encode()).hexdigest() == 'da6d9e04053aeb9db7ded5c5cf2f11a339ab0c823e845d8829fc9ea4e40ae52a': aps.add(r['a'])
-add('contas', [len(aps)])
-IN = 'aparelho IN (' + (','.join("'" + x.replace("'", '') + "'" for x in aps) or "''") + ')'
-z('plano', f"SELECT datetime((ate - 14400000) / 1000, 'unixepoch') AS ate FROM planos WHERE {IN}")
-z('ritmo dele', f"SELECT dia, jogadas, rapidas, ROUND(soma_ms * 1.0 / MAX(1, jogadas)) AS media_ms, sem_app FROM ritmo WHERE {IN} ORDER BY dia DESC LIMIT 16")
-z('presenca dele', f"SELECT tela, modo, datetime((visto_em - 14400000) / 1000, 'unixepoch') AS visto FROM presenca WHERE {IN}")
-z('partidas dele', f"SELECT dia, n FROM partidas_dia WHERE {IN} ORDER BY dia DESC LIMIT 12")
-z('horas', f"SELECT * FROM acessos_hora WHERE {IN} AND dia >= '2026-12-24' ORDER BY dia")
-# rodada 1798251850.7977002
+    for r in q(f"SELECT DISTINCT t.aparelho AS a, t.nome AS n FROM {tb} t WHERE t.nome IS NOT NULL"):
+        n = nrm(r.get('n')); 
+        if n and hashlib.sha256(n[:5].encode()).hexdigest() == '904294d8c54b1c63e40832fa1d95bcde534b310df6d42882ce4baf28f3e0184a': aps.setdefault(r['a'], set()).add('nome' if len(n) == 5 else 'comeca igual')
+def lst(d): return ','.join("'" + x.replace("'", '') + "'" for x in d) or "''"
+# o aparelho com plano ate 26/01 e pago em 23/12
+alvo = [r['aparelho'] for r in q(f"SELECT aparelho FROM planos WHERE aparelho IN ({lst(aps)}) AND ate > 1800849600000 AND ate < 1801022400000")]
+outros = [r['a'] for r in q(f"SELECT DISTINCT p2.aparelho AS a FROM pagadores g1 JOIN pedidos p1 ON p1.id = g1.pedido JOIN pagadores g2 ON g2.pessoa = g1.pessoa JOIN pedidos p2 ON p2.id = g2.pedido WHERE p1.aparelho IN ({lst(alvo)})") if r.get('a')]
+unidos = [x for r in q(f"SELECT de, para FROM codigos_unidos WHERE de IN ({lst(alvo)}) OR para IN ({lst(alvo)})") for x in (r.get('de'), r.get('para')) if x]
+ids = {}
+for x in alvo + outros + unidos + list(aps): ids.setdefault(x, 'ap%d' % (len(ids) + 1))
+add('contas', [{'id': i, 'de': ('ALVO ' if x in alvo else '') + ('mesmo pagador ' if x in outros else '') + ('unido ' if x in unidos else '') + ' '.join(aps.get(x, []))} for x, i in ids.items()])
+IN = f"aparelho IN ({lst(ids)})"
+DH = lambda c: f"datetime(({c} - 14400000) / 1000, 'unixepoch')"
+def zz(t, sql):
+    r = q(sql)
+    for x in r:
+        for k in ('aparelho', 'de', 'para'):
+            if k in x: x[k] = ids.get(x[k], 'outro' if x[k] else None)
+    add(t, r); time.sleep(1)
+zz('jogador', f"SELECT aparelho, {DH('primeiro')} AS primeiro, {DH('ultimo')} AS ultimo, partidas, maos, semente FROM jogadores WHERE {IN}")
+zz('planos', f"SELECT aparelho, {DH('desde')} AS desde, {DH('ate')} AS ate FROM planos WHERE {IN}")
+zz('pedidos', f"SELECT aparelho, produto, valor, status, {DH('criado_em')} AS criado, {DH('pago_em')} AS pago FROM pedidos WHERE {IN} ORDER BY criado_em")
+r = q(f"SELECT aparelho, dados, atualizado FROM progresso WHERE {IN}"); sai = []
+for x in r:
+    d = {}
+    try: d = json.loads(x['dados'])
+    except Exception: pass
+    def j(k):
+        try: return json.loads(d.get(k) or 'null') or {}
+        except Exception: return {}
+    h = j('dmz-historico'); n = j('dmz-nivel')
+    sai.append({'ap': ids.get(x['aparelho']), 'atualizado': time.strftime('%Y-%m-%d %H:%M', time.gmtime(x['atualizado'] / 1000 - 14400)), 'xp': n.get('xp'), 'jogos': h.get('jogos'), 'partidas': h.get('partidas'), 'chaves': len(d), 'conquistas': len(json.dumps(j('dmz-conquistas-vistas')))})
+add('progresso', sai)
+zz('codigos', f"SELECT aparelho, {DH('em')} AS em FROM progresso_codigos WHERE {IN}")
+zz('unidos', f"SELECT de, para, {DH('em')} AS em FROM codigos_unidos WHERE de IN ({lst(ids)}) OR para IN ({lst(ids)})")
+zz('dias', f"SELECT aparelho, dia, n FROM partidas_dia WHERE {IN} AND dia >= '2026-12-12' ORDER BY dia")
+zz('horas', f"SELECT aparelho, dia, group_concat(hora) AS h FROM acessos_hora WHERE {IN} AND dia >= '2026-12-20' GROUP BY aparelho, dia ORDER BY dia")
+zz('ranking', f"SELECT aparelho, periodo, ganhas, jogadas FROM ranking WHERE {IN} ORDER BY periodo DESC LIMIT 20")
+zz('natal', f"SELECT aparelho, via, {DH('em')} AS em, {DH('ate_antes')} AS ate_antes, {DH('ate')} AS ate FROM natal_presente WHERE {IN}")
+try: rr = pega('https://dominomanauara.com.br/versao.txt'); add('versao', [str(rr)[:60]])
+except Exception as e: add('versao', [repr(e)[:90]])
+# rodada 1798252227.052877
 
 open(OUT, 'a', encoding='utf-8').write('\n'.join(L) + '\n')
