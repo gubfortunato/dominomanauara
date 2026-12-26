@@ -7002,6 +7002,7 @@ const TURMA = 'a turma do bairro';
 // ---- Versões ----
 // A cada publicação: acrescente a nova versão no topo. O build usa este número e o celular de todo mundo se atualiza sozinho.
 const NOVIDADES = [
+  { v: '3.64.41', data: '25/12/2026', itens: ['Se a internet falhar bem na hora da sua jogada, o jogo percebe em poucos segundos, volta para a mesa e manda a jogada de novo sozinho.'] },
   { v: '3.64.40', data: '25/12/2026', itens: ['Se o tempo para continuar acabar na tela de pontos, ela fecha sozinha e a janela mostra o placar final, com o botão para jogar de novo.'] },
   { v: '3.64.39', data: '25/12/2026', itens: ['Na sua vez, o lugar onde a pedra pode entrar volta a aparecer tracejado e vazio, na posição certa.'] },
   { v: '3.64.38', data: '25/12/2026', itens: ['Mesa nova para os sócios: Ponte de ferro, a da Sete de Setembro, com a história dela.'] },
@@ -10549,7 +10550,7 @@ function pausarOnline() {
   ON.ativo = false; clearTimeout(ON.reT); clearInterval(ON.pingT);
   const ws = ON.ws; ON.ws = null;
   if (ws) { ws.onclose = null; try { ws.close(1000, 'pausa'); } catch (e) {} }
-  ON.vista = null; ON.seq = -1; ON.otimista = null; ON.depoisDoDeal = null;
+  ON.vista = null; ON.seq = -1; ON.otimista = null; ON.jogada = null; ON.depoisDoDeal = null;
   statusOnline();
 }
 // 03/12 (dono: "quando o jogador sair de um jogo ou de uma mesa que estiver só assistindo, deve ir para a Calçada"): quem sai
@@ -10774,7 +10775,7 @@ function receberOnline(m) {
     }
     if (m.cod === 'poucos') { toast(`Para começar a mesa com os amigos, precisa de pelo menos ${m.min || 2} pessoas.`); if (screen === 'sala') renderSala(); return; }
     if (m.cod === 'mudou' || m.cod === 'jogada' || m.cod === 'vez') {
-      ON.otimista = null;
+      ON.otimista = null; ON.jogada = null;
       if (ON.vista && ON.vista.jogo) { G = girar(ON.vista.jogo, ON.vista.minha); render(); }
       toast('A mesa mudou antes da sua jogada. Confira e jogue de novo.');
     }
@@ -10844,10 +10845,16 @@ function aplicarJogo(m) {
   if (dealing) { ON.depoisDoDeal = m; return; }
   const ant = G, novo = girar(m.jogo, m.minha);
   if (m.seq === ON.seq) {   // nada mudou no jogo (só quem está conectado, ou alguém sentou no lugar de um robô)
+    // 25/12: voltou por outra conexão e a mesa ainda espera a sua jogada: a que você fez não chegou. Manda de novo; se não der, a pedra volta para a mão
+    const jg = ON.jogada;
+    if (jg && jg.o.seq === m.seq && jg.ws !== ON.ws) {
+      if (jg.vezes < 2 && novo.phase === 'play' && novo.turn === 0) { jg.vezes++; jg.ws = ON.ws; if (mandar(jg.o)) { G.names = novo.names; conferirEnvio(); render(); return; } }
+      ON.jogada = null; ON.otimista = null; G = novo; render(); return;
+    }
     G.names = novo.names; render(); return;
   }
   const pulou = ON.seq >= 0 && m.seq > ON.seq + 1;
-  ON.seq = m.seq;
+  ON.seq = m.seq; ON.jogada = null;
   // a festa de fim de partida aparece uma vez só
   if (ant.result && novo.result && ant.result.festaVista && ant.result.handNo === novo.result.handNo && ant.result.partida === novo.result.partida) novo.result.festaVista = true;
   const novaMao = novo.handNo !== ant.handNo || novo.partida !== ant.partida || (ant.phase === 'handEnd' && novo.phase === 'play') || (ant.phase === 'cinco' && (novo.events || []).some(e => e.type === 'redeal'));   // 09/12
@@ -10880,10 +10887,20 @@ function aplicarJogo(m) {
   }
   if (G.phase === 'handEnd') schedule(showResult, pulou ? 700 : SPEEDS[speed].end);
 }
+// 25/12 (sócio, Android: "vou tentar jogar ele não deixa"): a conexão pode morrer sem avisar bem na hora da jogada. Junto dela vai
+// um ping: 4 s sem nenhuma resposta (ou 9 s sem a mesa confirmar a jogada), reconecta na hora e manda a mesma jogada de novo (ver
+// aplicarJogo). O servidor só aceita uma por vez (o número da jogada), então ela nunca vale duas vezes
+function conferirEnvio() {
+  const ws = ON.ws, desde = Date.now(), viva = () => ON.ativo && ON.ws === ws && ws && ws.readyState === 1;
+  pingarMesa();
+  setTimeout(() => { try { if (viva() && (ON.ultimaMsg || 0) < desde) reconectarJa('jogada'); } catch (e) {} }, 4000);
+  setTimeout(() => { try { if (viva() && ON.jogada && ON.jogada.ws === ws && ON.jogada.o.seq === ON.seq) reconectarJa('jogada'); } catch (e) {} }, 9000);
+}
 // Sua jogada: aparece na hora na mesa e vai para o servidor, que confere e manda para todos.
 function jogarOnline(mv) {
-  const t = G.hands[0][mv.i];
-  if (!mandar({ t: 'jogar', seq: ON.seq, pedra: t.slice(), lado: mv.side })) { render(); return; }
+  const t = G.hands[0][mv.i], o = { t: 'jogar', seq: ON.seq, pedra: t.slice(), lado: mv.side };
+  if (!mandar(o)) { render(); return; }
+  ON.jogada = { o, ws: ON.ws, vezes: 0 }; conferirEnvio();   // 25/12
   const k = tkey(t);
   G.hands[0].splice(mv.i, 1); place(G, t, mv.side); G.openMode = null; G.turn = 1;
   const placed = findPlaced(k);
@@ -23592,7 +23609,7 @@ try { if ('ResizeObserver' in window && $('#boardWrap')) new ResizeObserver(en =
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && screen === 'game' && G) requestAnimationFrame(() => { try { renderBoard(); } catch (e) {} }); });
 
 // ---- Começo ----
-const APP_BUILD = '3.64.40-feeea664';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
+const APP_BUILD = '3.64.41-0bcdf1da';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') saveGame(); });
 window.addEventListener('pagehide', saveGame);
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
