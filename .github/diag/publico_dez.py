@@ -54,24 +54,20 @@ def quant(nome, filtros, grupos, ini, fim, lim=60, ordena=1):
     except Exception as e: add(nome, [repr(e)[:100], str(r)[:700]])
     time.sleep(1)
 EV = F('$workers.eventType', 'eq', 'fetch', 'string'); EN = F('$metadata.type', 'eq', 'cf-worker-event', 'string')
-C0 = 1798233134000   # depois da subida
-ENT = '$workers.entrypoint'; CL = '$workers.event.request.cf.colo'
-
-# 25/12: queixa "nao deixa jogar" (so SELECT; sem apelido nem aparelho na saida)
-AL = "(SELECT aparelho FROM mensagens WHERE tipo = 'problema' ORDER BY criado_em DESC LIMIT 1)"
-z('msg colunas', "SELECT name FROM pragma_table_info('mensagens')")
-z('ultimas queixas', "SELECT datetime((criado_em - 14400000) / 1000, 'unixepoch') AS em, tipo, substr(texto, 1, 260) AS texto, versao FROM mensagens WHERE criado_em > 1797700000000 ORDER BY criado_em DESC LIMIT 40")
-z('ritmo dele', f"SELECT dia, jogadas, rapidas, ROUND(soma_ms * 1.0 / MAX(1, jogadas)) AS media_ms, sem_app FROM ritmo WHERE aparelho = {AL} ORDER BY dia DESC LIMIT 14")
-z('ritmo geral', "SELECT dia, SUM(jogadas) AS j, COUNT(*) AS ap, ROUND(SUM(soma_ms) * 1.0 / SUM(jogadas)) AS media_ms FROM ritmo WHERE dia >= '2026-12-14' GROUP BY dia ORDER BY dia")
-z('ritmo faixas', "SELECT dia, SUM(m < 5000) AS a5, SUM(m >= 5000 AND m < 8000) AS a8, SUM(m >= 8000 AND m < 12000) AS a12, SUM(m >= 12000) AS mais12 FROM (SELECT dia, soma_ms * 1.0 / jogadas AS m FROM ritmo WHERE jogadas >= 10 AND dia >= '2026-12-14') GROUP BY dia ORDER BY dia")
-z('presenca dele', f"SELECT tela, modo, detalhe, datetime((visto_em - 14400000) / 1000, 'unixepoch') AS visto FROM presenca WHERE aparelho = {AL}")
-z('partidas dele', f"SELECT dia, n FROM partidas_dia WHERE aparelho = {AL} ORDER BY dia DESC LIMIT 10")
-U = '$workers.event.request.path'
-z0 = 1798171200000
-tel('ws por mesa 21h-22h05', [EV, EN, F(U, 'ends_with', '/ws', 'string'), F(ENT, 'is_null', None, 'string') if False else EN], [U, (ST, 'number')], ini=z0 + 21 * H, fim=z0 + 22 * H + 300000, lim=60)
-tel('tipos', [EN], ['$workers.eventType', '$workers.outcome'], ini=z0 + 21 * H, fim=z0 + 22 * H + 300000, lim=30)
-tel('erros', [F('$metadata.level', 'eq', 'error', 'string')], ['$metadata.message'], ini=z0 + 18 * H, fim=ag, lim=20)
-z('falhas', "SELECT hora, rota, n, erro FROM falhas LIMIT 20")
-# rodada 1798251436.7695513
+# 25/12: queixa "nao deixa jogar": a conta de quem reclamou (so SELECT; o apelido nao aparece, so o resumo). Sai criptografado
+import hashlib, unicodedata, re
+def nrm(x): return re.sub(r'[^a-z0-9]', '', unicodedata.normalize('NFD', str(x or '').lower()))
+aps = set()
+for tb in ('jogadores_nome', 'presenca'):
+    for r in q(f"SELECT DISTINCT t.aparelho AS a, t.nome AS n FROM {tb} t JOIN planos l ON l.aparelho = t.aparelho WHERE t.nome IS NOT NULL AND l.ate > 1799900000000 AND l.ate < 1800200000000"):
+        if r.get('n') and hashlib.sha256(nrm(r['n']).encode()).hexdigest() == 'da6d9e04053aeb9db7ded5c5cf2f11a339ab0c823e845d8829fc9ea4e40ae52a': aps.add(r['a'])
+add('contas', [len(aps)])
+IN = 'aparelho IN (' + (','.join("'" + x.replace("'", '') + "'" for x in aps) or "''") + ')'
+z('plano', f"SELECT datetime((ate - 14400000) / 1000, 'unixepoch') AS ate FROM planos WHERE {IN}")
+z('ritmo dele', f"SELECT dia, jogadas, rapidas, ROUND(soma_ms * 1.0 / MAX(1, jogadas)) AS media_ms, sem_app FROM ritmo WHERE {IN} ORDER BY dia DESC LIMIT 16")
+z('presenca dele', f"SELECT tela, modo, datetime((visto_em - 14400000) / 1000, 'unixepoch') AS visto FROM presenca WHERE {IN}")
+z('partidas dele', f"SELECT dia, n FROM partidas_dia WHERE {IN} ORDER BY dia DESC LIMIT 12")
+z('horas', f"SELECT * FROM acessos_hora WHERE {IN} AND dia >= '2026-12-24' ORDER BY dia")
+# rodada 1798251850.7977002
 
 open(OUT, 'a', encoding='utf-8').write('\n'.join(L) + '\n')
