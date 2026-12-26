@@ -4474,6 +4474,12 @@ button.dn-ag:active{transform:scale(.98)}
 .pf-topo.pf-socio .pf-acoes .secondary{background:rgba(246,207,106,.08);color:#f2e7d5;border-color:rgba(246,207,106,.4)}
 /* 03/12 (dono, com foto: o aviso da vez cortado em 4 linhas depois que o microfone chegou): na sua vez, se o aviso não cabe,
    o "Papo de mesa" fica só com o balão, redondo e do tamanho do microfone (o nome continua para o leitor de tela) */
+/* 26/12: a cópia que faz o movimento do botão */
+.papo-fant{position:absolute;z-index:2;pointer-events:none}
+.papo-fant .pf-pele{position:absolute;inset:0;display:flex;align-items:center;gap:6px;overflow:hidden;box-sizing:border-box;padding-left:13px;border:1.5px solid var(--line);border-radius:999px;background:var(--bg-2);color:var(--fg);font-size:15px;font-weight:800;white-space:nowrap}
+.papo-fant svg{flex:none;width:18px;height:18px}
+@media (max-width:360px){.papo-fant .pf-pele{font-size:14px;padding-left:10px}}
+.papo-fant b{font-weight:800}
 #scrGame .me-head.papo-curto #papoBtn{width:38px;height:38px;margin:-4px 0;padding:0;gap:0;justify-content:center;border-radius:50%;flex:none}
 #scrGame .me-head.papo-curto #papoBtn svg{width:20px;height:20px}
 #scrGame .me-head.papo-curto #papoBtn .papo-bt-tx{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap}
@@ -4558,6 +4564,28 @@ button.dn-ag:active{transform:scale(.98)}
 .bubble.papo{white-space:normal;width:max-content;max-width:min(46vw,210px);font-size:16px;line-height:1.3;text-align:center;overflow-wrap:anywhere}
 .minha-fala.papo{white-space:normal;font-size:17px;line-height:1.3;overflow-wrap:anywhere}
 body.papo-aberto{overflow:hidden}
+/* 26/12: só o campo, com a mesa à vista */
+.campo-r{position:fixed;inset:0;z-index:26;touch-action:none}
+.campo-r[hidden]{display:none}
+.campo-cx{position:absolute;left:0;right:0;bottom:-40vh;background:var(--bg-2);border-radius:20px 20px 0 0;box-shadow:0 -8px 24px rgba(0,0,0,.3);transform:translateY(60px);opacity:0;transition:transform .34s cubic-bezier(.22,1,.36,1),opacity .2s,top .2s ease-out}
+.campo-r.abre .campo-cx{transform:none;opacity:1}
+.campo-form{display:flex;align-items:center;gap:8px;max-width:560px;margin:0 auto;padding:9px 12px;box-sizing:border-box}
+.campo-form input{width:100%;box-sizing:border-box;font:inherit;font-size:18px;padding:10px 16px;border-radius:999px;border:1.5px solid var(--line);background:var(--bg);color:var(--fg)}
+.campo-form input:focus{outline:none;border-color:var(--glow)}
+.campo-form .papo-enviar,.campo-tudo{width:44px;height:44px;flex:none}
+.campo-tudo{display:grid;place-items:center;padding:0;border:1.5px solid var(--line);border-radius:50%;background:var(--bg);color:var(--fg);cursor:pointer}
+.campo-tudo svg{width:22px;height:22px}
+.campo-cima{position:absolute;left:12px;right:12px;bottom:100%;display:grid;gap:6px;justify-items:center;padding-bottom:8px;max-width:560px;margin:0 auto;pointer-events:none}
+.campo-ult{list-style:none;margin:0;padding:0;display:grid;gap:5px;justify-items:start;width:100%}
+.campo-ult li{display:block;max-width:88%;padding:6px 12px;border-radius:14px;background:var(--bg-2);color:var(--fg);font-size:16px;line-height:1.3;box-shadow:0 3px 12px rgba(0,0,0,.35);overflow-wrap:anywhere;cursor:default;animation:papoItem .3s cubic-bezier(.22,1,.36,1) both;transition:opacity .3s}
+.campo-ult li.sai{opacity:0}
+.campo-cima:has(.campo-vez:not([hidden])) .campo-ult li:nth-last-child(n+2){display:none}   /* na sua vez, só a última: a mesa fica à vista */
+.campo-ult .papo-quem{display:inline;margin:0;font-size:15px}
+.campo-vez{pointer-events:auto;display:inline-flex;align-items:center;gap:9px;padding:7px 8px 7px 15px;border:0;border-radius:999px;background:var(--glow);color:#1b1206;font:inherit;font-size:16px;font-weight:800;box-shadow:0 3px 12px rgba(0,0,0,.35);cursor:pointer}
+.campo-vez[hidden]{display:none}
+.campo-vez i{font-style:normal;font-variant-numeric:tabular-nums}
+.campo-vez span{padding:4px 11px;border-radius:999px;background:#1b1206;color:#ffe9c4;font-size:14px}
+@media (prefers-reduced-motion:reduce){.campo-cx,.campo-ult li{transition:none;animation:none}}
 /* 28/10: nada da mesa (balão de cadeira, fala comprida) pode sair pela lateral e alargar a página no celular */
 .shell{overflow-x:clip}   /* 28/10: corta só na borda da tela (no #scrGame cortava o anel do avatar e a moldura da mão) */
 /* área do administrador */
@@ -7024,6 +7052,7 @@ const TURMA = 'a turma do bairro';
 // ---- Versões ----
 // A cada publicação: acrescente a nova versão no topo. O build usa este número e o celular de todo mundo se atualiza sozinho.
 const NOVIDADES = [
+  { v: '3.64.50', data: '26/12/2026', itens: ['Papo de mesa: o botão agora encolhe e abre com um movimento suave na sua vez, em vez de trocar de uma vez.'] },
   { v: '3.64.49', data: '26/12/2026', itens: ['Mesa com os amigos: as frases e as carinhas também ficam numa linha em cima da sua mão. Um toque manda, sem abrir o Papo de mesa.', 'A linha das frases ficou mais fina e a mesa cresceu um pouco.'] },
   { v: '3.64.48', data: '26/12/2026', itens: ['Mesa rápida: as frases e as carinhas do Reagir agora ficam numa linha em cima da sua mão. Um toque manda na hora, sem cobrir a mesa nem as suas pedras. Arraste para o lado para ver todas.', 'Em celular pequeno, continua o botão Reagir.'] },
   { v: '3.64.47', data: '26/12/2026', itens: ['Ajustes na mesa rápida.'] },
@@ -15610,8 +15639,43 @@ setInterval(() => {
   } catch (x) {}
 }, 200);
 // 3.41 (o dono viu "Comece com a carroça de se…" cortado): o aviso da sua vez diminui a letra até caber na linha
+// 26/12 (dono: "quero um efeito melhor todas as vezes que o botão papo de mesa precisar ser reduzido ou ampliado"): o botão encolhe até virar a bolinha,
+// com o nome sumindo, e abre de volta; o microfone desliza junto (antes, trocava de uma vez). Uma cópia faz o movimento por cima: o aviso ao lado
+// já fica no tamanho certo e a mesa não é refeita
+const PMF = { a: null, q: 0, el: null, an: [] };
+function papoMorfa() {
+  if (PMF.q) return;
+  PMF.q = requestAnimationFrame(() => { PMF.q = 0; try { papoMorfaJa(); } catch (e) { papoMorfaFim(); } });
+}
+function papoMorfaFim() { PMF.an.forEach(x => { try { x.cancel(); } catch (e) {} }); PMF.an = []; if (PMF.el) { PMF.el.remove(); PMF.el = null; } const b = $('#papoBtn'); if (b) b.style.opacity = ''; }
+function papoMorfaJa() {
+  const mh = $('#scrGame .me-head'), pb = $('#papoBtn'), mic = $('#falaBtn');
+  if (!mh || !pb || pb.hidden || screen !== 'game' || !pb.offsetParent) { PMF.a = null; papoMorfaFim(); return; }
+  const curto = mh.classList.contains('papo-curto'), a = PMF.a;
+  if (a && a.curto === curto && PMF.el) return;   // no meio do movimento
+  const w0 = PMF.el ? PMF.el.getBoundingClientRect() : null, m0 = PMF.el && mic && !mic.hidden ? mic.getBoundingClientRect().left : null;
+  if (PMF.el) papoMorfaFim();
+  const h = mh.getBoundingClientRect(), r = pb.getBoundingClientRect(), m = mic && !mic.hidden && mic.offsetParent ? mic.getBoundingClientRect().left : null;
+  PMF.a = { curto, L: h.width, w: r.width, h: r.height, dir: h.right - r.right, topo: r.top - h.top, mic: m };
+  if (!a || a.curto === curto || Math.abs(a.L - h.width) > 1 || reduzMov() || !pb.animate) return;
+  const de = w0 ? { w: w0.width, h: w0.height, topo: w0.top - h.top } : a, b = PMF.a, ms = curto ? 340 : 420, mola = 'cubic-bezier(.3,1.25,.45,1)', suave = 'cubic-bezier(.3,.9,.3,1)', ease = curto ? suave : mola;
+  const el = document.createElement('span'), nn = pb.querySelector('.papo-nao'); el.className = 'papo-fant'; el.setAttribute('aria-hidden', 'true');
+  el.innerHTML = `<span class="pf-pele">${PAPO_IC}<b>Papo de mesa</b></span>${nn && !nn.hidden ? `<span class="papo-nao">${nn.textContent}</span>` : ''}`;
+  el.style.right = b.dir + 'px'; mh.appendChild(el); PMF.el = el; pb.style.opacity = '0';
+  const pad = innerWidth <= 360 ? '10px' : '13px', px = x => x + 'px', op = { duration: ms, easing: ease, fill: 'both' };
+  PMF.an = [el.animate([{ width: px(de.w), height: px(de.h), top: px(de.topo) }, { width: px(b.w), height: px(b.h), top: px(b.topo) }], op),
+    el.querySelector('.pf-pele').animate([{ paddingLeft: curto ? pad : '7.5px' }, { paddingLeft: curto ? '7.5px' : pad }], op),
+    el.querySelector('svg').animate([{ width: curto ? '18px' : '20px', height: curto ? '18px' : '20px' }, { width: curto ? '20px' : '18px', height: curto ? '20px' : '18px' }], op),
+    el.querySelector('b').animate(curto ? [{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateX(10px)', offset: .5 }, { opacity: 0, transform: 'translateX(10px)' }] : [{ opacity: 0, transform: 'translateX(10px)' }, { opacity: 0, transform: 'translateX(10px)', offset: .3 }, { opacity: 1, transform: 'none' }], { duration: ms, easing: 'linear', fill: 'both' })];
+  const deMic = m0 != null ? m0 : a.mic; if (m != null && deMic != null && Math.abs(deMic - m) > 1) PMF.an.push(mic.animate([{ transform: `translateX(${deMic - m}px)` }, { transform: 'none' }], { duration: ms, easing: ease }));
+  // o aviso da sua vez abre no mesmo passo em que o botão encolhe (sem ficar por baixo dele)
+  const pr = $('#prompt'), q = curto && pr && pr.offsetParent ? pr.getBoundingClientRect() : null, esq = Math.min(m != null && deMic != null ? deMic : 1e9, (w0 ? w0.left : h.right - a.dir - a.w)) - 8;
+  if (q && q.right > esq) PMF.an.push(pr.animate([{ clipPath: `inset(-6px ${Math.round(q.right - esq)}px -6px -6px round 0 999px 999px 0)` }, { clipPath: 'inset(-6px -6px -6px -6px round 0 999px 999px 0)' }], { duration: ms, easing: ease }));
+  PMF.an[0].onfinish = papoMorfaFim;
+}
 function ajustarPrompt() {
   const p = $('#prompt'); if (!p) return;
+  papoMorfa();
   p.style.fontSize = ''; p.style.width = ''; p.classList.remove('duas');
   const mh = p.closest('.me-head'); if (mh) mh.classList.remove('papo-curto');   // 03/12
   if (!p.classList.contains('you') || screen !== 'game' || p.offsetParent === null) return;
@@ -19506,7 +19570,7 @@ const VOZ_GIRA = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5a8
       <button type="button" class="secondary papo-plano" id="papoPlano" hidden>Ser Sócio da Calçada</button>
     </div>
   </div>`);
-  ['papoBtn', 'papoSala', 'papoFila'].forEach(id => { const b = $('#' + id); if (b) b.addEventListener('click', abrirPapo); });
+  ['papoBtn', 'papoSala', 'papoFila'].forEach(id => { const b = $('#' + id); if (b) b.addEventListener('click', id === 'papoBtn' ? () => { if (campoPode()) campoAbrir(); else abrirPapo(); } : abrirPapo); });
   $('#papoFechar').addEventListener('click', fecharPapo);
   $('#papoPlano').addEventListener('click', () => { fecharPapo(true); abrirApoio(screen || 'home', 'plano'); });
   $('#papoPainel').addEventListener('click', e => { if (e.target.id === 'papoPainel') fecharPapo(); });
@@ -19729,6 +19793,74 @@ function desenharPapo() {
   papoVez();
 }
 // Jogando: se chegar a sua vez com o papo aberto, avisa (são 25 s para jogar)
+// ===== 26/12 (dono: "abrir um campo do chat para o jogador digitar sua mensagem sem precisar ficar sem visão do jogo") =====
+// Na mesa com os amigos, o botão do Papo abre só o campo, colado em cima do teclado. A mesa inteira encolhe para o espaço que sobra e continua
+// jogando à vista; as mensagens que chegam aparecem em cima do campo. Mandou, o teclado fecha e a mesa volta. "Ver a conversa" abre o Papo inteiro.
+// Quem não escreve (menor, papo fechado, sem plano), a sala, a fila e o computador continuam com o Papo de sempre
+const CAMPO_TODOS = false, CR = { aberto: false, top: 0, teve: false, tick: null, fecha: null, el: null, itens: [] };
+const campoPode = () => (CAMPO_TODOS || souAdmin()) && screen === 'game' && mode === 'on' && !ON.assistindo && sheetKind == null && papoEscreve() && !!(window.matchMedia && matchMedia('(pointer: coarse)').matches);
+function campoMontar() {
+  if (CR.el) return CR.el;
+  document.body.insertAdjacentHTML('beforeend', `<div class="campo-r" id="campoR" hidden><div class="campo-cx" role="dialog" aria-label="Escrever para a mesa">
+    <div class="campo-cima"><ol class="campo-ult" id="campoUlt" aria-live="polite"></ol><button type="button" class="campo-vez" id="campoVez" hidden></button></div>
+    <form class="campo-form" id="campoForm" autocomplete="off"><button type="button" class="campo-tudo" id="campoTudo" aria-label="Ver a conversa toda">${PAPO_IC}</button>
+      <div class="papo-campo"><input id="campoTxt" type="text" maxlength="${PAPO_MAX}" enterkeyhint="send" placeholder="Escreva para a mesa" aria-label="Mensagem para a mesa"><span class="papo-conta" id="campoConta" hidden></span></div>
+      <button type="submit" class="papo-enviar" id="campoOk" aria-label="Enviar" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.2 12.1 19.6 4.6c.6-.3 1.2.3.9.9l-7.5 15.4c-.3.6-1.2.5-1.3-.2l-1.4-6.4-6.4-1.4c-.7-.1-.8-1-.2-1.3Z" fill="currentColor"/></svg></button></form></div></div>`);
+  const el = CR.el = $('#campoR'), tx = $('#campoTxt');
+  el.addEventListener('pointerdown', e => { if (e.target === el) { e.preventDefault(); campoFechar(); } });   // tocou na mesa: volta para o jogo
+  $('#campoVez').addEventListener('click', () => campoFechar());
+  $('#campoTudo').addEventListener('click', () => { campoFechar(true); abrirPapo(); });
+  tx.addEventListener('input', () => { const n = [...tx.value.trim()].length, c = $('#campoConta'); $('#campoOk').disabled = !n; c.hidden = n < PAPO_MAX - 20; c.textContent = String(PAPO_MAX - n); });
+  tx.addEventListener('blur', () => { setTimeout(() => { if (CR.aberto && document.activeElement !== tx) campoFechar(); }, 160); });
+  $('#campoForm').addEventListener('submit', e => { e.preventDefault(); const antes = PP.enviouEm; papoEnviar({ txt: tx.value }); if (PP.enviouEm !== antes) { track('papo-campo'); tx.value = ''; campoFechar(); } });
+  if (window.visualViewport) ['resize', 'scroll'].forEach(k => visualViewport.addEventListener(k, () => { if (CR.aberto) campoLugar(); }));
+  return el;
+}
+// Onde o campo fica: colado em cima do teclado. Antes de o teclado subir, no lugar da última vez (assim o iPhone não empurra a tela para mostrar o campo)
+function campoLugar() {
+  const vv = window.visualViewport, cx = CR.el.firstElementChild, H = CR.H, alto = cx.querySelector('.campo-form').offsetHeight;
+  if (window.scrollY || document.documentElement.scrollTop) { try { window.scrollTo(0, 0); } catch (e) {} }
+  const sobe = !!vv && H - vv.height > 120; let base;
+  if (sobe) { base = vv.offsetTop + vv.height; CR.teve = true; try { store.set('dmz-teclado', String(Math.round(vv.height / H * 1000) / 1000)); } catch (e) {} }
+  else if (CR.teve) { campoFechar(); return; }   // o teclado desceu
+  else base = H * Math.min(.62, Number(store.get('dmz-teclado')) || .56);
+  CR.top = Math.round(base - alto); cx.style.top = CR.top + 'px';
+  const m = $('#scrGame .table'); if (!m) return;
+  const cabe = CR.top - 6 - CR.mesa.top, k = Math.max(.45, Math.min(1, cabe / CR.mesa.height));
+  m.style.transformOrigin = '50% 0'; m.style.transition = 'transform .34s cubic-bezier(.22,1,.36,1)'; m.style.transform = k < 1 ? `scale(${k.toFixed(3)})` : '';
+}
+function campoAbrir() {
+  const el = campoMontar(); clearTimeout(CR.fecha); if (CR.aberto) return;
+  if (PD.el) papoDicaFechar(true);
+  const g = $('#scrGame'), m = $('#scrGame .table'); m.style.transition = 'none'; m.style.transform = '';
+  CR.H = window.innerHeight; CR.mesa = m.getBoundingClientRect(); CR.teve = false; CR.aberto = true;
+  g.style.height = g.offsetHeight + 'px';   // Android antigo encolhe a página com o teclado: a mesa não pode ser refeita por causa disso
+  const lidas = PP.nao > 0 && !PP.mudo ? PP.itens.filter(it => !it.eu && !papoCalado(it)).slice(-Math.min(2, PP.nao)) : [];
+  PP.nao = 0; papoBotoes(); $('#campoUlt').innerHTML = ''; lidas.forEach(campoUlt);
+  el.hidden = false; document.body.classList.add('escrevendo'); campoLugar(); void el.offsetWidth; el.classList.add('abre');
+  $('#campoTxt').focus({ preventScroll: true }); campoVez();
+  clearInterval(CR.tick); CR.tick = setInterval(() => { if (screen !== 'game' || mode !== 'on' || sheetKind != null || ON.assistindo || !papoEscreve()) { campoFechar(true); return; } campoVez(); }, 250);
+  track('papo-campo-abriu');
+}
+function campoFechar(rapido) {
+  if (!CR.aberto) return;
+  CR.aberto = false; clearInterval(CR.tick); const el = CR.el, m = $('#scrGame .table'), g = $('#scrGame');
+  try { $('#campoTxt').blur(); } catch (e) {}
+  document.body.classList.remove('escrevendo'); el.classList.remove('abre'); m.style.transform = '';
+  const fim = () => { el.hidden = true; m.style.transition = m.style.transformOrigin = ''; g.style.height = ''; };
+  clearTimeout(CR.fecha); if (rapido === true || reduzMov()) fim(); else CR.fecha = setTimeout(fim, 360);
+}
+function campoVez() {
+  const b = $('#campoVez'), minha = G && G.phase === 'play' && G.turn === 0, s = minha ? restanteVez() : null;
+  b.hidden = !minha; if (!minha) return;
+  const h = `<b>Sua vez de jogar!</b>${s != null ? ` <i>${s} s</i>` : ''}<span>Voltar</span>`; if (b.dataset.h !== h) { b.dataset.h = h; b.innerHTML = h; }
+}
+function campoUlt(it) {
+  const tx = papoTexto(it), l = $('#campoUlt'); if (!tx || !l) return;
+  const li = document.createElement('li'); li.className = 'papo-item' + papoCorDe(it.nome); li.innerHTML = `<b class="papo-quem">${esc(it.nome)}</b> ${esc(tx)}`;
+  l.appendChild(li); while (l.children.length > 2) l.firstChild.remove();
+  setTimeout(() => { li.classList.add('sai'); setTimeout(() => li.remove(), 320); }, 9000);
+}
 function papoVez() {
   const b = $('#papoVez'); if (!b) return;
   b.hidden = !(PP.aberto && screen === 'game' && mode === 'on' && G && G.phase === 'play' && G.turn === 0 && seatMe !== null && papoVista().minha >= 0 && sheetKind == null);
@@ -19904,6 +20036,7 @@ document.addEventListener('visibilitychange', () => { if (document.visibilitySta
 const FALA_PAPO_MS = t => Math.min(7000, 2800 + 55 * [...t].length);
 function papoMostrar(it) {
   if (it.eu || PP.mudo || papoCalado(it)) return;
+  if (CR.aberto) { if (!it.b) campoUlt(it); return; }   // 26/12: escrevendo: aparece em cima do campo
   if (PP.aberto) return;   // já está na lista
   const txt = papoTexto(it); if (!txt) return;
   PP.nao++; papoBotoes();
@@ -23689,7 +23822,7 @@ try { if ('ResizeObserver' in window && $('#boardWrap')) new ResizeObserver(en =
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && screen === 'game' && G) requestAnimationFrame(() => { try { renderBoard(); } catch (e) {} }); });
 
 // ---- Começo ----
-const APP_BUILD = '3.64.49-17db1e43';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
+const APP_BUILD = '3.64.50-0e282468';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') saveGame(); });
 window.addEventListener('pagehide', saveGame);
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
