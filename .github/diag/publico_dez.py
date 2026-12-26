@@ -69,14 +69,14 @@ for x in q(f"SELECT dados, atualizado FROM progresso WHERE aparelho IN ({LI})"):
         if k not in ('dmz-foto', 'dmz-perfil', 'dmz-amigos-conhecidos', 'dmz-cartao-medalhas'): add(k, [v[:3000]])
     try: p = json.loads(d.get('dmz-perfil') or '{}'); add('perfil sem nome', [{k: (v if k in ('nivel', 'idade', 'av') else '...') for k, v in p.items()}])
     except Exception as e: add('perfil sem nome', [repr(e)[:80]])
-for tb in [r['name'] for r in q("SELECT name FROM sqlite_master WHERE type = 'table'")]:
-    cs = [r['name'] for r in q(f"SELECT name FROM pragma_table_info('{tb}')")]
-    if 'aparelho' in cs and 'nv' in cs: add('nv em ' + tb, [{k: v for k, v in r.items() if k not in ('aparelho', 'nome', 'foto', 'av', 'codigo', 'bairro', 'dados')} for r in q(f"SELECT * FROM {tb} WHERE aparelho IN ({LI}) LIMIT 5")])
+z('nv presenca', f"SELECT nv, tela, datetime((visto_em - 14400000) / 1000, 'unixepoch') AS visto FROM presenca WHERE aparelho IN ({LI})")
+z('nv ranking', f"SELECT periodo, nv, ganhas, jogadas, datetime((atualizado - 14400000) / 1000, 'unixepoch') AS em FROM ranking WHERE aparelho IN ({LI}) ORDER BY atualizado")
+z('nv calcada', f"SELECT periodo, nv, pontos, ganhas, jogadas, jogadas_gente FROM calcada WHERE aparelho IN ({LI}) ORDER BY periodo")
+z('nv rede', f"SELECT nv, datetime((em - 14400000) / 1000, 'unixepoch') AS em FROM rede_gente WHERE aparelho IN ({LI})")
 z('msgs', f"SELECT tipo, substr(texto, 1, 200) AS texto, versao, datetime((criado_em - 14400000) / 1000, 'unixepoch') AS em FROM mensagens WHERE criado_em > 1798250000000 ORDER BY criado_em DESC LIMIT 6")
-z('moral', f"SELECT periodo, jogadas, jogadas_gente FROM calcada WHERE aparelho IN ({LI}) ORDER BY periodo DESC LIMIT 12")
 C0 = 1798252200000   # 25/12 22h30
 tel('erros', [F('$metadata.level', 'eq', 'error', 'string')], ['$metadata.message'], ini=C0, fim=ag, lim=20)
 z('falhas', "SELECT hora, rota, n, erro FROM falhas LIMIT 20")
-# rodada 1798252316.0790489
+# rodada 1798252373.3489535
 
 open(OUT, 'a', encoding='utf-8').write('\n'.join(L) + '\n')
