@@ -1570,6 +1570,17 @@ a.primary.igp-ir{display:flex;align-items:center;justify-content:center;width:10
 #scrGame .me{gap:4px}
 #scrGame .hand{height:calc(var(--tw)*2 + 8px)}
 #scrGame .me:has(.prompt.you) .hand{padding:4px 6px}
+/* 26/12 (dono, com print: "da pra baixar tudo um pouquinho mais", "aumentar um pouquinho mais pra baixo a mesa", "essa moldura amarela das pedras deixa
+   mais próxima das pedras"): a moldura abraça as pedras (acompanha quantas restam na mão), a mão desce para perto da borda e a mesa fica com a sobra.
+   No iPhone, usa também parte da faixa de baixo, sem chegar na barrinha do sistema (puxar uma pedra para cima não pode virar o gesto de sair) */
+#scrGame .hand,#scrGame .me:has(.prompt.you) .hand{position:relative;height:calc(var(--tw)*2 + 1px);min-height:0;padding:0;box-shadow:none}
+#scrGame .hand::before{content:'';position:absolute;top:0;bottom:-5px;left:50%;width:calc(var(--n,7)*(var(--tw) + 4px) + 9px);transform:translateX(-50%);border-radius:15px;box-shadow:0 0 0 2.5px var(--glow),0 0 16px rgba(243,192,99,.28);opacity:0;pointer-events:none;transition:opacity .2s,width .3s cubic-bezier(.22,1,.36,1)}
+#scrGame .me:has(.prompt.you) .hand::before{opacity:1}
+#scrGame.game{padding-bottom:11px}
+/* iPhone e iPad: metade da faixa. Android com gestos (até 30 px): 8 px a menos; com os três botões, a faixa inteira (eles cobrem a tela) */
+html.tela-jogo body:not(.assistindo) .shell{padding-bottom:max(0px,calc(env(safe-area-inset-bottom,0px) - max(0px,min(8px,calc(32px - env(safe-area-inset-bottom,0px))))))}
+@supports (-webkit-touch-callout:none){html.tela-jogo body:not(.assistindo) .shell{padding-bottom:calc(env(safe-area-inset-bottom,0px)*.5)}}
+@media (prefers-reduced-motion:reduce){#scrGame .hand::before{transition:none}}
 #scrGame #prompt{height:34px}
 #scrGame #prompt.you{padding-block:5px}
 /* 3.31 ("aumentar um pouco mais a mesa pra baixo"): no celular, quem joga vê só o próprio rosto ao lado do aviso,
@@ -7052,6 +7063,7 @@ const TURMA = 'a turma do bairro';
 // ---- Versões ----
 // A cada publicação: acrescente a nova versão no topo. O build usa este número e o celular de todo mundo se atualiza sozinho.
 const NOVIDADES = [
+  { v: '3.64.51', data: '26/12/2026', itens: ['Mesa: a mesa cresceu para baixo e a moldura da sua vez ficou justa nas suas pedras.', 'Papo de mesa: dá para escrever sem perder o jogo de vista. O campo abre em cima do teclado e a mesa continua na tela.'] },
   { v: '3.64.50', data: '26/12/2026', itens: ['Papo de mesa: o botão agora encolhe e abre com um movimento suave na sua vez, em vez de trocar de uma vez.'] },
   { v: '3.64.49', data: '26/12/2026', itens: ['Mesa com os amigos: as frases e as carinhas também ficam numa linha em cima da sua mão. Um toque manda, sem abrir o Papo de mesa.', 'A linha das frases ficou mais fina e a mesa cresceu um pouco.'] },
   { v: '3.64.48', data: '26/12/2026', itens: ['Mesa rápida: as frases e as carinhas do Reagir agora ficam numa linha em cima da sua mão. Um toque manda na hora, sem cobrir a mesa nem as suas pedras. Arraste para o lado para ver todas.', 'Em celular pequeno, continua o botão Reagir.'] },
@@ -19797,8 +19809,8 @@ function desenharPapo() {
 // Na mesa com os amigos, o botão do Papo abre só o campo, colado em cima do teclado. A mesa inteira encolhe para o espaço que sobra e continua
 // jogando à vista; as mensagens que chegam aparecem em cima do campo. Mandou, o teclado fecha e a mesa volta. "Ver a conversa" abre o Papo inteiro.
 // Quem não escreve (menor, papo fechado, sem plano), a sala, a fila e o computador continuam com o Papo de sempre
-const CAMPO_TODOS = false, CR = { aberto: false, top: 0, teve: false, tick: null, fecha: null, el: null, itens: [] };
-const campoPode = () => (CAMPO_TODOS || souAdmin()) && screen === 'game' && mode === 'on' && !ON.assistindo && sheetKind == null && papoEscreve() && !!(window.matchMedia && matchMedia('(pointer: coarse)').matches);
+const CR = { aberto: false, top: 0, teve: false, tick: null, fecha: null, el: null, itens: [] };
+const campoPode = () => screen === 'game' && mode === 'on' && !ON.assistindo && sheetKind == null && papoEscreve() && !!(window.matchMedia && matchMedia('(pointer: coarse)').matches);
 function campoMontar() {
   if (CR.el) return CR.el;
   document.body.insertAdjacentHTML('beforeend', `<div class="campo-r" id="campoR" hidden><div class="campo-cx" role="dialog" aria-label="Escrever para a mesa">
@@ -23018,9 +23030,11 @@ function maoSuave() {
 function renderHand() {
   const hand = $('#hand');
   if (seatMe == null) {
+    hand.style.setProperty('--n', G.hands[0].length);
     trocarFilhos(hand, pecasPorDesenho(G.hands[0].map(() => `<span class="ht costas"><svg viewBox="-0.04 -0.04 1.08 2.08">${backSVG}</svg></span>`)));   // 03/12
     return;
   }
+  hand.style.setProperty('--n', G.hands[0].length);   // 26/12: a moldura acompanha as pedras
   trocarFilhos(hand, pecasPorDesenho(ordemVista().map(i => {   // 17/11: na ordem que a pessoa arrumou (03/12: só troca o que mudou)
     const t = G.hands[seatMe][i];
     const cls = ['ht', drag && drag.moved && drag.i === i ? 'lift' : ''].join(' ');
@@ -23822,7 +23836,7 @@ try { if ('ResizeObserver' in window && $('#boardWrap')) new ResizeObserver(en =
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && screen === 'game' && G) requestAnimationFrame(() => { try { renderBoard(); } catch (e) {} }); });
 
 // ---- Começo ----
-const APP_BUILD = '3.64.50-0e282468';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
+const APP_BUILD = '3.64.51-22ac7dfb';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') saveGame(); });
 window.addEventListener('pagehide', saveGame);
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
