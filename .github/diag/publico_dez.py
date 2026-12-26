@@ -54,7 +54,7 @@ def quant(nome, filtros, grupos, ini, fim, lim=60, ordena=1):
     except Exception as e: add(nome, [repr(e)[:100], str(r)[:700]])
     time.sleep(1)
 EV = F('$workers.eventType', 'eq', 'fetch', 'string'); EN = F('$metadata.type', 'eq', 'cf-worker-event', 'string')
-C0 = 1798310636980
+C0 = 1798312839528
 ENT = '$workers.entrypoint'; CL = '$workers.event.request.cf.colo'
 tel('por entrada', [EN, EV], [ENT, (ST, 'number')], ini=C0, fim=ag, lim=20)
 SN = {'key': ENT, 'operation': 'is_null', 'type': 'string'}
@@ -67,6 +67,7 @@ for u in ('versao.txt', 'arte/m-pontedeferro-8ad8d425c3.webp', 'arte/h-pontedefe
     try: rr = _u.urlopen(_u.Request('https://dominomanauara.com.br/' + u, headers={'User-Agent': 'diag'}), timeout=30); bb = rr.read(); add('site mesa ' + u, [str(rr.status) + ' ' + str(len(bb)) + (' ' + bb.decode()[:30] if u.endswith('txt') else '')])
     except Exception as e: add('site mesa ' + u, [repr(e)[:120]])
 for v in range(2): add('saude perto', [json.dumps(cf2('https://api.gubfort.workers.dev/saude/perto'))]); time.sleep(3)
-# rodada 1798310675.9193113
+# rodada 1798312891.1672401
 
+z('falas hoje', "SELECT dia, SUM(n) n FROM reacao_uso WHERE dia >= '2026-12-25' GROUP BY dia")
 open(OUT, 'a', encoding='utf-8').write('\n'.join(L) + '\n')
