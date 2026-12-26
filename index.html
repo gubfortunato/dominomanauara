@@ -1715,17 +1715,17 @@ a.primary.igp-ir{display:flex;align-items:center;justify-content:center;width:10
 .minha-fala{position:absolute;left:0;bottom:calc(100% + 8px);z-index:5;max-width:90%;background:var(--tile);color:var(--pip);font-size:19.5px;font-weight:800;padding:7px 14px;border-radius:12px;box-shadow:0 6px 16px rgba(0,0,0,.35);opacity:0;transform:translateY(6px) scale(.9);transition:opacity .2s, transform .2s;pointer-events:none;white-space:nowrap}
 .minha-fala.show{opacity:1;transform:none}
 /* 26/12: a linha de falas rápidas */
-#scrGame .linha-falas{display:flex;gap:7px;min-width:0;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;margin:0 -16px 4px;padding:1px 34px 1px 16px;-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 34px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 34px),transparent);touch-action:pan-x}
+#scrGame .linha-falas{position:relative;z-index:1;display:flex;gap:6px;min-width:0;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;margin:-5px -16px -2px;padding:4px 34px 4px 16px;-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 34px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 34px),transparent);touch-action:pan-x}
 #scrGame .linha-falas[hidden]{display:none}
 /* 26/12 (dono: "Melhor diminuir um pouco as pedras da mão"): a mão devolve à mesa parte da altura da linha */
 @media (orientation: portrait){ :root.tela-jogo.com-linha{--tw:clamp(32px,calc((min(100vw,720px) - 70px) / 9.2),52px)} }
 #scrGame .linha-falas.andou{-webkit-mask-image:linear-gradient(90deg,transparent,#000 30px,#000 calc(100% - 34px),transparent);mask-image:linear-gradient(90deg,transparent,#000 30px,#000 calc(100% - 34px),transparent)}
 .linha-falas::-webkit-scrollbar{display:none}
-.linha-falas button{flex:none;height:36px;box-sizing:border-box;padding:0 12px;border:1.5px solid var(--line);border-radius:999px;background:var(--bg-2);color:var(--fg);font:inherit;font-size:15.5px;font-weight:800;line-height:1;white-space:nowrap;cursor:pointer;transition:opacity .18s;-webkit-user-select:none;user-select:none}
-.linha-falas .lf-e{padding:0 9px;font-size:22px}
+.linha-falas button{position:relative;flex:none;height:30px;box-sizing:border-box;padding:0 10px;border:1.5px solid var(--line);border-radius:999px;background:var(--bg-2);color:var(--fg);font:inherit;font-size:14.5px;font-weight:800;line-height:1;white-space:nowrap;cursor:pointer;transition:opacity .18s;-webkit-user-select:none;user-select:none}
+.linha-falas .lf-e{padding:0 8px;font-size:19px}
+.linha-falas button::after{content:'';position:absolute;inset:-5px -3px}
 .linha-falas.pausa button{opacity:.45}
 .linha-falas.pausa button.foi{opacity:1;border-color:var(--glow);box-shadow:0 0 0 1.5px var(--glow)}
-@media (max-width:379px),(max-height:640px){.linha-falas button{height:34px;font-size:14.5px;padding:0 10px}.linha-falas .lf-e{font-size:20px;padding:0 8px}}
 @media (orientation:landscape) and (max-height:560px){#scrGame .linha-falas{display:none}}
 @media (orientation: landscape) and (min-height: 561px) and (min-aspect-ratio: 8/5) and (min-width: 1000px){#scrGame .linha-falas:not([hidden]){grid-column:3;grid-row:1;align-self:end;flex-wrap:wrap;max-width:430px;max-height:118px;overflow:hidden auto;touch-action:pan-y;margin:0 0 6px;padding:1px;-webkit-mask-image:none!important;mask-image:none!important;scrollbar-width:thin}#scrGame .linha-falas button{height:34px}.linha-falas::-webkit-scrollbar{display:block;width:6px}.linha-falas::-webkit-scrollbar-thumb{border-radius:3px;background:var(--line)}}
 body.assistindo .minha-fala{left:auto;right:0;bottom:-3px;max-width:62%;font-size:17px;padding:6px 13px;box-shadow:0 2px 8px rgba(0,0,0,.18)}   /* 25/12 (dono, com print): ao lado do nome */
@@ -7024,6 +7024,7 @@ const TURMA = 'a turma do bairro';
 // ---- Versões ----
 // A cada publicação: acrescente a nova versão no topo. O build usa este número e o celular de todo mundo se atualiza sozinho.
 const NOVIDADES = [
+  { v: '3.64.49', data: '26/12/2026', itens: ['Mesa com os amigos: as frases e as carinhas também ficam numa linha em cima da sua mão. Um toque manda, sem abrir o Papo de mesa.', 'A linha das frases ficou mais fina e a mesa cresceu um pouco.'] },
   { v: '3.64.48', data: '26/12/2026', itens: ['Mesa rápida: as frases e as carinhas do Reagir agora ficam numa linha em cima da sua mão. Um toque manda na hora, sem cobrir a mesa nem as suas pedras. Arraste para o lado para ver todas.', 'Em celular pequeno, continua o botão Reagir.'] },
   { v: '3.64.47', data: '26/12/2026', itens: ['Ajustes na mesa rápida.'] },
   { v: '3.64.46', data: '26/12/2026', itens: ['Reagir: a lista ficou mais curta. Saíram "Bate logo!", "Roubou minha batida!", "Bora um tacacá?", "Deu galo!" e cinco carinhas pouco usadas.'] },
@@ -9632,7 +9633,7 @@ const AJ = [
   { g: 'Na mesa', k: 'robo', q: 'Robô na mesa e quem sai no meio da partida', p: 'abandonar caiu internet derrota',
     a: () => 'Quando alguém sai ou a internet cai, um robô joga no lugar até a pessoa voltar, com a marca "robô" no nome. O robô parceiro não mata a sua pedra: joga na outra ponta, a não ser para bater ou fazer muito ponto.</p><p>Sair no meio de uma partida com outras pessoas conta como derrota no ranking e na Copa. Queda de internet não conta, se você voltar antes de a partida acabar. E, se foi o seu parceiro que saiu e a dupla perdeu, a derrota não conta para você.', b: () => [] },
   { g: 'Na mesa', k: 'papo', q: 'Como converso com a mesa?', p: 'chat papo áudio mensagem reagir frase não aparece', se: ajAdulto,
-    a: () => 'Na mesa com os amigos, toque em <b>Papo de mesa</b>. As frases prontas são para todos; escrever e mandar áudio é para os sócios. Se tiver alguém com menos de 18 anos na mesa, o papo fica fechado.</p><p>Na mesa rápida não tem papo: toque nas frases e carinhas que ficam em cima da sua mão. Em celular pequeno, elas ficam no botão <b>Reagir</b>.', b: () => [] },
+    a: () => 'As frases prontas e as carinhas ficam em cima da sua mão: um toque manda pra mesa. Na mesa com os amigos, tem também o <b>Papo de mesa</b>, para conversar: escrever e mandar áudio é para os sócios. Se tiver alguém com menos de 18 anos na mesa, o papo fica fechado.</p><p>Na mesa rápida não tem papo, só as frases e as carinhas. Em celular pequeno, elas ficam no botão <b>Reagir</b>.', b: () => [] },
   { g: 'Na mesa', k: 'regras', q: 'Regras: bucho, garagem, passe e galo', p: 'como joga pontos soma aprender batida',
     a: () => 'Está tudo explicado em <b>Mais › Aprender a jogar</b>: as regras completas, lições curtas e uma partida treino com dicas.',
     b: () => [['Ver as regras', () => { const h = $('#howBtn'); if (h) h.click(); }], ['Aprender a jogar', () => abrirAprender()]] },
@@ -10707,7 +10708,7 @@ function falarComAMesa(k) {
 }
 // 26/12 (dono: "usarem as frases de reação de uma forma mais rápida"; "quero testar a opção 2"): uma linha de falas sempre à vista na
 // mesa rápida, entre a sua vez e a sua mão. Um toque manda; arrastar para o lado mostra mais. A ordem é a das mais usadas e nunca
-// muda (o dedo decora o lugar). Na mesa com os amigos continua o Papo. Testada pelo dono em 26/12 e liberada para todos
+// muda (o dedo decora o lugar). Vale também na mesa com os amigos. Testada pelo dono em 26/12 e liberada para todos
 const LINHA_K = [9, 0, 7, 24, 14, 52, 10, 5, 34, 25, 36, 12, 8, 33, 23, 41,
   47, 49, 48, 50, 30, 19, 6, 11, 46, 59, 29, 60, 58, 31, 40, 39, 32, 56, 53, 44, 21, 45, 38, 22, 57, 20, 2, 13, 1, 15];
 // tela baixa (celular pequeno): a linha tomaria mesa demais; lá continua o botão Reagir. Decide uma vez por mesa: a barra do navegador
@@ -10715,7 +10716,7 @@ const LINHA_K = [9, 0, 7, 24, 14, 52, 10, 5, 34, 25, 36, 12, 8, 33, 23, 41,
 let linhaCabe = null;
 const linhaTela = () => innerHeight >= 660 || innerWidth >= 700;
 const linhaAVista = () => {
-  if (mode !== 'on' || !ON.vista || ON.assistindo || papoNaMesa()) return false;
+  if (mode !== 'on' || !ON.vista || ON.assistindo) return false;   // na mesa com os amigos também: a frase aparece no balão e fica no papo
   if (!linhaCabe || linhaCabe.cod !== ON.cod) linhaCabe = { cod: ON.cod, ok: linhaTela() };
   return linhaCabe.ok;
 };
@@ -19529,7 +19530,7 @@ const VOZ_GIRA = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5a8
     e.stopImmediatePropagation(); fecharPapo();
     try { VOLTA.armado = false; voltaArmar(); } catch (er) {}
   });
-  const papoOrdem = l => { const em = x => /^\p{Extended_Pictographic}/u.test(x.t), f = l.filter(x => !em(x)); return FRASES_TOPO.map(t => f.find(x => x.t === t)).filter(Boolean).concat(l.filter(em), f.filter(x => !FRASES_TOPO.includes(x.t))); };   // 09/12
+  const papoOrdem = l => LINHA_K.map(k => l.find(x => x.k === k)).filter(Boolean);   // 26/12: a mesma ordem da linha de falas da mesa
   $('#papoFrases').innerHTML = papoOrdem(REACOES.map((t, k) => ({ t, k })).filter(x => x.t && falaDaEpoca(x.t))).map(x => `<button type="button" class="papo-frase" data-k="${x.k}">${esc(x.t)}</button>`).join('');
   $$('#papoFrases .papo-frase').forEach(b => b.addEventListener('click', () => papoEnviar({ k: Number(b.dataset.k) })));
 })();
@@ -23688,7 +23689,7 @@ try { if ('ResizeObserver' in window && $('#boardWrap')) new ResizeObserver(en =
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && screen === 'game' && G) requestAnimationFrame(() => { try { renderBoard(); } catch (e) {} }); });
 
 // ---- Começo ----
-const APP_BUILD = '3.64.48-d0935cee';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
+const APP_BUILD = '3.64.49-17db1e43';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') saveGame(); });
 window.addEventListener('pagehide', saveGame);
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
