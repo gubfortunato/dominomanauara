@@ -65,3 +65,4 @@ tel('erros hoje', [F('$metadata.level', 'eq', 'error', 'string')], ['$metadata.m
 z('erros de tela', "SELECT * FROM cliente_log ORDER BY rowid DESC LIMIT 1")
 z('online por hora hoje', "SELECT hora, COUNT(DISTINCT aparelho) n FROM acessos_hora WHERE dia = '2026-12-26' GROUP BY hora ORDER BY hora")
 # rodada 1798299624.513282
+open(OUT, 'a', encoding='utf-8').write('\n'.join(L) + '\n')
