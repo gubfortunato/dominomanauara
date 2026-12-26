@@ -1727,7 +1727,7 @@ a.primary.igp-ir{display:flex;align-items:center;justify-content:center;width:10
 .linha-falas.pausa button.foi{opacity:1;border-color:var(--glow);box-shadow:0 0 0 1.5px var(--glow)}
 @media (max-width:379px),(max-height:640px){.linha-falas button{height:34px;font-size:14.5px;padding:0 10px}.linha-falas .lf-e{font-size:20px;padding:0 8px}}
 @media (orientation:landscape) and (max-height:560px){#scrGame .linha-falas{display:none}}
-@media (orientation: landscape) and (min-height: 561px) and (min-aspect-ratio: 8/5) and (min-width: 1000px){#scrGame .linha-falas:not([hidden]){grid-column:3;grid-row:1;align-self:end;flex-wrap:wrap;max-width:430px;max-height:118px;overflow:hidden auto;touch-action:pan-y;margin:0 0 6px;padding:1px;-webkit-mask-image:none!important;mask-image:none!important}}
+@media (orientation: landscape) and (min-height: 561px) and (min-aspect-ratio: 8/5) and (min-width: 1000px){#scrGame .linha-falas:not([hidden]){grid-column:3;grid-row:1;align-self:end;flex-wrap:wrap;max-width:430px;max-height:118px;overflow:hidden auto;touch-action:pan-y;margin:0 0 6px;padding:1px;-webkit-mask-image:none!important;mask-image:none!important;scrollbar-width:thin}#scrGame .linha-falas button{height:34px}.linha-falas::-webkit-scrollbar{display:block;width:6px}.linha-falas::-webkit-scrollbar-thumb{border-radius:3px;background:var(--line)}}
 body.assistindo .minha-fala{left:auto;right:0;bottom:-3px;max-width:62%;font-size:17px;padding:6px 13px;box-shadow:0 2px 8px rgba(0,0,0,.18)}   /* 25/12 (dono, com print): ao lado do nome */
 /* Mesa rápida: sem número nem convite (é com quem estiver online) */
 #scrSala.publica .sala-num,#scrSala.publica .sala-convite{display:none}
@@ -5915,7 +5915,6 @@ html.mesa-off:not(.treino) #scrGame .table .seat:not(.nos)::before{content:'Turm
     </div>
     <a class="secondary dn-full" id="dnFull" href="#" target="_blank" rel="noopener">Abrir o painel completo do Umami</a>
     <label class="dn-sw"><input type="checkbox" id="dnSemContar"><span><b>Não contar meus acessos</b><small>Seus testes neste aparelho ficam fora dos números.</small></span></label>
-    <label class="dn-sw"><input type="checkbox" id="dnLinhaFalas"><span><b>Linha de falas na mesa rápida</b><small>Em teste: todas as falas do Reagir ficam em cima da sua mão. Só você vê, neste aparelho.</small></span></label>
     <label class="dn-sw"><input type="checkbox" id="dnTestePag"><span><b>Testar os planos neste aparelho</b><small>Só você vê os botões. Para os jogadores, continua desligado até ajustarmos o Asaas.</small></span></label>
     <button type="button" class="linkbtn" id="dnKeyTrocar">Tenho o plano Pro do Umami: colar a chave</button>
     <button type="button" class="linkbtn" id="dnVerCarta">Ver a carta de boas-vindas do sócio</button>
@@ -7025,6 +7024,7 @@ const TURMA = 'a turma do bairro';
 // ---- Versões ----
 // A cada publicação: acrescente a nova versão no topo. O build usa este número e o celular de todo mundo se atualiza sozinho.
 const NOVIDADES = [
+  { v: '3.64.48', data: '26/12/2026', itens: ['Mesa rápida: as frases e as carinhas do Reagir agora ficam numa linha em cima da sua mão. Um toque manda na hora, sem cobrir a mesa nem as suas pedras. Arraste para o lado para ver todas.', 'Em celular pequeno, continua o botão Reagir.'] },
   { v: '3.64.47', data: '26/12/2026', itens: ['Ajustes na mesa rápida.'] },
   { v: '3.64.46', data: '26/12/2026', itens: ['Reagir: a lista ficou mais curta. Saíram "Bate logo!", "Roubou minha batida!", "Bora um tacacá?", "Deu galo!" e cinco carinhas pouco usadas.'] },
   { v: '3.64.45', data: '26/12/2026', itens: ['Placar do torneio de sábado mais simples: dois quadros mostram quanto vale cada coisa, e quem está levando o título aparece com "Campeão até agora" embaixo do nome.', 'Placar do torneio: em celular pequeno, o nome de quem lidera não some mais.'] },
@@ -9208,7 +9208,6 @@ function renderDono() {
   { const adm = souAdmin(), cx = $('#dnSemContar'); cx.checked = adm || !!dono.semContar; cx.disabled = adm;   // 15/12
     const sm = cx.parentElement && cx.parentElement.querySelector('small'); if (sm) sm.textContent = adm ? 'Com a chave do administrador neste aparelho, seus acessos nunca contam e o Umami e o Google não carregam aqui.' : 'Seus testes neste aparelho ficam fora dos números.'; }
   $('#dnTestePag').checked = !!dono.testePagamentos;
-  $('#dnLinhaFalas').checked = linhaLigada(); $('#dnLinhaFalas').closest('label').hidden = !souAdmin();   // 26/12
   $('#dnTestePag').closest('label').hidden = !!CONFIG.pagamentos;   // com os pagamentos ligados para todos, o teste não muda nada
   $$('#dnRange button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.r === dnRange)));
   dnAoVivo(); dnCarregar(); dnNumeros(); dnCrescimento();
@@ -9371,7 +9370,6 @@ $('#dnTestePag').addEventListener('change', e => {
   renderDono();
   toast(e.target.checked ? 'Os planos aparecem só neste aparelho, para você testar.' : 'Planos escondidos de novo.');
 });
-$('#dnLinhaFalas').addEventListener('change', e => { try { store.set(LINHA_KEY, e.target.checked ? '1' : '0'); } catch (x) {} toast(e.target.checked ? 'A linha de falas aparece na mesa rápida, neste aparelho.' : 'Linha de falas desligada neste aparelho.'); });
 $('#dnSemContar').addEventListener('change', e => {
   dono.semContar = e.target.checked; donoSalvar();
   if (!dono.semContar) loadUmami();
@@ -9634,7 +9632,7 @@ const AJ = [
   { g: 'Na mesa', k: 'robo', q: 'Robô na mesa e quem sai no meio da partida', p: 'abandonar caiu internet derrota',
     a: () => 'Quando alguém sai ou a internet cai, um robô joga no lugar até a pessoa voltar, com a marca "robô" no nome. O robô parceiro não mata a sua pedra: joga na outra ponta, a não ser para bater ou fazer muito ponto.</p><p>Sair no meio de uma partida com outras pessoas conta como derrota no ranking e na Copa. Queda de internet não conta, se você voltar antes de a partida acabar. E, se foi o seu parceiro que saiu e a dupla perdeu, a derrota não conta para você.', b: () => [] },
   { g: 'Na mesa', k: 'papo', q: 'Como converso com a mesa?', p: 'chat papo áudio mensagem reagir frase não aparece', se: ajAdulto,
-    a: () => 'Na mesa com os amigos, toque em <b>Papo de mesa</b>. As frases prontas são para todos; escrever e mandar áudio é para os sócios. Se tiver alguém com menos de 18 anos na mesa, o papo fica fechado.</p><p>Na mesa rápida não tem papo: use o <b>Reagir</b>, com frases e emojis.', b: () => [] },
+    a: () => 'Na mesa com os amigos, toque em <b>Papo de mesa</b>. As frases prontas são para todos; escrever e mandar áudio é para os sócios. Se tiver alguém com menos de 18 anos na mesa, o papo fica fechado.</p><p>Na mesa rápida não tem papo: toque nas frases e carinhas que ficam em cima da sua mão. Em celular pequeno, elas ficam no botão <b>Reagir</b>.', b: () => [] },
   { g: 'Na mesa', k: 'regras', q: 'Regras: bucho, garagem, passe e galo', p: 'como joga pontos soma aprender batida',
     a: () => 'Está tudo explicado em <b>Mais › Aprender a jogar</b>: as regras completas, lições curtas e uma partida treino com dicas.',
     b: () => [['Ver as regras', () => { const h = $('#howBtn'); if (h) h.click(); }], ['Aprender a jogar', () => abrirAprender()]] },
@@ -10709,12 +10707,18 @@ function falarComAMesa(k) {
 }
 // 26/12 (dono: "usarem as frases de reação de uma forma mais rápida"; "quero testar a opção 2"): uma linha de falas sempre à vista na
 // mesa rápida, entre a sua vez e a sua mão. Um toque manda; arrastar para o lado mostra mais. A ordem é a das mais usadas e nunca
-// muda (o dedo decora o lugar). Na mesa com os amigos continua o Papo. Em teste: só no aparelho com a chave do administrador
-const LINHA_TODOS = false, LINHA_KEY = 'dmz-linha-falas', LINHA_K = [9, 0, 7, 24, 14, 52, 10, 5, 34, 25, 36, 12, 8, 33, 23, 41,
+// muda (o dedo decora o lugar). Na mesa com os amigos continua o Papo. Testada pelo dono em 26/12 e liberada para todos
+const LINHA_K = [9, 0, 7, 24, 14, 52, 10, 5, 34, 25, 36, 12, 8, 33, 23, 41,
   47, 49, 48, 50, 30, 19, 6, 11, 46, 59, 29, 60, 58, 31, 40, 39, 32, 56, 53, 44, 21, 45, 38, 22, 57, 20, 2, 13, 1, 15];
-const linhaLigada = () => (LINHA_TODOS || souAdmin()) && store.get(LINHA_KEY) !== '0';
-// tela baixa (celular pequeno): a linha tomaria mesa demais; lá continua o botão Reagir
-const linhaAVista = () => mode === 'on' && !!ON.vista && !ON.assistindo && !papoNaMesa() && (innerHeight >= 660 || innerWidth >= 700) && linhaLigada();
+// tela baixa (celular pequeno): a linha tomaria mesa demais; lá continua o botão Reagir. Decide uma vez por mesa: a barra do navegador
+// aparecendo ou sumindo no meio da partida não troca uma coisa pela outra
+let linhaCabe = null;
+const linhaTela = () => innerHeight >= 660 || innerWidth >= 700;
+const linhaAVista = () => {
+  if (mode !== 'on' || !ON.vista || ON.assistindo || papoNaMesa()) return false;
+  if (!linhaCabe || linhaCabe.cod !== ON.cod) linhaCabe = { cod: ON.cod, ok: linhaTela() };
+  return linhaCabe.ok;
+};
 let linhaMao = '';
 function linhaFalas() {   // chamada antes de medir a mesa: a mesa já nasce com a altura certa
   const l = $('#linhaFalas'); if (!l) return;
@@ -20682,7 +20686,7 @@ const DN_GRUPOS = [
   ['Falar com os jogadores', ['dnAvisos'], false],
   ['Números do Umami', ['dnOpen', 'dnLive', 'dnRange', 'dnBody', 'dnErr', 'dnKey', 'dnFull'], false],
   ['Segurança', ['dnSenhaTrocar'], false],   // 10/11: trocar a senha (vale para todos os aparelhos)
-  ['Ajustes deste aparelho', ['dnSemContar', 'dnLinhaFalas', 'dnTestePag', 'dnKeyTrocar', 'dnVerCarta', 'dnSair', 'dnTela'], false]
+  ['Ajustes deste aparelho', ['dnSemContar', 'dnTestePag', 'dnKeyTrocar', 'dnVerCarta', 'dnSair', 'dnTela'], false]
 ];
 const DN_GKEY = 'dmz-dono-grupos';
 const DN_AG = { em: 0, buscando: false, timer: null };
@@ -23684,7 +23688,7 @@ try { if ('ResizeObserver' in window && $('#boardWrap')) new ResizeObserver(en =
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && screen === 'game' && G) requestAnimationFrame(() => { try { renderBoard(); } catch (e) {} }); });
 
 // ---- Começo ----
-const APP_BUILD = '3.64.47-32042499';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
+const APP_BUILD = '3.64.48-d0935cee';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') saveGame(); });
 window.addEventListener('pagehide', saveGame);
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
@@ -27090,7 +27094,7 @@ const DICAS_DIA = [
   { id: 'relogio', t: '25 segundos pra pensar', x: 'Na mesa online, cada jogada tem 25 segundos, com o relógio à vista. Passou do tempo, a turma joga por você.' },
   { id: 'ampliar', t: 'Veja a mesa de perto', x: 'Mesa cheia de pedra? Toque em Ampliar e veja as pedras grandes, sem sair da partida.' },
   { id: 'revanche', t: 'Revanche!', x: 'No fim da partida online, toque em Revanche e jogue de novo com a mesma turma. Quem não tocar em 45 segundos sai, e alguém da turma do bairro senta no lugar.' },   // 15/12: são 45 s desde 08/12
-  { id: 'reagir', t: 'Reaja na mesa', x: 'Na mesa online, toque em Reagir e mande uma frase ou um emoji pra turma. Tem até "Ei mano, tu tá cunsca, né?".' },
+  { id: 'reagir', t: 'Reaja na mesa', x: innerHeight >= 660 || innerWidth >= 700 ? 'Na mesa rápida, toque numa frase ou carinha em cima da sua mão e mande pra turma. Arraste pro lado que tem mais: tem até "Ei mano, tu tá cunsca, né?".' : 'Na mesa rápida, toque em Reagir e mande uma frase ou carinha pra turma. Tem até "Ei mano, tu tá cunsca, né?".' },
   { id: 'papo', t: 'Papo de mesa', x: 'Na mesa com os amigos, toque em "Papo de mesa" e mande recado pra turma durante a partida.' },
   { id: 'assistir', t: 'Assista às mesas ao vivo', x: 'Na Calçada, toque em "Assistir" numa mesa e veja a partida rolando, com o placar e os lances. Gostou? Entre no lugar vago.', para: 'adulto', ir: 'calcada' },
   { id: 'suamesa', t: 'Abra a sua mesa', x: 'Na Calçada, mesmo com lugar vago noutra mesa, dá pra abrir uma mesa nova só sua: a turma do bairro completa e o pessoal vai chegando.', para: 'adulto', ir: 'calcada' },
