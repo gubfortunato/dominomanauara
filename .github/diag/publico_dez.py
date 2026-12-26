@@ -67,6 +67,8 @@ def quant(nome, filtros, grupos, ini, fim, lim=60, ordena=1):
     except Exception as e: add(nome, [repr(e)[:100], str(r)[:700]])
     time.sleep(1)
 EV = F('$workers.eventType', 'eq', 'fetch', 'string'); EN = F('$metadata.type', 'eq', 'cf-worker-event', 'string')
+ENT = '$workers.entrypoint'
+SN = {'key': ENT, 'operation': 'is_null', 'type': 'string'}
 
 z('avisos natal', "SELECT * FROM avisos_ev WHERE ev LIKE 'natal26%' LIMIT 40")
 z('presentes por dia via', "SELECT date((em - 14400000) / 1000, 'unixepoch') AS dia, via, COUNT(*) AS n FROM natal_presente GROUP BY dia, via ORDER BY dia")
@@ -81,6 +83,6 @@ tel('erros desde 18h', [F('$metadata.level', 'eq', 'error', 'string')], ['$metad
 z('falhas', "SELECT hora, rota, n, erro FROM falhas LIMIT 20")
 try: rr = _u.urlopen(_u.Request('https://dominomanauara.com.br/versao.txt', headers={'User-Agent': 'diag'}), timeout=30); add('versao', [rr.read().decode()[:30]])
 except Exception as e: add('versao', [repr(e)[:90]])
-# rodada 1798246861.1589088
+# rodada 1798246975.2408488
 
 open(OUT, 'a', encoding='utf-8').write('\n'.join(L) + '\n')
