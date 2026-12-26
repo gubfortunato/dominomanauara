@@ -1715,16 +1715,19 @@ a.primary.igp-ir{display:flex;align-items:center;justify-content:center;width:10
 .minha-fala{position:absolute;left:0;bottom:calc(100% + 8px);z-index:5;max-width:90%;background:var(--tile);color:var(--pip);font-size:19.5px;font-weight:800;padding:7px 14px;border-radius:12px;box-shadow:0 6px 16px rgba(0,0,0,.35);opacity:0;transform:translateY(6px) scale(.9);transition:opacity .2s, transform .2s;pointer-events:none;white-space:nowrap}
 .minha-fala.show{opacity:1;transform:none}
 /* 26/12: a linha de falas rápidas */
-#scrGame .linha-falas{display:flex;gap:7px;min-width:0;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;margin:0 -16px 5px;padding:1px 34px 1px 16px;-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 34px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 34px),transparent);touch-action:pan-x}
+#scrGame .linha-falas{display:flex;gap:7px;min-width:0;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;margin:0 -16px 4px;padding:1px 34px 1px 16px;-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 34px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 34px),transparent);touch-action:pan-x}
 #scrGame .linha-falas[hidden]{display:none}
+/* 26/12 (dono: "Melhor diminuir um pouco as pedras da mão"): a mão devolve à mesa parte da altura da linha */
+@media (orientation: portrait){ :root.tela-jogo.com-linha{--tw:clamp(32px,calc((min(100vw,720px) - 70px) / 9.2),52px)} }
+#scrGame .linha-falas.andou{-webkit-mask-image:linear-gradient(90deg,transparent,#000 30px,#000 calc(100% - 34px),transparent);mask-image:linear-gradient(90deg,transparent,#000 30px,#000 calc(100% - 34px),transparent)}
 .linha-falas::-webkit-scrollbar{display:none}
-.linha-falas button{flex:none;height:38px;box-sizing:border-box;padding:0 12px;border:1.5px solid var(--line);border-radius:999px;background:var(--bg-2);color:var(--fg);font:inherit;font-size:15.5px;font-weight:800;line-height:1;white-space:nowrap;cursor:pointer;transition:opacity .18s;-webkit-user-select:none;user-select:none}
+.linha-falas button{flex:none;height:36px;box-sizing:border-box;padding:0 12px;border:1.5px solid var(--line);border-radius:999px;background:var(--bg-2);color:var(--fg);font:inherit;font-size:15.5px;font-weight:800;line-height:1;white-space:nowrap;cursor:pointer;transition:opacity .18s;-webkit-user-select:none;user-select:none}
 .linha-falas .lf-e{padding:0 9px;font-size:22px}
 .linha-falas.pausa button{opacity:.45}
 .linha-falas.pausa button.foi{opacity:1;border-color:var(--glow);box-shadow:0 0 0 1.5px var(--glow)}
 @media (max-width:379px),(max-height:640px){.linha-falas button{height:34px;font-size:14.5px;padding:0 10px}.linha-falas .lf-e{font-size:20px;padding:0 8px}}
 @media (orientation:landscape) and (max-height:560px){#scrGame .linha-falas{display:none}}
-@media (orientation: landscape) and (min-height: 561px) and (min-aspect-ratio: 8/5) and (min-width: 1000px){#scrGame .linha-falas:not([hidden]){grid-column:3;grid-row:1;align-self:end;flex-wrap:wrap;max-width:430px;max-height:86px;overflow:hidden;margin:0 0 6px;padding:1px;-webkit-mask-image:none;mask-image:none}}
+@media (orientation: landscape) and (min-height: 561px) and (min-aspect-ratio: 8/5) and (min-width: 1000px){#scrGame .linha-falas:not([hidden]){grid-column:3;grid-row:1;align-self:end;flex-wrap:wrap;max-width:430px;max-height:118px;overflow:hidden auto;touch-action:pan-y;margin:0 0 6px;padding:1px;-webkit-mask-image:none!important;mask-image:none!important}}
 body.assistindo .minha-fala{left:auto;right:0;bottom:-3px;max-width:62%;font-size:17px;padding:6px 13px;box-shadow:0 2px 8px rgba(0,0,0,.18)}   /* 25/12 (dono, com print): ao lado do nome */
 /* Mesa rápida: sem número nem convite (é com quem estiver online) */
 #scrSala.publica .sala-num,#scrSala.publica .sala-convite{display:none}
@@ -5912,7 +5915,7 @@ html.mesa-off:not(.treino) #scrGame .table .seat:not(.nos)::before{content:'Turm
     </div>
     <a class="secondary dn-full" id="dnFull" href="#" target="_blank" rel="noopener">Abrir o painel completo do Umami</a>
     <label class="dn-sw"><input type="checkbox" id="dnSemContar"><span><b>Não contar meus acessos</b><small>Seus testes neste aparelho ficam fora dos números.</small></span></label>
-    <label class="dn-sw"><input type="checkbox" id="dnLinhaFalas"><span><b>Linha de falas na mesa rápida</b><small>Em teste: as falas mais usadas ficam em cima da sua mão. Só você vê, neste aparelho.</small></span></label>
+    <label class="dn-sw"><input type="checkbox" id="dnLinhaFalas"><span><b>Linha de falas na mesa rápida</b><small>Em teste: todas as falas do Reagir ficam em cima da sua mão. Só você vê, neste aparelho.</small></span></label>
     <label class="dn-sw"><input type="checkbox" id="dnTestePag"><span><b>Testar os planos neste aparelho</b><small>Só você vê os botões. Para os jogadores, continua desligado até ajustarmos o Asaas.</small></span></label>
     <button type="button" class="linkbtn" id="dnKeyTrocar">Tenho o plano Pro do Umami: colar a chave</button>
     <button type="button" class="linkbtn" id="dnVerCarta">Ver a carta de boas-vindas do sócio</button>
@@ -7022,6 +7025,7 @@ const TURMA = 'a turma do bairro';
 // ---- Versões ----
 // A cada publicação: acrescente a nova versão no topo. O build usa este número e o celular de todo mundo se atualiza sozinho.
 const NOVIDADES = [
+  { v: '3.64.47', data: '26/12/2026', itens: ['Ajustes na mesa rápida.'] },
   { v: '3.64.46', data: '26/12/2026', itens: ['Reagir: a lista ficou mais curta. Saíram "Bate logo!", "Roubou minha batida!", "Bora um tacacá?", "Deu galo!" e cinco carinhas pouco usadas.'] },
   { v: '3.64.45', data: '26/12/2026', itens: ['Placar do torneio de sábado mais simples: dois quadros mostram quanto vale cada coisa, e quem está levando o título aparece com "Campeão até agora" embaixo do nome.', 'Placar do torneio: em celular pequeno, o nome de quem lidera não some mais.'] },
   { v: '3.64.44', data: '26/12/2026', itens: ['Assistindo uma mesa: o botão da História agora volta para a mesa. Antes, abria o menu de quem está jogando.', 'Quem para de assistir e vai para a Calçada não fica mais com a barra Assistindo por cima das abas.'] },
@@ -10706,14 +10710,19 @@ function falarComAMesa(k) {
 // 26/12 (dono: "usarem as frases de reação de uma forma mais rápida"; "quero testar a opção 2"): uma linha de falas sempre à vista na
 // mesa rápida, entre a sua vez e a sua mão. Um toque manda; arrastar para o lado mostra mais. A ordem é a das mais usadas e nunca
 // muda (o dedo decora o lugar). Na mesa com os amigos continua o Papo. Em teste: só no aparelho com a chave do administrador
-const LINHA_TODOS = false, LINHA_KEY = 'dmz-linha-falas', LINHA_K = [9, 0, 7, 24, 14, 52, 10, 5, 34, 25, 36, 12, 8, 33, 23, 41];
+const LINHA_TODOS = false, LINHA_KEY = 'dmz-linha-falas', LINHA_K = [9, 0, 7, 24, 14, 52, 10, 5, 34, 25, 36, 12, 8, 33, 23, 41,
+  47, 49, 48, 50, 30, 19, 6, 11, 46, 59, 29, 60, 58, 31, 40, 39, 32, 56, 53, 44, 21, 45, 38, 22, 57, 20, 2, 13, 1, 15];
 const linhaLigada = () => (LINHA_TODOS || souAdmin()) && store.get(LINHA_KEY) !== '0';
-function linhaFalas() {
+// tela baixa (celular pequeno): a linha tomaria mesa demais; lá continua o botão Reagir
+const linhaAVista = () => mode === 'on' && !!ON.vista && !ON.assistindo && !papoNaMesa() && (innerHeight >= 660 || innerWidth >= 700) && linhaLigada();
+let linhaMao = '';
+function linhaFalas() {   // chamada antes de medir a mesa: a mesa já nasce com a altura certa
   const l = $('#linhaFalas'); if (!l) return;
-  const rb = $('#reagirBtn'), vis = mode === 'on' && screen === 'game' && !ON.assistindo && !!rb && !rb.hidden && linhaLigada();
+  const vis = linhaAVista();
   if (vis && !l.firstChild) l.innerHTML = LINHA_K.filter(k => falaDaEpoca(REACOES[k])).map(k => { const e = /^\p{Extended_Pictographic}/u.test(REACOES[k]); return `<button type="button" class="${e ? 'lf-e' : ''}" data-k="${k}">${esc(REACOES[k])}</button>`; }).join('');
-  if (l.hidden === !vis) return;
-  l.hidden = !vis; if (vis) l.scrollLeft = 0;
+  if (l.hidden === vis) { l.hidden = !vis; document.documentElement.classList.toggle('com-linha', vis); }   // com-linha: pedras da mão um pouco menores
+  const mao = vis && G ? [ON.cod, G.partida, G.handNo].join('|') : '';
+  if (mao !== linhaMao) { linhaMao = mao; if (vis) l.scrollLeft = 0; }   // mão nova: volta para o começo
 }
 function linhaTocou(e) {
   const b = e.target.closest('button[data-k]'), l = $('#linhaFalas'); if (!b || l.classList.contains('pausa')) return;
@@ -10750,6 +10759,7 @@ $('#back').addEventListener('click', e => { if (e.target.id === 'back' && sheetK
   $('#reagirBtn').addEventListener('click', abrirReacoes);
   head.insertAdjacentHTML('afterend', '<div class="linha-falas" id="linhaFalas" role="group" aria-label="Falas rápidas" hidden></div>');
   $('#linhaFalas').addEventListener('click', linhaTocou);
+  $('#linhaFalas').addEventListener('scroll', e => e.target.classList.toggle('andou', e.target.scrollLeft > 6), { passive: true });
 })();
 
 // 24/11: deixou o tempo acabar 3 vezes seguidas: a turma do bairro assumiu a cadeira. A mesa fica guardada para voltar
@@ -10984,7 +10994,7 @@ seatFace = function (p, cls) {
 const renderBase = render;
 render = function () {
   renderBase();
-  const rb = $('#reagirBtn'); if (rb) rb.hidden = mode !== 'on';
+  const rb = $('#reagirBtn'); if (rb) rb.hidden = mode !== 'on' || linhaAVista();
   if (mode !== 'on' || !ON.vista || !G) return;
   for (const pos of [1, 2, 3]) {
     const c = cadDe(pos), el = $(`.seat[data-pos="${pos}"]`);
@@ -19559,7 +19569,6 @@ function papoBotoes() {
   }
   // na mesa com os amigos, o "Papo" fica no lugar do "Reagir" (as mesmas frases estão em cima, no papo)
   const rb = $('#reagirBtn'); if (rb && noJogo) rb.hidden = true;
-  linhaFalas();   // 26/12
   if (!pode && PP.aberto) fecharPapo();
   if (typeof PD !== 'undefined' && PD) papoDica();   // 13/11
 }
@@ -22961,6 +22970,7 @@ function trocarFilhos(cont, pecas, svg) {
 // a chave de cada peça da mão é o próprio desenho (pedras de costas iguais: 1ª, 2ª, …)
 function pecasPorDesenho(hs) { const c = {}; return hs.map(h => { c[h] = (c[h] || 0) + 1; return [h + '#' + c[h], h]; }); }
 function renderBoard() {
+  try { linhaFalas(); } catch (e) {}   // 26/12
   const wrap = $('#boardWrap'), svg = $('#board');
   let W = wrap.clientWidth || 320, H = wrap.clientHeight || 300;
   // 15/12 (dono: "a mesa bruscamente diminuiu um pouco e ampliou, um solavanco"): se a mesa muda só uns pixels no meio da mão
@@ -22991,7 +23001,7 @@ function renderBoard() {
     const hUtil = H;   // 24/11 (o dono): a mesa toda, até a faixa do Ampliar; as pedras podem passar por cima do "Mesa oferecida por"
     // 24/11: na mesa um pouco deitada, a altura pede menos unidades (simulação de 500 mãos: pedras do tamanho da arrumação
     // antiga ou maiores, espalhadas até a borda; se não couber, a mesa se afasta como sempre)
-    const u = Math.max(18, Math.min(34, W / MESA_UNID, hUtil / (aMesa < 1.05 ? 15 : aMesa < 1.2 ? 13 : 12)));
+    const u = Math.max(18, Math.min(34, W / MESA_UNID, hUtil / (aMesa < 1.05 ? ($('#linhaFalas') && !$('#linhaFalas').hidden ? 13.5 : 15) : aMesa < 1.2 ? 13 : 12)));
     const nT = G.chain.length + ((G.bucho && G.bucho.U) || []).length + ((G.bucho && G.bucho.D) || []).length;
     // 01/12 (o dono: "as pedras continuam ficando menores"): a escala e a memória da mesa valem para esta mão, nesta mesa e neste
     // tamanho de tela. Antes a escala só voltava ao normal quando a tela via a mesa vazia: quem entrava para assistir no meio da
@@ -23674,7 +23684,7 @@ try { if ('ResizeObserver' in window && $('#boardWrap')) new ResizeObserver(en =
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && screen === 'game' && G) requestAnimationFrame(() => { try { renderBoard(); } catch (e) {} }); });
 
 // ---- Começo ----
-const APP_BUILD = '3.64.46-9ad44b76';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
+const APP_BUILD = '3.64.47-32042499';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') saveGame(); });
 window.addEventListener('pagehide', saveGame);
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
