@@ -18,15 +18,16 @@ FORA = "aparelho NOT LIKE 'teste-%' AND aparelho NOT IN (SELECT aparelho FROM do
 def z(t,sql): add(t, q(sql)); time.sleep(4)
 
 def H(c): return "strftime('%%d/%%m %%H:%%M', (%s - 14400000) / 1000, 'unixepoch')" % c
-MS = "SELECT id, aparelho, criado_em FROM mensagens WHERE tipo = 'problema' AND aparelho <> '' AND criado_em >= 1798383600000 AND versao = '3.64.54'"
-z('msg', f"SELECT m.id, {H('m.criado_em')} em, substr(m.aparelho, 1, 6) ap, length(m.aparelho) tam, length(m.contato) contato, length(m.nome) nome, {H('j.primeiro')} primeiro, {H('j.ultimo')} ultimo, j.partidas, j.jogou, {H('p.desde')} desde, {H('p.ate')} ate, p.ate - m.criado_em AS sobra, n.via, {H('n.em')} natal_em, {H('n.ate')} natal_ate FROM ({MS}) m LEFT JOIN jogadores j ON j.aparelho = m.aparelho LEFT JOIN planos p ON p.aparelho = m.aparelho LEFT JOIN natal_presente n ON n.aparelho = m.aparelho")
-z('pedidos_deles', f"SELECT m.id, substr(o.aparelho, 1, 6) ap, o.produto, o.valor, o.status, {H('o.criado_em')} criado, {H('o.pago_em')} pago FROM ({MS}) m JOIN pedidos o ON o.aparelho = m.aparelho ORDER BY m.id, o.criado_em")
-z('trimestrais_pagos', f"SELECT substr(o.aparelho, 1, 6) ap, o.produto, o.valor, o.status, {H('o.criado_em')} criado, {H('o.pago_em')} pago, {H('p.desde')} desde, {H('p.ate')} ate, {H('j.primeiro')} primeiro, {H('j.ultimo')} ultimo, j.partidas, pg.pessoa IS NOT NULL AS com_pessoa FROM pedidos o LEFT JOIN planos p ON p.aparelho = o.aparelho LEFT JOIN jogadores j ON j.aparelho = o.aparelho LEFT JOIN pagadores pg ON pg.pedido = o.id WHERE o.status = 'pago' AND o.pago_em >= 1798300800000 AND o.valor BETWEEN 27 AND 28.5 ORDER BY o.pago_em")
-z('pagos_sem_plano', f"SELECT substr(o.aparelho, 1, 6) ap, o.produto, o.valor, {H('o.pago_em')} pago, {H('p.ate')} ate FROM pedidos o LEFT JOIN planos p ON p.aparelho = o.aparelho WHERE o.status = 'pago' AND o.pago_em >= 1797393600000 AND (p.ate IS NULL OR p.ate < {A}) ORDER BY o.pago_em")
-z('unidos', f"SELECT substr(de, 1, 6) de, substr(para, 1, 6) para, {H('em')} em FROM codigos_unidos WHERE em >= 1798300800000 ORDER BY em")
-z('vinculos', f"SELECT m.id, substr(v.a, 1, 6) a, substr(v.b, 1, 6) b, {H('v.em')} em FROM ({MS}) m JOIN vinculos v ON v.a = m.aparelho OR v.b = m.aparelho")
-z('mesma_marca', f"SELECT x.id, substr(o.aparelho, 1, 6) ap, o.produto, o.valor, o.status, {H('o.criado_em')} criado, {H('o.pago_em')} pago FROM (SELECT id, marca FROM mensagens WHERE tipo = 'problema' AND aparelho <> '' AND criado_em >= 1798383600000 AND versao = '3.64.54') x JOIN pedidos o ON o.marca = x.marca AND o.criado_em >= 1798300800000")
-z('pendentes', f"SELECT o.status, o.produto, COUNT(*) n FROM pedidos o WHERE o.criado_em >= 1798344000000 GROUP BY o.status, o.produto")
+MS = "SELECT id, aparelho, criado_em, nome, contato, marca, status FROM mensagens WHERE id IN (221, 224)"
+z('msg', f"SELECT m.id, m.status, {H('m.criado_em')} em, substr(m.aparelho, 1, 6) ap, length(m.aparelho) tam, length(m.contato) contato, length(m.nome) nome, {H('j.primeiro')} primeiro, {H('j.ultimo')} ultimo, j.partidas, j.jogou, {H('p.desde')} desde, {H('p.ate')} ate FROM ({MS}) m LEFT JOIN jogadores j ON j.aparelho = m.aparelho LEFT JOIN planos p ON p.aparelho = m.aparelho")
+PG = "SELECT DISTINCT o.aparelho FROM pedidos o WHERE o.status = 'pago' AND o.pago_em >= 1798300800000"
+NM = "lower(replace(replace(replace(%s, ' ', ''), '.', ''), '_', ''))"
+z('mesmo_apelido', f"SELECT m.id, substr(h.aparelho, 1, 6) ap, {H('MAX(h.em)')} em, {H('p.desde')} desde, {H('p.ate')} ate, {H('j.primeiro')} primeiro, {H('j.ultimo')} ultimo, j.partidas FROM ({MS}) m JOIN apelidos_hist eu ON eu.aparelho = m.aparelho JOIN apelidos_hist h ON {NM % 'h.nome'} = {NM % 'eu.nome'} AND h.aparelho <> m.aparelho LEFT JOIN planos p ON p.aparelho = h.aparelho LEFT JOIN jogadores j ON j.aparelho = h.aparelho GROUP BY m.id, h.aparelho")
+z('nome_da_msg', f"SELECT m.id, substr(h.aparelho, 1, 6) ap, {H('p.ate')} ate FROM ({MS}) m JOIN apelidos_hist h ON {NM % 'h.nome'} = {NM % 'm.nome'} AND m.nome <> '' LEFT JOIN planos p ON p.aparelho = h.aparelho")
+z('os_que_pagaram', f"SELECT substr(j.aparelho, 1, 6) ap, {H('j.primeiro')} primeiro, {H('j.ultimo')} ultimo, j.partidas, {H('p.ate')} ate FROM jogadores j JOIN planos p ON p.aparelho = j.aparelho WHERE substr(j.aparelho, 1, 6) IN ('9cee05','58daa9','e1d103','43a612','2ca8b4','841bcf','7a05ea','a7376b','29aca0')")
+z('sexo', f"SELECT substr(s.aparelho, 1, 6) ap, s.sx FROM perfil_sexo s WHERE substr(s.aparelho, 1, 6) IN ('9cee05','58daa9','e1d103','43a612','2ca8b4','841bcf','7a05ea','a7376b','29aca0')")
+z('acessos', f"SELECT substr(aparelho, 1, 6) ap, MIN(dia || ' ' || hora) de, MAX(dia || ' ' || hora) ate, COUNT(*) horas FROM acessos_hora WHERE substr(aparelho, 1, 6) IN ('9cee05','58daa9','e1d103','43a612','2ca8b4','841bcf') GROUP BY aparelho")
+z('todas_msgs', "SELECT id, tipo, status, substr(aparelho, 1, 6) ap FROM mensagens WHERE id >= 215")
 
-# rodada 1798543546.634763
+# rodada 1798543657.9859266
 open(OUT, 'a', encoding='utf-8').write('\n'.join(L) + '\n')
