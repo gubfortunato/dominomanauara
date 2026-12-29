@@ -7207,6 +7207,7 @@ const TURMA = 'a turma do bairro';
 // ---- Versões ----
 // A cada publicação: acrescente a nova versão no topo. O build usa este número e o celular de todo mundo se atualiza sozinho.
 const NOVIDADES = [
+  { v: '3.64.68', data: '29/12/2026', itens: ['Início e Calçada: a quantidade de mesas com vaga agora é a mesma nos dois lugares.'] },
   { v: '3.64.67', data: '29/12/2026', itens: ['Eventos: embaixo do título, uma linha conta o motivo de cada um.', 'Segunda é de Lei com arte nova: a mesa do juiz, com o decreto e as pedras.', 'Quarta dos Amigos: as pedras do quadro agora encaixam.'] },
   { v: '3.64.66', data: '29/12/2026', itens: ['Intervalo da Facul com arte nova: livros, caderno, calculadora e as pedras.'] },
   { v: '3.64.65', data: '29/12/2026', itens: ['Tela de entrada: fogos de artifício na ponta da mesa e balões mais baixos.', 'Sino: os avisos de hoje e os dos últimos dias sempre separados.', 'Mesas de época: fora da data, o nome da mesa aparece sem o prazo que já passou.', 'Ajuda e suporte: melhorias no atendimento.'] },
@@ -18460,9 +18461,13 @@ function vivoForaDesenha() {
   const b = $('#vivoForaMais'); if (b) b.addEventListener('click', () => { FORA_TODAS = true; track('calcada-offline-todas'); vivoForaDesenha(); });
 }
 // 29/12 (dono): "Mesas abertas" e, na mesma linha, "8 mesas · 2 com vaga". A mesma conta do cartão do Início: online e offline; a mesa na sala, esperando, não conta
+function vivoConta() {   // { n: mesas jogando agora (online e offline), vg: mesas online com lugar vago }: a conta única do Início e da Calçada
+  const ms = (VIVO.mesas || []).filter(v => !v.espera);
+  return { n: ms.length + ((VIVO.fora || {}).n || 0), vg: ms.filter(v => v.publica !== false && v.livres > 0 && !v.fechada).length };
+}
 function vivoTitulo() {
   const el = $('#vivoTitN'); if (!el) return;
-  const ms = VIVO.mesas.filter(v => !v.espera), n = ms.length + ((VIVO.fora || {}).n || 0), vg = ms.filter(v => v.publica !== false && v.livres > 0 && !v.fechada).length;
+  const { n, vg } = vivoConta();
   const h = !n ? '' : `${n} ${n === 1 ? 'mesa' : 'mesas'} · ${vg ? `<b>${vg} com vaga</b>` : 'sem vagas'}`;
   if (el.dataset.h !== h) { el.dataset.h = h; el.innerHTML = h; }
 }
@@ -19067,13 +19072,11 @@ function abasVivo() {
     const nv = $('#calcNova'); if (nv) nv.hidden = !temVaga;
     const tx = $('#calcAbrirTx'); if (tx) tx.textContent = temVaga ? 'Numa mesa com vaga' : 'Abre uma mesa nova';
   }
-  const vagas = ms.filter(v => v.publica !== false && v.livres > 0 && !v.fechada);
   // 3.31 (pedido do dono): a bolinha só aparece com mesa jogando agora (e pulsa)
   const bol = $('#abaVivo'); if (bol) { bol.hidden = !(vivoMostra() && ms.length > 0); bol.classList.add('pulsa'); }
   const av = $('#calcAviso'); if (!av) return;
   av.hidden = !vivoMostra();   // 22/12: sempre à vista (menor de 18 não vê), com ou sem mesa jogando
   if (av.hidden) return;
-  const lug = vagas.reduce((n, v) => n + (v.livres || 0), 0);
   $('#calcAvisoT').textContent = 'Agora na calçada';
   // 24/12 (dono: "parece que falta algo nesse botão"): os rostos de quem está jogando agora (só gente; menor de 18 não vem com rosto)
   const cx = $('#calcAvisoG'), gente = ms.flatMap(v => (v.cad || []).filter(c => c && !c.bot && c.nome && c.tipo !== 'saiu')), rosto = c => { const f = c.foto ? fotoAv(c) : null; if (f) return f; const a = avatarDe(c.av), u = a ? avatarURI(a) : ''; return u ? `<img src="${u}" alt="">` : ''; };
@@ -19081,7 +19084,7 @@ function abasVivo() {
   const fora = VIVO.fora || { n: 0, mesas: [] }, jg = ms.reduce((a, v) => a + (v.on || 0), 0) + fora.n, tot = VIVO.app || jg;
   const l = gente.concat(fora.mesas || []).map(rosto).filter(Boolean), qt = Math.max(tot, l.length), mx = innerWidth <= 380 ? 3 : 4, n = qt > mx ? Math.min(mx - 1, l.length) : Math.min(mx, l.length), h = l.slice(0, n).join('') + (n && qt > n ? `<i>+${qt - n}</i>` : '');
   if (cx && cx.dataset.h !== h) { cx.dataset.h = h; cx.innerHTML = h; }
-  const pl = (n, a, b) => `${n} ${n === 1 ? a : b}`, mt = ms.length + fora.n, resto = !mt ? 'abra uma mesa' : lug ? `${pl(mt, 'mesa', 'mesas')} · ${pl(lug, 'vaga', 'vagas')}` : pl(mt, 'mesa jogando', 'mesas jogando');   // 21h41 (dono): as mesas offline também contam
+  const pl = (n, a, b) => `${n} ${n === 1 ? a : b}`, mc = vivoConta(), resto = !mc.n ? 'abra uma mesa' : `${pl(mc.n, 'mesa', 'mesas')} · ${mc.vg ? `${mc.vg}\u00a0com\u00a0vaga` : 'sem vagas'}`;   // 21h41 (dono): as mesas offline também contam; 29/12: igual ao título da Calçada
   $('#calcAvisoS').textContent = jg || tot > 1 ? `${tot} online · ${resto}` : VIVO.veio ? 'Nenhuma mesa jogando. Abra a primeira' : 'Veja quem está jogando';
 }
 function renderMais() {
@@ -24169,7 +24172,7 @@ try { if ('ResizeObserver' in window && $('#boardWrap')) new ResizeObserver(en =
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && screen === 'game' && G) requestAnimationFrame(() => { try { renderBoard(); } catch (e) {} }); });
 
 // ---- Começo ----
-const APP_BUILD = '3.64.67-672bf517';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
+const APP_BUILD = '3.64.68-181393bb';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') saveGame(); });
 window.addEventListener('pagehide', saveGame);
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
