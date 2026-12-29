@@ -7194,6 +7194,7 @@ const TURMA = 'a turma do bairro';
 // ---- Versões ----
 // A cada publicação: acrescente a nova versão no topo. O build usa este número e o celular de todo mundo se atualiza sozinho.
 const NOVIDADES = [
+  { v: '3.64.64', data: '29/12/2026', itens: ['Réveillon: a chuva de papel fica só para a noite de 31/12, das 17h à meia-noite.'] },
   { v: '3.64.63', data: '29/12/2026', itens: ['A mesa que você escolhe em Personalizar (ou a cor da Básica) agora vale também na mesa rápida, na sua tela.', 'Frase nova na mesa: Passa 10 anos pra jogar uma pedra.', 'Início: fogos de artifício na pedra.'] },
   { v: '3.64.62', data: '29/12/2026', itens: ['Calçada: ao lado de "Mesas abertas", quantas mesas estão jogando e quantas têm vaga.', 'O jogo já está no clima do Réveillon: confete, luzes douradas e os enfeites em cada tela até 1º/01.'] },
   { v: '3.64.61', data: '29/12/2026', itens: ['Calçada: os números de hoje no Dominó Manauara agora ficam num cartão.'] },
@@ -24120,7 +24121,7 @@ try { if ('ResizeObserver' in window && $('#boardWrap')) new ResizeObserver(en =
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && screen === 'game' && G) requestAnimationFrame(() => { try { renderBoard(); } catch (e) {} }); });
 
 // ---- Começo ----
-const APP_BUILD = '3.64.63-0d0e5287';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
+const APP_BUILD = '3.64.64-11b14232';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') saveGame(); });
 window.addEventListener('pagehide', saveGame);
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
@@ -26254,7 +26255,7 @@ setInterval(natalClima, 60000);   // 02/12: de minuto em minuto (a neve chega à
 })();   // na virada do dia 25 para o 26, tudo some
 // ===== 24/12 (dono): Réveillon =====
 // De 29/12 (29/12, dono: "pode colocar já"; antes, só 31/12) a 23h59 de 1º/01 (Manaus), com as artes que o dono fez no Gemini: a estrela com fitas no nome, os fogos na pedra (29/12; antes, um raminho), o laço no cartão do
-// sócio, o sino, os fogos no "Feliz 2027" da Calçada, um enfeite em cada aba, as luzes douradas na barra e o confete no lugar da neve.
+// sócio, o sino, os fogos no "Feliz 2027" da Calçada, um enfeite em cada aba, as luzes douradas na barra e o confete no lugar da neve (só em 31/12, das 17h às 23h59).
 // As taças de champanhe não aparecem para menor de 18 anos (nem na entrada, onde a idade ainda não se sabe)
 const VIRADA_ART = {"chapeu":"arte/i-81a9f6c558.webp","ramo":"arte/i-e053f2dc16.webp","laco":"arte/i-bc7dda0067.webp","sino":"arte/i-4885894f20.webp","fogos":"arte/i-0d9bb1da13.webp","tacas":"arte/i-8dbe1c95aa.webp","relogio":"arte/i-f4250781e9.webp","baloes":"arte/i-aee1ee1651.webp","corneta":"arte/i-b78967f9db.webp","estrela":"arte/i-3830a9ef07.webp","foguete":"arte/i-c486eb1a1b.webp","luzes0":"arte/i-bba3ab7714.webp","luzes1":"arte/i-90d4d056d0.webp"};
 function viradaNoAr(t) { return /^(12-(29|3[01])|01-01)$/.test(manausDe(t || Date.now()).toISOString().slice(5, 10)); }
@@ -26268,8 +26269,10 @@ function viradaMarca() {
   const resto = tn.splitText(tn.nodeValue.indexOf('D')); resto.nodeValue = resto.nodeValue.slice(1);
   const sp = document.createElement('span'); sp.className = 'd-cartola'; sp.innerHTML = 'D' + viradaImg('chapeu', ''); el.insertBefore(sp, resto);
 }
+// 29/12 (dono): a chuva de papel só em 31/12, das 17h às 23h59 (Manaus); os outros enfeites seguem
+const confeteNoAr = t => /^12-31T(1[7-9]|2[0-3])/.test(manausDe(t || Date.now()).toISOString().slice(5, 13));
 function viradaConfete() {
-  const n = $('#vConfete'); if (!viradaNoAr()) { if (n) n.remove(); return; } if (n) return;
+  const n = $('#vConfete'); if (!confeteNoAr()) { if (n) n.remove(); return; } if (n) return;
   const fig = ['<rect x="7" y="4" width="10" height="16" rx="1.5" fill="#e2a226" stroke="#a86a10" stroke-width="1.2" transform="rotate(24 12 12)"/>',
     '<rect x="7" y="5" width="9" height="14" rx="1.5" fill="#fffdf5" stroke="#b79a5c" stroke-width="1.2" transform="rotate(-32 12 12)"/>',
     '<path d="M4 7c4-4 6 4 9 1s4 5 7 9" fill="none" stroke="#a86a10" stroke-width="5" stroke-linecap="round"/><path d="M4 7c4-4 6 4 9 1s4 5 7 9" fill="none" stroke="#f0b945" stroke-width="3" stroke-linecap="round"/>',
