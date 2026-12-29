@@ -54,12 +54,26 @@ def quant(nome, filtros, grupos, ini, fim, lim=60, ordena=1):
     except Exception as e: add(nome, [repr(e)[:100], str(r)[:700]])
     time.sleep(1)
 EV = F('$workers.eventType', 'eq', 'fetch', 'string'); EN = F('$metadata.type', 'eq', 'cf-worker-event', 'string')
-C0 = 1798546800000   # depois da subida
+C0 = 1798513200000   # depois da subida
 ENT = '$workers.entrypoint'; CL = '$workers.event.request.cf.colo'
 
-tel('mesa status', [EN, EV, F(TG, 'includes', '/mesa', 'string')], [TG, (ST, 'number'), ENT], ini=C0, fim=ag, lim=60)
-tel('403 404', [EN, EV, F(ST, 'gte', 400)], [TG, (ST, 'number'), ENT], ini=C0, fim=ag, lim=30)
-tel('nova', [EN, EV, F(TG, 'includes', 'nova', 'string')], [TG, (ST, 'number'), ENT], ini=C0, fim=ag, lim=30)
-z('uso_funil', "SELECT passo, modo, n FROM funil_uso WHERE dia = '2026-12-29' AND (passo LIKE '%dupla%' OR passo LIKE '%mesa%') ORDER BY passo")
-# rodada 1798547972.6983268
+tel('nova', [EN, EV, F(TG, 'includes', '/mesa/nova', 'string')], [TG, (ST, 'number'), ENT], ini=C0, fim=ag, lim=30)
+def eventos(nome, filtros, ini, fim, lim=40):
+    q = {'queryId': 'ev', 'view': 'events', 'limit': lim, 'timeframe': {'from': ini, 'to': fim}, 'parameters': {'datasets': ['cloudflare-workers'], 'filters': filtros}}
+    r = cf('/accounts/%s/workers/observability/telemetry/query' % ACC, q)
+    try:
+        ls = []
+        for e in r['result']['events']['events']:
+            w = e.get('$workers') or {}; rq = (w.get('event') or {}).get('request') or {}
+            ls.append([time.strftime('%d/%m %H:%M:%S', time.gmtime(e['timestamp'] / 1000 - 14400)), (e.get('$metadata') or {}).get('trigger'), ((w.get('event') or {}).get('response') or {}).get('status'), w.get('entrypoint'), w.get('wallTimeMs'), w.get('outcome')])
+        ls.sort(); add(nome, [json.dumps(x, ensure_ascii=False) for x in ls])
+    except Exception as ex: add(nome, [repr(ex)[:120], str(r)[:600]])
+    time.sleep(1)
+eventos('ev nova', [EN, EV, F(TG, 'includes', '/mesa/nova', 'string')], C0, ag, 60)
+eventos('ev 4xx mesa', [EN, EV, F(ST, 'gte', 400), F(TG, 'includes', 'mesa', 'string')], C0, ag, 60)
+eventos('ev reservar', [EN, EV, F(TG, 'includes', 'reservar', 'string'), F(ST, 'gte', 400)], C0, ag, 60)
+eventos('ev 55494', [EN, EV, F(TG, 'includes', '55494', 'string')], C0, ag, 60)
+eventos('ev rapida', [EN, EV, F(TG, 'includes', '/mesa/rapida', 'string'), F(ENT, 'eq', 'Perto', 'string')], 1798546800000, ag, 60)
+z('funil', "SELECT passo, modo, n FROM funil_uso WHERE dia = '2026-12-29' ORDER BY passo LIMIT 60")
+# rodada 1798548038.7692678
 open(OUT, 'a', encoding='utf-8').write('\n'.join(L) + '\n')
