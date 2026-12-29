@@ -1726,19 +1726,34 @@ html.tela-jogo body:not(.assistindo) .shell{padding-bottom:max(0px,calc(env(safe
 .minha-fala{position:absolute;left:0;bottom:calc(100% + 8px);z-index:5;max-width:90%;background:var(--tile);color:var(--pip);font-size:19.5px;font-weight:800;padding:7px 14px;border-radius:12px;box-shadow:0 6px 16px rgba(0,0,0,.35);opacity:0;transform:translateY(6px) scale(.9);transition:opacity .2s, transform .2s;pointer-events:none;white-space:nowrap}
 .minha-fala.show{opacity:1;transform:none}
 /* 26/12: a linha de falas rápidas */
-#scrGame .linha-falas{position:relative;z-index:1;display:flex;gap:6px;min-width:0;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;margin:-5px -16px -2px;padding:4px 34px 4px 16px;-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 34px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 34px),transparent);touch-action:pan-x}
+#scrGame .linha-cx{position:relative;z-index:1;display:flex;align-items:center;gap:4px;min-width:0;margin:-5px 0 -2px}
+#scrGame .linha-cx[hidden]{display:none}
+.linha-todas{position:relative;flex:none;min-width:64px;height:30px;box-sizing:border-box;padding:0 10px;border:1.5px solid var(--glow);border-radius:999px;background:var(--bg-2);color:var(--fg);font:inherit;font-size:14.5px;font-weight:800;line-height:1;cursor:pointer;-webkit-user-select:none;user-select:none}
+.linha-todas::after{content:'';position:absolute;inset:-5px -4px}
+.falas-todas{position:fixed;z-index:24;box-sizing:border-box;overflow-y:auto;overscroll-behavior:contain;padding:12px 10px;display:grid;align-content:start;gap:12px;border:1.5px solid var(--line);border-radius:20px;background:var(--bg);box-shadow:0 10px 30px rgba(0,0,0,.45);transform-origin:100% 100%;animation:ftAbre .2s cubic-bezier(.22,1,.36,1)}
+.falas-todas.sai{opacity:0;transition:opacity .15s;pointer-events:none}
+@keyframes ftAbre{from{opacity:0;transform:translateY(12px) scale(.97)}}
+.ft-emo{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
+.ft-fr{display:flex;flex-wrap:wrap;gap:6px}
+.falas-todas button{box-sizing:border-box;margin:0;border:1.5px solid var(--line);background:var(--bg-2);color:var(--fg);font:inherit;font-weight:800;line-height:1;cursor:pointer;-webkit-user-select:none;user-select:none}
+.ft-emo button{height:40px;padding:0;border-radius:12px;font-size:24px}
+.ft-fr button{flex:1 1 auto;height:36px;padding:0 11px;border-radius:999px;font-size:15px;white-space:nowrap}
+.falas-todas button:active{border-color:var(--glow)}
+@media (max-width:379px){.ft-fr button{font-size:14px;padding:0 9px;height:34px}.ft-emo button{height:36px;font-size:22px}}
+@media (prefers-reduced-motion:reduce){.falas-todas{animation:none}}
+#scrGame .linha-falas{flex:1 1 0;position:relative;display:flex;gap:6px;min-width:0;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;margin:0 0 0 -16px;padding:4px 30px 4px 16px;-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 26px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 26px),transparent);touch-action:pan-x}
 #scrGame .linha-falas[hidden]{display:none}
 /* 26/12 (dono: "Melhor diminuir um pouco as pedras da mão"): a mão devolve à mesa parte da altura da linha */
 @media (orientation: portrait){ :root.tela-jogo.com-linha{--tw:clamp(32px,calc((min(100vw,720px) - 70px) / 9.2),52px)} }
-#scrGame .linha-falas.andou{-webkit-mask-image:linear-gradient(90deg,transparent,#000 30px,#000 calc(100% - 34px),transparent);mask-image:linear-gradient(90deg,transparent,#000 30px,#000 calc(100% - 34px),transparent)}
+#scrGame .linha-falas.andou{-webkit-mask-image:linear-gradient(90deg,transparent,#000 30px,#000 calc(100% - 26px),transparent);mask-image:linear-gradient(90deg,transparent,#000 30px,#000 calc(100% - 26px),transparent)}
 .linha-falas::-webkit-scrollbar{display:none}
 .linha-falas button{position:relative;flex:none;height:30px;box-sizing:border-box;padding:0 10px;border:1.5px solid var(--line);border-radius:999px;background:var(--bg-2);color:var(--fg);font:inherit;font-size:14.5px;font-weight:800;line-height:1;white-space:nowrap;cursor:pointer;transition:opacity .18s;-webkit-user-select:none;user-select:none}
 .linha-falas .lf-e{padding:0 8px;font-size:19px}
 .linha-falas button::after{content:'';position:absolute;inset:-5px -3px}
 .linha-falas.pausa button{opacity:.45}
 .linha-falas.pausa button.foi{opacity:1;border-color:var(--glow);box-shadow:0 0 0 1.5px var(--glow)}
-@media (orientation:landscape) and (max-height:560px){#scrGame .linha-falas{display:none}}
-@media (orientation: landscape) and (min-height: 561px) and (min-aspect-ratio: 8/5) and (min-width: 1000px){#scrGame .linha-falas:not([hidden]){grid-column:3;grid-row:1;align-self:end;flex-wrap:wrap;max-width:430px;max-height:118px;overflow:hidden auto;touch-action:pan-y;margin:0 0 6px;padding:1px;-webkit-mask-image:none!important;mask-image:none!important;scrollbar-width:thin}#scrGame .linha-falas button{height:34px}.linha-falas::-webkit-scrollbar{display:block;width:6px}.linha-falas::-webkit-scrollbar-thumb{border-radius:3px;background:var(--line)}}
+@media (orientation:landscape) and (max-height:560px){#scrGame .linha-cx{display:none}}
+@media (orientation: landscape) and (min-height: 561px) and (min-aspect-ratio: 8/5) and (min-width: 1000px){#scrGame .linha-cx{grid-column:3;grid-row:1;align-self:end;margin:0}.linha-todas{display:none}#scrGame .linha-falas:not([hidden]){flex-wrap:wrap;max-width:430px;max-height:118px;overflow:hidden auto;touch-action:pan-y;margin:0 0 6px;padding:1px;-webkit-mask-image:none!important;mask-image:none!important;scrollbar-width:thin}#scrGame .linha-falas button{height:34px}.linha-falas::-webkit-scrollbar{display:block;width:6px}.linha-falas::-webkit-scrollbar-thumb{border-radius:3px;background:var(--line)}}
 body.assistindo .minha-fala{left:auto;right:0;bottom:-3px;max-width:62%;font-size:17px;padding:6px 13px;box-shadow:0 2px 8px rgba(0,0,0,.18)}   /* 25/12 (dono, com print): ao lado do nome */
 /* Mesa rápida: sem número nem convite (é com quem estiver online) */
 #scrSala.publica .sala-num,#scrSala.publica .sala-convite{display:none}
@@ -2794,8 +2809,8 @@ html[data-mesa="palacio"] .table.wood{--wood-1:#14306e;--wood-2:#0b1c44;--wood-e
 #apBanner .bn-anel i{background:conic-gradient(from 0deg,transparent 0 50%,rgba(233,185,79,.7) 64%,#ffe08a 76%,#fff6d6 82%,#fff 85%,#fff6d6 88%,#ffe08a 92%,rgba(233,185,79,.7) 96%,transparent 100%)}
 #apBanner::after{content:"";position:absolute;z-index:-1;inset:2.5px;border-radius:13.5px;background:linear-gradient(100deg,#3d2815,#291a0d)}
 #apBanner .bn-luz{position:absolute;z-index:-2;inset:-14px 0;pointer-events:none;
-  -webkit-mask-image:linear-gradient(90deg,transparent,#000 34px,#000 calc(100% - 34px),transparent),linear-gradient(180deg,transparent,rgba(0,0,0,.55) 9px,#000 14px,#000 calc(100% - 14px),rgba(0,0,0,.55) calc(100% - 9px),transparent);-webkit-mask-composite:source-in;
-  mask-image:linear-gradient(90deg,transparent,#000 34px,#000 calc(100% - 34px),transparent),linear-gradient(180deg,transparent,rgba(0,0,0,.55) 9px,#000 14px,#000 calc(100% - 14px),rgba(0,0,0,.55) calc(100% - 9px),transparent);mask-composite:intersect}
+  -webkit-mask-image:linear-gradient(90deg,transparent,#000 34px,#000 calc(100% - 26px),transparent),linear-gradient(180deg,transparent,rgba(0,0,0,.55) 9px,#000 14px,#000 calc(100% - 14px),rgba(0,0,0,.55) calc(100% - 9px),transparent);-webkit-mask-composite:source-in;
+  mask-image:linear-gradient(90deg,transparent,#000 34px,#000 calc(100% - 26px),transparent),linear-gradient(180deg,transparent,rgba(0,0,0,.55) 9px,#000 14px,#000 calc(100% - 14px),rgba(0,0,0,.55) calc(100% - 9px),transparent);mask-composite:intersect}
 #apBanner .bn-luz i{background:conic-gradient(from 0deg,transparent 0 66%,rgba(255,196,80,.45) 76%,rgba(255,230,166,.85) 84.5%,rgba(255,196,80,.45) 92%,transparent 100%)}
 @keyframes bnGiro{to{transform:translate(-50%,-50%) rotate(1turn)}}
 @media (prefers-reduced-motion: reduce){ #apBanner .bn-anel i,#apBanner .bn-luz{display:none} }
@@ -6030,7 +6045,7 @@ const EI_MAPA = { '👑': 'coroa', '🏆': 'trofeu', '🥇': 'ouro', '🥈': 'pr
     const ch = Object.keys(EI_MAPA).sort((a, b) => b.length - a.length);
     const RX = new RegExp('(' + ch.join('|') + ')\\uFE0F?', 'gu');
     const PULA = /^(SCRIPT|STYLE|TEXTAREA|OPTION|TITLE|NOSCRIPT|SELECT|DM-E|CANVAS)$/;
-    const FORA = 'dm-e, .nx-emo, #minhaFala, .bubble, .reacoes, .linha-falas, .papo-tx, .papo-bolha, [contenteditable]';
+    const FORA = 'dm-e, .nx-emo, #minhaFala, .bubble, .reacoes, .linha-falas, .falas-todas, .papo-tx, .papo-bolha, [contenteditable]';
     const XH = 'http://www.w3.org/1999/xhtml';
     const tem = s => { RX.lastIndex = 0; return !!s && RX.test(s); };
     function texto(t) {
@@ -7063,6 +7078,7 @@ const TURMA = 'a turma do bairro';
 // ---- Versões ----
 // A cada publicação: acrescente a nova versão no topo. O build usa este número e o celular de todo mundo se atualiza sozinho.
 const NOVIDADES = [
+  { v: '3.64.55', data: '29/12/2026', itens: ['Frases na mesa: o botão "Todas", no fim da linha, mostra todas as frases e carinhas de uma vez, sem cobrir as suas pedras.', 'Histórias das mesas atualizadas: sauim-de-coleira, arara-azul, Usina Chaminé e flutuantes.'] },
   { v: '3.64.54', data: '27/12/2026', itens: ['História da mesa Jiu-jitsu: títulos do Amazonas atualizados.'] },
   { v: '3.64.53', data: '27/12/2026', itens: ['Histórias das mesas Manaus Skyline e Metrópole da Amazônia: número de habitantes atualizado pelo IBGE.'] },
   { v: '3.64.52', data: '26/12/2026', itens: ['Mesa de plástico: em alguns aparelhos ela aparecia ampliada. Corrigido.'] },
@@ -10769,7 +10785,8 @@ function linhaFalas() {   // chamada antes de medir a mesa: a mesa já nasce com
   const l = $('#linhaFalas'); if (!l) return;
   const vis = linhaAVista();
   if (vis && !l.firstChild) l.innerHTML = LINHA_K.filter(k => falaDaEpoca(REACOES[k])).map(k => { const e = /^\p{Extended_Pictographic}/u.test(REACOES[k]); return `<button type="button" class="${e ? 'lf-e' : ''}" data-k="${k}">${esc(REACOES[k])}</button>`; }).join('');
-  if (l.hidden === vis) { l.hidden = !vis; document.documentElement.classList.toggle('com-linha', vis); }   // com-linha: pedras da mão um pouco menores
+  if (l.hidden === vis) { l.hidden = $('#linhaCx').hidden = !vis; document.documentElement.classList.toggle('com-linha', vis); }   // com-linha: pedras da mão um pouco menores
+  if (falasAberto() && (!vis || screen !== 'game' || sheetKind != null || (G && G.phase !== 'play'))) falasFechar();
   const mao = vis && G ? [ON.cod, G.partida, G.handNo].join('|') : '';
   if (mao !== linhaMao) { linhaMao = mao; if (vis) l.scrollLeft = 0; }   // mão nova: volta para o começo
 }
@@ -10779,6 +10796,25 @@ function linhaTocou(e) {
   b.classList.add('foi'); l.classList.add('pausa');
   setTimeout(() => { b.classList.remove('foi'); l.classList.remove('pausa'); }, 2050);
 }
+// 27/12 (um sócio: "demora mais pra achar as frases"): "Todas" mostra as 42 de uma vez, na mesma ordem da linha, em cima da mesa. A mão, a sua vez
+// e o relógio ficam à vista. Um toque manda e fecha; tocar fora ou jogar uma pedra também fecha
+const falasAberto = () => !!$('#falasTodas');
+function falasAbrir() {
+  if (falasAberto() || !linhaAVista()) return;
+  const mh = $('#scrGame .me-head').getBoundingClientRect(), m = $('#scrGame .table').getBoundingClientRect(), ks = LINHA_K.filter(k => falaDaEpoca(REACOES[k])), emo = k => /^\p{Extended_Pictographic}/u.test(REACOES[k]);
+  const bt = k => `<button type="button" data-k="${k}">${esc(REACOES[k])}</button>`, d = document.createElement('div');
+  d.className = 'falas-todas'; d.id = 'falasTodas'; d.setAttribute('role', 'group'); d.setAttribute('aria-label', 'Todas as falas');
+  d.innerHTML = `<div class="ft-emo">${ks.filter(emo).map(bt).join('')}</div><div class="ft-fr">${ks.filter(k => !emo(k)).map(bt).join('')}</div>`;
+  d.style.left = m.left + 'px'; d.style.width = m.width + 'px'; d.style.bottom = (innerHeight - mh.top + 5) + 'px'; d.style.maxHeight = Math.round(mh.top - m.top - 5) + 'px';
+  d.addEventListener('click', e => { const b = e.target.closest('button[data-k]'); if (b && falarComAMesa(Number(b.dataset.k))) falasFechar(); });
+  document.body.appendChild(d); const b = $('#linhaTodas'); b.textContent = 'Fechar'; b.setAttribute('aria-expanded', 'true'); track('falas-todas');
+}
+function falasFechar() {
+  const d = $('#falasTodas'), b = $('#linhaTodas'); if (b) { b.textContent = 'Todas'; b.setAttribute('aria-expanded', 'false'); }
+  if (!d) return; d.removeAttribute('id'); d.classList.add('sai'); setTimeout(() => d.remove(), reduzMov() ? 0 : 160);
+}
+document.addEventListener('pointerdown', e => { if (falasAberto() && !e.target.closest('#falasTodas, #linhaTodas')) falasFechar(); }, true);
+addEventListener('resize', () => { if (falasAberto()) falasFechar(); });
 function abrirReacoes() {
   if (mode !== 'on') return;
   // 09/12 (dono: "vamos voltar atrás"): as frases ficam nos lugares fixos de sempre (o sorteio de 08/12 saiu)
@@ -10806,7 +10842,8 @@ $('#back').addEventListener('click', e => { if (e.target.id === 'back' && sheetK
   const head = $('.me-head'); if (!head) return;
   head.insertAdjacentHTML('beforeend', `<button type="button" class="reagir" id="reagirBtn" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5h16v10H9.5L5 19.5v-4H4z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/></svg>Reagir</button><span class="minha-fala" id="minhaFala" aria-live="polite"></span>`);
   $('#reagirBtn').addEventListener('click', abrirReacoes);
-  head.insertAdjacentHTML('afterend', '<div class="linha-falas" id="linhaFalas" role="group" aria-label="Falas rápidas" hidden></div>');
+  head.insertAdjacentHTML('afterend', '<div class="linha-cx" id="linhaCx" hidden><div class="linha-falas" id="linhaFalas" role="group" aria-label="Falas rápidas" hidden></div><button type="button" class="linha-todas" id="linhaTodas" aria-expanded="false" aria-controls="falasTodas">Todas</button></div>');
+  $('#linhaTodas').addEventListener('click', () => { if (falasAberto()) falasFechar(); else falasAbrir(); });
   $('#linhaFalas').addEventListener('click', linhaTocou);
   $('#linhaFalas').addEventListener('scroll', e => e.target.classList.toggle('andou', e.target.scrollLeft > 6), { passive: true });
 })();
@@ -14880,7 +14917,7 @@ const HIST_MESA = {
     s: 'Os portões de ferro do palácio vieram de Glasgow, na Escócia, e as pedras do piso e das escadas vieram de Lisboa.' },
   flutuantes: { k: 'Lugar de Manaus', p: [
     'Os flutuantes são casas, bares e restaurantes construídos sobre troncos que boiam no rio. Presos à margem por cabos, eles sobem e descem com a água: quando o Rio Negro enche e quando seca.',
-    'A partir dos anos 1920, Manaus teve a Cidade Flutuante, na beira do rio, perto do centro: em 1966 eram cerca de 1.950 casas e mais de 11 mil moradores. Ela foi desmontada em 1967. Hoje, os flutuantes do Tarumã e do Rio Negro são passeio de fim de semana.'],
+    'A partir dos anos 1920, Manaus teve a Cidade Flutuante, na beira do rio, perto do centro: em 1966 eram cerca de 1.950 casas e mais de 11 mil moradores. Ela foi desmontada em 1967. Hoje, os flutuantes são passeio de fim de semana em Manaus.'],
     s: 'Muitos flutuantes boiam sobre troncos de assacu, uma árvore da Amazônia de madeira leve.' },
   pupunha: { k: 'Fruta da Amazônia', p: [
     'A pupunha é o fruto da pupunheira, uma palmeira da Amazônia de tronco cheio de espinhos. Os cachos dão frutinhas de casca vermelha, laranja ou amarela, com a polpa amarelada e farinhenta.',
@@ -14900,7 +14937,7 @@ const HIST_MESA = {
     s: 'O jeito certo é beber o caldo direto na cuia e pescar a goma, o camarão e o jambu com um palitinho.' },
   sauim: { k: 'Bicho da Amazônia', p: [
     'O sauim-de-coleira (Saguinus bicolor) é um macaquinho de cara preta e "coleira" branca que só existe aqui: vive numa área pequena entre Manaus, Rio Preto da Eva e Itacoatiara.',
-    'Com a cidade crescendo sobre a mata, ele é um dos bichos mais ameaçados da Amazônia, na categoria criticamente em perigo. Ainda dá para ver grupos dele em parques e matas dentro de Manaus.'],
+    'Com a cidade crescendo sobre a mata, ele é um dos bichos mais ameaçados da Amazônia. Em 2026 veio uma notícia boa: na lista oficial do Brasil, ele passou de “criticamente em perigo” para “em perigo”. Ainda dá para ver grupos dele em parques e matas dentro de Manaus.'],
     s: 'Por decreto, o sauim-de-coleira é o mascote de Manaus.' },
   cuias: { k: 'Tradição da Amazônia', p: [
     'A cuia é o fruto da cuieira, que depois de seco e limpo vira tigela. Na Amazônia, é nela que se toma tacacá, açaí, mingau e caldo.',
@@ -15014,16 +15051,16 @@ const HIST_MESA = {
     s: 'Ainda guarda peças de 1903, como um lustre de bronze e as duas estátuas ao pé da escada, que representam a poesia e a música.' },
   chamine: { k: 'Monumento de Manaus', p: [
     'A Usina Chaminé foi construída em 1910 por uma empresa inglesa para tratar o esgoto de Manaus. O sistema nunca funcionou.',
-    'Em 1993 virou centro de artes e, depois de uma reforma em 2002, ganhou o nome de Usina Chaminé, por causa da chaminé de 24 metros. Hoje recebe teatro, dança e exposições.'],
-    s: 'Lá dentro há um bonde centenário, lembrança de que Manaus foi a terceira cidade do Brasil a ter bonde elétrico.' },
+    'Em 1993 virou centro de artes e, depois de uma reforma em 2002, ganhou o nome de Usina Chaminé, por causa da chaminé de 24 metros. Já recebeu teatro, dança e exposições.'],
+    s: 'Ela já expôs um bonde centenário, lembrança de que Manaus foi a terceira cidade do Brasil a ter bonde elétrico.' },
   arara: { k: 'Bicho da Amazônia', p: [
     'A arara-vermelha é uma das maiores araras do Brasil: com a cauda, passa de 80 centímetros. Vive em casal a vida toda, e o par voa sempre junto, gritando alto pela mata.',
     'O bico forte quebra castanhas e sementes duras. Em alguns lugares da Amazônia, bandos inteiros descem aos barrancos dos rios para comer barro.'],
     s: 'Faz ninho em ocos de árvores altas, onde o casal cria os filhotes junto.' },
   araraazul: { k: 'Bicho do Brasil', p: [
     'A arara-azul é a maior arara do mundo: tem cerca de 1 metro, da cabeça à ponta da cauda. O anel amarelo em volta dos olhos e na base do bico é a marca dela.',
-    'Vive no Pantanal, no Cerrado e em partes da Amazônia, e o bico quebra cocos duríssimos de palmeiras.'],
-    s: 'Nos anos 1980, o tráfico quase acabou com ela. Com projetos de proteção, como o Projeto Arara Azul, a população voltou a crescer.' },
+    'Aqui no Norte, ela vive no Amazonas e no Pará, em matas cheias de palmeiras. Também vive no Cerrado e no Pantanal, onde está a maioria. O bico quebra cocos duríssimos, como os do tucumã, do inajá e do babaçu.'],
+    s: 'Nos anos 1980, o tráfico quase acabou com ela. Com projetos de proteção, como o Projeto Arara Azul, a população voltou a crescer. Mesmo assim, em 2026 ela voltou para a lista de bichos ameaçados do Brasil.' },
   tucano: { k: 'Bicho do Brasil', p: [
     'O tucano-toco é o maior dos tucanos, e o bico laranja ocupa cerca de um terço do corpo. Parece pesado, mas é leve: por dentro é uma espuma de osso cheia de ar.',
     'Come frutas e espalha as sementes pela mata.'],
@@ -23839,7 +23876,7 @@ try { if ('ResizeObserver' in window && $('#boardWrap')) new ResizeObserver(en =
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && screen === 'game' && G) requestAnimationFrame(() => { try { renderBoard(); } catch (e) {} }); });
 
 // ---- Começo ----
-const APP_BUILD = '3.64.54-ab444ef5';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
+const APP_BUILD = '3.64.55-ffd3a9a2';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') saveGame(); });
 window.addEventListener('pagehide', saveGame);
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
