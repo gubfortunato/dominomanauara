@@ -1701,6 +1701,8 @@ html.tela-jogo body:not(.assistindo) .shell{padding-bottom:max(0px,calc(env(safe
 .sala-convite svg{width:24px;height:24px;flex:none}
 .sala-faltam{font-size:16px;line-height:1.45;text-align:center;margin:-4px 0 0}
 .sala-st{margin:0;text-align:center;font-size:17px;font-weight:700;color:var(--muted)}
+.sala-desistir{width:100%;animation:salaDesiste .25s 2.5s both}.sala-desistir[hidden]{display:none}   /* 29/12: só aparece se a espera passar de 2,5 s */
+@keyframes salaDesiste{from{opacity:0;visibility:hidden}to{opacity:1;visibility:visible}}
 .mesa-volta{box-shadow:inset 0 0 0 2px var(--glow),inset 0 0 40px rgba(0,0,0,.35),0 10px 30px -14px var(--shadow)}
 /* Mesa: aviso de conexão e quem está sem internet */
 .on-st{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 8px);transform:translateX(-50%);z-index:35;width:max-content;max-width:92vw;padding:8px 16px;border-radius:999px;background:#e58a6c;color:#2a120a;font-size:15px;font-weight:800;line-height:1.25;text-align:center;box-shadow:0 8px 22px -8px rgba(0,0,0,.6);pointer-events:none}
@@ -5515,6 +5517,7 @@ html.mesa-off:not(.treino) #scrGame .table .seat:not(.nos)::before{content:'Turm
       <button type="button" class="secondary" id="salaSair">Sair da mesa</button>
     </div>
     <p class="sala-st" id="salaSt" role="status" hidden></p>
+    <button type="button" class="secondary sala-desistir" id="salaDesistir" hidden>Desistir</button>
     <div class="sala-patro" id="salaPatro"></div>
   </section>
 
@@ -7096,6 +7099,7 @@ const TURMA = 'a turma do bairro';
 // ---- Versões ----
 // A cada publicação: acrescente a nova versão no topo. O build usa este número e o celular de todo mundo se atualiza sozinho.
 const NOVIDADES = [
+  { v: '3.64.57', data: '29/12/2026', itens: ['Jogar em dupla: corrigida a tela que ficava parada em "Conectando à mesa…" quando a internet falhava. Agora o jogo tenta de novo sozinho, e toda espera tem o botão Desistir.', '"Sair de lá e jogar aqui" não fica mais preso.'] },
   { v: '3.64.56', data: '29/12/2026', itens: ['Mesa rápida: o botão Reagir voltou para o lugar dele, ao lado da sua vez. Um toque mostra todas as frases e carinhas, sem cobrir as suas pedras. Para fechar, toque no X ou baixe com o dedo.', 'Linha de frases: setinhas nas pontas mostram para que lado tem mais. Dá para tocar nelas ou arrastar.'] },
   { v: '3.64.55', data: '29/12/2026', itens: ['Frases na mesa: o botão "Todas", no fim da linha, mostra todas as frases e carinhas de uma vez, sem cobrir as suas pedras.', 'Histórias das mesas atualizadas: sauim-de-coleira, arara-azul, Usina Chaminé e flutuantes.'] },
   { v: '3.64.54', data: '27/12/2026', itens: ['História da mesa Jiu-jitsu: títulos do Amazonas atualizados.'] },
@@ -10624,11 +10628,12 @@ function conectar(cod) {
   ON.cod = cod; ON.ativo = true; store.set(MKEY, cod);
   marcarMesaViva();
   clearTimeout(ON.reT);
-  if (ON.ws && ON.ws.readyState <= 1) return;
+  // 29/12 (dono: "travou e não tem como sair"): a conexão aberta só serve se for desta mesa e ela já tiver respondido
+  if (ON.ws && ON.ws.readyState <= 1) { if (ON.wsCod === cod && ON.vista) return; soltarWs(); }
   statusOnline();
   let ws;
   try { ws = new WebSocket(wsURL(cod)); } catch (e) { reconectarDepois(); return; }
-  ON.ws = ws;
+  ON.ws = ws; ON.wsCod = cod; vigiarEntrada(ws);
   ws.onopen = () => {
     ON.tent = 0; ON.ultimaMsg = Date.now();   // 11/12
     let mesa = null; try { mesa = temaOnline(mesaEscolhida().id); } catch (e) {}   // 01/12: a Básica vai com a cor
@@ -10647,6 +10652,15 @@ function conectar(cod) {
     if (ON.ativo) reconectarDepois();
   };
   ws.onerror = () => {};
+}
+function soltarWs() {
+  const w = ON.ws; ON.ws = null; clearInterval(ON.pingT); if (!w) return;
+  w.onopen = w.onmessage = w.onclose = null; try { w.close(1000, 'troca'); } catch (e) {}
+}
+// 29/12: entrou e a mesa não respondeu em 6 s (a conexão caiu no caminho): tenta de novo já, sem esperar o minuto do silêncio
+function vigiarEntrada(ws) {
+  clearTimeout(ON.entraT);
+  ON.entraT = setTimeout(() => { try { if (ON.ws === ws && ON.ativo && ON.cod && !ON.vista && !ON.assistindo && document.visibilityState === 'visible') { ON.entraN = (ON.entraN || 0) + 1; soltarWs(); conectar(ON.cod); } } catch (e) {} }, 6000);
 }
 function reconectarDepois() {
   clearTimeout(ON.reT);
@@ -10923,9 +10937,9 @@ function avisoOutraMesa(aqui, la, publica, mesmo) {
     <button type="button" class="${mesmo ? 'secondary' : 'primary'}" id="omTrocar" style="width:100%;margin-top:8px">Sair de lá e jogar aqui</button>
     <p class="muted" style="margin:8px 0 0;font-size:14px">Saindo no meio de uma partida, vale a regra de quem sai no meio: um robô da turma assume a cadeira lá.</p>
     <button type="button" class="secondary" id="omDepois" style="width:100%;margin-top:8px">Agora não</button>`);
-  const vai = cod => { closeSheet(); ON.vista = null; show('sala'); conectar(cod); renderSala(); };
+  const vai = cod => { closeSheet(); if (ON.cod !== cod) soltarMesa(); store.set(MKEY, cod); voltarMesa(); if (screen === 'sala') renderSala(); };   // 29/12: a mesma volta do cartão "Voltar para a mesa"
   const v = $('#omVoltar'); if (v) v.addEventListener('click', () => { track('uma-mesa-voltou'); vai(la); });
-  $('#omTrocar').addEventListener('click', () => { track('uma-mesa-trocou'); if (aqui === 'nova') { closeSheet(); ON.trocarNova = la; show('sala'); criarMesa(); } else if (aqui) { ON.trocar = la; vai(aqui); } else { closeSheet(); ON.trocarRapida = la; mesaRapida(); } });   // aqui: 'nova' = criar mesa; null = a mesa rápida
+  $('#omTrocar').addEventListener('click', () => { track('uma-mesa-trocou'); closeSheet(); if (aqui === 'dupla') { soltarMesa(); ON.trocarNova = la; criarDupla(); } else if (aqui === 'nova') { soltarMesa(); ON.trocarNova = la; show('sala'); criarMesa(); } else if (aqui) { ON.trocar = la; vai(aqui); } else { soltarMesa(); ON.trocarRapida = la; mesaRapida(); } });   // aqui: 'nova' = criar mesa; null = a mesa rápida
   $('#omDepois').addEventListener('click', () => { closeSheet(); track('uma-mesa-depois'); });
 }
 function receberOnline(m) {
@@ -10989,7 +11003,7 @@ function receberOnline(m) {
   if (m.t !== 'mesa') return;
   if (m.minha < 0) { sairDaMesa(); toast('Você não está mais nessa mesa.'); if (screen === 'sala') renderSala(); return; }
   const antes = ON.vista;
-  ON.vista = m; ON.recebido = Date.now();
+  ON.vista = m; ON.recebido = Date.now(); ON.entraN = 0;
   try { campChegada(antes, m); } catch (e) {}   // 24/11: o campeão chegou na mesa
   if (m.fase === 'espera') ON.esperou = true;
   // quem criou trocou a mesa: muda na hora para todo mundo
@@ -11351,38 +11365,57 @@ function statusOnline() {
     }
   } catch (e) {}
   if (screen === 'sala') {
-    const st = $('#salaSt');
-    st.hidden = !((ON.ativo && !ON.vista) || ON.buscando);
-    st.textContent = ON.buscando ? 'Procurando uma mesa…' : 'Conectando à mesa…';
+    const st = $('#salaSt'), criando = !!(ON.criando && ON.duplaPedido), esp = (ON.ativo && !ON.vista) || ON.buscando || criando;
+    st.hidden = !esp;
+    st.textContent = ON.buscando ? 'Procurando uma mesa…' : criando ? 'Só um instante…' : ON.entraN ? 'A conexão está fraca. Tentando de novo…' : 'Conectando à mesa…';
+    { const d = $('#salaDesistir'); if (d) d.hidden = !esp; }   // 29/12: toda espera tem saída
   }
 }
 
 // ---------- Sala: criar, entrar, esperar a turma ----------
+// 29/12: o pedido de mesa tem prazo (12 s) e pode ser desfeito no "Desistir"
+async function pedirMesa(rota, corpo) {
+  const c = new AbortController(), para = () => c.abort(), rel = setTimeout(para, 12000); ON.abortar = para;
+  try { return await fetch(CONFIG.api + rota, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(corpo), signal: c.signal }); }
+  finally { clearTimeout(rel); if (ON.abortar === para) ON.abortar = null; }
+}
+const salaVolta = () => { if (salaDe === 'calcada') irCalcada(); else show('home'); };   // de onde a pessoa veio
+function salaDesistir() {
+  track('sala-desistir'); ON.vezSala = (ON.vezSala || 0) + 1; ON.entraN = 0;
+  ON.buscando = ON.criando = ON.duplaPedido = false; if (ON.abortar) ON.abortar();
+  if (ON.cod) sairDaMesa(); salaVolta();
+}
+$('#salaDesistir').addEventListener('click', salaDesistir);
+function soltarMesa() { if (ON.ativo || ON.cod) { pausarOnline(); ON.cod = null; store.del(MKEY); } }
 async function criarMesa() {
   const b = $('#salaCriar'); b.disabled = true; b.textContent = 'Criando…';
+  const dupla = !!ON.duplaPedido, vez = ON.vezSala = (ON.vezSala || 0) + 1, sumiu = () => vez !== ON.vezSala;
+  const volta = () => { if (dupla && screen === 'sala') { ON.criando = ON.duplaPedido = false; salaVolta(); } };   // 29/12: a sala da dupla não nasceu: volta para onde a pessoa estava
+  ON.criando = true; statusOnline();
   // 28/10: o servidor sorteia o desenho da mesa nova; só a mesa escolhida de propósito (a Copa 357) vai junto e fica
   ON.mesaFixa = typeof mesaFixaUmaVez !== 'undefined' && !!mesaFixaUmaVez;
   mesaDaVez();   // mesa nova, mesa diferente (quem criou troca na sala, se quiser)
   try {
     if (typeof presGarantir === 'function') await presGarantir();
-    const pede = () => fetch(CONFIG.api + '/mesa/nova', { method: 'POST', headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ id: meuId(), nome: me, av: meuAv(), bairro: meuBairro(), nv: meuNivel(), desafio: ON.desafioPedido ? 1 : 0, trocar: ON.trocarNova || undefined, dupla: ON.duplaPedido ? 1 : undefined }) });   // 08/12: sala da dupla (e a da Quinta)   // 24/11: uma mesa por vez
+    if (sumiu()) return;
+    const pede = () => pedirMesa('/mesa/nova', { id: meuId(), nome: me, av: meuAv(), bairro: meuBairro(), nv: meuNivel(), desafio: ON.desafioPedido ? 1 : 0, trocar: ON.trocarNova || undefined, dupla: dupla ? 1 : undefined });   // 08/12: sala da dupla (e a da Quinta)   // 24/11: uma mesa por vez
     let r = await pede(), j = await r.json().catch(() => ({}));
-    ON.trocarNova = null;
+    if (sumiu()) return;
+    ON.trocarNova = null; ON.criando = false;
     // 3.41: o servidor não viu o app aberto (o aviso não tinha chegado): avisa de novo e tenta mais uma vez
     if (r.status === 403 && j.erro === 'app' && typeof presAvisar === 'function') {
       await Promise.race([presAvisar(true) || Promise.resolve(), new Promise(ok => setTimeout(ok, 2500))]).catch(() => {});
       r = await pede(); j = await r.json().catch(() => ({}));
     }
     if (r.status === 201 && j.codigo) { track('mesa-online-criada'); ON.vista = null; conectar(j.codigo); renderSala(); return; }
-    if (r.status === 409 && j.erro === 'outra-mesa' && j.mesa) { track('uma-mesa'); avisoOutraMesa('nova', String(j.mesa), !!j.publica, !!j.mesmo); return; }   // 24/11
-    if (r.status === 403 && j.erro === 'apelido') { pedirOutroApelido(); return; }   // 3.41
+    if (r.status === 409 && j.erro === 'outra-mesa' && j.mesa) { track('uma-mesa'); volta(); avisoOutraMesa(dupla ? 'dupla' : 'nova', String(j.mesa), !!j.publica, !!j.mesmo); return; }   // 24/11
+    if (r.status === 403 && j.erro === 'apelido') { volta(); pedirOutroApelido(); return; }   // 3.41
     if (j.erro === 'limite-mesa') { try { const g = usoGuardado(); g.mesas = Math.max(1, g.mesas || 0); store.set(USO_KEY, JSON.stringify(g)); } catch (e) {} }   // 15/12
-    if (r.status === 403 && /^limite/.test(j.erro || '') && typeof convitePlano === 'function') { if (j.pessoa) { LIM_PESSOA.em = Date.now(); LIM_PESSOA.parecido = !!j.parecido; } convitePlano(j.erro); return; }   // 28/10: planos (12/11: pessoa)
+    if (r.status === 403 && /^limite/.test(j.erro || '') && typeof convitePlano === 'function') { if (j.pessoa) { LIM_PESSOA.em = Date.now(); LIM_PESSOA.parecido = !!j.parecido; } volta(); convitePlano(j.erro); return; }   // 28/10: planos (12/11: pessoa)
     if (r.status === 403 && j.erro === 'bloqueado') { store.set(BLOQKEY, '1'); if (j.burla) { store.set(BLOQBURLA, '1'); avisoBloqueado(); return; } }   // 11/11 (26/11: por burla, o convite)
-    toast(r.status === 403 && j.erro === 'bloqueado' ? ERROS_MESA.bloqueado : r.status === 429 ? 'Muitas mesas criadas agora. Tente de novo daqui a pouco.' : 'Não deu para criar a mesa. Tente de novo.');
-  } catch (e) { toast('Sem internet agora. A mesa online precisa de conexão.'); }
-  finally { b.disabled = false; b.textContent = 'Criar uma mesa'; }
+    volta(); toast(r.status === 403 && j.erro === 'bloqueado' ? ERROS_MESA.bloqueado : r.status === 429 ? 'Muitas mesas criadas agora. Tente de novo daqui a pouco.' : 'Não deu para criar a mesa. Tente de novo.');
+  } catch (e) { if (sumiu()) return; volta(); toast('Não deu para falar com o servidor. Confira a internet e tente de novo.'); }
+  finally { if (!sumiu()) { ON.criando = false; statusOnline(); } b.disabled = false; b.textContent = 'Criar uma mesa'; }
 }
 async function entrarMesa(cod) {
   cod = String(cod || '').replace(/\D/g, '');
@@ -11404,14 +11437,17 @@ async function mesaRapida(agora, nova, extra) {   // 25/11: agora = jogar já (s
   if (!profile || profile.idade === 'menor') { toast('A mesa rápida é para maiores de 18. Jogue com os amigos pelo número da mesa.'); return; }
   if (mesaGuardada() && !(extra && extra.trocar)) { voltarMesa(); toast('Você ainda está nesta mesa. Para jogar em outra, saia dela primeiro.'); return; }
   if (ON.buscando) return;
+  const vez = ON.vezSala = (ON.vezSala || 0) + 1, sumiu = () => vez !== ON.vezSala;   // 29/12
   ON.buscando = true; ON.vista = null; ON.esperou = false;
   mesaDaVez();
   show('sala');
   try {
     if (typeof presGarantir === 'function') await presGarantir();
-    const pede = () => fetch(CONFIG.api + '/mesa/rapida', { method: 'POST', headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ id: meuId(), nome: me, av: meuAv(), bairro: meuBairro(), nv: meuNivel(), trocar: ON.trocarRapida || undefined, agora: agora === true ? 1 : undefined, nova: nova === true ? 1 : undefined, ...(extra || {}) }) });   // 24/11: uma mesa por vez
-    let r = await pede(), j = await r.json().catch(() => ({}));
+    if (sumiu()) return;
+    const pede = () => pedirMesa('/mesa/rapida', { id: meuId(), nome: me, av: meuAv(), bairro: meuBairro(), nv: meuNivel(), trocar: ON.trocarRapida || undefined, agora: agora === true ? 1 : undefined, nova: nova === true ? 1 : undefined, ...(extra || {}) });   // 24/11: uma mesa por vez
+    let r;
+    for (let k = 0; ; k++) { try { r = await pede(); break; } catch (e) { if (sumiu()) return; if (!(extra && (extra.dupla || extra.duplaSala)) || k >= 2) throw e; await new Promise(ok => setTimeout(ok, 1200)); if (sumiu()) return; } }   // 29/12: a dupla não se separa por uma falha da internet
+    let j = await r.json().catch(() => ({})); if (sumiu()) return;
     ON.trocarRapida = null;
     // 3.41: o servidor não viu o app aberto (o aviso não tinha chegado): avisa de novo e tenta mais uma vez
     if (r.status === 403 && j.erro === 'app' && typeof presAvisar === 'function') {
@@ -11429,7 +11465,11 @@ async function mesaRapida(agora, nova, extra) {   // 25/11: agora = jogar já (s
     if (r.status === 403 && j.erro === 'bloqueado') { store.set(BLOQKEY, '1'); if (j.burla) { store.set(BLOQBURLA, '1'); show('home'); avisoBloqueado(); return; } }   // 11/11 (26/11: por burla, o convite)
     toast(r.status === 403 && j.erro === 'bloqueado' ? ERROS_MESA.bloqueado : r.status === 429 ? 'Muitas mesas agora. Tente de novo daqui a pouco.' : 'Não deu para achar uma mesa agora. Tente de novo.');
     show('home');
-  } catch (e) { ON.buscando = false; toast('Sem internet agora. A mesa rápida precisa de conexão.'); show('home'); }
+  } catch (e) {
+    if (sumiu()) return; ON.buscando = false;
+    if (extra && extra.duplaSala) { conectar(extra.duplaSala); show('sala'); toast('A internet falhou. Vocês continuam na sala da dupla.'); return; }   // 29/12
+    toast('Não deu para falar com o servidor. Confira a internet e tente de novo.'); salaVolta();
+  }
 }
 // Contagem até a mesa rápida começar (o servidor começa sozinho; a contagem é só para quem espera)
 function restanteRapida(v) { return Math.max(0, Math.ceil((v.iniciaEm - v.agora - (Date.now() - ON.recebido)) / 1000)); }
@@ -15970,13 +16010,13 @@ function avisarTroca(m, antes) {
 // 25/11 (ideia de um jogador, aprovada pelo dono): chegou no meio da mão: assiste até ela acabar e senta na próxima, com
 // pedras novas (o servidor guarda a cadeira). Quando sentar, o app sai do "assistindo" sozinho (como quem sai da fila).
 function esperarMao(m) {
-  ON.vista = m; ON.recebido = Date.now();
+  ON.vista = m; ON.recebido = Date.now(); ON.entraN = 0;
   if (!ON.assistindo) { ON.assistindo = true; ON.assistirDe = 'fila'; track(m.esperaFim ? 'espera-partida' : 'espera-mao'); toast(m.esperaFim ? 'Partida do Desafio das Confrarias rolando: você assiste e senta na próxima partida.' : 'A mão já está rolando: assista e sente na próxima com pedras novas, ou toque em Entrar agora.'); }   // 25/11: no confronto, até a partida acabar
   assistirAplicar(m);
 }
 // Estou na fila: mostra o painel (e, se estava jogando e a dupla perdeu, sai da mesa para a sala)
 function ficarNaFila(m) {
-  ON.vista = m; ON.recebido = Date.now();
+  ON.vista = m; ON.recebido = Date.now(); ON.entraN = 0;
   statusOnline();
   if (screen === 'game' && mode === 'on') { clearTimeout(timer); closeSheet(); endDrag(); leaveGameBase(); show('sala'); renderSala(); }
   else if (screen === 'sala') renderSala();
@@ -19376,10 +19416,10 @@ function assistirDaFila() {
 function conectarAssistir(cod) {
   ON.cod = cod; ON.ativo = true;
   clearTimeout(ON.reT);
-  if (ON.ws && ON.ws.readyState <= 1) return;
+  if (ON.ws && ON.ws.readyState <= 1) { if (ON.wsCod === cod) return; soltarWs(); }   // 29/12: a conexão de outra mesa não serve
   let ws;
   try { ws = new WebSocket(wsURL(cod)); } catch (e) { reconectarDepois(); return; }
-  ON.ws = ws;
+  ON.ws = ws; ON.wsCod = cod;
   ws.onopen = () => {
     ON.tent = 0; ON.ultimaMsg = Date.now(); ws.send(JSON.stringify({ t: 'assistir', menor: !profile || profile.idade === 'menor' }));   // 3.42: menor que assiste não recebe o papo escrito
     clearInterval(ON.pingT);
@@ -23933,7 +23973,7 @@ try { if ('ResizeObserver' in window && $('#boardWrap')) new ResizeObserver(en =
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && screen === 'game' && G) requestAnimationFrame(() => { try { renderBoard(); } catch (e) {} }); });
 
 // ---- Começo ----
-const APP_BUILD = '3.64.56-f1e105ef';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
+const APP_BUILD = '3.64.57-81eb0cdd';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') saveGame(); });
 window.addEventListener('pagehide', saveGame);
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
@@ -27553,14 +27593,17 @@ function duplaInicio() {
 }
 const renderHomeDupla = renderHome;
 renderHome = function () { const r = renderHomeDupla.apply(this, arguments); try { duplaInicio(); } catch (e) {} return r; };
-$('#goDupla').addEventListener('click', async () => {
+$('#goDupla').addEventListener('click', () => {
   if (!onlineAtivo()) { toast('A mesa online precisa de internet.'); return; }
-  if (mesaGuardada() && !ON.ativo) { voltarMesa(); return; }
-  track('dupla-inicio');
-  show('sala');
-  ON.duplaPedido = true;
-  try { await criarMesa(); } finally { ON.duplaPedido = false; }
+  if (mesaGuardada()) {   // 29/12: já tem mesa: volta para ela, em vez de tentar criar outra
+    const v = ON.vista; voltarMesa(); if (v && !v.paraDupla) toast('Você ainda está nesta mesa. Para jogar em dupla, saia dela primeiro.'); return;
+  }
+  track('dupla-inicio'); criarDupla();
 });
+async function criarDupla() {
+  ON.duplaPedido = true; show('sala'); renderSala();
+  try { await criarMesa(); } finally { ON.duplaPedido = false; }
+}
 const renderSalaParaDupla = renderSala;
 renderSala = function () {
   const r = renderSalaParaDupla.apply(this, arguments);
