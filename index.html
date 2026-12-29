@@ -2247,11 +2247,10 @@ html.natal #scrWho .entry-head{margin-top:34px}
 body:not(.calc-sol):not(.calc-noite):not(.calc-hhf):not(.calc-intervalo):not(.calc-segunda):not(.jogo-segunda):not(.calc-qnf):not(.jogo-sol):not(.jogo-noite):not(.jogo-hh) .aba-cab:has(> .natal-aba) .aba-tit{padding-right:62px}
 /* 24/12 (dono): Réveillon, de 31/12 a 1º/01, com as artes que ele fez no Gemini, nos mesmos lugares dos enfeites de Natal */
 .d-cartola{position:relative;display:inline-block}
-.d-cartola img{position:absolute;left:-.36em;top:-.63em;width:.98em;height:auto;max-width:none;transform:rotate(-16deg);pointer-events:none;filter:drop-shadow(0 0 1px #fbf6ea) drop-shadow(0 0 1.2px #fbf6ea)}
-html[data-theme="dark"] .d-cartola img{filter:drop-shadow(0 0 1px rgba(255,236,200,.8))}
+.d-cartola img{position:absolute;left:-.2em;top:-.46em;width:.6em;height:auto;max-width:none;transform:rotate(-12deg);pointer-events:none;filter:drop-shadow(0 2px 2px rgba(0,0,0,.28))}   /* 29/12 (dono): a estrela com fitas no lugar da cartola */
 #scrWho .entry-title span.d-cartola{display:inline-block;color:inherit;animation:none}
 html.virada #scrWho .entry-title{margin-top:.38em}
-#scrWho .d-cartola img{width:.8em;left:-.3em;top:-.52em}
+#scrWho .d-cartola img{width:.54em;left:-.19em;top:-.38em}
 #vConfete{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden}
 #vConfete i{position:absolute;top:-40px;left:var(--l);width:var(--s);height:var(--s);background:var(--f) center/contain no-repeat;opacity:var(--o);animation:neveCai var(--t) linear var(--d) infinite;will-change:transform}
 html.folha #vConfete{display:none}
@@ -3323,7 +3322,11 @@ body.com-abas #profileBack{display:none}
 #calcCorpo .vivo-lista{gap:12px}
 /* 22/12 (dono): o título da lista de mesas */
 #calcCorpo .vivo-tit{margin:12px 0 -2px;font-family:var(--font-display);font-weight:400;font-size:min(22px,5.6vw);line-height:1.15;color:var(--fg)}
+#calcCorpo .vivo-tit{display:flex;flex-wrap:wrap;align-items:baseline}
 #calcCorpo .vivo-tit[hidden]{display:none}
+.vivo-tit small{margin:0 5px 0 auto;font-family:var(--font-body);font-size:clamp(12.5px,3.6vw,15px);font-weight:700;white-space:nowrap;color:var(--muted)}
+.vivo-tit small b{font-weight:800;color:var(--ok)}
+@media (max-width:345px){.vivo-tit small{margin:2px 0 0 24px}}
 /* 23/12 (dono): o pontinho verde pulsando antes do título (o anel que cresce é uma camada por cima, como nos outros pontinhos) */
 .mt-ponto{position:relative;display:inline-block;width:11px;height:11px;margin:0 10px 0 3px;border-radius:50%;background:var(--ok);vertical-align:.12em}
 .mt-ponto::after{content:"";position:absolute;inset:0;border-radius:50%;pointer-events:none;will-change:transform,opacity;background:color-mix(in srgb,var(--ok) 60%,transparent);--ate:2.6;animation:anelPing 2s ease-out infinite}
@@ -7189,6 +7192,7 @@ const TURMA = 'a turma do bairro';
 // ---- Versões ----
 // A cada publicação: acrescente a nova versão no topo. O build usa este número e o celular de todo mundo se atualiza sozinho.
 const NOVIDADES = [
+  { v: '3.64.62', data: '29/12/2026', itens: ['Calçada: ao lado de "Mesas abertas", quantas mesas estão jogando e quantas têm vaga.', 'O jogo já está no clima do Réveillon: confete, luzes douradas e os enfeites em cada tela até 1º/01.'] },
   { v: '3.64.61', data: '29/12/2026', itens: ['Calçada: os números de hoje no Dominó Manauara agora ficam num cartão.'] },
   { v: '3.64.60', data: '29/12/2026', itens: ['Mesa rápida: primeiro aparece o nome da mesa e só depois a contagem, desde o começo.', 'Telas da mesa rápida e da dupla mais leves.'] },
   { v: '3.64.59', data: '29/12/2026', itens: ['Jogar em dupla: o número da sua mesa em destaque, com Copiar, e um campo para quem recebeu o número do parceiro entrar ali mesmo.', 'Corrigido: tocar em Desistir na hora em que a mesa ficava pronta abria a estante de troféus.'] },
@@ -18304,7 +18308,7 @@ function calcCabSexta() {
   const tit = document.querySelector('#scrCalcada .aba-tit'), sub = $('#calcSub'); if (!tit) return;
   const ev = typeof sxAgora === 'function' && sxAgora() === 'agora';
   const qa = !ev && typeof quaAgora === 'function' && quaAgora() === 'agora';   // 12/11: Quarta dos Amigos
-  tit.textContent = ev ? 'Sexta da Calçada' : qa ? 'Quarta dos Amigos' : /^12-2[45]$/.test(diaManaus().slice(5)) ? 'Feliz Natal' : viradaNoAr() ? nomeFesta().join(' ') : manausDe(Date.now()).getUTCDay() === 0 ? 'Domingo na calçada' : 'Agora na calçada';   // 23/12 (dono): "Feliz Natal" em 24 e 25/12   // 16/12 (dono): no domingo, "Domingo na calçada"   // 13/11 (dono): sem o foguinho no título (o 🤝 da Quarta fica na faixa)
+  tit.textContent = ev ? 'Sexta da Calçada' : qa ? 'Quarta dos Amigos' : /^12-2[45]$/.test(diaManaus().slice(5)) ? 'Feliz Natal' : viradaNoAr() && nomeFesta() ? nomeFesta().join(' ') : manausDe(Date.now()).getUTCDay() === 0 ? 'Domingo na calçada' : 'Agora na calçada';   // 23/12 (dono): "Feliz Natal" em 24 e 25/12   // 16/12 (dono): no domingo, "Domingo na calçada"   // 13/11 (dono): sem o foguinho no título (o 🤝 da Quarta fica na faixa)
   if (tit.textContent === 'Feliz Natal' && natalNoAr() && NATAL_ART.presentes) tit.insertAdjacentHTML('beforeend', `<img class="tt-natal" src="${NATAL_ART.presentes.uri}" alt="" aria-hidden="true">`);   // 24/12 (dono)
   if (/^Feliz 20/.test(tit.textContent)) tit.insertAdjacentHTML('beforeend', viradaImg('fogos', 'tt-natal'));   // 24/12 (dono): os fogos no Réveillon
   tit.closest('.aba-cab').classList.toggle('sexta', ev || qa);
@@ -18413,8 +18417,16 @@ function vivoForaDesenha() {
   el.dataset.h = h; el.innerHTML = h;
   const b = $('#vivoForaMais'); if (b) b.addEventListener('click', () => { FORA_TODAS = true; track('calcada-offline-todas'); vivoForaDesenha(); });
 }
+// 29/12 (dono): "Mesas abertas" e, na mesma linha, "8 mesas · 2 com vaga". A mesma conta do cartão do Início: online e offline; a mesa na sala, esperando, não conta
+function vivoTitulo() {
+  const el = $('#vivoTitN'); if (!el) return;
+  const ms = VIVO.mesas.filter(v => !v.espera), n = ms.length + ((VIVO.fora || {}).n || 0), vg = ms.filter(v => v.publica !== false && v.livres > 0 && !v.fechada).length;
+  const h = !n ? '' : `${n} ${n === 1 ? 'mesa' : 'mesas'} · ${vg ? `<b>${vg} com vaga</b>` : 'sem vagas'}`;
+  if (el.dataset.h !== h) { el.dataset.h = h; el.innerHTML = h; }
+}
 function vivoDesenha() {
   try { vivoForaDesenha(); } catch (e) {}
+  try { vivoTitulo(); } catch (e) {}
   try { calcCabSexta(); } catch (e) {}   // 11/11: a Sexta da Calçada começa (ou acaba) com a aba aberta
   const box = $('#vivoLista'); if (!box) return;
   try { const dv = $('#calcDcVivo'), h = desafioAgora().aberto ? dcAoVivo() : ''; if (dv) { dv.hidden = !h; if (dv.dataset.h !== h) { dv.dataset.h = h; dv.innerHTML = h; } dcVvCaber(dv); } } catch (e) {}   // 17/11; 08/12: nomes compridos cabem
@@ -18557,7 +18569,7 @@ function entrarAoVivo(codigo) {
     <div class="calc-dcvivo" id="calcDcVivo" hidden></div>
     <button type="button" class="vivo-ver" id="vivoVer" hidden>Ver como os jogadores veem</button>
     <div class="vivo-hoje" id="vivoHoje" hidden></div>
-    <h3 class="vivo-tit" id="vivoTit" hidden><i class="mt-ponto" aria-hidden="true"></i>Mesas abertas</h3>
+    <h3 class="vivo-tit" id="vivoTit" hidden><i class="mt-ponto" aria-hidden="true"></i>Mesas abertas<small id="vivoTitN"></small></h3>
     <div class="vivo-lista" id="vivoLista" aria-live="polite"></div>
     <section class="vivo-fora" id="vivoFora" hidden></section>
     <div class="vivo-pres" id="vivoPres" hidden></div></section>`);
@@ -24096,7 +24108,7 @@ try { if ('ResizeObserver' in window && $('#boardWrap')) new ResizeObserver(en =
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && screen === 'game' && G) requestAnimationFrame(() => { try { renderBoard(); } catch (e) {} }); });
 
 // ---- Começo ----
-const APP_BUILD = '3.64.61-9faf7be2';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
+const APP_BUILD = '3.64.62-c1f0266b';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') saveGame(); });
 window.addEventListener('pagehide', saveGame);
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
@@ -26229,20 +26241,20 @@ setInterval(natalClima, 60000);   // 02/12: de minuto em minuto (a neve chega à
   }).observe(document.body, { attributes: true, attributeFilter: ['class'] });
 })();   // na virada do dia 25 para o 26, tudo some
 // ===== 24/12 (dono): Réveillon =====
-// De 0h de 31/12 a 23h59 de 1º/01 (Manaus), com as artes que o dono fez no Gemini: a cartola no nome, o raminho na pedra, o laço no cartão do
+// De 29/12 (29/12, dono: "pode colocar já"; antes, só 31/12) a 23h59 de 1º/01 (Manaus), com as artes que o dono fez no Gemini: a estrela com fitas no nome, o raminho na pedra, o laço no cartão do
 // sócio, o sino, os fogos no "Feliz 2027" da Calçada, um enfeite em cada aba, as luzes douradas na barra e o confete no lugar da neve.
 // As taças de champanhe não aparecem para menor de 18 anos (nem na entrada, onde a idade ainda não se sabe)
-const VIRADA_ART = {"cartola":"arte/i-e842580cf1.webp","ramo":"arte/i-ccf39a6027.webp","laco":"arte/i-bc7dda0067.webp","sino":"arte/i-4885894f20.webp","fogos":"arte/i-0d9bb1da13.webp","tacas":"arte/i-8dbe1c95aa.webp","relogio":"arte/i-f4250781e9.webp","baloes":"arte/i-aee1ee1651.webp","corneta":"arte/i-b78967f9db.webp","estrela":"arte/i-3830a9ef07.webp","foguete":"arte/i-c486eb1a1b.webp","luzes0":"arte/i-bba3ab7714.webp","luzes1":"arte/i-90d4d056d0.webp"};
-function viradaNoAr(t) { return /^(12-31|01-01)$/.test(manausDe(t || Date.now()).toISOString().slice(5, 10)); }
+const VIRADA_ART = {"chapeu":"arte/i-81a9f6c558.webp","ramo":"arte/i-ccf39a6027.webp","laco":"arte/i-bc7dda0067.webp","sino":"arte/i-4885894f20.webp","fogos":"arte/i-0d9bb1da13.webp","tacas":"arte/i-8dbe1c95aa.webp","relogio":"arte/i-f4250781e9.webp","baloes":"arte/i-aee1ee1651.webp","corneta":"arte/i-b78967f9db.webp","estrela":"arte/i-3830a9ef07.webp","foguete":"arte/i-c486eb1a1b.webp","luzes0":"arte/i-bba3ab7714.webp","luzes1":"arte/i-90d4d056d0.webp"};
+function viradaNoAr(t) { return /^(12-(29|3[01])|01-01)$/.test(manausDe(t || Date.now()).toISOString().slice(5, 10)); }
 const viradaImg = (k, c) => `<img class="${c}" src="${VIRADA_ART[k]}" alt="" aria-hidden="true">`;
 function viradaMarca() {
-  const on = viradaNoAr(), el = document.querySelector('#scrWho .entry-title'); if (!el) return;
+  const on = viradaNoAr() && !!VIRADA_ART.chapeu, el = document.querySelector('#scrWho .entry-title'); if (!el) return;
   const tem = el.querySelector('.d-cartola');
   if (!on) { if (tem) tem.replaceWith(document.createTextNode('D')); return; }
   if (tem) return;
   const tn = [...el.childNodes].find(n => n.nodeType === 3 && /^\s*D/.test(n.nodeValue)); if (!tn) return;
   const resto = tn.splitText(tn.nodeValue.indexOf('D')); resto.nodeValue = resto.nodeValue.slice(1);
-  const sp = document.createElement('span'); sp.className = 'd-cartola'; sp.innerHTML = 'D' + viradaImg('cartola', ''); el.insertBefore(sp, resto);
+  const sp = document.createElement('span'); sp.className = 'd-cartola'; sp.innerHTML = 'D' + viradaImg('chapeu', ''); el.insertBefore(sp, resto);
 }
 function viradaConfete() {
   const n = $('#vConfete'); if (!viradaNoAr()) { if (n) n.remove(); return; } if (n) return;
@@ -27248,15 +27260,15 @@ function nomeFesta(t) {
 }
 function marcaFesta() {
   const b = $('#brandHome'); if (!b) return;
-  const f = nomeFesta(), k = f ? f.join(' ') : '';
+  const tc = typeof viradaImg === 'function' && !!VIRADA_ART.chapeu, f = nomeFesta(), cart = !f && tc && viradaNoAr(), k = f ? f.join(' ') : cart ? 'chapeu' : '';   // 29/12: o chapéu do Réveillon também no D
   if ((b.dataset.festa || '') === k) return;
   b.dataset.festa = k;
   if (f) {
     const gorro = f[1] === 'Natal' && typeof natalNoAr === 'function' && natalNoAr() && typeof NATAL_ART !== 'undefined';
-    b.innerHTML = (gorro ? `<span class="d-gorro">F<img class="gorro-d" src="${NATAL_ART.gorro.uri}" alt="" aria-hidden="true"></span>eliz` : /^20/.test(f[1]) && typeof viradaImg === 'function' ? `<span class="d-cartola">F${viradaImg('cartola', '')}</span>eliz` : esc(f[0])) + ` <em>${esc(f[1])}</em>`;
+    b.innerHTML = (gorro ? `<span class="d-gorro">F<img class="gorro-d" src="${NATAL_ART.gorro.uri}" alt="" aria-hidden="true"></span>eliz` : /^20/.test(f[1]) && tc ? `<span class="d-cartola">F${viradaImg('chapeu', '')}</span>eliz` : esc(f[0])) + ` <em>${esc(f[1])}</em>`;
     b.setAttribute('aria-label', `${f[0]} ${f[1]}! Dominó Manauara: ir para a tela inicial`);
   } else {
-    b.innerHTML = 'Dominó <em>Manauara</em>'; b.setAttribute('aria-label', 'Dominó Manauara: ir para a tela inicial');
+    b.innerHTML = `${cart ? `<span class="d-cartola">D${viradaImg('chapeu', '')}</span>` : 'D'}ominó <em>Manauara</em>`; b.setAttribute('aria-label', 'Dominó Manauara: ir para a tela inicial');
     try { natalMarca(); } catch (e) {}
   }
 }
