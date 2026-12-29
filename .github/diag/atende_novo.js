@@ -53,7 +53,7 @@ const MENUS = {
 };
 // botões e opções que podem vir depois de um menu
 const BOTOES = ['Trazer o meu plano', 'Conferir pagamento', 'Paguei e o plano não liberou', 'Cancelar a renovação', 'Renovar o plano', 'Confirmar antes', 'Sempre na mesa que eu escolher', 'Regra das carroças', 'Anunciar 4 carroças', 'Aceito', 'Chamar a turma',
-  'Pedir para entrar', 'Papo de mesa', 'Reagir', 'Ampliar', 'Pontas', 'Entrar', 'Assistir', 'Compartilhar', 'Adicionar à Tela de Início', 'Instalar app', 'Turma', 'Menu', 'Copiar', 'Quem está na mesa', 'Só 3 meses, no Pix', 'Sócio da Calçada', 'Todas', 'Trocar o apelido', 'Entrar na próxima partida', 'Abrir uma mesa nova', 'Jogar agora'];
+  'Pedir para entrar', 'Papo de mesa', 'Reagir', 'Ampliar', 'Pontas', 'Entrar', 'Assistir', 'Compartilhar', 'Adicionar à Tela de Início', 'Instalar app', 'Turma', 'Menu', 'Copiar', 'Quem está na mesa', 'Só 3 meses, no Pix', 'Sócio da Calçada', 'Todas', 'Trocar o apelido', 'Entrar na próxima partida', 'Abrir uma mesa nova', 'Jogar agora', 'Próxima partida', 'Revanche', 'Jogar de novo'];
 const ROTULOS = new Set(Object.values(MENUS).flat().concat(BOTOES).map(semAcento));
 // os nomes de menu citados num caminho ("Mais" › "X") que não existem no jogo
 export function menusErrados(t) {
@@ -81,7 +81,7 @@ export function fatos(agora) {
     'BLOQUEIO: acontece quando a mesma pessoa usa vários aparelhos ou apelidos para passar do limite grátis, ou por apelido ou foto fora das regras.',
     'TEMPO: 25 segundos por jogada; na mesa com os amigos, o sócio que criou escolhe 15, 20 ou 25. Acabou o tempo, a turma do bairro joga por você; 2 vezes seguidas, um robô assume a cadeira até você voltar. Internet que cai também põe um robô até voltar.',
     'SAIR no meio da partida com pessoas na mesa conta como derrota no ranking. Queda de internet não conta, se voltar antes do fim. Se quem saiu foi o parceiro e a dupla perdeu, não conta para você.',
-    'FIM DA PARTIDA: a tela de pontos mostra o placar e o botão para jogar de novo com a mesma mesa. Quem não toca a tempo sai da mesa, e dá para entrar em outra em "Jogar" › "Mesa rápida".',
+    'FIM DA PARTIDA: a tela de pontos mostra o placar e o botão "Próxima partida", "Revanche" ou "Jogar de novo", para continuar com a mesma mesa. Quem não toca a tempo sai da mesa, e dá para entrar em outra em "Jogar" › "Mesa rápida".',
     'JOGAR UMA PEDRA: toque na pedra e cada lugar onde ela cabe aparece com um brilho dourado, inclusive em cima e embaixo da pedra que saiu (o bucho); toque no lugar. Ou arraste até a mesa. "Ampliar" abre a mesa grande. Para a pedra não ir sem querer: "Perfil" › "Personalizar" › "Jogada" › "Confirmar antes". Arrumar a mão: segurar a pedra e arrastar para o lado.',
     'CARROÇA é a pedra com os dois lados iguais (0|0 a 6|6). A REGRA DAS 4 CARROÇAS vem desligada e NÃO existe na mesa rápida (lá nenhum botão aparece). No offline, liga em "Monte a mesa" › "Regra das carroças". Na mesa com os amigos, quem criou liga na sala e os quatro tocam em "Aceito". Com ela ligada, quem recebe 4 carroças vê "Anunciar 4 carroças" em cima das próprias pedras, só antes da sua primeira jogada: jogou as 4 sem passar, a dupla ganha 40. Com 5 ou mais, escolhe misturar de novo ou ficar com 50.',
     'CONVERSA: na mesa rápida não tem papo, só as frases e carinhas em cima da mão e no botão "Reagir". O "Papo de mesa" é só na mesa com os amigos: frases para todos; escrever e mandar áudio, só sócio; fecha se tiver menor de 18.',
@@ -168,7 +168,7 @@ FORMATO
 - Comece com "Oi, ${d.nome || 'Nome'}!" e entre no assunto. Agradeça no máximo uma vez.
 - 2 a 4 frases curtas. Um caminho de menus vai numa frase só ("Mais" › "Sócio da Calçada"). Passos numerados, um por linha, só quando a pessoa tem 3 coisas ou mais para fazer.
 - Menus entre aspas, separados por ›, exatamente como em MENUS QUE EXISTEM.
-- Termine com uma frase curta que combine: "Se não der certo, me responda por aqui." num problema; "Bom jogo!" no resto. Nunca termine com "Tamo junto!".
+- Termine com uma frase curta que combine: "Se não der certo, me responda por aqui." num problema; "Bom jogo!" no resto. Se a resposta já acaba numa pergunta ou num pedido, pare ali. Nunca termine com "Tamo junto!".
 
 REGRAS
 - Responda o que a pessoa escreveu. Se ela falou de duas coisas, responda as duas.
@@ -205,7 +205,7 @@ export const textoIA = r => {
 };
 export const limpaIA = t => String(t || '').replace(/<think>[\s\S]*?<\/think>/g, '').replace(/[“”]/g, '"').replace(/[\u2010\u2011]/g, '-').replace(/[\u00a0\u202f]/g, ' ').replace(/\*\*|__|^#+\s*/gm, '').replace(/^\s*(Resposta|RESPOSTA)\s*:\s*/, '').replace(/^"""|"""$/g, '').replace(/"\s*(?:>|→|->)\s*"/g, '" › "')
   .replace(/\s+—\s+/g, ', ').replace(/[ \t]+\n/g, '\n').replace(/\n{3,}/g, '\n\n').trim().slice(0, 1400);
-export const MODELOS = ['@cf/openai/gpt-oss-120b', '@cf/meta/llama-3.3-70b-instruct-fp8-fast', '@cf/meta/llama-4-scout-17b-16e-instruct'];
+export const MODELOS = ['@cf/deepseek-ai/deepseek-v4.1-flash-1214', '@cf/openai/gpt-oss-120b', '@cf/meta/llama-3.3-70b-instruct-fp8-fast', '@cf/meta/llama-4-scout-17b-16e-instruct'];
 async function chamar(env, modelo, msgs) {
   const r = await env.AI.run(modelo, Object.assign({ messages: msgs, max_tokens: /llama/.test(modelo) ? 500 : 3000, temperature: 0.3 }, /gpt-oss/.test(modelo) ? { reasoning_effort: 'medium' } : {}));
   return limpaIA(textoIA(r));
