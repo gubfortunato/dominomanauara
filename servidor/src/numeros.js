@@ -13,6 +13,10 @@ const diaDe = t => quando(t).dia;
 
 // Para não escrever no banco a cada minuto: cada aparelho escreve no máximo uma vez por hora (o acesso daquela hora)
 // e quando o dia vira ou as partidas mudam. O pico de gente ao mesmo tempo é medido no máximo uma vez por minuto.
+// 29/12: cada mesa aberta entra na conta do dia ('amigos' ou 'rapida')
+export async function anotarMesa(env, tipo) {
+  try { await env.DB.prepare('INSERT INTO mesas_dia (dia, tipo, n) VALUES (?, ?, 1) ON CONFLICT (dia, tipo) DO UPDATE SET n = n + 1').bind(diaDe(Date.now()), tipo).run(); } catch (e) {}
+}
 const VISTO = new Map();
 let ultPico = 0;
 
@@ -82,8 +86,9 @@ export async function donoNumeros(req, env, origin, h) {
   const tot = await um(`SELECT COUNT(*) AS abriram, SUM(jogou) AS jogaram, SUM(semente = 0) AS desde_contagem,
       SUM(CASE WHEN informou AND partidas > 0 THEN partidas ELSE 0 END) AS partidas, SUM(informou AND partidas > 0) AS com_partida,
       SUM(informou AND maos > 0) AS com_mao, MIN(primeiro) AS primeiro_registro FROM jogadores`);
-  const ativos = await um(`SELECT SUM(ultimo >= ?) AS hoje, SUM(ultimo >= ?) AS d7, SUM(ultimo >= ?) AS d30 FROM jogadores`, inicio(hoje), inicio(d7[0]), inicio(d30[0]));
-  const novos = await todos(`SELECT date((primeiro + ${MANAUS}) / 1000, 'unixepoch') AS dia, COUNT(*) AS n, SUM(jogou) AS jogaram FROM jogadores WHERE semente = 0 AND primeiro >= ? GROUP BY dia`, inicio(d30[0]));
+  // 29/12: dos acessos, como as curvas (pela tabela jogadores entravam os códigos que cada publicação copia de planos e presentes sem o app aberto: 54 a mais em 30 dias)
+  const ativos = await um('SELECT COUNT(DISTINCT CASE WHEN dia = ? THEN aparelho END) AS hoje, COUNT(DISTINCT CASE WHEN dia >= ? THEN aparelho END) AS d7, COUNT(DISTINCT aparelho) AS d30 FROM acessos_hora WHERE dia >= ?', hoje, d7[0], d30[0]);
+  const novos = await todos(`SELECT date((primeiro + ${MANAUS}) / 1000, 'unixepoch') AS dia, COUNT(*) AS n, SUM(jogou) AS jogaram FROM jogadores WHERE semente = 0 AND primeiro >= ? AND aparelho NOT LIKE 'teste-%' AND aparelho NOT IN (SELECT aparelho FROM cortesias) AND aparelho NOT IN (SELECT aparelho FROM dono_aparelhos) GROUP BY dia`, inicio(d30[0]));
   const porDia = await todos('SELECT dia, COUNT(DISTINCT aparelho) AS n FROM acessos_hora WHERE dia >= ? GROUP BY dia', d30[0]);
   // por hora do dia: média de pessoas diferentes em cada hora nos últimos 7 dias (contando só os dias que já têm dado) e hoje
   const horas7 = await todos('SELECT hora, COUNT(*) AS n, COUNT(DISTINCT dia) AS dias FROM acessos_hora WHERE dia >= ? AND dia < ? GROUP BY hora', d7[0], hoje);
@@ -100,7 +105,7 @@ export async function donoNumeros(req, env, origin, h) {
   const soc = await contarSocios(env, agora), socios = { n: soc.pessoas, aparelhos: soc.aparelhos };   // 08/12: a conta única (sem teste e sem os aparelhos do dono)
   // 08/12 (dono: "jogaram" contava quem abriu o app): quem terminou ao menos uma partida (offline ou online) hoje, em 7 e em 30 dias
   const termin = await um('SELECT COUNT(DISTINCT CASE WHEN dia = ? THEN aparelho END) AS hoje, COUNT(DISTINCT CASE WHEN dia >= ? THEN aparelho END) AS d7, COUNT(DISTINCT aparelho) AS d30 FROM partidas_dia WHERE dia >= ?', hoje, d7[0], d30[0]);
-  const mesas = await um('SELECT SUM(criado_em >= ?) AS hoje, SUM(criado_em >= ?) AS d7 FROM mesas_criadas', inicio(hoje), inicio(d7[0]));
+  const mesas = await um("SELECT SUM(CASE WHEN dia = ? THEN n ELSE 0 END) AS hoje, SUM(CASE WHEN dia >= ? THEN n ELSE 0 END) AS d7, MIN(dia) AS desde FROM mesas_dia WHERE tipo = 'amigos'", hoje, d7[0]);   // 29/12
   // "Hoje no Dominó Manauara" (desde a 3.24): partidas terminadas por dia, offline e online (cada partida uma vez só)
   const vivo = await todos('SELECT dia, partidas, galos, carrocas FROM vivo_dia WHERE dia >= ?', d30[0]);
   const lembretes = await um('SELECT COUNT(*) AS n FROM avisos');
@@ -126,7 +131,7 @@ export async function donoNumeros(req, env, origin, h) {
     voltaram: { n: volta.n || 0, voltaram: volta.voltaram || 0 },
     pico: { hoje: picoHoje.maximo ? picoHoje : null, recorde: picoRecorde.maximo ? picoRecorde : null },
     socios: { n: socios.n || 0, aparelhos: socios.aparelhos || 0 },
-    mesasAmigos: { hoje: mesas.hoje || 0, d7: mesas.d7 || 0 },
+    mesasAmigos: { hoje: mesas.hoje || 0, d7: mesas.d7 || 0, desde: mesas.desde && mesas.desde > d7[0] ? mesas.desde : null, vazio: !mesas.desde },
     lembretes: lembretes.n || 0,
     horas: Array.from({ length: 24 }, (_, k) => ({ h: k, media: nd ? Math.round(10 * (h7[k] || 0) / nd) / 10 : 0, hoje: hh[k] || 0, pico: pk[k] || 0 })),
     diasComDado: nd,

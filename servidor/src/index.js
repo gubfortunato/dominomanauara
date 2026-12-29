@@ -16,7 +16,7 @@ import * as presenca from './presenca.js';
 import { nomeOfensivo } from './motor.js';   // 24/12
 import { completarPagadores } from './pessoas.js';   // 22/12: quem pagou cada pedido antigo (contar sócios por pessoa)
 import { anotarFunil } from './funil.js';   // 02/12: o caminho de entrada, sem saber quem
-import { donoNumeros, limparNumeros, donoCrescimento, donoRitmo } from './numeros.js';
+import { anotarMesa, donoNumeros, limparNumeros, donoCrescimento, donoRitmo } from './numeros.js';
 import * as rk from './ranking.js';
 import * as campeoes from './campeoes.js';   // 24/11: Galeria dos Campeões e Hall da Fama
 import { avisosDicas } from './dicas.js';   // 25/11: a dica da semana (sexta de manhã)
@@ -220,6 +220,7 @@ async function novaMesa(req, env, origin) {
     const res = await stub.fetch('https://mesa/criar', { method: 'POST', body: JSON.stringify({ id: b.id, nome: b.nome, av: b.av, nv: b.nv, codigo, uso, apoiador: apoia, desafio: vs, outros: outrosP, paraDupla: b && b.dupla && !vs ? (b.dupla === 'quinta' ? 'quinta' : true) : undefined }) });
     if (res.status === 201) {
       try { await env.DB.prepare('INSERT INTO mesas_criadas (marca, criado_em) VALUES (?, ?)').bind(marca, Date.now()).run(); } catch (e) {}   // limite do banco: a mesa vale assim mesmo
+      if (!/^teste-/.test(String((b && b.id) || ''))) await anotarMesa(env, 'amigos');   // 29/12
       if (uso && !vs && !(b && b.dupla)) await somarUso(env, b.id, 'mesas');   // 08/12: a sala da dupla não conta
       return json({ codigo }, 201, origin);
     }
@@ -278,7 +279,7 @@ async function mesaRapida(req, env, origin) {
   if (duplaCom && /^\d{5}$/.test(String(j.codigo || ''))) {   // 08/12: a sala avisa o parceiro
     try { await env.MESA.get(env.MESA.idFromName(duplaSala)).fetch('https://mesa/dupla-avisar', { method: 'POST', body: JSON.stringify({ id: duplaCom, codigo: j.codigo, de: b.nome }) }); } catch (e) {}
   }
-  if (res.status === 201) { try { await env.DB.prepare('INSERT INTO mesas_criadas (marca, criado_em) VALUES (?, ?)').bind(marca, Date.now()).run(); } catch (e) {} }
+  if (res.status === 201) { try { await env.DB.prepare('INSERT INTO mesas_criadas (marca, criado_em) VALUES (?, ?)').bind(marca, Date.now()).run(); } catch (e) {} await anotarMesa(env, 'rapida'); }   // 29/12
   return json(j, res.status === 201 ? 200 : res.status, origin);
 }
 async function rotaMesa(req, env, origin, codigo, ws) {

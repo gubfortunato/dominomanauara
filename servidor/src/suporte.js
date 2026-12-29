@@ -5,6 +5,7 @@
 // No painel, cada mensagem chega com o contexto do aparelho (sócio até quando, último pagamento, bloqueio), para resolver
 // sem precisar perguntar. Nada disso aparece para o jogador.
 import { enviarPush } from './webpush.js';
+import { planoEmOutro } from './atende.js';   // 29/12
 
 const idOk = v => /^[a-z0-9-]{8,40}$/i.test(String(v || ''));
 const limpa = (v, max) => String(v == null ? '' : v).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, '').trim().slice(0, max);
@@ -103,6 +104,12 @@ export async function juntarSuporte(env, mensagens) {
     for (const b of bloq) ctx[b.aparelho].bloqueio = { motivo: b.motivo || '', em: b.em };
     for (const a of assin) ctx[a.aparelho].avisos = true;
     for (const n of natal) ctx[n.aparelho].natal = true;
+    // 29/12: sem plano neste aparelho e ainda sem resposta: procura sócio com o mesmo apelido em outro aparelho (o dono procurava à mão
+    // para achar o código). É só uma pista: apelido igual não prova que é a mesma pessoa, e quem decide é o dono
+    for (const m of lista.filter(x => x.status === 'novo' && x.tipo !== 'patrocinio').slice(0, 12)) {
+      const ap = apDe[m.id], c = ap && ctx[ap]; if (!c || c.socioAte > Date.now() || c.outro || (resp[m.id] || []).length) continue;
+      try { const o = await planoEmOutro(env, ap, m.nome); if (o.length) c.outro = o; } catch (e) {}
+    }
   }
   return lista.map(m => {
     const ap = apDe[m.id];

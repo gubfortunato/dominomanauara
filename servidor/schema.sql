@@ -33,6 +33,9 @@ CREATE TABLE IF NOT EXISTS avisos_volta (id INTEGER PRIMARY KEY, fase INTEGER NO
 -- Mesa online: limite de mesas criadas por hora (resumo do endereço que muda todo dia)
 CREATE TABLE IF NOT EXISTS mesas_criadas (marca TEXT NOT NULL, criado_em INTEGER NOT NULL);
 CREATE INDEX IF NOT EXISTS mesas_criadas_marca ON mesas_criadas (marca, criado_em);
+-- 29/12 (conferência do painel): mesas abertas por dia, com os amigos e na mesa rápida. mesas_criadas é só o limite por hora: guarda 2 dias e
+-- junta os dois tipos, então "mesas com os amigos em 7 dias" saía errado
+CREATE TABLE IF NOT EXISTS mesas_dia (dia TEXT NOT NULL, tipo TEXT NOT NULL, n INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (dia, tipo));
 
 -- Plano Apoiador e doações (Asaas). Só código do aparelho, produto, valor e datas; nada de CPF ou cartão.
 CREATE TABLE IF NOT EXISTS pedidos (id TEXT PRIMARY KEY, checkout TEXT, aparelho TEXT, produto TEXT NOT NULL, valor REAL NOT NULL, status TEXT NOT NULL, criado_em INTEGER NOT NULL, pago_em INTEGER, marca TEXT);

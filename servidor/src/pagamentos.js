@@ -936,7 +936,7 @@ export async function resumoWidget(env, codigo, origin, h) {
 // GET /dono/pagamentos -> resumo para a Área do dono (sem dados de quem pagou)
 export async function donoPagamentos(req, env, origin, h) {
   if (!(await h.ehDono(req, env))) return h.json({ erro: 'nao-autorizado' }, 401, origin);
-  const d = new Date(); const inicioMes = Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), 1) + 4 * 3600000;   // meia-noite em Manaus
+  const d = new Date(Date.now() - 4 * 3600000); const inicioMes = Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), 1) + 4 * 3600000;   // meia-noite em Manaus; 29/12: e o mês de Manaus (das 20h à meia-noite do último dia já virava o mês seguinte e zerava)
   const mes = await env.DB.prepare("SELECT COUNT(*) AS n, COALESCE(SUM(valor), 0) AS soma FROM pedidos WHERE status = 'pago' AND pago_em >= ?").bind(inicioMes).first();
   const tudo = await env.DB.prepare("SELECT COUNT(*) AS n, COALESCE(SUM(valor), 0) AS soma FROM pedidos WHERE status = 'pago'").first();
   const ativos = await contarSocios(env, Date.now());   // 08/12: a mesma conta de todos os painéis (pessoas)

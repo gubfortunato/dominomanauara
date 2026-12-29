@@ -765,6 +765,8 @@ body{touch-action:manipulation}
 .dn-msglista .m-rtx{width:100%;box-sizing:border-box;font:inherit;font-size:16px;line-height:1.4;padding:10px 12px;border-radius:12px;border:1px solid rgba(239,226,204,.3);background:rgba(0,0,0,.22);color:var(--wood-ink);resize:vertical}
 .dn-msglista .m-responder button{justify-self:start;border:0;border-radius:999px;padding:9px 16px;font:inherit;font-size:15px;font-weight:700;background:var(--glow);color:#24180f;cursor:pointer}
 .dn-msglista .m-responder button:disabled{opacity:.6}
+.dn-msglista .m-achei{display:grid;gap:6px;padding:10px 12px;border:1px solid color-mix(in srgb,var(--glow) 55%,transparent);border-radius:12px;font-size:14.5px;line-height:1.35}.dn-msglista .m-achei > b{font-family:var(--font-body);font-size:15px;font-weight:800;line-height:1.3}.dn-msglista .m-achei small{font-size:13px;opacity:.85}.dn-msglista .m-achei-l{display:grid;gap:6px;justify-items:start}   /* 29/12 */
+.dn-msglista .m-achei button{border:1.5px solid var(--glow);border-radius:999px;padding:8px 14px;background:transparent;color:var(--glow);font:inherit;font-size:14.5px;font-weight:700;cursor:pointer}
 .dn-msglista .m-sug{font-size:13px;line-height:1.35;color:var(--glow)}
 .dn-treino-voltar{justify-self:start;border:1px solid rgba(239,226,204,.3);background:transparent;color:var(--wood-ink);border-radius:999px;padding:8px 14px;font:inherit;font-size:14px;font-weight:700;cursor:pointer}
 /* 13/11: relatório do dia no painel */
@@ -2266,12 +2268,13 @@ html.virada .brand-pedra{position:relative}
 .virada-aba{position:absolute;right:0;top:0;height:54px;width:auto;pointer-events:none;filter:drop-shadow(0 4px 6px rgba(0,0,0,.25))}
 .aba-cab:has(> .virada-aba) .aba-tit{padding-right:62px}
 .vr-dir,.vr-esq{position:absolute;width:auto;pointer-events:none;z-index:1;transform-origin:50% 100%;animation:natalPulsa 3.2s ease-in-out infinite;filter:drop-shadow(0 6px 8px rgba(0,0,0,.3))}
-.vr-dir{right:-38px;bottom:-22px;height:40%}.vr-esq{left:-40px;bottom:-10px;height:29%;animation-delay:.7s}
-.entra-pre .vr-dir,.entra-pre .vr-esq{opacity:0}
-html.leve .vr-dir,html.leve .vr-esq{animation:none}
+.vr-dir{right:-38px;bottom:-36px;height:40%}.vr-fg{position:absolute;right:-30px;top:-14.5%;height:34%;width:auto;pointer-events:none;z-index:1;transform-origin:42% 100%;rotate:14deg;animation:natalPulsa 3.2s ease-in-out 1.3s infinite;filter:drop-shadow(0 6px 8px rgba(0,0,0,.3))}   /* 29/12 (dono) */
+.vr-esq{left:-40px;bottom:-10px;height:29%;animation-delay:.7s}
+.entra-pre :is(.vr-dir,.vr-esq,.vr-fg){opacity:0}
+html.leve :is(.vr-dir,.vr-esq,.vr-fg){animation:none}
 body:is(.calc-sol,.calc-noite,.calc-hhf,.calc-intervalo,.calc-segunda,.jogo-segunda,.calc-qnf,.jogo-sol,.jogo-noite,.jogo-hh) #vConfete,body:is(.calc-sol,.calc-noite,.calc-hhf,.calc-intervalo,.calc-segunda,.jogo-segunda,.calc-qnf,.jogo-sol,.jogo-noite,.jogo-hh) .abas .v-luzes,body:is(.calc-sol,.calc-noite,.calc-hhf,.calc-intervalo,.calc-segunda,.jogo-segunda,.calc-qnf,.jogo-sol,.jogo-noite,.jogo-hh) .virada-aba,html.virada body:is(.calc-sol,.calc-noite,.calc-hhf,.calc-intervalo,.calc-segunda,.jogo-segunda,.calc-qnf,.jogo-sol,.jogo-noite,.jogo-hh) .caixa-btn .virada-sino{display:none}
 html.virada body:is(.calc-sol,.calc-noite,.calc-hhf,.calc-intervalo,.calc-segunda,.jogo-segunda,.calc-qnf,.jogo-sol,.jogo-noite,.jogo-hh) .caixa-btn > svg{display:inline}
-@media (prefers-reduced-motion:reduce){#vConfete{display:none}.abas .v-luzes::after,.vr-dir,.vr-esq{animation:none}}
+@media (prefers-reduced-motion:reduce){#vConfete{display:none}.abas .v-luzes::after,.vr-dir,.vr-esq,.vr-fg{animation:none}}
 @media (prefers-reduced-motion:reduce){#neve{display:none}.abas .pisca,.abas .pisca::after,.natal-bolas span{animation:none}}
 .natal-gorro{display:block;margin:-6px auto 12px;background:none;border:0;color:var(--muted,#8a8a8a);font:inherit;font-size:13px;font-weight:600;text-decoration:underline;text-underline-offset:3px;padding:6px 10px;cursor:pointer}
 /* 14/11 (pedido do dono): Encontro das Águas com a ilustração nova; a imagem fica um pouco maior e puxada para a direita,
@@ -7194,6 +7197,7 @@ const TURMA = 'a turma do bairro';
 // ---- Versões ----
 // A cada publicação: acrescente a nova versão no topo. O build usa este número e o celular de todo mundo se atualiza sozinho.
 const NOVIDADES = [
+  { v: '3.64.65', data: '29/12/2026', itens: ['Tela de entrada: fogos de artifício na ponta da mesa e balões mais baixos.', 'Sino: os avisos de hoje e os dos últimos dias sempre separados.', 'Mesas de época: fora da data, o nome da mesa aparece sem o prazo que já passou.', 'Ajuda e suporte: melhorias no atendimento.'] },
   { v: '3.64.64', data: '29/12/2026', itens: ['Réveillon: a chuva de papel fica só para a noite de 31/12, das 17h à meia-noite.'] },
   { v: '3.64.63', data: '29/12/2026', itens: ['A mesa que você escolhe em Personalizar (ou a cor da Básica) agora vale também na mesa rápida, na sua tela.', 'Frase nova na mesa: Passa 10 anos pra jogar uma pedra.', 'Início: fogos de artifício na pedra.'] },
   { v: '3.64.62', data: '29/12/2026', itens: ['Calçada: ao lado de "Mesas abertas", quantas mesas estão jogando e quantas têm vaga.', 'O jogo já está no clima do Réveillon: confete, luzes douradas e os enfeites em cada tela até 1º/01.'] },
@@ -9310,7 +9314,7 @@ async function dnNumeros() {
     li('Galos em 7 dias', fmtN(P.galos7)),
     li('Batidas de carroça em 7 dias', fmtN(P.carrocas7)),
     li('Mesas com os amigos criadas hoje', fmtN(j.mesasAmigos.hoje)),
-    li('Mesas com os amigos criadas em 7 dias', fmtN(j.mesasAmigos.d7)),
+    li(j.mesasAmigos.desde ? `Mesas com os amigos desde ${dnDM(j.mesasAmigos.desde)}` : 'Mesas com os amigos criadas em 7 dias', fmtN(j.mesasAmigos.d7)),   // 29/12: a contagem por dia começou hoje
     li('Lembretes de jogar ligados', fmtN(j.lembretes))
   ].join('');
 }
@@ -9473,8 +9477,11 @@ function dnSuporte(m) {
   ].filter(Boolean);
   const resp = (m.respostas || []).map(r => `<div class="m-resp"><small>Você respondeu · ${dnData(r.em)} · ${r.lida ? 'vista' : 'ainda não vista'}</small><p>${esc(r.texto)}</p></div>`).join('');
   const sug = m.sugestao ? '<small class="m-sug">Sugestão da IA: confira e ajuste antes de enviar. Ela só vai quando você tocar em "Responder no app".</small>' : '';   // 13/11
-  return `<div class="m-ctx">${partes.join(' · ')}</div>${resp}
-    <div class="m-responder">${sug}<textarea class="m-rtx" rows="${m.sugestao ? 6 : 3}" maxlength="1500" placeholder="${m.respostas && m.respostas.length ? 'Escrever outra resposta' : 'Escreva a resposta: ela aparece no app de quem mandou'}">${m.sugestao ? esc(m.sugestao) : ''}</textarea>
+  // 29/12 (dono: "melhorar as respostas da IA"): sócio com o mesmo apelido em outro aparelho, com o código à mão para a resposta
+  const ot = c.outro || [], achei = ot.length ? `<div class="m-achei"><b>${ot.length === 1 ? 'Achei um sócio com este apelido em outro aparelho' : `Achei ${ot.length} sócios com este apelido em outros aparelhos`}</b><small>Apelido igual não prova que é a mesma pessoa: confira a data e o pagamento antes de mandar o código.</small>
+    ${ot.map(o => `<div class="m-achei-l"><span>Plano até ${dd(o.ate)}${o.pago ? ` · ${esc(NOME_PRODUTO[o.produto] || 'pago')} em ${dd(o.pago)}` : ''}${o.visto ? ` · visto em ${dd(o.visto)}` : ''}</span><button type="button" data-cod="${esc(codigoBonito(o.codigo))}">Pôr o código ${esc(codigoBonito(o.codigo))} na resposta</button></div>`).join('')}</div>` : '';
+  return `<div class="m-ctx">${partes.join(' · ')}</div>${resp}${achei}
+    <div class="m-responder">${sug}<textarea class="m-rtx" rows="${m.sugestao ? Math.min(12, 5 + m.sugestao.split('\n').length) : 3}" maxlength="1500" placeholder="${m.respostas && m.respostas.length ? 'Escrever outra resposta' : 'Escreva a resposta: ela aparece no app de quem mandou'}">${m.sugestao ? esc(m.sugestao) : ''}</textarea>
     <button type="button" class="m-sug-bt" data-sug="1">${m.sugestao ? 'Refazer a sugestão' : 'Sugerir uma resposta'}</button>
     <button type="button" data-responder="1">Responder no app</button></div>`;
 }
@@ -9517,15 +9524,24 @@ $('#dnMsgLista').addEventListener('click', async e => {
     sb.disabled = true; sb.textContent = 'Escrevendo a sugestão…';
     try {
       const j = await dnMsgPedir('/dono/sugestao', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ msg: Number(li.dataset.id), novidades: novidadesRecentes() }) });
-      if (tx && j.texto) { tx.value = j.texto; tx.rows = 6; } sb.textContent = 'Refazer a sugestão';
+      if (tx && j.texto) { tx.value = j.texto; tx.rows = Math.min(12, 5 + j.texto.split('\n').length); } sb.textContent = 'Refazer a sugestão';
     } catch (err) { sb.textContent = antes; toast('A sugestão não veio agora. Tente de novo em instantes.'); }
     sb.disabled = false;
     return;
+  }
+  // 29/12: o código do sócio achado entra no lugar de [CÓDIGO]; sem o lugar marcado, entra no fim com o caminho
+  const cb = e.target.closest('button[data-cod]');
+  if (cb) {
+    const tx = cb.closest('li').querySelector('.m-rtx'), cod = cb.dataset.cod; if (!tx) return;
+    if (tx.value.includes(cod)) { toast('O código já está na resposta.'); return; }
+    tx.value = /\[C[ÓO]DIGO\]/i.test(tx.value) ? tx.value.replace(/\[C[ÓO]DIGO\]/gi, cod) : (tx.value.trim() + `\n\nPara trazer o plano: "Mais" › "Já sou sócio em outro aparelho", código ${cod}, "Trazer o meu plano".`).trim();
+    tx.rows = Math.max(tx.rows, 8); toast('Código na resposta. Confira antes de enviar.'); return;
   }
   const rb = e.target.closest('button[data-responder]');
   if (rb) {
     const li = rb.closest('li'), tx = li.querySelector('.m-rtx'), texto = (tx && tx.value || '').trim();
     if (texto.length < 2) { toast('Escreva a resposta antes de enviar.'); if (tx) tx.focus(); return; }
+    const falta = texto.match(/\[[A-ZÀ-Ú][^\]\n]{2,60}\]/); if (falta) { toast(`Falta completar ${falta[0]} na resposta.`); if (tx) { tx.focus(); const k = tx.value.indexOf(falta[0]); try { tx.setSelectionRange(k, k + falta[0].length); } catch (er) {} } return; }
     rb.disabled = true; rb.textContent = 'Enviando…';
     try {
       const j = await dnMsgPedir(`/dono/mensagens/${li.dataset.id}/responder`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ texto }) });
@@ -14540,6 +14556,7 @@ function subMesa(m) {
   }
   if (m.cor && mesaAlheia()) return 'Lisa, na cor de quem criou a mesa';
   if (SUB_MESA[m.id]) return SUB_MESA[m.id];
+  if (m.epoca && !naEpoca(m)) return m.sub ? m.sub.split(' · ')[0] : 'Mesa da época';   // 29/12 (auditoria): fora da época, sem a data que já passou
   if (m.epoca) return m.sub || (m.epoca[0] === m.epoca[1] ? `Mesa da época: só em ${MESES[m.epoca[0] - 1]}` : `Mesa da época: ${MESES[m.epoca[0] - 1]} a ${MESES[m.epoca[1] - 1]}`);
   return '';
 }
@@ -19345,7 +19362,8 @@ function caixaQuando(ms) {
 const CX_X = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>';
 const caixaVazia = '<p class="note caixa-vazia">Nenhuma notificação. Quando a gente mandar novidades, elas aparecem aqui.</p>';
 const caixaDeHoje = x => /^hoje/.test(caixaQuando(x.em));
-const caixaItensHTML = t => CX.itens.map((x, i) => `${!i && caixaDeHoje(x) && CX.itens.some(y => !caixaDeHoje(y)) ? '<li class="cx-sep">Hoje</li>' : i && !caixaDeHoje(x) && caixaDeHoje(CX.itens[i - 1]) ? '<li class="cx-sep">Nos últimos dias</li>' : ''}<li class="${x.em > t ? 'nova' : ''}"${x.url && x.url !== '/' && x.url !== './' ? ` data-i="${i}" role="button" tabindex="0"` : ''}>
+// 29/12 (auditoria: "os cabeçalhos somem em alguns dias"): sumiam no dia sem aviso novo; agora cada parte tem sempre o seu
+const caixaItensHTML = t => CX.itens.map((x, i) => `${!i || caixaDeHoje(x) !== caixaDeHoje(CX.itens[i - 1]) ? `<li class="cx-sep">${caixaDeHoje(x) ? 'Hoje' : 'Nos últimos dias'}</li>` : ''}<li class="${x.em > t ? 'nova' : ''}"${x.url && x.url !== '/' && x.url !== './' ? ` data-i="${i}" role="button" tabindex="0"` : ''}>
         <b>${esc(x.titulo)}</b><p>${esc(x.texto || '')}</p><small>${esc(caixaQuando(x.em))}</small>
         <button type="button" class="caixa-x" data-x="${i}" aria-label="Apagar esta notificação">${CX_X}</button></li>`).join('');
 // 10/11: apaga uma (X) ou todas (Limpar) neste aparelho e redesenha a lista
@@ -24121,7 +24139,7 @@ try { if ('ResizeObserver' in window && $('#boardWrap')) new ResizeObserver(en =
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && screen === 'game' && G) requestAnimationFrame(() => { try { renderBoard(); } catch (e) {} }); });
 
 // ---- Começo ----
-const APP_BUILD = '3.64.64-11b14232';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
+const APP_BUILD = '3.64.65-ce76429e';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') saveGame(); });
 window.addEventListener('pagehide', saveGame);
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
@@ -26257,7 +26275,7 @@ setInterval(natalClima, 60000);   // 02/12: de minuto em minuto (a neve chega à
 // De 29/12 (29/12, dono: "pode colocar já"; antes, só 31/12) a 23h59 de 1º/01 (Manaus), com as artes que o dono fez no Gemini: a estrela com fitas no nome, os fogos na pedra (29/12; antes, um raminho), o laço no cartão do
 // sócio, o sino, os fogos no "Feliz 2027" da Calçada, um enfeite em cada aba, as luzes douradas na barra e o confete no lugar da neve (só em 31/12, das 17h às 23h59).
 // As taças de champanhe não aparecem para menor de 18 anos (nem na entrada, onde a idade ainda não se sabe)
-const VIRADA_ART = {"chapeu":"arte/i-81a9f6c558.webp","ramo":"arte/i-e053f2dc16.webp","laco":"arte/i-bc7dda0067.webp","sino":"arte/i-4885894f20.webp","fogos":"arte/i-0d9bb1da13.webp","tacas":"arte/i-8dbe1c95aa.webp","relogio":"arte/i-f4250781e9.webp","baloes":"arte/i-aee1ee1651.webp","corneta":"arte/i-b78967f9db.webp","estrela":"arte/i-3830a9ef07.webp","foguete":"arte/i-c486eb1a1b.webp","luzes0":"arte/i-bba3ab7714.webp","luzes1":"arte/i-90d4d056d0.webp"};
+const VIRADA_ART = {"fogosMesa":"arte/i-aa9550ea35.webp","chapeu":"arte/i-81a9f6c558.webp","ramo":"arte/i-e053f2dc16.webp","laco":"arte/i-bc7dda0067.webp","sino":"arte/i-4885894f20.webp","fogos":"arte/i-0d9bb1da13.webp","tacas":"arte/i-8dbe1c95aa.webp","relogio":"arte/i-f4250781e9.webp","baloes":"arte/i-aee1ee1651.webp","corneta":"arte/i-b78967f9db.webp","estrela":"arte/i-3830a9ef07.webp","foguete":"arte/i-c486eb1a1b.webp","luzes0":"arte/i-bba3ab7714.webp","luzes1":"arte/i-90d4d056d0.webp"};
 function viradaNoAr(t) { return /^(12-(29|3[01])|01-01)$/.test(manausDe(t || Date.now()).toISOString().slice(5, 10)); }
 const viradaImg = (k, c) => `<img class="${c}" src="${VIRADA_ART[k]}" alt="" aria-hidden="true">`;
 function viradaMarca() {
@@ -26287,7 +26305,7 @@ function viradaConfete() {
 }
 function viradaEnfeites() {
   const on = viradaNoAr(), H = document.documentElement, menor = menorDeIdade(); H.classList.toggle('virada', on);
-  if (!on) { document.querySelectorAll('.virada-sino,.virada-laco,.virada-ramo,.virada-aba,.vr-dir,.vr-esq,.v-luzes').forEach(x => x.remove()); return; }
+  if (!on) { document.querySelectorAll('.virada-sino,.virada-laco,.virada-ramo,.virada-aba,.vr-dir,.vr-esq,.vr-fg,.v-luzes').forEach(x => x.remove()); return; }
   H.style.setProperty('--v-luzes0', `url(${VIRADA_ART.luzes0})`); H.style.setProperty('--v-luzes1', `url(${VIRADA_ART.luzes1})`);
   document.querySelectorAll('.caixa-btn').forEach(b => { if (!b.querySelector('.virada-sino')) b.insertAdjacentHTML('beforeend', viradaImg('sino', 'virada-sino')); });
   const ab = document.querySelector('.abas'); if (ab && !ab.querySelector('.v-luzes')) ab.insertAdjacentHTML('afterbegin', '<div class="v-luzes" aria-hidden="true"></div>');
@@ -26295,7 +26313,7 @@ function viradaEnfeites() {
     const el = $(q), l = el && el.querySelector('.virada-laco'); if (el && vale && !l) el.insertAdjacentHTML('beforeend', viradaImg('laco', 'virada-laco')); else if (l && !vale) l.remove();
   }
   const pd = $('#brandPedra'); if (pd && !pd.querySelector('.virada-ramo')) pd.insertAdjacentHTML('beforeend', viradaImg('ramo', 'virada-ramo'));
-  const rt = $('#roundTable'); if (rt && !rt.querySelector('.vr-dir')) rt.insertAdjacentHTML('beforeend', viradaImg('baloes', 'vr-dir') + viradaImg('foguete', 'vr-esq'));
+  const rt = $('#roundTable'); if (rt && !rt.querySelector('.vr-dir')) rt.insertAdjacentHTML('beforeend', viradaImg('baloes', 'vr-dir') + viradaImg('foguete', 'vr-esq') + viradaImg('fogosMesa', 'vr-fg'));
   for (const [scr, k] of [['#scrCalcada', menor ? 'relogio' : 'tacas'], ['#scrRanking', menor ? 'estrela' : 'relogio'], ['#scrMais', 'corneta'], ['#scrProfile', 'baloes']]) {
     const cab = document.querySelector(scr + ' .aba-cab'), im = cab && cab.querySelector('.virada-aba');
     if (im && im.getAttribute('src') !== VIRADA_ART[k]) im.src = VIRADA_ART[k]; else if (cab && !im) cab.insertAdjacentHTML('beforeend', viradaImg(k, 'virada-aba'));
