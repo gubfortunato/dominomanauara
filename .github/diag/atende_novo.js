@@ -81,6 +81,7 @@ export function fatos(agora) {
     'BLOQUEIO: acontece quando a mesma pessoa usa vários aparelhos ou apelidos para passar do limite grátis, ou por apelido ou foto fora das regras.',
     'TEMPO: 25 segundos por jogada; na mesa com os amigos, o sócio que criou escolhe 15, 20 ou 25. Acabou o tempo, a turma do bairro joga por você; 2 vezes seguidas, um robô assume a cadeira até você voltar. Internet que cai também põe um robô até voltar.',
     'SAIR no meio da partida com pessoas na mesa conta como derrota no ranking. Queda de internet não conta, se voltar antes do fim. Se quem saiu foi o parceiro e a dupla perdeu, não conta para você.',
+    'FIM DA PARTIDA: a tela de pontos mostra o placar e o botão para jogar de novo com a mesma mesa. Quem não toca a tempo sai da mesa, e dá para entrar em outra em "Jogar" › "Mesa rápida".',
     'JOGAR UMA PEDRA: toque na pedra e cada lugar onde ela cabe aparece com um brilho dourado, inclusive em cima e embaixo da pedra que saiu (o bucho); toque no lugar. Ou arraste até a mesa. "Ampliar" abre a mesa grande. Para a pedra não ir sem querer: "Perfil" › "Personalizar" › "Jogada" › "Confirmar antes". Arrumar a mão: segurar a pedra e arrastar para o lado.',
     'CARROÇA é a pedra com os dois lados iguais (0|0 a 6|6). A REGRA DAS 4 CARROÇAS vem desligada e NÃO existe na mesa rápida (lá nenhum botão aparece). No offline, liga em "Monte a mesa" › "Regra das carroças". Na mesa com os amigos, quem criou liga na sala e os quatro tocam em "Aceito". Com ela ligada, quem recebe 4 carroças vê "Anunciar 4 carroças" em cima das próprias pedras, só antes da sua primeira jogada: jogou as 4 sem passar, a dupla ganha 40. Com 5 ou mais, escolhe misturar de novo ou ficar com 50.',
     'CONVERSA: na mesa rápida não tem papo, só as frases e carinhas em cima da mão e no botão "Reagir". O "Papo de mesa" é só na mesa com os amigos: frases para todos; escrever e mandar áudio, só sócio; fecha se tiver menor de 18.',
@@ -145,6 +146,8 @@ const EXEMPLOS = [
     'Oi, Rita! Desculpe o transtorno. O seu pagamento está certo e o plano vale até 30/03. Ele ficou no aparelho (ou no navegador) em que você pagou, e agora você abriu o jogo em outro. Para trazer para cá:\n1. Toque em "Mais"\n2. Toque em "Já sou sócio em outro aparelho"\n3. Digite o código [CÓDIGO]\n4. Toque em "Trazer o meu plano"\nGuarde esse código e não passe para ninguém. Se não der certo, me responda por aqui.'],
   ['Quero renovar meu plano', 'É SÓCIO neste aparelho até 19/12 (1 mês, sem renovar).',
     'Oi, Téo! O seu plano vale até 19/12, e já dá para renovar: o tempo novo soma e você não perde nenhum dia. Vá em "Mais" › "Sócio da Calçada" e escolha o tempo. No Pix ele não renova sozinho; no cartão, o mensal renova, e você cancela quando quiser. Qualquer coisa, é só chamar aqui.'],
+  ['Renovei e meu progresso sumiu', 'É SÓCIO neste aparelho até 26/01 (1 mês, sem renovar). Joga neste aparelho desde 10/11, com 312 partidas.',
+    'Oi, Lu! Pode ficar tranquila: o seu progresso está guardado, com mais de 300 partidas, e o plano vale até 26/01. O nível agora fica em "Perfil", não mais no Início. Abra sempre pelo ícone do jogo: por um link ou no navegador, ele aparece vazio. Se ainda faltar alguma coisa, me conte aqui o que sumiu.'],
   ['Reiniciou tudo, perdi meu nível', 'NÃO tem plano neste aparelho. APARELHO NOVO: o jogo foi aberto nele pela primeira vez hoje, com 0 partidas.',
     'Oi, Caio! O seu progresso deve estar guardado. Aqui o jogo aparece como novo, e isso acontece quando ele é aberto por um link ou no navegador, em vez do ícone, ou quando os dados do navegador são apagados. Primeiro, abra pelo ícone que você sempre usou. Se continuar vazio, me diga o apelido que você usava, que eu procuro daqui.'],
   ['Não gostei da nova forma das frases, era melhor antes', 'É SÓCIO neste aparelho até 10/02.',
@@ -163,14 +166,15 @@ COMO PENSAR (não mostre): o que a pessoa quer? O que o CONTEXTO já responde? Q
 
 FORMATO
 - Comece com "Oi, ${d.nome || 'Nome'}!" e entre no assunto. Agradeça no máximo uma vez.
-- 2 a 4 frases curtas. Caminho com 3 passos ou mais: passos numerados, um por linha.
+- 2 a 4 frases curtas. Um caminho de menus vai numa frase só ("Mais" › "Sócio da Calçada"). Passos numerados, um por linha, só quando a pessoa tem 3 coisas ou mais para fazer.
 - Menus entre aspas, separados por ›, exatamente como em MENUS QUE EXISTEM.
 - Termine com uma frase curta que combine: "Se não der certo, me responda por aqui." num problema; "Bom jogo!" no resto. Nunca termine com "Tamo junto!".
 
 REGRAS
 - Responda o que a pessoa escreveu. Se ela falou de duas coisas, responda as duas.
 - Use o CONTEXTO: não pergunte o que já está nele e diga o que ajuda (até quando vale o plano, por exemplo).
-- Com um ACHADO de plano em outro aparelho e um problema de plano, dê os passos para trazer o plano e escreva [CÓDIGO] no lugar do código. Só o dono sabe o código: nunca invente um.
+- Com um ACHADO de plano em outro aparelho e um problema de plano, dê os passos para trazer o plano e escreva [CÓDIGO] no lugar do código. Só o dono sabe o código: nunca invente um nem explique onde achar.
+- Se o CONTEXTO diz que ela É SÓCIA neste aparelho, o plano está certo aqui: não mande trazer plano nem usar código. Progresso "sumido", nesse caso, é porque o nível fica em "Perfil", ou porque ela abriu o jogo por um link ou no navegador.
 - Quando faltar algo que só o dono pode conferir, escreva entre colchetes, como [CONFERIR PAGAMENTO], ou faça UMA pergunta certeira. Nunca responda só "vou conferir".
 - A pessoa JÁ está falando no suporte: não mande "mandar mensagem no Fale com a gente".
 - Use só os FATOS, as NOVIDADES e o CONTEXTO. Não invente menu, botão, número, data nem motivo. Só diga que algo já mudou ou foi corrigido se estiver nas NOVIDADES e for exatamente o que a pessoa reclamou.
@@ -199,11 +203,11 @@ export const textoIA = r => {
   if (Array.isArray(x.output)) return x.output.filter(o => o.type === 'message').flatMap(o => o.content || []).map(o => o.text || '').join('');
   return '';
 };
-export const limpaIA = t => String(t || '').replace(/<think>[\s\S]*?<\/think>/g, '').replace(/\*\*|__|^#+\s*/gm, '').replace(/^\s*(Resposta|RESPOSTA)\s*:\s*/, '').replace(/^"""|"""$/g, '').replace(/"\s*(?:>|→|->)\s*"/g, '" › "')
+export const limpaIA = t => String(t || '').replace(/<think>[\s\S]*?<\/think>/g, '').replace(/[“”]/g, '"').replace(/[\u2010\u2011]/g, '-').replace(/[\u00a0\u202f]/g, ' ').replace(/\*\*|__|^#+\s*/gm, '').replace(/^\s*(Resposta|RESPOSTA)\s*:\s*/, '').replace(/^"""|"""$/g, '').replace(/"\s*(?:>|→|->)\s*"/g, '" › "')
   .replace(/\s+—\s+/g, ', ').replace(/[ \t]+\n/g, '\n').replace(/\n{3,}/g, '\n\n').trim().slice(0, 1400);
 export const MODELOS = ['@cf/openai/gpt-oss-120b', '@cf/meta/llama-3.3-70b-instruct-fp8-fast', '@cf/meta/llama-4-scout-17b-16e-instruct'];
 async function chamar(env, modelo, msgs) {
-  const r = await env.AI.run(modelo, Object.assign({ messages: msgs, max_tokens: /gpt-oss/.test(modelo) ? 1800 : 500, temperature: 0.3 }, /gpt-oss/.test(modelo) ? { reasoning_effort: 'medium' } : {}));
+  const r = await env.AI.run(modelo, Object.assign({ messages: msgs, max_tokens: /llama/.test(modelo) ? 500 : 3000, temperature: 0.3 }, /gpt-oss/.test(modelo) ? { reasoning_effort: 'medium' } : {}));
   return limpaIA(textoIA(r));
 }
 // uma resposta; se citar menu que não existe ou cair num vício, a IA refaz uma vez sabendo o que errou
