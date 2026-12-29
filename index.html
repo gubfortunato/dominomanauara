@@ -1730,22 +1730,40 @@ html.tela-jogo body:not(.assistindo) .shell{padding-bottom:max(0px,calc(env(safe
 #scrGame .linha-cx[hidden]{display:none}
 .linha-todas{position:relative;flex:none;min-width:64px;height:30px;box-sizing:border-box;padding:0 10px;border:1.5px solid var(--glow);border-radius:999px;background:var(--bg-2);color:var(--fg);font:inherit;font-size:14.5px;font-weight:800;line-height:1;cursor:pointer;-webkit-user-select:none;user-select:none}
 .linha-todas::after{content:'';position:absolute;inset:-5px -4px}
-.falas-todas{position:fixed;z-index:24;box-sizing:border-box;overflow-y:auto;overscroll-behavior:contain;padding:12px 10px;display:grid;align-content:start;gap:12px;border:1.5px solid var(--line);border-radius:20px;background:var(--bg);box-shadow:0 10px 30px rgba(0,0,0,.45);transform-origin:100% 100%;animation:ftAbre .2s cubic-bezier(.22,1,.36,1)}
+.linha-todas[hidden]{display:none}
+.falas-todas{position:fixed;z-index:24;box-sizing:border-box;overflow-y:auto;overscroll-behavior:contain;padding:12px 10px 9px;display:grid;align-content:start;gap:10px;border:1.5px solid var(--line);border-radius:20px;background:var(--bg);box-shadow:0 10px 30px rgba(0,0,0,.45);transform-origin:100% 100%;animation:ftAbre .2s cubic-bezier(.22,1,.36,1)}
+.falas-todas.desce{opacity:1!important}
+.ft-alca{position:relative;width:44px;height:5px;margin:-5px auto -4px;border-radius:999px;background:var(--line)}
+.ft-alca::before{content:'';position:absolute;inset:-10px -60px -8px;touch-action:none}
 .falas-todas.sai{opacity:0;transition:opacity .15s;pointer-events:none}
 @keyframes ftAbre{from{opacity:0;transform:translateY(12px) scale(.97)}}
 .ft-emo{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
-.ft-fr{display:flex;flex-wrap:wrap;gap:6px}
+.ft-emo .ft-x{grid-column:7;grid-row:1;justify-self:end;width:40px;display:grid;place-items:center;border-radius:50%;border-color:transparent;background:var(--fg);color:var(--bg)}
+.ft-x svg{width:22px;height:22px}
+.reagir[aria-expanded=true],.linha-todas[aria-expanded=true]{border-color:var(--glow);box-shadow:0 0 0 1.5px var(--glow)}
+.ft-fr{display:flex;flex-wrap:wrap;gap:5px 6px}
 .falas-todas button{box-sizing:border-box;margin:0;border:1.5px solid var(--line);background:var(--bg-2);color:var(--fg);font:inherit;font-weight:800;line-height:1;cursor:pointer;-webkit-user-select:none;user-select:none}
 .ft-emo button{height:40px;padding:0;border-radius:12px;font-size:24px}
 .ft-fr button{flex:1 1 auto;height:36px;padding:0 11px;border-radius:999px;font-size:15px;white-space:nowrap}
 .falas-todas button:active{border-color:var(--glow)}
 @media (max-width:379px){.ft-fr button{font-size:14px;padding:0 9px;height:34px}.ft-emo button{height:36px;font-size:22px}}
 @media (prefers-reduced-motion:reduce){.falas-todas{animation:none}}
-#scrGame .linha-falas{flex:1 1 0;position:relative;display:flex;gap:6px;min-width:0;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;margin:0 0 0 -16px;padding:4px 30px 4px 16px;-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 26px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 26px),transparent);touch-action:pan-x}
+#scrGame .linha-falas{flex:1 1 0;position:relative;display:flex;gap:6px;min-width:0;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;margin:0 0 0 -16px;padding:4px 30px 4px 16px;-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 21px),transparent calc(100% - 5px));mask-image:linear-gradient(90deg,#000 calc(100% - 21px),transparent calc(100% - 5px));touch-action:pan-x}
 #scrGame .linha-falas[hidden]{display:none}
 /* 26/12 (dono: "Melhor diminuir um pouco as pedras da mão"): a mão devolve à mesa parte da altura da linha */
 @media (orientation: portrait){ :root.tela-jogo.com-linha{--tw:clamp(32px,calc((min(100vw,720px) - 70px) / 9.2),52px)} }
-#scrGame .linha-falas.andou{-webkit-mask-image:linear-gradient(90deg,transparent,#000 30px,#000 calc(100% - 26px),transparent);mask-image:linear-gradient(90deg,transparent,#000 30px,#000 calc(100% - 26px),transparent)}
+#scrGame .linha-falas.andou{-webkit-mask-image:linear-gradient(90deg,transparent 21px,#000 42px,#000 calc(100% - 21px),transparent calc(100% - 5px));mask-image:linear-gradient(90deg,transparent 21px,#000 42px,#000 calc(100% - 21px),transparent calc(100% - 5px))}
+#scrGame .linha-falas.fim{-webkit-mask-image:none;mask-image:none}
+#scrGame .linha-falas.andou.fim{-webkit-mask-image:linear-gradient(90deg,transparent 21px,#000 42px);mask-image:linear-gradient(90deg,transparent 21px,#000 42px)}
+.linha-seta{position:absolute;z-index:2;top:50%;width:20px;height:30px;margin-top:-15px;padding:0;display:grid;place-items:center;border:0;background:none;color:var(--fg);cursor:pointer;-webkit-tap-highlight-color:transparent}
+.linha-seta[hidden]{display:none}
+.linha-seta::after{content:'';position:absolute;inset:-4px -2px}
+.linha-seta svg{width:19px;height:19px}
+.linha-seta.dir{right:-15px}.linha-seta.dir::after{left:-12px}
+.linha-seta.esq{left:-15px}.linha-seta.esq::after{right:-12px}
+.linha-cx.tem-todas .linha-seta.dir{right:67px}
+.linha-cx.tem-todas .linha-falas{margin-right:12px!important}
+.linha-seta:active{color:var(--glow)}
 .linha-falas::-webkit-scrollbar{display:none}
 .linha-falas button{position:relative;flex:none;height:30px;box-sizing:border-box;padding:0 10px;border:1.5px solid var(--line);border-radius:999px;background:var(--bg-2);color:var(--fg);font:inherit;font-size:14.5px;font-weight:800;line-height:1;white-space:nowrap;cursor:pointer;transition:opacity .18s;-webkit-user-select:none;user-select:none}
 .linha-falas .lf-e{padding:0 8px;font-size:19px}
@@ -1753,7 +1771,7 @@ html.tela-jogo body:not(.assistindo) .shell{padding-bottom:max(0px,calc(env(safe
 .linha-falas.pausa button{opacity:.45}
 .linha-falas.pausa button.foi{opacity:1;border-color:var(--glow);box-shadow:0 0 0 1.5px var(--glow)}
 @media (orientation:landscape) and (max-height:560px){#scrGame .linha-cx{display:none}}
-@media (orientation: landscape) and (min-height: 561px) and (min-aspect-ratio: 8/5) and (min-width: 1000px){#scrGame .linha-cx{grid-column:3;grid-row:1;align-self:end;margin:0}.linha-todas{display:none}#scrGame .linha-falas:not([hidden]){flex-wrap:wrap;max-width:430px;max-height:118px;overflow:hidden auto;touch-action:pan-y;margin:0 0 6px;padding:1px;-webkit-mask-image:none!important;mask-image:none!important;scrollbar-width:thin}#scrGame .linha-falas button{height:34px}.linha-falas::-webkit-scrollbar{display:block;width:6px}.linha-falas::-webkit-scrollbar-thumb{border-radius:3px;background:var(--line)}}
+@media (orientation: landscape) and (min-height: 561px) and (min-aspect-ratio: 8/5) and (min-width: 1000px){.linha-seta{display:none!important}html.com-linha #scrGame .me-head .reagir{display:none}#scrGame .linha-cx{grid-column:3;grid-row:1;align-self:end;margin:0}.linha-todas{display:none}#scrGame .linha-falas:not([hidden]){flex-wrap:wrap;max-width:430px;max-height:118px;overflow:hidden auto;touch-action:pan-y;margin:0 0 6px;padding:1px;-webkit-mask-image:none!important;mask-image:none!important;scrollbar-width:thin}#scrGame .linha-falas button{height:34px}.linha-falas::-webkit-scrollbar{display:block;width:6px}.linha-falas::-webkit-scrollbar-thumb{border-radius:3px;background:var(--line)}}
 body.assistindo .minha-fala{left:auto;right:0;bottom:-3px;max-width:62%;font-size:17px;padding:6px 13px;box-shadow:0 2px 8px rgba(0,0,0,.18)}   /* 25/12 (dono, com print): ao lado do nome */
 /* Mesa rápida: sem número nem convite (é com quem estiver online) */
 #scrSala.publica .sala-num,#scrSala.publica .sala-convite{display:none}
@@ -7078,6 +7096,7 @@ const TURMA = 'a turma do bairro';
 // ---- Versões ----
 // A cada publicação: acrescente a nova versão no topo. O build usa este número e o celular de todo mundo se atualiza sozinho.
 const NOVIDADES = [
+  { v: '3.64.56', data: '29/12/2026', itens: ['Mesa rápida: o botão Reagir voltou para o lugar dele, ao lado da sua vez. Um toque mostra todas as frases e carinhas, sem cobrir as suas pedras. Para fechar, toque no X ou baixe com o dedo.', 'Linha de frases: setinhas nas pontas mostram para que lado tem mais. Dá para tocar nelas ou arrastar.'] },
   { v: '3.64.55', data: '29/12/2026', itens: ['Frases na mesa: o botão "Todas", no fim da linha, mostra todas as frases e carinhas de uma vez, sem cobrir as suas pedras.', 'Histórias das mesas atualizadas: sauim-de-coleira, arara-azul, Usina Chaminé e flutuantes.'] },
   { v: '3.64.54', data: '27/12/2026', itens: ['História da mesa Jiu-jitsu: títulos do Amazonas atualizados.'] },
   { v: '3.64.53', data: '27/12/2026', itens: ['Histórias das mesas Manaus Skyline e Metrópole da Amazônia: número de habitantes atualizado pelo IBGE.'] },
@@ -9693,7 +9712,7 @@ const AJ = [
   { g: 'Na mesa', k: 'robo', q: 'Robô na mesa e quem sai no meio da partida', p: 'abandonar caiu internet derrota',
     a: () => 'Quando alguém sai ou a internet cai, um robô joga no lugar até a pessoa voltar, com a marca "robô" no nome. O robô parceiro não mata a sua pedra: joga na outra ponta, a não ser para bater ou fazer muito ponto.</p><p>Sair no meio de uma partida com outras pessoas conta como derrota no ranking e na Copa. Queda de internet não conta, se você voltar antes de a partida acabar. E, se foi o seu parceiro que saiu e a dupla perdeu, a derrota não conta para você.', b: () => [] },
   { g: 'Na mesa', k: 'papo', q: 'Como converso com a mesa?', p: 'chat papo áudio mensagem reagir frase não aparece', se: ajAdulto,
-    a: () => 'As frases prontas e as carinhas ficam em cima da sua mão: um toque manda pra mesa. Na mesa com os amigos, tem também o <b>Papo de mesa</b>, para conversar: escrever e mandar áudio é para os sócios. Se tiver alguém com menos de 18 anos na mesa, o papo fica fechado.</p><p>Na mesa rápida não tem papo, só as frases e as carinhas. Em celular pequeno, elas ficam no botão <b>Reagir</b>.', b: () => [] },
+    a: () => 'As frases prontas e as carinhas ficam em cima da sua mão: um toque manda pra mesa. Na mesa rápida, o botão <b>Reagir</b> mostra todas de uma vez. Na mesa com os amigos, tem também o <b>Papo de mesa</b>, para conversar: escrever e mandar áudio é para os sócios. Se tiver alguém com menos de 18 anos na mesa, o papo fica fechado.</p><p>Na mesa rápida não tem papo, só as frases e as carinhas. Em celular pequeno, elas ficam no botão <b>Reagir</b>.', b: () => [] },
   { g: 'Na mesa', k: 'regras', q: 'Regras: bucho, garagem, passe e galo', p: 'como joga pontos soma aprender batida',
     a: () => 'Está tudo explicado em <b>Mais › Aprender a jogar</b>: as regras completas, lições curtas e uma partida treino com dicas.',
     b: () => [['Ver as regras', () => { const h = $('#howBtn'); if (h) h.click(); }], ['Aprender a jogar', () => abrirAprender()]] },
@@ -10780,6 +10799,13 @@ const linhaAVista = () => {
   if (!linhaCabe || linhaCabe.cod !== ON.cod) linhaCabe = { cod: ON.cod, ok: linhaTela() };
   return linhaCabe.ok;
 };
+// 29/12 (dono): setinhas nas pontas da linha. No começo, só a da direita; no meio, as duas; no fim, só a da esquerda. Tocar nelas corre a linha
+function linhaSetas() {
+  const l = $('#linhaFalas'), cx = $('#linhaCx'); if (!l || l.hidden) return;
+  const antes = l.scrollLeft > 6, depois = l.scrollLeft + l.clientWidth < l.scrollWidth - 6;
+  l.classList.toggle('andou', antes); l.classList.toggle('fim', !depois);
+  cx.querySelector('.linha-seta.esq').hidden = !antes; cx.querySelector('.linha-seta.dir').hidden = !depois;
+}
 let linhaMao = '';
 function linhaFalas() {   // chamada antes de medir a mesa: a mesa já nasce com a altura certa
   const l = $('#linhaFalas'); if (!l) return;
@@ -10789,6 +10815,7 @@ function linhaFalas() {   // chamada antes de medir a mesa: a mesa já nasce com
   if (falasAberto() && (!vis || screen !== 'game' || sheetKind != null || (G && G.phase !== 'play'))) falasFechar();
   const mao = vis && G ? [ON.cod, G.partida, G.handNo].join('|') : '';
   if (mao !== linhaMao) { linhaMao = mao; if (vis) l.scrollLeft = 0; }   // mão nova: volta para o começo
+  if (vis) linhaSetas();
 }
 function linhaTocou(e) {
   const b = e.target.closest('button[data-k]'), l = $('#linhaFalas'); if (!b || l.classList.contains('pausa')) return;
@@ -10798,23 +10825,51 @@ function linhaTocou(e) {
 }
 // 27/12 (um sócio: "demora mais pra achar as frases"): "Todas" mostra as 42 de uma vez, na mesma ordem da linha, em cima da mesa. A mão, a sua vez
 // e o relógio ficam à vista. Um toque manda e fecha; tocar fora ou jogar uma pedra também fecha
+// 29/12 (dono): na mesa rápida, quem abre é o Reagir, no lugar de sempre, ao lado do aviso da vez. Na mesa com os amigos esse lugar é do Papo
+// de mesa, e o "Todas" fica no fim da linha
+const reagirEmCima = () => linhaAVista() && !papoNaMesa();
+const falasBotao = abre => { for (const x of [$('#linhaTodas'), $('#reagirBtn')]) if (x) x.setAttribute('aria-expanded', String(abre)); };   // o nome não muda: aceso enquanto está aberto; fecha no X, tocando fora ou nele de novo
 const falasAberto = () => !!$('#falasTodas');
 function falasAbrir() {
   if (falasAberto() || !linhaAVista()) return;
   const mh = $('#scrGame .me-head').getBoundingClientRect(), m = $('#scrGame .table').getBoundingClientRect(), ks = LINHA_K.filter(k => falaDaEpoca(REACOES[k])), emo = k => /^\p{Extended_Pictographic}/u.test(REACOES[k]);
   const bt = k => `<button type="button" data-k="${k}">${esc(REACOES[k])}</button>`, d = document.createElement('div');
   d.className = 'falas-todas'; d.id = 'falasTodas'; d.setAttribute('role', 'group'); d.setAttribute('aria-label', 'Todas as falas');
-  d.innerHTML = `<div class="ft-emo">${ks.filter(emo).map(bt).join('')}</div><div class="ft-fr">${ks.filter(k => !emo(k)).map(bt).join('')}</div>`;
+  d.innerHTML = `<div class="ft-alca" aria-hidden="true"></div><div class="ft-emo"><button type="button" class="ft-x" id="falasX" aria-label="Fechar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></button>${ks.filter(emo).map(bt).join('')}</div><div class="ft-fr">${ks.filter(k => !emo(k)).map(bt).join('')}</div>`;
   d.style.left = m.left + 'px'; d.style.width = m.width + 'px'; d.style.bottom = (innerHeight - mh.top + 5) + 'px'; d.style.maxHeight = Math.round(mh.top - m.top - 5) + 'px';
-  d.addEventListener('click', e => { const b = e.target.closest('button[data-k]'); if (b && falarComAMesa(Number(b.dataset.k))) falasFechar(); });
-  document.body.appendChild(d); const b = $('#linhaTodas'); b.textContent = 'Fechar'; b.setAttribute('aria-expanded', 'true'); track('falas-todas');
+  d.addEventListener('click', e => { if (e.target.closest('#falasX')) { falasFechar(); return; } const b = e.target.closest('button[data-k]'); if (b && falarComAMesa(Number(b.dataset.k))) falasFechar(); });
+  document.body.appendChild(d); falasPuxar(d); falasBotao(true); track('falas-todas');
+}
+// baixar com o dedo fecha: o painel desce por trás da linha do Reagir (o recorte acompanha), sem passar por cima da sua mão. Mesmas medidas das outras janelas
+function falasPuxar(d) {
+  if (d.scrollHeight - d.clientHeight <= 2) d.style.touchAction = 'none';   // cabe tudo: não rola, o dedo só puxa
+  let y0 = null, x0 = 0, dy = 0, t0 = 0, puxando = false;
+  const poe = y => { d.style.transform = y ? `translateY(${y}px)` : ''; d.style.clipPath = y ? `inset(-40px -40px ${y}px -40px)` : ''; };
+  d.addEventListener('touchstart', e => {
+    y0 = null; if (e.touches.length !== 1 || (d.scrollTop > 0 && !e.target.closest('.ft-alca'))) return;
+    y0 = e.touches[0].clientY; x0 = e.touches[0].clientX; dy = 0; t0 = Date.now(); puxando = false;
+  }, { passive: true });
+  d.addEventListener('touchmove', e => {
+    if (y0 == null) return; dy = e.touches[0].clientY - y0;
+    if (!puxando && (Math.abs(e.touches[0].clientX - x0) > Math.abs(dy) + 6 || d.scrollTop > 0 || dy < -12)) { y0 = null; return; }
+    if (!puxando && dy < 12) return;   // o dedo mexe um pouco num toque: só puxa depois de 12 px
+    puxando = true; d.style.animation = d.style.transition = 'none'; poe(Math.max(0, dy)); if (e.cancelable) e.preventDefault();
+  }, { passive: false });
+  const solta = e => {
+    if (y0 == null) return; y0 = null; if (!puxando) return; puxando = false; if (e.cancelable) e.preventDefault();   // soltou: não vira toque numa frase
+    const fecha = e.type === 'touchend' && (dy > 90 || (dy > 40 && Date.now() - t0 < 250));
+    if (fecha && reduzMov()) { falasFechar(); return; }
+    d.style.transition = 'transform .2s ease-out, clip-path .2s ease-out';
+    if (fecha) { d.classList.add('desce'); poe(d.offsetHeight); falasFechar(); } else { poe(0); d.style.clipPath = 'inset(-40px -40px 0px -40px)'; }
+  };
+  d.addEventListener('touchend', solta); d.addEventListener('touchcancel', solta);
 }
 function falasFechar() {
-  const d = $('#falasTodas'), b = $('#linhaTodas'); if (b) { b.textContent = 'Todas'; b.setAttribute('aria-expanded', 'false'); }
-  if (!d) return; d.removeAttribute('id'); d.classList.add('sai'); setTimeout(() => d.remove(), reduzMov() ? 0 : 160);
+  const d = $('#falasTodas'); if (!d) return;
+  falasBotao(false); d.removeAttribute('id'); d.classList.add('sai'); setTimeout(() => d.remove(), reduzMov() ? 0 : d.classList.contains('desce') ? 210 : 160);
 }
-document.addEventListener('pointerdown', e => { if (falasAberto() && !e.target.closest('#falasTodas, #linhaTodas')) falasFechar(); }, true);
-addEventListener('resize', () => { if (falasAberto()) falasFechar(); });
+document.addEventListener('pointerdown', e => { if (falasAberto() && !e.target.closest('#falasTodas, #linhaTodas, #reagirBtn')) falasFechar(); }, true);
+addEventListener('resize', () => { if (falasAberto()) falasFechar(); linhaSetas(); });
 function abrirReacoes() {
   if (mode !== 'on') return;
   // 09/12 (dono: "vamos voltar atrás"): as frases ficam nos lugares fixos de sempre (o sorteio de 08/12 saiu)
@@ -10840,12 +10895,13 @@ function abrirReacoes() {
 $('#back').addEventListener('click', e => { if (e.target.id === 'back' && sheetKind === 'reacao') closeSheet(); });
 (function () {
   const head = $('.me-head'); if (!head) return;
-  head.insertAdjacentHTML('beforeend', `<button type="button" class="reagir" id="reagirBtn" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5h16v10H9.5L5 19.5v-4H4z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/></svg>Reagir</button><span class="minha-fala" id="minhaFala" aria-live="polite"></span>`);
-  $('#reagirBtn').addEventListener('click', abrirReacoes);
-  head.insertAdjacentHTML('afterend', '<div class="linha-cx" id="linhaCx" hidden><div class="linha-falas" id="linhaFalas" role="group" aria-label="Falas rápidas" hidden></div><button type="button" class="linha-todas" id="linhaTodas" aria-expanded="false" aria-controls="falasTodas">Todas</button></div>');
+  head.insertAdjacentHTML('beforeend', `<button type="button" class="reagir" id="reagirBtn" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5h16v10H9.5L5 19.5v-4H4z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/></svg><span>Reagir</span></button><span class="minha-fala" id="minhaFala" aria-live="polite"></span>`);
+  $('#reagirBtn').addEventListener('click', () => { if (falasAberto()) falasFechar(); else if (linhaAVista()) falasAbrir(); else abrirReacoes(); });
+  head.insertAdjacentHTML('afterend', `<div class="linha-cx" id="linhaCx" hidden><div class="linha-falas" id="linhaFalas" role="group" aria-label="Falas rápidas" hidden></div>${['esq', 'dir'].map(x => `<button type="button" class="linha-seta ${x}" data-lado="${x === 'dir' ? 1 : -1}" aria-label="${x === 'dir' ? 'Mais frases' : 'Frases do começo'}" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${x === 'dir' ? 'M9 5l7 7-7 7' : 'M15 5l-7 7 7 7'}" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>`).join('')}<button type="button" class="linha-todas" id="linhaTodas" aria-expanded="false" aria-controls="falasTodas">Todas</button></div>`);
   $('#linhaTodas').addEventListener('click', () => { if (falasAberto()) falasFechar(); else falasAbrir(); });
   $('#linhaFalas').addEventListener('click', linhaTocou);
-  $('#linhaFalas').addEventListener('scroll', e => e.target.classList.toggle('andou', e.target.scrollLeft > 6), { passive: true });
+  $('#linhaFalas').addEventListener('scroll', linhaSetas, { passive: true });
+  $$('#linhaCx .linha-seta').forEach(b => b.addEventListener('click', () => { const l = $('#linhaFalas'); l.scrollBy({ left: Number(b.dataset.lado) * Math.round(l.clientWidth * .72), behavior: reduzMov() ? 'auto' : 'smooth' }); }));
 })();
 
 // 24/11: deixou o tempo acabar 3 vezes seguidas: a turma do bairro assumiu a cadeira. A mesa fica guardada para voltar
@@ -11080,7 +11136,8 @@ seatFace = function (p, cls) {
 const renderBase = render;
 render = function () {
   renderBase();
-  const rb = $('#reagirBtn'); if (rb) rb.hidden = mode !== 'on' || linhaAVista();
+  const rb = $('#reagirBtn'); if (rb) rb.hidden = mode !== 'on' || (linhaAVista() && !reagirEmCima());
+  { const lt = $('#linhaTodas'); if (lt) { lt.hidden = reagirEmCima(); $('#linhaCx').classList.toggle('tem-todas', !lt.hidden); } }
   if (mode !== 'on' || !ON.vista || !G) return;
   for (const pos of [1, 2, 3]) {
     const c = cadDe(pos), el = $(`.seat[data-pos="${pos}"]`);
@@ -23876,7 +23933,7 @@ try { if ('ResizeObserver' in window && $('#boardWrap')) new ResizeObserver(en =
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && screen === 'game' && G) requestAnimationFrame(() => { try { renderBoard(); } catch (e) {} }); });
 
 // ---- Começo ----
-const APP_BUILD = '3.64.55-ffd3a9a2';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
+const APP_BUILD = '3.64.56-f1e105ef';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') saveGame(); });
 window.addEventListener('pagehide', saveGame);
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
@@ -27282,7 +27339,7 @@ const DICAS_DIA = [
   { id: 'relogio', t: '25 segundos pra pensar', x: 'Na mesa online, cada jogada tem 25 segundos, com o relógio à vista. Passou do tempo, a turma joga por você.' },
   { id: 'ampliar', t: 'Veja a mesa de perto', x: 'Mesa cheia de pedra? Toque em Ampliar e veja as pedras grandes, sem sair da partida.' },
   { id: 'revanche', t: 'Revanche!', x: 'No fim da partida online, toque em Revanche e jogue de novo com a mesma turma. Quem não tocar em 45 segundos sai, e alguém da turma do bairro senta no lugar.' },   // 15/12: são 45 s desde 08/12
-  { id: 'reagir', t: 'Reaja na mesa', x: innerHeight >= 660 || innerWidth >= 700 ? 'Na mesa rápida, toque numa frase ou carinha em cima da sua mão e mande pra turma. Arraste pro lado que tem mais: tem até "Ei mano, tu tá cunsca, né?".' : 'Na mesa rápida, toque em Reagir e mande uma frase ou carinha pra turma. Tem até "Ei mano, tu tá cunsca, né?".' },
+  { id: 'reagir', t: 'Reaja na mesa', x: innerHeight >= 660 || innerWidth >= 700 ? 'Na mesa rápida, toque numa frase ou carinha em cima da sua mão e mande pra turma. O botão Reagir mostra todas: tem até "Ei mano, tu tá cunsca, né?".' : 'Na mesa rápida, toque em Reagir e mande uma frase ou carinha pra turma. Tem até "Ei mano, tu tá cunsca, né?".' },
   { id: 'papo', t: 'Papo de mesa', x: 'Na mesa com os amigos, toque em "Papo de mesa" e mande recado pra turma durante a partida.' },
   { id: 'assistir', t: 'Assista às mesas ao vivo', x: 'Na Calçada, toque em "Assistir" numa mesa e veja a partida rolando, com o placar e os lances. Gostou? Entre no lugar vago.', para: 'adulto', ir: 'calcada' },
   { id: 'suamesa', t: 'Abra a sua mesa', x: 'Na Calçada, mesmo com lugar vago noutra mesa, dá pra abrir uma mesa nova só sua: a turma do bairro completa e o pessoal vai chegando.', para: 'adulto', ir: 'calcada' },
