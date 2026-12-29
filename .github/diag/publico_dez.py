@@ -54,23 +54,20 @@ def quant(nome, filtros, grupos, ini, fim, lim=60, ordena=1):
     except Exception as e: add(nome, [repr(e)[:100], str(r)[:700]])
     time.sleep(1)
 EV = F('$workers.eventType', 'eq', 'fetch', 'string'); EN = F('$metadata.type', 'eq', 'cf-worker-event', 'string')
-C0 = 1798513200000   # depois da subida
+C0 = 1798549211000   # depois da subida
 ENT = '$workers.entrypoint'; CL = '$workers.event.request.cf.colo'
+tel('por entrada', [EN, EV], [ENT, (ST, 'number')], ini=C0, fim=ag, lim=20)
+SN = {'key': ENT, 'operation': 'is_null', 'type': 'string'}
+quant('BORDA', [EV, EN, SN, F(TG, 'in', 'GET /plano,GET /ranking,GET /turma,GET /campeoes,GET /rede,GET /rede/jogou,POST /offline,POST /mesa/rapida,POST /mesa/nova,GET /uso,GET /ranking/campeao,POST /rede/pedir', 'string')], [TG], C0, ag, 40)
+tel('BORDA status', [EV, EN, SN], [(ST, 'number')], ini=C0, fim=ag, lim=12)
+quant('perto', [EV, EN, F(ENT, 'eq', 'Perto', 'string')], [TG], C0, ag, 45)
+tel('erros', [F('$metadata.level', 'eq', 'error', 'string')], ['$metadata.message'], ini=C0, fim=ag, lim=20)
+z('falhas', "SELECT hora, rota, n, erro FROM falhas LIMIT 20")
+for u in ('versao.txt', 'arte/m-pontedeferro-8ad8d425c3.webp', 'arte/h-pontedeferro-064020c1.webp'):
+    try: rr = _u.urlopen(_u.Request('https://dominomanauara.com.br/' + u, headers={'User-Agent': 'diag'}), timeout=30); bb = rr.read(); add('site mesa ' + u, [str(rr.status) + ' ' + str(len(bb)) + (' ' + bb.decode()[:30] if u.endswith('txt') else '')])
+    except Exception as e: add('site mesa ' + u, [repr(e)[:120]])
+for v in range(2): add('saude perto', [json.dumps(cf2('https://api.gubfort.workers.dev/saude/perto'))]); time.sleep(3)
+# rodada 1798233234.163938
 
-def eventos(nome, filtros, ini, fim, lim=40):
-    q = {'queryId': 'ev', 'view': 'events', 'limit': lim, 'timeframe': {'from': ini, 'to': fim}, 'parameters': {'datasets': ['cloudflare-workers'], 'filters': filtros}}
-    r = cf('/accounts/%s/workers/observability/telemetry/query' % ACC, q)
-    try:
-        ls = []
-        for e in r['result']['events']['events']:
-            w = e.get('$workers') or {}
-            ls.append([time.strftime('%d/%m %H:%M:%S', time.gmtime(e['timestamp'] / 1000 - 14400)), str((e.get('$metadata') or {}).get('trigger')), str(((w.get('event') or {}).get('response') or {}).get('status')), str(w.get('entrypoint')), str(w.get('wallTimeMs')), str(w.get('outcome'))])
-        ls.sort(); add(nome, [json.dumps(x, ensure_ascii=False) for x in ls])
-    except Exception as ex: add(nome, [repr(ex)[:120], str(r)[:300]])
-    time.sleep(1)
-eventos('ev nova', [EN, EV, F(TG, 'includes', '/mesa/nova', 'string'), F(ENT, 'eq', 'Perto', 'string')], C0, ag, 60)
-eventos('ev 4xx', [EN, EV, F(ST, 'gte', 400)], C0, ag, 60)
-eventos('ev 55494', [EN, F(TG, 'includes', '55494', 'string')], C0 - 3600000, ag, 60)
-eventos('ev 23h38', [EN, EV, F(ENT, 'eq', 'Mesa', 'string'), F(TG, 'includes', 'POST', 'string')], 1798515420000, 1798515900000, 60)
-# rodada 1798548102.3986127
 open(OUT, 'a', encoding='utf-8').write('\n'.join(L) + '\n')
+# rodada 1798549254
