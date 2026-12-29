@@ -4172,6 +4172,38 @@ body.jogo-noite.jogo-qn #scrGame{--bg:#0f2627;--bg-2:#163638;--muted:#a9c6c1;--l
 #scrSala.para-dupla #salaConvite{background:var(--nos);color:var(--bg-2);border-color:transparent;box-shadow:none;min-height:56px}
 #scrSala.para-dupla.par-ok :is(#salaConvite,.sala-num){display:none}
 #scrSala.para-dupla #salaQnSolo{order:6}#scrSala.para-dupla #salaSair{order:7}
+/* 29/12 (dono: "quero melhorar essas telas"): a espera da mesa rápida e a sala da dupla */
+#scrSala.publica .sala-espera{grid-template-columns:1fr 1fr;gap:12px 10px}
+#scrSala.publica .sala-espera>*{grid-column:1/-1}
+#scrSala.publica .sala-mesa{order:1;grid-template-columns:1fr minmax(104px,1.12fr) 1fr;gap:16px 10px;margin-top:6px}
+#scrSala.publica #salaComecar{order:2;margin-top:4px}#scrSala.publica #salaFaltam{order:3;margin:-2px 0 4px}#scrSala.publica #salaDica{display:none}
+#scrSala.publica #salaMesaPick,#scrSala.publica #salaPedraPick{order:4;grid-column:auto;grid-template-columns:auto minmax(0,1fr);gap:9px;padding:9px 10px}
+#scrSala.publica #salaSair{order:5}
+#scrSala.publica .mesa-pick .ap-sw{width:38px;height:38px}#scrSala.publica .mesa-pick .pp-th{width:46px}#scrSala.publica .mesa-pick .pp-th svg{width:100%;height:auto}
+#scrSala.publica .mesa-pick b{display:block;font-size:15.5px;line-height:1.15;white-space:normal;overflow:visible}#scrSala.publica .mesa-pick small{white-space:nowrap;letter-spacing:.08em;font-size:12px}
+@media (max-width:380px){#scrSala.para-dupla .sala-cad small{font-size:13px}#scrSala.publica .mesa-pick b{font-size:14.5px}#scrSala.publica .mesa-pick small{font-size:11px;letter-spacing:.04em}#scrSala.publica .mesa-pick .ap-sw{width:32px;height:32px}#scrSala.publica .mesa-pick .pp-th{width:36px}.sc-conta b{font-size:33px}.sc-conta small{font-size:10.5px}}
+#scrSala.publica .mesa-pick:not(.alheia) .mp-go{display:none}#scrSala.publica .mesa-pick:not(.alheia) .mp-tx small::after{content:' ›';letter-spacing:0}
+.sala-centro.com-conta{position:relative;display:grid;place-items:center;box-shadow:0 14px 26px -14px var(--shadow)}
+.sala-centro.com-conta::before{content:'';position:absolute;inset:0;border-radius:50%;background:conic-gradient(var(--glow) calc(var(--resto,1)*360deg),rgba(40,24,12,.55) 0);-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 9px),#000 calc(100% - 8px));mask:radial-gradient(farthest-side,transparent calc(100% - 9px),#000 calc(100% - 8px))}
+.com-conta .sc-mesa,.com-conta .sc-conta{grid-area:1/1;transition:opacity .6s ease}.com-conta .sc-mesa{text-align:center;max-width:76%}.com-conta .sc-conta{opacity:0}.com-conta.na-conta .sc-mesa{opacity:0}.com-conta.na-conta .sc-conta{opacity:1;transition-delay:.4s}   /* some um, depois aparece o outro */
+@media (prefers-reduced-motion:reduce){.com-conta .sc-mesa,.com-conta .sc-conta{transition:none!important}}
+.sc-conta{position:relative;display:grid;place-items:center;align-content:center;width:68%;aspect-ratio:1;border-radius:50%;background:rgba(24,15,8,.78);color:#fff4e2}
+.sc-conta small{font-size:12px;font-weight:700;line-height:1.1;opacity:.9}.sc-conta b{font-family:var(--font-display);font-weight:400;font-size:40px;line-height:1;font-variant-numeric:tabular-nums}
+.sala-copia,.sala-amigos[hidden]{display:none}
+#scrSala.para-dupla .sala-espera{gap:12px}
+#scrSala.para-dupla .sala-mesa{position:relative;gap:62px;margin-top:6px;align-items:stretch}#scrSala.para-dupla .sala-cad{align-content:center}
+#scrSala.para-dupla .sala-mesa::after{content:'';position:absolute;left:50%;top:50%;width:50px;height:50px;margin:-25px 0 0 -25px;background:url(quinta/dupla-pedras.webp) center/contain no-repeat;filter:drop-shadow(0 2px 4px rgba(0,0,0,.3))}
+#scrSala.para-dupla .sala-cad.vazia .sc-vazia{color:var(--nos);box-shadow:inset 0 0 0 2px var(--nos)}
+#scrSala.para-dupla .sala-cad.vazia b{color:var(--fg)}
+#scrSala.para-dupla #salaConvite{background:var(--nos)!important;color:var(--nos-ink)!important;box-shadow:none!important}
+#scrSala.para-dupla .sala-amigos{order:4}#scrSala.para-dupla .sala-num{order:5}#scrSala.para-dupla #salaFaltam{order:6}#scrSala.para-dupla #salaFaltam:empty{display:none}#scrSala.para-dupla #salaQnSolo{order:7}#scrSala.para-dupla #salaSair{order:8}
+#scrSala.para-dupla .sala-num{display:flex;align-items:center;gap:10px;padding:9px 9px 9px 14px;border-style:solid;background:var(--bg-2)}
+#scrSala.para-dupla.par-ok :is(.sala-num,#salaRede){display:none}
+#scrSala.para-dupla .sala-num span{flex:1;font-size:15px;letter-spacing:0;text-transform:none;color:var(--fg)}#scrSala.para-dupla .sala-num b{font-size:25px;letter-spacing:.08em}
+#scrSala.para-dupla .sala-copia{display:block;min-height:40px;padding:0 14px;border:1.5px solid var(--line);border-radius:11px;background:none;color:var(--fg);font:inherit;font-size:15px;font-weight:700;cursor:pointer}
+.sala-amigos p{margin:2px 0 7px;font-size:15px;font-weight:700;color:var(--muted)}
+.sala-amigos ul{display:grid;gap:7px;margin:0;padding:0;list-style:none}
+.sala-amigos li{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:10px;align-items:center;padding:7px 9px 7px 9px;border-radius:14px;background:var(--bg-2);border:1.5px solid var(--line)}
 /* na mesa rápida da Quinta, esperando a outra dupla: o que está acontecendo vem primeiro */
 #scrSala.qn-espera :is(#salaMesaPick,#salaPedraPick){display:none}
 #scrSala.qn-espera #salaDica{order:-2;font-size:16.5px;line-height:1.4;color:var(--fg);text-align:left}#scrSala.qn-espera #salaFaltam{order:-1;font-weight:700;text-align:left}
@@ -5497,10 +5529,11 @@ html.mesa-off:not(.treino) #scrGame .table .seat:not(.nos)::before{content:'Turm
       <p class="note sala-seguro">Sem desconhecidos: só entra quem tem o número da mesa. O papo de mesa tem filtro e botão de denunciar. Cadeira vazia fica com a turma do bairro.</p>
     </div>
     <div class="sala-espera" id="salaEspera" hidden>
-      <div class="sala-num"><span>Número da mesa</span><b id="salaNum">00000</b></div>
+      <div class="sala-num"><span>Número da mesa</span><b id="salaNum">00000</b><button type="button" class="sala-copia" id="salaNumCopia">Copiar</button></div>
       <div class="sala-mesa" id="salaMesa"></div>
       <button type="button" class="mesa-pick" id="salaMesaPick" aria-label="Trocar a mesa"></button>
       <button type="button" class="mesa-pick pedra-pick" id="salaPedraPick" aria-label="Trocar as suas pedras"></button>
+      <div class="sala-amigos" id="salaAmigos" hidden></div>
       <p class="note sala-dica" id="salaDica">Toque numa cadeira vazia para trocar de lugar. Quem senta na sua frente é o seu parceiro.</p>
       <p class="sala-quarta" id="salaQuarta" hidden></p>
       <a class="share-wa sala-convite" id="salaConvite" href="https://wa.me/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2.2a9.7 9.7 0 0 0-8.3 14.8L2.3 21.8l4.9-1.3A9.7 9.7 0 1 0 12 2.2Zm0 17.7c-1.5 0-3-.4-4.2-1.2l-.3-.2-2.9.8.8-2.8-.2-.3A8 8 0 1 1 12 19.9Zm4.4-6c-.2-.1-1.4-.7-1.7-.8-.2-.1-.4-.1-.5.1l-.8.9c-.1.2-.3.2-.5.1a6.6 6.6 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.5-.4h-.5a.9.9 0 0 0-.7.3 2.8 2.8 0 0 0-.9 2.1 4.9 4.9 0 0 0 1 2.6 11.1 11.1 0 0 0 4.3 3.8c1.6.7 2.2.7 3 .6a2.6 2.6 0 0 0 1.7-1.2 2.1 2.1 0 0 0 .1-1.2c0-.1-.2-.2-.4-.3Z"/></svg>Chamar os amigos</a>
@@ -6671,7 +6704,7 @@ function arrumarPonta(T, B, memo, serve) {
 }
 // 21/12: arruma a mão na mesa em pé e devolve { k, B, l }: o afastamento, as bordas e o lugar de cada pedra. L e A: largura e
 // altura da mesa em unidades; memo: como a mesa estava; K: o afastamento de agora; zonas(B): as pontas para soltar cabem?
-const MESA_OP = { desliza: true, guarda: true, busca: 120, buscaAnda: true, ms: 40, maxDx: 2, maxDy: 2, vazio: true, vazioMin: 1, espelha: true, beira: true, rente: true, segue: 1, oposto: 1, reto: .04, semMexer: .08 };
+const MESA_OP = { desliza: true, guarda: true, busca: 120, buscaAnda: true, ms: 40, maxDx: 2, maxDy: 2, vazio: true, vazioMin: 1, espelha: true, beira: true, rente: true, segue: 1, oposto: 1, reto: .04, semMexer: .08, entra: 45 };
 function arrumarMesa(T, L, A, memo, K, zonas) {
   for (let k = K; k <= 2.7; k *= MESA_PASSO) {
     const wu = L * k, hu = A * k, borda = (dx, dy) => ({ xb: wu / 2, dx, yt: hu / 2 - dy, yb: hu / 2 + dy });
@@ -6699,6 +6732,18 @@ function arrumarMesa(T, L, A, memo, K, zonas) {
     // mesa montada de uma vez, e ficava o primeiro jeito que coubesse. Agora compara todos e fica com o que mais usa os lados
     let bom = null, nota = Infinity; const ver = x => { if (!x) return false; const v = notaMesa(x, memo); if (v < nota - 1e-9) { nota = v; bom = x; } return nota < .15; };
     const fica = () => { mesaBordas = bom.B; mesaMemoUso = { B: bom.B, slots: bom.l.slots }; return bom; };
+    // 29/12 (dono, com print de quem assistia: "o bucho poderia ter ido mais embaixo"): sem nenhuma pedra posta ainda, a mesa também pode
+    // começar um pouco mais para cima ou para baixo
+    if (MESA_OP.entra && T.chain.length > 3 && !['R', 'L', 'U', 'D'].some(a => memo && memo.slots && (memo.slots[a] || []).length)) {
+      const ate = performance.now() + MESA_OP.entra;
+      procura: for (const g of [[null, { rente: 1 }], MESA_JEITOS]) for (const y of [0, .5, -.5, 1, -1]) for (const x of [0, .5, -.5, 1, -1, 1.5, -1.5]) for (const j of g) {
+        if (performance.now() > ate) break procura;
+        const z = tentar(borda(x, y), null, j); if (!z) continue;
+        const v = notaMesa(z, null) + Math.abs(y) * .05 + (j && j.rente ? .1 : 0); if (v < nota - 1e-9) { nota = v; bom = z; }
+        if (nota < .15) break procura;
+      }
+      if (bom) return fica();
+    }
     for (const B of dx0 || dy0 ? [B0, C] : [C]) if (ver(tentar(B, null))) return fica();
     if (MESA_OP.rente) for (const j of [null, { rente: 1 }]) for (const x of [0, .5, -.5, 1, -1]) { if (!j && !x) continue; if (ver(tentar(borda(x, 0), null, j))) return fica(); }
     for (const B of dx0 || dy0 ? [B0, C] : [C]) for (const j of MESA_JEITOS) if (ver(tentar(B, null, j))) return fica();
@@ -7099,6 +7144,7 @@ const TURMA = 'a turma do bairro';
 // ---- Versões ----
 // A cada publicação: acrescente a nova versão no topo. O build usa este número e o celular de todo mundo se atualiza sozinho.
 const NOVIDADES = [
+  { v: '3.64.58', data: '29/12/2026', itens: ['Mesa rápida: o nome da mesa aparece no meio dela e dá lugar à contagem para começar. O botão Começar agora ficou mais perto.', 'Jogar em dupla: botão de chamar o parceiro em destaque, amigos do jogo para chamar com um toque e o número da mesa com Copiar. Se ele não vier, dá para ir sozinho para a mesa rápida.', 'Assistindo: quem entra no meio da mão vê as pedras mais bem distribuídas na mesa.'] },
   { v: '3.64.57', data: '29/12/2026', itens: ['Jogar em dupla: corrigida a tela que ficava parada em "Conectando à mesa…" quando a internet falhava. Agora o jogo tenta de novo sozinho, e toda espera tem o botão Desistir.', '"Sair de lá e jogar aqui" não fica mais preso.'] },
   { v: '3.64.56', data: '29/12/2026', itens: ['Mesa rápida: o botão Reagir voltou para o lugar dele, ao lado da sua vez. Um toque mostra todas as frases e carinhas, sem cobrir as suas pedras. Para fechar, toque no X ou baixe com o dedo.', 'Linha de frases: setinhas nas pontas mostram para que lado tem mais. Dá para tocar nelas ou arrastar.'] },
   { v: '3.64.55', data: '29/12/2026', itens: ['Frases na mesa: o botão "Todas", no fim da linha, mostra todas as frases e carinhas de uma vez, sem cobrir as suas pedras.', 'Histórias das mesas atualizadas: sauim-de-coleira, arara-azul, Usina Chaminé e flutuantes.'] },
@@ -11476,7 +11522,22 @@ function restanteRapida(v) { return Math.max(0, Math.ceil((v.iniciaEm - v.agora 
 function textoRapida(v) {
   const vazias = v.cad.filter(c => !c).length, s = restanteRapida(v);
   if (s <= 0) return 'Começando…';
-  return vazias ? `Começa em ${s} s. Se faltar gente, a turma do bairro completa a mesa.` : `Mesa completa. Começa em ${s} s.`;
+  return vazias ? 'Se faltar gente, a turma do bairro completa a mesa.' : 'Mesa completa.';
+}
+// 29/12 (dono: "quero melhorar essas telas"): a contagem fica no meio da mesa, com o anel que vai fechando (antes, no pé da tela, cortada)
+function contaMesa(v) {
+  const c = $('#salaMesa .sala-centro'); if (!c || !v || !v.publica || !(v.iniciaEm > 0)) return;
+  const s = restanteRapida(v); if (!ON.contaTot || ON.contaTot.cod !== v.codigo || s > ON.contaTot.s) ON.contaTot = { cod: v.codigo, s: Math.max(s, 1) };
+  // 29/12 (dono, 09h20: "quero que apareça antes o nome da mesa como era e tenha um efeito fade in fade out entre eles"): 3 s com o
+  // nome, que some, e a contagem aparece e fica. Trocou a mesa: o nome novo aparece de novo. Faltando 6 s ou menos, vai direto para a contagem
+  const m = mesaAtual(), ch = v.codigo + '|' + m.id;
+  if (!ON.nomeMesa || ON.nomeMesa.ch !== ch) ON.nomeMesa = { ch, ate: s > 6 ? Date.now() + 3000 : 0 };
+  let q = c.querySelector('.sc-conta');
+  if (!q) { c.classList.add('com-conta'); c.innerHTML = `<span class="sc-mesa"><small>Mesa</small><b>${esc(m.nome)}</b></span><span class="sc-conta"><small></small><b></b></span>`; q = c.lastChild; }
+  const falta = ON.nomeMesa.ate - Date.now(); c.classList.toggle('na-conta', falta <= 0);
+  if (falta > 0) { clearTimeout(ON.nomeT); ON.nomeT = setTimeout(() => { const x = $('#salaMesa .sala-centro.com-conta'); if (x) x.classList.add('na-conta'); }, falta); }
+  q.firstChild.textContent = s > 0 ? 'Começa em' : ''; q.lastChild.textContent = s > 0 ? s : 'Já!';
+  c.style.setProperty('--resto', (s / ON.contaTot.s).toFixed(3));
 }
 function voltarMesa() {
   const cod = mesaGuardada(); if (!cod) return;
@@ -11537,7 +11598,7 @@ function renderSala() {
   $('#salaMesa').innerHTML = [2, 1, 3, 0].map(pos => {
     const p = (pos + v.minha) % 4, c = v.cad[p];
     const tag = `<span class="sc-tag ${pos === 2 ? 'par' : pos === 0 ? 'eu' : 'adv'}">${NOME_POS[pos]}</span>`;
-    if (!c) return `<button type="button" class="sala-cad vazia ${POS_CLASS[pos]}" data-p="${p}">${tag}<span class="sc-face sc-vazia" aria-hidden="true">+</span><b>Cadeira vazia</b><small>Toque para sentar aqui</small></button>`;
+    if (!c) return `<button type="button" class="sala-cad vazia ${POS_CLASS[pos]}" data-p="${p}">${tag}<span class="sc-face sc-vazia" aria-hidden="true">+</span><b>${pub ? 'Lugar vago' : 'Cadeira vazia'}</b><small>Sentar aqui</small></button>`;
     const face = pos === 0 ? faceImg(myFaceURI(), 'sc-img') : c.bot && botFaceURI(c.nome) ? faceImg(botFaceURI(c.nome), 'sc-img') : c.foto && !fotoEscondida(c.foto) ? fotoOnlineImg(c, 'sc-img') : (avatarDe(c.av) ? faceImg(avatarURI(avatarDe(c.av)), 'sc-img') : `<span class="sc-letra">${esc(c.nome[0] || '?')}</span>`);
     return `<div class="sala-cad ${POS_CLASS[pos]}${c.on ? '' : ' fora'}${pos === 0 ? '' : fade(p)}" data-p="${p}">${tag}<span class="sc-face">${face}${c.rei ? '<i class="sc-coroa" title="Rei da Calçada" aria-label="Rei da Calçada">👑</i>' : c.campeao ? '<i class="sc-coroa" title="Campeão da Copa dos Sócios" aria-label="Campeão da Copa dos Sócios">🏆</i>' : c.sabado ? '<i class="sc-coroa" title="Campeão do Sábado" aria-label="Campeão do Sábado">🏅</i>' : ''}<i class="sc-on${c.on ? ' ok' : ''}" aria-hidden="true"></i></span><b>${c.dourada ? '<span class="sc-ouro" title="Campeão do Mês">🥇</span> ' : ''}${esc(pos === 0 ? 'Você' : c.nome)}${c.apoiador ? ` <i class="sc-star" title="Sócio da Calçada">${seloEstrela()}</i>` : ''}${c.doador ? ` <i class="sc-heart" title="Sócio de coração">${seloCoracao(c.doador)}</i>` : ''}</b><small>${esc(salaSub(c, pos))}</small></div>`;
   }).join('') + '<div class="sala-centro" aria-hidden="true"></div>';
@@ -11547,7 +11608,7 @@ function renderSala() {
     $('#salaDica').textContent = 'Quem chegar agora senta nas cadeiras vazias. Quem senta na sua frente é o seu parceiro.';
     $('#salaFaltam').textContent = textoRapida(v);
     $('#salaComecar').textContent = 'Começar agora'; $('#salaComecar').disabled = false; $('#salaSozinho').hidden = true;
-    ON.contaT = setInterval(() => { if (screen === 'sala' && ON.vista === v) $('#salaFaltam').textContent = textoRapida(v); else clearInterval(ON.contaT); }, 1000);
+    ON.contaT = setInterval(() => { if (screen === 'sala' && ON.vista === v) { $('#salaFaltam').textContent = textoRapida(v); contaMesa(v); } else clearInterval(ON.contaT); }, 1000);
     return;
   }
   $('#salaDica').textContent = 'Toque numa cadeira vazia para trocar de lugar. Quem senta na sua frente é o seu parceiro.';
@@ -14450,6 +14511,7 @@ renderSala = function () {
   renderSalaEstilo();
   marcarMesa(); renderPickers();
   const c = $('#salaMesa .sala-centro'), m = mesaAtual();
+  if (c && ON.vista && ON.vista.publica) { if (m.id !== 'madeira') c.style.background = fundoMesa(m); contaMesa(ON.vista); return; }   // 29/12: o nome e a contagem se revezam (contaMesa)
   if (!c || m.id === 'madeira') return;
   c.classList.add('com-nome'); c.style.background = fundoMesa(m);
   c.innerHTML = `<span class="sc-mesa"><small>Mesa</small><b>${esc(m.nome)}</b></span>`;
@@ -19776,7 +19838,7 @@ const VOZ_GIRA = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5a8
 function papoBotoes() {
   const pode = papoNaMesa(), v = papoVista();
   const noJogo = pode && screen === 'game' && mode === 'on';
-  const vis = { papoBtn: noJogo, papoRes: noJogo, papoSala: pode && screen === 'sala' && v.minha >= 0 && v.fase === 'espera', papoFila: pode && screen === 'sala' && v.naFila >= 0 };
+  const vis = { papoBtn: noJogo, papoRes: noJogo, papoSala: pode && screen === 'sala' && v.minha >= 0 && v.fase === 'espera' && !(v.paraDupla && v.cad.filter(c => c && !c.bot).length < 2), papoFila: pode && screen === 'sala' && v.naFila >= 0 };
   for (const id of ['papoBtn', 'papoSala', 'papoFila', 'papoRes']) {
     const b = $('#' + id); if (!b) continue;
     b.hidden = !vis[id];
@@ -23973,7 +24035,7 @@ try { if ('ResizeObserver' in window && $('#boardWrap')) new ResizeObserver(en =
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && screen === 'game' && G) requestAnimationFrame(() => { try { renderBoard(); } catch (e) {} }); });
 
 // ---- Começo ----
-const APP_BUILD = '3.64.57-81eb0cdd';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
+const APP_BUILD = '3.64.58-1a875207';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') saveGame(); });
 window.addEventListener('pagehide', saveGame);
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
@@ -27604,24 +27666,37 @@ async function criarDupla() {
   ON.duplaPedido = true; show('sala'); renderSala();
   try { await criarMesa(); } finally { ON.duplaPedido = false; }
 }
+// 29/12: os amigos do jogo que estão online (ou que recebem aviso com o jogo fechado), para chamar com um toque
+function salaAmigos(mostra) {
+  const el = $('#salaAmigos'); if (!el) return;
+  const d = RD.dados, l = mostra && rdPode() && d ? d.amigos.filter(a => a.on).concat(d.amigos.filter(a => !a.on && a.avisa)).slice(0, 3) : [];
+  if (mostra && rdPode() && (!d || Date.now() - RD.em > 30000) && Date.now() - (ON.amigosEm || 0) > 30000) { ON.amigosEm = Date.now(); rdBuscar(true).then(() => { if (screen === 'sala' && ON.vista && ON.vista.paraDupla) renderSala(); }); }
+  el.hidden = !l.length; if (!l.length) { el.__h = ''; return; }
+  const cha = RD.meu && RD.meu.mesa === ON.cod && ['mandando', 'aberto', 'aceito'].includes(RD.meu.estado) ? RD.meu.k : null;
+  const h = `<p>Ou chame um amigo do jogo</p><ul>${l.map(a => `<li>${rdFace(a, a.on)}<span class="rd-n"><b>${esc(a.nome)}</b><small>${a.on ? 'Online agora' : 'Recebe um aviso'}</small></span><button type="button" class="rd-b v" data-dupla-chama="${esc(a.k)}"${cha === a.k ? ' disabled' : ''}>${cha === a.k ? 'Chamado' : 'Chamar'}</button></li>`).join('')}</ul>`;
+  if (el.__h !== h) { el.innerHTML = h; el.__h = h; }
+}
+$('#salaAmigos').addEventListener('click', e => { const b = e.target.closest('[data-dupla-chama]'), a = b && RD.dados && RD.dados.amigos.find(x => x.k === b.dataset.duplaChama); if (!a) return; track('dupla-chamar-amigo'); Promise.resolve(rdChamar(a)).finally(() => { if (screen === 'sala') renderSala(); }); renderSala(); });
+$('#salaNumCopia').addEventListener('click', async () => { try { await navigator.clipboard.writeText($('#salaNum').textContent); toast('Número copiado.'); } catch (e) { toast('Não deu para copiar. Passe os 5 números.'); } });
 const renderSalaParaDupla = renderSala;
 renderSala = function () {
   const r = renderSalaParaDupla.apply(this, arguments);
   try {
     const v = ON.vista, dp = screen === 'sala' && ON.ativo && ON.cod && v && v.paraDupla && v.fase === 'espera';
     $('#scrSala').classList.toggle('para-dupla', !!dp);
-    if (!dp) return r;
+    if (!dp) { salaAmigos(false); return r; }
     const gente = v.cad.filter(c => c && !c.bot), dono = !!v.dono;
     const qn = qnAgora() === 'agora';   // 21/12: a Quinta sem fila
     $('#salaTitulo').textContent = qn ? 'Dupla da Quinta' : 'Dupla na mesa rápida';
     const cv = $('#salaConvite'); if (cv) { const tx = [...cv.childNodes].find(n => n.nodeType === 3 && n.textContent.trim()); if (tx) tx.textContent = 'Chamar meu parceiro'; }
     const par = gente.length >= 2;
-    $('#salaDica').textContent = qn ? (dono ? 'Mande o convite para o seu parceiro. Quando ele sentar aqui, a partida começa: não tem fila.' : 'Você entrou na dupla. A partida já vai começar.')
-      : dono ? 'Chame o seu parceiro. Quando ele sentar aqui, vocês vão juntos para a mesa rápida, como parceiros.'
+    $('#salaDica').textContent = qn ? (dono ? 'Chame o seu parceiro. Quando ele sentar, a partida começa: não tem fila.' : 'Você entrou na dupla. A partida já vai começar.')
+      : dono ? 'Quando o seu parceiro sentar, vocês vão juntos para a mesa rápida.'
       : 'Você entrou na dupla. Daqui a pouco vocês vão juntos para a mesa rápida, como parceiros.';
-    $('#salaFaltam').textContent = par ? (qn ? 'Seu parceiro chegou. Indo pra mesa…' : 'Seu parceiro chegou. Indo pra mesa rápida…') : 'Esperando o seu parceiro…';
+    $('#salaFaltam').textContent = par ? (qn ? 'Seu parceiro chegou. Indo pra mesa…' : 'Seu parceiro chegou. Indo pra mesa rápida…') : '';
     // 21/12: na sala da dupla só os dois aparecem: a cadeira vazia é a do parceiro
-    { const c = $('#salaMesa .sala-cad.cima.vazia'); if (c) { c.disabled = true; c.querySelector('b').textContent = 'Seu parceiro'; c.querySelector('small').textContent = 'Ainda não chegou'; } }
+    { const c = $('#salaMesa .sala-cad.cima.vazia'); if (c) { c.classList.add('chama'); c.querySelector('b').textContent = 'Seu parceiro'; c.querySelector('small').textContent = 'Toque para chamar'; const n = c.cloneNode(true); n.addEventListener('click', () => $('#salaConvite').click()); c.replaceWith(n); } }   // 29/12: a cadeira do parceiro também chama
+    salaAmigos(!par);
     $('#scrSala').classList.toggle('par-ok', par);
     if (par) $('#salaDica').textContent = 'Vocês dois jogam juntos, como parceiros.';
     // quem criou: o parceiro sentou, vai sozinho para a mesa rápida (uma vez por sala)
@@ -27743,7 +27818,7 @@ textoRapida = function (v) {
   if (qnAgora() !== 'agora' || !qnParceiro(v)) return textoRapidaQn.apply(this, arguments);
   const vazias = v.cad.filter(c => !c).length, s = restanteRapida(v);
   if (s <= 0) return 'Começando…';
-  return vazias ? `Começa em ${s} s. Se não chegar outra dupla, vocês jogam contra a turma do bairro.` : `Dupla contra dupla. Começa em ${s} s.`;
+  return vazias ? 'Se não chegar outra dupla, vocês jogam contra a turma do bairro.' : 'Dupla contra dupla.';
 };
 const renderSalaQnEsc = renderSala;
 renderSala = function () {
@@ -27770,7 +27845,7 @@ renderSala = function () {
     if (ON.duplaPedido && !(ON.ativo && ON.cod) && ent && !q) { ent.hidden = true; $('#salaTitulo').textContent = 'Criando a mesa da dupla…'; }   // sem mostrar a tela de criar mesa no caminho
     const espera = !!(ON.ativo && ON.cod && v && v.fase === 'espera'), so = $('#salaQnSolo');
     $('#scrSala').classList.toggle('qn-espera', !!(qn && espera && v.publica));
-    if (so) so.hidden = !(qn && espera && v.paraDupla && v.dono && !v.cad.some((c, k) => c && !c.bot && k !== v.minha));
+    if (so) { so.textContent = qn ? 'Meu parceiro não vem: achar outro' : 'Ir sozinho para a mesa rápida'; so.hidden = !(espera && v.paraDupla && v.dono && !v.cad.some((c, k) => c && !c.bot && k !== v.minha)); }
     if (qn && espera && v.publica) {   // na mesa rápida, esperando a outra dupla
       const par = qnParceiro(v);
       $('#salaTitulo').textContent = 'Quinta das Duplas';
