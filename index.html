@@ -4183,10 +4183,10 @@ body.jogo-noite.jogo-qn #scrGame{--bg:#0f2627;--bg-2:#163638;--muted:#a9c6c1;--l
 #scrSala.publica .mesa-pick b{display:block;font-size:15.5px;line-height:1.15;white-space:normal;overflow:visible}#scrSala.publica .mesa-pick small{white-space:nowrap;letter-spacing:.08em;font-size:12px}
 @media (max-width:380px){#scrSala.para-dupla .sala-cad small{font-size:13px}#scrSala.publica .mesa-pick b{font-size:14.5px}#scrSala.publica .mesa-pick small{font-size:11px;letter-spacing:.04em}#scrSala.publica .mesa-pick .ap-sw{width:32px;height:32px}#scrSala.publica .mesa-pick .pp-th{width:36px}.sc-conta b{font-size:33px}.sc-conta small{font-size:10.5px}}
 #scrSala.publica .mesa-pick:not(.alheia) .mp-go{display:none}#scrSala.publica .mesa-pick:not(.alheia) .mp-tx small::after{content:' ›';letter-spacing:0}
-.sala-centro.com-conta{position:relative;display:grid;place-items:center;box-shadow:0 14px 26px -14px var(--shadow)}
-.sala-centro.com-conta::before{content:'';position:absolute;inset:0;border-radius:50%;background:conic-gradient(var(--glow) calc(var(--resto,1)*360deg),rgba(40,24,12,.55) 0);-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 9px),#000 calc(100% - 8px));mask:radial-gradient(farthest-side,transparent calc(100% - 9px),#000 calc(100% - 8px))}
-.com-conta .sc-mesa,.com-conta .sc-conta{grid-area:1/1;transition:opacity .6s ease}.com-conta .sc-mesa{text-align:center;max-width:76%}.com-conta .sc-conta{opacity:0}.com-conta.na-conta .sc-mesa{opacity:0}.com-conta.na-conta .sc-conta{opacity:1;transition-delay:.4s}   /* some um, depois aparece o outro */
-@media (prefers-reduced-motion:reduce){.com-conta .sc-mesa,.com-conta .sc-conta{transition:none!important}}
+.sala-centro.com-conta{position:relative;display:grid;place-items:center}
+.sala-centro.com-conta::before{content:'';opacity:0;transition:opacity .6s ease;position:absolute;inset:0;border-radius:50%;background:conic-gradient(var(--glow) calc(var(--resto,1)*360deg),rgba(40,24,12,.55) 0);-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 9px),#000 calc(100% - 8px));mask:radial-gradient(farthest-side,transparent calc(100% - 9px),#000 calc(100% - 8px))}
+.com-conta .sc-mesa,.com-conta .sc-conta{grid-area:1/1;transition:opacity .6s ease}.com-conta .sc-mesa{text-align:center;max-width:76%}.com-conta .sc-conta{opacity:0}.sala-centro.com-conta.na-conta::before{opacity:1;transition-delay:.4s}.com-conta.na-conta .sc-mesa{opacity:0}.com-conta.na-conta .sc-conta{opacity:1;transition-delay:.4s}   /* some um, depois aparece o outro */
+@media (prefers-reduced-motion:reduce){.com-conta .sc-mesa,.com-conta .sc-conta,.sala-centro.com-conta::before{transition:none!important}}
 .sc-conta{position:relative;display:grid;place-items:center;align-content:center;width:68%;aspect-ratio:1;border-radius:50%;background:rgba(24,15,8,.78);color:#fff4e2}
 .sc-conta small{font-size:12px;font-weight:700;line-height:1.1;opacity:.9}.sc-conta b{font-family:var(--font-display);font-weight:400;font-size:40px;line-height:1;font-variant-numeric:tabular-nums}
 .sala-copia,.sala-amigos[hidden]{display:none}
@@ -4210,6 +4210,42 @@ body.jogo-noite.jogo-qn #scrGame{--bg:#0f2627;--bg-2:#163638;--muted:#a9c6c1;--l
 .sala-amigos p{margin:2px 0 7px;font-size:15px;font-weight:700;color:var(--muted)}
 .sala-amigos ul{display:grid;gap:7px;margin:0;padding:0;list-style:none}
 .sala-amigos li{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:10px;align-items:center;padding:7px 9px 7px 9px;border-radius:14px;background:var(--bg-2);border:1.5px solid var(--line)}
+/* 29/12 (dono: "gostei da tela, mas tô achando meio grosseirão tudo"): mais leve. Um botão cheio por vez, bordas de 1 px, apoios menores */
+#scrSala.para-dupla{--suave:color-mix(in srgb,var(--nos) 11%,transparent)}
+#scrSala.para-dupla .sala-espera{grid-template-columns:1fr 1fr;gap:12px 10px}#scrSala.para-dupla .sala-espera>*{grid-column:1/-1}
+#scrSala.para-dupla .sala-mesa{gap:0;margin-top:2px;padding:17px 8px 14px;border:1px solid var(--line);border-radius:20px;background:var(--bg-2)}
+#scrSala.para-dupla .sala-mesa::after{top:45px;width:44px;height:44px;margin:-22px 0 0 -22px}
+#scrSala.para-dupla .sala-cad{padding:0 4px;border:0;background:none;gap:3px;align-content:start}#scrSala.para-dupla .sc-tag{display:none}
+#scrSala.para-dupla .sc-face{width:56px;height:56px;margin-bottom:5px;box-shadow:0 0 0 1px var(--line)}
+#scrSala.para-dupla .sala-cad.vazia .sc-vazia{font-size:23px;font-weight:500;color:var(--nos);background:var(--suave);box-shadow:none}
+#scrSala.para-dupla .sala-cad b{font-size:16.5px;font-weight:700}#scrSala.para-dupla .sala-cad small{font-size:13.5px}
+#scrSala.para-dupla #salaDica{font-size:15px;color:var(--muted);margin:-2px 0}
+#scrSala.para-dupla .sala-num{padding:11px 10px 10px 18px;border:1px solid var(--line);border-radius:16px}
+#scrSala.para-dupla .sala-num span{font-size:13.5px;font-weight:600;color:var(--muted)}#scrSala.para-dupla .sala-num b{margin-top:3px;font-size:33px;letter-spacing:.12em}
+#scrSala.para-dupla .sala-copia{display:inline-flex;align-items:center;gap:7px;height:42px;padding:0 15px;border-radius:12px;background:var(--suave);color:var(--nos);font-size:15px;font-weight:700}.sala-copia svg{width:18px;height:18px}
+#scrSala.para-dupla #salaConvite{min-height:52px;padding-block:0;border-radius:15px;font-size:17px;font-weight:700}
+#scrSala.para-dupla .sala-tenho{gap:8px;padding:12px 12px 12px 18px;border:1px solid color-mix(in srgb,var(--glow) 65%,var(--line));background:color-mix(in srgb,var(--glow) 9%,var(--bg-2));align-items:center}
+.sala-tenho label{text-align:left;font-size:15.5px;font-weight:700}
+.sala-tenho input{height:44px;margin-left:-6px;border-width:1px;border-radius:12px;font-size:23px;letter-spacing:.18em}
+.sala-tenho .primary{min-height:44px;padding:0 21px;border-radius:12px;font-size:15px;font-weight:700;background:var(--suave);color:var(--nos);box-shadow:none;transition:background .2s,color .2s}
+.sala-tenho.pronto .primary{background:var(--nos);color:var(--nos-ink)}
+#scrSala.para-dupla .sala-amigos p{margin:3px 0 7px;font-size:13.5px;font-weight:600}
+#scrSala.para-dupla .sala-amigos ul{gap:0;border:1px solid var(--line);border-radius:16px;background:var(--bg-2);overflow:hidden}
+#scrSala.para-dupla .sala-amigos li{grid-template-columns:40px minmax(0,1fr) auto;gap:11px;padding:8px 10px 8px 12px;border:0;border-radius:0;background:none}#scrSala.para-dupla .sala-amigos li+li{border-top:1px solid color-mix(in srgb,var(--line) 60%,transparent)}
+#scrSala.para-dupla .sala-amigos .rd-f,#scrSala.para-dupla .sala-amigos .rd-f>:first-child{width:40px;height:40px}
+#scrSala.para-dupla .sala-amigos .rd-n b{font-size:16px;font-weight:700}#scrSala.para-dupla .sala-amigos .rd-n small{margin-top:0;font-size:13px}
+#scrSala.para-dupla .sala-amigos .rd-b{min-height:36px;padding:0 14px;border:0;border-radius:11px;background:var(--suave);color:var(--nos);font-size:14.5px}
+#scrSala.para-dupla :is(#salaQnSolo,#salaSair){grid-column:auto;height:44px;border-color:var(--line);font-size:15px;font-weight:600;padding-inline:6px}
+#scrSala.para-dupla #salaSair:nth-last-child(1){grid-column:auto}#scrSala.para-dupla #salaQnSolo[hidden]~#salaSair,#scrSala.para-dupla.par-ok #salaSair{grid-column:1/-1}
+#scrSala.publica .sala-cad{border-width:1px}#scrSala.publica .sala-cad b{font-size:16px;font-weight:700}#scrSala.publica .sala-cad small{font-size:13.5px}
+#scrSala.publica .sc-face{box-shadow:0 0 0 1px var(--line)}#scrSala.publica .sc-vazia{font-size:22px;font-weight:500;box-shadow:inset 0 0 0 1px var(--line)}
+#scrSala.publica .sc-tag{font-size:9.5px;font-weight:700;padding:2.5px 8px;box-shadow:none}
+.sala-centro.com-conta::before{-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 6px),#000 calc(100% - 5px));mask:radial-gradient(farthest-side,transparent calc(100% - 6px),#000 calc(100% - 5px))}
+.sc-conta{width:64%;background:rgba(24,15,8,.72)}.sc-conta b{font-size:36px}.sc-conta small{font-size:11.5px;font-weight:600}
+#scrSala.publica #salaComecar{min-height:52px;padding-block:0;border-radius:15px;font-size:17px;font-weight:700}
+#scrSala.publica #salaFaltam{font-size:14.5px}
+#scrSala.publica .mesa-pick{border-width:1px;border-radius:15px}#scrSala.publica .mesa-pick b{font-weight:700;font-size:15px}#scrSala.publica .mesa-pick small{font-size:11px;font-weight:600;letter-spacing:.06em}
+#scrSala.publica #salaSair{min-height:44px;padding-block:0;border-color:var(--line);font-size:15px;font-weight:600}
 /* na mesa rápida da Quinta, esperando a outra dupla: o que está acontecendo vem primeiro */
 #scrSala.qn-espera :is(#salaMesaPick,#salaPedraPick){display:none}
 #scrSala.qn-espera #salaDica{order:-2;font-size:16.5px;line-height:1.4;color:var(--fg);text-align:left}#scrSala.qn-espera #salaFaltam{order:-1;font-weight:700;text-align:left}
@@ -5535,7 +5571,7 @@ html.mesa-off:not(.treino) #scrGame .table .seat:not(.nos)::before{content:'Turm
       <p class="note sala-seguro">Sem desconhecidos: só entra quem tem o número da mesa. O papo de mesa tem filtro e botão de denunciar. Cadeira vazia fica com a turma do bairro.</p>
     </div>
     <div class="sala-espera" id="salaEspera" hidden>
-      <div class="sala-num"><span>Número da mesa</span><b id="salaNum">00000</b><button type="button" class="sala-copia" id="salaNumCopia">Copiar</button></div>
+      <div class="sala-num"><span>Número da mesa</span><b id="salaNum">00000</b><button type="button" class="sala-copia" id="salaNumCopia"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8.5" y="8.5" width="11.5" height="11.5" rx="2.6" fill="none" stroke="currentColor" stroke-width="2"/><path d="M5.6 15.4H5a1.6 1.6 0 0 1-1.6-1.6V5A1.6 1.6 0 0 1 5 3.4h8.8A1.6 1.6 0 0 1 15.4 5v.6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Copiar</button></div>
       <div class="sala-tenho" id="salaTenho" hidden><label for="salaTenhoN">Recebeu o número do parceiro?</label><input type="text" id="salaTenhoN" inputmode="numeric" pattern="[0-9]*" maxlength="5" autocomplete="off" placeholder="00000" aria-label="Número da mesa do seu parceiro"><button type="button" class="primary" id="salaTenhoB">Entrar</button></div>
       <div class="sala-mesa" id="salaMesa"></div>
       <button type="button" class="mesa-pick" id="salaMesaPick" aria-label="Trocar a mesa"></button>
@@ -7151,6 +7187,7 @@ const TURMA = 'a turma do bairro';
 // ---- Versões ----
 // A cada publicação: acrescente a nova versão no topo. O build usa este número e o celular de todo mundo se atualiza sozinho.
 const NOVIDADES = [
+  { v: '3.64.60', data: '29/12/2026', itens: ['Mesa rápida: primeiro aparece o nome da mesa e só depois a contagem, desde o começo.', 'Telas da mesa rápida e da dupla mais leves.'] },
   { v: '3.64.59', data: '29/12/2026', itens: ['Jogar em dupla: o número da sua mesa em destaque, com Copiar, e um campo para quem recebeu o número do parceiro entrar ali mesmo.', 'Corrigido: tocar em Desistir na hora em que a mesa ficava pronta abria a estante de troféus.'] },
   { v: '3.64.58', data: '29/12/2026', itens: ['Mesa rápida: o nome da mesa aparece no meio dela e dá lugar à contagem para começar. O botão Começar agora ficou mais perto.', 'Jogar em dupla: botão de chamar o parceiro em destaque, amigos do jogo para chamar com um toque e o número da mesa com Copiar. Se ele não vier, dá para ir sozinho para a mesa rápida.', 'Assistindo: quem entra no meio da mão vê as pedras mais bem distribuídas na mesa.'] },
   { v: '3.64.57', data: '29/12/2026', itens: ['Jogar em dupla: corrigida a tela que ficava parada em "Conectando à mesa…" quando a internet falhava. Agora o jogo tenta de novo sozinho, e toda espera tem o botão Desistir.', '"Sair de lá e jogar aqui" não fica mais preso.'] },
@@ -11539,20 +11576,26 @@ function textoRapida(v) {
   if (s <= 0) return 'Começando…';
   return vazias ? 'Se faltar gente, a turma do bairro completa a mesa.' : 'Mesa completa.';
 }
-// 29/12 (dono: "quero melhorar essas telas"): a contagem fica no meio da mesa, com o anel que vai fechando (antes, no pé da tela, cortada)
+// 29/12 (dono: "quero melhorar essas telas"; "quero que apareça antes o nome da mesa como era e tenha um efeito fade in fade out entre
+// eles"; "quero o nome da mesa por alguns segundos e depois o timer desde o início"): no meio da mesa, primeiro o nome, sem relógio
+// nenhum; depois ele some e a contagem entra cheia, do começo dela. A mesa espera 20 s: uns 4 s com o nome e 15 de contagem. Quem chega
+// com menos tempo vê o nome por 2,5 s e a contagem do que sobrar; faltando pouco, vai direto para a contagem
+const CONTA_MAX = 15, NOME_MIN = 2500, CONTA_FADE = 500;
 function contaMesa(v) {
   const c = $('#salaMesa .sala-centro'); if (!c || !v || !v.publica || !(v.iniciaEm > 0)) return;
-  const s = restanteRapida(v); if (!ON.contaTot || ON.contaTot.cod !== v.codigo || s > ON.contaTot.s) ON.contaTot = { cod: v.codigo, s: Math.max(s, 1) };
-  // 29/12 (dono, 09h20: "quero que apareça antes o nome da mesa como era e tenha um efeito fade in fade out entre eles"): 3 s com o
-  // nome, que some, e a contagem aparece e fica. Trocou a mesa: o nome novo aparece de novo. Faltando 6 s ou menos, vai direto para a contagem
-  const m = mesaAtual(), ch = v.codigo + '|' + m.id;
-  if (!ON.nomeMesa || ON.nomeMesa.ch !== ch) ON.nomeMesa = { ch, ate: s > 6 ? Date.now() + 3000 : 0 };
+  const falta = Math.max(0, v.iniciaEm - v.agora - (Date.now() - ON.recebido)), s = Math.ceil(falta / 1000);
+  if (!ON.conta || ON.conta.cod !== v.codigo) {
+    const n = Math.min(CONTA_MAX, Math.floor((falta - NOME_MIN - CONTA_FADE) / 1000));
+    ON.conta = n >= 4 ? { cod: v.codigo, n, ate: Date.now() + falta - n * 1000 - CONTA_FADE } : { cod: v.codigo, n: Math.max(1, s), ate: 0 };
+  }
+  const k = ON.conta; if (k.ate > Date.now() && s <= 5) { k.ate = 0; k.n = Math.max(1, s); }   // a mesa encheu (ou alguém tocou em Começar agora) com o nome ainda na tela
   let q = c.querySelector('.sc-conta');
-  if (!q) { c.classList.add('com-conta'); c.innerHTML = `<span class="sc-mesa"><small>Mesa</small><b>${esc(m.nome)}</b></span><span class="sc-conta"><small></small><b></b></span>`; q = c.lastChild; }
-  const falta = ON.nomeMesa.ate - Date.now(); c.classList.toggle('na-conta', falta <= 0);
-  if (falta > 0) { clearTimeout(ON.nomeT); ON.nomeT = setTimeout(() => { const x = $('#salaMesa .sala-centro.com-conta'); if (x) x.classList.add('na-conta'); }, falta); }
-  q.firstChild.textContent = s > 0 ? 'Começa em' : ''; q.lastChild.textContent = s > 0 ? s : 'Já!';
-  c.style.setProperty('--resto', (s / ON.contaTot.s).toFixed(3));
+  if (!q) { c.classList.add('com-conta'); c.innerHTML = `<span class="sc-mesa"><small>Mesa</small><b>${esc(mesaAtual().nome)}</b></span><span class="sc-conta"><small></small><b></b></span>`; q = c.lastChild; }
+  const nome = k.ate - Date.now(); c.classList.toggle('na-conta', nome <= 0);
+  if (nome > 0) { clearTimeout(ON.nomeT); ON.nomeT = setTimeout(() => { if (screen === 'sala' && ON.vista) contaMesa(ON.vista); }, nome + 10); }
+  const x = Math.min(s, k.n);
+  q.firstChild.textContent = x > 0 ? 'Começa em' : ''; q.lastChild.textContent = x > 0 ? x : 'Já!';
+  c.style.setProperty('--resto', (x / k.n).toFixed(3));
 }
 function voltarMesa() {
   const cod = mesaGuardada(); if (!cod) return;
@@ -24050,7 +24093,7 @@ try { if ('ResizeObserver' in window && $('#boardWrap')) new ResizeObserver(en =
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && screen === 'game' && G) requestAnimationFrame(() => { try { renderBoard(); } catch (e) {} }); });
 
 // ---- Começo ----
-const APP_BUILD = '3.64.59-25affb4a';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
+const APP_BUILD = '3.64.60-a30d33c4';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') saveGame(); });
 window.addEventListener('pagehide', saveGame);
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
@@ -27708,12 +27751,12 @@ async function entrarNaDoParceiro() {
     if (ON.cod !== daqui || screen !== 'sala') return;   // já saiu daqui (o parceiro sentou, ou a pessoa desistiu)
     if (!j.existe) { toast('Não achei a mesa ' + cod + '. Confira o número com o seu parceiro.'); return; }
     if (j.publica || (j.fase === 'espera' && !j.livres && !j.meu)) { toast('Essa mesa já está cheia. Confira o número com o seu parceiro.'); return; }
-    track('dupla-tenho-numero'); i.value = ''; i.blur(); pausarOnline(); ON.trocar = daqui; ON.vista = null; conectar(cod); renderSala();
+    track('dupla-tenho-numero'); i.value = ''; $('#salaTenho').classList.remove('pronto'); i.blur(); pausarOnline(); ON.trocar = daqui; ON.vista = null; conectar(cod); renderSala();
   } catch (e) { toast('Não deu para falar com o servidor. Confira a internet e tente de novo.'); }
   finally { b.disabled = false; }
 }
 $('#salaTenhoB').addEventListener('click', entrarNaDoParceiro);
-$('#salaTenhoN').addEventListener('input', e => { e.target.value = e.target.value.replace(/\D/g, '').slice(0, 5); });
+$('#salaTenhoN').addEventListener('input', e => { e.target.value = e.target.value.replace(/\D/g, '').slice(0, 5); $('#salaTenho').classList.toggle('pronto', e.target.value.length === 5); });
 $('#salaTenhoN').addEventListener('keydown', e => { if (e.key === 'Enter') entrarNaDoParceiro(); });
 const renderSalaParaDupla = renderSala;
 renderSala = function () {
@@ -27730,7 +27773,7 @@ renderSala = function () {
     const cv = $('#salaConvite'); if (cv) { const tx = [...cv.childNodes].find(n => n.nodeType === 3 && n.textContent.trim()); if (tx) tx.textContent = 'Chamar meu parceiro'; }
     const par = gente.length >= 2;
     $('#salaDica').textContent = qn ? (dono ? 'Chame o seu parceiro. Quando ele sentar, a partida começa: não tem fila.' : 'Você entrou na dupla. A partida já vai começar.')
-      : dono ? 'Quando ele sentar, vocês vão juntos para a mesa.'
+      : dono ? 'Quando ele sentar, vocês vão juntos.'
       : 'Você entrou na dupla. Daqui a pouco vocês vão juntos para a mesa rápida, como parceiros.';
     $('#salaFaltam').textContent = par ? (qn ? 'Seu parceiro chegou. Indo pra mesa…' : 'Seu parceiro chegou. Indo pra mesa rápida…') : '';
     // 21/12: na sala da dupla só os dois aparecem: a cadeira vazia é a do parceiro
@@ -27884,7 +27927,7 @@ renderSala = function () {
     if (ON.duplaPedido && !(ON.ativo && ON.cod) && ent && !q) { ent.hidden = true; $('#salaTitulo').textContent = 'Criando a mesa da dupla…'; }   // sem mostrar a tela de criar mesa no caminho
     const espera = !!(ON.ativo && ON.cod && v && v.fase === 'espera'), so = $('#salaQnSolo');
     $('#scrSala').classList.toggle('qn-espera', !!(qn && espera && v.publica));
-    if (so) { so.textContent = qn ? 'Meu parceiro não vem: achar outro' : 'Ir sozinho para a mesa rápida'; so.hidden = !(espera && v.paraDupla && v.dono && !v.cad.some((c, k) => c && !c.bot && k !== v.minha)); }
+    if (so) { so.textContent = qn ? 'Achar outro parceiro' : 'Ir sozinho'; so.hidden = !(espera && v.paraDupla && v.dono && !v.cad.some((c, k) => c && !c.bot && k !== v.minha)); }
     if (qn && espera && v.publica) {   // na mesa rápida, esperando a outra dupla
       const par = qnParceiro(v);
       $('#salaTitulo').textContent = 'Quinta das Duplas';
