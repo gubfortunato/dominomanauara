@@ -3328,12 +3328,14 @@ body.com-abas #profileBack{display:none}
 .mt-ponto{position:relative;display:inline-block;width:11px;height:11px;margin:0 10px 0 3px;border-radius:50%;background:var(--ok);vertical-align:.12em}
 .mt-ponto::after{content:"";position:absolute;inset:0;border-radius:50%;pointer-events:none;will-change:transform,opacity;background:color-mix(in srgb,var(--ok) 60%,transparent);--ate:2.6;animation:anelPing 2s ease-out infinite}
 @media (prefers-reduced-motion:reduce){.mt-ponto::after{animation:none}}
-/* 23/12 (dono): os números do dia sem caixa, com o título igual ao de "Mesas abertas" */
-#calcCorpo .vivo-hoje{padding:0;border:0;background:none}
-#calcCorpo .vivo-hoje > span{margin:12px 0 8px;font-family:var(--font-display);font-weight:400;font-size:min(22px,5.6vw);letter-spacing:0;text-transform:none;line-height:1.15;color:var(--fg)}
-.vh-nums{display:flex;gap:26px}
-.vh-nums > i{min-width:0;font-style:normal;font-size:14px;line-height:1.25;font-weight:700;color:var(--muted)}
-#calcCorpo .vh-nums b{display:block;margin-bottom:1px;font-family:var(--font-display);font-weight:400;font-size:min(24px,6.4vw);line-height:1.05;color:var(--nos)}
+/* 29/12 (dono): os números do dia num cartão escuro com números dourados, como o cartão de sócio do Perfil */
+#calcCorpo .vivo-hoje{padding:15px 10px 16px;border:1px solid rgba(240,180,94,.5);border-radius:18px;background:linear-gradient(165deg,#2c1d13,#170e08);box-shadow:0 12px 24px -16px rgba(40,20,5,.7);text-align:center}
+#calcCorpo .vivo-hoje > span{margin:0 0 12px;font-family:var(--font-display);font-weight:400;font-size:min(20px,5.1vw);letter-spacing:0;text-transform:none;line-height:1.15;color:#fbf1e0}
+.vh-nums{display:flex}
+.vh-nums > i{flex:1 1 0;min-width:0;padding:0 4px;font-style:normal;font-size:min(13.5px,3.5vw);line-height:1.25;font-weight:700;color:rgba(251,241,224,.82)}
+.vh-nums > i:nth-child(3){flex-grow:1.32}
+.vh-nums > i + i{border-left:1px solid rgba(240,180,94,.28)}
+#calcCorpo .vh-nums b{display:block;margin-bottom:3px;font-family:var(--font-display);font-weight:400;font-size:min(32px,8vw);line-height:1.05;color:#f3bd62}
 #calcCorpo .vivo-mesa{padding:12px;background:var(--bg-2)}
 #calcCorpo .vivo-mesa.livre{background:color-mix(in srgb,var(--nos) 10%,var(--bg-2))}
 #calcCorpo .vivo-pres{padding:12px 14px;border-radius:14px;border:1px solid var(--line);background:var(--bg-2)}
@@ -7187,6 +7189,7 @@ const TURMA = 'a turma do bairro';
 // ---- Versões ----
 // A cada publicação: acrescente a nova versão no topo. O build usa este número e o celular de todo mundo se atualiza sozinho.
 const NOVIDADES = [
+  { v: '3.64.61', data: '29/12/2026', itens: ['Calçada: os números de hoje no Dominó Manauara agora ficam num cartão.'] },
   { v: '3.64.60', data: '29/12/2026', itens: ['Mesa rápida: primeiro aparece o nome da mesa e só depois a contagem, desde o começo.', 'Telas da mesa rápida e da dupla mais leves.'] },
   { v: '3.64.59', data: '29/12/2026', itens: ['Jogar em dupla: o número da sua mesa em destaque, com Copiar, e um campo para quem recebeu o número do parceiro entrar ali mesmo.', 'Corrigido: tocar em Desistir na hora em que a mesa ficava pronta abria a estante de troféus.'] },
   { v: '3.64.58', data: '29/12/2026', itens: ['Mesa rápida: o nome da mesa aparece no meio dela e dá lugar à contagem para começar. O botão Começar agora ficou mais perto.', 'Jogar em dupla: botão de chamar o parceiro em destaque, amigos do jogo para chamar com um toque e o número da mesa com Copiar. Se ele não vier, dá para ir sozinho para a mesa rápida.', 'Assistindo: quem entra no meio da mão vê as pedras mais bem distribuídas na mesa.'] },
@@ -24093,7 +24096,7 @@ try { if ('ResizeObserver' in window && $('#boardWrap')) new ResizeObserver(en =
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && screen === 'game' && G) requestAnimationFrame(() => { try { renderBoard(); } catch (e) {} }); });
 
 // ---- Começo ----
-const APP_BUILD = '3.64.60-a30d33c4';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
+const APP_BUILD = '3.64.61-9faf7be2';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') saveGame(); });
 window.addEventListener('pagehide', saveGame);
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
