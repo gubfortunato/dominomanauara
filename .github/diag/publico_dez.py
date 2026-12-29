@@ -1,49 +1,26 @@
-# 29/12 (dono: "avaliação do crescimento de acordo com os dados do adm; revise se tudo está correto"). Só SELECT e GET; códigos viram resumo. Sai criptografado.
-import json, subprocess, sys, time, os, re, hashlib, urllib.request, urllib.error, datetime
-OUT = sys.argv[1]; D = os.environ['GITHUB_WORKSPACE'] + '/.github/diag'
-wt = open('wrangler.toml').read(); idb = re.search(r'database_id\s*=\s*"([0-9a-f-]{30,})"', wt).group(1)
-r = subprocess.run(['node', D + '/adm_real.mjs', '/tmp/adm.txt', '/tmp/m/servidor'], env=dict(os.environ, D1_ID=idb), capture_output=True, text=True, timeout=800)
-L = []
-def add(t, v): L.append('== ' + t); L.append(json.dumps(v, ensure_ascii=False))
-add('adm', [open('/tmp/adm.txt').read() if os.path.exists('/tmp/adm.txt') else 'sem', r.stderr[-600:]])
+# 22/12: conferir as reguas do painel da auditoria das 21h (pedido do dono). Só SELECT, só contas, sem nome de Turma. Sai criptografado.
+import json, subprocess, sys, time
+OUT = sys.argv[1]; L = []
 def q(sql):
-    assert re.match(r'\s*(SELECT|WITH)', sql)
-    for k in range(3):
-        r = subprocess.run(['wrangler', 'd1', 'execute', 'dominomanauara', '--remote', '--json', '--command', sql], capture_output=True, text=True)
-        try: return json.loads(r.stdout)[0]['results']
-        except Exception: time.sleep(4)
-    return [{'erro': (r.stderr or r.stdout or '')[-300:]}]
-h = lambda x: hashlib.sha256(('g29' + str(x)).encode()).hexdigest()[:12] if x else None
-def raw(t, sql, cols=('aparelho', 'codigo', 'a')):
-    l = q(sql)
-    for x in l:
-        for c in cols:
-            if c in x: x[c] = ('teste-' if str(x[c]).startswith('teste-') else '') + str(h(x[c]))
-    add(t, l)
-raw('pedidos', "SELECT id, aparelho, produto, valor, status, criado_em, pago_em FROM pedidos WHERE status IN ('pago','devolvido') ORDER BY pago_em")
-raw('abertos', "SELECT date((criado_em - 14400000)/1000,'unixepoch') AS dia, status, COUNT(*) AS n, COUNT(DISTINCT aparelho) AS ap FROM pedidos WHERE criado_em >= 1795752000000 GROUP BY dia, status")
-raw('planos', "SELECT aparelho, codigo, ate, desde FROM planos")
-raw('pagadores', "SELECT p.pedido AS id, p.pessoa AS a FROM pagadores p")
-raw('cortesias', "SELECT aparelho FROM cortesias"); raw('dono', "SELECT aparelho FROM dono_aparelhos")
-raw('presentes', "SELECT aparelho, ate, tirado FROM presentes_dono"); raw('natal', "SELECT aparelho, via, ate_antes, ate, em FROM natal_presente")
-raw('assin', "SELECT pedido, aparelho, status, produto, valor, promo, pagos, criado_em, cancelada_em, reajustada FROM assinaturas")
-raw('jog', "SELECT aparelho, primeiro, ultimo, jogou, semente, partidas, informou FROM jogadores")
-raw('ah', "SELECT dia, COUNT(DISTINCT aparelho) AS n, SUM(CASE WHEN aparelho LIKE 'teste-%' THEN 1 ELSE 0 END) AS t FROM acessos_hora GROUP BY dia ORDER BY dia")
-raw('ahap', "SELECT aparelho, group_concat(DISTINCT substr(dia, 6)) AS d FROM acessos_hora GROUP BY aparelho")
-raw('vivo', "SELECT * FROM vivo_dia ORDER BY dia"); raw('pd', "SELECT dia, SUM(n) AS n, COUNT(DISTINCT aparelho) AS ap FROM partidas_dia GROUP BY dia ORDER BY dia")
-raw('pico', "SELECT dia, MAX(maximo) AS m FROM pico_hora GROUP BY dia ORDER BY dia"); raw('mesas', "SELECT date((criado_em - 14400000)/1000,'unixepoch') AS dia, COUNT(*) AS n FROM mesas_criadas GROUP BY dia ORDER BY dia")
-raw('rel', "SELECT dia, dados FROM relatorios ORDER BY dia DESC LIMIT 40")
-K = os.environ.get('ASAAS_API_KEY', ''); AS = 'https://api.asaas.com/v3'
-def get(p):
-    try: return json.loads(urllib.request.urlopen(urllib.request.Request(AS + p, headers={'access_token': K, 'User-Agent': 'dominomanauara-servidor'}), timeout=40).read().decode())
-    except Exception as e: return {'erro': str(e)[:100]}
-pg, off = [], 0
-while off < 4000:
-    j = get(f'/payments?dateCreated%5Bge%5D=2026-10-20&limit=100&offset={off}'); d = j.get('data') or []
-    if j.get('erro'): pg.append(j); break
-    for x in d: pg.append({k: x.get(k) for k in ('id', 'status', 'value', 'netValue', 'billingType', 'dateCreated', 'paymentDate', 'confirmedDate', 'dueDate', 'checkoutSession', 'externalReference', 'deleted')} | {'sub': bool(x.get('subscription')), 'desc': (x.get('description') or '')[:40]})
-    if not j.get('hasMore'): break
-    off += 100
-add('asaas', pg)
-ck = q("SELECT id, checkout FROM pedidos WHERE status IN ('pago','devolvido')"); add('ck', ck)
+    r = subprocess.run(['wrangler', 'd1', 'execute', 'dominomanauara', '--remote', '--json', '--command', sql], capture_output=True, text=True)
+    try: return json.loads(r.stdout)[0]['results']
+    except Exception: return [{'erro': (r.stderr or r.stdout or '')[-300:]}]
+def add(t, v): L.append('== ' + t); L.append(json.dumps(v, ensure_ascii=False))
+A = int(time.time() * 1000)
+import urllib.request, urllib.error
+def pega(u):
+    try:
+        r = urllib.request.urlopen(urllib.request.Request(u, headers={'User-Agent': 'Mozilla/5.0', 'Origin': 'https://dominomanauara.com.br'}), timeout=20); return r.status, r.read().decode()
+    except Exception as e: return 0, repr(e)[:300]
+M = "date((%s - 14400000) / 1000, 'unixepoch')"
+P = M % 'pago_em'
+FORA = "aparelho NOT LIKE 'teste-%' AND aparelho NOT IN (SELECT aparelho FROM dono_aparelhos)"
+def z(t,sql): add(t, q(sql)); time.sleep(4)
+z('rk', "SELECT periodo, COUNT(*) AS ap, SUM(jogadas) AS j, SUM(ganhas) AS g FROM ranking WHERE periodo LIKE 'S2026-12%' GROUP BY periodo")
+z('calcada', "SELECT periodo, COUNT(*) AS ap, SUM(jogadas) AS j FROM calcada WHERE periodo LIKE 'S2026-12%' GROUP BY periodo")
+z('lim', "SELECT dia, SUM(mesas) AS mesas, SUM(partidas) AS amigos, SUM(publicas) AS rap, COUNT(*) AS ap FROM limites WHERE dia >= '2026-12-21' GROUP BY dia")
+z('off', "SELECT dia, SUM(n) AS n, COUNT(*) AS ap FROM offline_uso WHERE dia >= '2026-12-21' GROUP BY dia")
+z('jh', "SELECT dia, SUM(online) AS on_, SUM(offline) AS off_, SUM(medidas) AS m, MAX(online_max) AS omax FROM jogo_hora GROUP BY dia")
+z('pdtop', "SELECT dia, SUM(n) AS n, SUM(CASE WHEN n > 20 THEN n ELSE 0 END) AS n20, SUM(n > 20) AS ap20, MAX(n) AS mx, SUM(CASE WHEN EXISTS (SELECT 1 FROM planos p WHERE p.aparelho = partidas_dia.aparelho AND p.ate > 1798084800000) THEN n ELSE 0 END) AS soc FROM partidas_dia WHERE dia >= '2026-12-21' GROUP BY dia")
+z('esq', "SELECT name FROM sqlite_master WHERE type = 'table' AND (name LIKE '%dia%' OR name LIKE '%uso%' OR name LIKE 'jog%' OR name LIKE '%mesa%')")
 open(OUT, 'a', encoding='utf-8').write('\n'.join(L) + '\n')
