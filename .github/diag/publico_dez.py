@@ -18,9 +18,8 @@ FORA = "aparelho NOT LIKE 'teste-%' AND aparelho NOT IN (SELECT aparelho FROM do
 def z(t,sql): add(t, q(sql)); time.sleep(4)
 
 z('rede por dia', "SELECT dia, group_concat(tipo || '=' || n, ' ') x FROM rede_dia WHERE dia >= '2026-12-24' GROUP BY dia ORDER BY dia")
-z('amizades', "SELECT COUNT(*)/2 pares, COUNT(DISTINCT a) gente FROM rede_amigos")
 z('chamados estado', "SELECT tipo, estado, COUNT(*) n FROM rede_chamados WHERE em > (strftime('%s','now')-7*86400)*1000 GROUP BY tipo, estado")
-z('jogo_hora 28 e 29', "SELECT dia, group_concat(hora || 'h:' || online || '/' || offline, ' ') x FROM (SELECT dia, hora, online, offline FROM jogo_hora WHERE dia IN ('2026-12-28','2026-12-29','2026-12-30') ORDER BY dia, hora) GROUP BY dia")
+z('jogo_hora 28 a 30', "SELECT dia, group_concat(hora || 'h:' || online || '/' || offline, ' ') x FROM (SELECT dia, hora, online, offline FROM jogo_hora WHERE dia >= '2026-12-28' ORDER BY dia, hora) GROUP BY dia")
 z('pico_hora', "SELECT dia, group_concat(hora || 'h:' || maximo, ' ') x FROM (SELECT dia, hora, maximo FROM pico_hora WHERE dia >= '2026-12-28' ORDER BY dia, hora) GROUP BY dia")
-z('mesas_dia', "SELECT dia, group_concat(tipo || '=' || n, ' ') x FROM mesas_dia WHERE dia >= '2026-12-26' GROUP BY dia ORDER BY dia")
+z('sql tabelas', "SELECT sql FROM sqlite_master WHERE name IN ('jogo_hora','pico_hora','rede_dia','rede_chamados')")
 open(OUT, 'a', encoding='utf-8').write('\n'.join(L) + '\n')
