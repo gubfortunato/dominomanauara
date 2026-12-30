@@ -4719,17 +4719,42 @@ body.papo-aberto{overflow:hidden}
 .campo-form .papo-enviar,.campo-tudo{width:44px;height:44px;flex:none}
 .campo-tudo{display:grid;place-items:center;padding:0;border:1.5px solid var(--line);border-radius:50%;background:var(--bg);color:var(--fg);cursor:pointer}
 .campo-tudo svg{width:22px;height:22px}
-.campo-cima{position:absolute;left:12px;right:12px;bottom:100%;display:grid;gap:6px;justify-items:center;padding-bottom:8px;max-width:560px;margin:0 auto;pointer-events:none}
-.campo-ult{list-style:none;margin:0;padding:0;display:grid;gap:5px;justify-items:start;width:100%}
-.campo-ult li{display:block;max-width:88%;padding:6px 12px;border-radius:14px;background:var(--bg-2);color:var(--fg);font-size:16px;line-height:1.3;box-shadow:0 3px 12px rgba(0,0,0,.35);overflow-wrap:anywhere;cursor:default;animation:papoItem .3s cubic-bezier(.22,1,.36,1) both;transition:opacity .3s}
-.campo-ult li.sai{opacity:0}
-.campo-cima:has(.campo-vez:not([hidden])) .campo-ult li:nth-last-child(n+2){display:none}   /* na sua vez, só a última: a mesa fica à vista */
-.campo-ult .papo-quem{display:inline;margin:0;font-size:15px}
+.campo-form{position:relative}.campo-form .papo-campo{min-width:0}
+.campo-form .papo-mic{width:44px;height:44px}
+/* gravando: a barra do áudio cobre o campo, que continua com o teclado */
+.campo-form .papo-grava{position:absolute;inset:0;z-index:2;padding:0 12px;background:var(--bg-2);border-radius:20px 20px 0 0}
+@media (max-width:389px){.campo-form{gap:6px;padding:9px 10px}.campo-form input{padding-left:13px;padding-right:8px}}
+.campo-cima{position:absolute;left:12px;right:12px;bottom:100%;display:grid;gap:6px;justify-items:center;padding-bottom:12px;pointer-events:none}
+/* 30/12: a conversa inteira ao lado da mesa encolhida */
+.campo-lado{position:absolute;z-index:1;display:flex;flex-direction:column;opacity:0;transform:translateX(24px);transition:opacity .24s .06s,transform .34s cubic-bezier(.22,1,.36,1)}
+.campo-r.abre .campo-lado{opacity:1;transform:none}
+/* a barra é a mesma do Papo de mesa (madeira, letra clara, X sem fundo) */
+.campo-topo.papo-cab{flex-direction:row;align-items:center;justify-content:space-between;height:44px;box-sizing:border-box;margin:0;padding:0 2px 1px 12px;border-radius:14px 14px 0 0}
+.campo-topo b{font-size:17px;line-height:1.1;font-weight:800;letter-spacing:-.01em;white-space:nowrap}
+.campo-topo .campo-x{display:grid;place-items:center;width:40px;height:44px;flex:none;margin:0;padding:0;border:0;background:none;color:var(--wood-ink);cursor:pointer}
+.campo-x svg{width:19px;height:19px}
+.campo-r.aperta .campo-topo{padding-left:10px}.campo-r.aperta .campo-topo b{font-size:16px}.campo-r.aperta .campo-x{width:36px}
+.papo-lista.campo-hist{margin:0;padding:12px 7px 6px;gap:3px;background:var(--bg-2);border-radius:0 0 14px 14px;-webkit-mask-image:none;mask-image:none;touch-action:pan-y;scrollbar-width:none}
+.campo-hist::-webkit-scrollbar{display:none}
+.campo-hist>li:first-child{margin-top:auto}
+.campo-hist .papo-item{max-width:94%;cursor:default}
+.campo-hist .papo-item.ini:not(:first-child){margin-top:7px}
+.campo-hist .papo-bolha{padding:6px 10px;border-radius:15px}
+.campo-hist .papo-quem{font-size:13.5px}
+.campo-hist .papo-tx{font-size:16px;line-height:1.3}
+.campo-hist .papo-tx time{font-size:11.5px;margin:6px -1px -3px 8px}
+.campo-hist .papo-item.emoji .papo-tx{font-size:32px}
+.campo-hist .papo-item.emoji .papo-tx time{margin-top:17px}
+.campo-hist .papo-item.chegou{animation:papoItem .32s cubic-bezier(.22,1,.36,1) both}
+.campo-hist .papo-voz{min-width:0;gap:8px}
+.campo-hist .papo-play{width:34px;height:34px}
+.campo-hist .papo-vazio,.campo-hist .papo-pendente{font-size:15px;padding:8px 4px}
 .campo-vez{pointer-events:auto;display:inline-flex;align-items:center;gap:9px;padding:7px 8px 7px 15px;border:0;border-radius:999px;background:var(--glow);color:#1b1206;font:inherit;font-size:16px;font-weight:800;box-shadow:0 3px 12px rgba(0,0,0,.35);cursor:pointer}
 .campo-vez[hidden]{display:none}
 .campo-vez i{font-style:normal;font-variant-numeric:tabular-nums}
 .campo-vez span{padding:4px 11px;border-radius:999px;background:#1b1206;color:#ffe9c4;font-size:14px}
-@media (prefers-reduced-motion:reduce){.campo-cx,.campo-ult li{transition:none;animation:none}}
+@media (prefers-reduced-motion:reduce){.campo-cx,.campo-lado,.campo-hist .papo-item.chegou{transition:none;animation:none}}
+.campo-vez{white-space:nowrap}.campo-r.aperta .campo-vez{font-size:15px;padding:8px 14px}.campo-r.aperta .campo-vez span{display:none}
 /* 28/10: nada da mesa (balão de cadeira, fala comprida) pode sair pela lateral e alargar a página no celular */
 .shell{overflow-x:clip}   /* 28/10: corta só na borda da tela (no #scrGame cortava o anel do avatar e a moldura da mão) */
 /* área do administrador */
@@ -4933,6 +4958,22 @@ body.papo-aberto{overflow:hidden}
 .papo-cab .papo-tit small,.papo-cab .papo-mudo{color:#cdb796}.papo-cab .papo-mudo[aria-pressed="true"]{color:#f0b45e}.papo-cab .papo-x{color:var(--wood-ink)}
 .papo-cab .papo-gente img,.papo-cab .papo-gente b{box-shadow:0 0 0 2px var(--wood-2)}
 /* 03/11: treino (lições e partida com dicas) */
+/* 30/12: a regra explicada embaixo da mesa, só na 1ª partida (ocupa o lugar do texto das jogadas por uns segundos; a mesa não muda de tamanho) */
+#scrGame .tablefoot{position:relative}
+.regra1{position:absolute;inset:0;z-index:4;margin:0;display:flex;align-items:center;padding:0 12px;border-radius:12px;background:#17110c;box-shadow:inset 0 0 0 1px rgba(243,200,118,.5);color:#f6ead4;font-size:15px;line-height:1.28;text-align:left;text-wrap:pretty;cursor:pointer;opacity:1;transition:opacity .25s}
+.regra1[hidden]{display:none}.regra1.some{opacity:0;pointer-events:none}
+.regra1 b{color:#f3c876;font-weight:800}
+@media (max-width:389px){.regra1{font-size:14px;padding:0 10px}}
+/* 30/12: "Como se conta?" no fim da mão, só na 1ª partida: na mesma linha do título, para não empurrar o botão da próxima mão */
+.rv-pk.com-conta{display:flex;align-items:center;justify-content:space-between;gap:10px;white-space:nowrap}
+.rv-conta-b{position:relative;border:0;background:none;padding:0;margin:0;font:inherit;font-size:15px;font-weight:700;letter-spacing:0;text-transform:none;color:var(--fg);display:inline-flex;align-items:center;gap:8px;cursor:pointer;flex:none}
+.rv-conta-b::before{content:"";position:absolute;inset:-12px -8px}
+.rv-conta-b::after{content:"";width:7px;height:7px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:translateY(-2px) rotate(45deg);transition:transform .2s;margin-right:2px}
+.rv-conta-b[aria-expanded="true"]::after{transform:translateY(2px) rotate(225deg)}
+.rv-conta{list-style:none;margin:0;padding:11px 14px 12px;border:1px solid var(--line);border-radius:12px;display:grid;gap:9px;font-size:15px;line-height:1.4;text-align:left}
+.rv-conta[hidden]{display:none}.rv-conta li b{font-weight:800}
+@media (max-width:429px){.rv-pk.com-conta{font-size:14px;letter-spacing:.09em}}
+@media (max-width:349px){.rv-pk.com-conta{font-size:12.5px;letter-spacing:.03em}}
 .coach{margin:6px 12px 2px;padding:12px 14px;border-radius:16px;background:color-mix(in srgb, var(--glow) 14%, var(--bg-2));border:1.5px solid color-mix(in srgb, var(--glow) 45%, transparent);display:grid;gap:6px;flex:none;color:var(--fg);box-shadow:0 8px 20px -10px rgba(0,0,0,.5)}
 .coach .secondary{color:var(--fg);border-color:color-mix(in srgb, var(--fg) 30%, transparent);background:transparent}   /* 03/11: no tema claro o texto herdava a cor clara da mesa */
 .coach[hidden]{display:none}
@@ -7228,6 +7269,7 @@ const TURMA = 'a turma do bairro';
 // ---- Versões ----
 // A cada publicação: acrescente a nova versão no topo. O build usa este número e o celular de todo mundo se atualiza sozinho.
 const NOVIDADES = [
+  { v: '3.64.78', data: '30/12/2026', itens: ['Mesa com os amigos: quando você vai escrever, a conversa inteira aparece ao lado da mesa, com o áudio também.', 'Primeira partida: cada regra é explicada embaixo da mesa quando acontece, e no fim da mão tem o Como se conta.'] },
   { v: '3.64.77', data: '30/12/2026', itens: ['Números da página para empresas atualizados.'] },
   { v: '3.64.76', data: '30/12/2026', itens: ['Mesa nova: Rua Gastronômica, os casarões coloridos da Ferreira Pena, no Centro.'] },
   { v: '3.64.75', data: '29/12/2026', itens: ['Fim da partida: pedras brancas do jogo, tudo abaixo do alto da tela e o botão Sair da mesa.', 'Mesa: as duas pontas da fileira não terminam mais uma de frente para a outra.', 'Carteira de sócio: só aparecem as marcas de tempo de casa que você já conquistou.', 'Menu da partida: as chaves dizem se estão ligadas ou desligadas.', 'Continuar de onde parou: letra mais clara.', 'Textos mais simples no Início, no Ranking, no Intervalo da Facul e nos avisos.'] },
@@ -19620,7 +19662,8 @@ render = function () {
   try {
     if (!store.get('dmz-dica-tocar') && screen === 'game' && G && G.phase === 'play' && typeof myTurnNow === 'function' && myTurnNow()) {
       store.set('dmz-dica-tocar', '1');
-      setTimeout(() => toast('Dica: você pode arrastar a pedra até a ponta, ou tocar na pedra e depois na ponta marcada.'), 600);
+      if (primeiraPartida()) setTimeout(regra1Vez, 600);   // 30/12: na 1ª partida, embaixo da mesa, junto das outras explicações
+      else setTimeout(() => toast('Dica: você pode arrastar a pedra até a ponta, ou tocar na pedra e depois na ponta marcada.'), 600);
     }
   } catch (e) {}
   return r;
@@ -20193,39 +20236,57 @@ function desenharPapo() {
 // Jogando: se chegar a sua vez com o papo aberto, avisa (são 25 s para jogar)
 // ===== 26/12 (dono: "abrir um campo do chat para o jogador digitar sua mensagem sem precisar ficar sem visão do jogo") =====
 // Na mesa com os amigos, o botão do Papo abre só o campo, colado em cima do teclado. A mesa inteira encolhe para o espaço que sobra e continua
-// jogando à vista; as mensagens que chegam aparecem em cima do campo. Mandou, o teclado fecha e a mesa volta. "Ver a conversa" abre o Papo inteiro.
+// jogando à vista, com a conversa inteira ao lado (30/12). Mandou, continua aberto; no X, o teclado fecha e a mesa volta. "Ver a conversa" abre o Papo inteiro.
 // Quem não escreve (menor, papo fechado, sem plano), a sala, a fila e o computador continuam com o Papo de sempre
-const CR = { aberto: false, top: 0, teve: false, tick: null, fecha: null, el: null, itens: [] };
+const CR = { aberto: false, top: 0, teve: false, tick: null, fecha: null, el: null, vistos: null, hist: '' };
 const campoPode = () => screen === 'game' && mode === 'on' && !ON.assistindo && sheetKind == null && papoEscreve() && !!(window.matchMedia && matchMedia('(pointer: coarse)').matches);
 function campoMontar() {
   if (CR.el) return CR.el;
-  document.body.insertAdjacentHTML('beforeend', `<div class="campo-r" id="campoR" hidden><div class="campo-cx" role="dialog" aria-label="Escrever para a mesa">
-    <div class="campo-cima"><ol class="campo-ult" id="campoUlt" aria-live="polite"></ol><button type="button" class="campo-vez" id="campoVez" hidden></button></div>
+  document.body.insertAdjacentHTML('beforeend', `<div class="campo-r" id="campoR" hidden><div class="campo-lado" id="campoLado"><div class="campo-topo papo-cab"><b>Papo de mesa</b><button type="button" class="campo-x" id="campoX" aria-label="Fechar e voltar para a mesa"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button></div><ol class="papo-lista campo-hist" id="campoHist" aria-label="A conversa da mesa" aria-live="polite"></ol></div><div class="campo-cx" role="dialog" aria-label="Escrever para a mesa">
+    <div class="campo-cima"><button type="button" class="campo-vez" id="campoVez" hidden></button></div>
     <form class="campo-form" id="campoForm" autocomplete="off"><button type="button" class="campo-tudo" id="campoTudo" aria-label="Ver a conversa toda">${PAPO_IC}</button>
-      <div class="papo-campo"><input id="campoTxt" type="text" maxlength="${PAPO_MAX}" enterkeyhint="send" placeholder="Escreva para a mesa" aria-label="Mensagem para a mesa"><span class="papo-conta" id="campoConta" hidden></span></div>
-      <button type="submit" class="papo-enviar" id="campoOk" aria-label="Enviar" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.2 12.1 19.6 4.6c.6-.3 1.2.3.9.9l-7.5 15.4c-.3.6-1.2.5-1.3-.2l-1.4-6.4-6.4-1.4c-.7-.1-.8-1-.2-1.3Z" fill="currentColor"/></svg></button></form></div></div>`);
+      <div class="papo-campo"><input id="campoTxt" type="text" maxlength="${PAPO_MAX}" enterkeyhint="send" placeholder="${innerWidth < 390 ? 'Mensagem' : 'Escreva para a mesa'}" aria-label="Mensagem para a mesa"><span class="papo-conta" id="campoConta" hidden></span></div>
+      <button type="button" class="papo-mic" id="campoMic" hidden>${PAPO_MIC}</button><button type="submit" class="papo-enviar" id="campoOk" aria-label="Enviar" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.2 12.1 19.6 4.6c.6-.3 1.2.3.9.9l-7.5 15.4c-.3.6-1.2.5-1.3-.2l-1.4-6.4-6.4-1.4c-.7-.1-.8-1-.2-1.3Z" fill="currentColor"/></svg></button>
+      <div class="papo-grava" id="campoGrava" hidden role="group" aria-label="Gravando áudio"><button type="button" class="papo-grava-x" id="campoGravaX" aria-label="Cancelar o áudio">×</button><span class="papo-grava-ponto" aria-hidden="true"></span><span class="papo-grava-t" aria-live="off">0:00</span><span class="papo-grava-barra" aria-hidden="true"><i></i></span><button type="button" class="papo-enviar" id="campoGravaOk" aria-label="Enviar o áudio"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.2 12.1 19.6 4.6c.6-.3 1.2.3.9.9l-7.5 15.4c-.3.6-1.2.5-1.3-.2l-1.4-6.4-6.4-1.4c-.7-.1-.8-1-.2-1.3Z" fill="currentColor"/></svg></button></div></form></div></div>`);
   const el = CR.el = $('#campoR'), tx = $('#campoTxt');
+  // 30/12: tocar na conversa ou no enviar não tira o teclado; quem fecha é o X, o "Voltar", o toque na mesa ou o próprio teclado
+  $('#campoLado').addEventListener('mousedown', e => e.preventDefault());
+  $('#campoForm').addEventListener('mousedown', e => { if (e.target !== tx) e.preventDefault(); });
+  // 30/12 (dono): o áudio, igual ao do Papo. O campo fica focado por baixo: mandou ou cancelou, o teclado segue no lugar
+  toqueOuClique($('#campoMic'), () => vozGravar());
+  let solto = 0;   // a barra some no fim do toque: o clique que vem depois não pode cair no botão que estava por baixo dela
+  $('#campoForm').addEventListener('click', e => { if (Date.now() - solto < 600 && !e.target.closest('#campoGrava')) { e.preventDefault(); e.stopPropagation(); } }, true);
+  toqueOuClique($('#campoGravaX'), () => { solto = Date.now(); vozCancelar(); tx.focus({ preventScroll: true }); });
+  toqueOuClique($('#campoGravaOk'), () => { solto = Date.now(); vozParar(true); tx.focus({ preventScroll: true }); });
+  $('#campoX').addEventListener('click', () => campoFechar());
   el.addEventListener('pointerdown', e => { if (e.target === el) { e.preventDefault(); campoFechar(); } });   // tocou na mesa: volta para o jogo
   $('#campoVez').addEventListener('click', () => campoFechar());
   $('#campoTudo').addEventListener('click', () => { campoFechar(true); abrirPapo(); });
   tx.addEventListener('input', () => { const n = [...tx.value.trim()].length, c = $('#campoConta'); $('#campoOk').disabled = !n; c.hidden = n < PAPO_MAX - 20; c.textContent = String(PAPO_MAX - n); });
-  tx.addEventListener('blur', () => { setTimeout(() => { if (CR.aberto && document.activeElement !== tx) campoFechar(); }, 160); });
-  $('#campoForm').addEventListener('submit', e => { e.preventDefault(); const antes = PP.enviouEm; papoEnviar({ txt: tx.value }); if (PP.enviouEm !== antes) { track('papo-campo'); tx.value = ''; campoFechar(); } });
+  tx.addEventListener('blur', () => { setTimeout(() => { if (CR.aberto && document.activeElement !== tx && !campoGravando()) campoFechar(); }, 160); });
+  $('#campoForm').addEventListener('submit', e => { e.preventDefault(); const antes = PP.enviouEm; papoEnviar({ txt: tx.value }); if (PP.enviouEm !== antes) { track('papo-campo'); tx.value = ''; $('#campoOk').disabled = true; $('#campoConta').hidden = true; } tx.focus({ preventScroll: true }); });   // 30/12 (dono): mandou, continua aberto
   if (window.visualViewport) ['resize', 'scroll'].forEach(k => visualViewport.addEventListener(k, () => { if (CR.aberto) campoLugar(); }));
   return el;
 }
 // Onde o campo fica: colado em cima do teclado. Antes de o teclado subir, no lugar da última vez (assim o iPhone não empurra a tela para mostrar o campo)
 function campoLugar() {
-  const vv = window.visualViewport, cx = CR.el.firstElementChild, H = CR.H, alto = cx.querySelector('.campo-form').offsetHeight;
+  const vv = window.visualViewport, cx = CR.el.querySelector('.campo-cx'), H = CR.H, alto = cx.querySelector('.campo-form').offsetHeight;
   if (window.scrollY || document.documentElement.scrollTop) { try { window.scrollTo(0, 0); } catch (e) {} }
   const sobe = !!vv && H - vv.height > 120; let base;
   if (sobe) { base = vv.offsetTop + vv.height; CR.teve = true; try { store.set('dmz-teclado', String(Math.round(vv.height / H * 1000) / 1000)); } catch (e) {} }
-  else if (CR.teve) { campoFechar(); return; }   // o teclado desceu
+  else if (CR.teve) { if (!campoGravando()) campoFechar(); return; }   // o teclado desceu (gravando, espera: o celular pode ter perguntado do microfone)
   else base = H * Math.min(.62, Number(store.get('dmz-teclado')) || .56);
   CR.top = Math.round(base - alto); cx.style.top = CR.top + 'px';
   const m = $('#scrGame .table'); if (!m) return;
-  const cabe = CR.top - 6 - CR.mesa.top, k = Math.max(.45, Math.min(1, cabe / CR.mesa.height));
-  m.style.transformOrigin = '50% 0'; m.style.transition = 'transform .34s cubic-bezier(.22,1,.36,1)'; m.style.transform = k < 1 ? `scale(${k.toFixed(3)})` : '';
+  // 30/12: a mesa encosta na esquerda e a conversa fica com o resto da largura (nunca menos de 150 px)
+  const R = CR.mesa, W = window.innerWidth, VAO = 8, DIR = 10, cabe = CR.top - 6 - R.top;
+  const k = Math.max(.4, Math.min(1, cabe / R.height, (W - R.left - VAO - DIR - 150) / R.width)), larg = R.width * k;
+  m.style.transformOrigin = '0 0'; m.style.transition = 'transform .34s cubic-bezier(.22,1,.36,1)'; m.style.transform = k < 1 ? `scale(${k.toFixed(3)})` : '';
+  const h = $('#campoHist'), c = $('#campoLado'), fundo = h.scrollHeight - h.scrollTop - h.clientHeight < 40;
+  c.style.left = Math.round(R.left + larg + VAO) + 'px'; c.style.top = Math.round(R.top) + 'px'; c.style.right = DIR + 'px'; c.style.height = Math.max(90, Math.round(CR.top - 8 - R.top)) + 'px';
+  if (fundo) h.scrollTop = h.scrollHeight;
+  const cima = cx.querySelector('.campo-cima'); cima.style.left = Math.round(R.left) + 'px'; cima.style.right = Math.round(W - R.left - larg) + 'px';
+  CR.el.classList.toggle('aperta', larg < 205);
 }
 function campoAbrir() {
   const el = campoMontar(); clearTimeout(CR.fecha); if (CR.aberto) return;
@@ -20233,15 +20294,27 @@ function campoAbrir() {
   const g = $('#scrGame'), m = $('#scrGame .table'); m.style.transition = 'none'; m.style.transform = '';
   CR.H = window.innerHeight; CR.mesa = m.getBoundingClientRect(); CR.teve = false; CR.aberto = true;
   g.style.height = g.offsetHeight + 'px';   // Android antigo encolhe a página com o teclado: a mesa não pode ser refeita por causa disso
-  const lidas = PP.nao > 0 && !PP.mudo ? PP.itens.filter(it => !it.eu && !papoCalado(it)).slice(-Math.min(2, PP.nao)) : [];
-  PP.nao = 0; papoBotoes(); $('#campoUlt').innerHTML = ''; lidas.forEach(campoUlt);
-  el.hidden = false; document.body.classList.add('escrevendo'); campoLugar(); void el.offsetWidth; el.classList.add('abre');
+  PP.nao = 0; papoBotoes(); CR.vistos = null; CR.hist = '';
+  el.hidden = false; document.body.classList.add('escrevendo'); campoHist(); campoVoz(); campoLugar(); { const h = $('#campoHist'); h.scrollTop = h.scrollHeight; } void el.offsetWidth; el.classList.add('abre');
   $('#campoTxt').focus({ preventScroll: true }); campoVez();
   clearInterval(CR.tick); CR.tick = setInterval(() => { if (screen !== 'game' || mode !== 'on' || sheetKind != null || ON.assistindo || !papoEscreve()) { campoFechar(true); return; } campoVez(); }, 250);
   track('papo-campo-abriu');
 }
+const campoGravando = () => !!(GR.rec || GR.blob || GR.abrindo);
+// o microfone e a barra da gravação
+function campoVoz() {
+  const mic = $('#campoMic'); if (!CR.aberto || !mic) return;
+  const v = papoVista(), trava = !(v && v.papo && v.papo.voz), grava = !!(GR.rec || GR.blob);
+  mic.hidden = !(v && v.papo && v.papo.vozLigada && window.MediaRecorder);
+  if (mic.dataset.trava !== String(trava)) {
+    mic.dataset.trava = String(trava); mic.classList.toggle('trava', trava); mic.innerHTML = PAPO_MIC + (trava ? seloEstrela() : '');
+    mic.setAttribute('aria-label', trava ? 'Áudio no papo: para os sócios da Calçada' : 'Gravar um áudio de até 10 segundos');
+  }
+  $('#campoGrava').hidden = !grava;
+}
 function campoFechar(rapido) {
   if (!CR.aberto) return;
+  if (campoGravando()) { vozCancelar(true); toast('Áudio cancelado.'); }
   CR.aberto = false; clearInterval(CR.tick); const el = CR.el, m = $('#scrGame .table'), g = $('#scrGame');
   try { $('#campoTxt').blur(); } catch (e) {}
   document.body.classList.remove('escrevendo'); el.classList.remove('abre'); m.style.transform = '';
@@ -20253,12 +20326,24 @@ function campoVez() {
   b.hidden = !minha; if (!minha) return;
   const h = `<b>Sua vez</b>${s != null ? ` <i>${s} s</i>` : ''}<span>Voltar</span>`; if (b.dataset.h !== h) { b.dataset.h = h; b.innerHTML = h; }
 }
-function campoUlt(it) {
-  const tx = papoTexto(it), l = $('#campoUlt'); if (!tx || !l) return;
-  const li = document.createElement('li'); li.className = 'papo-item' + papoCorDe(it.nome); li.innerHTML = `<b class="papo-quem">${esc(it.nome)}</b> ${esc(tx)}`;
-  l.appendChild(li); while (l.children.length > 2) l.firstChild.remove();
-  setTimeout(() => { li.classList.add('sai'); setTimeout(() => li.remove(), 320); }, 9000);
+// 30/12: a mesma conversa do Papo (as frases, as mensagens e os áudios), sem o rosto, para caber ao lado da mesa
+function campoHist() {
+  const l = $('#campoHist'); if (!CR.aberto || !l) return;
+  const lista = PP.itens.filter(it => !papoCalado(it) && (it.au || papoTexto(it)));
+  const junto = (a, b) => !!a && !!b && !!a.eu === !!b.eu && a.nome === b.nome && Math.abs((b.em || 0) - (a.em || 0)) < 5 * 60000;
+  const html = (lista.length ? lista.map((it, i) => {
+    const ini = !junto(lista[i - 1], it), tx = papoTexto(it), novo = CR.vistos && !CR.vistos.has(it.n);
+    return `<li class="papo-item${it.eu ? ' eu' : papoCorDe(it.nome)}${it.txt == null ? ' frase' : ''}${ini ? ' ini' : ''}${papoSoEmoji(tx) ? ' emoji' : ''}${novo ? ' chegou' : ''}"><div class="papo-bolha">${!it.eu && ini ? `<span class="papo-quem">${esc(it.nome)}</span>` : ''}${it.au ? vozBolha(it) : `<span class="papo-tx">${esc(tx)}<time>${papoHora(it.em)}</time></span>`}</div></li>`;
+  }).join('') : '<li class="papo-vazio">Ninguém falou ainda.</li>') + (PP.vozPendente && Date.now() - PP.vozPendente < 25000 ? '<li class="papo-pendente" aria-live="polite">Enviando o áudio…</li>' : '');
+  const novas = new Set(lista.filter(it => CR.vistos && !CR.vistos.has(it.n)).map(it => it.n));
+  CR.vistos = new Set(lista.map(it => it.n));
+  if (html === CR.hist) return;
+  const ult = lista[lista.length - 1], fundo = !CR.hist || (ult && ult.eu && novas.has(ult.n)) || l.scrollHeight - l.scrollTop - l.clientHeight < 40; CR.hist = html;
+  l.innerHTML = html; if (fundo) l.scrollTop = l.scrollHeight;
+  l.querySelectorAll('[data-voz]').forEach(b => toqueOuClique(b, () => vozTocar(Number(b.dataset.voz))));
 }
+const desenharPapoCampo = desenharPapo;
+desenharPapo = function () { try { campoHist(); campoVoz(); } catch (e) {} return desenharPapoCampo.apply(this, arguments); };
 function papoVez() {
   const b = $('#papoVez'); if (!b) return;
   b.hidden = !(PP.aberto && screen === 'game' && mode === 'on' && G && G.phase === 'play' && G.turn === 0 && seatMe !== null && papoVista().minha >= 0 && sheetKind == null);
@@ -20343,17 +20428,17 @@ async function vozGravar() {
     GR.ms = Math.min(VOZ_MAX, Date.now() - GR.t0); GR.rec = null; clearInterval(GR.timer);
     GR.blob = new Blob(partes, { type: GR.tipo });
     vozLog('gravou', GR.tipo + ' ' + GR.blob.size + 'B ' + GR.ms + 'ms');
-    $('#papoGrava').classList.add('parou');
+    $$('.papo-grava').forEach(x => x.classList.add('parou'));
     if (GR.enviar) vozMandar(); else desenharPapo();
   };
   try { rec.start(); } catch (e) { st.getTracks().forEach(t => t.stop()); vozSessaoNormal(); GR = { rec: null }; vozLog('comecar', (e && e.name) + ': ' + (e && e.message)); toast('Não deu para gravar agora.'); return; }
-  $('#papoGrava').classList.remove('parou');
+  $$('.papo-grava').forEach(x => x.classList.remove('parou'));
   GR.timer = setInterval(() => {
     const ms = Date.now() - GR.t0;
-    $('#papoGravaT').textContent = vozSeg(Math.min(ms, VOZ_MAX)); $('#papoGravaBarra').style.width = Math.min(100, ms / VOZ_MAX * 100) + '%';
+    $$('.papo-grava-t').forEach(x => { x.textContent = vozSeg(Math.min(ms, VOZ_MAX)); }); $$('.papo-grava-barra i').forEach(x => { x.style.width = Math.min(100, ms / VOZ_MAX * 100) + '%'; });
     if (ms >= VOZ_MAX) vozParar(false);   // no tempo, para e espera você mandar ou cancelar
   }, 100);
-  $('#papoGravaT').textContent = '0:00'; $('#papoGravaBarra').style.width = '0';
+  $$('.papo-grava-t').forEach(x => { x.textContent = '0:00'; }); $$('.papo-grava-barra i').forEach(x => { x.style.width = '0'; });
   track('papo-voz-gravar'); desenharPapo();
 }
 function vozParar(enviar) {
@@ -20384,8 +20469,8 @@ async function vozMandar() {
 function vozEl() {
   if (AUD.el) return AUD.el;
   const a = AUD.el = new Audio(); a.preload = 'auto';
-  a.addEventListener('timeupdate', () => { const f = AUD.n != null && document.querySelector(`#papoLista [data-vozbar="${AUD.n}"]`); if (f && a.duration && isFinite(a.duration)) f.style.width = Math.min(100, a.currentTime / a.duration * 100) + '%'; });
-  const fim = () => { const f = AUD.n != null && document.querySelector(`#papoLista [data-vozbar="${AUD.n}"]`); if (f) f.style.width = '0'; AUD.n = null; vozSessaoNormal(); desenharPapo(); };
+  a.addEventListener('timeupdate', () => { if (AUD.n != null && a.duration && isFinite(a.duration)) $$(`[data-vozbar="${AUD.n}"]`).forEach(f => { f.style.width = Math.min(100, a.currentTime / a.duration * 100) + '%'; }); });
+  const fim = () => { if (AUD.n != null) $$(`[data-vozbar="${AUD.n}"]`).forEach(f => { f.style.width = '0'; }); AUD.n = null; vozSessaoNormal(); desenharPapo(); };
   a.addEventListener('ended', fim);
   a.addEventListener('error', () => { if (!AUD.pedido) { AUD.n = null; vozSessaoNormal(); desenharPapo(); } });
   a.addEventListener('pause', () => { if (!AUD.pedido) desenharPapo(); });
@@ -20434,7 +20519,7 @@ document.addEventListener('visibilitychange', () => { if (document.visibilitySta
 const FALA_PAPO_MS = t => Math.min(7000, 2800 + 55 * [...t].length);
 function papoMostrar(it) {
   if (it.eu || PP.mudo || papoCalado(it)) return;
-  if (CR.aberto) { if (!it.b) campoUlt(it); return; }   // 26/12: escrevendo: aparece em cima do campo
+  if (CR.aberto) return;   // 30/12: escrevendo: a conversa está ao lado da mesa
   if (PP.aberto) return;   // já está na lista
   const txt = papoTexto(it); if (!txt) return;
   PP.nao++; papoBotoes();
@@ -20470,7 +20555,7 @@ function papoNaCadeira(pos, txt) {
 }
 function papoMeu(it) {
   // a sua mensagem escrita aparece também no seu balão, como a dos outros na cadeira deles
-  if (!it.eu || it.txt == null || PP.aberto || screen !== 'game' || mode !== 'on' || sheetKind != null) return;
+  if (!it.eu || it.txt == null || PP.aberto || CR.aberto || screen !== 'game' || mode !== 'on' || sheetKind != null) return;
   const el = $('#minhaFala'); if (!el) return;
   el.textContent = it.txt; el.classList.add('papo'); el.classList.remove('show'); void el.offsetWidth; el.classList.add('show');
   clearTimeout(falaMinhaT); falaMinhaT = setTimeout(() => { el.classList.remove('show'); setTimeout(() => { if (!el.classList.contains('show')) { el.classList.remove('papo'); el.textContent = ''; } }, 450); }, FALA_PAPO_MS(it.txt));
@@ -23902,7 +23987,7 @@ function proceed() {
   if (mode !== 'off') return;
   render();
   const sp = SPEEDS[speed];
-  if (G.phase === 'handEnd') { schedule(showResult, sp.end); return; }
+  if (G.phase === 'handEnd') { schedule(showResult, sp.end + regra1Folga()); return; }
   // 09/12 (regra das carroças): quem tirou 5 carroças escolhe (o robô fica com elas e os 50)
   if (G.phase === 'cinco' && G.cinco) {
     const q = G.cinco.p;
@@ -24104,7 +24189,7 @@ function showResult() {
     if (r.lastPts) detail += `A última pedra ainda marcou ${r.lastPts} na mesa. `;
     if (r.garagemSum != null) {
       const opp = 1 - TEAM(r.p);
-      detail += `Garagem: ${r.garagemSum} pontos na mão de ${seatMe != null && TEAM(seatMe) === opp ? 'vocês' : duo(opp)}`;
+      detail += `Garagem: ${r.garagemSum} ${r.garagemSum === 1 ? 'ponto' : 'pontos'} na mão de ${seatMe != null && TEAM(seatMe) === opp ? 'vocês' : duo(opp)}`;
       detail += r.garagem ? `${r.garagem !== r.garagemSum ? ` (vale ${r.garagem})` : ''}, que vão para ${teamName(TEAM(r.p))}. ` : ', que não chega a 5. ';
     }
     detail += r.matchWinner != null ? 'Na próxima partida, sai quem tiver a carroça de sena.' : `Na próxima mão, ${r.p === seatMe ? 'você sai' : G.names[r.p] + ' sai'} com qualquer carroça.`;
@@ -24248,7 +24333,7 @@ try { if ('ResizeObserver' in window && $('#boardWrap')) new ResizeObserver(en =
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && screen === 'game' && G) requestAnimationFrame(() => { try { renderBoard(); } catch (e) {} }); });
 
 // ---- Começo ----
-const APP_BUILD = '3.64.77-4182d881';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
+const APP_BUILD = '3.64.78-272bf6fa';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') saveGame(); });
 window.addEventListener('pagehide', saveGame);
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
@@ -27048,6 +27133,129 @@ showResult = function () {
     if (sheetKind === 'result' && !$('#sheet .res-emo')) {
       const l = emofTextos(), alvo = $('#sheet .win') || $('#sheet .tally');
       if (l.length && alvo) alvo.insertAdjacentHTML('afterend', l.map(t => `<p class="res-emo">${esc(t)}</p>`).join(''));
+    }
+  } catch (e) {}
+  return r;
+};
+// ===== 30/12 (auditoria do dono, item 7): as regras explicadas dentro da 1ª partida =====
+// Uma linha curta embaixo da mesa, no lugar do texto das jogadas, na primeira vez que cada coisa acontece. Sem janela, sem
+// parar o jogo e sem mudar o tamanho da mesa. Some sozinha, com um toque nela ou quando a pessoa mexe na mão. Cada regra
+// aparece uma vez por aparelho, e só até terminar a 1ª partida (offline ou online).
+const REGRA1 = { on: false, desde: 0, id: '', t: 0, fim: 0 }, REGRA1_KEY = 'dmz-regras-1a', REGRA1_MS = 9000, REGRA1_MIN = 5000;
+$('#scrGame .tablefoot').insertAdjacentHTML('beforeend', '<p class="regra1" id="regra1" role="status" hidden></p>');
+$('#regra1').addEventListener('click', () => regra1Some());
+function primeiraPartida() {
+  try {
+    if (!G || TREINO.on || seatMe == null || ON.assistindo) return false;
+    const n = loadHist().partidas || 0;
+    if (!n) return REGRA1.on = true;
+    return n === 1 && REGRA1.on && G.phase === 'handEnd';   // o fim da última mão ainda é da 1ª partida
+  } catch (e) { return false; }
+}
+function regra1Vistas() { try { const l = JSON.parse(store.get(REGRA1_KEY) || '[]'); return Array.isArray(l) ? l : []; } catch (e) { return []; } }
+const REGRAS_1A = {
+  sena: ev => `<b>Começo:</b> quem tem a carroça de sena, a 6|6, abre a partida.`,
+  ponto: ev => `<b>Ponto:</b> as pontas somaram ${ev.pts}. Se a soma dá 5, 10, 15, 20…, quem jogou marca.`,
+  bucho: () => `<b>Bucho aberto:</b> agora também dá para jogar em cima e embaixo da carroça.`,
+  buchoConta: () => `<b>Bucho:</b> com a primeira pedra, esse lado entra na soma das pontas.`,
+  passe: () => `<b>Passe:</b> quem não tem pedra que encaixe passa e dá 20 para a outra dupla.`,
+  passeParceiro: () => `<b>Passe sem ponto:</b> foi o parceiro que jogou por último, então não vale 20.`,
+  galo: () => `<b>Galo:</b> os três passaram e a vez voltou. Vale 50, no lugar dos passes.`,
+  batida: ev => `<b>Batida:</b> ${ev.p === seatMe ? 'acabaram as suas pedras' : 'acabaram as pedras de ' + esc(G.names[ev.p])}, e a mão acaba.`,
+  carroca: () => `<b>Batida de carroça:</b> a última pedra era carroça. Vale 20.`,
+  garagem: () => `<b>Garagem:</b> quem bateu leva os pontos que sobraram na outra dupla.`,
+  fechado: () => `<b>Jogo fechado:</b> ninguém mais tem pedra que encaixe.`,
+  vez: () => `<b>Sua vez:</b> toque na pedra e depois na ponta marcada, ou arraste até a ponta.`
+};
+// o que aconteceu neste lance que a pessoa ainda não viu explicado: o mais raro primeiro
+function regra1Qual(evs) {
+  const ja = regra1Vistas(), nova = id => !ja.includes(id), ev = t => evs.find(e => e.type === t);
+  const galo = ev('galo'), bat = ev('batida'), gar = ev('garagem'), fec = ev('fechado'), pas = evs.filter(e => e.type === 'pass' && !e.voided), jog = ev('play'), ini = ev('start');
+  if (galo && nova('galo')) return ['galo', galo, 1];
+  if (fec) return nova('fechado') ? ['fechado', fec, 1] : null;
+  if (bat) return bat.carroca && nova('carroca') ? ['carroca', bat, 1] : nova('batida') ? ['batida', bat, 1] : gar && gar.pts && nova('garagem') ? ['garagem', gar, 1] : null;
+  const p1 = pas.find(e => e.pts), p0 = pas.find(e => !e.pts);
+  if (p1 && nova('passe')) return ['passe', p1];
+  if (jog && jog.pts && !jog.pedir && nova('ponto')) return ['ponto', jog];
+  if (jog && (jog.side === 'U' || jog.side === 'D') && nova('buchoConta')) return ['buchoConta', jog];
+  if (jog && buchoOpen(G) && nova('bucho') && !((G.bucho.U || []).length + (G.bucho.D || []).length)) return ['bucho', jog];
+  if (p0 && !p1 && nova('passeParceiro')) return ['passeParceiro', p0];
+  if (ini && ini.mode === 'sena' && nova('sena')) return ['sena', ini];
+  return null;
+}
+function regra1Mostra(id, ev, forte) {
+  const el = $('#regra1'), aberta = !el.hidden && !el.classList.contains('some');
+  if (aberta && !forte && Date.now() - REGRA1.desde < REGRA1_MIN) return false;   // a outra ainda está sendo lida: esta fica para a próxima vez que acontecer
+  el.innerHTML = `<span>${REGRAS_1A[id](ev)}</span>`; el.hidden = false; el.classList.remove('some');
+  REGRA1.desde = Date.now(); REGRA1.id = id;
+  const l = regra1Vistas(); if (!l.includes(id)) { l.push(id); store.set(REGRA1_KEY, JSON.stringify(l)); }
+  clearTimeout(REGRA1.t); REGRA1.t = setTimeout(regra1Some, REGRA1_MS);
+  return true;
+}
+function regra1Some() {
+  const el = $('#regra1'); clearTimeout(REGRA1.t); if (el.hidden) return;
+  el.classList.add('some'); setTimeout(() => { if (el.classList.contains('some')) { el.hidden = true; el.classList.remove('some'); } }, 260);
+}
+function regra1Vez() {
+  try {
+    if (!primeiraPartida() || regra1Vistas().includes('vez') || screen !== 'game' || !myTurnNow() || pedraEscolhida() || drag) return;
+    if (!regra1Mostra('vez')) setTimeout(regra1Vez, Math.max(300, REGRA1_MIN - (Date.now() - REGRA1.desde) + 50));
+  } catch (e) {}
+}
+// no fim da mão, um respiro a mais para dar tempo de ler (só offline e só na mão em que a linha apareceu)
+function regra1Folga() { return Date.now() - REGRA1.fim < 500 ? 1600 : 0; }
+const announceRegra1 = announce;
+announce = function () {
+  const r = announceRegra1.apply(this, arguments);
+  try {
+    if (screen === 'game' && primeiraPartida()) {
+      const q = regra1Qual(G.events || []);
+      if (q && regra1Mostra(q[0], q[1], q[2]) && G.phase === 'handEnd') REGRA1.fim = Date.now();
+    }
+  } catch (e) {}
+  return r;
+};
+const renderRegra1 = render;
+render = function () {
+  const r = renderRegra1.apply(this, arguments);
+  try { if (!$('#regra1').hidden && (((drag || pedraEscolhida()) && Date.now() - REGRA1.desde > 600) || (REGRA1.id === 'vez' && !myTurnNow()))) regra1Some(); } catch (e) {}
+  return r;
+};
+const showRegra1 = show;
+show = function (nome) { try { if (nome !== 'game') { clearTimeout(REGRA1.t); $('#regra1').hidden = true; } } catch (e) {} return showRegra1.apply(this, arguments); };
+// "Como se conta?": a conta daquela mão, linha por linha, só do que valeu ponto nela
+function comoSeConta(r) {
+  const mp = Array.isArray(G.maoPts) && G.maoPts.length === 2 ? G.maoPts : [{}, {}], tem = k => (mp[0][k] || 0) + (mp[1][k] || 0) > 0, l = [], nos = TEAM(base());
+  const deQuem = tm => tm === nos ? 'na mão de vocês' : 'na mão deles', pontos = n => `${n} ${n === 1 ? 'ponto' : 'pontos'}`;
+  if (tem('mesa')) l.push(['Pontas', 'quando a soma das pontas dá 5, 10, 15, 20…, quem jogou marca essa soma. Carroça na ponta conta dobrado.']);
+  if (tem('passe')) l.push(['Passes', 'quem não tem pedra que encaixe passa e dá 20 para a dupla de quem jogou por último. O parceiro de quem jogou pode passar sem dar ponto.']);
+  if (tem('galo')) l.push(['Galo', 'os três passaram e a vez voltou para quem jogou. Vale 50, no lugar dos passes.']);
+  if (tem('semCarroca')) l.push(['Sem carroça na saída', 'quem devia sair não tinha carroça e deu 20 para a outra dupla.']);
+  if (r.kind === 'batida') {
+    if (r.carroca) l.push(['Batida de carroça', 'a última pedra era carroça. Vale 20.']);
+    if (r.garagemSum != null) l.push(['Garagem', `${r.garagemSum === 1 ? 'sobrou' : 'sobraram'} ${pontos(r.garagemSum)} ${deQuem(1 - TEAM(r.p))}. ` + (r.garagem ? `Quem bateu leva ${r.garagem}${r.garagem !== r.garagemSum ? ', porque só vale de 5 em 5' : ''}.` : 'Não chega a 5, então não vale.')]);
+  } else if (r.kind === 'fechado') {
+    const s = r.sums || [0, 0];
+    l.push(['Jogo fechado', `ninguém tinha pedra que encaixasse. Sobraram ${pontos(s[nos])} na mão de vocês e ${s[1 - nos]} na deles. ` + (r.team == null ? 'Deu empate, e ninguém marca.' : `Quem tinha mais dá ${r.pts} para a outra dupla${r.pts !== Math.max(s[0], s[1]) ? ', porque só vale de 5 em 5' : ''}.`)]);
+  }
+  if (r.matchWinner == null) l.push(['Fim da partida', `no fim da mão em que uma dupla chega a ${alvoDe(G)}.`]);
+  return `<ul class="rv-conta" id="rvConta" hidden>${l.map(([a, b]) => `<li><b>${a}:</b> ${b}</li>`).join('')}</ul>`;
+}
+const openSheetRegra1 = openSheet;
+openSheet = function (kind) {
+  const r = openSheetRegra1.apply(this, arguments);
+  try {
+    if (kind === 'result') regra1Some();
+    if (kind === 'result' && primeiraPartida() && G.result) {
+      let tit = $('#sheet .rv-pk');
+      if (!tit) { const d = $('#sheet .res-main > p:last-of-type'); if (d) { d.insertAdjacentHTML('afterend', '<p class="rv-pk">Pontos desta mão</p>'); tit = $('#sheet .rv-pk'); } }   // sem a lista dos pontos (jogo guardado antigo)
+      if (tit) {
+        tit.classList.add('com-conta');
+        tit.insertAdjacentHTML('beforeend', '<button type="button" class="rv-conta-b" aria-expanded="false" aria-controls="rvConta">Como se conta?</button>');
+        tit.insertAdjacentHTML('afterend', comoSeConta(G.result));
+        const b = tit.querySelector('.rv-conta-b'), c = $('#rvConta');
+        b.addEventListener('click', () => { const abre = c.hidden; c.hidden = !abre; b.setAttribute('aria-expanded', String(abre)); if (abre) track('regras-1a-conta'); });
+      }
     }
   } catch (e) {}
   return r;

@@ -1,6 +1,6 @@
 // Dominó Manauara: guarda o jogo no celular para abrir rápido e funcionar sem internet.
 // Ao publicar uma versão nova, troque o número abaixo para os celulares baixarem tudo de novo.
-const CACHE = 'dominomanauara-3.64.77-4182d881';
+const CACHE = 'dominomanauara-3.64.78-272bf6fa';
 const FILES = [
   './',
   './index.html',
