@@ -7269,6 +7269,7 @@ const TURMA = 'a turma do bairro';
 // ---- Versões ----
 // A cada publicação: acrescente a nova versão no topo. O build usa este número e o celular de todo mundo se atualiza sozinho.
 const NOVIDADES = [
+  { v: '3.64.79', data: '30/12/2026', itens: ['Papo ao lado da mesa: mandou a mensagem ou o áudio, a tela fecha e a mesa volta ao tamanho normal.'] },
   { v: '3.64.78', data: '30/12/2026', itens: ['Mesa com os amigos: quando você vai escrever, a conversa inteira aparece ao lado da mesa, com o áudio também.', 'Primeira partida: cada regra é explicada embaixo da mesa quando acontece, e no fim da mão tem o Como se conta.'] },
   { v: '3.64.77', data: '30/12/2026', itens: ['Números da página para empresas atualizados.'] },
   { v: '3.64.76', data: '30/12/2026', itens: ['Mesa nova: Rua Gastronômica, os casarões coloridos da Ferreira Pena, no Centro.'] },
@@ -20236,7 +20237,7 @@ function desenharPapo() {
 // Jogando: se chegar a sua vez com o papo aberto, avisa (são 25 s para jogar)
 // ===== 26/12 (dono: "abrir um campo do chat para o jogador digitar sua mensagem sem precisar ficar sem visão do jogo") =====
 // Na mesa com os amigos, o botão do Papo abre só o campo, colado em cima do teclado. A mesa inteira encolhe para o espaço que sobra e continua
-// jogando à vista, com a conversa inteira ao lado (30/12). Mandou, continua aberto; no X, o teclado fecha e a mesa volta. "Ver a conversa" abre o Papo inteiro.
+// jogando à vista, com a conversa inteira ao lado (30/12). Mandou (ou tocou no X), o teclado fecha e a mesa volta. "Ver a conversa" abre o Papo inteiro.
 // Quem não escreve (menor, papo fechado, sem plano), a sala, a fila e o computador continuam com o Papo de sempre
 const CR = { aberto: false, top: 0, teve: false, tick: null, fecha: null, el: null, vistos: null, hist: '' };
 const campoPode = () => screen === 'game' && mode === 'on' && !ON.assistindo && sheetKind == null && papoEscreve() && !!(window.matchMedia && matchMedia('(pointer: coarse)').matches);
@@ -20252,19 +20253,19 @@ function campoMontar() {
   // 30/12: tocar na conversa ou no enviar não tira o teclado; quem fecha é o X, o "Voltar", o toque na mesa ou o próprio teclado
   $('#campoLado').addEventListener('mousedown', e => e.preventDefault());
   $('#campoForm').addEventListener('mousedown', e => { if (e.target !== tx) e.preventDefault(); });
-  // 30/12 (dono): o áudio, igual ao do Papo. O campo fica focado por baixo: mandou ou cancelou, o teclado segue no lugar
+  // 30/12 (dono): o áudio, igual ao do Papo. O campo fica focado por baixo: cancelou, o teclado segue no lugar; mandou, fecha
   toqueOuClique($('#campoMic'), () => vozGravar());
   let solto = 0;   // a barra some no fim do toque: o clique que vem depois não pode cair no botão que estava por baixo dela
   $('#campoForm').addEventListener('click', e => { if (Date.now() - solto < 600 && !e.target.closest('#campoGrava')) { e.preventDefault(); e.stopPropagation(); } }, true);
   toqueOuClique($('#campoGravaX'), () => { solto = Date.now(); vozCancelar(); tx.focus({ preventScroll: true }); });
-  toqueOuClique($('#campoGravaOk'), () => { solto = Date.now(); vozParar(true); tx.focus({ preventScroll: true }); });
+  toqueOuClique($('#campoGravaOk'), () => { solto = Date.now(); vozParar(true); campoFechar(false, true); });
   $('#campoX').addEventListener('click', () => campoFechar());
   el.addEventListener('pointerdown', e => { if (e.target === el) { e.preventDefault(); campoFechar(); } });   // tocou na mesa: volta para o jogo
   $('#campoVez').addEventListener('click', () => campoFechar());
   $('#campoTudo').addEventListener('click', () => { campoFechar(true); abrirPapo(); });
   tx.addEventListener('input', () => { const n = [...tx.value.trim()].length, c = $('#campoConta'); $('#campoOk').disabled = !n; c.hidden = n < PAPO_MAX - 20; c.textContent = String(PAPO_MAX - n); });
   tx.addEventListener('blur', () => { setTimeout(() => { if (CR.aberto && document.activeElement !== tx && !campoGravando()) campoFechar(); }, 160); });
-  $('#campoForm').addEventListener('submit', e => { e.preventDefault(); const antes = PP.enviouEm; papoEnviar({ txt: tx.value }); if (PP.enviouEm !== antes) { track('papo-campo'); tx.value = ''; $('#campoOk').disabled = true; $('#campoConta').hidden = true; } tx.focus({ preventScroll: true }); });   // 30/12 (dono): mandou, continua aberto
+  $('#campoForm').addEventListener('submit', e => { e.preventDefault(); const antes = PP.enviouEm; papoEnviar({ txt: tx.value }); if (PP.enviouEm !== antes) { track('papo-campo'); tx.value = ''; $('#campoOk').disabled = true; $('#campoConta').hidden = true; campoFechar(); } else tx.focus({ preventScroll: true }); });   // 30/12 (dono): mandou, fecha e a mesa volta; se não foi, continua aberto com o texto
   if (window.visualViewport) ['resize', 'scroll'].forEach(k => visualViewport.addEventListener(k, () => { if (CR.aberto) campoLugar(); }));
   return el;
 }
@@ -20312,9 +20313,9 @@ function campoVoz() {
   }
   $('#campoGrava').hidden = !grava;
 }
-function campoFechar(rapido) {
+function campoFechar(rapido, mandando) {   // mandando: o áudio está indo, não é para cancelar
   if (!CR.aberto) return;
-  if (campoGravando()) { vozCancelar(true); toast('Áudio cancelado.'); }
+  if (!mandando && campoGravando()) { vozCancelar(true); toast('Áudio cancelado.'); }
   CR.aberto = false; clearInterval(CR.tick); const el = CR.el, m = $('#scrGame .table'), g = $('#scrGame');
   try { $('#campoTxt').blur(); } catch (e) {}
   document.body.classList.remove('escrevendo'); el.classList.remove('abre'); m.style.transform = '';
@@ -24333,7 +24334,7 @@ try { if ('ResizeObserver' in window && $('#boardWrap')) new ResizeObserver(en =
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && screen === 'game' && G) requestAnimationFrame(() => { try { renderBoard(); } catch (e) {} }); });
 
 // ---- Começo ----
-const APP_BUILD = '3.64.78-272bf6fa';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
+const APP_BUILD = '3.64.79-29ad14e8';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') saveGame(); });
 window.addEventListener('pagehide', saveGame);
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
