@@ -3678,7 +3678,7 @@ body.calc-quarta #calcCorpo .vivo-mesa.livre{background:linear-gradient(180deg,r
 body.jogo-noite.jogo-quarta{background:#22392c}
 #scrGame .mesa-noite[data-t="qa"]{background:url(quarta/lousa.webp) center top/cover no-repeat;opacity:.9}   /* 16/12: o quadro-negro pintado */
 /* 25/11 (dono): os risquinhos de giz da Quarta (desenho fixo, como no cartão da Calçada) na linha de Nós e Eles, do lado de dentro */
-.qa-serie{display:none;position:absolute;bottom:9px;height:var(--giz-h,32px);pointer-events:none;transition:opacity .35s ease-out}
+.qa-serie{display:none;position:absolute;bottom:9px;height:var(--giz-h,32px);pointer-events:none;transition:opacity .35s ease-out,left .4s ease,top .4s ease}
 body.giz-espera .qa-serie{opacity:0;transition:none}   /* 09/12: ao abrir a mesa, aparecem só com o placar assentado */   /* 02/12 (dono): na linha do placar, no vão até o meio */
 .team.L .qa-serie{right:4px} .team.R .qa-serie{left:4px}
 .qa-serie svg{height:var(--giz-h,32px);width:auto;display:block;overflow:visible}
@@ -4276,6 +4276,7 @@ body.calc-qnf #scrCalcada :is(#calcSub,#calcAbrir,#calcNova,#calcNota,.vivo-vazi
 .ev-card.intervalo .ck{color:#2453c9}.ev-card.intervalo .ct{color:#1d2a44}.ev-card.intervalo .cd{color:#36425c;opacity:1}.ev-card.intervalo .vivo-ponto{--bg-2:#fbf8ef}
 .ev-card .ct-iv{display:inline-block;width:.95em;height:.95em;vertical-align:-.12em;margin-right:.3em}
 body.jogo-noite.jogo-intervalo{background:radial-gradient(90% 26% at 50% 0%,rgba(222,238,255,.2),transparent 72%),linear-gradient(180deg,#1d2a45 0,#162139 45%,#0e1626 100%),#0f1828;background-attachment:fixed}
+#scrGame header.score > .no-lugar.assentou{transition:left .4s ease,top .4s ease}
 #scrGame .mesa-relogio{position:absolute;left:0;top:50%;z-index:0;pointer-events:none;width:40px;aspect-ratio:1;transform:translate(-50%,-50%);visibility:hidden;background:url(intervalo/livros-pedra.webp) center/contain no-repeat;filter:drop-shadow(0 3px 6px rgba(0,0,0,.4))}
 #scrGame .mesa-relogio.no-lugar{visibility:visible}
 body.jogo-noite.jogo-intervalo #scrGame{--bg:#0f1828;--bg-2:#1a2539;--muted:#b3c1da;--line:rgba(170,200,255,.18)}
@@ -7213,6 +7214,7 @@ const TURMA = 'a turma do bairro';
 // ---- Versões ----
 // A cada publicação: acrescente a nova versão no topo. O build usa este número e o celular de todo mundo se atualiza sozinho.
 const NOVIDADES = [
+  { v: '3.64.74', data: '29/12/2026', itens: ['Eventos: o desenho do placar fica no meio e com folga da barra, jogando ou assistindo.'] },
   { v: '3.64.73', data: '29/12/2026', itens: ['Intervalo da Facul: desenho novo no placar, os livros com a pedra.', 'Quarta dos Amigos: a contagem a giz no cartão da Calçada.', 'Novo em Personalizar, na aba Jogada: destacar as pedras que encaixam na sua vez. Vem desligado.'] },
   { v: '3.64.72', data: '29/12/2026', itens: ['Quinta das Duplas com arte nova: as pedras brancas do jogo.', 'Intervalo da Facul e Segunda é de Lei: os desenhos do placar e da Calçada agora são os da arte nova.'] },
   { v: '3.64.71', data: '29/12/2026', itens: ['Mesa Manaus Skyline redesenhada: a cidade à noite, com a Arena da Amazônia acesa.'] },
@@ -17974,7 +17976,7 @@ function gizCabe(forcar) {
   // o lugar dos riscos é decidido uma vez (ao abrir a mesa, com tudo assentado) e fica parado. Só volta a ser calculado se a
   // tela mudar de largura, se as duplas mudarem ou se a fonte terminar de carregar; as jogadas, o relógio e os pontos não mexem nele.
   // 16/12 (dono: "ainda dão uma movimentada no início"): os nomes e os pontos que chegam depois não mexem mais; só a largura
-  const chave = [innerWidth, document.querySelectorAll('#scrGame .qa-serie').length].join('|');
+  const chave = [innerWidth, document.querySelectorAll('#scrGame .qa-serie').length, document.querySelectorAll('#scrGame .tl-duo').length, ...['#sL', '#sR'].map(q => ($(q).textContent.trim().length > 2 ? 3 : 2))].join('|');
   if (!forcar && gizCabe.chave === chave) return;
   gizCabe.chave = chave;
   // 02/12 (dono: "nessa área vazia entre os placares poderia ter os riscos de giz"): os riscos no vão entre o número do placar
@@ -17992,7 +17994,7 @@ function gizCabe(forcar) {
   let esc = M ? 1 : 0;
   for (const o of lados) {
     o.t.classList.remove('giz-sem', 'giz-alto');
-    Object.assign(o.x.style, { left: '', right: '', bottom: '' }); o.x.style.removeProperty('--giz-h');
+    Object.assign(o.x.style, { left: '', right: '', bottom: '', top: '' }); o.x.style.removeProperty('--giz-h');
     const vb = o.sv && o.sv.viewBox && o.sv.viewBox.baseVal, a = texto(o.nm);
     if (!vb || !vb.height || !a || !M) { esc = 0; continue; }
     o.w = GIZ_H * vb.width / vb.height;
@@ -18001,25 +18003,32 @@ function gizCabe(forcar) {
     cv.font = `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`; const w3 = cv.measureText('888').width;
     o.de = o.lado === 'L' ? Math.max(a.right, a.left + w3) : M.right; o.ate = o.lado === 'L' ? M.left : Math.min(a.left, a.right - w3);
     esc = Math.min(esc, (o.ate - o.de - 12) / o.w);   // 6 px de folga de cada lado
+    const w2 = Math.max(a.width, cv.measureText('00').width); o.de2 = o.lado === 'L' ? a.left + w2 : o.de; o.ate2 = o.lado === 'R' ? a.right - w2 : o.ate;   // 29/12: o tamanho reserva 3 algarismos; o lugar é o meio do vão de agora
   }
   if (!M || lados.length < 2 || lados.some(o => !o.w)) gizCabe.chave = null;   // 16/12: o placar ainda sem texto: tenta de novo, não fixa ainda
   if (esc >= GIZ_MIN) {
-    const h = Math.round(GIZ_H * Math.min(1, esc));
+    let h = Math.round(GIZ_H * Math.min(1, esc));
+    // 29/12: no meio da altura, a 8 px da barra; assistindo, se encostarem num nome, os dois lados descem para baixo dos nomes, iguais
+    const ys = lados.map(o => alturaDoEnfeite(o.lado)), bate = lados.some((o, k) => { const y = ys[k], c = (o.de2 + o.ate2) / 2, m = o.w * h / GIZ_H / 2; return y && y.nome && (o.lado === 'L' ? c - m < y.nome.right + 6 : c + m > y.nome.left - 6); });
+    if (ys.every(Boolean)) h = Math.min(h, ...ys.map(y => Math.floor(y.b - (bate ? y.nome.bottom : y.a))));
+    if (h < GIZ_H * GIZ_MIN) { lados.forEach(o => o.t.classList.add('giz-sem')); return; }
     for (const o of lados) {
       const w = o.w * h / GIZ_H, tb = o.t.getBoundingClientRect();
       o.x.style.setProperty('--giz-h', h + 'px');
       // 09/12 (dono: "quando abro a mesa esses riscos de giz estão se mexendo"): diferença pequena de uma conta para a outra não mexe o desenho
-      const novo = Math.round((o.de + o.ate) / 2 - w / 2 - tb.left), velho = +o.x.dataset.l;
+      const novo = Math.round((o.de2 + o.ate2) / 2 - w / 2 - tb.left), velho = +o.x.dataset.l;
       const l = o.x.dataset.h === String(h) && Number.isFinite(velho) && Math.abs(novo - velho) < 4 ? velho : novo;
       o.x.dataset.l = l; o.x.dataset.h = String(h);
-      Object.assign(o.x.style, { left: l + 'px', right: 'auto', bottom: Math.round(9 + (GIZ_H - h) / 2) + 'px' });
+      const y = ys[lados.indexOf(o)];
+      Object.assign(o.x.style, y ? { left: l + 'px', right: 'auto', bottom: 'auto', top: Math.round(((bate ? y.nome.bottom : y.a) + y.b - h) / 2 - tb.top) + 'px' } : { left: l + 'px', right: 'auto', bottom: Math.round(9 + (GIZ_H - h) / 2) + 'px' });
     }
     return;
   }
   for (const o of lados) {
     o.t.classList.add('giz-alto');
     const c = texto(o.lb), d = o.x.getBoundingClientRect();
-    o.t.classList.toggle('giz-sem', !!c && !!d.width && c.left < d.right + 6 && d.left < c.right + 6);
+    const nq = texto(o.nm);   // 29/12: nem em cima do número (celular estreito, com 3 algarismos)
+    o.t.classList.toggle('giz-sem', !!d.width && ((!!c && c.left < d.right + 6 && d.left < c.right + 6) || (!!nq && nq.left < d.right + 2 && d.left < nq.right + 2 && nq.top + 6 < d.bottom)));
   }
 }
 const GIZ_H = 32, GIZ_MIN = 0.6;
@@ -24192,7 +24201,7 @@ try { if ('ResizeObserver' in window && $('#boardWrap')) new ResizeObserver(en =
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && screen === 'game' && G) requestAnimationFrame(() => { try { renderBoard(); } catch (e) {} }); });
 
 // ---- Começo ----
-const APP_BUILD = '3.64.73-f5a915da';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
+const APP_BUILD = '3.64.74-a3f5250d';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') saveGame(); });
 window.addEventListener('pagehide', saveGame);
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
@@ -25630,6 +25639,14 @@ function enfeiteNoPlacar(h) {
   if (velho && (!v || (v.dataset.t || '') !== h.dataset.enf)) { velho.remove(); return null; }
   return velho;
 }
+// 29/12: a faixa de altura livre para o desenho: do alto dos nomes (ou de "Nós" e "Eles") até 8 px antes da barra
+function alturaDoEnfeite(lado) {
+  const tm = document.querySelector('#scrGame .team.' + lado), br = tm && tm.querySelector('.bar'), lb = tm && tm.querySelector('.tlabel'), nu = tm && tm.querySelector('.tnum'); if (!br || !lb || !nu) return null;
+  const B = br.getBoundingClientRect(), caixas = [...(lb.querySelector('.tl-n') ? lb.querySelectorAll('.tl-n') : [lb])].map(el => { const r = document.createRange(); r.selectNodeContents(el); const a = r.getBoundingClientRect(), b = el.getBoundingClientRect(); return a.width ? { left: Math.max(a.left, b.left), right: Math.min(a.right, b.right), top: a.top, bottom: a.bottom } : null; }).filter(Boolean);
+  if (!B.width || !caixas.length) return null;
+  const nome = caixas.reduce((a, b) => ({ left: Math.min(a.left, b.left), right: Math.max(a.right, b.right), top: Math.min(a.top, b.top), bottom: Math.max(a.bottom, b.bottom) }));
+  return { a: Math.min(nome.top, nu.getBoundingClientRect().top), b: B.top - 8, nome: lb.classList.contains('tl-duo') ? nome : null };
+}
 function relogioLugar() {
   const g = $('#scrGame'), h = $('#scrGame header.score'); if (!g || !h || screen !== 'game') return;
   const n = enfeiteNoPlacar(h); if (!n) return;
@@ -25639,14 +25656,24 @@ function relogioLugar() {
   const duo = $('#tL').classList.contains('tl-duo') || $('#tR').classList.contains('tl-duo');   // 22/12: assistindo, os nomes das duplas ficam em cima do número
   const L = caixa(duo ? [$('#sL')] : [$('#tL'), $('#sL')]), M0 = caixa([$('#ptLbl'), $('#srLbl'), mb]), M = M0 && mr ? { left: Math.min(M0.left, mr.left), right: Math.max(M0.right, mr.right) } : M0, Rr = caixa(duo ? [$('#sR')] : [$('#tR'), $('#sR')]), H = h.getBoundingClientRect();
   if (!L || !M || !Rr) { n.classList.remove('no-lugar'); return; }
-  const n3 = el => { const b = texto(el); if (!b) return null; const c = getComputedStyle(el), x = (enfeiteNoPlacar.cx = enfeiteNoPlacar.cx || document.createElement('canvas').getContext('2d')); x.font = `${c.fontWeight} ${c.fontSize} ${c.fontFamily}`; return { b, w: x.measureText(alvoDe(G) <= 100 ? '00' : '200').width }; }, e3 = n3($('#sL')), d3 = n3($('#sR'));
+  const n3 = el => { const b = texto(el); if (!b) return null; const c = getComputedStyle(el), x = (enfeiteNoPlacar.cx = enfeiteNoPlacar.cx || document.createElement('canvas').getContext('2d')); x.font = `${c.fontWeight} ${c.fontSize} ${c.fontFamily}`; return { b, w: x.measureText(alvoDe(G) <= 100 ? '00' : '200').width, w2: x.measureText('00').width }; }, e3 = n3($('#sL')), d3 = n3($('#sR'));
   if (e3) L.right = Math.max(L.right, e3.b.left + e3.w); if (d3) Rr.left = Math.min(Rr.left, d3.b.right - d3.w);
   const [e, d] = [{ a: L.right, b: M.left }, { a: M.right, b: Rr.left }].map(x => ({ ...x, w: x.b - x.a })), min = n.classList.contains('no-lugar') ? 20 : 26, v = e.w - 12 >= min ? e : d;   // o lado de sempre; no fim da partida, só encolhe
-  const N = duo ? $('#sL').getBoundingClientRect() : null;
-  const w = Math.floor(Math.min(N ? 38 : n.classList.contains('mesa-relogio') ? 50 : 42, v.w - 12, (N ? N.height + 4 : H.bottom - H.top - 6)));
+  const lado = v === e ? 'L' : 'R', y = alturaDoEnfeite(lado), cap = n.classList.contains('mesa-relogio') ? 50 : 42;
+  if (!y) { n.classList.remove('no-lugar'); return; }
+  // o tamanho reserva os algarismos do placar cheio (não muda com os pontos); o lugar é o meio do vão com os algarismos de agora: só anda, devagar, quando um lado passa de 100
+  const nu = lado === 'L' ? e3 : d3, real = nu ? Math.max(nu.w2, nu.b.width) : 0, a0 = lado === 'L' ? Math.max(nu ? nu.b.left + real : v.a, duo ? 0 : (texto($('#tL')) || {}).right || 0) : v.a, b0 = lado === 'R' ? Math.min(nu ? nu.b.right - real : v.b, duo ? 1e6 : (texto($('#tR')) || {}).left || 1e6) : v.b;
+  let w = Math.floor(Math.min(cap, v.w - 12, y.b - y.a)), x = (a0 + b0) / 2, c = (y.a + y.b) / 2;
+  if (y.nome) {   // assistindo: os nomes das duplas em cima do número. Ao lado deles, no meio do vão daquela altura, se couber; senão, embaixo, entre os nomes e a barra
+    w = Math.floor(Math.min(cap, y.b - y.a));
+    const ao = [$('#ptLbl'), $('#srLbl')].map(texto).filter(q => q && q.top < c + w / 2 && q.bottom > c - w / 2), ml = ao.length ? Math.min(...ao.map(q => q.left)) : M.left, mr2 = ao.length ? Math.max(...ao.map(q => q.right)) : M.right;
+    const de = lado === 'L' ? Math.max(v.a, y.nome.right) + 8 : mr2 + 8, ate = lado === 'L' ? ml - 8 : Math.min(v.b, y.nome.left) - 8;
+    if (ate - de >= 34) { w = Math.floor(Math.min(w, ate - de)); x = (de + ate) / 2; }
+    else { w = Math.floor(Math.min(cap, v.w - 12, y.b - y.nome.bottom)); c = (y.nome.bottom + y.b) / 2; }
+  }
   if (w < min) { n.classList.remove('no-lugar'); return; }
-  Object.assign(n.style, { width: w + 'px', left: Math.round((v.a + v.b) / 2 - H.left) + 'px', top: N ? Math.round((N.top + N.bottom) / 2 - H.top) + 'px' : '' });
-  n.classList.add('no-lugar');
+  Object.assign(n.style, { width: w + 'px', left: Math.round(x - H.left) + 'px', top: Math.round(c - H.top) + 'px' });
+  n.classList.add('no-lugar'); if (!n.classList.contains('assentou')) requestAnimationFrame(() => requestAnimationFrame(() => n.classList.add('assentou')));
 }
 addEventListener('resize', () => { try { relogioLugar(); } catch (e) {} });
 try { const o = new ResizeObserver(() => requestAnimationFrame(() => { try { relogioLugar(); } catch (e) {} })); ['#ptLbl', '#tL', '#tR'].forEach(q => o.observe($(q))); o.observe($('#scrGame header.score')); } catch (e) {}
