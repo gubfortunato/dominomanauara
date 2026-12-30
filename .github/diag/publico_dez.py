@@ -17,10 +17,9 @@ P = M % 'pago_em'
 FORA = "aparelho NOT LIKE 'teste-%' AND aparelho NOT IN (SELECT aparelho FROM dono_aparelhos)"
 def z(t,sql): add(t, q(sql)); time.sleep(4)
 
-V="MAX(COALESCE((SELECT j.ultimo FROM jogadores j WHERE j.aparelho = m.aparelho), 0), COALESCE((SELECT p.visto_em FROM presenca p WHERE p.aparelho = m.aparelho), 0))"
-A=int(time.time()*1000)
-z('turmas total e com gente', "SELECT (SELECT COUNT(*) FROM turmas) t, (SELECT COUNT(DISTINCT turma) FROM turma_membros) com_gente, (SELECT COUNT(*) FROM turma_membros) membros")
-z('por tamanho (ativos 14 dias)', f"SELECT membros, at14, at7, COUNT(*) n FROM (SELECT turma, COUNT(*) membros, SUM({V} > {A-14*86400000}) at14, SUM({V} > {A-7*86400000}) at7 FROM turma_membros m GROUP BY turma) GROUP BY 1,2,3 ORDER BY at14 DESC, membros DESC LIMIT 80")
-z('membros socios', f"SELECT COUNT(*) n FROM turma_membros m JOIN planos p ON p.aparelho = m.aparelho WHERE p.ate > {A}")
-z('partidas_dia', "SELECT dia, COUNT(*) aparelhos, SUM(n) partidas FROM partidas_dia WHERE dia >= '2026-12-24' GROUP BY dia ORDER BY dia")
+z('mensagens desde 29/12', "SELECT datetime(criado_em/1000-14400,'unixepoch') d, tipo, versao, substr(texto,1,400) t FROM mensagens WHERE criado_em > 1798516800000 ORDER BY criado_em DESC LIMIT 40")
+z('suporte desde 29/12', "SELECT datetime(em/1000-14400,'unixepoch') d, de, substr(texto,1,300) t FROM suporte WHERE em > 1798516800000 AND de != 'dono' ORDER BY em DESC LIMIT 30")
+z('nps desde 29/12', "SELECT datetime(criado/1000-14400,'unixepoch') d, nota, versao, substr(q,1,500) t FROM nps WHERE criado > 1798516800000 ORDER BY criado DESC LIMIT 40")
+z('falam do papo (sempre)', "SELECT date(criado_em/1000-14400,'unixepoch') d, tipo, substr(texto,1,240) t FROM mensagens WHERE lower(texto) LIKE '%papo%' OR lower(texto) LIKE '%chat%' OR lower(texto) LIKE '%conversa%' ORDER BY criado_em DESC LIMIT 15")
+z('denuncias do papo desde 29/12', "SELECT COUNT(*) n FROM papo_denuncias WHERE em > 1798516800000")
 open(OUT, 'a', encoding='utf-8').write('\n'.join(L) + '\n')
