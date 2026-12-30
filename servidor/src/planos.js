@@ -29,7 +29,7 @@ export const LIMITE = { mesas: 1, get partidas() { return 2; }, partidasSocio: 3
 export function intervaloHora(t) { const d = new Date((t || Date.now()) - 4 * 3600000), h = d.getUTCHours(); return d.getUTCDay() === 2 && h >= 20 && h < 23; }
 export const noIntervalo = env => (env && env.INTERVALO_TESTE === '1') || intervaloHora(Number(env && env.COPA_AGORA) || Date.now());
 // 21/12 (dono): na Quinta das Duplas (quinta, das 20h às 23h), o mesmo: até 100 e 5 partidas à parte para quem não é sócio
-export function quintaHora(t) { const d = new Date((t || Date.now()) - 4 * 3600000), h = d.getUTCHours(); return d.getUTCDay() === 4 && h >= 20 && h < 23; }
+export function quintaHora(t) { const d = new Date((t || Date.now()) - 4 * 3600000), h = d.getUTCHours(); return d.getUTCDay() === 4 && h >= 20 && h < 23 && !/^2026-12-(24|31)$/.test(d.toISOString().slice(0, 10)); }   // 30/12: sem Quinta em 24 e 31/12/2026 (igual ao quinta.js)
 export const naQuinta = env => (env && env.QUINTA_TESTE === '1') || quintaHora(Number(env && env.COPA_AGORA) || Date.now());
 export const tipoRapida = env => noIntervalo(env) || naQuinta(env) ? 'intervalo' : 'publicas';   // o contador da mesa rápida agora
 export const limiteRapida = env => noIntervalo(env) || naQuinta(env) ? LIMITE.intervalo : LIMITE.publicas;
