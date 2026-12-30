@@ -1,6 +1,6 @@
 // Dominó Manauara: guarda o jogo no celular para abrir rápido e funcionar sem internet.
 // Ao publicar uma versão nova, troque o número abaixo para os celulares baixarem tudo de novo.
-const CACHE = 'dominomanauara-3.64.74-a3f5250d';
+const CACHE = 'dominomanauara-3.64.75-7dfc56fc';
 const FILES = [
   './',
   './index.html',
@@ -141,7 +141,7 @@ const ARTE_FILES = [
   './arte/av-chapeu-f49959c4.webp',
   './arte/av-brincoE-4bd2fbc2.webp',
   './arte/av-brincoD-989ac181.webp',
-  './arte/derrota-614ed68461.webp',
+  './arte/derrota-pedras.webp',
   './arte/pedras-botao-7a88ef7e29.webp',
   './arte/m-sumauma-23501c7a3f.webp',
   './arte/m-manaos-3f5ccec95c.webp',
@@ -352,7 +352,7 @@ self.addEventListener('push', e => {
   // 3.41: no Android, uma notificação com a mesma etiqueta trocava a anterior sem tocar nem vibrar (parecia que não chegou):
   // agora cada uma toca de novo (renotify), vibra e usa o ícone branco da barra de status. E fica guardada no celular para a
   // área de notificações do app (caixa), com o número para não repetir a mesma mensagem.
-  const titulo = d.titulo || 'Dominó Manauara', texto = d.texto || 'A mesa tá montada. Bora uma partida?';
+  const titulo = d.titulo || 'Dominó Manauara', texto = d.texto || 'A mesa tá montada e a turma tá te esperando.';
   const guardar = caches.open('dmz-caixa').then(c => c.put('./__caixa/' + (d.id || Date.now()), new Response(JSON.stringify({ id: d.id || null, titulo, texto, url: d.url || './', em: Date.now() }), { headers: { 'content-type': 'application/json' } }))).catch(() => {});
   e.waitUntil(Promise.all([guardar, self.registration.showNotification(titulo, {
     body: texto,

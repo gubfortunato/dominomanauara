@@ -369,13 +369,13 @@ async function listarMensagens(req, env, origin, url) {
 
 // ---- Lembretes para jogar (Web Push) ----
 const LEMBRETES = [
-  { titulo: 'A mesa tá montada', texto: 'A turma do bairro tá te esperando. Bora uma partida?' },
-  { titulo: 'Tá de bubuia?', texto: 'Então bora uma partidinha de dominó. A turma tá esperando.' },
+  { titulo: 'A mesa tá montada', texto: 'A turma do bairro tá te esperando para uma partida.' },
+  { titulo: 'Tá de bubuia?', texto: 'Então vem pra uma partidinha de dominó. A turma tá esperando.' },
   { titulo: 'Tá brocado?', texto: 'Pega um X‑caboquinho e vem pra mesa. A turma tá esperando.' },
   { titulo: 'A turma mandou avisar', texto: 'Disseram que hoje ninguém ganha deles. Vai deixar?' },
-  { titulo: 'Bora bater uma?', texto: 'Uma partidinha de dominó antes da janta.' },
+  { titulo: 'Dominó antes da janta?', texto: 'Uma partidinha rápida, do jeito da calçada.' },
   { titulo: 'Cadê você?', texto: 'A turma já embaralhou as pedras. Só falta você na mesa.' },
-  { titulo: 'Hoje tem galo?', texto: 'Faz tempo que você não aplica um galo. Bora tentar?' },
+  { titulo: 'Hoje tem galo?', texto: 'Faz tempo que você não aplica um galo. A mesa tá esperando.' },
   { titulo: 'Partida rápida', texto: 'Cinco minutinhos de dominó para relaxar. A mesa é sua.' },
   { titulo: 'A turma tá folgada', texto: 'Dizem que você correu da mesa. Mostra pra eles.' }
 ];
@@ -473,7 +473,7 @@ function msgSumido(env, agora) {
   const semEvento = desafio ? 'Hoje às 21h tem a Hora do Desafio das Turmas.' : 'A turma do bairro tá te esperando.';
   const ev = ['Domingo é dia de dominó na calçada.', 'Hoje é Segunda é de Lei, das 20h às 23h.', 'Hoje tem Intervalo da Facul, das 20h às 23h.', 'Hoje é Quarta dos Amigos, das 20h às 23h.',
     semEvento, 'Hoje tem Sexta da Calçada, das 20h às 23h.', sab][dow];
-  return { titulo: 'Sentimos sua falta na calçada!', texto: `${ev} Bora uma partida?`, url: '/' };
+  return { titulo: 'Sentimos sua falta na calçada!', texto: `${ev} A sua cadeira tá esperando.`, url: '/' };
 }
 const MSG_ABANDONOU = { titulo: 'A calçada tá com saudade', texto: 'Faz um mês que a turma não te vê por aqui. Tem mesa nova, torneio no sábado e muita partida rolando. Sua cadeira tá guardada.', url: '/' };
 // 24/11 (dono: "Atualize os termos de privacidade"): o que ainda não tinha prazo passa a ter o prazo escrito na Privacidade.
@@ -550,9 +550,9 @@ export const EVENTO_POR_RODADA = { manha: 45, tarde: 15 };   // à tarde: + plan
 const MANAUS_MS = 4 * 3600000;
 const diaManaus = t => new Date(t - MANAUS_MS).toISOString().slice(0, 10);
 const diaMesDe = t => { const d = new Date(t - MANAUS_MS); return String(d.getUTCDate()).padStart(2, '0') + '/' + String(d.getUTCMonth() + 1).padStart(2, '0'); };
-export const AVISO_REI = { titulo: 'Você é o Rei da Calçada!', texto: 'Você foi o 1º da semana. A coroa fica no seu avatar na mesa online até domingo. Bora defender?', url: '/?abrir=campeoes' };
+export const AVISO_REI = { titulo: 'Você é o Rei da Calçada!', texto: 'Você foi o 1º da semana. A coroa fica no seu avatar na mesa online até domingo. Defenda a coroa na mesa.', url: '/?abrir=campeoes' };
 // 16/12 (dono: "É rainha da calçada"): quem marcou Feminino no perfil recebe o aviso no feminino, e o aviso para os outros também
-export const AVISO_RAINHA = { titulo: 'Você é a Rainha da Calçada!', texto: 'Você foi a 1ª da semana. A coroa fica no seu avatar na mesa online até domingo. Bora defender?', url: '/?abrir=campeoes' };
+export const AVISO_RAINHA = { titulo: 'Você é a Rainha da Calçada!', texto: 'Você foi a 1ª da semana. A coroa fica no seu avatar na mesa online até domingo. Defenda a coroa na mesa.', url: '/?abrir=campeoes' };
 async function ehFem(env, ap) { try { const r = await env.DB.prepare('SELECT sx FROM perfil_sexo WHERE aparelho = ?').bind(ap).first(); return !!r && r.sx === 'f'; } catch (e) { return false; } }
 export async function eventoDoDia(env, agora) {
   const hoje = diaManaus(agora);

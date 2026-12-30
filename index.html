@@ -1183,12 +1183,15 @@ body{touch-action:manipulation}
 .festa #festaRev,.festa.deles #festaRev{width:100%;background:var(--nos);color:var(--nos-ink);border:0;box-shadow:0 10px 24px -12px rgba(0,0,0,.7)}
 .festa #festaOk.secondary{width:100%;max-width:340px;margin-top:2px;padding:13px;font-size:16px;background:transparent;color:#e6edf2;border:1.5px solid rgba(201,211,218,.45);box-shadow:none}
 /* 24/12 (jogador: "não aparece mais a opção de continuar na partida"): o botão que continua fica sempre à vista */
-.festa{overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none}.festa::-webkit-scrollbar{display:none}
+.festa{padding:max(24px,calc(env(safe-area-inset-top,0px) + 14px)) 16px max(24px,calc(env(safe-area-inset-bottom,0px) + 12px));overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none}.festa::-webkit-scrollbar{display:none}
+.festa-fim{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%;max-width:340px}
+.festa .festa-fim #festaOk.secondary,.festa #festaSair{width:100%;max-width:none;margin-top:2px;min-height:50px;padding:10px 6px;font-size:16px;font-weight:700;line-height:1.2;background:transparent;color:#e6edf2;border:1.5px solid rgba(201,211,218,.45);border-radius:14px;box-shadow:none}
+.festa #festaSair.so{max-width:340px;margin-top:8px}
 .festa-card>.nao-cabe{display:none!important}
 .festa.baixa .festa-trofeu{font-size:64px}.festa.baixa .festa-derrota{width:150px}.festa.baixa .festa-t{font-size:clamp(28px,8.6vw,38px)}.festa.baixa .festa-p{margin:4px 0 2px}.festa.baixa .primary{margin-top:8px;padding:14px}
 .res-fixo{position:sticky;bottom:calc(-20px - env(safe-area-inset-bottom,0px));z-index:3;margin:16px -20px calc(-20px - env(safe-area-inset-bottom,0px));padding:11px 20px calc(13px + env(safe-area-inset-bottom,0px));background:var(--bg-2);box-shadow:0 -1px 0 var(--line),0 -14px 22px -14px var(--shadow)}
 .res-fixo .primary{margin-top:0}.res-fixo .nota-todos{margin:8px 0 0;font-size:14.5px;line-height:1.35}
-.festa-rev-nota{margin:0;max-width:340px;font-size:14.5px;line-height:1.4;color:#c9d3da}
+.festa-rev-nota{margin:0;max-width:410px;text-wrap:balance;font-size:14.5px;line-height:1.4;color:#c9d3da}
 .festa-rev-nota b{color:#fff}
 @media (prefers-reduced-motion:reduce){.festa-trofeu,.festa-card{animation:none}}
 /* 22/12 (dono: "como o jogador novo vai saber que tem partidas on-line?"): o convite no fim da partida offline */
@@ -1402,6 +1405,8 @@ a.primary.igp-ir{display:flex;align-items:center;justify-content:center;width:10
 .menu-row #quitBtn{background:#a8382c;border-color:#a8382c;color:#fff}
 .menu-row #homeBtn:active,.menu-row #resetBtn:active,.menu-row #quitBtn:active{filter:brightness(.9)}
 /* Início: cada cartão com a sua cor, para não confundir (o jogo offline fica na madeira de sempre) */
+.rk-barra{display:inline-block;height:12px;border-radius:999px;background:currentColor;opacity:.4}
+#goResume.card .cd{color:#e9dcc3}   /* 29/12: contraste acima de 5 para 1 sobre o verde (era 3,5) */
 #goResume.card{--wood-1:#2f6a45;--wood-2:#12301e;--wood-edge:#5f9a6a}
 #goRapida.card{--wood-1:#2a5592;--wood-2:#0f2140;--wood-edge:#5a86c4}
 /* 08/12 (dono): a dupla na mesa rápida, um cartão igual aos outros, logo abaixo da Mesa rápida (verde-azulado, a cor do botão da dupla na sala) */
@@ -3019,7 +3024,7 @@ html[data-mesa="palacio"] .table.wood{--wood-1:#14306e;--wood-2:#0b1c44;--wood-e
 .rd-fim-l{display:flex;justify-content:center;gap:8px}
 .rd-fim-c{flex:1 1 0;max-width:134px;min-width:0;display:grid;justify-items:center;align-content:start;gap:4px;padding:10px 6px;border-radius:16px;border:1.5px solid var(--line);background:color-mix(in srgb,var(--bg-2) 82%,transparent)}
 .rd-fim-c .rd-f>:is(img,.rk-ini){width:46px;height:46px}.rd-fim-c .rd-f{width:46px;height:46px}
-.rd-fim-c b{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:15.5px;line-height:1.2}.rd-fim-c small{font-size:12.5px;line-height:1.25;text-align:center;color:var(--muted);min-height:2.5em}
+.rd-fim-c b{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:15.5px;line-height:1.2}.rd-fim-c small{font-size:12.5px;line-height:1.25;text-align:center;color:var(--muted)}.rd-fim-c small:not(:last-child){min-height:2.5em}
 .rd-fim-c .rd-b{min-height:38px;width:100%;padding:0 4px;font-size:14px}
 .sala-rede{margin:0 0 12px;padding:12px 14px;border-radius:14px;background:linear-gradient(135deg,#5a2d10,#24120a);color:#fbecd6;font-size:15px;line-height:1.4;text-align:center}.sala-rede b{color:#f3c063}
 @media (max-width:400px){.rd-l li.dois{grid-template-columns:minmax(0,1fr)}.rd-l li.dois .rd-par .rd-b{flex:1}}
@@ -3031,6 +3036,7 @@ html[data-mesa="palacio"] .table.wood{--wood-1:#14306e;--wood-2:#0b1c44;--wood-e
 .rd-porta-m{display:flex}.rd-porta-m img{width:44px;height:44px;border-radius:50%}.rd-porta-m img+img{margin-left:-20px}.rd-porta-m i{font-style:normal;font-size:26px;color:#c98a2b}
 .rk-ol li[data-cartao]{cursor:pointer}
 .rd-fim[hidden]{display:none}
+.rd-fim-l.um .rd-fim-c{flex:0 1 340px;max-width:340px;grid-template-columns:46px minmax(0,1fr) auto;column-gap:12px;row-gap:0;justify-items:start;padding:8px 10px}.rd-fim-l.um .rd-f{grid-row:1 / 3;align-self:center}.rd-fim-l.um b{align-self:end}.rd-fim-l.um small{grid-column:2;align-self:start;text-align:left;min-height:0!important}.rd-fim-l.um .rd-b{grid-row:1 / 3;grid-column:3;align-self:center;width:auto;min-width:104px;padding:0 14px}
 .hf-cta{width:100%;margin-top:10px}
 .hf-abas{margin:2px 0 4px;background:var(--bg)}
 .hf-abas button{font-size:14.5px;padding:6px 10px}
@@ -5455,7 +5461,7 @@ html.mesa-off:not(.treino) #scrGame .table .seat:not(.nos)::before{content:'Turm
       <div class="brand-linha"><h1 class="brand"><button type="button" class="brandlink" id="brandHome" aria-label="Dominó Manauara: ir para a tela inicial">Dominó <em>Manauara</em></button></h1><span class="brand-pedra" id="brandPedra" aria-hidden="true"></span></div>
       <button type="button" class="mechip" id="meChip" aria-label="Editar perfil: nome e foto"><span class="face" id="meChipFace"></span><span class="edit" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16v4Z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/></svg></span></button>
     </div>
-    <p class="lead">Fala, <b id="homeName"></b>. Bora pra mesa?</p>
+    <p class="lead">Fala, <b id="homeName"></b>. Vamos pra mesa?</p>
     <button type="button" class="ap-banner" id="apBanner" hidden><span class="bn-luz" aria-hidden="true"><i></i></span><span class="bn-anel" aria-hidden="true"><i></i></span><span class="bn-avs" id="apBannerAvs" aria-hidden="true"></span><span class="ap-banner-tx"><b id="apBannerT">Seja Sócio da Calçada</b><small id="apBannerS"></small></span><span class="bn-cta" id="apBannerCta" aria-hidden="true">Ser sócio</span></button>
     <!-- Banner do patrocinador: primeira coisa da tela inicial -->
     <button type="button" class="rulescard" id="howBtn">
@@ -5552,7 +5558,7 @@ html.mesa-off:not(.treino) #scrGame .table .seat:not(.nos)::before{content:'Turm
     <header class="aba-cab">
       <p class="kicker">Mesas online</p>
       <h2 class="aba-tit">Ranking</h2>
-      <p class="aba-sub">Quem mais ganha nas mesas online. Quem conta é o servidor: só valem partidas jogadas do começo ao fim.</p>
+      <p class="aba-sub">Quem mais ganha nas mesas online, em partidas jogadas do começo ao fim.</p>
     </header>
     <button type="button" class="camp-gal" id="rnkCampeoes" hidden aria-label="Galeria dos Campeões: ver o Hall da Fama"></button>
     <button type="button" class="cpa-faixa" id="cpaRnk" hidden></button>
@@ -6703,7 +6709,7 @@ function layoutBorda(T, B, jeito) {
   const ladoVazio = (b, d) => {
     if (!MESA_OP.vazio) return false;
     const oc = { N: 0, S: 0, E: 0, W: 0 }; let outra = 0;   // oposto: a outra ponta da fileira já virou para cima (-) ou para baixo (+)
-    if (d === 'E' || d === 'W') { oc.N = nU; oc.S = nD; for (const q of rects) if (q.arm !== b.arm && (q.arm === 'R' || q.arm === 'L')) { const cy = (q.r[2] + q.r[3]) / 2; if (cy < -1) oc.N += .6; else if (cy > 1) oc.S += .6; if (MESA_OP.oposto && Math.abs(cy) > 1) outra += cy < 0 ? -1 : 1; } if (outra) return (outra < 0 ? 'N' : 'S') === GIRA[d]; }
+    if (d === 'E' || d === 'W') { oc.N = nU; oc.S = nD; for (const q of rects) if (q.arm !== b.arm && (q.arm === 'R' || q.arm === 'L')) { const cy = (q.r[2] + q.r[3]) / 2; if (cy < -1) oc.N += .6; else if (cy > 1) oc.S += .6; if (MESA_OP.oposto && Math.abs(cy) > .4) outra += cy < 0 ? -1 : 1; } if (outra) return (outra < 0 ? 'N' : 'S') === GIRA[d]; }
     else for (const q of rects) if (q.arm !== b.arm && q.arm !== 'C') { const cx = (q.r[0] + q.r[1]) / 2, cy = (q.r[2] + q.r[3]) / 2; if (d === 'S' ? cy < 1 : cy > -1) continue; if (cx < -1) oc.W++; else if (cx > 1) oc.E++; }
     return oc[VOLTA[d]] + MESA_OP.vazioMin <= oc[GIRA[d]];
   };
@@ -6774,7 +6780,7 @@ function arrumarPonta(T, B, memo, serve) {
 }
 // 21/12: arruma a mão na mesa em pé e devolve { k, B, l }: o afastamento, as bordas e o lugar de cada pedra. L e A: largura e
 // altura da mesa em unidades; memo: como a mesa estava; K: o afastamento de agora; zonas(B): as pontas para soltar cabem?
-const MESA_OP = { desliza: true, guarda: true, busca: 120, buscaAnda: true, ms: 40, maxDx: 2, maxDy: 2, vazio: true, vazioMin: 1, espelha: true, beira: true, rente: true, segue: 1, oposto: 1, reto: .04, semMexer: .08, entra: 45 };
+const MESA_OP = { desliza: true, guarda: true, busca: 120, buscaAnda: true, ms: 40, maxDx: 2, maxDy: 2, vazio: true, vazioMin: 1, espelha: true, beira: true, rente: true, segue: 1, oposto: 1, reto: .04, semMexer: .08, entra: 45, pontas: 4 };
 function arrumarMesa(T, L, A, memo, K, zonas) {
   for (let k = K; k <= 2.7; k *= MESA_PASSO) {
     const wu = L * k, hu = A * k, borda = (dx, dy) => ({ xb: wu / 2, dx, yt: hu / 2 - dy, yb: hu / 2 + dy });
@@ -6806,7 +6812,7 @@ function arrumarMesa(T, L, A, memo, K, zonas) {
     // começar um pouco mais para cima ou para baixo
     if (MESA_OP.entra && T.chain.length > 3 && !['R', 'L', 'U', 'D'].some(a => memo && memo.slots && (memo.slots[a] || []).length)) {
       const ate = performance.now() + MESA_OP.entra;
-      procura: for (const g of [[null, { rente: 1 }], MESA_JEITOS]) for (const y of [0, .5, -.5, 1, -1]) for (const x of [0, .5, -.5, 1, -1, 1.5, -1.5]) for (const j of g) {
+      procura: for (const g of [[null, { rente: 1 }], [{ lado: { R: 1 } }, { lado: { L: 1 } }, { lado: { R: 1, L: 1 } }], MESA_JEITOS]) for (const y of [0, .5, -.5, 1, -1]) for (const x of [0, .5, -.5, 1, -1, 1.5, -1.5]) for (const j of g) {
         if (performance.now() > ate) break procura;
         const z = tentar(borda(x, y), null, j); if (!z) continue;
         const v = notaMesa(z, null) + Math.abs(y) * .05 + (j && j.rente ? .1 : 0); if (v < nota - 1e-9) { nota = v; bom = z; }
@@ -6823,12 +6829,18 @@ function arrumarMesa(T, L, A, memo, K, zonas) {
   return null;
 }
 // quanto sobrou de mesa na frente de cada ponta que já virou (menos é melhor), mais as pedras que trocariam de lugar
+// 29/12: as duas pontas da fileira chegando uma na outra parecem um círculo fechado: quanto mais perto, pior a nota
+const pontasPerto = l => {
+  const a = l.slots.R, b = l.slots.L; if (a.length < 2 || b.length < 2) return 0;
+  const p = a[a.length - 1].st, q = b[b.length - 1].st, d = Math.hypot(p.hx - q.hx, p.hy - q.hy); return d < MESA_OP.pontas ? (MESA_OP.pontas - d) * .35 : 0;
+};
 function notaMesa(x, memo) {
   const B = x.B, dx = B.dx || 0, fim = { R: dx + B.xb, L: B.xb - dx, U: B.yt, D: B.yb }, ini = { R: 'E', L: 'W', U: 'N', D: 'S' }; let v = Math.abs(dx) * .2;
   for (const a of ['R', 'L', 'U', 'D']) {
     const sl = x.l.slots[a]; if (!sl.some(m => m.st.d !== ini[a])) continue;
     const vai = Math.max(...sl.map(m => a === 'R' ? m.r[1] : a === 'L' ? -m.r[0] : a === 'U' ? -m.r[2] : m.r[3])); v += Math.max(0, fim[a] - vai - .5) * (a === 'U' || a === 'D' ? .5 : 1);
   }
+  v += pontasPerto(x.l);
   if (memo && memo.slots) for (const a of ['R', 'L', 'U', 'D']) (memo.slots[a] || []).forEach((m, i) => { const n = x.l.slots[a][i]; if (n && (n.pos.o !== m.pos.o || Math.abs(n.pos.x - m.pos.x) + Math.abs(n.pos.y - m.pos.y) > .01)) v += .3; });
   return v;
 }
@@ -7214,6 +7226,7 @@ const TURMA = 'a turma do bairro';
 // ---- Versões ----
 // A cada publicação: acrescente a nova versão no topo. O build usa este número e o celular de todo mundo se atualiza sozinho.
 const NOVIDADES = [
+  { v: '3.64.75', data: '29/12/2026', itens: ['Fim da partida: pedras brancas do jogo, tudo abaixo do alto da tela e o botão Sair da mesa.', 'Mesa: as duas pontas da fileira não terminam mais uma de frente para a outra.', 'Carteira de sócio: só aparecem as marcas de tempo de casa que você já conquistou.', 'Menu da partida: as chaves dizem se estão ligadas ou desligadas.', 'Continuar de onde parou: letra mais clara.', 'Textos mais simples no Início, no Ranking, no Intervalo da Facul e nos avisos.'] },
   { v: '3.64.74', data: '29/12/2026', itens: ['Eventos: o desenho do placar fica no meio e com folga da barra, jogando ou assistindo.'] },
   { v: '3.64.73', data: '29/12/2026', itens: ['Intervalo da Facul: desenho novo no placar, os livros com a pedra.', 'Quarta dos Amigos: a contagem a giz no cartão da Calçada.', 'Novo em Personalizar, na aba Jogada: destacar as pedras que encaixam na sua vez. Vem desligado.'] },
   { v: '3.64.72', data: '29/12/2026', itens: ['Quinta das Duplas com arte nova: as pedras brancas do jogo.', 'Intervalo da Facul e Segunda é de Lei: os desenhos do placar e da Calçada agora são os da arte nova.'] },
@@ -10139,7 +10152,7 @@ function mudarLaterais(on) {
     <canvas id="confete" aria-hidden="true"></canvas>
     <div class="festa-card" id="festaCard">
       <div class="festa-trofeu" aria-hidden="true">🏆</div>
-      <div class="festa-derrota" aria-hidden="true"><img src="arte/derrota-614ed68461.webp" width="620" height="341" alt="" decoding="async"></div>
+      <div class="festa-derrota" aria-hidden="true"><img src="arte/derrota-pedras.webp" width="720" height="347" alt="" decoding="async"></div>
       <p class="festa-k" id="festaK"></p>
       <h2 class="festa-t" id="festaT"></h2>
       <p class="festa-n" id="festaN"></p>
@@ -10219,7 +10232,7 @@ function festa(r, depois) {
   $('#festaK').textContent = jogo ? `Fim do jogo · série ${r.series[L]} × ${r.series[R]}` : `Fim da partida ${r.partida}`;
   $('#festaT').textContent = jogo ? (nos ? 'Vocês ganharam o jogo!' : 'Não foi dessa vez') : (nos ? 'Vocês venceram a partida!' : 'Eles levaram essa');
   $('#festaN').textContent = nos ? nomes + ' · ' + sorteia(['Chibata!', 'Chibata, é nós!', 'Vô mermo!'])
-    : `${nomes} ${jogo ? 'ganharam o jogo' : 'venceram a partida'}\u00a0· ` + sorteia(['bora virar na próxima!', 'leseira… bora virar na próxima!', 'fica pra próxima.']);
+    : `${nomes} ${jogo ? 'ganharam o jogo' : 'venceram a partida'}\u00a0· ` + sorteia(['vamos virar na próxima.', 'leseira… vamos virar na próxima.', 'fica pra próxima.']);
   $('#festaP').innerHTML = `<span class="nos">Nós <b>${r.score[L]}</b></span> <i>×</i> <span class="eles"><b>${r.score[R]}</b> Eles</span>`;
   const el = $('#festa'); el.classList.remove('sumindo'); el.classList.toggle('deles', !nos); el.classList.toggle('jogo', jogo);
   el.hidden = false;
@@ -10261,9 +10274,9 @@ renderEntry = function () {
   Promise.race([document.fonts.ready, new Promise(r => setTimeout(r, 700))]).then(vai, vai);
 };
 // Falas da turma na entrada: metade com termos de Manaus (só do Amazonas), intercaladas e curtas para o balão caber na tela
-const FALAS = ['Bora, maninho!', 'Ê, caroço!', '10 pontos!', 'Chibata, bati!', 'Senta aí, %!', 'Chibata!', 'Quem sai?', 'Tá de bubuia?',
+const FALAS = ['Ei, maninho!', 'Ê, caroço!', '10 pontos!', 'Chibata, bati!', 'Senta aí, %!', 'Chibata!', 'Quem sai?', 'Tá de bubuia?',
   'Passei!', 'Leseira, passei!', 'Mais 5!', 'Vô mermo!', 'Joga, %!', 'Telezé!', '20 na mesa!',
-  'Bati!', 'Leseira baré!', 'Fechou!', 'Carroça!', 'Tô brocado!', '15 na mesa!', 'Bora uma partida?'];
+  'Bati!', 'Leseira baré!', 'Fechou!', 'Carroça!', 'Tô brocado!', '15 na mesa!', 'Quem tá na vez?'];
 let falaIdx = Math.floor(Math.random() * FALAS.length);
 setInterval(() => {
   if (screen !== 'who' || document.visibilityState !== 'visible') return;
@@ -11415,9 +11428,26 @@ function resultadoOnline() {
 // 02/12 (dono: "botão revanche"): na mesa online, a Revanche já aparece na festa do fim da partida (antes de "Ver o
 // resultado"), com quanto tempo falta e quem já tocou. Quem toca segue para o resultado já confirmado.
 const festaRevBase = festa;
+// 29/12 (dono: "tem que ter o botão sair"): sair já na tela do fim da partida. Partida acabada: não conta como desistência
+function festaSairPor() {
+  const ok = $('#festaOk'), el = $('#festa'); if (!ok || !el || el.hidden || $('#festaSair')) return;
+  if (typeof TREINO !== 'undefined' && TREINO && TREINO.on) return;
+  const on = mode === 'on'; if (on && !(ON.vista && ON.vista.minha >= 0)) return;   // quem assiste segue para a tela de pontos
+  const h = `<button type="button" class="secondary" id="festaSair">${on ? 'Sair da mesa' : 'Voltar ao início'}</button>`;
+  if (on && $('#festaRev')) { const d = document.createElement('div'); d.className = 'festa-fim'; ok.insertAdjacentElement('beforebegin', d); d.appendChild(ok); d.insertAdjacentHTML('beforeend', h); }
+  else { ($('#festaOn') || ok).insertAdjacentHTML('afterend', h); $('#festaSair').classList.add('so'); }
+  $('#festaSair').addEventListener('click', () => {
+    if (el.classList.contains('sumindo')) return;
+    cancelAnimationFrame(confeteRAF); track('festa-sair'); el.hidden = true;
+    if (on) { sairDaMesa(); closeSheet(); leaveGameBase(); irCalcada(); toast('Você saiu da mesa.'); }
+    else { leaveGame(); show('home'); }
+  });
+}
 festa = function (r, depois) {
+  { const d = $('#festaCard .festa-fim'), k = $('#festaOk'); if (d && k) { d.insertAdjacentElement('beforebegin', k); d.remove(); } const x = $('#festaSair'); if (x) x.remove(); }
   festaRevBase(r, depois);
   $$('#festaRev, #festaRevNota').forEach(x => x.remove());
+  queueMicrotask(() => queueMicrotask(() => { try { festaSairPor(); festaCabe(); } catch (e) {} }));
   const ok0 = $('#festaOk'); if (ok0) { ok0.classList.add('primary'); ok0.classList.remove('secondary'); }
   const v = ON.vista;
   if (mode !== 'on' || !v || v.minha < 0 || !ok0 || v.quinta) return;   // 08/12: na Quinta não tem revanche
@@ -11445,11 +11475,11 @@ festa = function (r, depois) {
 // caber na tela (a carroça de sena e o "Falta pouco" aparecem também nos pontos). A medida é a do cartão parado: na animação
 // de entrada ele está menor, e a conta saía errada
 function festaCabe() {
-  const el = $('#festa'), c = $('#festaCard'); if (!el || el.hidden || !c || !$('#festaRev')) return;
+  const el = $('#festa'), c = $('#festaCard'); if (!el || el.hidden || !c || !($('#festaRev') || $('#festaSair'))) return;
   c.querySelectorAll('.nao-cabe').forEach(x => x.classList.remove('nao-cabe')); el.classList.remove('baixa');
   const cs = getComputedStyle(el), lim = el.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom), passa = () => c.offsetHeight > lim;
   const tira = q => { if (passa()) c.querySelectorAll(q).forEach(x => x.classList.add('nao-cabe')); };
-  tira('.festa-sena'); tira('.cq-falta'); if (passa()) el.classList.add('baixa'); tira('.rd-fim'); tira('.xp-seq');
+  tira('.festa-sena'); tira('.cq-falta'); if (passa()) el.classList.add('baixa'); tira('.festa-cq:not(.festa-nc):not(.festa-ev)'); tira('.rd-fim'); tira('.xp-seq');   // 29/12: a conquista nova sai antes: ela aparece de novo ao chegar no Início
 }
 addEventListener('resize', () => { try { festaCabe(); } catch (e) {} });
 // Na tela de pontos do fim da partida, o botão de continuar e o tempo dele ficam presos embaixo, sem precisar rolar
@@ -11846,7 +11876,7 @@ function mostrarChamada(n) {
   const tx = n === 1 ? 'Tem 1 pessoa querendo jogar online agora.' : `Tem ${n} pessoas querendo jogar online agora.`;
   document.body.insertAdjacentHTML('beforeend', `<div class="chamada" id="chamada" role="alertdialog" aria-labelledby="chamadaTx">
     <p id="chamadaTx"><span class="ch-ponto" aria-hidden="true"></span><b>${tx}</b> Quer entrar na mesa rápida?</p>
-    <div class="ch-bt"><button type="button" class="primary" id="chamadaSim">Bora jogar</button><button type="button" class="linkbtn" id="chamadaNao">Agora não</button></div></div>`);
+    <div class="ch-bt"><button type="button" class="primary" id="chamadaSim">Entrar na mesa</button><button type="button" class="linkbtn" id="chamadaNao">Agora não</button></div></div>`);
   track('chamada-mostrada');
   const el = $('#chamada');
   const fechar = () => { clearTimeout(el.t); if (!el.isConnected) return; sumir(el, 220); setTimeout(() => el.remove(), 260); };
@@ -12495,7 +12525,7 @@ function carteiraDados() {
 // 10/11 (pedido do dono): na carteira, as marcas do tempo de casa (3 meses, 6 meses, 1 ano) e os prêmios da Copa dos Sócios
 function carteiraSelos(d) {
   const sel = [];
-  if (d.casa) d.casa.marcas.forEach(x => sel.push({ tx: x.m === 12 ? '1 ANO' : x.m + ' MESES', tipo: x.feita ? 'ouro' : 'vazia' }));
+  if (d.casa) d.casa.marcas.filter(x => x.feita).forEach((x, i, l) => sel.push({ tx: (x.m === 12 ? '1 ANO' : x.m + ' MESES') + (i === l.length - 1 ? ' DE CASA' : ''), tipo: 'ouro' }));   // 29/12: só as conquistadas (apagadas, pareciam planos à venda)
   const cp = d.copa || [];
   cp.slice(0, 2).forEach(c => sel.push({ tx: (c.pos === 2 || c.pos === 3 ? c.pos + 'º · ' : '') + c.n + 'ª COPA', tipo: c.pos === 1 ? 'ouro' : c.pos === 2 ? 'prata' : c.pos === 3 ? 'bronze' : 'linha', trofeu: c.pos === 1 }));
   if (cp.length > 2) sel.push({ tx: '+' + (cp.length - 2), tipo: 'linha' });
@@ -16688,7 +16718,7 @@ async function campeaImagem(alt) {
   const linha = (tx, y, tam, cor, fonte, max) => { g.textAlign = 'center'; g.fillStyle = cor; let s = tam; g.font = fonte(s); while (g.measureText(tx).width > max && s > 24) g.font = fonte(--s); g.fillText(tx, cx, y); return s; };
   linha(`DESAFIO DAS CONFRARIAS ${d.ano}`, y.k, st ? 38 : 34, '#f2d59a', s => `800 ${s}px ${corpo}`, 900);
   g.shadowColor = 'rgba(20,2,6,.6)'; g.shadowBlur = 18; g.shadowOffsetY = 5;
-  linha('Temos campeã', y.t, st ? 100 : 88, '#fff3d6', s => `${s}px ${tit}`, 940); g.shadowBlur = 0; g.shadowOffsetY = 0;
+  linha('Nova campeã', y.t, st ? 100 : 88, '#fff3d6', s => `${s}px ${tit}`, 940); g.shadowBlur = 0; g.shadowOffsetY = 0;
   await svg(cpaLouro(), cx - y.lo / 2, cy - y.lo / 2, y.lo, y.lo);
   const bw = Math.round(y.lo * .506), bh = bw * 46 / 40; g.shadowColor = 'rgba(20,2,6,.55)'; g.shadowBlur = 30; g.shadowOffsetY = 12;
   await svg(brasao(c.nome, 400), cx - bw / 2, cy - bh / 2 + 4, bw, bh); g.shadowBlur = 0; g.shadowOffsetY = 0; ini(c.nome, cx - bw / 2, cy - bh / 2 + 4, bw);
@@ -18143,7 +18173,7 @@ const DM_JOGO = { sol: DM_SOL_JOGO, tarde: '<svg class="ms-sol" viewBox="0 0 120
 const DM_ICO = { sol: '<svg class="cs-sol" viewBox="0 0 80 80" aria-hidden="true"><defs><radialGradient id="csH"><stop offset="0" stop-color="#fff8d2" stop-opacity="1"/><stop offset=".42" stop-color="#ffe68e" stop-opacity=".8"/><stop offset=".7" stop-color="#ffd65c" stop-opacity=".3"/><stop offset="1" stop-color="#ffcf4a" stop-opacity="0"/></radialGradient><radialGradient id="csD" cx=".4" cy=".36" r=".72"><stop offset="0" stop-color="#fffdf2"/><stop offset=".35" stop-color="#fff0a8"/><stop offset=".75" stop-color="#ffd447"/><stop offset="1" stop-color="#ffbb30"/></radialGradient></defs><circle class="halo" cx="40" cy="40" r="37.8" fill="url(#csH)"/><circle cx="40" cy="40" r="18" fill="url(#csD)"/></svg>', tarde: '<svg class="cs-sol" viewBox="0 0 80 80" aria-hidden="true"><defs><radialGradient id="ciT" cx=".45" cy=".38" r=".72"><stop offset="0" stop-color="#fff4cc"/><stop offset=".42" stop-color="#ffc56a"/><stop offset=".82" stop-color="#ff7d3c"/><stop offset="1" stop-color="#ef5a2e"/></radialGradient><clipPath id="ciTC"><rect x="0" y="0" width="80" height="52"/></clipPath></defs><circle cx="40" cy="52" r="24" fill="url(#ciT)" clip-path="url(#ciTC)"/><path d="M10 53 H70 M22 60 H58 M31 67 H49" stroke="#fff1dc" stroke-width="3" stroke-linecap="round" stroke-opacity=".85"/></svg>', noite: '<svg class="cs-lua" viewBox="29 15 34 34" aria-hidden="true"><path d="M48.3 14.0 A16 16 0 1 0 61.8 38.2 A14 14 0 0 1 48.3 14.0Z" fill="#ffe8a8"/></svg>' };
 const DM_FRASE = { sol: 'Sol, churrasco e pagode na mesa. Chama a turma.', tarde: 'Pôr do sol, churrasco e pagode na mesa. Chama a turma.', noite: 'Lua no céu e dominó na mesa. Chama a turma.' };
 const DM_EMOJI = { sol: '☀️', tarde: '🌅', noite: '🌙' };
-const DM_COMECO = .31, DM_CORTE = .04, DM_SUB = 'Domingo é dia de dominó. Bora uma partida?';   // 15/12 (dono)
+const DM_COMECO = .31, DM_CORTE = .04, DM_SUB = 'Domingo é dia de dominó.';   // 15/12 (dono)
 function domingoSol() {
   const on = screen === 'calcada' && dmAgora() === 'agora', f = on ? dmFase() : null;
   document.body.classList.toggle('calc-sol', on);
@@ -20209,7 +20239,7 @@ function campoFechar(rapido) {
 function campoVez() {
   const b = $('#campoVez'), minha = G && G.phase === 'play' && G.turn === 0, s = minha ? restanteVez() : null;
   b.hidden = !minha; if (!minha) return;
-  const h = `<b>Sua vez de jogar!</b>${s != null ? ` <i>${s} s</i>` : ''}<span>Voltar</span>`; if (b.dataset.h !== h) { b.dataset.h = h; b.innerHTML = h; }
+  const h = `<b>Sua vez</b>${s != null ? ` <i>${s} s</i>` : ''}<span>Voltar</span>`; if (b.dataset.h !== h) { b.dataset.h = h; b.innerHTML = h; }
 }
 function campoUlt(it) {
   const tx = papoTexto(it), l = $('#campoUlt'); if (!tx || !l) return;
@@ -21017,13 +21047,13 @@ const rkPts = n => `${n} ${n === 1 ? 'ponto' : 'pontos'}`;
 const rkPart = n => `${n} ${n === 1 ? 'partida' : 'partidas'}`;
 // 08/12 (dono, P2): quanto falta para passar quem está logo acima
 const rkFalta = eu => !eu || !eu.pos ? '' : eu.pos === 1 ? '<span class="rk-meu-falta">Você está na frente de todo mundo.</span>'
-  : !eu.acima ? '' : eu.acima.faltam > 0 ? `<span class="rk-meu-falta">Faltam <b>${rkPts(eu.acima.faltam)}</b> para alcançar o ${eu.acima.pos}º</span>`
+  : !eu.acima ? '' : eu.acima.faltam > 0 ? `<span class="rk-meu-falta">${eu.acima.faltam === 1 ? 'Falta' : 'Faltam'} <b>${rkPts(eu.acima.faltam)}</b> para alcançar o ${eu.acima.pos}º</span>`
   : `<span class="rk-meu-falta">Empatado em pontos com o ${eu.acima.pos}º: a próxima vitória passa</span>`;
 // 08/12 (dono, P2): o top 20 borrado para quem não é sócio (nomes e pontos não vêm do servidor: são linhas de enfeite)
 function rkBorrado(desde, n, pode) {
   if (!n) return '';
-  const nomes = ['Jogador da calçada', 'Mestre da carroça', 'Fera do dominó', 'Rei do galo', 'Craque da mesa', 'Bom de pedra'];
-  let li = ''; for (let i = 0; i < n; i++) li += `<li><span class="rk-pos">${desde + i}º</span><span class="rk-face"><i class="rk-ini">?</i></span><span class="rk-nome"><b>${nomes[i % nomes.length]}</b></span><span class="rk-pts"><b>${30 - i} pontos</b></span></li>`;
+  const largura = [46, 58, 38, 52, 42, 62];   // 29/12: só formas, sem nome nem número inventado
+  let li = ''; for (let i = 0; i < n; i++) li += `<li><span class="rk-pos">${desde + i}º</span><span class="rk-face"></span><span class="rk-nome"><i class="rk-barra" style="width:${largura[i % largura.length]}%"></i></span><span class="rk-pts"><i class="rk-barra" style="width:46px"></i></span></li>`;
   return `<div class="rk-borrado${pode ? '' : ' sem-oferta'}"${pode ? ' role="button" tabindex="0" aria-label="Ver o top 20 sendo Sócio da Calçada" id="rkBorrado"' : ''}><ol class="rk-ol" aria-hidden="true" start="${desde}">${li}</ol>
     <span class="rk-borrado-cta"><b>${RK.aba === 'mes' ? 'O ranking do mês' : `Do ${desde}º ao ${desde + n - 1}º`} é dos sócios</b>${pode ? '<span>Veja quem está na sua frente sendo Sócio da Calçada.</span><span class="rk-borrado-bt">★ Ver o top 20</span>' : ''}</span></div>`;
 }
@@ -21845,7 +21875,7 @@ function quartaConvite() {
       <p class="qc-tx">${socio
         ? 'Convide pelo menos 5 amigos para conhecer o Dominó Manauara e monte a mesa dos amigos. Hoje, até as 23h, quem você chamar joga <b>sem limite</b> na sua mesa, mesmo sem ser sócio.'
         : 'Convide pelo menos 5 amigos para conhecer o Dominó Manauara e montem a mesa dos amigos. Hoje, até as 23h, na mesa de um sócio todo mundo joga <b>sem limite</b>.'}</p>
-      <p class="qc-passos"><span><i>1</i>Monte a mesa</span><span><i>2</i>Chame a turma</span><span><i>3</i>Bora jogar</span></p>
+      <p class="qc-passos"><span><i>1</i>Monte a mesa</span><span><i>2</i>Chame a turma</span><span><i>3</i>Jogue</span></p>
       <button type="button" class="primary" id="qcMesa" style="width:100%">Montar a mesa dos amigos</button>
       <a class="share-wa" id="qcZap" href="https://wa.me/?text=${encodeURIComponent(zap)}" target="_blank" rel="noopener">${typeof WA_IC === 'string' ? WA_IC : ''}Convidar os amigos</a>
       ${socio || !pagamentosAtivos() ? '' : '<div class="qc-socio"><span>★ Sendo sócio, a mesa é sua e a turma toda joga a noite inteira sem limite.</span><button type="button" id="qcSocio">Quero ser sócio</button></div>'}
@@ -21903,7 +21933,7 @@ function opiniaoPedir(forcar) {
     track('feedback-ver');
     const fim = (titulo, tx) => {
       openSheet('info', `<p class="eyebrow">💬 Sua opinião</p><h2 id="sheetTitle">${titulo}</h2><p class="op-tx">${tx}</p>
-        <button type="button" class="primary" id="opOk" style="width:100%">Bora jogar</button>`);
+        <button type="button" class="primary" id="opOk" style="width:100%">Pronto</button>`);
       $('#opOk').addEventListener('click', closeSheet);
     };
     $('#opNotas').addEventListener('click', e => {
@@ -22363,7 +22393,7 @@ function desenharCampNovo() {
   l.sort((a, c) => c.x.desde - a.x.desde);
   const { t, x } = l[0]; b.dataset.aba = t.k;
   b.innerHTML = `<span class="cn-face">${rkRosto(x.av, x.nome, x.foto)}<i aria-hidden="true">${t.ic}</i></span>
-    <span class="cn-tx"><small>${x.eu ? 'Parabéns!' : x.f ? 'Temos campeã!' : 'Temos campeão!'}</small><b>${x.eu ? `Você é ${campT(t, x.f || souF()).o}!` : `${esc(x.nome)} é ${campT(t, x.f).o}`}</b><i>${esc(x.quando || '')} · ver o Hall da Fama ›</i></span>`;
+    <span class="cn-tx"><small>${x.eu ? 'Parabéns!' : x.f ? 'Nova campeã' : 'Novo campeão'}</small><b>${x.eu ? `Você é ${campT(t, x.f || souF()).o}!` : `${esc(x.nome)} é ${campT(t, x.f).o}`}</b><i>${esc(x.quando || '')} · ver o Hall da Fama ›</i></span>`;
   b.hidden = false;
 }
 // o Hall da Fama (25/11, dono: "achei interessante o hall da fama... podemos melhorar?"): na disputa agora (quem levaria a
@@ -22819,9 +22849,9 @@ function rdPeloAviso(ver) {
 function rdFimHTML() {
   const f = RD.fim; if (!f || !f.gente.length) return '';
   // sem toque para abrir o cartão aqui: a janela cobriria o botão da revanche, que tem tempo
-  return `<div class="rd-fim"><p>Com quem você jogou</p><div class="rd-fim-l">${f.gente.map(g => {
-    const vezes = g.parceiro ? g.juntos : g.contra, sub = (g.parceiro ? 'Sua dupla' : 'Contra você') + '<br>' + (vezes > 1 ? `${vezes}ª partida` : vezes === 1 ? '1ª vez' : '&nbsp;');
-    const bt = !g.sabe ? '<button type="button" class="rd-b" disabled style="visibility:hidden">Adicionar</button>' : g.amigo ? '<button type="button" class="rd-b" disabled>Amigos</button>' : g.pedido === 'enviado' ? '<button type="button" class="rd-b" disabled>Enviado</button>'
+  return `<div class="rd-fim"><p>Com quem você jogou</p><div class="rd-fim-l${f.gente.length === 1 ? ' um' : ''}">${f.gente.map(g => {
+    const vezes = g.parceiro ? g.juntos : g.contra, vz = vezes > 1 ? `${vezes}ª partida` : vezes === 1 ? '1ª vez' : '', um = f.gente.length === 1, sub = (g.parceiro ? 'Sua dupla' : 'Contra você') + (um ? (vz ? ' · ' + vz : '') : g.nada ? '' : '<br>' + (vz || '&nbsp;'));
+    const bt = g.nada ? '' : !g.sabe ? '<button type="button" class="rd-b" disabled style="visibility:hidden">Adicionar</button>' : g.amigo ? '<button type="button" class="rd-b" disabled>Amigos</button>' : g.pedido === 'enviado' ? '<button type="button" class="rd-b" disabled>Enviado</button>'
       : `<button type="button" class="rd-b" data-addamigo="${esc(g.k)}" data-n="${esc(g.nome)}">${g.pedido === 'recebido' ? 'Aceitar' : 'Adicionar'}</button>`;
     return `<div class="rd-fim-c"><span class="rd-f">${rkRosto(g.av, g.nome, g.foto)}</span><b>${esc(g.nome)}</b><small>${sub}</small>${bt}</div>`; }).join('')}</div></div>`;
 }
@@ -22846,6 +22876,7 @@ async function rdFimBuscar() {
     if (j && j.gente && j.gente.length && RD.fim === f) { gente.forEach(g => { const x = j.gente.find(y => y.k === g.k); if (x) Object.assign(g, x, { sabe: true }); }); rdFimPor(); if (gente.every(g => g.sabe)) return; }
     await new Promise(ok => setTimeout(ok, 2500));
   }
+  if (RD.fim === f && gente.some(g => !g.sabe)) { gente.forEach(g => { if (!g.sabe) g.nada = true; }); rdFimPor(); }   // 29/12: sem resposta, o lugar do botão não fica vazio
 }
 (function () {
   const f0 = festa; festa = function (r) { f0.apply(this, arguments); try { rdFimBuscar(); } catch (e) {} };
@@ -23312,7 +23343,7 @@ function renderPrompt() {
       const mv = legalMoves(G, seatMe);
       if (dealing) txt = dealPhase;
       else if (!G.chain.length) txt = G.openMode === 'sena' ? 'Comece com a carroça de sena' : G.openMode === 'carroca' ? 'Comece com uma carroça' : 'Comece com qualquer pedra';
-      else txt = mv.length ? 'Sua vez de jogar!' : 'Nenhuma pedra sua encaixa';
+      else txt = mv.length ? 'Sua vez' : 'Nenhuma pedra sua encaixa';
       if (!dealing && mv.length && G.chain.length) { try { const s = restanteVez(); if (s != null && s > 0 && s <= 10) txt = textoQuase(s) || txt; } catch (e) {} }   // 08/12
     } else txt = dealing ? dealPhase : `Vez de ${who(G.turn)}`;
   } else if (G.phase === 'handEnd') txt = 'Fim da mão';
@@ -24008,7 +24039,11 @@ function pintarDestaque() {
   const cabem = destacarPedras() && screen === 'game' && myTurnNow() ? new Set(legalMoves(G, seatMe).map(m => String(m.i))) : null, sim = !!cabem && cabem.size > 0;   // nenhuma encaixa: o jogo já avisa que passou
   bs.forEach(b => b.classList.toggle('fora', sim && !cabem.has(b.dataset.i)));
 }
-const destaqueLinha = (id, cls) => `<button type="button" class="som-tg ${cls || ''}" id="${id}" aria-pressed="${destacarPedras()}"><span>Destacar as pedras que encaixam<small>Ligado: na sua vez, as que não encaixam escurecem. Só você vê.</small></span><i aria-hidden="true"></i></button>`;
+// 29/12: o texto acompanha a chave (antes dizia "Ligado" mesmo desligada)
+const confirmaTx = () => confirmarJogada() ? 'Ligado: a pedra arrastada até a mesa só vai quando você toca na ponta.' : 'Desligado: a pedra arrastada até a mesa vai direto para a ponta.';
+const destaqueTx = () => destacarPedras() ? 'Ligado: na sua vez, as que não encaixam escurecem. Só você vê.' : 'Desligado: na sua vez, as pedras ficam todas iguais.';
+const chaveTx = (b, tx) => { const sm = b && b.querySelector('small'); if (sm) sm.textContent = tx; };
+const destaqueLinha = (id, cls) => `<button type="button" class="som-tg ${cls || ''}" id="${id}" aria-pressed="${destacarPedras()}"><span>Destacar as pedras que encaixam<small>${destaqueTx()}</small></span><i aria-hidden="true"></i></button>`;
 function confirmarJogada() { try { return store.get(CONFKEY) === '1'; } catch (e) { return false; } }
 function onDragCancel(e) { if (drag && e.pointerId === drag.pid) { endDrag(); render(); } }
 // 17/11: dica uma vez só, quando a pessoa recebe a primeira mão depois da atualização
@@ -24140,7 +24175,7 @@ function showMenu() {
     <button type="button" class="primary" id="closeMenu">Voltar à mesa</button>
     <div class="menu-row"><button type="button" class="secondary" id="homeBtn">Voltar ao início</button><button type="button" class="secondary" id="resetBtn">Recomeçar jogo</button><button type="button" class="secondary danger" id="quitBtn">Desistir do jogo</button></div>
   </div>
-  ${typeof confirmarJogada === 'function' ? `<button type="button" class="som-tg menu-conf" id="menuConfirma" aria-pressed="${confirmarJogada()}"><span>Confirmar a jogada<small>Ligado: a pedra arrastada até a mesa só vai quando você toca na ponta</small></span><i aria-hidden="true"></i></button>${seatMe == null ? '' : destaqueLinha('menuDestaca', 'menu-conf menu-conf2')}` : ''}
+  ${typeof confirmarJogada === 'function' ? `<button type="button" class="som-tg menu-conf" id="menuConfirma" aria-pressed="${confirmarJogada()}"><span>Confirmar a jogada<small>${confirmaTx()}</small></span><i aria-hidden="true"></i></button>${seatMe == null ? '' : destaqueLinha('menuDestaca', 'menu-conf menu-conf2')}` : ''}
   <div style="margin-top:22px">${RULES_HTML}</div>
   <button type="button" class="secondary" id="closeMenu2" style="width:100%;margin-top:6px">Voltar à mesa</button>
   ${CONFIG.api || CONFIG.whats ? '<button type="button" class="menu-fb" id="menuFb">Achou um erro? Fale com a gente</button>' : ''}
@@ -24148,9 +24183,9 @@ function showMenu() {
   <p class="note menu-ver">Dominó Manauara · versão ${APP_VERSION}</p>`);
   // 15/12 (dono: "o Jeito de jogar em outro lugar, para o jogador achar mais rápido"): também no menu da partida
   const mc = $('#menuConfirma');
-  if (mc) mc.addEventListener('click', () => { const v = !confirmarJogada(); try { if (v) store.set(CONFKEY, '1'); else store.del(CONFKEY); } catch (x) {} mc.setAttribute('aria-pressed', String(v)); toast(v ? 'Pronto: a pedra arrastada só vai quando você toca na ponta.' : 'Pronto: soltou na mesa, a pedra vai pra ponta.'); track('confirmar-jogada-menu-' + (v ? 'liga' : 'desliga')); });
+  if (mc) mc.addEventListener('click', () => { const v = !confirmarJogada(); try { if (v) store.set(CONFKEY, '1'); else store.del(CONFKEY); } catch (x) {} mc.setAttribute('aria-pressed', String(v)); chaveTx(mc, confirmaTx()); toast(v ? 'Pronto: a pedra arrastada só vai quando você toca na ponta.' : 'Pronto: soltou na mesa, a pedra vai pra ponta.'); track('confirmar-jogada-menu-' + (v ? 'liga' : 'desliga')); });
   const md = $('#menuDestaca');
-  if (md) md.addEventListener('click', () => { const v = !destacarPedras(); mudarDestaque(v, 'menu-'); md.setAttribute('aria-pressed', String(v)); });
+  if (md) md.addEventListener('click', () => { const v = !destacarPedras(); mudarDestaque(v, 'menu-'); md.setAttribute('aria-pressed', String(v)); chaveTx(md, destaqueTx()); });
   const ma = $('#menuApoio');
   if (ma) ma.addEventListener('click', () => { closeSheet(); leaveGame(); abrirApoio('home'); toast('Jogo guardado. Para voltar, toque em "Continuar de onde parou".'); });
   const mf = $('#menuFb');
@@ -24201,7 +24236,7 @@ try { if ('ResizeObserver' in window && $('#boardWrap')) new ResizeObserver(en =
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && screen === 'game' && G) requestAnimationFrame(() => { try { renderBoard(); } catch (e) {} }); });
 
 // ---- Começo ----
-const APP_BUILD = '3.64.74-a3f5250d';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
+const APP_BUILD = '3.64.75-7dfc56fc';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') saveGame(); });
 window.addEventListener('pagehide', saveGame);
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
@@ -25156,7 +25191,7 @@ function renderJogada() {
   box.innerHTML = op(false, 'Soltou, jogou', 'A pedra vai direto para a ponta. É o jeito mais rápido.') + op(true, 'Confirmar antes', 'A pedra fica levantada e só vai quando você toca na ponta marcada.');
   const d = $('#jgDest'); if (d) d.innerHTML = destaqueLinha('jgDestaca', 'jg-dest');
 }
-$('#jgDest').addEventListener('click', e => { const b = e.target.closest('#jgDestaca'); if (!b) return; const v = !destacarPedras(); mudarDestaque(v, ''); b.setAttribute('aria-pressed', String(v)); });
+$('#jgDest').addEventListener('click', e => { const b = e.target.closest('#jgDestaca'); if (!b) return; const v = !destacarPedras(); mudarDestaque(v, ''); b.setAttribute('aria-pressed', String(v)); chaveTx(b, destaqueTx()); });
 $('#jgOps').addEventListener('click', e => {
   const b = e.target.closest('[data-jg]'); if (!b) return;
   const v = b.dataset.jg === '1'; if (v === confirmarJogada()) return;
@@ -26151,10 +26186,10 @@ function intervaloCartao(iv) {
   const eu = IVP.j && IVP.j.aoVivo && IVP.j.eu;
   if (iv === 'agora') return { tipo: 'intervalo', ir: 'rapida', ck: 'Agora · até as 23h', vivo: true, ct: 'Intervalo da Facul',
     cd: eu ? `Você está em ${eu.pos}º no Placar do Intervalo. Partidas até 100 pontos.`
-      : ivDobro() ? 'Mesa rápida até 100 pontos, com 5 partidas à parte das do dia.'
+      : ivDobro() ? 'Mesa rápida até 100 pontos. Cada vitória entra no placar. São 5 partidas à parte.'
       : 'Mesa rápida até 100 pontos. Cada vitória entra no placar.' };
   return { tipo: 'intervalo', ir: 'intervalo', ck: 'Hoje · das 20h às 23h', ct: 'Intervalo da Facul',
-    cd: ivDobro() ? 'Mesa rápida até 100 pontos, com 5 partidas à parte das do dia.' : 'Mesa rápida até 100 pontos. Cada vitória entra no placar.' };
+    cd: ivDobro() ? 'Mesa rápida até 100 pontos. Cada vitória entra no placar. São 5 partidas à parte.' : 'Mesa rápida até 100 pontos. Cada vitória entra no placar.' };
 }
 const evCardDadosIv = evCardDados;
 evCardDados = function () {

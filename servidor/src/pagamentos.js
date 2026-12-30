@@ -1003,7 +1003,7 @@ export async function donoApoiadores(req, env, origin, h) {
 // com o "até" de antes (para desfazer) e não entra na conta de sócios pagantes. O jogador recebe um aviso no celular.
 const PRESENTE = { hoje: 0, d7: 7, d30: 30, d365: 365, vitalicio: 3650 };
 const PRESENTE_AVISO = {
-  hoje: ['Presente pra você!', 'Hoje você joga sem limite até a meia-noite. Bora pra mesa?'],
+  hoje: ['Presente pra você!', 'Hoje você joga sem limite até a meia-noite. Aproveita.'],
   d7: ['Você ganhou 7 dias de sócio!', 'Partidas sem limite e todas as vantagens do Sócio da Calçada por 7 dias. Aproveita.'],
   d30: ['Você ganhou 30 dias de sócio!', 'Partidas sem limite e todas as vantagens do Sócio da Calçada por 30 dias. Aproveita.'],
   d365: ['Você ganhou 1 ano de sócio!', 'Partidas sem limite e todas as vantagens do Sócio da Calçada por 1 ano. Aproveita.'],

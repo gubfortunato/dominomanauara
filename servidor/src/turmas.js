@@ -452,7 +452,7 @@ export async function avisosDesafio(env, agora) {
       const r = rk[i], pos = i + 1, ant = antes.get(r.codigo);
       let msg = null;
       if (pos <= 3 && (!ant || ant > 3)) msg = { titulo: `${nomeT(nomeSeguro(r.nome))} no pódio!`, texto: `Vocês estão em ${pos}º lugar no Desafio das Confrarias, com ${r.pontos} pontos. Segura essa posição.`, url: '/?abrir=turma' };
-      else if (ant && pos > ant && ant <= 10 && i > 0) msg = { titulo: `A ${nomeT(nomeSeguro(rk[i - 1].nome))} passou vocês!`, texto: `A ${nomeT(nomeSeguro(r.nome))} caiu para ${pos}º no Desafio das Confrarias. Faltam ${rk[i - 1].pontos - r.pontos + 1} ${rk[i - 1].pontos - r.pontos + 1 === 1 ? 'ponto' : 'pontos'} para recuperar. Bora pra mesa?`, url: '/?abrir=turma' };
+      else if (ant && pos > ant && ant <= 10 && i > 0) msg = { titulo: `A ${nomeT(nomeSeguro(rk[i - 1].nome))} passou vocês!`, texto: `A ${nomeT(nomeSeguro(r.nome))} caiu para ${pos}º no Desafio das Confrarias. Faltam ${rk[i - 1].pontos - r.pontos + 1} ${rk[i - 1].pontos - r.pontos + 1 === 1 ? 'ponto' : 'pontos'} para recuperar.`, url: '/?abrir=turma' };
       if (!msg) continue;
       const { results: ms } = await env.DB.prepare('SELECT aparelho FROM turma_membros WHERE turma = ?').bind(r.codigo).all();
       const aps = (ms || []).map(x => x.aparelho);
