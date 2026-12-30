@@ -3576,7 +3576,7 @@ body.jogo-sol #scrGame{--bg:#fff1d6;--bg-2:#fff8ea;--fg:#2a1a0c;--muted:#6c5640;
 #scrGame.game > .mesa-arte,#scrGame.game > .mesa-noite,#scrGame.game > .mesa-sol{top:calc(-1 * env(safe-area-inset-top,0px));bottom:calc(-1 * env(safe-area-inset-bottom,0px));left:calc((100% - 100vw) / 2);right:calc((100% - 100vw) / 2)}
 #scrGame > .mesa-arte::after{content:'';position:absolute;inset:0}
 #scrGame > .mesa-arte .mesa-lua{position:absolute;z-index:2;top:calc(env(safe-area-inset-top,0px) + 10px);left:calc(75% - 18px);width:58px;aspect-ratio:240/184;background:center/contain no-repeat}
-#scrGame > .mesa-arte .mesa-lua.letreiro{width:49px;left:calc(75% - 14px);top:calc(env(safe-area-inset-top,0px) + 12px);aspect-ratio:186/140;background-image:url(happy/letreiro.webp)}
+#scrGame .mesa-letreiro{position:absolute;left:0;top:50%;z-index:0;pointer-events:none;width:40px;aspect-ratio:186/140;transform:translate(-50%,-50%);visibility:hidden;background:url(happy/letreiro.webp) center/contain no-repeat}#scrGame .mesa-letreiro.no-lugar{visibility:visible}
 #scrGame > .mesa-arte[data-t="sx"]::after{background:linear-gradient(180deg,rgba(20,16,13,.42),rgba(20,16,13,.62))}
 #scrGame > .mesa-arte[data-t="hh"]::after{background:linear-gradient(180deg,rgba(14,9,31,.1),rgba(14,9,31,.35))}
 #scrGame > .mesa-arte[data-t="dom"]::after{background:rgba(255,241,214,.12)}
@@ -3708,7 +3708,7 @@ body.jogo-noite.jogo-quarta #scrGame{--bg:#14241d;--bg-2:#1e3329;--muted:#bccdc1
 #qaPlacar.ev-destaque::before{margin:-18px -18px 4px}
 /* 17/12: o Placar da Quinta no Ranking: as duas pedras pintadas, o título no vão à esquerda (o mesmo padrão dos outros) */
 .qn-placar-r{position:relative;background:#0e2526;box-shadow:0 0 0 1px rgba(200,230,220,.16),0 8px 24px rgba(0,0,0,.25);border:0;padding:16px 18px;--fg:#eef3ee;--muted:#a9c3bd;color:var(--fg)}
-#qnPlacar::before{content:'';display:block;height:auto;aspect-ratio:5/2;margin:-16px -18px 4px;border-radius:16px 16px 0 0;background:url(quinta/dupla-ranking.webp) center/cover no-repeat}
+#qnPlacar::before{content:'';display:block;height:auto;aspect-ratio:5/2;margin:-16px -18px 4px;border-radius:16px 16px 0 0;background:url(quinta/pedras-ranking.webp) center/cover no-repeat}
 #qnPlacar.ev-destaque::before{margin:-18px -18px 4px}
 /* 21/12 (dono): a campeã do Desafio das Confrarias: a folha e a faixa na tela Ranking, em vinho e dourado */
 .sheet.cpa-folha{--bg:#4b0f1c;--bg-2:#350912;--fg:#fbeed3;--muted:#dfbfa6;--line:rgba(233,180,76,.34);--nos:#ffd27a;padding-top:0;background:radial-gradient(130% 330px at 50% 200px,#97283b 0%,#6a1626 46%,rgba(53,9,18,0) 100%),#350912}
@@ -4093,7 +4093,7 @@ body.calc-segunda .calc-abrir{background:#7a1f2b;color:#fff7ea}
 #scrCalcada .neon-arte{display:block;flex:none;width:calc(100% + 32px);height:88px;min-height:88px;margin:-8px -16px -6px;overflow:visible}
 .calc-sexta.calc-seg{background:#fbf5e6;color:#2e1b17;box-shadow:inset 0 0 0 1.5px rgba(122,31,43,.4),inset 0 0 0 5px #fbf5e6,inset 0 0 0 6px rgba(122,31,43,.22),0 10px 22px -12px rgba(80,30,20,.4)}
 .calc-sexta.calc-seg .cs-relogio b{color:#8a2433;text-shadow:none}.calc-sexta.calc-seg .cs-tx small{color:#5b463d}
-.calc-sexta.calc-seg .sg-ico{display:block;width:48px;height:48px;background:url(segunda/carimbo.webp) center/contain no-repeat;transform:rotate(-8deg)}
+.calc-sexta.calc-seg .sg-ico{display:block;width:52px;height:52px;background:url(segunda/mesa-livro.webp) center/contain no-repeat;filter:drop-shadow(0 2px 4px rgba(46,27,23,.35))}
 .sg-placar{--bg-2:#fbf5e6;--fg:#2e1b17;--muted:#6c554a;--line:rgba(122,31,43,.16);position:relative;background:#f6ecd4;color:#2e1b17;border:0;box-shadow:0 0 0 1px rgba(122,31,43,.22),0 10px 24px -12px rgba(80,30,20,.4)}
 #scrRanking #sgPlacar .sxp-tit,#sgPlacar .sxp-tit{position:absolute;top:0;left:0;width:52%;aspect-ratio:1.5;box-sizing:border-box;padding:10px 6px 12px 18px;margin:0;flex-direction:column;justify-content:center;align-items:flex-start;gap:6px}
 #scrRanking #sgPlacar .sxp-tit small,#sgPlacar .sxp-tit small{font-size:14px;white-space:normal;color:#f1dfd3}
@@ -4107,7 +4107,7 @@ body.calc-segunda .calc-abrir{background:#7a1f2b;color:#fff7ea}
 .ev-card .ct-neon{display:inline-block;width:1.45em;height:.9em;vertical-align:-.06em;margin-right:.32em}
 body.jogo-segunda{background:radial-gradient(120% 60% at 50% 0%,#f6ecd5 0%,#efe0c2 60%,#e7d4b0 100%) fixed}   /* 16/12: a folha antiga (antes, o tijolo) */
 body.jogo-segunda #scrGame{--bg:#f2e6cc;--bg-2:#fbf5e6;--fg:#2e1b17;--muted:#6c554a;--line:rgba(122,31,43,.16);color:var(--fg)}
-#scrGame .mesa-carimbo{position:absolute;left:0;top:50%;z-index:0;pointer-events:none;opacity:.85;width:40px;aspect-ratio:1;transform:translate(-50%,-50%) rotate(-10deg);visibility:hidden;background:url(segunda/carimbo.webp) center/contain no-repeat}
+#scrGame .mesa-carimbo{position:absolute;left:0;top:50%;z-index:0;pointer-events:none;width:40px;aspect-ratio:1;transform:translate(-50%,-50%);visibility:hidden;background:url(segunda/mesa-livro.webp) center/contain no-repeat;filter:drop-shadow(0 2px 4px rgba(46,27,23,.35))}
 #scrGame .mesa-carimbo.no-lugar{visibility:visible}
 /* 01/12 (dono: "conflitando com o placar; mais no meio, em diagonal como a pedra ao lado do nome do jogo"): em pé e inclinado,
    no vão entre o placar e o meio (o lugar e o tamanho vêm de neonLugar); sem vão, some */
@@ -4131,7 +4131,7 @@ body.calc-intervalo #calcCorpo .vivo-mesa{box-shadow:0 0 0 1px rgba(29,42,68,.13
 body.calc-intervalo #calcCorpo .vivo-mesa.livre{background:linear-gradient(180deg,rgba(255,214,51,.10),rgba(255,214,51,.03)),var(--bg-2)}
 .calc-sexta.calc-iv{background:linear-gradient(180deg,#fff3a6,#ffe46b);color:#2b2508}
 .calc-sexta.calc-iv .cs-tx small{opacity:.9}.calc-sexta.calc-iv .cs-relogio small{opacity:.85}.calc-sexta.calc-iv .cs-relogio b{color:#b8241b}
-.calc-sexta.calc-iv .iv-ico{display:block;width:44px;height:44px}
+.calc-sexta.calc-iv .iv-ico{display:block;width:52px;height:52px;background:url(intervalo/livros.webp) center/contain no-repeat;filter:drop-shadow(0 2px 4px rgba(30,30,20,.35))}
 .calc-sexta.calc-iv .cs-jogar{background:#1d2a44;color:#fffdf2}
 .iv-placar{--bg-2:#fbf8ef;--fg:#1d2a44;--muted:#56627d;--line:rgba(29,42,68,.14);position:relative;border:0;color:#1d2a44;border-radius:6px 16px 16px 6px;padding:16px 14px 14px 46px;
   background:radial-gradient(circle,var(--bg) 3.6px,transparent 4.2px) 9px 12px/18px 22px repeat-y,linear-gradient(90deg,transparent 36px,rgba(224,82,90,.6) 36px 37.5px,transparent 37.5px),
@@ -4164,10 +4164,10 @@ body.calc-qnf #scrCalcada .aba-tit{color:#f6ecd2;text-shadow:0 0 18px rgba(233,1
 body.calc-qnf #scrCalcada .aba-cab .kicker{color:#e9c46a}
 body.calc-qnf #calcCorpo .vivo-mesa{box-shadow:0 0 0 1px rgba(234,250,247,.14),0 10px 26px rgba(0,0,0,.3)}
 body.calc-qnf .calc-abrir{background:#e9c46a;color:#10282a}
-.ev-card.quinta{padding-top:calc(29% + 10px);background:url(quinta/dupla-cartao.webp) center top/100% auto no-repeat,#0e2526;box-shadow:inset 0 0 0 1px rgba(233,196,106,.22),0 10px 30px -14px var(--shadow)}
+.ev-card.quinta{padding-top:calc(29% + 10px);background:url(quinta/pedras-cartao.webp) center top/100% auto no-repeat,#0e2526;box-shadow:inset 0 0 0 1px rgba(233,196,106,.22),0 10px 30px -14px var(--shadow)}
 .ev-card.quinta{box-shadow:inset 0 0 0 3px #f3c063,inset 0 0 0 6px #0b1f20,inset 0 0 0 7px rgba(233,196,106,.22),0 10px 30px -14px var(--shadow)}   /* 17/12 (dono): a borda dourada do Placar da Quinta, por dentro do cartão (do mesmo tamanho dos outros) */
 .ev-card.quinta .ck{color:#e9c46a}.ev-card.quinta .ct{color:#f6ecd2}.ev-card.quinta .cd{color:#cfe3df;opacity:1}.ev-card.quinta .vivo-ponto{--bg-2:#0e2526}
-#scrGame .mesa-pedras{position:absolute;left:0;top:50%;z-index:0;pointer-events:none;opacity:.85;width:40px;aspect-ratio:1;transform:translate(-50%,-50%);visibility:hidden;background:url(quinta/dupla-pedras.webp) center/contain no-repeat;filter:drop-shadow(0 3px 6px rgba(0,0,0,.4))}
+#scrGame .mesa-pedras{position:absolute;left:0;top:50%;z-index:0;pointer-events:none;opacity:.85;width:40px;aspect-ratio:1;transform:translate(-50%,-50%);visibility:hidden;background:url(quinta/pedras-dupla.webp) center/contain no-repeat;filter:drop-shadow(0 3px 6px rgba(0,0,0,.4))}
 #scrGame .mesa-pedras.no-lugar{visibility:visible}
 body.jogo-noite.jogo-qn{background:radial-gradient(90% 26% at 50% 0%,rgba(233,196,106,.16),transparent 72%),#0f2627 fixed}
 body.jogo-noite.jogo-qn #scrGame{--bg:#0f2627;--bg-2:#163638;--muted:#a9c6c1;--line:rgba(234,250,247,.16)}
@@ -4204,7 +4204,7 @@ body.jogo-noite.jogo-qn #scrGame{--bg:#0f2627;--bg-2:#163638;--muted:#a9c6c1;--l
 .sala-copia,.sala-amigos[hidden]{display:none}
 #scrSala.para-dupla .sala-espera{gap:10px}#scrSala.para-dupla .sala-cad{padding:15px 6px 7px}#scrSala.para-dupla .sc-face{width:48px;height:48px}#scrSala.para-dupla :is(#salaQnSolo,#salaSair){width:100%;height:50px;box-sizing:border-box;margin:0;padding-block:0;border:1px solid var(--line);border-radius:12px;background:transparent;font-size:17px}
 #scrSala.para-dupla .sala-mesa{position:relative;gap:62px;margin-top:6px;align-items:stretch}#scrSala.para-dupla .sala-cad{align-content:center}
-#scrSala.para-dupla .sala-mesa::after{content:'';position:absolute;left:50%;top:50%;width:50px;height:50px;margin:-25px 0 0 -25px;background:url(quinta/dupla-pedras.webp) center/contain no-repeat;filter:drop-shadow(0 2px 4px rgba(0,0,0,.3))}
+#scrSala.para-dupla .sala-mesa::after{content:'';position:absolute;left:50%;top:50%;width:50px;height:50px;margin:-25px 0 0 -25px;background:url(quinta/pedras-dupla.webp) center/contain no-repeat;filter:drop-shadow(0 2px 4px rgba(0,0,0,.3))}
 #scrSala.para-dupla .sala-cad.vazia .sc-vazia{color:var(--nos);box-shadow:inset 0 0 0 2px var(--nos)}
 #scrSala.para-dupla .sala-cad.vazia b{color:var(--fg)}
 #scrSala.para-dupla #salaConvite{background:var(--nos)!important;color:var(--nos-ink)!important;box-shadow:none!important}
@@ -4275,12 +4275,12 @@ body.calc-qnf #scrCalcada :is(#calcSub,#calcAbrir,#calcNova,#calcNota,.vivo-vazi
 .ev-card.intervalo .ck{color:#2453c9}.ev-card.intervalo .ct{color:#1d2a44}.ev-card.intervalo .cd{color:#36425c;opacity:1}.ev-card.intervalo .vivo-ponto{--bg-2:#fbf8ef}
 .ev-card .ct-iv{display:inline-block;width:.95em;height:.95em;vertical-align:-.12em;margin-right:.3em}
 body.jogo-noite.jogo-intervalo{background:radial-gradient(90% 26% at 50% 0%,rgba(222,238,255,.2),transparent 72%),linear-gradient(180deg,#1d2a45 0,#162139 45%,#0e1626 100%),#0f1828;background-attachment:fixed}
-#scrGame .mesa-relogio{position:absolute;left:0;top:50%;z-index:0;pointer-events:none;opacity:.85;width:40px;aspect-ratio:1;transform:translate(-50%,-50%);visibility:hidden;background:url(intervalo/relogio.webp) center/contain no-repeat;filter:drop-shadow(0 3px 6px rgba(0,0,0,.4))}
+#scrGame .mesa-relogio{position:absolute;left:0;top:50%;z-index:0;pointer-events:none;width:40px;aspect-ratio:1;transform:translate(-50%,-50%);visibility:hidden;background:url(intervalo/livros.webp) center/contain no-repeat;filter:drop-shadow(0 3px 6px rgba(0,0,0,.4))}
 #scrGame .mesa-relogio.no-lugar{visibility:visible}
 body.jogo-noite.jogo-intervalo #scrGame{--bg:#0f1828;--bg-2:#1a2539;--muted:#b3c1da;--line:rgba(170,200,255,.18)}
 /* 17/11 (pedido do dono): Happy Hour da sexta, 17h às 20h: só quem não é sócio vê (joga sem limite). Copos brindando, dourado com bolhinhas */
 /* 21/12: para menor de 18, o letreiro do Happy Hour é só de dominó (sem as canecas e a garrafa) */
-html.perfil-menor #scrGame > .mesa-arte .mesa-lua.letreiro{background-image:url(happy/letreiro-m.webp)}
+html.perfil-menor #scrGame .mesa-letreiro{background-image:url(happy/letreiro-m.webp)}
 html.perfil-menor #hhPlacar::before{background-image:linear-gradient(180deg,rgba(18,11,34,0) 60%,#120b22 100%),url(happy/ranking-m.webp)}
 html.perfil-menor .calc-sexta.calc-hh{background-image:linear-gradient(180deg,rgba(13,14,36,0) 82px,#0d0e24 122px),url(happy/cartao-m.webp)}
 html.perfil-menor .ev-card.hh{background-image:url(happy/cartao-m.webp)}
@@ -5074,7 +5074,8 @@ dm-e.e-nota{background-image:url(arte/e-nota.webp)}
 dm-e.e-microfone{background-image:url(arte/e-microfone.webp)}
 dm-e.e-vassoura{background-image:url(arte/e-vassoura.webp)}
 dm-e.e-alivio{background-image:url(arte/e-alivio.webp)}
-dm-e.e-livros{background-image:url(arte/e-livros-2.webp);width:1.35em;height:1.35em;vertical-align:-.3em}
+dm-e.e-livros{background-image:url(arte/e-caderno.webp);width:1.35em;height:1.35em;vertical-align:-.3em}
+@media (max-width:389px){#ptLbl .e-livros{display:none}}   /* 29/12: no celular estreito, o desenho quebrava "Partida 1 · até 100" em duas linhas */
 dm-e.e-aperto{background-image:url(arte/e-aperto.webp)}
 dm-e.e-amei{background-image:url(arte/e-amei.webp)}
 dm-e.e-sorriso{background-image:url(arte/e-sorriso.webp)}
@@ -5231,7 +5232,7 @@ html.perfil-menor .card.ev-card.hh{background-image:url(happy/cartao2-m.webp)}
 .card.ev-card:is(.segunda,.intervalo,.quarta,.quinta,.hh,.sexta,.sabado) .cd{min-height:2.8em;font-size:15.5px;line-height:1.4}
 .card.ev-card.segunda{--sg-h:min(23vw,172px);background:url(segunda/lei-cartao.webp) center top/auto calc(var(--sg-h) + 1px) no-repeat,linear-gradient(180deg,#4a1e24 0 var(--sg-h),#f2e6cc var(--sg-h))}
 .card.ev-card.quarta{background:url(quarta/cartao4.webp) center top/100% auto no-repeat,#22392c}
-.card.ev-card.quinta{background:url(quinta/dupla-cartao.webp) center top/100% auto no-repeat,#0e2526}
+.card.ev-card.quinta{background:url(quinta/pedras-cartao.webp) center top/100% auto no-repeat,#0e2526}
 .card.ev-card.hh{background:url(happy/cartao3.webp) center top/100% auto no-repeat,#0e0b22}
 html.perfil-menor .card.ev-card.hh{background-image:url(happy/cartao3-m.webp)}
 .card.ev-card.sexta{background:url(sexta/noite-cartao.webp) center top/100% auto no-repeat,#14100d}
@@ -7209,6 +7210,7 @@ const TURMA = 'a turma do bairro';
 // ---- Versões ----
 // A cada publicação: acrescente a nova versão no topo. O build usa este número e o celular de todo mundo se atualiza sozinho.
 const NOVIDADES = [
+  { v: '3.64.72', data: '29/12/2026', itens: ['Quinta das Duplas com arte nova: as pedras brancas do jogo.', 'Intervalo da Facul e Segunda é de Lei: os desenhos do placar e da Calçada agora são os da arte nova.'] },
   { v: '3.64.71', data: '29/12/2026', itens: ['Mesa Manaus Skyline redesenhada: a cidade à noite, com a Arena da Amazônia acesa.'] },
   { v: '3.64.70', data: '29/12/2026', itens: ['Mesas Floresta e Rio Solimões redesenhadas, em pintura.', 'Mesa rápida: quem entra numa mesa joga na mesa de quem abriu, a mesma que aparece na Calçada.'] },
   { v: '3.64.69', data: '29/12/2026', itens: ['Oferta de sócio: o botão "Agora não" funciona na hora.', 'Próxima conquista: quem está começando vê uma meta mais perto.', 'Ao voltar para uma partida, o nome da mesa não cobre mais as pedras.', 'Textos atualizados na tela do Sócio e na carteira.'] },
@@ -18169,7 +18171,7 @@ function mesaArte() {
   if (a) a.remove();
   const src = { sx: 'sexta/noite-ceu.webp', hh: 'happy/ceu.webp', dom: 'domingo/fundo.webp' }[t];   // 16/12: na mesa, o letreiro grande de antes
   // 16/12 (dono): na Sexta, o céu sem a lua atrás da mesa e a lua com as nuvens pequena, no espaço livre do alto (entre o Menu e o placar Eles)
-  g.insertAdjacentHTML('afterbegin', `<div class="mesa-arte" data-t="${t}" aria-hidden="true" style="background-image:url(${src})">${t === 'hh' ? '<i class="mesa-lua letreiro"></i>' : ''}</div>`);   // 21/12 (dono: "os desenhos não ficaram bem enquadrados"): o letreiro inteiro, pequeno, no alto
+  g.insertAdjacentHTML('afterbegin', `<div class="mesa-arte" data-t="${t}" aria-hidden="true" style="background-image:url(${src})">${t === 'hh' ? '<i class="mesa-letreiro"></i>' : ''}</div>`);   // 21/12 (dono: "os desenhos não ficaram bem enquadrados"): o letreiro inteiro, pequeno, no alto
 }
 setInterval(() => { try { if (screen === 'calcada' && (dmAgora() === 'agora' || document.body.classList.contains('calc-sol'))) calcCabSexta(); mesaSol(); } catch (e) {} }, 30000);
 function sxFalta() {   // até as 23h (Manaus) de hoje
@@ -24170,7 +24172,7 @@ try { if ('ResizeObserver' in window && $('#boardWrap')) new ResizeObserver(en =
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && screen === 'game' && G) requestAnimationFrame(() => { try { renderBoard(); } catch (e) {} }); });
 
 // ---- Começo ----
-const APP_BUILD = '3.64.71-626980fe';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
+const APP_BUILD = '3.64.72-601672e9';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') saveGame(); });
 window.addEventListener('pagehide', saveGame);
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
@@ -25599,9 +25601,9 @@ render = function () { const r = renderNeon.apply(this, arguments); if ($('#scrG
 // 16/12: no Intervalo, o relógio da sala fica no maior vão do alto (entre o placar e o meio), do tamanho que cabe; sem vão, some
 // 22/12 (dono: "relógio aparece e desaparece"): agora fica preso ao placar (quando o alto mudava de altura, ele ficava atrás da mesa) e a conta
 // do vão já reserva os algarismos do placar cheio (2 na partida até 100, 3 na até 200): o lugar e o tamanho não mudam com os pontos
-const ENFEITES = '.mesa-relogio, .mesa-carimbo, .mesa-pedras';
+const ENFEITES = '.mesa-relogio, .mesa-carimbo, .mesa-pedras, .mesa-letreiro';
 function enfeiteNoPlacar(h) {
-  const v = $('#mesaNoite'), novo = v && v.querySelector(ENFEITES), velho = h.querySelector(ENFEITES);
+  const v = $('#mesaNoite') || $('#scrGame > .mesa-arte[data-t="hh"]'), novo = v && v.querySelector(ENFEITES), velho = h.querySelector(ENFEITES);
   if (novo) { if (velho) velho.remove(); h.style.position = 'relative'; h.appendChild(novo); h.dataset.enf = v.dataset.t || ''; return novo; }
   if (velho && (!v || (v.dataset.t || '') !== h.dataset.enf)) { velho.remove(); return null; }
   return velho;
@@ -26140,7 +26142,7 @@ function intervaloSala() {
   pa.style.aspectRatio = 'auto'; pa.style.height = (H - (parseFloat(pa.style.marginTop) || 0)) + 'px'; sc.style.setProperty('--iv-parede', H + 'px');
   if (!fx) { cab.insertAdjacentHTML('afterend', '<div class="calc-sexta calc-iv" id="calcIv" role="status"></div>'); fx = $('#calcIv'); }
   fx.hidden = false;
-  fx.innerHTML = `<span class="cs-fogo" aria-hidden="true">${ivRelogio('iv-ico')}</span><span class="cs-tx"><b>Partida do intervalo valendo</b><small>${ivDobro() ? 'A mesa rápida vai até 100 pontos e você tem 5 partidas nela, sem gastar as do dia.' : 'A mesa rápida vai até 100 pontos.'} Cada vitória online até as 23h entra no Placar do Intervalo.</small></span><span class="cs-relogio"><small>o sinal toca em</small><b>${faltaAte(23)}</b></span>`
+  fx.innerHTML = `<span class="cs-fogo" aria-hidden="true"><i class="iv-ico"></i></span><span class="cs-tx"><b>Partida do intervalo valendo</b><small>${ivDobro() ? 'A mesa rápida vai até 100 pontos e você tem 5 partidas nela, sem gastar as do dia.' : 'A mesa rápida vai até 100 pontos.'} Cada vitória online até as 23h entra no Placar do Intervalo.</small></span><span class="cs-relogio"><small>o sinal toca em</small><b>${faltaAte(23)}</b></span>`
     + `<button type="button" class="cs-chamar cs-jogar" id="ivJogar">${BT_PEDRAS}Jogar a partida do intervalo</button>`
     + `<button type="button" class="cs-chamar" id="ivChamar">${TURMA_IC}Chamar a turma da facul</button>`;
   $('#ivJogar').addEventListener('click', () => { track('intervalo-jogar-calcada'); mesaRapida(); });
@@ -27911,7 +27913,7 @@ function quintaArte() {
   const on = screen === 'calcada' && qnAgora() === 'agora' && !menorDeIdade();
   document.body.classList.toggle('calc-qnf', on);
   if (!on) { calcArte('qn', null); cab.style.removeProperty('--qn-ceu'); return; }
-  cab.style.removeProperty('--qn-ceu'); cab.style.setProperty('--qn-ceu', arteNoAlto(cab, 'qn', 'quinta/dupla-fundo2.webp', '#0f2627'));
+  cab.style.removeProperty('--qn-ceu'); cab.style.setProperty('--qn-ceu', arteNoAlto(cab, 'qn', 'quinta/pedras-fundo.webp', '#0f2627'));
 }
 function quintaFaixa() {
   const cab = document.querySelector('#scrCalcada .aba-cab'); let fx = $('#calcQn');
