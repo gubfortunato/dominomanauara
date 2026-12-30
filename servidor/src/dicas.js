@@ -26,7 +26,7 @@ export const DICAS = [
   { t: 'Passe de 7 ou 15 dias', x: 'Quer jogar sem limite só por uns dias? O Passe da semana sai por R$ 5,90 e o quinzenal por R$ 7,90, no Pix, sem renovar.', u: socio('passe') },
   { t: 'Jogue sem arrastar', x: 'Toque na pedra e depois na ponta onde ela encaixa. Só ficam marcadas as pontas certas: sem erro e sem pressa.', u: '/' },
   { t: 'Assista às mesas ao vivo', x: 'Na Calçada, toque em "Assistir" numa mesa rápida e veja a partida rolando, com o placar e os lances. Gostou? Entre no lugar vago.', u: '/?abrir=calcada' },
-  { t: 'Monte a sua Turma', x: 'Junte até 40 amigos numa Turma, com nome e código pra chamar a galera. No Desafio das Confrarias, cada vitória de vocês conta ponto pra Turma.', u: '/?abrir=turma' },
+  { t: 'Monte a sua Turma', x: 'Junte até 40 amigos numa Turma, com nome e código pra chamar a galera. No Desafio, cada vitória online de vocês conta ponto pra Turma.', u: '/?abrir=turma' },
   { t: 'Avatar do seu jeito', x: 'Sócio monta o avatar como quiser: pele, cabelo, rosto, roupa, o que leva na mão e o fundo. Fica no Perfil, em Personalizar.', u: socio('avatar') },
   { t: 'Cada mesa tem uma história', x: 'Ao trocar a mesa, toque em "Conheça a história das mesas": o Teatro, a Ponte, o Rio Solimões, o tucumã... cada uma conta um pedaço de Manaus.', u: '/' },
   { t: 'Quarta dos Amigos', x: 'Toda quarta, das 20h às 23h, a sua mesa com os amigos fica liberada: quem você chamar joga sem limite. Já combina com a turma!', u: '/?abrir=amigos' },

@@ -459,6 +459,9 @@ async function levarIdentidade(env, de, para) {
   await run(`INSERT INTO desafio_membros (edicao, turma, aparelho, pontos, ultimo) SELECT edicao, turma, ?, pontos, ultimo FROM desafio_membros WHERE aparelho = ?
     ON CONFLICT (edicao, turma, aparelho) DO UPDATE SET pontos = pontos + excluded.pontos, ultimo = MAX(COALESCE(ultimo, 0), COALESCE(excluded.ultimo, 0))`, para, de);
   await run('DELETE FROM desafio_membros WHERE aparelho = ?', de);
+  await run(`INSERT INTO carnaval_vit (dia, aparelho, turma, n, em) SELECT dia, ?, turma, n, em FROM carnaval_vit WHERE aparelho = ?
+    ON CONFLICT (dia, aparelho, turma) DO UPDATE SET n = MIN(2, n + excluded.n), em = MAX(em, excluded.em)`, para, de);   // 30/12: Desafio Carnaval (até 2 por dia)
+  await run('DELETE FROM carnaval_vit WHERE aparelho = ?', de);
   await run('INSERT OR IGNORE INTO desafio_campeas_membros (edicao, aparelho) SELECT edicao, ? FROM desafio_campeas_membros WHERE aparelho = ?', para, de);
   await run('DELETE FROM desafio_campeas_membros WHERE aparelho = ?', de);
   // o ranking e a Calçada, somados por período (o apelido que fica é o do aparelho novo, se ele já estava lá)

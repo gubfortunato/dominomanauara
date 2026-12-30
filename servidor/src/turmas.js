@@ -8,6 +8,7 @@ import { nomeOfensivo } from './motor.js';
 import { enviarPush } from './webpush.js';
 import { temPlano } from './planos.js';
 import { JANELA_PRESENCA } from './presenca.js';
+import { resumoCarnaval } from './carnaval.js';
 // 24/11 (ideia de jogador, aprovada pelo dono): o escudo da Turma. Quem criou (ou, se saiu, quem está há mais tempo)
 // escolhe a cor e o símbolo, se for sócio. Os escudos escolhidos vão para todo mundo (são poucos), pelo nome da Turma
 export const ESCUDO = { cores: 18, simbolos: ['ini', 'estrela', 'coroa', 'raio', 'peixe', 'pedra', 'galo', 'onca', 'vitoria', 'sol', 'lua', 'guarana', 'acai'] };   // 02/12: +6 cores e +7 símbolos (o peixe só para o app antigo, que ainda mostra)
@@ -33,7 +34,7 @@ const diaManaus = t => new Date(t - MANAUS).toISOString().slice(0, 10);
 // 04/11 (dono): nome de Turma com termo de baixo calão não aparece em lugar nenhum (fica "Turma sem nome")
 // 24/11: o nome que o administrador tirou fica "Turma sem nome <código>" no banco (o nome é único) e aparece como "Turma sem nome"
 const SEM_NOME_RE = /^turma sem nome( [a-z0-9]+)?$/i;
-const nomeSeguro = n => n && (nomeOfensivo(n) || SEM_NOME_RE.test(String(n).trim())) ? 'Turma sem nome' : n;
+export const nomeSeguro = n => n && (nomeOfensivo(n) || SEM_NOME_RE.test(String(n).trim())) ? 'Turma sem nome' : n;
 // 04/11 (dono): Turma que perdeu o nome (palavrão) pode escolher outro, uma vez, por quem criou (ou, se essa pessoa
 // saiu, por quem está há mais tempo). Os pontos e os membros ficam.
 const SEM_NOME = 'turma sem nome';
@@ -60,7 +61,7 @@ export function edicao(env, agora) {
   return { ano, inicio, fim, dobroDesde, dobro: aberto && agora >= dobroDesde, aberto, antes: agora < inicio, depois: agora >= fim, agora, hora: aberto && horaDesafio(agora) };
 }
 const multDe = (ano, dia) => dia >= `${ano}-12-${String(RETA.dia).padStart(2, '0')}` ? RETA.mult : 1;
-async function turmaDoAparelho(env, ap) {
+export async function turmaDoAparelho(env, ap) {
   return await env.DB.prepare('SELECT t.codigo, t.nome, t.titulos, t.criador FROM turma_membros m JOIN turmas t ON t.codigo = m.turma WHERE m.aparelho = ?').bind(ap).first();
 }
 // Fecha a edição que acabou: a Turma com mais pontos (no empate, a que chegou primeiro) ganha um título
@@ -218,6 +219,7 @@ async function resumo(env, ap) {
     total, ranking: rk.slice(0, 10).map(linha),
     campeas: campeas.filter(c => c.nome).map(c => ({ ano: c.edicao, nome: nomeSeguro(c.nome), pontos: c.pontos })) };
   if (e.depois) { try { desafio.final = await finalDesafio(env, e, campea); } catch (er) {} }   // 21/12
+  try { const cv = await resumoCarnaval(env, ap); if (cv) desafio.carnaval = cv; } catch (er) {}   // 30/12: Desafio Carnaval (de 04/01 a 07/03/2027)
   let turma = null;
   if (idOk(ap)) {
     const t = await turmaDoAparelho(env, ap);
@@ -479,7 +481,7 @@ export async function avisosDesafio(env, agora) {
 // passar o código); e a lista só mostra Turma com gente que abriu o app nos últimos 7 dias
 const PEDIDO = { vence: 3 * 86400000, porDia: 5, espera: 7 * 86400000, inativo: 14 * 86400000, todos: 86400000, viva: 7 * 86400000 };
 const VISTO_SQL = 'MAX(COALESCE((SELECT j.ultimo FROM jogadores j WHERE j.aparelho = m.aparelho), 0), COALESCE((SELECT p.visto_em FROM presenca p WHERE p.aparelho = m.aparelho), 0))';
-const MENOR_SQL = '(EXISTS (SELECT 1 FROM presenca p WHERE p.aparelho = m.aparelho AND p.menor = 1) OR EXISTS (SELECT 1 FROM jogadores_nome jn WHERE jn.aparelho = m.aparelho AND jn.menor = 1))';
+export const MENOR_SQL = '(EXISTS (SELECT 1 FROM presenca p WHERE p.aparelho = m.aparelho AND p.menor = 1) OR EXISTS (SELECT 1 FROM jogadores_nome jn WHERE jn.aparelho = m.aparelho AND jn.menor = 1))';
 async function chaveMembro(ap) {
   const b = new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode('turma|' + ap)));
   return [...b.slice(0, 6)].map(x => x.toString(16).padStart(2, '0')).join('');

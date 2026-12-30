@@ -10,6 +10,7 @@ import { anotarFalha, limparFalhas } from './falhas.js';   // 25/12
 import { irPerto, fazPerto, saudePerto } from './perto.js';   // 25/12
 import * as fotos from './fotos.js';
 import * as turmas from './turmas.js';
+import { avisosCarnaval } from './carnaval.js';
 import * as offline from './offline.js';
 import * as vivo from './vivo.js';
 import * as presenca from './presenca.js';
@@ -637,6 +638,7 @@ async function avisosDeEvento(env, agora) {
   const lista = await avisosAgendados(env, agora);
   try { lista.unshift(...await avisosNatal(env, agora)); } catch (e) {}   // 21/12: presente de fim de ano
   try { lista.push(...await turmas.avisosDesafio(env, agora)); } catch (e) {}   // 10/11: avisos do Desafio das Confrarias
+  try { lista.push(...await avisosCarnaval(env, agora)); } catch (e) {}   // 30/12: Desafio Carnaval (o confronto da semana, na segunda de manhã)
   try { lista.push(...await turmas.avisosPedidos(env, agora)); } catch (e) {}   // 22/12: pedido de Turma há 24 horas sem resposta
   try { lista.push(...await avisosSabado(env, agora)); } catch (e) {}   // 17/11: Sábado dos Torneios (10h) e o campeão (domingo de manhã)
   try { lista.push(...await campeoes.avisosCampeoes(env, agora)); } catch (e) {}   // 25/11: o Campeão do Mês (dia 1º), para todo mundo

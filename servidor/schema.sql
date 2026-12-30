@@ -489,3 +489,10 @@ INSERT OR IGNORE INTO rede_dia (dia, tipo, n) SELECT '2026-12-23', 'entrou', COU
 INSERT OR IGNORE INTO rede_dia (dia, tipo, n) SELECT '2026-12-23', 'recado', COUNT(*) FROM rede_chamados WHERE tipo = 'recado';
 -- 25/12: falhas do servidor por hora (de Manaus) e pedido, só o caminho e a mensagem do erro; 30 dias (falhas.js)
 CREATE TABLE IF NOT EXISTS falhas (hora TEXT NOT NULL, rota TEXT NOT NULL, n INTEGER NOT NULL DEFAULT 0, erro TEXT, PRIMARY KEY (hora, rota));
+-- 30/12: Desafio Carnaval (11/01 a 28/02/2027, carnaval.js). Um sorteio por linha; os confrontos da semana (b vazio = folga; vale = quantas
+-- pessoas de cada lado contam; vez = dia do sorteio, 0 = segunda); as vitórias que valeram ponto por dia e pessoa; e a campeã
+CREATE TABLE IF NOT EXISTS carnaval_sem (edicao INTEGER NOT NULL, semana INTEGER NOT NULL, vez INTEGER NOT NULL, em INTEGER NOT NULL, PRIMARY KEY (edicao, semana, vez));
+CREATE TABLE IF NOT EXISTS carnaval_conf (edicao INTEGER NOT NULL, semana INTEGER NOT NULL, a TEXT NOT NULL, b TEXT, vale INTEGER NOT NULL, vez INTEGER NOT NULL DEFAULT 0, pa INTEGER NOT NULL DEFAULT 0, pb INTEGER NOT NULL DEFAULT 0, venceu TEXT, fechado INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (edicao, semana, a));
+CREATE TABLE IF NOT EXISTS carnaval_vit (dia TEXT NOT NULL, aparelho TEXT NOT NULL, turma TEXT NOT NULL, n INTEGER NOT NULL DEFAULT 0, em INTEGER NOT NULL, PRIMARY KEY (dia, aparelho, turma));
+CREATE INDEX IF NOT EXISTS carnaval_vit_turma ON carnaval_vit (turma, dia);
+CREATE TABLE IF NOT EXISTS carnaval_campea (edicao INTEGER PRIMARY KEY, turma TEXT, venceu INTEGER, pontos INTEGER, em INTEGER);

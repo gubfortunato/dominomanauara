@@ -8,6 +8,7 @@ import { newGame, startHand, legalMoves, applyMove, applyPass, nextHand, botChoo
 import { nivelDoador, cortesiaDe } from './pagamentos.js';
 import { fotoPublica } from './fotos.js';
 import { pontuar, nomeDaTurma, apelido as apelidoNaTurma, edicao, campeaDesafioAte, avisarConfronto } from './turmas.js';
+import { vitoriaCarnaval } from './carnaval.js';
 import { somarVivo } from './vivo.js';
 import { somarRanking, reiDaSemana, anotarAbandono, campeaoDoMes } from './ranking.js';
 import { anotarEncontros, naoJuntos } from './rede.js';   // 23/12: quem jogou com quem
@@ -2142,6 +2143,7 @@ export class Mesa {
   async depoisDaAcao(porRobo, extra) {
     const m = this.m;
     await this.contarDesafio();
+    await this.contarCarnaval();   // 30/12
     await this.contarVivo();
     await this.contarRanking();
     await this.contarPublicas();   // planos (28/10)
@@ -2325,6 +2327,18 @@ export class Mesa {
     if (sos.length) m.desafio = Object.assign(m.desafio && m.desafio.seq === m.seq + 1 ? m.desafio : { seq: m.seq + 1, turmas: [], pontos: 0, cadeiras: [] }, { sozinhos: sos });
   }
 
+  // 30/12: Desafio Carnaval: vitória em qualquer mesa online (rápida ou com os amigos), de quem jogou a partida inteira, vale 1 ponto para a Turma
+  async contarCarnaval() {
+    const m = this.m, r = m.G && m.G.result;
+    if (!r || r.matchWinner == null || r.carnaval) return;
+    r.carnaval = true; m.carnaval = null;
+    const ganhou = [0, 1, 2, 3].filter(p => { const c = m.cad[p]; return p % 2 === r.matchWinner && c && !c.bot && !c.saiu && !c.menor && c.id && m.naPartida && m.naPartida[p] === c.id && !(m.robo && m.robo.partida[p]); });
+    if (!ganhou.length) return;
+    let x = {}; try { x = await vitoriaCarnaval(this.env, ganhou.map(p => m.cad[p].id)); } catch (e) {}
+    const de = {}; for (const p of ganhou) if (x[m.cad[p].id]) de[p] = x[m.cad[p].id];
+    if (Object.keys(de).length) m.carnaval = { seq: m.seq + 1, de };
+  }
+
   // ---------- Conexões e envio ----------
   // 18/11: limite da vez de uma pessoa: 20 s conectada; 10 s sem conexão (o robô joga por ela)
   // 15/12 (NPS: "30 s é exagero", "20 s por jogador"): na mesa com os amigos, quem criou (sócio) escolhe 15, 20 ou 25 s por jogada.
@@ -2376,7 +2390,7 @@ export class Mesa {
       rev: this.revancheVista(),   // 02/12: no fim da partida, quem já tocou em Revanche e quem falta
       vezMs: G && G.phase === 'play' && m.cad[G.turn] && !m.cad[G.turn].bot ? this.limiteVez(G.turn) : null,   // 18/11: limite da vez de quem joga
       naFila, espera, esperaFim: espera >= 0 && this.fechadaConfronto(), fila: (m.fila || []).map(c => ({ nome: c.nome, av: c.av, foto: c.menor ? null : c.foto || null, on: this.conectadoId(c.id) })), fica: m.fica || null, troca: m.troca || null,
-      tema: m.tema || null, temaSorteado: !!m.temaSorteado, daSocio: this.mesaDeSocio(), paraDupla: m.paraDupla || false, quarta: !m.publica && this.socioArg() === 'livre', meuUso: this.meuUso(id), vs: this.mesaDesafio() ? m.vs : null, torneio: !!m.torneio, alvo: m.alvo || 200, vence: m.vence || 2, vezS: m.vezS || 30, desafio: m.desafio || null, turnoDesde: m.turnoDesde || null, porTempo: !!m.porTempo, publica: !!m.publica, papo: m.publica ? null : { aberto: this.papoAberto(), escreve: this.podeEscrever(id), voz: this.podeVoz(id), vozLigada: !!this.env.AI }, minGente: m.publica ? 1 : this.minAmigos(), iniciaEm: m.fase === 'espera' && m.iniciaEm ? m.iniciaEm : null,
+      tema: m.tema || null, temaSorteado: !!m.temaSorteado, daSocio: this.mesaDeSocio(), paraDupla: m.paraDupla || false, quarta: !m.publica && this.socioArg() === 'livre', meuUso: this.meuUso(id), vs: this.mesaDesafio() ? m.vs : null, torneio: !!m.torneio, alvo: m.alvo || 200, vence: m.vence || 2, vezS: m.vezS || 30, desafio: m.desafio || null, cv: minha >= 0 && m.carnaval && m.carnaval.de[minha] ? Object.assign({ seq: m.carnaval.seq }, m.carnaval.de[minha]) : undefined, turnoDesde: m.turnoDesde || null, porTempo: !!m.porTempo, publica: !!m.publica, papo: m.publica ? null : { aberto: this.papoAberto(), escreve: this.podeEscrever(id), voz: this.podeVoz(id), vozLigada: !!this.env.AI }, minGente: m.publica ? 1 : this.minAmigos(), iniciaEm: m.fase === 'espera' && m.iniciaEm ? m.iniciaEm : null,
       cad: m.cad.map((c, p) => c ? { nome: c.nome, av: c.av, bairro: c.bot || !id ? null : c.bairro || null, bot: !!c.bot, saiu: !!c.saiu, apoiador: !!c.apoiador && !c.saiu, f: !!c.f && !c.bot || undefined, rei: !!c.rei && !c.saiu && !c.bot, campeao: !!c.campeao && !c.saiu && !c.bot, campea: !!c.campea && !c.saiu && !c.bot, dourada: !!c.dourada && !c.saiu && !c.bot, sabado: !!c.sabado && !c.saiu && !c.bot, doador: c.saiu ? 0 : (c.doador || 0), k: !id || c.saiu || c.bot || c.menor ? undefined : kDe(c.id) || undefined, foto: c.saiu || c.bot || c.menor ? null : (c.foto || null), turma: c.bot ? null : (c.turma || null), nv: c.nv || 1, est: c.bot ? null : (c.est || null), on: c.bot ? true : this.conectado(p), sub: !!(c.bot && c.lugarDe) } : null),   // 28/10: sub = robô no lugar de quem saiu (etiqueta "robô")
       robo: minha >= 0 && m.robo ? { mao: !!m.robo.mao[minha], partida: !!m.robo.partida[minha] } : { mao: false, partida: false },
       cotaFim: minha >= 0 && m.cotaFim ? m.cotaFim[minha] || null : null,   // 21/12
