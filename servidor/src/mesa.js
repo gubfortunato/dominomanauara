@@ -118,6 +118,7 @@ const TEMAS = ['madeira', 'garantido', 'caprichoso', 'encontro', 'feltro', 'pont
   'boteco', 'plastico', 'mesadebar', 'muiracatiara',   // 23/12: os tampos (ilustrações do dono)
   'pontedeferro',   // 25/12: Ponte de ferro (ilustração do dono)
   'papagaio',   // 25/12: Céu de papagaio (cenário do dono)
+  'ruagastro',   // 30/12: Rua Gastronômica (pintura do dono)
   'jiujitsu',   // 25/12: homenagem ao jiu-jitsu amazonense (ilustração do dono)
   'calcadabairro', 'preguica',   // 23/12: Calçada do bairro e Bicho-preguiça (ilustrações do dono)
   'amazonas',   // 23/12: de volta (ilustração do dono, com os rios)
