@@ -1912,9 +1912,9 @@ html[data-theme="dark"] .sala-dupla{background:linear-gradient(180deg,#2f9a9f,#1
 .cv-lista.cv-ps li{grid-template-columns:minmax(0,1fr) auto;padding:7px 14px;gap:12px}.cv-ps li>span{min-width:0;display:grid}.cv-ps b{font-size:16px}.cv-ps .cv-res{justify-items:end;font-family:var(--font-display);font-size:18px}.cv-ps .cv-res small{font-family:var(--font-body)}
 .cv-turma{margin-top:26px !important}.cv-nudge{margin:14px 0 0;padding:12px 14px;border:1.5px solid var(--line);border-radius:14px;font-size:15.5px;line-height:1.4}.cv-nudge .linkbtn{display:block;margin-top:8px;padding:0}
 /* 30/12: a dica de que a tela continua embaixo */
-.rola-dica{position:fixed;left:50%;z-index:70;width:min(100%,560px);height:104px;transform:translateX(-50%);opacity:0;pointer-events:none;transition:opacity .3s ease;background:linear-gradient(to bottom,transparent,color-mix(in srgb,var(--rola-f,var(--bg)) 82%,transparent) 52%,var(--rola-f,var(--bg)) 88%)}
+.rola-dica{position:fixed;left:50%;z-index:70;width:min(100%,560px);height:76px;transform:translateX(-50%);opacity:0;pointer-events:none;transition:opacity .3s ease;background:linear-gradient(to bottom,transparent,color-mix(in srgb,var(--rola-f,var(--bg)) 80%,transparent) 50%,var(--rola-f,var(--bg)) 90%)}
 .rola-dica.on{opacity:1}
-.rola-dica button{position:absolute;left:50%;bottom:8px;width:44px;height:44px;margin-left:-22px;padding:0;display:grid;place-items:center;border:0;border-radius:50%;background:none;color:var(--nos)}
+.rola-dica button{position:absolute;left:50%;bottom:0;width:44px;height:44px;margin-left:-22px;padding:0;display:grid;place-items:center;border:0;border-radius:50%;background:none;color:var(--nos)}
 .rola-dica.on button{pointer-events:auto}
 .rola-dica svg{width:30px;height:30px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
 .rola-dica.on svg{animation:rolaSeta 1.5s ease-in-out 3}
@@ -4659,6 +4659,8 @@ button.dn-ag:active{transform:scale(.98)}
 .pf-topo.pf-socio{background:linear-gradient(160deg,#2b1d12,#120b07);border-color:#c9a24a;color:#f2e7d5;box-shadow:0 12px 26px -16px rgba(0,0,0,.65)}
 .pf-topo.pf-socio .pf-face{box-shadow:0 0 0 3px #c9a24a}
 .pf-topo.pf-socio .pf-nome{color:#f6cf6a}
+.pf-linha{display:flex;align-items:center;gap:8px;min-width:0}.pf-lapis{flex:none;display:inline-flex;align-items:center;gap:6px;min-height:34px;margin:-4px 0;padding:0 12px 0 10px;border:1.5px solid color-mix(in srgb,currentColor 38%,transparent);border-radius:999px;background:none;color:inherit;font:inherit;font-size:14px;font-weight:700;cursor:pointer;position:relative}
+.pf-lapis::after{content:'';position:absolute;inset:-6px -4px}.pf-lapis svg{width:15px;height:15px;flex:none}
 .pf-topo.pf-socio .pf-nv{color:#cdb48f}
 .pf-topo.pf-socio .pf-nv i{background:rgba(246,207,106,.18)}
 .pf-topo.pf-socio .pf-nv i b{background:linear-gradient(90deg,#e0a43a,#f9d77f)}
@@ -6873,13 +6875,37 @@ function arrumarPonta(T, B, memo, serve) {
 }
 // 21/12: arruma a mão na mesa em pé e devolve { k, B, l }: o afastamento, as bordas e o lugar de cada pedra. L e A: largura e
 // altura da mesa em unidades; memo: como a mesa estava; K: o afastamento de agora; zonas(B): as pontas para soltar cabem?
-const MESA_OP = { desliza: true, guarda: true, busca: 120, buscaAnda: true, ms: 40, maxDx: 2, maxDy: 2, vazio: true, vazioMin: 1, espelha: true, beira: true, rente: true, segue: 1, oposto: 1, reto: .04, semMexer: .08, entra: 45, pontas: 4 };
-function arrumarMesa(T, L, A, memo, K, zonas) {
+const MESA_OP = { desliza: true, guarda: true, busca: 120, buscaAnda: true, ms: 40, maxDx: 2, maxDy: 2, vazio: true, vazioMin: 1, espelha: true, beira: true, rente: true, segue: 1, oposto: 1, reto: .04, semMexer: .08, entra: 45, pontas: 4, torta: 5, centra: 3, equil: .12, mesmo: 1.2 };
+function arrumarMesa(T, L, A, memo, K, zonas) { const r = arrumarMesaBase(T, L, A, memo, K, zonas); return r && !zonas ? centrarMesa(T, r, memo) : r; }
+// 30/12 (dono, com print de quem assistia: "Ruim"): as pedras todas na metade de baixo, por cima do nome do patrocinador, com metade da
+// mesa vazia em cima. Quanto sobra em cima menos quanto sobra embaixo:
+function sobraMesa(T, B, l) {
+  const c = T.chain[T.center], h = c && c.a === c.b ? 1 : .5; let y0 = -h, y1 = h, n = 1;
+  for (const a of ['R', 'L', 'U', 'D']) for (const m of l.slots[a]) { y0 = Math.min(y0, m.r[2]); y1 = Math.max(y1, m.r[3]); n++; }
+  return { n, meio: (y0 + y1) / 2, dif: (y0 + B.yt) - (B.yb - y1) };
+}
+// na chegada de uma pedra, se a mesa ficou torta, ela desliza para o meio, sem nenhuma pedra trocar de lugar com as outras
+function centrarMesa(T, r, memo) {
+  if (!MESA_OP.centra) return r;
+  const q = sobraMesa(T, r.B, r.l), antes = memo && memo.slots ? ['R', 'L', 'U', 'D'].reduce((s, a) => s + (memo.slots[a] || []).length, 1) : 0;
+  if (q.n < 9 || Math.abs(q.dif) < MESA_OP.torta || q.n <= antes) return r;
+  const yt = r.B.yt, yb = r.B.yb, dy0 = (yb - yt) / 2, alt = (yb + yt) / 2, usoB = mesaBordas, usoM = mesaMemoUso;
+  const alvo = Math.max(-MESA_OP.centra, Math.min(MESA_OP.centra, q.meio)), passo = alvo > dy0 ? -.5 : .5, livre = temSaida(T, r.B, r.l);
+  for (let dy = Math.round(alvo * 2) / 2; passo < 0 ? dy > dy0 + .9 : dy < dy0 - .9; dy += passo) {
+    const B = { xb: r.B.xb, dx: r.B.dx || 0, yt: alt - dy, yb: alt + dy }; mesaMemoUso = { B, slots: r.l.slots };
+    const l = layoutBorda(T, B); if (l.fora || (l.dentro && !r.l.dentro) || (livre && !temSaida(T, B, l))) continue;
+    mesaBordas = B; mesaMemoUso = { B, slots: l.slots }; return { k: r.k, B, l };
+  }
+  mesaBordas = usoB; mesaMemoUso = usoM; return r;
+}
+// 30/12 (dono: "a mesa não poderia ter subido um lado e descido o outro?"): as duas pontas da fileira viradas para o mesmo lado
+const mesmoLado = l => { const v = a => { const m = l.slots[a].find(z => z.st.d === 'N' || z.st.d === 'S'); return m && m.st.d; }, r = v('R'); return !!r && r === v('L'); };
+function arrumarMesaBase(T, L, A, memo, K, zonas) {
   for (let k = K; k <= 2.7; k *= MESA_PASSO) {
     const wu = L * k, hu = A * k, borda = (dx, dy) => ({ xb: wu / 2, dx, yt: hu / 2 - dy, yb: hu / 2 + dy });
     const sujo = x => !!x.dentro && k < 1.5;   // 08/12: braço voltando para o meio não serve (até a mesa já ter se afastado bastante)
     const cabe = (l, B) => { mesaBordas = B; mesaMemoUso = { B, slots: l.slots }; return !l.fora && !sujo(l) && (!zonas || zonas(B)); };   // as pontas para soltar partem desta mesa
-    const tentar = (B, m, jeito) => { mesaMemoUso = m ? { B, slots: m.slots } : null; const l = layoutBorda(T, B, jeito); return cabe(l, B) ? { k, B, l } : null; };
+    const tentar = (B, m, jeito) => { mesaMemoUso = m ? { B, slots: m.slots } : null; const l = layoutBorda(T, B, jeito); return cabe(l, B) ? { k, B, l, T } : null; };
     const tem = memo && memo.slots && (memo.k === k || MESA_OP.guarda), dx0 = tem && memo.B ? memo.B.dx || 0 : 0, dy0 = tem && memo.B ? (memo.B.yb - memo.B.yt) / 2 : 0;
     const B0 = borda(dx0, dy0);
     let r = tentar(B0, tem ? memo : null);
@@ -6934,6 +6960,7 @@ function notaMesa(x, memo) {
     const vai = Math.max(...sl.map(m => a === 'R' ? m.r[1] : a === 'L' ? -m.r[0] : a === 'U' ? -m.r[2] : m.r[3])); v += Math.max(0, fim[a] - vai - .5) * (a === 'U' || a === 'D' ? .5 : 1);
   }
   v += pontasPerto(x.l);
+  if (x.T) { const q = sobraMesa(x.T, B, x.l); if (q.n >= 6) v += Math.max(0, Math.abs(q.dif) - 2) * MESA_OP.equil; if (mesmoLado(x.l)) v += MESA_OP.mesmo; }   // 30/12: as pontas todas para o mesmo lado pesam contra
   if (memo && memo.slots) for (const a of ['R', 'L', 'U', 'D']) (memo.slots[a] || []).forEach((m, i) => { const n = x.l.slots[a][i]; if (n && (n.pos.o !== m.pos.o || Math.abs(n.pos.x - m.pos.x) + Math.abs(n.pos.y - m.pos.y) > .01)) v += .3; });
   return v;
 }
@@ -7015,6 +7042,7 @@ function buscarMesa(T, borda, dx0, dy0, memo, tentar) {
     const passo = m => (Math.round(acaso() * 4 * m) - 2 * m) / 2, anda = MESA_OP.buscaAnda && acaso() < .6;
     const r = tentar(anda ? borda(passo(MESA_OP.maxDx), passo(MESA_OP.maxDy)) : borda(dx0, dy0), null, j); if (!r) continue;
     let v = 0; for (const a of ['R', 'L', 'U', 'D']) for (const m of r.l.slots[a]) { const q = onde[m.key]; if (!q || q.o !== m.pos.o || Math.abs(q.x - m.pos.x) + Math.abs(q.y - m.pos.y) > .01) v++; }
+    v += Math.max(0, Math.abs(sobraMesa(T, r.B, r.l).dif) - 3) * MESA_OP.equil * 5 + (mesmoLado(r.l) ? 5 * MESA_OP.mesmo : 0);   // 30/12: entre arrumações iguais, a que não deixa metade da mesa vazia
     if (v < nota) { nota = v; melhor = r; }
   }
   if (melhor) { mesaBordas = melhor.B; mesaMemoUso = { B: melhor.B, slots: melhor.l.slots }; }
@@ -7319,6 +7347,7 @@ const TURMA = 'a turma do bairro';
 // ---- Versões ----
 // A cada publicação: acrescente a nova versão no topo. O build usa este número e o celular de todo mundo se atualiza sozinho.
 const NOVIDADES = [
+  { v: '3.64.83', data: '30/12/2026', itens: ['Quando a tela continua embaixo, a seta aparece sempre.', 'A mesa fica no meio: uma ponta sobe e a outra desce.', 'No Perfil, o botão Trocar fica ao lado do seu nome.'] },
   { v: '3.64.82', data: '30/12/2026', itens: ['Quando a tela continua embaixo, ela sobe um pouquinho e mostra uma seta. Some no primeiro toque.', 'Desafio Carnaval, de 11/01 a 28/02: toda semana, a sua Turma enfrenta outra.'] },
   { v: '3.64.81', data: '30/12/2026', itens: ['Quinta das Duplas: vídeo novo mostrando como jogar com o seu parceiro.'] },
   { v: '3.64.80', data: '30/12/2026', itens: ['Jogar com um toque: em Personalizar › Jogada, uma opção para a pedra que só encaixa num lugar ir no primeiro toque. Vem desligada.'] },
@@ -20890,7 +20919,7 @@ function pfOrganizar() {
   let v = null; try { v = nivelDe(nvEstado().xp); } catch (e) {}
   const pl = typeof planoLocal === 'function' ? planoLocal() : null, socio = typeof temPlano === 'function' && temPlano();
   $('#pfTopo').innerHTML = `<span class="pf-face">${face ? `<img src="${face}" alt="">` : ''}</span>
-    <span class="pf-tx"><h2 class="pf-nome">${esc(profile.name)}</h2>
+    <span class="pf-tx"><span class="pf-linha"><h2 class="pf-nome">${esc(profile.name)}</h2><button type="button" class="pf-lapis" id="pfNome" aria-label="Trocar o nome"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4Z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/></svg>Trocar</button></span>
       ${v ? `<button type="button" class="pf-nv">Nível ${v.n} · ${esc(v.titulo)}<i><b style="width:${v.precisa ? Math.round(100 * v.dentro / v.precisa) : 100}%"></b></i><small>${v.precisa ? `Faltam ${v.precisa - v.dentro} de moral para o nível ${v.n + 1}` : 'Nível máximo. Você é lenda!'}</small></button>` : ''}
       ${socio ? `<span class="pf-selo">★ Sócio da Calçada${pl && pl.ate ? ' até ' + esc(dataBR(pl.ate)) : ''}</span>` : ''}</span>
     <div class="pf-perso" id="pfPerso"><span class="pf-perso-k">Personalizar</span>
@@ -24405,7 +24434,7 @@ try { if ('ResizeObserver' in window && $('#boardWrap')) new ResizeObserver(en =
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && screen === 'game' && G) requestAnimationFrame(() => { try { renderBoard(); } catch (e) {} }); });
 
 // ---- Começo ----
-const APP_BUILD = '3.64.82-a3e67954';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
+const APP_BUILD = '3.64.83-50c459c6';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') saveGame(); });
 window.addEventListener('pagehide', saveGame);
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
@@ -29504,56 +29533,78 @@ function turmaDepoisDaCarta() {
 document.addEventListener('click', e => { if (e.target.closest && e.target.closest('#cartaOk')) setTimeout(() => { try { if (!sheetKind && screen === 'home') turmaDepoisDaCarta(); } catch (x) {} }, 350); }, true);
 
 // ===== 30/12 (dono): a dica de que a tela continua embaixo =====
-// Quando uma tela ou folha abre com informação escondida embaixo, o conteúdo sobe um pouquinho, bem suave, e volta, com uma seta no pé.
-// Some no primeiro toque ou quando a pessoa rola. Quem já rolou aquela tela não vê mais; quem não rolou vê no máximo 2 vezes.
-const ROLA_KEY = 'dmz-rola-vistas', ROLA = { t: 0, fim: 0, el: null, k: null };
-const rolaVistas = () => { try { return JSON.parse(store.get(ROLA_KEY) || '{}') || {}; } catch (e) { return {}; } };
-function rolaMarcar(k, n) { const v = rolaVistas(); delete v[k]; v[k] = n; const ks = Object.keys(v); ks.slice(0, Math.max(0, ks.length - 80)).forEach(x => delete v[x]); store.set(ROLA_KEY, JSON.stringify(v)); }
-function rolaChave() {
-  if (!sheetKind) return 't:' + screen;
-  const e = $('#sheet .eyebrow') || $('#sheet h2'); return 's:' + sheetKind + ':' + String(e ? e.textContent : '').trim().replace(/\d+/g, '#').slice(0, 24);
+// Sempre que a tela ou folha ativa tem informação escondida embaixo, a seta fica no pé dela. Ao abrir, o conteúdo também sobe um pouquinho,
+// bem suave, e volta. A seta some enquanto a pessoa rola, volta quando ela para, e não aparece no fim da tela nem durante a partida
+const ROLA = { t: 0, el: null, abriu: 0, rolou: 0, an: [] };
+function rolaAtiva() {   // a lista ou tela que rola agora
+  const f = $('#festa'); if (f && !f.hidden) return [f];
+  if (sheetKind) return [...document.querySelectorAll('#sheet .caixa-lista'), $('#sheet')];
+  const t = screen && screen !== 'game' ? $('#scr' + screen[0].toUpperCase() + screen.slice(1)) : null; return t && !t.hidden ? [t] : [];
 }
-// quanto da tela está escondido embaixo (em px), sem contar o espaço vazio do fim nem o menu de baixo
+// quanto está escondido embaixo (em px) de onde a pessoa parou, sem contar o espaço vazio do fim nem o menu de baixo
 function rolaEscondido(el) {
   const nav = $('.abas'), r = el.getBoundingClientRect(); let base = Math.min(r.bottom, innerHeight);
   if (!sheetKind && nav && nav.offsetHeight) base = Math.min(base, nav.getBoundingClientRect().top);
-  if (el.scrollHeight - el.clientHeight < 24) return { px: 0, base };
+  if (el.scrollHeight - el.clientHeight - el.scrollTop < 24) return { px: 0, base };
   let px = 0; const fim = base;
   for (let c = el.lastElementChild; c; c = c.previousElementSibling) {
     if (!c.offsetHeight) continue; const q = c.getBoundingClientRect();
-    if (/fixed|sticky/.test(getComputedStyle(c).position)) { if (q.top > r.top + r.height / 2 && q.top < base) base = q.top; continue; }   // botão preso no pé: a dica fica acima dele
+    if (/fixed|sticky/.test(getComputedStyle(c).position)) { if (q.top > r.top + r.height / 2 && q.top < base) base = q.top; continue; }   // botão preso no pé: a seta fica acima dele
     px = q.bottom - fim; break;
   }
+  // botão principal no pé da tela: a seta também fica acima dele
+  for (const b of el.querySelectorAll('.primary')) { const q = b.getBoundingClientRect(); if (b.offsetHeight && q.bottom > base - 70 && q.top < base && q.top > r.top + r.height * .4) base = q.top - 2; }
   return { px, base };
 }
-function rolaSumir() { clearTimeout(ROLA.t); clearTimeout(ROLA.fim); const d = $('#rolaDica'); if (d) d.classList.remove('on'); ROLA.el = null; }
+function rolaSumir() { const d = $('#rolaDica'); if (d) d.classList.remove('on'); ROLA.el = null; }
 function rolaVer() {
-  const no = sheetKind ? $('#sheet') : screen && screen !== 'game' ? $('#scr' + screen[0].toUpperCase() + screen.slice(1)) : null;
-  if (!no || no.hidden || document.hidden || no.scrollTop > 6 || no.querySelector(':focus-visible:is(input,textarea)')) return;
-  const { px, base } = rolaEscondido(no); if (px < 44) return;
-  const k = rolaChave(), n = rolaVistas()[k] || 0; if (n >= 2) return;
-  rolaMarcar(k, n + 1);
+  if (document.hidden || (screen === 'game' && !sheetKind && ($('#festa') || { hidden: true }).hidden) || ROLA.rolou > Date.now()) return ROLA.el ? rolaSumir() : undefined;
+  const a = document.activeElement; if (a && /^(INPUT|TEXTAREA)$/.test(a.tagName) && !/^(checkbox|radio|range|button)$/.test(a.type)) return rolaSumir();   // escrevendo: o teclado ocupa o pé
+  let no = null, h = null; for (const el of rolaAtiva()) { if (!el) continue; h = rolaEscondido(el); if (h.px >= 24) { no = el; break; } }
+  if (!no) return rolaSumir();
+  // outra janela por cima (foto, vídeo, abertura): a seta não fica na frente dela
+  const cima = document.elementsFromPoint(innerWidth / 2, h.base - 26).find(e => !e.closest('#rolaDica')); if (!cima || !no.contains(cima)) return rolaSumir();
   let d = $('#rolaDica');
   if (!d) {
     document.body.insertAdjacentHTML('beforeend', '<div class="rola-dica" id="rolaDica"><button type="button" tabindex="-1" aria-label="Ver o que tem embaixo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 9l7.5 7L19.5 9"/></svg></button></div>'); d = $('#rolaDica');
     d.firstElementChild.addEventListener('click', e => { e.stopPropagation(); const el = ROLA.el; if (el) el.scrollBy({ top: el.clientHeight * .6, behavior: 'smooth' }); });
+    void d.offsetHeight;
   }
-  ROLA.el = no; ROLA.k = k; d.style.top = Math.round(base - 104) + 'px'; d.style.setProperty('--rola-f', sheetKind ? 'var(--bg-2)' : 'var(--bg)'); d.classList.toggle('on', ![...no.querySelectorAll('.primary')].some(b => { const q = b.getBoundingClientRect(); return b.offsetHeight && q.bottom > base - 84 && q.top < base; }));   // botão principal no pé da tela: a seta não passa por cima dele
-  no.addEventListener('scroll', function f() { if (no.scrollTop <= 14) return; no.removeEventListener('scroll', f); rolaMarcar(k, 2); if (ROLA.el === no) rolaSumir(); }, { passive: true });
-  ROLA.fim = setTimeout(rolaSumir, 4600);
-  if (document.documentElement.classList.contains('leve') || !no.animate || matchMedia('(prefers-reduced-motion: reduce)').matches) return;   // aparelho fraco: só a seta
-  const alt = innerHeight + 60;
+  const y = Math.round(h.base - 76) + 'px', c = sheetKind ? 'var(--bg-2)' : 'var(--bg)';
+  if (d.style.top !== y) d.style.top = y; if (d.dataset.c !== c) { d.dataset.c = c; d.style.setProperty('--rola-f', c); }
+  ROLA.el = no; d.classList.add('on');
+  if (ROLA.abriu > Date.now() && no.scrollTop <= 6) rolaSubir(no);
+  ROLA.abriu = 0;
+}
+// o conteúdo sobe um pouquinho e volta (celular fraco e quem pediu menos movimento: só a seta)
+function rolaSubir(no) {
+  if (document.documentElement.classList.contains('leve') || !no.animate || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  ROLA.an = [];
   for (const c of no.children) {
     if (!c.offsetHeight || /fixed|sticky/.test(getComputedStyle(c).position)) continue;
-    const r = c.getBoundingClientRect(); if (r.bottom < -10 || r.top > alt) continue;
-    c.animate([{ translate: '0 0', easing: 'cubic-bezier(.45,.05,.35,1)' }, { translate: '0 -40px', offset: .42, easing: 'cubic-bezier(.4,0,.3,1)' }, { translate: '0 0' }], { duration: 1350, id: 'rola' });
+    const r = c.getBoundingClientRect(); if (r.bottom < -10 || r.top > innerHeight + 60) continue;
+    ROLA.an.push(c.animate([{ translate: '0 0', easing: 'cubic-bezier(.45,.05,.35,1)' }, { translate: '0 -36px', offset: .42, easing: 'cubic-bezier(.4,0,.3,1)' }, { translate: '0 0' }], { duration: 1300, id: 'rola' }));
   }
 }
-function rolaMarcarHora() { rolaSumir(); ROLA.t = setTimeout(rolaVer, 900); }
-document.addEventListener('pointerdown', e => { if (ROLA.el && !(e.target.closest && e.target.closest('#rolaDica'))) rolaSumir(); }, true);
-{ const a = show; show = function () { const r = a.apply(this, arguments); rolaMarcarHora(); return r; };
-  const b = openSheet; openSheet = function () { const r = b.apply(this, arguments); rolaMarcarHora(); return r; };
-  const c = closeSheet; closeSheet = function () { const r = c.apply(this, arguments); rolaSumir(); return r; }; }
+function rolaAbriu(ms) { rolaSumir(); ROLA.rolou = 0; clearTimeout(ROLA.t); ROLA.abriu = Date.now() + 6000; ROLA.t = setTimeout(rolaVer, ms); }
+// quem toca durante o movimento acerta o que viu: ele para no toque e só continua depois
+document.addEventListener('pointerdown', () => { const l = ROLA.an.filter(x => x.playState === 'running'); if (!l.length) return; l.forEach(x => x.pause()); setTimeout(() => l.forEach(x => { try { if (x.playState === 'paused') x.play(); } catch (e) {} }), 450); }, true);
+document.addEventListener('scroll', e => {
+  const el = e.target; if (!el || el.nodeType !== 1 || !(el === ROLA.el || rolaAtiva().includes(el))) return;
+  ROLA.rolou = Date.now() + 550; ROLA.abriu = 0; if (ROLA.el) rolaSumir(); clearTimeout(ROLA.t); ROLA.t = setTimeout(rolaVer, 600);
+}, { capture: true, passive: true });
+document.addEventListener('visibilitychange', () => { if (!document.hidden) rolaAbriu(700); });
+setInterval(rolaVer, 1200);   // a lista que chega depois (Calçada, Ranking) também ganha a seta
+{ const tit = () => sheetKind + '|' + (($('#sheet h2') || {}).textContent || '');
+  const a = show; show = function () { const de = screen, r = a.apply(this, arguments); rolaAbriu(700); if (de === screen) ROLA.abriu = 0; return r; };   // a mesma tela redesenhada: só a seta, sem o movimento
+  const b = openSheet; openSheet = function () { const de = sheetKind && tit(), r = b.apply(this, arguments); rolaAbriu(700); if (de && de === tit()) ROLA.abriu = 0; return r; };
+  const c = closeSheet; closeSheet = function () { const r = c.apply(this, arguments); rolaSumir(); ROLA.abriu = 0; clearTimeout(ROLA.t); ROLA.t = setTimeout(rolaVer, 500); return r; }; }
+// 30/12 (dono, com a resposta de um sócio: "mudar de nome, não encontrei esta opção"): o botão ao lado do nome leva direto ao campo
+document.addEventListener('click', e => {
+  if (!(e.target.closest && e.target.closest('#pfNome'))) return;
+  e.preventDefault(); e.stopPropagation(); track('perfil-trocar-nome'); ajDados();
+  const n = $('#nameInput'); if (n) { n.focus({ preventScroll: true }); try { n.select(); } catch (x) {} n.closest('.field').scrollIntoView({ block: 'center', behavior: 'smooth' }); }
+}, true);
 </script>
 </body>
 </html>
