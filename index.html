@@ -5017,7 +5017,7 @@ body.papo-aberto{overflow:hidden}
 .som-tg i::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.35);transition:transform .2s}
 .som-tg[aria-pressed="true"] i{background:var(--ok)}
 .som-tg[aria-pressed="true"] i::after{transform:translateX(20px)}
-.menu-conf{margin-top:14px}.menu-conf2{margin-top:8px}.jg-dest{margin-top:0}.menu-conf span,.jg-dest span{display:flex;flex-direction:column;gap:2px}.menu-conf small,.jg-dest small{font-size:13px;font-weight:500;color:var(--muted);line-height:1.3}   /* 15/12 */
+.menu-conf{margin-top:14px}.menu-conf2{margin-top:8px}.jg-dest{margin-top:0}.jg-dest2{margin-top:8px}.menu-conf span,.jg-dest span{display:flex;flex-direction:column;gap:2px}.menu-conf small,.jg-dest small{font-size:13px;font-weight:500;color:var(--muted);line-height:1.3}   /* 15/12 */
 .som-ouvir{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .som-ouvir button{width:100%;margin:0;padding:11px 8px;font-size:15px;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 .som-ouvir button.tocando{background:color-mix(in srgb,var(--glow) 30%,var(--bg));border-color:var(--glow)}
@@ -5830,7 +5830,7 @@ html.mesa-off:not(.treino) #scrGame .table .seat:not(.nos)::before{content:'Turm
       <span class="ap-k" id="jgK">Jeito de jogar</span>
       <p class="jg-lead">Quando você arrasta a pedra até a mesa:</p>
       <div class="jg-ops" id="jgOps" role="radiogroup" aria-labelledby="jgK"></div>
-      <p class="note">Tocar na pedra e depois na ponta funciona dos dois jeitos. Dá para trocar também no menu da partida.</p>
+      <p class="note">Tocar na pedra e depois na ponta marcada funciona dos dois jeitos. Dá para trocar também no menu da partida.</p>
       <span class="ap-k" id="jgK2" style="display:block;margin-top:18px">Na sua vez</span>
       <div id="jgDest"></div>
     </div>
@@ -7269,6 +7269,7 @@ const TURMA = 'a turma do bairro';
 // ---- Versões ----
 // A cada publicação: acrescente a nova versão no topo. O build usa este número e o celular de todo mundo se atualiza sozinho.
 const NOVIDADES = [
+  { v: '3.64.80', data: '30/12/2026', itens: ['Jogar com um toque: em Personalizar › Jogada, uma opção para a pedra que só encaixa num lugar ir no primeiro toque. Vem desligada.'] },
   { v: '3.64.79', data: '30/12/2026', itens: ['Papo ao lado da mesa: mandou a mensagem ou o áudio, a tela fecha e a mesa volta ao tamanho normal.'] },
   { v: '3.64.78', data: '30/12/2026', itens: ['Mesa com os amigos: quando você vai escrever, a conversa inteira aparece ao lado da mesa, com o áudio também.', 'Primeira partida: cada regra é explicada embaixo da mesa quando acontece, e no fim da mão tem o Como se conta.'] },
   { v: '3.64.77', data: '30/12/2026', itens: ['Números da página para empresas atualizados.'] },
@@ -9912,6 +9913,9 @@ const AJ = [
   { g: 'Na mesa', k: 'pedra', q: 'A pedra foi para a mesa sem eu querer', p: 'toque confirmar jogada arrastar errada sozinha direto',
     a: () => 'Em <b>Perfil › Personalizar › Jogada</b>, escolha <b>Confirmar antes</b>: a pedra fica levantada e só vai quando você toca na ponta marcada. Dá para trocar também no menu da partida.',
     b: () => [['Escolher o jeito de jogar', () => abrirJogada('ajuda')]] },
+  { g: 'Na mesa', k: 'umtoque', q: 'Dá para jogar com um toque só?', p: 'direto rápido primeiro toque clicar uma vez sem ponta',
+    a: () => 'Dá. Em <b>Perfil › Personalizar › Jogada</b>, ligue <b>Jogar com um toque</b>: a pedra que só encaixa num lugar vai no primeiro toque. Se ela encaixa em mais de um, você escolhe a ponta. Vem desligado.',
+    b: () => [['Ligar', () => abrirJogada('ajuda')]] },
   { g: 'Na mesa', k: 'destaque', q: 'Dá para ver quais pedras posso jogar?', p: 'iluminar acender destacar marcar mostrar encaixa serve cabe visualizar dica enxergar',
     a: () => 'Dá. Em <b>Perfil › Personalizar › Jogada</b>, ligue <b>Destacar as pedras que encaixam</b>: na sua vez, as que não encaixam escurecem. Só você vê. Quem prefere fazer a própria análise deixa desligado. Dá para ligar também no menu da partida.',
     b: () => [['Ligar o destaque', () => abrirJogada('ajuda')]] },
@@ -10498,6 +10502,10 @@ function tocarPedra(i) {
   if (escolha && escolha.i === i) { escolha = null; avisarLevantada(null); render(); $('#feed').textContent = 'Toque numa pedra para jogar, ou arraste até a ponta.'; return; }
   const lados = ladosDaPedra(i);
   if (!lados.length) { escolha = null; render(); shakeTile(i, G.chain.length ? 'Essa pedra não encaixa em nenhuma ponta.' : 'Essa pedra não pode abrir a mão.'); return; }
+  if (umToque() && lados.length === 1) {   // 30/12: "Jogar com um toque" ligado e só um lugar: vai direto
+    const mv = legalMoves(G, seatMe).find(m => m.i === i); escolha = null;
+    if (mv) { humanPlay(mv); return; }
+  }
   escolha = { i, k: tkey(G.hands[seatMe][i]) };
   avisarLevantada(G.hands[seatMe][i]);
   render();
@@ -24138,6 +24146,17 @@ function pintarDestaque() {
   bs.forEach(b => b.classList.toggle('fora', sim && !cabem.has(b.dataset.i)));
 }
 // 29/12: o texto acompanha a chave (antes dizia "Ligado" mesmo desligada)
+// 30/12 (auditoria): "Jogar com um toque", desligado de fábrica
+const UMKEY = 'dmz-um-toque';
+function umToque() { try { return store.get(UMKEY) === '1' && !confirmarJogada(); } catch (e) { return false; } }
+const umToqueTx = () => umToque() ? 'Ligado: a pedra que só encaixa num lugar vai no primeiro toque. Se encaixa em mais de um, você escolhe.' : 'Desligado: toque na pedra e depois na ponta marcada.';
+const umToqueLinha = (id, cls) => `<button type="button" class="som-tg ${cls || ''}" id="${id}" aria-pressed="${umToque()}"><span>Jogar com um toque<small>${umToqueTx()}</small></span><i aria-hidden="true"></i></button>`;
+function mudarUmToque(v) {
+  const tinha = v && confirmarJogada();
+  try { if (v) { store.set(UMKEY, '1'); store.del(CONFKEY); } else store.del(UMKEY); } catch (x) {}
+  toast(!v ? 'Pronto: toque na pedra e depois na ponta marcada.' : tinha ? 'Pronto: jogar com um toque ligado. O Confirmar antes foi desligado.' : 'Pronto: a pedra que só encaixa num lugar vai no primeiro toque.');
+  track('um-toque-' + (v ? 'liga' : 'desliga'));
+}
 const confirmaTx = () => confirmarJogada() ? 'Ligado: a pedra arrastada até a mesa só vai quando você toca na ponta.' : 'Desligado: a pedra arrastada até a mesa vai direto para a ponta.';
 const destaqueTx = () => destacarPedras() ? 'Ligado: na sua vez, as que não encaixam escurecem. Só você vê.' : 'Desligado: na sua vez, as pedras ficam todas iguais.';
 const chaveTx = (b, tx) => { const sm = b && b.querySelector('small'); if (sm) sm.textContent = tx; };
@@ -24281,7 +24300,7 @@ function showMenu() {
   <p class="note menu-ver">Dominó Manauara · versão ${APP_VERSION}</p>`);
   // 15/12 (dono: "o Jeito de jogar em outro lugar, para o jogador achar mais rápido"): também no menu da partida
   const mc = $('#menuConfirma');
-  if (mc) mc.addEventListener('click', () => { const v = !confirmarJogada(); try { if (v) store.set(CONFKEY, '1'); else store.del(CONFKEY); } catch (x) {} mc.setAttribute('aria-pressed', String(v)); chaveTx(mc, confirmaTx()); toast(v ? 'Pronto: a pedra arrastada só vai quando você toca na ponta.' : 'Pronto: soltou na mesa, a pedra vai pra ponta.'); track('confirmar-jogada-menu-' + (v ? 'liga' : 'desliga')); });
+  if (mc) mc.addEventListener('click', () => { const v = !confirmarJogada(); try { if (v) { store.set(CONFKEY, '1'); store.del(UMKEY); } else store.del(CONFKEY); } catch (x) {} mc.setAttribute('aria-pressed', String(v)); chaveTx(mc, confirmaTx()); toast(v ? 'Pronto: a pedra arrastada só vai quando você toca na ponta.' : 'Pronto: soltou na mesa, a pedra vai pra ponta.'); track('confirmar-jogada-menu-' + (v ? 'liga' : 'desliga')); });
   const md = $('#menuDestaca');
   if (md) md.addEventListener('click', () => { const v = !destacarPedras(); mudarDestaque(v, 'menu-'); md.setAttribute('aria-pressed', String(v)); chaveTx(md, destaqueTx()); });
   const ma = $('#menuApoio');
@@ -24334,7 +24353,7 @@ try { if ('ResizeObserver' in window && $('#boardWrap')) new ResizeObserver(en =
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && screen === 'game' && G) requestAnimationFrame(() => { try { renderBoard(); } catch (e) {} }); });
 
 // ---- Começo ----
-const APP_BUILD = '3.64.79-29ad14e8';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
+const APP_BUILD = '3.64.80-74d1a076';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') saveGame(); });
 window.addEventListener('pagehide', saveGame);
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
@@ -25287,13 +25306,13 @@ function renderJogada() {
     : tileSVG({ x: 1.02, y: 0, o: 'h', v1: 6, v2: 3 })}</svg></span>`;
   const op = (v, t, d) => `<button type="button" class="jg-op" role="radio" aria-checked="${v === on}" data-jg="${v ? 1 : 0}">${des(v)}<span><b>${t}</b><small>${d}</small></span><i aria-hidden="true"></i></button>`;
   box.innerHTML = op(false, 'Soltou, jogou', 'A pedra vai direto para a ponta. É o jeito mais rápido.') + op(true, 'Confirmar antes', 'A pedra fica levantada e só vai quando você toca na ponta marcada.');
-  const d = $('#jgDest'); if (d) d.innerHTML = destaqueLinha('jgDestaca', 'jg-dest');
+  const d = $('#jgDest'); if (d) d.innerHTML = destaqueLinha('jgDestaca', 'jg-dest') + umToqueLinha('jgUmToque', 'jg-dest jg-dest2');
 }
-$('#jgDest').addEventListener('click', e => { const b = e.target.closest('#jgDestaca'); if (!b) return; const v = !destacarPedras(); mudarDestaque(v, ''); b.setAttribute('aria-pressed', String(v)); chaveTx(b, destaqueTx()); });
+$('#jgDest').addEventListener('click', e => { if (e.target.closest('#jgUmToque')) { mudarUmToque(!umToque()); renderJogada(); return; } const b = e.target.closest('#jgDestaca'); if (!b) return; const v = !destacarPedras(); mudarDestaque(v, ''); b.setAttribute('aria-pressed', String(v)); chaveTx(b, destaqueTx()); });
 $('#jgOps').addEventListener('click', e => {
   const b = e.target.closest('[data-jg]'); if (!b) return;
   const v = b.dataset.jg === '1'; if (v === confirmarJogada()) return;
-  try { if (v) store.set(CONFKEY, '1'); else store.del(CONFKEY); } catch (x) {}
+  try { if (v) { store.set(CONFKEY, '1'); store.del(UMKEY); } else store.del(CONFKEY); } catch (x) {}
   track('confirmar-jogada-' + (v ? 'liga' : 'desliga')); renderJogada();
   toast(v ? 'Pronto: a pedra só vai quando você toca na ponta.' : 'Pronto: soltou na mesa, a pedra vai para a ponta.');
 });
