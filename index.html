@@ -7404,6 +7404,7 @@ const TURMA = 'a turma do bairro';
 // ---- Versões ----
 // A cada publicação: acrescente a nova versão no topo. O build usa este número e o celular de todo mundo se atualiza sozinho.
 const NOVIDADES = [
+  { v: '3.64.88', data: '31/12/2026', itens: ['Sócio: quem comprou de novo em outro aparelho agora pode trazer a conta antiga, em Mais › Seu código de sócio. Os dias dos dois planos se somam.'] },
   { v: '3.64.87', data: '31/12/2026', itens: ['Mesa: a pedra de saída fica no meio a mão inteira, sem descer nem subir.', 'Vitória e derrota de cara nova: o nome do jogo no alto, taça nova e textos maiores.', 'Lições e partida guiada com as pedras bem maiores.', 'Fim da mão no offline: botão Desistir ao lado do Voltar ao início.', 'Notificações: ao apagar, elas somem devagar.', 'Teatro Amazonas: 130 anos em 31/12. Nesse dia, a mesa dele fica liberada para todo mundo.'] },
   { v: '3.64.86', data: '30/12/2026', itens: ['Jogar em dupla: está sem parceiro agora? Na mesma tela, chame quem também quer um parceiro, ou entre na lista e apareça por 10 minutos.'] },
   { v: '3.64.85', data: '30/12/2026', itens: ['Quarta dos Amigos: os riscos de giz do placar ficam parados, sempre no mesmo lugar, para quem joga e para quem assiste.'] },
@@ -10017,8 +10018,8 @@ const AJ = [
       : 'No aparelho em que você é sócio, em <b>Mais › Seu código de sócio</b>. O número de sócio fica no mesmo lugar.</p><p>Perdeu esse aparelho e não guardou o código? Fale com o suporte e diga o seu apelido, o dia em que pagou e se foi Pix ou cartão.',
     b: () => temPlano() ? [['Ver o meu código', abrirCodigoSocio]] : [['Falar com o suporte', ajSuporte]] },
   { g: 'Sócio e pagamento', k: 'trazer', q: 'Troquei de celular, limpei o navegador ou o jogo sumiu', p: 'computador tablet perdi conta entrar formatei apaguei histórico outro aparelho', se: ajAdulto,
-    a: () => 'O plano não se perde: fica guardado com a gente. No aparelho novo, toque em <b>Mais › Já sou sócio em outro aparelho</b>, digite o código de sócio e toque em <b>Trazer o meu plano</b>. Ele vale em um aparelho por vez: passa para o novo e sai do outro.</p><p>O código não foi aceito? Confira letra por letra: ele não tem as letras O e I nem os números 0 e 1. Não guardou o código? O suporte acha pelo seu apelido e pelo dia do pagamento.',
-    b: () => (!temPlano() && pagamentosAtivos() ? [['Trazer o meu plano', abrirTrazerPlano]] : []).concat([['Falar com o suporte', ajSuporte]]) },
+    a: () => 'O plano não se perde: fica guardado com a gente. No aparelho novo, toque em <b>Mais › Já sou sócio em outro aparelho</b>, digite o código de sócio e toque em <b>Trazer o meu plano</b>. Ele vale em um aparelho por vez: passa para o novo e sai do outro.</p><p>Já comprou de novo no aparelho novo? Vá em <b>Mais › Seu código de sócio › Trazer a minha conta de outro aparelho</b>: os dias dos dois planos se somam.</p><p>O código não foi aceito? Confira letra por letra: ele não tem as letras O e I nem os números 0 e 1. Não guardou o código? O suporte acha pelo seu apelido e pelo dia do pagamento.',
+    b: () => (pagamentosAtivos() ? [[temPlano() ? 'Trazer a minha conta' : 'Trazer o meu plano', abrirTrazerPlano]] : []).concat([['Falar com o suporte', ajSuporte]]) },
   { g: 'Sócio e pagamento', k: 'gratis', q: 'Sou sócio, mas o jogo diz que as partidas acabaram', p: 'limite app navegador', se: ajAdulto,
     a: () => (temPlano() ? `Neste aparelho, o seu plano está ativo até <b>${dataBR(planoLocal().ate)}</b>. Se o aviso aparecer de novo, toque em <b>Conferir o meu plano</b>.</p><p>` : '')
       + 'O jogo instalado na tela de início e o navegador contam como aparelhos diferentes, e o plano vale em um por vez. Se ele está em outro lugar, traga para cá com o seu código.',
@@ -19376,7 +19377,9 @@ function abrirCodigoSocio() {
     <p class="note">Sócio até ${dataBR(p.ate)}${renovaSozinho() ? ' (renova sozinho no cartão)' : ''}.</p>
     <p><b>Trocou de celular ou quer jogar no computador?</b> Abra o Dominó Manauara lá, toque em <b>Mais › Já sou sócio em outro aparelho</b> e digite este código. O plano passa para o aparelho novo.</p>
     <p class="note">O plano vale em um aparelho por vez. Guarde o código (um print da tela já serve) e não passe para ninguém.</p>
-    <button type="button" class="primary" id="codOk" style="width:100%">Pronto</button>`);
+    <button type="button" class="primary" id="codOk" style="width:100%">Pronto</button>
+    <button type="button" class="secondary" id="codTrazer" style="width:100%;margin-top:10px">Trazer a minha conta de outro aparelho</button>`);
+  $('#codTrazer').addEventListener('click', () => { track('mais-codigo-trazer'); closeSheet(); setTimeout(abrirTrazerPlano, 250); });
   $('#codCopiar').addEventListener('click', async () => { try { await navigator.clipboard.writeText(cod); toast('Código copiado.'); } catch (e) { toast('Não deu para copiar. Tire um print da tela.'); } });
   $('#codOk').addEventListener('click', closeSheet);
 }
@@ -19415,12 +19418,13 @@ function abrirTrazerProgresso() {
   openSheet('trazer', `<p class="eyebrow">Troquei de celular</p><h2 id="sheetTitle">Traga o seu progresso</h2><p>Nível, conquistas, avatar e histórico voltam com o código. O código de sócio também vale aqui.</p>${PROG_TRAZER}`); progTrazerLiga();
 }
 function abrirTrazerPlano() {
-  openSheet('trazer', `<p class="eyebrow">Sócio da Calçada</p><h2 id="sheetTitle">Já sou sócio em outro aparelho</h2>
-    <p>Digite o código de sócio. Ele está no outro aparelho, em <b>Mais › Seu código de sócio</b>.</p>
+  const ja = temPlano();   // 31/12: já é sócio aqui e quer a conta que tinha em outro aparelho (os dias dos dois planos somam no servidor)
+  openSheet('trazer', `<p class="eyebrow">Sócio da Calçada</p><h2 id="sheetTitle">${ja ? 'Trazer a minha conta de outro aparelho' : 'Já sou sócio em outro aparelho'}</h2>
+    <p>Digite o código de sócio${ja ? ' da outra conta' : ''}. Ele está no outro aparelho, em <b>Mais › Seu código de sócio</b>.${ja ? ' Perdeu o aparelho? Peça em <b>Mais › Ajuda e suporte</b>.' : ''}</p>
     <input type="text" class="trz-cod" id="trzCod" maxlength="9" placeholder="ABCD-2345" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Código de sócio" aria-describedby="trzDica">
     <p class="trz-dica" id="trzDica" role="status" hidden></p>
-    <button type="button" class="primary" id="trzOk" style="width:100%;margin-top:10px">Trazer o meu plano</button>
-    <p class="note">O plano passa para este aparelho e sai do outro.</p>`);
+    <button type="button" class="primary" id="trzOk" style="width:100%;margin-top:10px">${ja ? 'Trazer a minha conta' : 'Trazer o meu plano'}</button>
+    <p class="note" style="margin-top:12px">${ja ? 'O nível, as conquistas e o ranking vêm para cá, e os dias dos dois planos se somam.' : 'O plano passa para este aparelho e sai do outro.'}</p>`);
   const i = $('#trzCod');
   i.addEventListener('input', e => { const v = e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 8); e.target.value = v.length > 4 ? v.slice(0, 4) + '-' + v.slice(4) : v;
     avisoCodigo(COD_FORA.test(v) ? 'O código não tem as letras O e I nem os números 0 e 1. Confira esse caractere.' : '', e.currentTarget); });   // 12/11
@@ -24505,7 +24509,7 @@ try { if ('ResizeObserver' in window && $('#boardWrap')) new ResizeObserver(en =
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && screen === 'game' && G) requestAnimationFrame(() => { try { renderBoard(); } catch (e) {} }); });
 
 // ---- Começo ----
-const APP_BUILD = '3.64.87-850a294c';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
+const APP_BUILD = '3.64.88-324eb363';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') saveGame(); });
 window.addEventListener('pagehide', saveGame);
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
