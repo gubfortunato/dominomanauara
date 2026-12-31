@@ -2,7 +2,7 @@
 // Caixa de mensagens "Fale com a gente", lembretes para jogar (Web Push), painel do dono e mesa online por convite.
 import { enviarPush } from './webpush.js';
 import { Mesa, chavePessoa, outraMesaDe, liberarEm } from './mesa.js';
-import { ligarPlano, pagar, pedido, plano, trazerPlano, irmaoVer, irmaoTrazer, webhook, donoPagamentos, donoDevolver, donoAssinaturas, auditarAssinaturas, cobrancaFalhou, manterChaveAsaas, donoCortesia, donoPresenteBuscar, donoPresentear, donoPresenteTirar, guardarProgresso, verProgresso, donoApoiadores, cancelarAssinatura, precos, reajustesPendentes, contaDe, novoCodigo, resumoWidget } from './pagamentos.js';
+import { ligarPlano, pagar, pedido, plano, trazerPlano, irmaoVer, irmaoTrazer, mesmoApelido, webhook, donoPagamentos, donoDevolver, donoAssinaturas, auditarAssinaturas, cobrancaFalhou, manterChaveAsaas, donoCortesia, donoPresenteBuscar, donoPresentear, donoPresenteTirar, guardarProgresso, verProgresso, donoApoiadores, cancelarAssinatura, precos, reajustesPendentes, contaDe, novoCodigo, resumoWidget } from './pagamentos.js';
 import { avisosCaminho } from './caminho.js';   // 31/12: os 6 dias do sócio novo
 import { amigo } from './amigo.js';   // 31/12: Traga um amigo
 import { natal, avisosNatal, publicoNatal, donoNatal, donoNatalPausar, PRESENTE_SQL } from './natal.js';   // 21/12: presente de fim de ano
@@ -847,6 +847,7 @@ const PRINCIPAL = {
       if (url.pathname === '/dono/natal/pausar' && req.method === 'POST') return await donoNatalPausar(req, env, origin, H);
       if (url.pathname === '/precos' && req.method === 'GET') return await precos(env, origin, H, url);   // 28/10: preços de agora (promoção)
       if (url.pathname === '/plano/trazer' && req.method === 'POST') return await trazerPlano(req, env, origin, H);
+      if (url.pathname === '/plano/mesmo' && req.method === 'GET') return await mesmoApelido(req, env, origin, H, url);   // 31/12
       if (url.pathname === '/plano/irmao' && req.method === 'GET') return await irmaoVer(req, env, origin, H, url);   // 01/12
       if (url.pathname === '/plano/irmao' && req.method === 'POST') return await irmaoTrazer(req, env, origin, H);
       if (url.pathname === '/plano/cancelar' && req.method === 'POST') return await cancelarAssinatura(req, env, origin, H);   // 28/10: cancelar a renovação do mensal

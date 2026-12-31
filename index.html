@@ -423,6 +423,8 @@ html g.ouro .t-div{stroke:rgba(70,52,30,.42)}
 .fresh{animation:drop .35s ease-out;transform-box:fill-box;transform-origin:center}
 .incoming{opacity:0}
 html:not(.tela-jogo) :is(.flytile,.deal-layer,.dragtile){display:none!important}   /* 31/12: saiu da mesa, nenhuma pedra fica solta na outra tela */
+.ms-bts{display:grid;gap:10px;margin-top:18px}.ms-bts button{width:100%;margin:0}
+#salaAmigos .pq-nota{margin:12px 6px 0;font-size:15px;line-height:1.4;color:var(--muted);text-align:center;text-wrap:balance}
 .flytile{position:fixed;left:0;top:0;z-index:16;pointer-events:none;will-change:transform,opacity}
 .fly-sombra{position:absolute;inset:3%;border-radius:10%;box-shadow:0 10px 14px rgba(0,0,0,.45);will-change:opacity}   /* 15/12: a sombra do voo numa camada própria */
 .flytile svg{width:100%;height:100%;display:block;overflow:visible}
@@ -1830,6 +1832,9 @@ body.assistindo .minha-fala{left:auto;right:0;bottom:-3px;max-width:62%;font-siz
 .chamada p{margin:0;font-size:16.5px;line-height:1.4}
 .chamada p b{display:block;font-size:17.5px}
 .ch-ponto{float:left;width:10px;height:10px;margin:6px 9px 0 0;border-radius:50%;background:#2fbf5b;box-shadow:0 0 0 0 rgba(47,191,91,.6);animation:chPulsa 1.6s infinite}
+.ch-quem{display:grid;grid-template-columns:52px minmax(0,1fr);gap:12px;align-items:center}
+.ch-quem .rd-f{width:52px;height:52px;padding:0;border:0;background:none;cursor:pointer}.ch-quem .rd-f>:is(img,.rk-ini){width:52px;height:52px}
+.chamada.ch-pq{z-index:41}.ch-quem p b{text-wrap:balance}
 .ch-bt{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center}
 .ch-bt .primary{margin:0;padding:11px 14px;color:#fff}
 /* 08/12 (dono): dupla na mesa rápida */
@@ -6819,8 +6824,8 @@ const mesmasBordas = (a, b) => !!a && !!b && Math.abs(a.xb - b.xb) < 1e-9 && Mat
 // tiverem na mesa"): antes de pôr a pedra nova, a mesa imagina o resto da mão várias vezes (as 4 pontas crescendo ao acaso, com carroças no meio)
 // para cada lugar em que ela pode entrar, e fica com o lugar que quase nunca trava uma ponta mais adiante. As que já estão não se mexem.
 // Tudo em meias casas (número inteiro): cada pedra ocupa 4 x 2 quadradinhos de um quadro de 96 x 96, com um quadradinho livre em volta
-const FUT = { n: 30, total: 25, quadro: new Uint8Array(9216), reta: .02, vira: .02, meio: .1, rente: .1, atoa: .15, volta: .1, escada: .1, campo: .2, lota: 4, bucho: .12, corre: 3, cabe: 4, tapa: 6, pend: 6, mem: new Map() };
-const FUT_D = { E: [1, 0], S: [0, 1], W: [-1, 0], N: [0, -1] }, FUT_G = { E: ['S', 'N'], W: ['N', 'S'], S: ['W', 'E'], N: ['E', 'W'] };
+const FUT = { n: 30, total: 25, quadro: new Uint8Array(9216), reta: .02, vira: .02, meio: .1, rente: .1, atoa: .15, volta: .1, escada: .1, campo: .2, lota: 4, par: .4, conv: .2, convB: .1, fundo: .4, raso: 2.4, corre: 3, cabe: 4, tapa: 6, pend: 6, den: .1, renteC: .02, mem: new Map() };
+const FUT_D = { E: [1, 0], S: [0, 1], W: [-1, 0], N: [0, -1] }, FUT_G = { E: ['N', 'S'], W: ['S', 'N'], S: ['E', 'W'], N: ['W', 'E'] };
 function futuroMesa(rects, pontas, B, fora) {   // fora: as pedras que ainda não saíram ([a, b])
   const G0 = FUT.quadro, x0 = 2 * ((B.dx || 0) - B.xb) - 1e-6, x1 = 2 * ((B.dx || 0) + B.xb) + 1e-6, y0 = -2 * B.yt - 1e-6, y1 = 2 * B.yb + 1e-6;
   const marca = (g, r, id) => { for (let y = r[2]; y < r[3]; y++) for (let x = r[0]; x < r[1]; x++) g[(y + 48) * 96 + x + 48] = id; };
@@ -6845,7 +6850,7 @@ function futuroMesa(rects, pontas, B, fora) {   // fora: as pedras que ainda nã
   const escolhe = (g, p, car, prox, ps, pend) => { const ops = opcoes(p, car); let bom = null, nota = -99; for (let m = 1; m >= 0 && !bom; m--) for (let i = 0; i < ops.length; i++) { const o = ops[i]; if (!o || !livre(g, o.r, car ? 0 : m, p.id, p.n ? 0 : p.prim)) continue; if (car) return o;
       marca(g, o.r, prox); const cc = reta(o.hx, o.hy, o.d, 1), v = corre(g, o, prox) + (i ? 0 : FUT.corre) + (livre(g, cc.r, 0, prox, 0) ? FUT.cabe : pend ? -FUT.pend : 0) - tapa(o, p, ps) - (i && FUT.lota ? FUT.lota * gente(o.d, p, ps) : 0); marca(g, o.r, 0); if (v > nota) { nota = v; bom = o; } } return bom; };
   // devolve a chance (0 a 1) de a mão ir até o fim sem nenhuma ponta travar, com as pontas dadas
-  return { G0, ids, id, livre, reta, vira, marca, opcoes, corre, valor(r, idx, o, num) {   // r: pedra nova (meias casas), idx: a ponta em que ela entra, num: o número que fica à mostra
+  return { G0, ids, id, livre, reta, vira, marca, opcoes, corre, valor(r, idx, o, num, corte = -9) {   // r: pedra nova (meias casas), idx: a ponta em que ela entra, num: o número que fica à mostra
     const base = new Uint8Array(G0); marca(base, r, id); let soma = 0; const postas = rects.length + 1, resta = Math.max(3, FUT.total - postas), g = new Uint8Array(9216);
     for (let k = 0; k < FUT.n; k++) {
       g.set(base); let s = (k * 7919 + 13) | 0, prox = id + 1, j = 0; const ac = () => { s = (s + 0x6D2B79F5) | 0; let t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
@@ -6855,30 +6860,62 @@ function futuroMesa(rects, pontas, B, fora) {   // fora: as pedras que ainda nã
         if (!q) { j = resta; break; }   // ninguém joga mais: a mão fechou
         const pd = ts[ti], car = pd[0] === pd[1] ? 1 : 0, nv = pd[0] === q.v ? pd[1] : pd[0]; let pe = 0; if (!car) for (const w of ts) if (w[0] === nv && w[1] === nv) pe = 1; const z = escolhe(g, q, car, prox, ps, pe); if (!z) break; ts[ti] = ts[ts.length - 1]; ts.pop(); q.v = nv;
         marca(g, z.r, prox); q.hx = z.hx; q.hy = z.hy; q.d = z.d; q.car = z.car || 0; q.cx = z.cx; q.cy = z.cy; q.n++; q.id = prox++; q.prim = 0; }
-      soma += j / resta;
+      soma += j / resta; if ((soma + FUT.n - k - 1) / FUT.n < corte) return -9;   // 31/12: já não alcança o melhor lugar
     }
     return soma / FUT.n;
   } };
 }
+let mesaQuente = false;
+function aquecerMesa() {
+  if (mesaQuente) return; mesaQuente = true; let v = 0;
+  const T = { chain: [{ a: 6, b: 6 }], center: 0, bucho: { U: [], D: [] } }, passo = () => {
+    if (typeof drag !== 'undefined' && drag) { setTimeout(passo, 400); return; }
+    const n = FUT.n; try { FUT.n = 2; const F = futuroMesa([{ r: [-.5, .5, -1, 1], arm: 'C', i: 0 }], [[1, 0, 'E'], [-1, 0, 'W'], [0, -2, 'N'], [0, 2, 'S']].map(([hx, hy, d]) => ({ hx, hy, d, car: 0, cx: 0, cy: 0, n: 0, id: 1, prim: 1, v: 6 })), { xb: 6, dx: 0, yt: 7.3, yb: 7.3 }, foraDaMesa(T)); F.valor([1, 5, -1, 1], 0, { hx: 5, hy: 0, d: 'E', car: 0, cx: 0, cy: 0 }, v % 6); } catch (e) {} FUT.n = n;
+    if (++v < 14) setTimeout(passo, 90);
+  }; setTimeout(passo, 700);
+}
 const foraDaMesa = T => { const s = new Set(T.chain.map(t => tkey([t.a, t.b]))); for (const a of ['U', 'D']) ((T.bucho || {})[a] || []).forEach(t => s.add(tkey([t.n, t.f]))); const o = []; for (let a = 0; a < 7; a++) for (let b = a; b < 7; b++) if (!s.has(tkey([a, b]))) o.push([a, b]); return o; };
 const pontaFut = (b, rects, saida) => { const s = b.st, u = rects.findIndex(q => q.arm === b.arm && q.i === b.feito - 1); return { hx: Math.round(s.hx * 2), hy: Math.round(s.hy * 2), d: s.d, car: s.dbl ? 1 : 0, cx: s.dbl ? Math.round(s.dbl.x * 2) : 0, cy: s.dbl ? Math.round(s.dbl.y * 2) : 0, n: b.feito, id: b.feito ? u + 1 : 1, prim: 0, v: b.feito ? b.tiles[b.feito - 1].far : saida }; };
 // dos lugares em que a pedra nova cabe sem mexer em nada, o de mais futuro. Seguir reto e não voltar para o meio têm preferência
-function escolheFut(T, BR, b, op, car, i, rects, B, saida, rumoMeio, antes) {
+function escolheFut(T, BR, b, op, car, i, rects, B, saida, rumoMeio, antes, memoSt) {
   const sig = [b.arm, i, T.center, T.chain.map(t => t.a + '' + t.b).join(), JSON.stringify(T.bucho || 0), B.xb.toFixed(3), (B.dx || 0).toFixed(3), B.yt.toFixed(3), B.yb.toFixed(3), rects.map(q => q.r.join()).join(';')].join('/');
   if (FUT.mem.has(sig)) { const r = FUT.mem.get(sig); return r ? op.find(o => o.r.join() === r) || null : null; }
   const fut = futuroMesa(rects, BR.map(x => pontaFut(x, rects, saida)), B, foraDaMesa(T)), idx = BR.indexOf(b), eu = pontaFut(b, rects, 0); let bom = null, nota = -9;
   // o desenho da ponta até aqui: quanto ela já girou para o mesmo lado e se a última pedra foi uma virada
   const OR = 'ESWN', gira = (x, y) => { const v = (OR.indexOf(y) - OR.indexOf(x) + 4) % 4; return v === 1 ? 1 : v === 3 ? -1 : 0; }; let giro = 0, virou = false, d0 = b.d; for (const d of antes) { const v = gira(d0, d); giro += v; virou = v !== 0; d0 = d; }
   const reto = car ? null : op.find(o => o.d === b.st.d), rr = reto && reto.r.map(v => Math.round(v * 2)), segue = !!rr && fut.livre(fut.G0, rr, 1, eu.id, 0) && (() => { const c = fut.reta(Math.round(reto.hx * 2), Math.round(reto.hy * 2), reto.d, 1); fut.marca(fut.G0, rr, 99); const k = fut.livre(fut.G0, c.r, 0, 99, 0); fut.marca(fut.G0, rr, 0); return k; })();   // dá para seguir reto, e ainda cabe uma carroça depois
+  // 31/12 (dono, com print: "Lado direito poderia ter subido mais. O bucho descido mais também"): a ponta vai o mais longe que dá antes de virar.
+  // Reta até encostar na borda, se a carroça do número que fica à mostra já saiu (ela não caberia ali); e, ao virar, por fora, não por dentro
+  const nf = b.tiles[i].far, saiuCar = !car && !foraDaMesa(T).some(t => t[0] === nf && t[1] === nf), solto = o => fut.livre(fut.G0, o.r.map(v => Math.round(v * 2)), 1, eu.id, 0);
+  const porFora = o => o.d !== b.st.d && op.some(x => x !== o && x.d === o.d && solto(x) && (x.hx - o.hx) * FUT_D[b.st.d][0] + (x.hy - o.hy) * FUT_D[b.st.d][1] > .1);
+  // 31/12 (dono, com print: "a esquerda poderia descer e a direita subir… o bucho desce menos pra ponta esquerda descer mais e todos irem pra direita"):
+  // as duas pontas nunca vão para o mesmo lado, e o bucho vira antes do fim para a outra ponta passar por baixo (ou por cima)
+  const lat = a => { const q = (memoSt[a] || []).find(m => m.st.d === 'N' || m.st.d === 'S'); return q && q.st.d; }, meio = b.arm === 'R' || b.arm === 'L', buc = !meio, casa = { R: 'N', L: 'S', D: 'E', U: 'W' }[b.arm];
+  const vizR = lat('R'), vizL = lat('L'), dono = b.arm === 'D' ? (vizR === 'S' && vizL !== 'S' ? 'R' : 'L') : (vizL === 'N' && vizR !== 'N' ? 'L' : 'R'), livreF = buc && lat(dono) === (b.arm === 'D' ? 'N' : 'S');
+  const rumo = o => {
+    if (o.d === b.st.d) return buc && b.st.d === b.d && !livreF && Math.abs(o.hy) > (b.arm === 'D' ? B.yb : B.yt) - FUT.raso ? FUT.fundo : 0;
+    if (b.st.d !== b.d) return 0;
+    if (meio) { const outra = b.arm === 'R' ? vizL : vizR; return outra ? (outra === o.d ? FUT.par : 0) : o.d !== casa ? FUT.conv : 0; }
+    return o.d === (dono === 'L' ? 'E' : 'W') ? 0 : FUT.convB;
+  };
+  if (segue && !rumo(reto)) { FUT.mem.set(sig, reto.r.join()); return reto; }   // 31/12: há mesa pela frente: segue reto, sem conta nenhuma
+  let kb = 0;
   for (let m = 1; m >= 0; m--) {
+    const cs = [];
     for (const o of op) {
-      const r = o.r.map(v => Math.round(v * 2)), solta = fut.livre(fut.G0, r, car ? 0 : 1, eu.id, 0); if (m ? !solta : solta || !fut.livre(fut.G0, r, 0, eu.id, 0)) continue;   // m = 0: encostada na borda
-      let v = fut.valor(r, idx, { hx: Math.round(o.hx * 2), hy: Math.round(o.hy * 2), d: o.d, car: o.dbl ? 1 : 0, cx: o.dbl ? Math.round(o.dbl.x * 2) : 0, cy: o.dbl ? Math.round(o.dbl.y * 2) : 0 }, b.tiles[i].far);
+      const r = o.r.map(v => Math.round(v * 2)), solta = fut.livre(fut.G0, r, car ? 0 : 1, eu.id, 0), beira = !solta && saiuCar && o === reto && fut.livre(fut.G0, r, 0, eu.id, 0); if (m ? !solta && !beira : solta || beira || !fut.livre(fut.G0, r, 0, eu.id, 0)) continue;   // m = 0: encostada na borda
+      let v = 0;
       if (FUT.campo) { fut.marca(fut.G0, r, 99); v += FUT.campo * Math.min(16, fut.corre(fut.G0, { hx: Math.round(o.hx * 2), hy: Math.round(o.hy * 2), d: o.d }, 99)) / 16; fut.marca(fut.G0, r, 0); }   // o lado com mais mesa livre pela frente
       // 31/12 (dono, com print: "O lado direito não poderia ter subido?"): os lados não viram para onde o bucho já cresceu se o outro bucho está vazio
-      if ((o.d === 'N' || o.d === 'S') && o.d !== b.st.d && (b.arm === 'R' || b.arm === 'L')) { const c = o.d === 'N' ? 'U' : 'D', k = a => rects.filter(q => q.arm === a).length, x = k(c), y = k(c === 'U' ? 'D' : 'U'); if (x >= 2 && !y) v -= FUT.bucho; }
-      if (o.d === b.st.d) v += FUT.reta; else v -= FUT.vira + (rumoMeio(o) ? FUT.meio : 0) + (segue ? FUT.atoa : 0) + (Math.abs(giro + gira(b.st.d, o.d)) >= 3 ? FUT.volta : 0) + (virou ? FUT.escada : 0); if (!m) v -= FUT.rente;
-      if (v > nota) { nota = v; bom = o; }
+v -= rumo(o);
+      if (o.d === b.st.d) v += FUT.reta; else v -= FUT.vira + (rumoMeio(o) ? FUT.meio : 0) + (segue && !rumo(reto) ? FUT.atoa : 0) + (Math.abs(giro + gira(b.st.d, o.d)) >= 3 ? FUT.volta : 0) + (virou ? FUT.escada : 0); if (!m) v -= FUT.rente; else if (beira) v -= FUT.renteC; if (porFora(o)) v -= FUT.den;
+      cs.push({ o, r, v, k: cs.length });
+    }
+    // 31/12 (dono: "parece lento o jogo"): v já tem tudo menos a simulação, que vale no máximo 1
+    for (const { o, r, v, k } of cs.sort((a, b) => b.v - a.v)) {
+      if (bom && 1 + v < nota) break;
+      const x = v + fut.valor(r, idx, { hx: Math.round(o.hx * 2), hy: Math.round(o.hy * 2), d: o.d, car: o.dbl ? 1 : 0, cx: o.dbl ? Math.round(o.dbl.x * 2) : 0, cy: o.dbl ? Math.round(o.dbl.y * 2) : 0 }, b.tiles[i].far, bom ? nota - v - 1e-9 : -9);
+      if (x > nota || (x === nota && k < kb)) { nota = x; bom = o; kb = k; }
     }
     if (bom && nota > .9) break;
   }
@@ -6970,7 +7007,7 @@ function layoutBorda(T, B, jeito) {
     if (i === 0 && (q.arm === 'C' || q.i === 0)) return false;  // a primeira de cada ponta encosta no centro (e nas outras primeiras)
     return cruza(r, q.r, folga);
   });
-  const DV = { E: [1, 0], S: [0, 1], W: [-1, 0], N: [0, -1] }, GIRA = { E: 'S', S: 'W', W: 'N', N: 'E' }, VOLTA = { E: 'N', N: 'W', W: 'S', S: 'E' };
+  const DV = { E: [1, 0], S: [0, 1], W: [-1, 0], N: [0, -1] }, VOLTA = { E: 'S', S: 'W', W: 'N', N: 'E' }, GIRA = { E: 'N', N: 'W', W: 'S', S: 'E' };   // 31/12 (dono): a direita sobe, a esquerda desce, o bucho de baixo vai para a direita e o de cima para a esquerda
   const reta = (hx, hy, d, t, emLinha) => {
     const [dx, dy] = DV[d];
     if (t.near === t.far && !emLinha) {   // carroça atravessada na linha, centrada na ponta
@@ -7015,7 +7052,7 @@ function layoutBorda(T, B, jeito) {
   const ladoVazio = (b, d) => {
     if (!MESA_OP.vazio) return false;
     const oc = { N: 0, S: 0, E: 0, W: 0 }; let outra = 0;   // oposto: a outra ponta da fileira já virou para cima (-) ou para baixo (+)
-    if (d === 'E' || d === 'W') { oc.N = nU; oc.S = nD; for (const q of rects) if (q.arm !== b.arm && (q.arm === 'R' || q.arm === 'L')) { const cy = (q.r[2] + q.r[3]) / 2; if (cy < -1) oc.N += .6; else if (cy > 1) oc.S += .6; if (MESA_OP.oposto && Math.abs(cy) > .4) outra += cy < 0 ? -1 : 1; } if (outra) return (outra < 0 ? 'N' : 'S') === GIRA[d]; }
+    if (d === 'E' || d === 'W') { for (const q of rects) if (q.arm !== b.arm && (q.arm === 'R' || q.arm === 'L')) { const cy = (q.r[2] + q.r[3]) / 2; if (cy < -1) oc.N += .6; else if (cy > 1) oc.S += .6; if (MESA_OP.oposto && Math.abs(cy) > .4) outra += cy < 0 ? -1 : 1; } if (outra) return (outra < 0 ? 'N' : 'S') === GIRA[d]; }
     else for (const q of rects) if (q.arm !== b.arm && q.arm !== 'C') { const cx = (q.r[0] + q.r[1]) / 2, cy = (q.r[2] + q.r[3]) / 2; if (d === 'S' ? cy < 1 : cy > -1) continue; if (cx < -1) oc.W++; else if (cx > 1) oc.E++; }
     return oc[VOLTA[d]] + MESA_OP.vazioMin <= oc[GIRA[d]];
   };
@@ -7039,6 +7076,11 @@ function layoutBorda(T, B, jeito) {
       // vazia): antes de afastar, tenta também o braço virar mais cedo, depois de jeito.cedo pedras retas, para o lado vazio
       const ced = jeito.cedoPor ? jeito.cedoPor[b.arm] : jeito.cedo && (jeito.cedoEm || 'UD').includes(b.arm) ? jeito.cedo : 0;
       if (ced && !car && op.length > 1 && d === b.d && i >= ced) op = op.slice(1).concat(op.slice(0, 1));
+      // 31/12: o bucho vira antes do fim, para a outra ponta passar por baixo (ou por cima)
+      if (!car && MESA_OP.raso && (b.arm === 'U' || b.arm === 'D') && d === b.d && op.length > 1 && Math.abs(op[0].hy) > (b.arm === 'D' ? B.yb : B.yt) - FUT.raso) {
+        const lat = a => { const q = res.slots[a].find(m => m.st.d === 'N' || m.st.d === 'S'); return q && q.st.d; }, vr = lat('R'), vl = lat('L'), dono = b.arm === 'D' ? (vr === 'S' && vl !== 'S' ? vr : vl) : (vl === 'N' && vr !== 'N' ? vl : vr);
+        if (dono !== (b.arm === 'D' ? 'N' : 'S')) op = op.slice(1).concat(op.slice(0, 1));
+      }
       // 21/12 (dono, com print: "as pedras do lado direito não poderiam ter ido pra cima, já que o bucho desceu?"): na primeira virada, a
       // ponta vai para a metade da mesa que está mais vazia; empatou, gira para o lado de sempre
       if (op.length > 1) { let volta = MESA_OP.espelha && !!esp; if (d === b.d && !esp) { volta = ladoVazio(b, d); if (jeito.lado && jeito.lado[b.arm]) volta = !volta; } if (volta) { const v = op.filter(o => o.d === VOLTA[d]), g = op.filter(o => o.d === GIRA[d]), r = op.filter(o => o.d === d); op = op[0].d === d ? r.concat(v, g) : v.concat(g, r); } }
@@ -7052,7 +7094,7 @@ function layoutBorda(T, B, jeito) {
       const naBeira = MESA_OP.beira && !!op[0] && op[0].d === d && !car && !dentro(op[0].r, b.arm, false, i, antes, d);
       const aperta = MESA_OP.segue === 2 && !car && op[0].d === d && !postas.has(tkey([t.far, t.far])) && valida(op[0]) && !dentro(op[0].r, b.arm, false, i);
       const cands = naBeira ? op : MESA_EVITA_MEIO ? op.slice(0, 1).concat(op.slice(1).filter(o => !rumoMeio(o)), op.slice(1).filter(rumoMeio)) : op;
-      const esc = umaSo ? escolheFut(T, BR, b, op, car, i, rects, B, c.a, rumoMeio, (memo.slots[b.arm] || []).slice(0, i).map(m => m.st.d)) : null;
+      const esc = umaSo ? escolheFut(T, BR, b, op, car, i, rects, B, c.a, rumoMeio, (memo.slots[b.arm] || []).slice(0, i).map(m => m.st.d), memo.slots) : null;
       let ok = esc || ((pend || aperta) && cands.find(o => valida(o) && cabeCar(o))) || cands.find(valida);
       if (!ok) { ok = op[0]; res.fora = true; }
       // 08/12 (dono: "os jogos parecem ficar meio embolados"; escolheu o meio-termo): virada por dentro é a que acontece com a
@@ -7089,7 +7131,7 @@ function arrumarPonta(T, B, memo, serve) {
 }
 // 21/12: arruma a mão na mesa em pé e devolve { k, B, l }: o afastamento, as bordas e o lugar de cada pedra. L e A: largura e
 // altura da mesa em unidades; memo: como a mesa estava; K: o afastamento de agora; zonas(B): as pontas para soltar cabem?
-const MESA_OP = { desliza: true, guarda: true, busca: 120, buscaAnda: true, ms: 40, maxDx: 2, maxDy: 0, vazio: true, vazioMin: 1, espelha: true, beira: true, rente: true, segue: 1, oposto: 1, reto: .04, semMexer: .08, entra: 45, pontas: 4, torta: 5, centra: 0, fixa: 1, equil: .12, mesmo: 1.2 };
+const MESA_OP = { desliza: true, guarda: true, busca: 120, buscaAnda: true, ms: 40, maxDx: 2, maxDy: 0, vazio: true, vazioMin: 1, espelha: true, beira: true, rente: true, segue: 1, oposto: 1, reto: .04, semMexer: .08, entra: 45, pontas: 4, torta: 5, centra: 0, fixa: 1, equil: .12, mesmo: 1.2, raso: 1 };
 function arrumarMesa(T, L, A, memo, K, zonas) { const r = arrumarMesaBase(T, L, A, memo, K, zonas); return r && !zonas ? centrarMesa(T, r, memo) : r; }
 // 30/12 (dono, com print de quem assistia: "Ruim"): as pedras todas na metade de baixo, por cima do nome do patrocinador, com metade da
 // mesa vazia em cima. Quanto sobra em cima menos quanto sobra embaixo:
@@ -7573,6 +7615,7 @@ const TURMA = 'a turma do bairro';
 // ---- Versões ----
 // A cada publicação: acrescente a nova versão no topo. O build usa este número e o celular de todo mundo se atualiza sozinho.
 const NOVIDADES = [
+  { v: '3.65.1', data: '31/12/2026', itens: ['Jogo mais leve: a pedra entra na mesa e a turma do bairro joga sem engasgo, também em celular simples ou em economia de bateria.', 'Mesa: a ponta direita sobe, a esquerda desce e o bucho vira antes, para todos terem espaço. As pedras mudam menos de lugar.', 'Quero um parceiro: você pode sair da tela e continua na lista pelos 10 minutos. Se alguém te chamar, aparece um aviso no alto da tela; com os avisos ligados, chega até com o jogo fechado.', 'Antes de pagar, o jogo avisa se já existe um sócio com o seu apelido, para ninguém pagar duas vezes.'] },
   { v: '3.65.0', data: '31/12/2026', itens: ['Início: com os primeiros dias de sócio na tela, a Calçada aparece logo abaixo.'] },
   { v: '3.64.99', data: '31/12/2026', itens: ['Sócio novo: o atalho da Turma aparece só quando tem Desafio valendo.'] },
   { v: '3.64.98', data: '31/12/2026', itens: ['Início: ajuste na ordem dos cartões.'] },
@@ -8337,8 +8380,18 @@ function avPeca(n) {
     .catch(() => { setTimeout(() => { delete avBusca[n]; }, 15000); });
   return '';
 }
+// 31/12: enche a grade de avatares dois por quadro (só na primeira vez; ela fica abaixo da dobra)
+function avEncher(g) {
+  const l = [...g.querySelectorAll('img[data-s]')], passo = () => {
+    for (let k = 0; k < 2 && l.length; k++) { const i = l.shift(), u = i.getAttribute('data-s'), f = avPend.get(u); i.removeAttribute('data-s'); i.src = f ? f() : u; }
+    if (l.length) requestAnimationFrame(passo);
+  }; setTimeout(passo, 420);
+}
 function avRepinta() {   // os avatares que já estavam na tela só com a cor lisa ganham a peça
-  document.querySelectorAll('img[src^="data:image/svg"]').forEach(i => { const f = avPend.get(i.getAttribute('src')); if (f) i.src = f(); });
+  // 31/12 (dono: "abertura das telas"): poucos por quadro, os que estão à vista primeiro (todos de uma vez, a tela parava)
+  const l = [...document.querySelectorAll('img[src^="data:image/svg"]')].filter(i => avPend.has(i.getAttribute('src'))), ver = l.filter(i => i.offsetParent), fila = ver.concat(l.filter(i => !i.offsetParent));
+  const vai = () => { const t = performance.now(); do { const i = fila.shift(), f = i && avPend.get(i.getAttribute('src')); if (f) i.src = f(); } while (fila.length && performance.now() - t < 5); if (fila.length) requestAnimationFrame(vai); };
+  if (fila.length) vai();
 }
 const avImg = (n, x, y, w, h) => { const u = avPeca(n); return u ? `<image href="${u}" x="${x}" y="${y}" width="${w}" height="${h}"/>` : `<!--${n}-->`; };
 function avGuarda(cache, chave, faz, denovo) {
@@ -8998,13 +9051,15 @@ function renderProfile() {
   sel.value = menor ? '' : (draft.bairro || '');
   const ph = draft.photo, socioFoto = typeof fotoPode !== 'function' || fotoPode();   // 10/11 (pedido do dono): foto só para sócio
   if (!socioFoto && draft.av === 'foto') { try { draft.av = avBaseDe({ av: null, avBase: draft.avBase }) || null; } catch (e) { draft.av = null; } }   // sem plano: o avatar de antes
-  $('#avatarGrid').innerHTML =
+  const grade = $('#avatarGrid'), primeira = !grade.dataset.cheia; grade.dataset.cheia = '1'; let nAv = 0;
+  grade.innerHTML = (
     (menor ? '' : socioFoto ? `<button type="button" class="avbtn photo${ph ? ' has' : ''}" role="radio" aria-checked="${draft.av === 'foto'}" data-av="foto"><span class="face">${ph ? `<img src="${ph}" alt="">` : CAM}</span><span>${ph ? 'Sua foto' : 'Pôr foto'}</span></button>`
       : `<button type="button" class="avbtn photo trancado foto-tranc" role="radio" aria-checked="false" data-av="foto" aria-label="Foto: só para sócios"><span class="face">${CAM}</span><span>🔒 Foto de sócio</span></button>`)
     + avataresComuns().map((a, i) => avatarBtn(a, i)).join('')
     // do doador e do Plano Apoiador: só aparecem quando dá para apoiar (ou para quem já tem)
     + secaoAvatares(a => a.doador, () => typeof souDoador === 'function' && souDoador(), '♥ Seus avatares de sócio de coração', '🔒 De quem já foi sócio')
-    + secaoAvatares(a => a.premium, () => typeof temPlano === 'function' && temPlano(), '★ Seus avatares de sócio', '🔒 Exclusivos de sócio');
+    + secaoAvatares(a => a.premium, () => typeof temPlano === 'function' && temPlano(), '★ Seus avatares de sócio', '🔒 Exclusivos de sócio')).replace(/<img src="data:image\/svg/g, m => primeira && ++nAv > 3 ? m.replace('src=', 'data-s=') : m);
+  if (primeira) avEncher(grade);
   $('#photoTools').hidden = !ph || !socioFoto;
   renderPerfilAvisos();
 }
@@ -12732,8 +12787,29 @@ function mostrarPresente(g) {
   $('#prOk').addEventListener('click', closeSheet);
 }
 // ---------- Pagar: abre a página do Asaas ----------
+// 31/12 (dono): já tem sócio com este apelido e o plano valendo? Pergunta uma vez, antes de abrir o pagamento. Sem resposta em 2,5 s, segue
+const MESMO_NAO = 'dmz-mesmo-nao', mesmoChave = () => String((profile && profile.name) || '').toLowerCase().normalize('NFD').replace(/[^a-z0-9]/g, '');
+async function mesmoSocio() {
+  if (temPlano() || !profile || mesmoChave().length < 4 || store.get(MESMO_NAO) === mesmoChave()) return false;
+  const c = new AbortController(), tm = setTimeout(() => c.abort(), 2500);
+  try { const r = await fetch(CONFIG.api + '/plano/mesmo?aparelho=' + encodeURIComponent(meuId()) + '&nome=' + encodeURIComponent(profile.name), { signal: c.signal, cache: 'no-store' }); return r.ok && !!(await r.json()).achou; }
+  catch (e) { return false; } finally { clearTimeout(tm); }
+}
+function mesmoPerguntar(seguir) {
+  track('mesmo-ver'); contaUso('mesmo-ver');
+  openSheet('info', `<p class="eyebrow">Antes de pagar</p><h2 id="sheetTitle">Você já é sócio?</h2>
+    <p>Já tem um sócio com o apelido <b>${esc(profile.name)}</b> e o plano valendo.</p>
+    <p><b>Se é você, não pague de novo.</b> Traga a sua conta para cá, com os dias que faltam.</p>
+    <div class="ms-bts"><button type="button" class="primary" id="msEu">Sou eu: trazer a minha conta</button><button type="button" class="secondary" id="msSup">Sou eu, mas perdi o código</button>
+    <button type="button" class="secondary" id="msNao">Não sou eu, continuar</button></div>`);
+  $('#msEu').addEventListener('click', () => { contaUso('mesmo-eu'); closeSheet(); setTimeout(abrirTrazerPlano, 250); });
+  $('#msNao').addEventListener('click', () => { contaUso('mesmo-nao'); store.set(MESMO_NAO, mesmoChave()); closeSheet(); setTimeout(seguir, 250); });
+  $('#msSup').addEventListener('click', () => { contaUso('mesmo-suporte'); closeSheet(); abrirFale('ajuda');
+    setTimeout(() => { const x = $('#faleTexto'); if (x && !x.value) { x.value = `Já sou sócio e perdi a minha conta. Meu apelido é ${profile.name}.\nPaguei no dia: \nValor: \nPix ou cartão: `; faleConta(); } }, 350); });
+}
 async function pagarProduto(produto, btn, valor) {
   if (!pagamentosAtivos()) { toast('Pagamentos ainda não estão ligados.'); return; }
+  { const tx = btn ? btn.innerHTML : ''; if (btn) btn.disabled = true; const m = await mesmoSocio(); if (btn) { btn.disabled = false; btn.innerHTML = tx; } if (m) { mesmoPerguntar(() => pagarProduto(produto, null, valor)); return; } }
   const rotulo = btn ? btn.innerHTML : '';
   if (btn) { btn.disabled = true; btn.innerHTML = btn.classList.contains('ap-outro-b') ? 'Abrindo…' : '<b>Abrindo o pagamento…</b>'; }
   try {
@@ -18251,8 +18327,40 @@ renderProfile = function () { const r = renderProfileEst.apply(this, arguments);
 const ROBO_FORTE_NIVEL = 5;
 let roboMsAmostra = 0.6;
 function roboForteLigado() { return typeof meuNivel !== 'function' || meuNivel() >= ROBO_FORTE_NIVEL; }
+// 31/12 (dono: "parece que tudo tá meio lento… jogar"): a mesma conta do botForte, em pedacinhos de 5 ms, enquanto o robô espera a vez dele
+let PENSA = null;
+const pensaChave = (st, p) => [p, st.partida, st.handNo, st.chain.length, st.hands.map(h => h.length).join(), st.score.join()].join('|');
+function pensaUma(e) {   // uma simulação de uma das jogadas possíveis
+  if (!e.i) { e.maos = sortearMaos(e.st, e.p, Math.random); if (!e.maos) { e.fim = true; return; } }
+  const s = copiaParaSimular(e.st), a = s.score.slice(), T = TEAM(e.p);
+  for (const q in e.maos) s.hands[q] = e.maos[q].map(t => t.slice());
+  applyMove(s, e.p, e.mv[e.i]); if (s.pedido && s.pedido.team === T) pedirPonto(s, e.p, true);
+  for (let g = 0; g < 120 && s.phase === 'play'; g++) {
+    const q = s.turn;
+    if (legalMoves(s, q).length) { applyMove(s, q, botRapido(s, q, Math.random)); if (s.pedido && s.pedido.team === TEAM(q)) pedirPonto(s, q, true); } else applyPass(s, q);
+  }
+  e.r[e.i] = (s.score[T] - a[T]) - (s.score[1 - T] - a[1 - T]);
+  if (++e.i === e.mv.length) { e.r.forEach((v, i) => { e.tot[i] += v; }); e.i = 0; e.n++; }
+}
+function pensarAntes(st, p) {
+  PENSA = null;
+  try {
+    if (!Array.isArray(st.gente)) st.gente = [0];
+    const mv = legalMoves(st, p); if (!roboForteLigado() || mv.length <= 1) return;
+    const e = PENSA = { k: pensaChave(st, p), st, p, mv, tot: mv.map(() => 0), r: [], n: 0, i: 0, fim: false }, passo = () => {
+      if (PENSA !== e || e.fim || e.n >= 120 || pensaChave(st, p) !== e.k) return;
+      const t = performance.now(); try { do pensaUma(e); while (!e.fim && performance.now() - t < 5); } catch (x) { PENSA = null; return; }
+      setTimeout(passo, 14);
+    }; setTimeout(passo, 360);   // depois que a pedra anterior pousou
+  } catch (x) { PENSA = null; }
+}
 function jogadaRobo(st, p) {
   try {
+    const e = PENSA; PENSA = null;
+    if (e && e.st === st && e.p === p && !e.fim && e.k === pensaChave(st, p)) {
+      for (let g = 0; e.n < 14 && !e.fim && g < 400; g++) pensaUma(e);
+      if (e.n && !e.fim) { const v = e.mv.map((m, i) => e.tot[i] - (mataParceiro(st, p, m) ? MATAR_PARCEIRO * e.n : 0)); let b = 0; for (let i = 1; i < v.length; i++) if (v[i] > v[b]) b = i; return e.mv[b]; }
+    }
     if (!Array.isArray(st.gente)) st.gente = [0];   // 10/11: no jogo contra a turma do bairro, gente é só você (cadeira 0)
     if (!roboForteLigado() || legalMoves(st, p).length <= 1) return botChoose(st, p);
     const n = Math.max(30, Math.min(120, Math.round(90 / Math.max(0.05, roboMsAmostra))));
@@ -23090,7 +23198,7 @@ document.addEventListener('click', async e => {
   const b = e.target.closest && e.target.closest('[data-cartao],[data-chamar],[data-recado],[data-sim],[data-nao],[data-entrar],[data-addamigo]'); if (!b || b.disabled) return;
   const d = b.dataset, acha = k => (RD.dados ? RD.dados.amigos.concat(RD.dados.pedidos, RD.dados.chamados, (RD.dados.turma && RD.dados.turma.gente) || []) : []).find(x => x.k === k) || { k, nome: d.n || '' };
   e.preventDefault(); e.stopPropagation();
-  if (d.cartao) { if (d.pq) RD.vistos.delete(+d.pq);   // 30/12: foi ver o cartão de quem chamou para jogar em dupla: o chamado volta quando fechar
+  if (d.cartao) { if (d.pq) { RD.vistos.delete(+d.pq); const ch = $('#chamada'); if (ch) { clearInterval(ch.v); ch.remove(); PQ.rosto = Date.now(); } }   // 30/12: foi ver o cartão de quem chamou para jogar em dupla: o chamado volta quando fechar
     abrirCartao(d.cartao, d.n ? { nome: d.n } : acha(d.cartao)); return; }
   if (d.chamar) { rdChamar(acha(d.chamar)); return; }
   if (d.recado) { rdRecado(acha(d.recado)); return; }
@@ -23312,13 +23420,31 @@ function rdChegouChamado(c, deNovo) {
   if (c.vence < Date.now() || screen === 'game' && mode === 'on') return false;
   if (RD.vistos.has(c.id) && !deNovo) return false;
   RD.vistos.add(c.id);
-  if (pqSo() && sheetKind) { RD.vistos.delete(c.id); return false; }   // 30/12: esperando parceiro, com outra janela aberta: a do chamado vem depois
-  if ((rdOcupado() && !pqSo()) || sheetKind) { toast(`${c.nome} te chamou para a mesa. Veja em Amigos, ao lado do sino.`); return false; }
+  const livre = pqSo() || (c.dupla && pqNela() && !ON.ativo && !ON.buscando && !(screen === 'game' && G && (G.torneio || LICAO_JA())));   // 31/12: fora da sala, ainda na lista
+  if (c.dupla && (livre || deNovo)) return pqAviso(c);
+  if (livre && sheetKind) { RD.vistos.delete(c.id); return false; }   // 30/12: esperando parceiro, com outra janela aberta: a do chamado vem depois
+  if ((rdOcupado() && !livre) || sheetKind) { toast(`${c.nome} te chamou para a mesa. Veja em Amigos, ao lado do sino.`); return false; }
   track('rede-chamado');
   openSheet('cartao', `${c.dupla ? `<button type="button" class="rd-av rd-av-b" data-cartao="${esc(c.k)}" data-pq="${c.id}" style="margin-top:6px" aria-label="Ver o cartão de ${esc(c.nome)}">${rkRosto(c.av, c.nome, c.foto)}</button>` : `<span class="rd-av" style="margin-top:6px">${rkRosto(c.av, c.nome, c.foto)}</span>`}<h2 class="rd-no" id="sheetTitle">${esc(c.nome)}${c.dupla ? '' : ' te chamou'}</h2><p class="rd-su">${c.dupla ? 'Quer jogar em dupla com você agora.' : 'A mesa está aberta, esperando você.'}</p>
     <div class="rd-bt"><button type="button" class="primary" id="rdIr">${c.dupla ? 'Jogar juntos' : 'Entrar na mesa'}</button><button type="button" class="secondary" id="rdNaoAgora">Agora não</button></div>`);
   $('#rdIr').addEventListener('click', () => rdEntrar(c));
   $('#rdNaoAgora').addEventListener('click', () => { closeSheet(); rdPost('/rede/visto', { id: c.id }).then(() => rdBuscar(true)).catch(() => {}); });
+  return true;
+}
+// 31/12 (dono): quem quer jogar em dupla aparece no alto da tela, como o aviso de quantas pessoas querem jogar. O rosto abre o cartão
+function pqAviso(c) {
+  const ja = $('#chamada'), fe = $('#festa'); if ((ja && ja.dataset.pq) || sheetKind === 'cartao' || Date.now() - PQ.rosto < 4000 || digitando() || (fe && !fe.hidden)) { RD.vistos.delete(c.id); return false; }   // volta a tentar em 5 s
+  if (ja) { clearTimeout(ja.t); ja.remove(); }
+  const ts = $('#toast'); if (ts && !ts.hidden) ts.hidden = true;
+  track('rede-chamado');
+  document.body.insertAdjacentHTML('beforeend', `<div class="chamada ch-pq" id="chamada" data-pq="${c.id}" role="alertdialog" aria-labelledby="chamadaTx">
+    <div class="ch-quem"><button type="button" class="rd-f" data-cartao="${esc(c.k)}" data-pq="${c.id}" aria-label="Ver o cartão de ${esc(c.nome)}">${rkRosto(c.av, c.nome, c.foto)}<u></u></button>
+    <p id="chamadaTx"><b>${esc(c.nome)} quer jogar em dupla com você.</b> ${screen === 'game' && mode === 'off' && G ? 'A sua partida fica guardada.' : 'Quer ir agora?'}</p></div>
+    <div class="ch-bt"><button type="button" class="primary" id="chamadaSim">Jogar juntos</button><button type="button" class="linkbtn" id="chamadaNao">Agora não</button></div></div>`);
+  const el = $('#chamada'), fim = Math.min(c.vence, Date.now() + 60000), some = () => { clearInterval(el.v); if (el.isConnected) { sumir(el, 220); setTimeout(() => el.remove(), 260); } };
+  el.v = setInterval(() => { if (Date.now() > fim || (screen === 'game' && mode === 'on')) some(); }, 1000);   // sem resposta, some; o chamado continua em Amigos até vencer
+  $('#chamadaSim').addEventListener('click', () => { some(); rdEntrar(c); });
+  $('#chamadaNao').addEventListener('click', () => { some(); rdPost('/rede/visto', { id: c.id }).then(() => rdBuscar(true)).catch(() => {}); });
   return true;
 }
 async function rdEntrar(c) {
@@ -24021,7 +24147,7 @@ function renderBoard() {
   // tamanho o jogo todo, sem ficarem muito pequenas"): na mesa em pé, a pedra tem tamanho fixo (MESA_UNID unidades na
   // largura; 18 a 34 px por unidade), as pontas vão até a borda (layoutBorda) e a vista fica parada a mão inteira. Se a mão
   // não couber, a mesa se afasta 12% de cada vez (e fica assim até o fim da mão). Mesa deitada: como era.
-  mesaBordas = null;
+  mesaBordas = null; aquecerMesa();
   let vbFixo = null;
   // 24/11 (o dono, com print de quem assistia: tudo amontoado no meio): vale até a mesa um pouco deitada (antes, só até 1,05)
   if (aMesa < 1.35) {
@@ -24419,6 +24545,7 @@ function proceed() {
   // modo torneio: se a sua dupla tem ponto para pedir, o próximo espera um pouco mais (dá tempo de pedir)
   const dar = G.torneio && G.pedido && G.pedido.team === 0 ? 3200 : 0;
   if (!moves.length) { schedule(() => { applyPass(G, p); announce(); proceed(); }, Math.max(sp.pass, dar)); return; }
+  pensarAntes(G, p);
   schedule(() => { applyMove(G, p, ladoDoBucho(jogadaRobo(G, p))); if (G.pedido) pedirPonto(G, p, true); announce(); proceed(); }, Math.max(pensaRobo(G, p), dar));   // 03/12: pensa como gente
 }
 // 31/12 (dono, com print: "O lado direito não poderia ter subido?"): a primeira pedra do bucho pode ir em cima ou embaixo da carroça, e vale o mesmo.
@@ -24778,7 +24905,7 @@ try { if ('ResizeObserver' in window && $('#boardWrap')) new ResizeObserver(en =
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && screen === 'game' && G) requestAnimationFrame(() => { try { renderBoard(); } catch (e) {} }); });
 
 // ---- Começo ----
-const APP_BUILD = '3.65.0-4fc40bb4';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
+const APP_BUILD = '3.65.1-bcd3dbf3';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') saveGame(); });
 window.addEventListener('pagehide', saveGame);
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
@@ -28559,16 +28686,18 @@ async function criarDupla() {
 // ===== 30/12 (dono aprovou as telas): "Quero um parceiro" =====
 // Uma lista só: os amigos do jogo (os online, ou os que recebem aviso com o jogo fechado) e quem também quer um parceiro agora. A última linha
 // é a própria pessoa: Entrar deixa ela na lista por até 10 minutos, enquanto a sala da dupla estiver aberta. Só para maiores de 18
-const PQ = { lista: [], ate: 0, em: 0, n: 0, fora: 0 };
+// 31/12 (dono): sair da sala não tira mais da lista. O fim dos 10 minutos fica guardado, para valer também se o jogo for reaberto
+const PQ = { lista: [], fim: Number(store.get('dmz-pq-ate')) || 0, em: 0, n: 0, fora: 0, so: false, rosto: 0,
+  get ate() { return this.fim; }, set ate(v) { this.fim = v; if (v) store.set('dmz-pq-ate', String(v)); else store.del('dmz-pq-ate'); } };
 // sozinho na sala da dupla, esperando parceiro (mesmo que tenha tocado em Voltar)
 function pqSo() { const v = ON.vista; return !!(ON.ativo && ON.cod && v && v.paraDupla && v.fase === 'espera' && v.dono && screen !== 'game' && v.cad.filter(c => c && !c.bot).length < 2); }
 const pqNela = () => PQ.ate > Date.now();
-const pqFalta = () => { const x = Math.max(0, Math.round((PQ.ate - Date.now()) / 1000)); return `Sai sozinho em ${Math.floor(x / 60)}:${String(x % 60).padStart(2, '0')}`; };
+const pqTempo = () => { const x = Math.max(0, Math.round((PQ.ate - Date.now()) / 1000)); return `${Math.floor(x / 60)}:${String(x % 60).padStart(2, '0')}`; }, pqFalta = () => 'Sai sozinho em ' + pqTempo();
 const pqPinta = () => { if (screen === 'sala' && ON.vista && ON.vista.paraDupla) salaAmigos(pqSo()); };
 // o cartão do Início
 function pqConta(n) {
   if (n != null) PQ.n = n; const c = $('#pqCd'); if (!c) return;
-  const tx = pqNela() ? 'Você está na lista de parceiros' : PQ.n && rdPode() ? (PQ.n === 1 ? '1 pessoa quer parceiro agora' : `${fmtN(PQ.n)} pessoas querem parceiro agora`) : 'Vocês dois na mesa rápida';
+  const tx = pqNela() ? `Procurando parceiro · ${pqTempo()}` : PQ.n && rdPode() ? (PQ.n === 1 ? '1 pessoa quer parceiro agora' : `${fmtN(PQ.n)} pessoas querem parceiro agora`) : 'Vocês dois na mesa rápida';
   if (c.textContent !== tx) c.textContent = tx;
 }
 async function pqBuscar() {
@@ -28592,6 +28721,7 @@ async function pqMudar(entrar) {
 // vai para a sala de quem chamou. Quem está na própria sala confere antes se a outra existe; o servidor solta a cadeira de cá (trocar)
 async function pqIr(cod) {
   const daqui = pqSo() ? ON.cod : null; PQ.ate = 0; pqConta();
+  if (screen === 'game' && mode === 'off') leaveGame();   // 31/12: chamado no meio de uma partida offline: ela fica guardada
   if (!daqui) { show('sala'); entrarMesa(cod); return; }
   let j = null; try { j = await (await fetch(CONFIG.api + '/mesa/' + cod + '?id=' + encodeURIComponent(meuId()))).json(); } catch (e) {}
   if (ON.cod !== daqui) return;
@@ -28604,10 +28734,14 @@ setInterval(() => {
     if (document.visibilityState !== 'visible' || !rdPode()) return;
     const so = pqSo(), nela = pqNela(), agora = Date.now();
     if (PQ.tinha && !nela) { pqConta(); pqPinta(); } PQ.tinha = nela;
-    if (nela && !so) {   // o parceiro chegou, saiu da sala ou começou uma partida: sai da lista (com folga, para a conexão que cai e volta)
-      if (!PQ.fora) PQ.fora = agora; if (screen === 'game' || !ON.cod || !ON.ativo || agora - PQ.fora > 8000) { PQ.ate = 0; PQ.tinha = false; pqConta(); rdPost('/rede/parceiro', { entrar: false }).catch(() => {}); }
+    // o parceiro sentou ou começou uma partida online: sai da lista (com folga, para a conexão que cai e volta). Sair da sala não tira mais (31/12)
+    const naOn = screen === 'game' && mode === 'on', v = ON.vista, achou = ON.ativo && v && v.paraDupla && v.cad.filter(c => c && !c.bot).length >= 2;
+    if (nela && (naOn || achou)) {
+      if (!PQ.fora) PQ.fora = agora; if (naOn || agora - PQ.fora > 8000) { PQ.ate = 0; PQ.tinha = false; PQ.so = false; pqConta(); rdPost('/rede/parceiro', { entrar: false }).catch(() => {}); }
       return;
     }
+    if (nela && PQ.so && !so && !ON.cod && screen !== 'sala') toast(`Você continua na lista por mais ${pqTempo()}. Se alguém te chamar, aparece aqui.`);
+    PQ.so = so; if (nela && screen === 'home') pqConta();
     PQ.fora = 0;
     if ((so && screen === 'sala' || nela) && agora - PQ.em >= 5000) pqBuscar();
     const x = $('#pqT'); if (x && nela) { const tx = pqFalta(); if (x.textContent !== tx) x.textContent = tx; }
@@ -28621,8 +28755,8 @@ function salaAmigos(mostra) {
   const cha = RD.meu && RD.meu.mesa === ON.cod && ['mandando', 'aberto', 'aceito'].includes(RD.meu.estado) ? RD.meu.k : null;
   const li = (x, sub, on) => `<li><button type="button" class="rd-q" data-cartao="${esc(x.k)}" data-n="${esc(x.nome)}" aria-label="Ver o cartão de ${esc(x.nome)}">${rdFace(x, on)}<span class="rd-n"><b>${esc(x.nome)}</b><small>${sub}</small></span></button><button type="button" class="rd-b v" data-dupla-chama="${esc(x.k)}"${cha === x.k ? ' disabled' : ''}>${cha === x.k ? 'Chamado' : 'Chamar'}</button></li>`;
   const eu = { av: meuAv() || 'a1', nome: me, foto: null };
-  const h = `<p>Quem pode jogar agora</p><ul>${am.map(a => li(a, a.on ? 'Seu amigo' : 'Seu amigo · recebe um aviso', a.on)).join('')}${PQ.lista.filter(x => !am.some(a => a.k === x.k)).map(x => li(x, `Quer um parceiro · Nível ${x.nv || 1}`, true)).join('')}
-    <li class="pq-eu"><span class="rd-q">${rdFace(eu, nela)}<span class="rd-n"><b>${nela ? 'Você está na lista' : 'Quero um parceiro'}</b><small${nela ? ' id="pqT"' : ''}>${nela ? '' : 'Apareça aqui por 10 minutos'}</small></span></span><button type="button" class="rd-b v" id="pqBt"${PQ.mudando ? ' disabled' : ''}>${nela ? 'Sair' : 'Entrar'}</button></li></ul>`;
+  const h = `<p>Quem pode jogar agora</p><ul>${am.map(a => li(a, a.on ? 'Seu amigo' : 'Seu amigo · recebe um aviso', a.on)).join('')}${PQ.lista.filter(x => !am.some(a => a.k === x.k)).map(x => li(x, x.on === false ? 'Quer um parceiro · recebe um aviso' : `Quer um parceiro · Nível ${x.nv || 1}`, x.on !== false)).join('')}
+    <li class="pq-eu"><span class="rd-q">${rdFace(eu, nela)}<span class="rd-n"><b>${nela ? 'Você está na lista' : 'Quero um parceiro'}</b><small${nela ? ' id="pqT"' : ''}>${nela ? '' : 'Apareça aqui por 10 minutos'}</small></span></span><button type="button" class="rd-b v" id="pqBt"${PQ.mudando ? ' disabled' : ''}>${nela ? 'Sair' : 'Entrar'}</button></li></ul>${nela ? `<p class="pq-nota">Pode sair desta tela: se alguém te chamar, aparece um aviso.${avisosLigados() ? ' Chega até com o jogo fechado.' : ''}</p>` : ''}`;
   if (el.__h !== h) { el.innerHTML = h; el.__h = h; } const x = $('#pqT'); if (x) x.textContent = pqFalta();
   el.hidden = false;
 }

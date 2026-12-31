@@ -4,7 +4,7 @@
 // O Asaas avisa o pagamento pelo webhook (CHECKOUT_PAID); só então o plano liga. O jogo nunca vê CPF nem cartão:
 // quem paga preenche tudo na página do Asaas. Aqui fica só o código do aparelho, o produto, o valor e as datas.
 import { levarRede } from './rede.js';   // 23/12
-import { promoValendo, promoAte, salRede, nomeChave } from './planos.js';
+import { promoValendo, promoAte, salRede, nomeChave, CHAVE_SQL } from './planos.js';
 import { parecidos, avisarDono } from './pessoa.js';   // 01/12
 import { motivoBloqueio, liberarQuemPagou } from './bloqueio.js';   // 11/11
 import { casaAoLigar, casaDe, premiosDe, campeaoAte } from './copa.js';
@@ -546,6 +546,19 @@ async function planoIrmao(req, env, aparelho, nome) {
 export async function irmaoVer(req, env, origin, h, url) {
   const p = await planoIrmao(req, env, url.searchParams.get('aparelho'), String(url.searchParams.get('nome') || '').slice(0, 40)).catch(() => null);
   return h.json(p ? { achou: true, ate: p.ate } : { achou: false }, 200, origin);
+}
+// 31/12 (dono, caso de quem pagou 3 vezes em 2 dias): GET /plano/mesmo?aparelho=&nome= -> antes de pagar: já tem sócio com este apelido e o
+// plano pago valendo em outro aparelho? Só responde sim ou não (quem é sócio já aparece no ranking); nunca o código nem a data. Apelido comum
+// (uma palavra só, em mais de 4 aparelhos) não conta: seria outra pessoa
+export async function mesmoApelido(req, env, origin, h, url) {
+  const nao = () => h.json({ achou: false }, 200, origin), ap = url.searchParams.get('aparelho'), nome = String(url.searchParams.get('nome') || '').trim().slice(0, 40), k = nomeChave(nome);
+  if (!idOk(ap) || k.length < 4) return nao();
+  const agora = Date.now(), aqui = await planoDe(env, ap); if (aqui && aqui.ate > agora) return nao();
+  const tem = await um(env, `SELECT 1 AS x FROM jogadores_nome n JOIN planos p ON p.aparelho = n.aparelho WHERE ${CHAVE_SQL.replace('lower(nome)', 'lower(n.nome)')} = ? AND n.menor = 0 AND p.ate > ? AND p.aparelho <> ?
+    AND p.aparelho NOT IN (SELECT aparelho FROM dono_aparelhos) AND EXISTS (SELECT 1 FROM pedidos d WHERE d.aparelho = p.aparelho AND d.status = 'pago') LIMIT 1`, k, agora, ap);
+  if (!tem) return nao();
+  if (nome.split(/\s+/).length < 2) { const c = await um(env, `SELECT COUNT(*) AS n FROM jogadores_nome WHERE ${CHAVE_SQL} = ? AND aparelho <> ?`, k, ap); if (!c || c.n > 4) return nao(); }
+  return h.json({ achou: true }, 200, origin);
 }
 // POST /plano/irmao {aparelho, nome} -> traz o plano achado para este aparelho (o mesmo do código: o plano vale em um por vez)
 export async function irmaoTrazer(req, env, origin, h) {

@@ -152,7 +152,10 @@ export async function novidades(env, ap) {
 // Quem está sem parceiro toca e aparece por até 10 minutos para quem abriu a mesma tela. Só aparece quem pediu, é maior de 18, está com o
 // jogo aberto e fora de partida. Bloqueio vale dos dois lados, e quem disse "agora não" some da lista de quem chamou.
 const PQ_DE = 'FROM rede_parceiro q JOIN presenca p ON p.aparelho = q.aparelho LEFT JOIN jogadores_nome n ON n.aparelho = q.aparelho';
-const PQ_ONDE = `q.ate > ?2 AND q.visto > ?2 - ${REDE.parceiroVisto} AND q.aparelho <> ?1 AND p.visto_em > ?2 - ${REDE.online} AND COALESCE(p.tela, '') <> 'game'
+// 31/12 (dono): quem saiu da sala continua na lista até o fim dos 10 minutos: em outra tela, jogando contra a turma do bairro (offline) e, com o
+// jogo fechado, só quem recebe aviso no aparelho. Numa partida online, não aparece
+const PQ_ONDE = `q.ate > ?2 AND q.aparelho <> ?1 AND (COALESCE(p.tela, '') <> 'game' OR COALESCE(p.modo, '') = 'off')
+  AND ((q.visto > ?2 - ${REDE.parceiroVisto} AND p.visto_em > ?2 - ${REDE.online}) OR (p.visto_em <= ?2 - ${REDE.online} AND EXISTS (SELECT 1 FROM avisos_id i JOIN avisos a ON a.endpoint = i.endpoint WHERE i.aparelho = q.aparelho)))
   AND COALESCE(p.menor, 0) <> 1 AND COALESCE(n.menor, 0) <> 1 AND NOT EXISTS (SELECT 1 FROM bloqueios x WHERE x.aparelho = q.aparelho) AND NOT EXISTS (SELECT 1 FROM rede_off o WHERE o.aparelho = q.aparelho)
   AND NOT EXISTS (SELECT 1 FROM rede_bloq z WHERE (z.de = ?1 AND z.para = q.aparelho) OR (z.para = ?1 AND z.de = q.aparelho))
   AND NOT EXISTS (SELECT 1 FROM rede_chamados c WHERE c.de = ?1 AND c.para = q.aparelho AND c.tipo = 'mesa' AND c.estado = 'recusado' AND c.em > ?2 - ${REDE.chamadoVale})`;
@@ -171,11 +174,11 @@ export async function parceiros(req, env, origin, h, url) {
   if (nao) return h.json({ erro: nao[0] }, nao[1], origin);
   const agora = Date.now(), eu = await um(env, 'SELECT ate, visto FROM rede_parceiro WHERE aparelho = ? AND ate > ?', ap, agora);
   if (eu && agora - eu.visto > 15000) { try { await env.DB.prepare('UPDATE rede_parceiro SET visto = ? WHERE aparelho = ?').bind(agora, ap).run(); } catch (e) {} }
-  const l = await todos(env, `SELECT q.aparelho AS ap, r.k, COALESCE(n.nome, r.nome) AS nome, COALESCE(n.av, r.av) AS av, COALESCE(p.nv, r.nv, 1) AS nv ${PQ_DE} JOIN rede_gente r ON r.aparelho = q.aparelho
+  const l = await todos(env, `SELECT q.aparelho AS ap, r.k, COALESCE(n.nome, r.nome) AS nome, COALESCE(n.av, r.av) AS av, COALESCE(p.nv, r.nv, 1) AS nv, (p.visto_em > ?2 - ${REDE.online}) AS aqui ${PQ_DE} JOIN rede_gente r ON r.aparelho = q.aparelho
     WHERE ${PQ_ONDE} ORDER BY q.em LIMIT 6`, ap, agora);
   let fts = new Map(); if (l.length) { try { fts = await fotosDe(env, l.map(x => x.ap)); } catch (e) {} }
   const c = await todos(env, "SELECT id FROM rede_chamados WHERE para = ? AND estado = 'aberto' AND tipo = 'mesa' AND em > ? ORDER BY id LIMIT 8", ap, agora - REDE.chamadoVale);
-  return h.json({ lista: l.map(x => ({ k: x.k, nome: nomeSeguro(x.nome), av: x.av || null, foto: fts.get(x.ap) || null, nv: x.nv })), falta: eu ? eu.ate - agora : 0, chamados: c.map(x => x.id) }, 200, origin);
+  return h.json({ lista: l.map(x => ({ k: x.k, nome: nomeSeguro(x.nome), av: x.av || null, foto: fts.get(x.ap) || null, nv: x.nv, on: !!x.aqui })), falta: eu ? eu.ate - agora : 0, chamados: c.map(x => x.id) }, 200, origin);
 }
 // POST /rede/parceiro {aparelho, entrar, nome, av, nv} — entrar na lista (ou sair)
 export async function querParceiro(req, env, origin, h) {
@@ -372,7 +375,9 @@ export async function chamar(req, env, origin, h) {
   if (querPar) { try { await env.DB.prepare('INSERT OR IGNORE INTO rede_gente (aparelho, k, nome, nv, em) VALUES (?, ?, ?, 1, ?)').bind(ap, await chaveHall(ap), eu, agora).run(); } catch (e) {} }   // sem esta linha, o chamado não aparece para o outro
   await contar(env, recado ? 'recado' : 'chamado');
   let avisos = 0;
-  // quem está na lista e não é amigo está com o jogo aberto: a janela aparece na tela, sem aviso no aparelho
+  // quem está na lista de parceiros com o jogo aberto vê a janela na tela; com o jogo fechado, recebe o aviso no aparelho (31/12)
+  const ja = await um(env, 'SELECT visto_em FROM presenca WHERE aparelho = ?', alvo), fora = !(ja && ja.visto_em > agora - REDE.online);
+  if (querPar && fora) try { avisos = await pushPara(env, alvo, 'rede-ch:' + id, { titulo: `${eu} quer ser seu parceiro`, texto: 'A mesa da dupla está aberta. Toque para jogar juntos.', url: '/?abrir=rede&ver=mesa' }, { ttl: REDE.chamadoVale / 1000, urgencia: 'high' }); } catch (e) {}
   if (!querPar) try { avisos = await pushPara(env, alvo, 'rede-ch:' + id, recado ? { titulo: `${eu} mandou um recado`, texto: FRASES[frase], url: '/?abrir=rede' } : { titulo: `${eu} te chamou para a mesa`, texto: 'A mesa está aberta esperando você. Toque para entrar.', url: '/?abrir=rede&ver=mesa' }, recado ? undefined : { ttl: REDE.chamadoVale / 1000, urgencia: 'high' }); } catch (e) {}
   const p = await um(env, 'SELECT visto_em FROM presenca WHERE aparelho = ?', alvo);
   return h.json({ ok: true, id, vence: recado ? null : agora + REDE.chamadoVale, on: !!(p && p.visto_em > agora - REDE.online), avisos }, 201, origin);
