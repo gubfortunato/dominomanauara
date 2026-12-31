@@ -16,11 +16,6 @@ M = "date((%s - 14400000) / 1000, 'unixepoch')"
 P = M % 'pago_em'
 FORA = "aparelho NOT LIKE 'teste-%' AND aparelho NOT IN (SELECT aparelho FROM dono_aparelhos)"
 def z(t,sql): add(t, q(sql)); time.sleep(4)
-z('turma', 'SELECT aparelho, turma t, entrou FROM turma_membros')
-z('amigos', 'SELECT a, COUNT(*) n FROM rede_amigos GROUP BY a')
-z('push', "SELECT aparelho, CASE WHEN endpoint LIKE '%apple%' THEN 'ios' WHEN endpoint LIKE '%mozilla%' THEN 'moz' WHEN endpoint LIKE '%windows%' OR endpoint LIKE '%wns%' THEN 'win' ELSE 'android' END s FROM avisos_id")
-z('pdia', "SELECT aparelho, COUNT(*) d, SUM(n) n, MAX(dia) u FROM partidas_dia WHERE dia >= '2026-12-01' GROUP BY aparelho")
-z('pdianov', "SELECT aparelho, COUNT(*) d, SUM(n) n FROM partidas_dia WHERE dia >= '2026-11-20' AND dia <= '2026-12-10' GROUP BY aparelho")
-z('turmas', 'SELECT turma t, COUNT(*) n FROM turma_membros GROUP BY turma ORDER BY n DESC')
-z('funil30', "SELECT passo, modo, SUM(n) n FROM funil WHERE dia >= '2026-12-01' GROUP BY passo, modo ORDER BY n DESC")
+z('dias', "SELECT p.aparelho a, group_concat(substr(p.dia,6,5)) d FROM partidas_dia p WHERE p.dia >= '2026-10-25' AND p.aparelho IN (SELECT DISTINCT aparelho FROM pedidos WHERE status='pago') GROUP BY p.aparelho")
+z('mind', 'SELECT MIN(dia) m, COUNT(*) n FROM partidas_dia')
 open(OUT, 'a', encoding='utf-8').write('\n'.join(L) + '\n')
