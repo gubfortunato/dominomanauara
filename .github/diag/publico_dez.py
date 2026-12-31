@@ -21,20 +21,10 @@ import hashlib, unicodedata, re
 def nn(s): return re.sub('[^a-z0-9]', '', unicodedata.normalize('NFD', str(s or '').lower()))
 def hh(s): return hashlib.sha256(('dmz-ct|' + s).encode()).hexdigest()[:12]
 D = lambda c: f"datetime(({c}-14400000)/1000,'unixepoch')"
-msg = q(f"SELECT id, aparelho, nome, tipo, {D('criado_em')} AS em FROM mensagens WHERE criado_em > {A - 5*3600000} ORDER BY id DESC LIMIT 6")
-add('msgs', [dict(id=m.get('id'), tipo=m.get('tipo'), em=m.get('em'), ap=hh(m.get('aparelho') or ''), n=len(m.get('nome') or '')) if 'erro' not in m else m for m in msg])
-alvo = [m for m in msg if m.get('aparelho') and m.get('nome')][:1]
-if alvo:
-    a0 = alvo[0]['aparelho']; nome = nn(alvo[0]['nome'])
-    nomes = q("SELECT aparelho, nome, em FROM jogadores_nome"); aps = {r['aparelho'] for r in nomes if r.get('nome') and (nn(r['nome']) == nome or (len(nome) > 6 and nn(r['nome'])[:7] == nome[:7]))} | {a0}
-    pes = q(f"SELECT DISTINCT g.pessoa, g.cliente FROM pagadores g JOIN pedidos d ON d.id = g.pedido WHERE d.aparelho = '{a0}'")
-    ps = [p['pessoa'] for p in pes if p.get('pessoa')]
-    for p in ps: aps |= {r['aparelho'] for r in q(f"SELECT DISTINCT d.aparelho FROM pagadores g JOIN pedidos d ON d.id = g.pedido WHERE g.pessoa = '{p}'") if r.get('aparelho')}
-    add('resumo', [dict(aparelhos=len(aps), pessoas=len(ps))])
-    for a in aps:
-        o = dict(ap=hh(a), este=a == a0)
-        for k, sql in dict(nome="SELECT nome FROM jogadores_nome WHERE aparelho='@'", jog=f"SELECT {D('primeiro')} AS primeiro, {D('ultimo')} AS ultimo, partidas FROM jogadores WHERE aparelho='@'", plano=f"SELECT {D('ate')} AS ate, {D('desde')} AS desde FROM planos WHERE aparelho='@'",
-            ped=f"SELECT produto, valor, status, {D('COALESCE(pago_em,criado_em)')} AS em FROM pedidos WHERE aparelho='@' ORDER BY criado_em DESC LIMIT 8", natal=f"SELECT via, {D('ate')} AS ate FROM natal_presente WHERE aparelho='@'", prog=f"SELECT {D('atualizado')} AS em, LENGTH(dados) AS tam FROM progresso WHERE aparelho='@'").items(): o[k] = q(sql.replace('@', a.replace("'", '')))
-        add('conta', [o])
-    add('pagos_22', q(f"SELECT d.produto, d.valor, COUNT(*) AS n FROM pedidos d WHERE d.status='pago' AND {D('d.pago_em')} LIKE '2026-12-22%' GROUP BY d.produto, d.valor"))
+
+nomes = q("SELECT aparelho, nome FROM jogadores_nome"); m = q(f"SELECT nome FROM mensagens WHERE id = 240"); alvo = nn(m[0]['nome'])
+aps = [r['aparelho'] for r in nomes if r.get('nome') and nn(r['nome']) == alvo]; add('iguais', [len(aps)])
+for a in aps:
+    add('pag', [dict(ap=hh(a), l=[dict(produto=r['produto'], em=r['em'], pessoa=hh(r['pessoa'] or '-') if r.get('pessoa') else None, cli=hh(r['cliente']) if r.get('cliente') else None) for r in q(f"SELECT d.produto, {D('d.pago_em')} AS em, g.pessoa, g.cliente FROM pedidos d LEFT JOIN pagadores g ON g.pedido = d.id WHERE d.aparelho = '{a}' AND d.status = 'pago' ORDER BY d.pago_em")], codigo=len(q(f"SELECT codigo FROM progresso_codigos WHERE aparelho = '{a}'")), membro=q(f"SELECT COUNT(*) AS n FROM turma_membros WHERE aparelho = '{a}'"))])
+add('erros', q(f"SELECT rota, erro, n, hora FROM falhas ORDER BY rowid DESC LIMIT 6"))
 open(OUT, 'a', encoding='utf-8').write('\n'.join(L) + '\n')
