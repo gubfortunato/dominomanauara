@@ -16,11 +16,8 @@ M = "date((%s - 14400000) / 1000, 'unixepoch')"
 P = M % 'pago_em'
 FORA = "aparelho NOT LIKE 'teste-%' AND aparelho NOT IN (SELECT aparelho FROM dono_aparelhos)"
 def z(t,sql): add(t, q(sql)); time.sleep(4)
-z('lista', "SELECT e.chave, COUNT(*) n, COUNT(DISTINCT e.aviso) av, SUM(CASE WHEN a.id IS NULL THEN 1 ELSE 0 END) sairam FROM avisos_ev e LEFT JOIN avisos a ON a.id = e.aviso WHERE e.chave LIKE 'c26%' GROUP BY e.chave")
-z('inscritos', 'SELECT COUNT(*) n FROM avisos')
-z('semlista', "SELECT COUNT(*) n FROM avisos a WHERE NOT EXISTS (SELECT 1 FROM avisos_ev e WHERE e.aviso = a.id AND e.chave = 'c26:lista')")
-z('tipo', "SELECT CASE WHEN a.endpoint LIKE '%apple%' THEN 'iphone' ELSE 'android' END s, COUNT(*) n FROM avisos_ev e JOIN avisos a ON a.id = e.aviso WHERE e.chave = 'c26:lista' GROUP BY s")
-z('cx', "SELECT * FROM caixa WHERE chave LIKE 'c26%'")
-z('fal', 'SELECT hora, rota, n, substr(erro,1,120) erro FROM falhas ORDER BY hora DESC LIMIT 12')
-z('agora', "SELECT datetime('now','-4 hours') t")
+z('conv', "SELECT c.em, c.anfitriao h, c.socio_anfitriao s, c.via_nat, (SELECT group_concat(d.produto || ':' || d.pago_em) FROM pedidos d WHERE d.aparelho = c.aparelho AND d.status = 'pago') p, (SELECT ate FROM planos x WHERE x.aparelho = c.anfitriao) hate, (SELECT MIN(pago_em) FROM pedidos d WHERE d.aparelho = c.anfitriao AND d.status = 'pago') hp, (SELECT menor FROM jogadores_nome n WHERE n.aparelho = c.aparelho) menor, (SELECT 1 FROM cortesias z WHERE z.aparelho = c.anfitriao) cort FROM (SELECT *, 0 AS via_nat FROM convites) c")
+z('nat', 'SELECT via, COUNT(*) n, COUNT(DISTINCT padrinho) pad FROM natal_presente GROUP BY via')
+z('natc', 'SELECT tipo, COUNT(*) n FROM natal_convite GROUP BY tipo')
+z('natp', "SELECT c.tipo, COUNT(*) n FROM natal_presente p JOIN natal_convite c ON c.aparelho = p.padrinho WHERE p.via = 'convite' GROUP BY c.tipo")
 open(OUT, 'a', encoding='utf-8').write('\n'.join(L) + '\n')
