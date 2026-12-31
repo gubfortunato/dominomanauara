@@ -4133,9 +4133,9 @@ html.nx-so :is(#vivoPresLista,#dnNoAppLista) li:not([data-nx]){display:none}
 .c26-topo b{font-family:var(--font-display);font-weight:400;font-size:30px;line-height:1.1;overflow-wrap:anywhere}
 .c26-topo > span:last-child{font-size:16px;font-weight:700}
 .c26-podio{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:8px;margin-top:8px}
-.c26-podio > span{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:8px;align-items:center;padding:9px 11px;border-radius:12px;background:var(--bg-2)}
-.c26-podio .eu{box-shadow:inset 0 0 0 2px #f3c063}.c26-podio i{grid-row:1 / 3;font-style:normal;font-size:24px}.c26-podio b{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.c26-podio small{font-size:13px;color:var(--muted)}
-.c26 .c26-nota{margin:10px 2px 0}.c26-sec h3{margin-bottom:6px}
+.c26-podio > span{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:10px;align-items:center;padding:12px 11px;border-radius:12px;background:var(--bg-2)}
+.c26-podio .eu{box-shadow:inset 0 0 0 2px #f3c063}.c26-podio i{grid-row:1 / 3;font-style:normal;font-size:clamp(30px,8vw,36px);line-height:1}.c26-podio b{font-size:clamp(16.5px,4.4vw,19px);line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.c26-podio small{font-size:15px;color:var(--muted)}
+.c26-dt{display:grid;gap:2px;margin:12px 0 0;padding:14px 12px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);text-align:center;text-wrap:balance}.c26-dt b{font-size:18px;line-height:1.3}.c26-dt span{font-size:16px;line-height:1.4}.c26-dt small{font-size:14.5px;color:var(--muted);line-height:1.4}.c26-dt b ~ small{margin-top:5px}.c26-sec{margin-top:26px}.hf .c26-sec h3{font-size:clamp(22px,5.8vw,25px);font-weight:800;line-height:1.2;margin-bottom:10px}
 .hf-face.c26-turma{display:grid;place-items:center;border-radius:0;box-shadow:none}   /* o escudo dourado da campeã, sem o anel */
 .c26-fim{display:grid;gap:4px;margin:18px 0 14px;padding-top:14px;border-top:1px solid var(--line);text-align:center;font-size:15px;line-height:1.4;text-wrap:balance}.c26-fim b{font-size:16px}
 /* 02/12 (dono: renovação persuasiva): o que volta com a renovação e as opções, com o 1 ano em destaque */
@@ -7550,6 +7550,7 @@ const TURMA = 'a turma do bairro';
 // ---- Versões ----
 // A cada publicação: acrescente a nova versão no topo. O build usa este número e o celular de todo mundo se atualiza sozinho.
 const NOVIDADES = [
+  { v: '3.64.94', data: '31/12/2026', itens: ['Campeões de 2026: o 2º e o 3º lugares, os títulos das listas e o aviso do fim do ano ficaram mais fáceis de ler.'] },
   { v: '3.64.93', data: '31/12/2026', itens: ['Campeões de 2026: a Turma campeã aparece com o escudo dela.'] },
   { v: '3.64.92', data: '31/12/2026', itens: ['Mesa: quando um lado vira ou o bucho abre, as pedras vão para a metade mais vazia.', 'Administrador: números do painel conferidos e corrigidos (quem já jogou, média de partidas, quem sumiu, convites e quem não renovou).'] },
   { v: '3.64.91', data: '31/12/2026', itens: ['Campeões de 2026: quem mais pontuou no ano, os campeões do mês, os Reis e as Rainhas da Calçada, a Copa, os torneios de sábado e a Turma campeã. Até 1º de janeiro, no Início e no Ranking.', 'Ranking de 2027: a partir de 1º de janeiro, uma aba nova soma os pontos do ano inteiro, com todo mundo do zero.', 'Mesa: os braços seguem até a borda antes de virar, e as pedras continuam paradas no lugar.', 'Pedra jogada: vai direto e encaixa de uma vez.', 'Telas: abrem paradas. A setinha de baixo pula de leve quando tem mais para ver.', 'Calçada: fogos maiores no Feliz 2027.'] },
@@ -22892,7 +22893,7 @@ function c26HTML() {
     <div class="c26-topo${x.eu ? ' eu' : ''}"><span class="c26-face">${rkRosto(x.av, x.nome, x.foto)}<i aria-hidden="true">👑</i></span>
       <small>${d.aberto ? 'Na frente do ano' : c26F(x) ? 'Campeã de 2026' : 'Campeão de 2026'}</small><b>${esc(x.eu ? 'Você, ' + x.nome : x.nome)}</b><span>${c26Pts(x.pontos)}</span></div>
     ${d.top.length > 1 ? `<div class="c26-podio">${d.top.slice(1).map((y, i) => `<span class="${y.eu ? 'eu' : ''}"><i aria-hidden="true">${['🥈', '🥉'][i]}</i><b>${esc(y.nome)}</b><small>${c26Pts(y.pontos)}</small></span>`).join('')}</div>` : ''}
-    <p class="hf-reg c26-nota">${d.aberto ? 'O ano fecha hoje, à meia-noite de Manaus: ainda dá tempo de mudar. ' : ''}Soma de novembro e dezembro, os meses do ranking por pontos.</p>
+    <div class="c26-dt">${d.aberto ? '<b>O ano fecha hoje, à meia-noite</b><span>Horário de Manaus. Ainda dá tempo de mudar.</span>' : ''}<small>Soma dos pontos de novembro e dezembro</small></div>
     ${sec(d.aberto ? 'Mês a mês' : 'Campeões do mês', mes)}${sec('Reis e Rainhas da Calçada', sem)}${sec('Copa dos Sócios', copa)}${sec('Torneios de sábado', sab)}${sec('Desafio das Confrarias', turma)}
     <p class="c26-fim"><b>Obrigado a todo mundo que sentou na calçada em 2026.</b>${d.aberto ? 'O ranking de 2027 começa à <span style="white-space:nowrap">meia-noite</span>, com todo mundo do zero.' : 'O ranking de 2027 já começou, com todo mundo do zero.'}</p>
     ${d.aberto ? '' : '<button type="button" class="primary" id="c26Rk" style="width:100%">Ver o ranking de 2027</button>'}`;
@@ -24743,7 +24744,7 @@ try { if ('ResizeObserver' in window && $('#boardWrap')) new ResizeObserver(en =
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && screen === 'game' && G) requestAnimationFrame(() => { try { renderBoard(); } catch (e) {} }); });
 
 // ---- Começo ----
-const APP_BUILD = '3.64.93-c872eeaa';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
+const APP_BUILD = '3.64.94-417df1b4';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') saveGame(); });
 window.addEventListener('pagehide', saveGame);
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
