@@ -4945,6 +4945,11 @@ body.papo-aberto{overflow:hidden}
 .carta-lista{margin:2px 0 4px;padding-left:20px;display:grid;gap:5px;font-size:16.5px;line-height:1.35}
 .carta-lista li::marker{color:var(--nos)}
 .carta-lista2{margin:6px 0 14px}
+/* 31/12: a carta de quem renova */
+.cr-nums{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);margin:16px 0;padding:14px 0;border:solid var(--line);border-width:1px 0}
+.cr-nums > div{display:grid;gap:3px;text-align:center;min-width:0}.cr-nums > div + div{border-left:1px solid var(--line)}
+.cr-nums:has(> div + div){grid-auto-columns:auto;grid-template-columns:1.35fr 1fr}
+.cr-nums small{font-size:14.5px;color:var(--muted)}.cr-nums b{font-size:clamp(16.5px,4.7vw,21px);line-height:1.25;white-space:nowrap}.cr-nums i{font-style:normal}
 #board .zone.nao{opacity:0;pointer-events:none}   /* 03/11: ponta onde a pedra arrastada não encaixa (só para a conta de onde soltou) */
 /* 03/11: números do administrador (do nosso servidor) */
 .dn-num{display:flex;flex-direction:column;gap:18px}
@@ -5677,7 +5682,7 @@ html.mesa-off:not(.treino) #scrGame .table .seat:not(.nos)::before{content:'Turm
     </button>
     <button type="button" class="card wood hub-fino" id="goDupla" hidden>
       <span class="ck">Online</span><span class="ct">Jogar em dupla</span>
-      <span class="cd" id="pqCd">Vocês dois na mesa rápida</span>
+      <span class="cd" id="pqCd">Você e um parceiro na mesa rápida</span>
     </button>
     <button type="button" class="card wood mesa-volta" id="goMesa" hidden>
       <span class="ck">Mesa online · <span id="goMesaNum"></span></span><span class="ct">Voltar para a mesa</span>
@@ -6304,6 +6309,7 @@ html.mesa-off:not(.treino) #scrGame .table .seat:not(.nos)::before{content:'Turm
     <label class="dn-sw"><input type="checkbox" id="dnTestePag"><span><b>Testar os planos neste aparelho</b><small>Só você vê os botões. Para os jogadores, continua desligado até ajustarmos o Asaas.</small></span></label>
     <button type="button" class="linkbtn" id="dnKeyTrocar">Tenho o plano Pro do Umami: colar a chave</button>
     <button type="button" class="linkbtn" id="dnVerCarta">Ver a carta de boas-vindas do sócio</button>
+    <button type="button" class="linkbtn" id="dnVerCartaR">Ver a carta de quem renova</button>
     <button type="button" class="linkbtn" id="dnSenhaTrocar">Trocar a senha da Área do administrador</button>
     <button type="button" class="linkbtn" id="dnSair">Sair da Área do administrador neste aparelho</button>
     <p class="note dn-tela" id="dnTela"></p>
@@ -7623,6 +7629,7 @@ const TURMA = 'a turma do bairro';
 // ---- Versões ----
 // A cada publicação: acrescente a nova versão no topo. O build usa este número e o celular de todo mundo se atualiza sozinho.
 const NOVIDADES = [
+  { v: '3.65.5', data: '31/12/2026', itens: ['Quem renova o plano recebe uma carta de agradecimento, com o tempo de sócio, as partidas e até quando vale. A carta de quem vira sócio também agradece.', 'Início: o cartão Jogar em dupla agora diz Você e um parceiro na mesa rápida.'] },
   { v: '3.65.4', data: '31/12/2026', itens: ['Termos, Privacidade e a comparação dos planos conferidos e atualizados: Happy Hour, partidas de 100 pontos que contam no ranking, ranking do ano e papo nas mesas com os amigos.'] },
   { v: '3.65.3', data: '31/12/2026', itens: ['Privacidade: a página agora explica como o seu apelido pode aparecer nos agradecimentos do Instagram e como pedir para tirar.', 'Pequenos ajustes.'] },
   { v: '3.65.2', data: '31/12/2026', itens: ['Mesa: as pontas vão até a borda dos lados antes de virar, mesmo depois de uma carroça, e a mesa se mexe menos.', 'Ajustes no Início e na sala da mesa com os amigos.'] },
@@ -12727,9 +12734,19 @@ function guardarDoador(d, codigo) {
   if (d && (d.total > 0 || d.cortesia)) store.set(DOAKEY, JSON.stringify(Object.assign({}, d, { codigo: codigo || null, visto: Date.now() })));
   else store.del(DOAKEY);
 }
+// 31/12 (dono: "tem carta de agradecimento? E quando renova?"): um pagamento novo de quem já tinha pago antes é renovação. Fica anotado até a carta aparecer, uma vez
+const RENOVOU_KEY = 'dmz-renovou';
+function renovouDados() { try { return JSON.parse(store.get(RENOVOU_KEY) || 'null'); } catch (e) { return null; } }
+function renovaAnotar(j) {
+  const d = doadorLocal(), n = j.doador; if (!n || !(n.n > 1) || !n.ultima || !(j.ate > Date.now())) return;
+  if (!d || !d.ultima || n.ultima <= d.ultima) return;   // aparelho novo ou nada mudou: não é renovação de agora
+  const p = planoLocal();
+  store.set(RENOVOU_KEY, JSON.stringify({ em: n.ultima, antes: (p && p.ate) || 0, so: !!(p && p.renova && !p.renova.falhou) }));
+}
 // O servidor manda tudo junto: plano (ate), código e doador
 function guardarConta(j) {
   if (!j) return;
+  try { renovaAnotar(j); } catch (e) {}
   guardarPlano(j);
   if ('doador' in j) guardarDoador(j.doador, j.codigo);
 }
@@ -12877,6 +12894,7 @@ let cartaPasse = false;   // 12/11: a carta de boas-vindas diz até quando vale 
 function obrigado(plano, ate, nivelAntes, produto) {
   cartaPasse = produto === 'aps' || produto === 'apq' ? produto : false;   // 01/12: e o quinzenal
   // 3.39: quem acabou de virar Apoiador recebe a carta de agradecimento (com o código e o progresso guardado)
+  if (plano && ate && temPlano() && (renovouDados() || (doadorLocal() || {}).n > 1)) { if (renovouDados() || Number(store.get('dmz-renova-vista')) !== (doadorLocal() || {}).ultima) cartaRenova(true); return; }   // 31/12: já tinha pago antes (e a carta já pode ter aberto sozinha)
   if (plano && ate && typeof cartaApoiador === 'function' && temPlano()) { store.set('dmz-carta-apoio', String(Date.now())); cartaApoiador(true); return; }
   const titulo = plano ? 'Você agora é Sócio da Calçada!' : 'Valeu, sócio! ♥';
   const nv = nivelDoador(), selo = plano && ate && nv > (nivelAntes || 0) ? (nivelAntes ? ` Seu selo subiu para ${coracoes(nv)}!` : ` E ganhou, para sempre, o selo ${coracoes(nv)} e o avatar do sócio de coração.`) : '';
@@ -21765,7 +21783,7 @@ const DN_GRUPOS = [
   ['Falar com os jogadores', ['dnAvisos'], false],
   ['Números do Umami', ['dnOpen', 'dnLive', 'dnRange', 'dnBody', 'dnErr', 'dnKey', 'dnFull'], false],
   ['Segurança', ['dnSenhaTrocar'], false],   // 10/11: trocar a senha (vale para todos os aparelhos)
-  ['Ajustes deste aparelho', ['dnSemContar', 'dnTestePag', 'dnKeyTrocar', 'dnVerCarta', 'dnSair', 'dnTela'], false]
+  ['Ajustes deste aparelho', ['dnSemContar', 'dnTestePag', 'dnKeyTrocar', 'dnVerCarta', 'dnVerCartaR', 'dnSair', 'dnTela'], false]
 ];
 const DN_GKEY = 'dmz-dono-grupos';
 const DN_AG = { em: 0, buscando: false, timer: null };
@@ -22237,6 +22255,7 @@ function cartaApoiador(forcar) {
   const dz = typeof desafioAgora === 'function' ? desafioAgora() : null;
   const temFoto = !!(profile && profile.av === 'foto' && photo);
   openSheet('fb', `<p class="eyebrow">Sócio da Calçada</p><h2 id="sheetTitle">Boas-vindas à Calçada${nome ? ', ' + nome : ''}!<span class="carta-estrela">${seloEstrela()}</span></h2>
+    <p>Obrigado por sentar com a gente. É com os sócios que a calçada continua de pé.</p>
     <p>Agora você é Sócio da Calçada. Sua cadeira está garantida, e a calçada é sua o dia inteiro:</p>
     <ul class="pr-lista carta-lista2">
       <li>${CHECK}<span><b>Jogue sem limite</b> na mesa rápida, nas mesas com os amigos e no offline (até sem internet)</span></li>
@@ -22244,7 +22263,7 @@ function cartaApoiador(forcar) {
       <li>${CHECK}<span><b>Quarta dos Amigos:</b> toda quarta, das 20h às 23h, a sua mesa fica liberada para a turma jogar sem limite</span></li>
       <li>${CHECK}<span><b>Campeão do Sábado e Copa dos Sócios:</b> só o sócio disputa os títulos, com o selo 🏅 do torneio de sábado e o troféu da Copa</span></li>
       ${dz && !dz.depois && !dcLonge(dz) ? `<li>${CHECK}<span><b>Vitória em dobro</b> na reta final do Desafio das Confrarias (14 a 20/12): a sua dupla leva 2 pontos para a Turma</span></li>` : ''}
-      <li>${CHECK}<span><b>Ranking completo</b> da semana e do mês, as suas estatísticas e a chance de ser o Rei da Calçada</span></li>
+      <li>${CHECK}<span><b>Ranking completo</b> da semana, do mês e do ano, as suas estatísticas e a chance de ser o Rei da Calçada</span></li>
       <li>${CHECK}<span><b>Papo nas mesas com os amigos:</b> você escreve e manda áudio</span></li>
       <li>${CHECK}<span><b>Sua cara no jogo:</b> a sua foto no lugar do avatar, o selo ★, os avatares exclusivos, todas as mesas de Manaus, e a mesa e a pedra do seu jeito, nas cores que você escolher</span></li>
       <li>${CHECK}<span><b>Tudo vai com você</b> se trocar de celular: o plano, a foto, a Turma, o ranking e o progresso</span></li>
@@ -22270,8 +22289,33 @@ function cartaApoiador(forcar) {
   $('#cartaPerso').addEventListener('click', () => { closeSheet(); abrirEstilo(screen === 'apoio' ? 'apoio' : 'home'); });   // 11/11: sem foto, leva ao perfil, onde se põe a foto
   nuvemGuardar(true);
 }
+// 31/12: a carta de quem renova: um obrigado, desde quando é sócio, as partidas e até quando vale. Sem lista de vantagens e sem oferta
+function cartaRenova(forcar) {
+  const r = renovouDados(), ver = forcar === 'ver';
+  if ((!r && !forcar) || !temPlano() || presenteNatal() || menorDeIdade()) return false;
+  if (r && Date.now() - r.em > 20 * 86400000 && !ver) { store.del(RENOVOU_KEY); return false; }
+  if (!forcar && (sheetKind || screen !== 'home' || !janelaPode('direta'))) return false;
+  const p = planoLocal() || {}, so = p.socio || {}, d = doadorLocal() || {}, desde = so.desde || d.desde || 0;
+  if (!ver) { const em = (r && r.em) || d.ultima; store.del(RENOVOU_KEY); store.set(CARTA_KEY, String(Date.now())); store.set('dmz-renova-vista', String(em)); store.set('dmz-carta-promo-' + em, String(Date.now())); }   // um obrigado só por pagamento
+  const nome = profile && profile.name ? ', ' + esc(profile.name) : '', voltou = !!(r && r.antes && r.em - r.antes > 7 * 86400000), sozinho = r ? r.so && renovaSozinho() : renovaSozinho();
+  const mes = desde ? new Date(desde).toLocaleDateString('pt-BR', { month: 'long', timeZone: 'America/Manaus' }) : '', ano = desde ? new Date(desde - 14400000).getUTCFullYear() : 0;
+  const n = Number((loadHist() || {}).partidas) || 0;
+  const nums = [desde ? `<div><small>Sócio desde</small><b>${mes}${ano !== new Date(Date.now() - 14400000).getUTCFullYear() ? `<i> de ${ano}</i>` : ''}</b></div>` : '', n >= 10 ? `<div><small>Partidas jogadas</small><b>${n.toLocaleString('pt-BR')}</b></div>` : ''].filter(Boolean);
+  openSheet('fb', `<p class="eyebrow">Sócio da Calçada</p><h2 id="sheetTitle">${voltou ? 'Que bom ter você de volta' : 'Obrigado por continuar'}${nome}<span class="carta-estrela">${seloEstrela()}</span></h2>
+    <p>${voltou ? 'A sua cadeira estava guardada na calçada.' : sozinho ? 'O seu plano renovou no cartão, e a sua cadeira continua guardada na calçada.' : 'Você renovou, e a sua cadeira continua guardada na calçada.'}</p>
+    ${nums.length ? `<div class="cr-nums">${nums.join('')}</div>` : ''}
+    ${p.ate ? `<p>Seu plano vale até <b>${esc(dataBR(p.ate))}</b>.</p>` : ''}
+    <p>É gente como você que mantém a mesa posta toda noite.</p>
+    <p class="carta-ass">Time Dominó Manauara</p>
+    <button type="button" class="primary" id="crOk" style="width:100%;margin-top:14px">Ir para a mesa</button>`);
+  track('carta-renova' + (voltou ? '-volta' : sozinho ? '-cartao' : ''));
+  try { confete(['#f0b45e', '#e5a650', '#ffd27a', '#f6eedf', '#86c98f'], 2500); } catch (e) {}
+  $('#crOk').addEventListener('click', closeSheet);
+  return true;
+}
+document.addEventListener('click', e => { if (e.target.closest && e.target.closest('#dnVerCartaR')) { if (!cartaRenova('ver')) toast('A carta aparece quando este aparelho tem o plano de sócio.'); } });
 const renderHomeCarta = renderHome;
-renderHome = function () { renderHomeCarta.apply(this, arguments); setTimeout(cartaApoiador, 1200); };
+renderHome = function () { renderHomeCarta.apply(this, arguments); setTimeout(() => { if (!cartaRenova()) cartaApoiador(); }, 1200); };
 
 // ===== 04/11 (pedido do dono): aviso da promoção de Sócio da Calçada =====
 // Uma vez por aparelho, para todo mundo sem plano, na próxima vez que abrir o app (no início). O fechar fica inativo por
@@ -24916,7 +24960,7 @@ try { if ('ResizeObserver' in window && $('#boardWrap')) new ResizeObserver(en =
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && screen === 'game' && G) requestAnimationFrame(() => { try { renderBoard(); } catch (e) {} }); });
 
 // ---- Começo ----
-const APP_BUILD = '3.65.4-8f598454';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
+const APP_BUILD = '3.65.5-936e3985';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') saveGame(); });
 window.addEventListener('pagehide', saveGame);
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
@@ -28708,7 +28752,7 @@ const pqPinta = () => { if (screen === 'sala' && ON.vista && ON.vista.paraDupla)
 // o cartão do Início
 function pqConta(n) {
   if (n != null) PQ.n = n; const c = $('#pqCd'); if (!c) return;
-  const tx = pqNela() ? `Procurando parceiro · ${pqTempo()}` : PQ.n && rdPode() ? (PQ.n === 1 ? '1 pessoa quer parceiro agora' : `${fmtN(PQ.n)} pessoas querem parceiro agora`) : 'Vocês dois na mesa rápida';
+  const tx = pqNela() ? `Procurando parceiro · ${pqTempo()}` : PQ.n && rdPode() ? (PQ.n === 1 ? '1 pessoa quer parceiro agora' : `${fmtN(PQ.n)} pessoas querem parceiro agora`) : 'Você e um parceiro na mesa rápida';
   if (c.textContent !== tx) c.textContent = tx;
 }
 async function pqBuscar() {
