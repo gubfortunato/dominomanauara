@@ -1,4 +1,4 @@
-# 31/12 (dono): quando terminam os ultimos presentes de Natal. So SELECT, so totais
+# 31/12 (dono): o placar do ano ao vivo. So SELECT
 import json, subprocess, sys, time
 OUT = sys.argv[1]; L = []
 def q(sql):
@@ -16,10 +16,11 @@ M = "date((%s - 14400000) / 1000, 'unixepoch')"
 P = M % 'pago_em'
 FORA = "aparelho NOT LIKE 'teste-%' AND aparelho NOT IN (SELECT aparelho FROM dono_aparelhos)"
 def z(t,sql): add(t, q(sql)); time.sleep(4)
-FN = "n.aparelho NOT LIKE 'teste-%' AND n.aparelho NOT IN (SELECT da.aparelho FROM dono_aparelhos da)"
-F2 = "strftime('%Y-%m-%d %H:%M', (n.ate - 14400000) / 1000, 'unixepoch')"
-PG = "EXISTS (SELECT 1 FROM pedidos o WHERE o.aparelho = n.aparelho AND o.status = 'pago' AND o.pago_em > n.em)"
-z('fim_presente', f"SELECT n.via = 'passe' AS passe, {F2} AS fim, COUNT(*) AS n, SUM(p.ate = n.ate) AS so_presente, SUM({PG}) AS comprou, SUM(EXISTS (SELECT 1 FROM jogadores j WHERE j.aparelho = n.aparelho AND j.ultimo > {A} - 172800000)) AS abriu_48h FROM natal_presente n LEFT JOIN planos p ON p.aparelho = n.aparelho WHERE {FN} GROUP BY passe, fim ORDER BY passe, fim")
-z('dados_em', f"SELECT MIN(strftime('%d %H:%M', (n.em - 14400000) / 1000, 'unixepoch')) AS primeiro, MAX(strftime('%d %H:%M', (n.em - 14400000) / 1000, 'unixepoch')) AS ultimo, COUNT(*) AS n FROM natal_presente n WHERE {FN}")
-z('valendo', f"SELECT COUNT(*) AS n FROM natal_presente n JOIN planos p ON p.aparelho = n.aparelho AND p.ate = n.ate WHERE {FN} AND n.via <> 'passe' AND n.ate > {A}")
+H = "strftime('%d/%m %H:%M', ({} - 14400000) / 1000, 'unixepoch')"
+z('ano', f"SELECT (SELECT c.nome FROM calcada c WHERE c.aparelho = r.aparelho AND c.periodo IN ('M2026-11','M2026-12') ORDER BY c.atualizado DESC LIMIT 1) AS nome, SUM(r.pontos) AS pontos, {H.format('MAX(r.atualizado)')} AS ultima, (SELECT {H.format('p.ate')} FROM planos p WHERE p.aparelho = r.aparelho) AS plano_ate FROM calcada r WHERE r.periodo IN ('M2026-11','M2026-12') AND r.pontos > 0 GROUP BY r.aparelho ORDER BY pontos DESC LIMIT 8")
+z('dez', f"SELECT r.nome, r.pontos, {H.format('r.atualizado')} AS ultima, (SELECT {H.format('p.ate')} FROM planos p WHERE p.aparelho = r.aparelho) AS plano_ate FROM calcada r WHERE r.periodo = 'M2026-12' AND r.pontos > 0 ORDER BY r.pontos DESC LIMIT 6")
+c, t = pega('https://api.gubfort.workers.dev/campeoes')
+try: add('tela', [json.loads(t).get('ano2026'), json.loads(t).get('agora')])
+except Exception as e: add('tela', [c, t[:200]])
+add('hora', [time.strftime('%H:%M', time.gmtime(time.time() - 14400))])
 open(OUT, 'a', encoding='utf-8').write('\n'.join(L) + '\n')
