@@ -3,9 +3,10 @@
 // anteriores) e os títulos de cada um. Para o app nunca vai o código do aparelho de ninguém: só "eu" (é você).
 // Os campeões da semana e do mês ficam guardados em `campeoes` quando aparecem (a Copa já fica em copa_premios e o
 // sábado em sabado_campeao), por até 13 meses (faxina da Privacidade).
-import { reiDaSemana, campeaoDoMes, periodos, perfis, reiDe, campeaoMesDe, inicioPeriodo, CAMPEAO_DESDE } from './ranking.js';
+import { reiDaSemana, campeaoDoMes, periodos, perfis, reiDe, campeaoMesDe, inicioPeriodo, CAMPEAO_DESDE, ano2026, FIM_2026, FESTA_2026 } from './ranking.js';
 import { campeaoDoSabado, temaDoSabado } from './sabado.js';   // temaDoSabado: o nome do torneio no Hall
 import { copaAgora } from './copa.js';
+import { nomeSeguro } from './turmas.js';
 
 const DIA = 86400000, MANAUS = 4 * 3600000;
 const SEMANA_DESDE = 'S2026-10-26';   // o ranking por pontos começou nessa semana
@@ -97,14 +98,25 @@ export async function atuais(env, agora) {
   try { const c = await campeaoDoSabado(env, agora); out.sabado = (c && c.aparelho && h.sabado.find(x => x.dia === c.dia)) || (h.sabado[0] && agora - h.sabado[0].desde < 15 * DIA ? h.sabado[0] : null); } catch (e) {}
   return { out, h };
 }
+// 31/12 (dono): os Campeões de 2026, até o fim do dia 01/01: os 3 que mais pontuaram, quem está na frente em dezembro e a Turma campeã do Desafio
+async function campeoes2026(env, agora) {
+  if (agora >= FESTA_2026) return null;
+  try {
+    const d = await ano2026(env, agora); if (!d.top.length) return null;
+    const l = [...d.top, d.dez].filter(Boolean), pf = await perfis(env, l.map(x => x.ap));
+    const poe = async x => { const p = pf.get(x.ap) || {}; return Object.assign({}, x, { k: await chaveDe(x.ap), av: x.av || p.av || null, foto: p.foto || null }); };
+    let turma = null; try { const t = await env.DB.prepare('SELECT c.pontos, t.nome FROM desafio_campeas c JOIN turmas t ON t.codigo = c.turma WHERE c.edicao = 2026').first(); if (t) turma = { nome: nomeSeguro(t.nome), pontos: t.pontos }; } catch (e) {}
+    return { aberto: agora < FIM_2026, top: await Promise.all(d.top.map(poe)), dez: d.dez ? await poe(d.dez) : null, turma };
+  } catch (e) { return null; }
+}
 // GET /campeoes?aparelho= -> { atuais: {semana, mes, copa, sabado}, hall: {...}, meus: {semana, mes, copa, sabado} }
 export async function rota(req, env, origin, hh, url) {
   const ap = idOk(url.searchParams.get('aparelho')) ? url.searchParams.get('aparelho') : null, agora = agoraDe(env);
   let codigo = null; if (ap) { try { const p = await env.DB.prepare('SELECT codigo FROM planos WHERE aparelho = ?').bind(ap).first(); codigo = (p && p.codigo) || null; } catch (e) {} }
-  const { out, h } = await atuais(env, agora);
+  const { out, h } = await atuais(env, agora), f26 = await campeoes2026(env, agora);
   // 01/12 (dono): quem marcou Feminino no perfil sai como Rainha da Calçada, Campeã do Mês...
   const fem = new Set();
-  try { const aps = [...new Set([...Object.values(out).filter(Boolean).map(x => x.ap), ...['semana', 'mes', 'copa', 'sabado'].flatMap(k => h[k].slice(0, 30).map(x => x.ap)), ...(h.maiores || []).map(m => m.ap)].filter(Boolean))].slice(0, 90);
+  try { const aps = [...new Set([...Object.values(out).filter(Boolean).map(x => x.ap), ...['semana', 'mes', 'copa', 'sabado'].flatMap(k => h[k].slice(0, 30).map(x => x.ap)), ...(h.maiores || []).map(m => m.ap), ...(f26 ? [...f26.top, f26.dez].filter(Boolean).map(x => x.ap) : [])].filter(Boolean))].slice(0, 90);
     if (aps.length) { const { results } = await env.DB.prepare(`SELECT aparelho FROM perfil_sexo WHERE sx = 'f' AND aparelho IN (${aps.map(() => '?').join(', ')})`).bind(...aps).all(); for (const r of results || []) fem.add(r.aparelho); } } catch (e) {}
   const at = {}; for (const k of Object.keys(out)) at[k] = publico(out[k], ap, codigo, fem);
   const hl = {}; for (const k of ['semana', 'mes', 'copa', 'sabado']) hl[k] = h[k].slice(0, 30).map(x => publico(x, ap, codigo, fem));
@@ -112,7 +124,8 @@ export async function rota(req, env, origin, hh, url) {
     eu: !!ap && (m.ap === ap || (!!codigo && !!m.codigo && m.codigo === codigo)) }));
   const meus = { semana: 0, mes: 0, copa: 0, sabado: 0 };
   if (ap) for (const k of Object.keys(meus)) meus[k] = h[k].filter(x => x.ap === ap || (k === 'copa' && codigo && x.codigo === codigo)).length;
-  return hh.json({ atuais: at, hall: hl, meus, agora }, 200, origin);
+  const ano2026 = f26 ? { aberto: f26.aberto, top: f26.top.map(x => publico(x, ap, codigo, fem)), dez: publico(f26.dez, ap, codigo, fem), turma: f26.turma } : undefined;
+  return hh.json({ atuais: at, hall: hl, meus, agora, ano2026 }, 200, origin);
 }
 // avisos (rotina das 9h às 11h): o Campeão do Mês no dia 1º e o Campeão do Sábado no domingo, para todo mundo (o campeão
 // recebe o dele). O Rei da Calçada vai na segunda, no aviso do dia (index.js)
@@ -123,10 +136,20 @@ export async function avisosCampeoes(env, agora) {
   if (d.getUTCDate() === 1) {
     try {
       const c = await campeaoDoMes(env);
-      if (c && c.aparelho) {
+      // 31/12: em 01/01/2027, o aviso do mês vira o dos Campeões de 2026 (um aviso só)
+      const a26 = c && c.mes === 'M2026-12' ? (await ano2026(env, agora)).top[0] : null;
+      if (a26) {
+        const fx = async x => { try { const r = await env.DB.prepare('SELECT sx FROM perfil_sexo WHERE aparelho = ?').bind(x).first(); return !!r && r.sx === 'f'; } catch (e) { return false; } };
+        const fa = await fx(a26.ap), fc = await fx(c.aparelho), mesma = a26.ap === c.aparelho, url = '/?abrir=campeoes2026', T = f => f ? 'a Campeã' : 'o Campeão';
+        out.push({ chave: 'c26:ano:eu', msg: { titulo: `Você é ${T(fa)} de 2026!`, texto: `Ninguém pontuou mais que você no ano.${mesma ? ' Dezembro também é seu, e a pedra Dourada fica com você em janeiro.' : ''}`, url }, para: { aparelhos: [a26.ap] }, caixa: false });
+        if (!mesma) out.push({ chave: `cm:${c.mes}:eu`, msg: { titulo: `Você é ${T(fc)} do Mês!`, texto: 'Você foi quem mais pontuou em dezembro. A pedra Dourada é sua em janeiro inteiro.', url }, para: { aparelhos: [c.aparelho] }, caixa: false });
+        out.push({ chave: 'c26:todos', msg: { titulo: `${a26.nome} é ${T(fa)} de 2026!`, texto: `${mesma ? '' : `${c.nome} venceu dezembro. `}Veja todos os campeões do ano. O ranking de 2027 já começou, com todo mundo do zero.`, url }, para: 'todos', caixa: true, menos: [a26.ap].concat(mesma ? [] : [c.aparelho]) });
+      }
+      else if (c && c.aparelho) {
         const m = mesNome(c.mes), prox = mesNome('M' + new Date(inicioPeriodo(c.mes) + 40 * DIA - MANAUS).toISOString().slice(0, 7));
-        out.push({ chave: `cm:${c.mes}:eu`, msg: { titulo: 'Você é o Campeão do Mês!', texto: `Você foi o sócio mais bem colocado de ${m}. A pedra Dourada é sua em ${prox} inteiro, e todo mundo vê.`, url: '/?abrir=campeoes' }, para: { aparelhos: [c.aparelho] }, caixa: false });
-        out.push({ chave: `cm:${c.mes}:todos`, msg: { titulo: `${c.nome} é o Campeão de ${m}!`, texto: `Ficou em 1º no ranking do mês e joga ${prox} com a pedra Dourada. O próximo pode ser você.`, url: '/?abrir=campeoes' }, para: 'todos', caixa: true, menos: [c.aparelho] });
+        let f = false; try { const r = await env.DB.prepare('SELECT sx FROM perfil_sexo WHERE aparelho = ?').bind(c.aparelho).first(); f = !!r && r.sx === 'f'; } catch (e) {}   // 31/12: no feminino também no aviso
+        out.push({ chave: `cm:${c.mes}:eu`, msg: { titulo: f ? 'Você é a Campeã do Mês!' : 'Você é o Campeão do Mês!', texto: `Você foi o sócio mais bem colocado de ${m}. A pedra Dourada é sua em ${prox} inteiro, e todo mundo vê.`, url: '/?abrir=campeoes' }, para: { aparelhos: [c.aparelho] }, caixa: false });
+        out.push({ chave: `cm:${c.mes}:todos`, msg: { titulo: `${c.nome} é ${f ? 'a Campeã' : 'o Campeão'} de ${m}!`, texto: `Ficou em 1º no ranking do mês e joga ${prox} com a pedra Dourada. O próximo pode ser você.`, url: '/?abrir=campeoes' }, para: 'todos', caixa: true, menos: [c.aparelho] });
       }
     } catch (e) {}
   }

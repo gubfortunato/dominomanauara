@@ -82,7 +82,7 @@ button:focus-visible,select:focus-visible{outline:2px solid var(--glow);outline-
 .screen{height:100%}
 .screen.fade-in{animation:scrIn .38s ease-out both}
 .screen.fade-out{animation:scrOut .22s ease-in both;pointer-events:none}
-@keyframes scrIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes scrIn{from{opacity:0}to{opacity:1}}
 @keyframes scrOut{from{opacity:1}to{opacity:0}}
 
 /* Telas de texto */
@@ -840,9 +840,9 @@ body{touch-action:manipulation}
 /* 3.41: troca de telas mais fluida. A tela nova fica invisível enquanto é montada (pre-in) e entra num movimento curto,
    com a curva que desacelera no fim; a que sai some rápido. Só opacidade e movimento: o celular anima sem esforço. */
 .screen.pre-in{opacity:0}
-.screen.fade-in{animation:scrIn .34s cubic-bezier(.2,.8,.2,1) both;will-change:opacity,transform}
+.screen.fade-in{animation:scrIn .34s cubic-bezier(.2,.8,.2,1) both;will-change:opacity}
 .screen.fade-out{animation:scrOut .15s cubic-bezier(.4,0,1,1) both;pointer-events:none;will-change:opacity}
-@keyframes scrIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes scrIn{from{opacity:0}to{opacity:1}}
 /* 3.41: botão do modo claro e escuro, no alto do início, ao lado da sua foto */
 .home-top{align-items:center}
 .home-acoes .tema-btn{flex:none;margin-left:auto;width:42px;height:42px;display:grid;place-items:center;border-radius:50%;border:1.5px solid var(--line);background:var(--bg-2);color:var(--glow);cursor:pointer;-webkit-tap-highlight-color:transparent}
@@ -1956,7 +1956,7 @@ html[data-theme="dark"] .sala-dupla{background:linear-gradient(180deg,#2f9a9f,#1
 .rola-dica button{position:absolute;left:50%;bottom:0;width:44px;height:44px;margin-left:-22px;padding:0;display:grid;place-items:center;border:0;border-radius:50%;background:none;color:var(--nos)}
 .rola-dica.on button{pointer-events:auto}
 .rola-dica svg{width:30px;height:30px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
-.rola-dica.on svg{animation:rolaSeta 1.5s ease-in-out 3}
+.rola-dica.on svg{animation:rolaSeta 1.6s ease-in-out infinite}
 @keyframes rolaSeta{0%,100%{transform:translateY(-3px)}50%{transform:translateY(4px)}}
 .tc-vivo{display:flex;align-items:center;gap:8px;padding:8px 12px;border-radius:12px;background:rgba(192,57,43,.28);border:1px solid rgba(255,140,120,.45);color:#ffe9e2;font-size:14px;font-weight:700}.tc-vivo b{color:#fff;text-decoration:underline}
 .tc-vivo i{flex:none;width:9px;height:9px;border-radius:50%;background:#ff6b5b;animation:dcPulso 1.6s ease-out infinite}
@@ -2341,6 +2341,9 @@ html.natal #scrWho .entry-head{margin-top:34px}
 .aba-cab{position:relative}
 .tt-natal{display:inline-block;height:1.25em;width:auto;margin:-.5em 0 0 .32em;vertical-align:-.23em;pointer-events:none;filter:drop-shadow(0 3px 5px rgba(0,0,0,.25))}
 .aba-tit:has(> .tt-natal){white-space:nowrap}
+/* 31/12 (dono: "Aumente mais os fogos"): sem empurrar o título nem o texto de baixo */
+.tt-natal.tt-fogos{height:2.2em;margin:-1em 0 -.7em .2em;vertical-align:.16em}
+@media (max-width:350px){.tt-natal.tt-fogos{height:1.6em;margin-top:-.6em}}
 .natal-aba{position:absolute;right:0;top:0;height:54px;width:auto;pointer-events:none;filter:drop-shadow(0 4px 6px rgba(0,0,0,.25))}
 /* 08/12 (dono, com foto do Android: a caneca em cima do "s" de "Sábado dos Torneios"): com o enfeite no canto, o título não
    passa por baixo dele (quebra a linha antes) */
@@ -3017,7 +3020,7 @@ html[data-mesa="palacio"] .table.wood{--wood-1:#14306e;--wood-2:#0b1c44;--wood-e
 .camp-novo{display:grid;grid-template-columns:68px minmax(0,1fr);gap:14px;align-items:center;width:100%;margin:0;padding:14px 16px;border:0;border-radius:18px;background:linear-gradient(150deg,#fbe3a2 0%,#f3c063 50%,#dd9e36 100%);color:#2a1a0b;text-align:left;font:inherit;cursor:pointer;box-shadow:0 10px 24px rgba(150,95,20,.35),inset 0 0 0 1.5px rgba(255,255,255,.5);animation:campChega .6s cubic-bezier(.2,.9,.3,1.2) both}
 .camp-novo[hidden]{display:none}
 .cn-face{width:68px;height:68px;box-shadow:0 0 0 3px #a87410,0 4px 10px rgba(120,70,0,.35)}
-.cn-face > i{position:absolute;right:-8px;bottom:-6px;font-style:normal;font-size:26px;line-height:1;filter:drop-shadow(0 1px 2px rgba(0,0,0,.35))}
+.cn-face > i:not(.rk-ini){position:absolute;right:-8px;bottom:-6px;font-style:normal;font-size:26px;line-height:1;filter:drop-shadow(0 1px 2px rgba(0,0,0,.35))}
 .cn-tx{display:grid;gap:2px;min-width:0}
 .cn-tx small{font-size:12px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:#7a4b06}
 .cn-tx b{font-family:var(--font-display);font-weight:400;font-size:21px;line-height:1.12}
@@ -4119,6 +4122,22 @@ html.nx-so :is(#vivoPresLista,#dnNoAppLista) li:not([data-nx]){display:none}
 /* 17/11 (pedido do dono): aba Ranking. Cada ranking aparece na sua aba de cima (os de fora ficam escondidos) */
 .rnk-abas{display:flex;flex:none;width:100%;box-sizing:border-box;overflow-x:auto;scrollbar-width:none;margin:-4px 0 -2px}
 .rnk-abas::-webkit-scrollbar{display:none}
+/* 31/12 (dono): Campeões de 2026: os fogos da Ponta Negra (a pintura da mesa do Réveillon) e a taça */
+.card.ev-card.camp26{padding-top:calc(27% + 6px);background:linear-gradient(180deg,rgba(8,9,20,0) 22%,rgba(8,9,20,.78) 52%,#080914 74%),url(arte/taca-vitoria.webp) right 20px top 14px/auto 112px no-repeat,url(arte/m-reveillon-ba4ab778eb.webp) left top 24%/100% auto no-repeat,#080914}
+.ev-card.camp26 .ck{color:#ffd98a}.ev-card.camp26 .ct{color:#fff3d6}.ev-card.camp26 .cd{color:#e9deca;opacity:1}.ev-card.camp26 :is(.ck,.ct,.cd){text-shadow:0 1px 6px rgba(5,5,14,.9)}
+.c26-topo{display:grid;justify-items:center;gap:2px;margin:10px 0 0;padding:22px 14px 18px;border-radius:18px;text-align:center;color:#fff3d6;background:linear-gradient(180deg,rgba(8,9,20,.12),rgba(8,9,20,.35) 45%,rgba(8,9,20,.9)),url(arte/m-reveillon-ba4ab778eb.webp) 50% 27%/118% auto no-repeat,#080914;box-shadow:inset 0 0 0 2px #c9a24a}
+.c26-face{position:relative;display:block;width:104px;height:104px;margin-bottom:12px;border-radius:50%;box-shadow:0 0 0 4px #f3c063,0 6px 18px rgba(0,0,0,.5)}
+.c26-face > img,.c26-face > .rk-ini{display:grid;place-items:center;width:100%;height:100%;border-radius:50%;object-fit:cover;background:#fff4d6;color:#7a4b06;font-style:normal;font-weight:800;font-size:44px}
+.c26-face > i:not(.rk-ini){position:absolute;left:50%;top:-27px;transform:translateX(-50%);font-style:normal;font-size:36px;line-height:1;filter:drop-shadow(0 2px 3px rgba(0,0,0,.5))}
+.c26-topo small{font-size:12.5px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:#ffd98a}
+.c26-topo b{font-family:var(--font-display);font-weight:400;font-size:30px;line-height:1.1;overflow-wrap:anywhere}
+.c26-topo > span:last-child{font-size:16px;font-weight:700}
+.c26-podio{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:8px;margin-top:8px}
+.c26-podio > span{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:8px;align-items:center;padding:9px 11px;border-radius:12px;background:var(--bg-2)}
+.c26-podio .eu{box-shadow:inset 0 0 0 2px #f3c063}.c26-podio i{grid-row:1 / 3;font-style:normal;font-size:24px}.c26-podio b{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.c26-podio small{font-size:13px;color:var(--muted)}
+.c26 .c26-nota{margin:10px 2px 0}.c26-sec h3{margin-bottom:6px}
+.c26-turma{display:grid;place-items:center;background:#fff4d6;color:#7a4b06}.c26-turma .turma-ic{width:24px;height:24px;margin:0}
+.c26-fim{display:grid;gap:4px;margin:18px 0 14px;padding-top:14px;border-top:1px solid var(--line);text-align:center;font-size:15px;line-height:1.4;text-wrap:balance}.c26-fim b{font-size:16px}
 /* 02/12 (dono: renovação persuasiva): o que volta com a renovação e as opções, com o 1 ano em destaque */
 /* 03/12 (dono: "efeito scroll reveal"): os cartões de baixo aparecem quando a pessoa rola até eles (Início, Calçada e Ranking).
    translate (e não transform) para não brigar com o movimento que o cartão já tenha */
@@ -4162,7 +4181,7 @@ html.leve .rvl{opacity:1;translate:none;scale:none}
 #scrRanking #rkMeu{order:-1}#scrRanking #rkTi{order:-2}
 .rk-ti h3{margin:0;font-family:var(--font-display);font-weight:400;font-size:clamp(21px,6vw,25px);line-height:1.1}.rk-ti small{display:block;margin-top:3px;font-size:15px;font-weight:600;color:var(--muted)}.rk-ti{padding:0 2px 2px}
 .rk:not(#scrRanking .rk) > .rk-ti{display:none}
-#scrRanking:not([data-seg="semana"]):not([data-seg="mes"]) #rkCard,#scrRanking:not([data-seg="copa"]) #csCard,#scrRanking:not([data-seg="turmas"]) #dcCard,
+#scrRanking:not([data-seg="semana"]):not([data-seg="mes"]):not([data-seg="ano"]) #rkCard,#scrRanking:not([data-seg="copa"]) #csCard,#scrRanking:not([data-seg="turmas"]) #dcCard,
 #scrRanking:not([data-seg="hoje"]) #sxPlacar,#scrRanking:not([data-seg="hoje"]) #qaPlacar,#scrRanking:not([data-seg="hoje"]) #sgPlacar,#scrRanking:not([data-seg="hoje"]) #qnPlacar{display:none}
 /* na Calçada, o resumo: os 3 primeiros (na noite de evento, os do placar ao vivo) e o botão para a aba */
 .rk-resumo{gap:8px}
@@ -6777,7 +6796,7 @@ const mesmasBordas = (a, b) => !!a && !!b && Math.abs(a.xb - b.xb) < 1e-9 && Mat
 // tiverem na mesa"): antes de pôr a pedra nova, a mesa imagina o resto da mão várias vezes (as 4 pontas crescendo ao acaso, com carroças no meio)
 // para cada lugar em que ela pode entrar, e fica com o lugar que quase nunca trava uma ponta mais adiante. As que já estão não se mexem.
 // Tudo em meias casas (número inteiro): cada pedra ocupa 4 x 2 quadradinhos de um quadro de 96 x 96, com um quadradinho livre em volta
-const FUT = { n: 30, total: 25, quadro: new Uint8Array(9216), reta: .02, vira: .02, meio: .04, rente: .1, corre: 3, cabe: 4, tapa: 6, pend: 6, mem: new Map() };
+const FUT = { n: 30, total: 25, quadro: new Uint8Array(9216), reta: .02, vira: .02, meio: .1, rente: .1, atoa: .15, volta: .1, escada: .1, campo: .2, corre: 3, cabe: 4, tapa: 6, pend: 6, mem: new Map() };
 const FUT_D = { E: [1, 0], S: [0, 1], W: [-1, 0], N: [0, -1] }, FUT_G = { E: ['S', 'N'], W: ['N', 'S'], S: ['W', 'E'], N: ['E', 'W'] };
 function futuroMesa(rects, pontas, B, fora) {   // fora: as pedras que ainda não saíram ([a, b])
   const G0 = FUT.quadro, x0 = 2 * ((B.dx || 0) - B.xb) - 1e-6, x1 = 2 * ((B.dx || 0) + B.xb) + 1e-6, y0 = -2 * B.yt - 1e-6, y1 = 2 * B.yb + 1e-6;
@@ -6819,15 +6838,19 @@ function futuroMesa(rects, pontas, B, fora) {   // fora: as pedras que ainda nã
 const foraDaMesa = T => { const s = new Set(T.chain.map(t => tkey([t.a, t.b]))); for (const a of ['U', 'D']) ((T.bucho || {})[a] || []).forEach(t => s.add(tkey([t.n, t.f]))); const o = []; for (let a = 0; a < 7; a++) for (let b = a; b < 7; b++) if (!s.has(tkey([a, b]))) o.push([a, b]); return o; };
 const pontaFut = (b, rects, saida) => { const s = b.st, u = rects.findIndex(q => q.arm === b.arm && q.i === b.feito - 1); return { hx: Math.round(s.hx * 2), hy: Math.round(s.hy * 2), d: s.d, car: s.dbl ? 1 : 0, cx: s.dbl ? Math.round(s.dbl.x * 2) : 0, cy: s.dbl ? Math.round(s.dbl.y * 2) : 0, n: b.feito, id: b.feito ? u + 1 : 1, prim: 0, v: b.feito ? b.tiles[b.feito - 1].far : saida }; };
 // dos lugares em que a pedra nova cabe sem mexer em nada, o de mais futuro. Seguir reto e não voltar para o meio têm preferência
-function escolheFut(T, BR, b, op, car, i, rects, B, saida, rumoMeio) {
+function escolheFut(T, BR, b, op, car, i, rects, B, saida, rumoMeio, antes) {
   const sig = [b.arm, i, T.center, T.chain.map(t => t.a + '' + t.b).join(), JSON.stringify(T.bucho || 0), B.xb.toFixed(3), (B.dx || 0).toFixed(3), B.yt.toFixed(3), B.yb.toFixed(3), rects.map(q => q.r.join()).join(';')].join('/');
   if (FUT.mem.has(sig)) { const r = FUT.mem.get(sig); return r ? op.find(o => o.r.join() === r) || null : null; }
   const fut = futuroMesa(rects, BR.map(x => pontaFut(x, rects, saida)), B, foraDaMesa(T)), idx = BR.indexOf(b), eu = pontaFut(b, rects, 0); let bom = null, nota = -9;
+  // o desenho da ponta até aqui: quanto ela já girou para o mesmo lado e se a última pedra foi uma virada
+  const OR = 'ESWN', gira = (x, y) => { const v = (OR.indexOf(y) - OR.indexOf(x) + 4) % 4; return v === 1 ? 1 : v === 3 ? -1 : 0; }; let giro = 0, virou = false, d0 = b.d; for (const d of antes) { const v = gira(d0, d); giro += v; virou = v !== 0; d0 = d; }
+  const reto = car ? null : op.find(o => o.d === b.st.d), rr = reto && reto.r.map(v => Math.round(v * 2)), segue = !!rr && fut.livre(fut.G0, rr, 1, eu.id, 0) && (() => { const c = fut.reta(Math.round(reto.hx * 2), Math.round(reto.hy * 2), reto.d, 1); fut.marca(fut.G0, rr, 99); const k = fut.livre(fut.G0, c.r, 0, 99, 0); fut.marca(fut.G0, rr, 0); return k; })();   // dá para seguir reto, e ainda cabe uma carroça depois
   for (let m = 1; m >= 0; m--) {
     for (const o of op) {
       const r = o.r.map(v => Math.round(v * 2)), solta = fut.livre(fut.G0, r, car ? 0 : 1, eu.id, 0); if (m ? !solta : solta || !fut.livre(fut.G0, r, 0, eu.id, 0)) continue;   // m = 0: encostada na borda
       let v = fut.valor(r, idx, { hx: Math.round(o.hx * 2), hy: Math.round(o.hy * 2), d: o.d, car: o.dbl ? 1 : 0, cx: o.dbl ? Math.round(o.dbl.x * 2) : 0, cy: o.dbl ? Math.round(o.dbl.y * 2) : 0 }, b.tiles[i].far);
-      if (o.d === b.st.d) v += FUT.reta; else v -= FUT.vira + (rumoMeio(o) ? FUT.meio : 0); if (!m) v -= FUT.rente;
+      if (FUT.campo) { fut.marca(fut.G0, r, 99); v += FUT.campo * Math.min(16, fut.corre(fut.G0, { hx: Math.round(o.hx * 2), hy: Math.round(o.hy * 2), d: o.d }, 99)) / 16; fut.marca(fut.G0, r, 0); }   // o lado com mais mesa livre pela frente
+      if (o.d === b.st.d) v += FUT.reta; else v -= FUT.vira + (rumoMeio(o) ? FUT.meio : 0) + (segue ? FUT.atoa : 0) + (Math.abs(giro + gira(b.st.d, o.d)) >= 3 ? FUT.volta : 0) + (virou ? FUT.escada : 0); if (!m) v -= FUT.rente;
       if (v > nota) { nota = v; bom = o; }
     }
     if (bom && nota > .9) break;
@@ -7002,7 +7025,7 @@ function layoutBorda(T, B, jeito) {
       const naBeira = MESA_OP.beira && !!op[0] && op[0].d === d && !car && !dentro(op[0].r, b.arm, false, i, antes, d);
       const aperta = MESA_OP.segue === 2 && !car && op[0].d === d && !postas.has(tkey([t.far, t.far])) && valida(op[0]) && !dentro(op[0].r, b.arm, false, i);
       const cands = naBeira ? op : MESA_EVITA_MEIO ? op.slice(0, 1).concat(op.slice(1).filter(o => !rumoMeio(o)), op.slice(1).filter(rumoMeio)) : op;
-      const esc = umaSo ? escolheFut(T, BR, b, op, car, i, rects, B, c.a, rumoMeio) : null;
+      const esc = umaSo ? escolheFut(T, BR, b, op, car, i, rects, B, c.a, rumoMeio, (memo.slots[b.arm] || []).slice(0, i).map(m => m.st.d)) : null;
       let ok = esc || ((pend || aperta) && cands.find(o => valida(o) && cabeCar(o))) || cands.find(valida);
       if (!ok) { ok = op[0]; res.fora = true; }
       // 08/12 (dono: "os jogos parecem ficar meio embolados"; escolheu o meio-termo): virada por dentro é a que acontece com a
@@ -7523,6 +7546,7 @@ const TURMA = 'a turma do bairro';
 // ---- Versões ----
 // A cada publicação: acrescente a nova versão no topo. O build usa este número e o celular de todo mundo se atualiza sozinho.
 const NOVIDADES = [
+  { v: '3.64.91', data: '31/12/2026', itens: ['Campeões de 2026: quem mais pontuou no ano, os campeões do mês, os Reis e as Rainhas da Calçada, a Copa, os torneios de sábado e a Turma campeã. Até 1º de janeiro, no Início e no Ranking.', 'Ranking de 2027: a partir de 1º de janeiro, uma aba nova soma os pontos do ano inteiro, com todo mundo do zero.', 'Mesa: os braços seguem até a borda antes de virar, e as pedras continuam paradas no lugar.', 'Pedra jogada: vai direto e encaixa de uma vez.', 'Telas: abrem paradas. A setinha de baixo pula de leve quando tem mais para ver.', 'Calçada: fogos maiores no Feliz 2027.'] },
   { v: '3.64.90', data: '31/12/2026', itens: ['Mesa mais parada: a pedra nova já entra num lugar pensado para o resto da mão, e as que estão na mesa quase nunca mudam de lugar.'] },
   { v: '3.64.89', data: '31/12/2026', itens: ['A pedra sai da sua mão e entra direto no lugar, sem passar por cima das outras. Vale também para as pedras do parceiro e dos adversários.'] },
   { v: '3.64.88', data: '31/12/2026', itens: ['Sócio: quem comprou de novo em outro aparelho agora pode trazer a conta antiga, em Mais › Seu código de sócio. Os dias dos dois planos se somam.'] },
@@ -18722,7 +18746,7 @@ function calcCabSexta() {
   const qa = !ev && typeof quaAgora === 'function' && quaAgora() === 'agora';   // 12/11: Quarta dos Amigos
   tit.textContent = ev ? 'Sexta da Calçada' : qa ? 'Quarta dos Amigos' : /^12-2[45]$/.test(diaManaus().slice(5)) ? 'Feliz Natal' : viradaNoAr() && nomeFesta() ? nomeFesta().join(' ') : manausDe(Date.now()).getUTCDay() === 0 ? 'Domingo na calçada' : 'Agora na calçada';   // 23/12 (dono): "Feliz Natal" em 24 e 25/12   // 16/12 (dono): no domingo, "Domingo na calçada"   // 13/11 (dono): sem o foguinho no título (o 🤝 da Quarta fica na faixa)
   if (tit.textContent === 'Feliz Natal' && natalNoAr() && NATAL_ART.presentes) tit.insertAdjacentHTML('beforeend', `<img class="tt-natal" src="${NATAL_ART.presentes.uri}" alt="" aria-hidden="true">`);   // 24/12 (dono)
-  if (/^Feliz 20/.test(tit.textContent)) tit.insertAdjacentHTML('beforeend', viradaImg('fogos', 'tt-natal'));   // 24/12 (dono): os fogos no Réveillon
+  if (/^Feliz 20/.test(tit.textContent)) tit.insertAdjacentHTML('beforeend', viradaImg('fogosMesa', 'tt-natal tt-fogos'));   // 24/12 (dono): os fogos no Réveillon
   tit.closest('.aba-cab').classList.toggle('sexta', ev || qa);
   try { sextaNoite(ev); } catch (e) {}
   try { domingoSol(); } catch (e) {}   // 14/11: Domingão da Calçada, das 10h às 18h   // 13/11: a Calçada vira rua à noite, com o varal de lâmpadas e o relógio
@@ -21428,7 +21452,7 @@ function rkBorrado(desde, n, pode) {
   const largura = [46, 58, 38, 52, 42, 62];   // 29/12: só formas, sem nome nem número inventado
   let li = ''; for (let i = 0; i < n; i++) li += `<li><span class="rk-pos">${desde + i}º</span><span class="rk-face"></span><span class="rk-nome"><i class="rk-barra" style="width:${largura[i % largura.length]}%"></i></span><span class="rk-pts"><i class="rk-barra" style="width:46px"></i></span></li>`;
   return `<div class="rk-borrado${pode ? '' : ' sem-oferta'}"${pode ? ' role="button" tabindex="0" aria-label="Ver o top 20 sendo Sócio da Calçada" id="rkBorrado"' : ''}><ol class="rk-ol" aria-hidden="true" start="${desde}">${li}</ol>
-    <span class="rk-borrado-cta"><b>${RK.aba === 'mes' ? 'O ranking do mês' : `Do ${desde}º ao ${desde + n - 1}º`} é dos sócios</b>${pode ? '<span>Veja quem está na sua frente sendo Sócio da Calçada.</span><span class="rk-borrado-bt">★ Ver o top 20</span>' : ''}</span></div>`;
+    <span class="rk-borrado-cta"><b>${RK.aba === 'mes' ? 'O ranking do mês' : RK.aba === 'ano' ? 'O ranking do ano' : `Do ${desde}º ao ${desde + n - 1}º`} é dos sócios</b>${pode ? '<span>Veja quem está na sua frente sendo Sócio da Calçada.</span><span class="rk-borrado-bt">★ Ver o top 20</span>' : ''}</span></div>`;
 }
 // 3.37: as regras dos pontos (vêm do servidor; estes são os valores de partida)
 function rkRegras() {
@@ -21448,11 +21472,11 @@ function rkDesenhar() {
   $$('#rkAbas button').forEach(b => b.setAttribute('aria-selected', String(b.dataset.aba === RK.aba)));
   const d = RK.dados, p = d && d[RK.aba];
   if (!p) { box.innerHTML = '<p class="rk-vazio">Carregando…</p>'; return; }
-  const fim = new Date(p.fim - 1), quando = RK.aba === 'semana' ? 'A semana vira na segunda-feira.' : `O mês fecha no dia ${fim.getDate()}.`;
-  const periodo = RK.aba === 'semana' ? 'esta semana' : 'este mês', g = rkRegras();
+  const fim = new Date(p.fim - 1), quando = RK.aba === 'semana' ? 'A semana vira na segunda-feira.' : RK.aba === 'ano' ? 'O ano fecha em 31 de dezembro.' : `O mês fecha no dia ${fim.getDate()}.`;
+  const periodo = RK.aba === 'semana' ? 'esta semana' : RK.aba === 'ano' ? 'este ano' : 'este mês', g = rkRegras();
   // 23/12 (dono): o título da lista, com as datas que ela conta (no horário de Manaus)
   { const mz = t => new Date(t - 4 * 3600000), b = mz(p.fim - 1), a = mz(p.fim - 7 * 864e5), ma = MESES[a.getUTCMonth()], mb = MESES[b.getUTCMonth()];
-    $('#rkTi').innerHTML = RK.aba === 'semana' ? `<h3>Ranking da semana</h3><small>${a.getUTCDate()}${ma === mb ? '' : ' de ' + ma} a ${b.getUTCDate()} de ${mb}</small>` : `<h3>Ranking do mês</h3><small>${mb[0].toUpperCase() + mb.slice(1)} de ${b.getUTCFullYear()}</small>`; }
+    $('#rkTi').innerHTML = RK.aba === 'semana' ? `<h3>Ranking da semana</h3><small>${a.getUTCDate()}${ma === mb ? '' : ' de ' + ma} a ${b.getUTCDate()} de ${mb}</small>` : RK.aba === 'ano' ? `<h3>Ranking de ${b.getUTCFullYear()}</h3><small>1º de janeiro a 31 de dezembro</small>` : `<h3>Ranking do mês</h3><small>${mb[0].toUpperCase() + mb.slice(1)} de ${b.getUTCFullYear()}</small>`; }
   // 3.37: Rei da Calçada (o 1º da semana passada), em cima da lista
   const rei = d.rei, reiBox = $('#rkRei');
   reiBox.hidden = !rei || campGalVisivel();   // 25/11 (dono): a Galeria dos Campeões já mostra
@@ -21474,8 +21498,8 @@ function rkDesenhar() {
   }
   // 28/10 planos: sem plano, o servidor manda só os 3 primeiros da semana (o mês e a sua posição são dos sócios)
   const pode = typeof pagamentosAtivos === 'function' && pagamentosAtivos() && !(typeof menorDeIdade === 'function' && menorDeIdade());
-  const trava = p.trancado ? `<div class="rk-trava"><b>${RK.aba === 'mes' ? 'O ranking do mês é dos sócios' : 'O ranking completo é dos sócios'}</b><span>Sem plano, você vê o Rei da Calçada e os ${d.topGratis || 3} primeiros da semana. Sócio da Calçada vê os 20 da semana e o ranking do mês.</span>${pode ? '<button type="button" class="primary rk-socio" id="rkSocio">Ser Sócio da Calçada</button>' : ''}</div>` : '';
-  if (p.trancado && RK.aba === 'mes') box.innerHTML = p.borrado && pode ? rkBorrado(1, p.borrado, pode) : trava;   // 08/12 (P2)
+  const trava = p.trancado ? `<div class="rk-trava"><b>${RK.aba === 'mes' ? 'O ranking do mês é dos sócios' : RK.aba === 'ano' ? 'O ranking do ano é dos sócios' : 'O ranking completo é dos sócios'}</b><span>Sem plano, você vê o Rei da Calçada e os ${d.topGratis || 3} primeiros da semana. Sócio da Calçada vê a lista inteira da semana, do mês e do ano.</span>${pode ? '<button type="button" class="primary rk-socio" id="rkSocio">Ser Sócio da Calçada</button>' : ''}</div>` : '';
+  if (p.trancado && RK.aba !== 'semana') box.innerHTML = p.borrado && pode ? rkBorrado(1, p.borrado, pode) : trava;   // 08/12 (P2)
   else if (!p.top.length) box.innerHTML = (p.pontos
     ? `<p class="rk-vazio"><b>Ninguém pontuou ${periodo} ainda.</b><span>Ganhe de pessoas na mesa online: vale +${g.gente}.</span></p>`
     : `<p class="rk-vazio"><b>Ninguém ganhou partida online ${periodo} ainda.</b><span>Ganhe uma e apareça aqui primeiro.</span></p>`) + trava;
@@ -21488,7 +21512,7 @@ function rkDesenhar() {
   meu.hidden = !(eu || d.fora);
   if (d.fora) meu.innerHTML = 'Você não aparece no ranking. <button type="button" class="linkbtn" id="rkVoltar">Voltar a aparecer</button>';
   else if (eu && eu.oculto === 'nome') meu.innerHTML = `Com o apelido "${esc(me || '')}", você não aparece no ranking. <button type="button" class="linkbtn" id="rkApelido">Escolher um apelido</button>`;
-  else if (eu && p.pontos) meu.innerHTML = eu.pos ? `<span class="rk-meu-k">Você ${RK.aba === 'semana' ? 'nesta semana' : 'neste mês'}</span><b class="rk-meu-pos">${eu.pos}º</b> · ${rkPts(eu.pontos)}${rkFalta(eu)}` : `Você jogou ${rkPart(eu.jogadas)} e está com 0 pontos ${periodo}. Ganhe de pessoas para subir: vale +${g.gente}.`;
+  else if (eu && p.pontos) meu.innerHTML = eu.pos ? `<span class="rk-meu-k">Você ${RK.aba === 'semana' ? 'nesta semana' : RK.aba === 'ano' ? 'neste ano' : 'neste mês'}</span><b class="rk-meu-pos">${eu.pos}º</b> · ${rkPts(eu.pontos)}${rkFalta(eu)}` : `Você jogou ${rkPart(eu.jogadas)} e está com 0 pontos ${periodo}. Ganhe de pessoas para subir: vale +${g.gente}.`;
   else if (eu) meu.innerHTML = eu.pos ? `Você está em <b>${eu.pos}º</b> · ${rkVit(eu.ganhas)} em ${rkPart(eu.jogadas)}` : `Você jogou ${rkPart(eu.jogadas)} e ainda não ganhou ${periodo}.`;
   $('#rkNota').textContent = (rdPode() && (p.top || []).some(x => x.k) ? 'Toque num nome para ver o cartão. ' : '') + (p.pontos ? `${rkRegrasTx(g)} Só contam partidas online jogadas do começo ao fim.${planosValem() ? ' A coroa de Rei da Calçada é do sócio mais bem colocado da semana.' : ''} ${quando}` : `Conta as partidas ganhas na mesa online, jogadas do começo ao fim. ${quando}`);
   // antes de valer: avisa que vem aí o ranking por pontos
@@ -21898,7 +21922,7 @@ function abrirPeloAviso(alvo, ver) {
     if (typeof irAba === 'function') irAba('calcada'); else show('calcada');
     return true;
   }
-  if (!profile || !['ranking', 'turma', 'copa', 'carteira', 'aovivo', 'campeoes'].includes(alvo)) return false;
+  if (!profile || !['ranking', 'turma', 'copa', 'carteira', 'aovivo', 'campeoes', 'campeoes2026'].includes(alvo)) return false;
   if (['game', 'sala', 'who'].includes(screen) || (typeof ON !== 'undefined' && (ON.ativo || ON.buscando))) return false;
   if (sheetKind) closeSheet();
   track('aviso-abrir-' + alvo);
@@ -21919,6 +21943,7 @@ function abrirPeloAviso(alvo, ver) {
     return true;
   }
   if (alvo === 'copa') { if (screen !== 'home') show('home'); setTimeout(() => abrirCopa(), 300); return true; }   // 10/11
+  if (alvo === 'campeoes2026') { if (screen !== 'home') show('home'); setTimeout(() => campBuscar(true).then(() => { if (c26()) abrirCamp26(); else abrirCampeoes(); }), 300); return true; }   // 31/12
   if (alvo === 'campeoes') { if (screen !== 'home') show('home'); setTimeout(() => abrirCampeoes(), 300); return true; }   // 24/11: Hall da Fama
   if (alvo === 'carteira') { setTimeout(() => abrirCarteira(), 300); return true; }
   if (alvo === 'ranking') {
@@ -22413,6 +22438,7 @@ function evCardCriar(id) {
   b = $('#' + id);
   b.addEventListener('click', () => {
     const ir = b.dataset.ir; track('evento-cartao-' + ir);
+    if (ir === 'camp26') { abrirCamp26(); return; }   // 31/12
     if (ir === 'copa') abrirCopa();
     // 16/12 (dono: "só deve ir para a calçada quando tocado durante o evento; antes, só a hora que começa, como era antes")
     else if (ir === 'calcada' || ir === 'rapida' || ir === 'amigos') irAba('calcada');
@@ -22466,9 +22492,9 @@ function evCardAoVivo(v) {
 }
 function desenharEvCard() {
   const b = evCardCriar('evCard'); if (!b) return;
-  const v = profile ? evCardAoVivo(evCardDados()) : null;
+  const ev = profile ? evCardAoVivo(evCardDados()) : null, v = ev || (profile ? c26Cartao() : null);   // 31/12: sem evento, os Campeões de 2026
   evCardPintar(b, v);
-  evCardPintar(evCardCriar('evCard2'), v ? evCardExtra(v) : null);   // 12/11: a Sexta junto da Copa
+  evCardPintar(evCardCriar('evCard2'), ev ? evCardExtra(ev) : null);   // 12/11: a Sexta junto da Copa
 }
 
 // ---- Janela da Copa ----
@@ -22756,8 +22782,11 @@ function desenharCampNovo() {
   if (!b) {
     const ref = $('#rnkCampeoes'); if (!ref) return;
     ref.insertAdjacentHTML('afterend', '<button type="button" class="camp-novo" id="campNovo" hidden></button>');
-    b = $('#campNovo'); b.addEventListener('click', () => { track('campeao-cartao'); abrirCampeoes(b.dataset.aba || null); });
+    b = $('#campNovo'); b.addEventListener('click', () => { if (b.dataset.aba === '2026') { abrirCamp26(); return; } track('campeao-cartao'); abrirCampeoes(b.dataset.aba || null); });
   }
+  // 31/12: até 01/01, 23h59, o cartão é o dos Campeões de 2026
+  const f = profile && c26();
+  if (f) { const x = f.top[0]; b.dataset.aba = '2026'; b.innerHTML = `<span class="cn-face">${rkRosto(x.av, x.nome, x.foto)}<i aria-hidden="true">👑</i></span><span class="cn-tx"><small>Até 1º de janeiro</small><b>Campeões de 2026</b><i>${esc(c26N(x))} ${f.aberto ? 'está na frente do ano' : 'é ' + (c26F(x) ? 'a campeã' : 'o campeão') + ' do ano'} · ver todos ›</i></span>`; b.hidden = false; return; }
   const d = CAMP.dados, agora = Date.now();
   const l = d && d.atuais ? CAMP_TIPOS.filter(t => t.k !== 'copa').map(t => ({ t, x: d.atuais[t.k] })).filter(o => o.x && o.x.desde && agora - o.x.desde >= 0 && agora - o.x.desde < 2 * 86400000) : [];
   if (!profile || !l.length) { b.hidden = true; return; }
@@ -22825,6 +22854,48 @@ function hfAbaCorpoHTML() {
   return `<p class="hf-reg">${esc(t.tx)}</p>` + (l.length ? `<ul class="hf-lista">${l.map((x, i) => `<li class="${x.eu ? 'eu' : ''}${i === 0 ? ' atual' : ''}"><button type="button" class="hf-it" data-k="${x.k || ''}">
       ${campRosto(x, 'hf-face')}<span class="hf-tx"><b>${esc(x.nome)}${x.eu ? ' <em>você</em>' : ''}</b><small>${esc(x.quando || '')}${x.pontos ? ' · ' + rkPts(x.pontos) : ''}</small></span>${i === 0 ? `<span class="hf-ic" aria-hidden="true">${t.ic}</span>` : '<span class="hf-go" aria-hidden="true">›</span>'}</button></li>`).join('')}</ul>`
     : `<p class="hf-nota">${esc(t.vazio)}</p>`);
+}
+// ===== 31/12 (dono: "alguma coisa para os vencedores de 2026, pra aparecer até o final do dia 1"): Campeões de 2026 =====
+// O cartão fica no lugar do evento no Início (quinta e sexta sem evento) e no Ranking, até 01/01, 23h59 (Manaus). Até a meia-noite de 31/12, mostra quem
+// está na frente do ano e de dezembro; depois, os campeões. Os outros títulos são os do Hall da Fama
+const C26_FIM = Date.parse('2027-01-02T00:00:00-04:00');
+const c26 = () => { const d = CAMP.dados && CAMP.dados.ano2026; return d && d.top && d.top.length && Date.now() < C26_FIM ? d : null; };
+const c26F = x => !!(x && (x.f || (x.eu && souF())));
+const c26N = x => x.eu ? 'Você' : x.nome;
+const c26Pts = n => Number(n || 0).toLocaleString('pt-BR') + (n === 1 ? ' ponto' : ' pontos');
+function c26Cartao() {
+  const d = c26(); if (!d) return null; const x = d.top[0];
+  return { tipo: 'camp26', ir: 'camp26', ck: 'Até 1º de janeiro', ct: 'Campeões de 2026',
+    cd: d.aberto ? `${c26N(x)} está na frente do ano. Fecha hoje, à meia-noite.` : x.eu ? `Você é ${c26F(x) ? 'a campeã' : 'o campeão'} do ano! Veja todos os vencedores.` : `${x.nome} é ${c26F(x) ? 'a campeã' : 'o campeão'} do ano. Veja todos os vencedores.` };
+}
+function c26HTML() {
+  const d = c26(), h = (CAMP.dados && CAMP.dados.hall) || {}; if (!d) return '<h2 id="sheetTitle">Campeões de 2026</h2><p class="hf-nota">Carregando…</p>';
+  const x = d.top[0], tag = y => y.eu ? ' <em>você</em>' : '', ate = Date.parse('2027-01-01T12:00:00-04:00');
+  const li = (y, tx, lado) => `<li class="${y.eu ? 'eu' : ''}">${campRosto(y, 'hf-face')}<span class="hf-tx"><b>${esc(y.nome)}${tag(y)}</b>${tx ? `<small>${esc(tx)}</small>` : ''}</span>${lado ? `<span class="hf-ic" aria-hidden="true">${lado}</span>` : '<span></span>'}</li>`;
+  const sec = (tit, l) => l.length ? `<section class="hf-sec c26-sec"><h3>${tit}</h3><ul class="hf-lista">${l.join('')}</ul></section>` : '';
+  // os meses: novembro e dezembro (até a meia-noite, quem está na frente)
+  const nov = (h.mes || []).find(y => /^novembro de 2026/.test(y.quando || '')), dez = (h.mes || []).find(y => /^dezembro de 2026/.test(y.quando || '')) || d.dez;
+  const mes = [dez && li(dez, d.aberto ? 'Dezembro · na frente até agora' : 'Dezembro', '🥇'), nov && li(nov, 'Novembro', '🥇')].filter(Boolean);
+  // as semanas, juntas por pessoa
+  const g = new Map(); for (const y of (h.semana || [])) { if (y.desde && y.desde > ate) continue; const k = y.k || y.nome, q = g.get(k); if (q) q.n++; else g.set(k, { y, n: 1 }); }
+  const sem = [...g.values()].sort((a, b) => b.n - a.n).map(q => li(q.y, q.n === 1 ? '1 semana com a coroa' : q.n + ' semanas com a coroa', '👑'));
+  const copa = (h.copa || []).filter(y => /de 2026$/.test(y.quando || '')).map(y => li(y, y.quando, '🏆')), sab = (h.sabado || []).filter(y => !y.desde || y.desde < ate).map(y => li(y, y.quando, '🏅'));
+  const turma = d.turma ? [`<li><span class="hf-face c26-turma">${TURMA_IC}</span><span class="hf-tx"><b>${esc(d.turma.nome)}</b><small>Turma campeã, com ${c26Pts(d.turma.pontos)}</small></span><span class="hf-ic" aria-hidden="true">🏆</span></li>`] : [];
+  return `<h2 id="sheetTitle">Campeões de 2026</h2>
+    <div class="c26-topo${x.eu ? ' eu' : ''}"><span class="c26-face">${rkRosto(x.av, x.nome, x.foto)}<i aria-hidden="true">👑</i></span>
+      <small>${d.aberto ? 'Na frente do ano' : c26F(x) ? 'Campeã de 2026' : 'Campeão de 2026'}</small><b>${esc(x.eu ? 'Você, ' + x.nome : x.nome)}</b><span>${c26Pts(x.pontos)}</span></div>
+    ${d.top.length > 1 ? `<div class="c26-podio">${d.top.slice(1).map((y, i) => `<span class="${y.eu ? 'eu' : ''}"><i aria-hidden="true">${['🥈', '🥉'][i]}</i><b>${esc(y.nome)}</b><small>${c26Pts(y.pontos)}</small></span>`).join('')}</div>` : ''}
+    <p class="hf-reg c26-nota">${d.aberto ? 'O ano fecha hoje, à meia-noite de Manaus: ainda dá tempo de mudar. ' : ''}Soma de novembro e dezembro, os meses do ranking por pontos.</p>
+    ${sec(d.aberto ? 'Mês a mês' : 'Campeões do mês', mes)}${sec('Reis e Rainhas da Calçada', sem)}${sec('Copa dos Sócios', copa)}${sec('Torneios de sábado', sab)}${sec('Desafio das Confrarias', turma)}
+    <p class="c26-fim"><b>Obrigado a todo mundo que sentou na calçada em 2026.</b>${d.aberto ? 'O ranking de 2027 começa à meia-noite, com todo mundo do zero.' : 'O ranking de 2027 já começou, com todo mundo do zero.'}</p>
+    ${d.aberto ? '' : '<button type="button" class="primary" id="c26Rk" style="width:100%">Ver o ranking de 2027</button>'}`;
+}
+function abrirCamp26() {
+  track('campeoes-2026'); openSheet('info', '<div id="c26Corpo" class="hf c26">' + c26HTML() + '</div>');
+  const box = $('#c26Corpo'); let feito = c26HTML(); if (!box) return;
+  box.addEventListener('click', e => { if (e.target.closest('#c26Rk')) { track('campeoes-2026-ranking'); closeSheet(); rankingAbrir('ano'); } });
+  const d = c26(); if (d && !d.aberto && d.top[0].eu) { try { campConfete(); } catch (e) {} }
+  campBuscar(true).then(() => { const h = c26HTML(); if ($('#c26Corpo') === box && h !== feito) box.innerHTML = feito = h; });
 }
 // ===== Rede de jogadores (23/12, dono: "Vamos estruturar somente o social no jogo"), 1ª fase =====
 // A amizade nasce no fim da partida ("Com quem você jogou") e só vale quando os dois tocam. Tocar num nome abre o Cartão do
@@ -23453,6 +23524,7 @@ function dicaBotao(u) {
   if (a === 'ranking') return 'Ver o ranking';
   if (a === 'turma') return 'Ver as Turmas';
   if (a === 'campeoes') return 'Ver o Hall da Fama';
+  if (a === 'campeoes2026') return 'Ver os campeões';   // 31/12
   if (a === 'campea') return 'Ver a campeã';   // 21/12
   if (a === 'calcada') return 'Ir para a Calçada';   // 01/12
   if (a !== 'socio') return null;
@@ -23527,7 +23599,7 @@ renderHome = function () {
   renderHomeCasa.apply(this, arguments);
   try { desenharEvCard(); } catch (e) {}
   if (csAgora().fase !== 'longe') csBuscar().then(() => { try { desenharEvCard(); desenharCsCalcada(); } catch (e) {} });
-  campBuscar().then(() => { try { desenharCampNovo(); } catch (e) {} });   // 24/11: Temos campeão!
+  campBuscar().then(() => { try { desenharCampNovo(); } catch (e) {} try { if (c26() && screen === 'home') desenharEvCard(); } catch (e) {} });   // 24/11: Temos campeão!
   setTimeout(pertencimentoNaHome, 3300);
   try { rdBuscar(); } catch (e) {}   // 23/12: pedidos e chamados dos amigos
 };
@@ -24068,16 +24140,19 @@ function vezSolta() {
 // 31/12: o caminho do voo. A pedra chega pelo lado livre: das 4 direções, a que não passa por cima das vizinhas no fim do voo e fica mais
 // perto de onde ela vem. Uma curva só, sem subir além do lugar e voltar
 function rotaDoVoo(S, T, u, horiz, key) {
-  const eu = posDaPedra(key), viz = [], W = horiz ? u : u / 2, H = horiz ? u / 2 : u, dist = Math.hypot(S.x - T.x, S.y - T.y) || 1, L = Math.min(u * 2.6, dist * .6);
+  const eu = posDaPedra(key), viz = [], W = horiz ? u : u / 2, H = horiz ? u / 2 : u, dist = Math.hypot(S.x - T.x, S.y - T.y) || 1, L = Math.min(u * 1.3, dist * .3);
   if (eu) for (const [k, q] of posAtual) if (k !== key) viz.push([T.x + (q.x - eu.x) * u, T.y + (q.y - eu.y) * u, q.o === 'h' ? u : u / 2, q.o === 'h' ? u / 2 : u]);
   let rota = null, melhor = Infinity;
-  for (const [dx, dy] of [[0, 1], [0, -1], [1, 0], [-1, 0]]) {
+  for (const [dx, dy] of [[(S.x - T.x) / dist, (S.y - T.y) / dist], [0, 1], [0, -1], [1, 0], [-1, 0]]) {   // a primeira é a linha reta
     const Q = { x: T.x + dx * L, y: T.y + dy * L }, P = { x: S.x + (Q.x - S.x) * .5, y: S.y + (Q.y - S.y) * .5 };
     const em = p => { const n = 1 - p, a = n * n * n, b = 3 * n * n * p, c = 3 * n * p * p, d = p * p * p; return [a * S.x + b * P.x + c * Q.x + d * T.x, a * S.y + b * P.y + c * Q.y + d * T.y]; };
+    // a mesma curva medida em distância: o passo depende só do tempo (antes, ela quase parava ao lado do lugar e escorregava para dentro)
+    const pts = [[S.x, S.y, 0]]; for (let k = 1; k <= 48; k++) { const [x, y] = em(k / 48), a = pts[k - 1]; pts.push([x, y, a[2] + Math.hypot(x - a[0], y - a[1])]); }
+    const tot = pts[48][2] || 1, anda = v => { const m = v * tot; let k = 1; while (k < 48 && pts[k][2] < m) k++; const a = pts[k - 1], b = pts[k], f = b[2] > a[2] ? Math.min(1, (m - a[2]) / (b[2] - a[2])) : 1; return [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f]; };
     let cobre = 0;
-    for (const [p, peso] of [[.8, 1], [.87, 2], [.94, 3]]) { const [x, y] = em(p); for (const [vx, vy, vw, vh] of viz) { const ox = W + vw - Math.abs(x - vx), oy = H + vh - Math.abs(y - vy); if (ox > 2 && oy > 2) cobre += peso * Math.min(ox, 2 * W) * Math.min(oy, 2 * H) / (u * u); } }
-    const lado = (dx * (S.x - T.x) + dy * (S.y - T.y)) / dist, nota = cobre + .25 * (1 - lado) + (lado < -.5 ? 1.5 : 0);   // passar do lugar e voltar é o último recurso
-    if (nota < melhor) { melhor = nota; rota = em; }
+    for (const [falta, peso] of [[.7, 1], [.4, 2], [.2, 3]]) { const [x, y] = anda(Math.max(0, 1 - falta * u / tot)); for (const [vx, vy, vw, vh] of viz) { const ox = W + vw - Math.abs(x - vx), oy = H + vh - Math.abs(y - vy); if (ox > 2 && oy > 2) cobre += peso * Math.min(ox, 2 * W) * Math.min(oy, 2 * H) / (u * u); } }
+    const lado = (dx * (S.x - T.x) + dy * (S.y - T.y)) / dist, nota = cobre + .5 * (1 - lado) + (lado < -.3 ? 2 : 0);   // passar do lugar e voltar é o último recurso
+    if (nota < melhor) { melhor = nota; rota = anda; }
   }
   return rota;
 }
@@ -24121,14 +24196,14 @@ function flyIn(pf) {
   el.style.transform = T(sx, sy, s0); if (!mine) el.style.opacity = '0';   // 09/12: antes do 1º quadro, já no ponto de saída (não no canto)
   flying = { key: pf.key, p: pf.p, dur }; g.classList.add('incoming'); g.classList.remove('fresh');
   vezEspera(pf.p);
-  // 17/11 (dono: "mais suave, direto"); 31/12 (dono, com vídeo): de todo mundo do mesmo jeito: uma curva só, que chega pelo lado livre (rotaDoVoo)
+  // 17/11 (dono: "mais suave, direto"); 31/12 (dono, com vídeo): de todo mundo do mesmo jeito: caminho quase reto, que chega pelo lado livre e encaixa sem frear antes (rotaDoVoo)
   // 15/12 (dono: "a pedra dá um solavanco antes de encaixar"): o voo anima só a posição e a transparência, que o celular desenha
   // liso mesmo com a mesa ocupada; a sombra (que antes era um filtro animado junto) some na camada dela
   const rota = rotaDoVoo({ x: sx, y: sy }, { x: tx, y: ty }, u, horiz, pf.key), N = 18, qs = [];
-  for (let k = 0; k <= N; k++) { const q = k / N, v = 1 - Math.pow(1 - q, 2.3), [x, y] = rota(v); qs.push({ transform: T(x, y, (s0 + (1 - s0) * v).toFixed(3)), opacity: mine ? 1 : Math.min(1, q * 6), offset: q }); }
+  for (let k = 0; k <= N; k++) { const q = k / N, v = 1 - Math.pow(1 - q, 1.55), [x, y] = rota(v), e = Math.min(1, v / .72); qs.push({ transform: T(x, y, (s0 + (1 - s0) * e * (2 - e)).toFixed(3)), opacity: mine ? 1 : Math.min(1, q * 6), offset: q }); }
   const a = el.animate(qs, { duration: dur, easing: 'linear', fill: 'forwards' });
   const sb = el.querySelector('.fly-sombra'), sv = el.querySelector('svg'), giro = { duration: Math.round(dur * .6), easing: 'cubic-bezier(.3,.6,.35,1)', fill: 'both' };
-  if (sb) sb.animate([{ opacity: 1 }, { opacity: 1, offset: .6 }, { opacity: 0 }], { duration: dur, fill: 'forwards' });
+  if (sb) sb.animate([{ opacity: 1 }, { opacity: 1, offset: .35 }, { opacity: 0, offset: .8 }, { opacity: 0 }], { duration: dur, fill: 'forwards' });
   if (r0) for (const x of [sv, sb]) if (x) x.animate([{ transform: `rotate(${r0}deg)` }, { transform: 'rotate(0deg)' }], giro);
   const land = () => {
     VOOS.delete(land);
@@ -24652,7 +24727,7 @@ try { if ('ResizeObserver' in window && $('#boardWrap')) new ResizeObserver(en =
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && screen === 'game' && G) requestAnimationFrame(() => { try { renderBoard(); } catch (e) {} }); });
 
 // ---- Começo ----
-const APP_BUILD = '3.64.90-3b38f6ff';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
+const APP_BUILD = '3.64.91-2b2820b6';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') saveGame(); });
 window.addEventListener('pagehide', saveGame);
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
@@ -26200,9 +26275,11 @@ setInterval(() => {
 // resultado, até começar o próximo evento), a Copa e as Turmas (Desafio das Confrarias), cada um só quando existe. Na noite de evento, a aba abre no
 // placar ao vivo. A Calçada fica com o que está rolando agora e um resumo (os 3 primeiros) com o botão para a aba.
 const RNK = { seg: 'semana', auto: true, pedido: false, assin: '' };
+const rkSeg = s => s === 'semana' || s === 'mes' || s === 'ano';
 function rnkSegs() {
   const vis = id => { const el = $('#' + id); return !!el && !el.hidden; };
   const l = [{ id: 'semana', nome: 'Semana' }, { id: 'mes', nome: 'Mês' }];
+  if (RK.dados && RK.dados.ano) l.push({ id: 'ano', nome: String(RK.dados.ano.ano) });   // 31/12 (dono): o ranking do ano, a partir de 2027
   const ev = vis('sbPlacar') ? ['Sábado', SBP.j] : vis('sgPlacar') ? ['Segunda', SGP.j] : vis('sxPlacar') ? ['Sexta', SXP.j] : vis('qnPlacar') ? ['Quinta', { aoVivo: qnAgora() === 'agora' }] : vis('qaPlacar') ? ['Quarta', QAP.j] : vis('ivPlacar') ? ['Intervalo', IVP.j] : vis('hhPlacar') ? ['Happy Hour', HHP.j] : null;
   if (ev) l.push({ id: 'hoje', nome: ev[0], vivo: !!(ev[1] && ev[1].aoVivo) });
   if (vis('csCard')) l.push({ id: 'copa', nome: 'Copa' });
@@ -26213,8 +26290,8 @@ function rnkAbasPintar() {
   const box = $('#rnkAbas'), scr = $('#scrRanking'); if (!box || !scr) return;
   const l = rnkSegs();
   if (RNK.auto && l.some(x => x.id === 'hoje' && x.vivo)) { RNK.seg = 'hoje'; RNK.auto = false; }   // noite de evento: abre no placar ao vivo
-  if (!l.some(x => x.id === RNK.seg)) RNK.seg = RK.aba === 'mes' ? 'mes' : 'semana';
-  if ((RNK.seg === 'semana' || RNK.seg === 'mes') && RK.aba !== RNK.seg) { RK.aba = RNK.seg; try { rkDesenhar(); } catch (e) {} }
+  if (!l.some(x => x.id === RNK.seg)) RNK.seg = l.some(x => x.id === RK.aba) ? RK.aba : 'semana';
+  if (rkSeg(RNK.seg) && RK.aba !== RNK.seg) { RK.aba = RNK.seg; try { rkDesenhar(); } catch (e) {} }
   scr.dataset.seg = RNK.seg;
   const assin = l.map(x => x.id + x.nome + (x.vivo ? '*' : '')).join(',') + '|' + RNK.seg;
   if (assin === RNK.assin && box.children.length) return;
@@ -26270,7 +26347,7 @@ function rnkAtualizar(forcar) {
 }
 // abre a aba Ranking (seg: semana, mes, hoje, copa ou turmas)
 function rankingAbrir(seg) {
-  if (seg) { RNK.seg = seg; RNK.auto = false; RNK.pedido = true; if (seg === 'semana' || seg === 'mes') RK.aba = seg; }
+  if (seg) { RNK.seg = seg; RNK.auto = false; RNK.pedido = true; if (rkSeg(seg)) RK.aba = seg; }
   if (screen === 'ranking') { rnkAtualizar(true); return; }
   if (typeof irAba === 'function') irAba('ranking'); else show('ranking');
 }
@@ -26279,7 +26356,7 @@ function rankingAbrir(seg) {
   box.addEventListener('click', e => {
     const b = e.target.closest('[data-seg]'); if (!b) return;
     RNK.seg = b.dataset.seg; RNK.auto = false; track('ranking-aba-' + RNK.seg);
-    if (RNK.seg === 'semana' || RNK.seg === 'mes') RK.aba = RNK.seg;
+    if (rkSeg(RNK.seg)) RK.aba = RNK.seg;
     rnkAbasPintar(); try { rkDesenhar(); } catch (e) {}
   });
   // cada ranking aparece (ou some) quando os dados chegam: as abas de cima acompanham
@@ -28042,7 +28119,7 @@ rkDesenhar = function () {
   try {
     const ol = $('#rkLista .rk-ol'); if (!ol || ol.querySelector('.rk-divisa')) return r;
     const li = [...ol.children];
-    if (RK.aba === 'mes' && li.length) ol.insertAdjacentHTML('afterbegin', '<li class="rk-divisa" aria-hidden="true">★ O ranking do mês é só de sócio</li>');
+    if (RK.aba !== 'semana' && li.length) ol.insertAdjacentHTML('afterbegin', `<li class="rk-divisa" aria-hidden="true">★ O ranking do ${RK.aba === 'ano' ? 'ano' : 'mês'} é só de sócio</li>`);
     else if (RK.aba === 'semana' && li.length > 3) li[3].insertAdjacentHTML('beforebegin', '<li class="rk-divisa" aria-hidden="true">★ Daqui pra baixo, só sócio vê</li>');
   } catch (e) {}
   return r;
@@ -29637,7 +29714,7 @@ async function dnNatalCarregar() {
   const v = VOLTAR; if (!v || !profile) return;
   try {
     if (v.jn) JN.usada = true;
-    if (v.tela !== 'home' && TELAS_ABA.includes(v.tela)) { if (v.tela === 'ranking' && v.seg) { RNK.seg = v.seg; RNK.auto = false; RNK.pedido = true; if (v.seg === 'semana' || v.seg === 'mes') RK.aba = v.seg; } show(v.tela); }
+    if (v.tela !== 'home' && TELAS_ABA.includes(v.tela)) { if (v.tela === 'ranking' && v.seg) { RNK.seg = v.seg; RNK.auto = false; RNK.pedido = true; if (rkSeg(v.seg)) RK.aba = v.seg; } show(v.tela); }
     if (v.y > 0) { const t0 = ultimoToque, el = $('#scr' + screen[0].toUpperCase() + screen.slice(1)); [60, 350, 900, 1800].forEach(ms => setTimeout(() => { if (ultimoToque === t0 && el && !el.hidden && Math.abs(el.scrollTop - v.y) > 4) el.scrollTop = v.y; }, ms)); }
     if (v.tela === 'ranking' && v.seg) { const t1 = ultimoToque; [700, 1700, 3200].forEach(ms => setTimeout(() => { try { if (ultimoToque === t1 && screen === 'ranking' && RNK.seg !== v.seg && rnkSegs().some(x => x.id === v.seg)) { RNK.seg = v.seg; rnkAbasPintar(); } } catch (e) {} }, ms)); }   // o placar e a Copa só aparecem quando os dados chegam
   } catch (e) {}
@@ -29814,9 +29891,9 @@ function turmaDepoisDaCarta() {
 document.addEventListener('click', e => { if (e.target.closest && e.target.closest('#cartaOk')) setTimeout(() => { try { if (!sheetKind && screen === 'home') turmaDepoisDaCarta(); } catch (x) {} }, 350); }, true);
 
 // ===== 30/12 (dono): a dica de que a tela continua embaixo =====
-// Sempre que a tela ou folha ativa tem informação escondida embaixo, a seta fica no pé dela. Ao abrir, o conteúdo também sobe um pouquinho,
-// bem suave, e volta. A seta some enquanto a pessoa rola, volta quando ela para, e não aparece no fim da tela nem durante a partida
-const ROLA = { t: 0, el: null, abriu: 0, rolou: 0, an: [] };
+// Sempre que a tela ou folha ativa tem informação escondida embaixo, a seta fica no pé dela. 
+// 31/12 (dono): o conteúdo não se mexe mais; só a seta pula, de leve. Ela some enquanto a pessoa rola, volta quando ela para, e não aparece no fim da tela nem durante a partida
+const ROLA = { t: 0, el: null, rolou: 0 };
 function rolaAtiva() {   // a lista ou tela que rola agora
   const f = $('#festa'); if (f && !f.hidden) return [f];
   if (sheetKind) return [...document.querySelectorAll('#sheet .caixa-lista'), $('#sheet')];
@@ -29854,32 +29931,17 @@ function rolaVer() {
   const y = Math.round(h.base - 76) + 'px', c = sheetKind ? 'var(--bg-2)' : 'var(--bg)';
   if (d.style.top !== y) d.style.top = y; if (d.dataset.c !== c) { d.dataset.c = c; d.style.setProperty('--rola-f', c); }
   ROLA.el = no; d.classList.add('on');
-  if (ROLA.abriu > Date.now() && no.scrollTop <= 6) rolaSubir(no);
-  ROLA.abriu = 0;
 }
-// o conteúdo sobe um pouquinho e volta (celular fraco e quem pediu menos movimento: só a seta)
-function rolaSubir(no) {
-  if (document.documentElement.classList.contains('leve') || !no.animate || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  ROLA.an = [];
-  for (const c of no.children) {
-    if (!c.offsetHeight || /fixed|sticky/.test(getComputedStyle(c).position)) continue;
-    const r = c.getBoundingClientRect(); if (r.bottom < -10 || r.top > innerHeight + 60) continue;
-    ROLA.an.push(c.animate([{ translate: '0 0', easing: 'cubic-bezier(.45,.05,.35,1)' }, { translate: '0 -36px', offset: .42, easing: 'cubic-bezier(.4,0,.3,1)' }, { translate: '0 0' }], { duration: 1300, id: 'rola' }));
-  }
-}
-function rolaAbriu(ms) { rolaSumir(); ROLA.rolou = 0; clearTimeout(ROLA.t); ROLA.abriu = Date.now() + 6000; ROLA.t = setTimeout(rolaVer, ms); }
-// quem toca durante o movimento acerta o que viu: ele para no toque e só continua depois
-document.addEventListener('pointerdown', () => { const l = ROLA.an.filter(x => x.playState === 'running'); if (!l.length) return; l.forEach(x => x.pause()); setTimeout(() => l.forEach(x => { try { if (x.playState === 'paused') x.play(); } catch (e) {} }), 450); }, true);
+function rolaAbriu(ms) { rolaSumir(); ROLA.rolou = 0; clearTimeout(ROLA.t); ROLA.t = setTimeout(rolaVer, ms); }
 document.addEventListener('scroll', e => {
   const el = e.target; if (!el || el.nodeType !== 1 || !(el === ROLA.el || rolaAtiva().includes(el))) return;
-  ROLA.rolou = Date.now() + 550; ROLA.abriu = 0; if (ROLA.el) rolaSumir(); clearTimeout(ROLA.t); ROLA.t = setTimeout(rolaVer, 600);
+  ROLA.rolou = Date.now() + 550; if (ROLA.el) rolaSumir(); clearTimeout(ROLA.t); ROLA.t = setTimeout(rolaVer, 600);
 }, { capture: true, passive: true });
 document.addEventListener('visibilitychange', () => { if (!document.hidden) rolaAbriu(700); });
 setInterval(rolaVer, 1200);   // a lista que chega depois (Calçada, Ranking) também ganha a seta
-{ const tit = () => sheetKind + '|' + (($('#sheet h2') || {}).textContent || '');
-  const a = show; show = function () { const de = screen, r = a.apply(this, arguments); rolaAbriu(700); if (de === screen) ROLA.abriu = 0; return r; };   // a mesma tela redesenhada: só a seta, sem o movimento
-  const b = openSheet; openSheet = function () { const de = sheetKind && tit(), r = b.apply(this, arguments); rolaAbriu(700); if (de && de === tit()) ROLA.abriu = 0; return r; };
-  const c = closeSheet; closeSheet = function () { const r = c.apply(this, arguments); rolaSumir(); ROLA.abriu = 0; clearTimeout(ROLA.t); ROLA.t = setTimeout(rolaVer, 500); return r; }; }
+{ const a = show; show = function () { const r = a.apply(this, arguments); rolaAbriu(500); return r; };
+  const b = openSheet; openSheet = function () { const r = b.apply(this, arguments); rolaAbriu(500); return r; };
+  const c = closeSheet; closeSheet = function () { const r = c.apply(this, arguments); rolaSumir(); clearTimeout(ROLA.t); ROLA.t = setTimeout(rolaVer, 500); return r; }; }
 // 30/12 (dono, com a resposta de um sócio: "mudar de nome, não encontrei esta opção"): o botão ao lado do nome leva direto ao campo
 document.addEventListener('click', e => {
   if (!(e.target.closest && e.target.closest('#pfNome'))) return;

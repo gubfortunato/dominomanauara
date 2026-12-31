@@ -38,11 +38,14 @@ export function periodos(agora) {
   const seg = Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate() - dia);
   return {
     sem: 'S' + new Date(seg).toISOString().slice(0, 10), fimSem: seg + 7 * DIA + MANAUS,
-    mes: 'M' + d.toISOString().slice(0, 7), fimMes: Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 1) + MANAUS
+    mes: 'M' + d.toISOString().slice(0, 7), fimMes: Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 1) + MANAUS,
+    ano: 'A' + d.getUTCFullYear(), fimAno: Date.UTC(d.getUTCFullYear() + 1, 0, 1) + MANAUS   // 31/12 (dono): o ranking do ano, a partir de 2027
   };
 }
-// quando começa a semana (S2026-10-26) ou o mês (M2026-11), no horário de Manaus
-function inicio(per) { const s = per.slice(1); return Date.parse((per[0] === 'S' ? s : s + '-01') + 'T00:00:00-04:00'); }
+// 31/12 (dono: "iniciar um novo ranking pra 2027 a partir do dia 1"): soma os pontos de 1º de janeiro a 31 de dezembro, com as mesmas regras
+export const ANO_DESDE = 'A2027';
+// quando começa a semana (S2026-10-26), o mês (M2026-11) ou o ano (A2027), no horário de Manaus
+function inicio(per) { const s = per.slice(1); return Date.parse((per[0] === 'S' ? s : per[0] === 'A' ? s + '-01-01' : s + '-01') + 'T00:00:00-04:00'); }
 export function usaPontos(env, per) { return inicio(per) >= pontosDesde(env); }
 
 // 10/11 (pedido do dono): trava da mesa rápida para quem abandona partidas. A 3ª partida abandonada no dia (com outras
@@ -73,7 +76,7 @@ export async function limparAbandonos(env) {
 // Fim de partida online: quem jogou a partida inteira
 // (quem: [{ id, nome, av, nv, menor, ganhou, gente, oponente }]; gente = tinha pessoa do outro lado; oponente = o código dela)
 export async function somarRanking(env, quem) {
-  const agora = agoraDe(env), { sem, mes } = periodos(agora), dia = diaManaus(agora);
+  const agora = agoraDe(env), { sem, mes, ano } = periodos(agora), dia = diaManaus(agora);
   for (const q of quem) {
     if (!q || !idOk(q.id) || q.menor) continue;
     try { const pr = await env.DB.prepare('SELECT menor FROM presenca WHERE aparelho = ?').bind(q.id).first(); if (pr && pr.menor) continue; } catch (e) {}
@@ -84,7 +87,7 @@ export async function somarRanking(env, quem) {
           ganhas = ganhas + excluded.ganhas, jogadas = jogadas + 1, atualizado = excluded.atualizado`)
         .bind(per, q.id, nome, av, nv, q.ganhou ? 1 : 0, agora).run();
     }
-    const pers = [sem, mes].filter(per => usaPontos(env, per));
+    const pers = [sem, mes].concat(ano >= ANO_DESDE ? [ano] : []).filter(per => usaPontos(env, per));
     if (!pers.length) continue;
     const gente = !!q.gente && idOk(q.oponente);
     let delta = 0;
@@ -250,8 +253,10 @@ export async function ranking(req, env, origin, h, url) {
   // pontos além dos 3 primeiros não saem do servidor (o app desenha as linhas borradas)
   const mesL = await lista(env, p.mes, p.fimMes, eu, reiAp);
   const mes = completo ? mesL : { top: [], eu: mesL.eu, fim: p.fimMes, pontos: mesL.pontos, trancado: true, borrado: Math.min(TOP, mesL.top.length) };
+  // 31/12: o ranking do ano, com a mesma regra do mês (a lista é dos sócios; a sua posição, de todo mundo)
+  let ano; if (p.ano >= ANO_DESDE) { const l = await lista(env, p.ano, p.fimAno, eu, reiAp); ano = completo ? l : { top: [], eu: l.eu, fim: p.fimAno, pontos: l.pontos, trancado: true, borrado: Math.min(TOP, l.top.length) }; ano.ano = Number(p.ano.slice(1)); }
   if (!completo) { semana.borrado = Math.max(0, Math.min(TOP, semana.top.length) - TOP_GRATIS); semana.top = semana.top.slice(0, TOP_GRATIS); semana.trancado = true; }
-  return h.json({ semana, mes, fora, completo, topGratis: TOP_GRATIS,
+  return h.json({ semana, mes, ano, fora, completo, topGratis: TOP_GRATIS,
     rei: rei ? { nome: rei.nome, av: rei.av, nv: rei.nv, foto: reiFoto, eu: !!ap && ap === reiAp, f: reiF || undefined } : null, quaseRei: !!ap && REI.quase === ap,
     campeao: camp ? { nome: camp.nome, av: camp.av, nv: camp.nv, foto: campFoto, mes: camp.mes, eu: !!ap && ap === camp.aparelho } : null, quaseCampeao: !!ap && CAMP.quase === ap,
     regras: { pontosDesde: pontosDesde(env), ...PTS, roboPorDia: ROBO_POR_DIA, parPorDia: PAR_POR_DIA } }, 200, origin);
@@ -261,11 +266,11 @@ export async function ranking(req, env, origin, h, url) {
 const MAIS = 30;
 export async function mais(req, env, origin, h, url) {
   const ap = idOk(url.searchParams.get('aparelho')) ? url.searchParams.get('aparelho') : null;
-  const qual = url.searchParams.get('qual') === 'mes' ? 'mes' : 'semana';
+  const q = url.searchParams.get('qual'), qual = q === 'mes' || q === 'ano' ? q : 'semana';
   const de = Math.max(TOP, Math.min(LER, parseInt(url.searchParams.get('de'), 10) || TOP));
   const completo = !limitesValem(env) || (!!ap && await temPlano(env, ap));
   if (!completo) return h.json({ erro: 'socio' }, 403, origin);
-  const p = periodos(agoraDe(env)), per = qual === 'mes' ? p.mes : p.sem;
+  const p = periodos(agoraDe(env)), per = qual === 'ano' ? p.ano : qual === 'mes' ? p.mes : p.sem;
   const fora = ap ? !!(await env.DB.prepare('SELECT 1 AS x FROM ranking_fora WHERE aparelho = ?').bind(ap).first()) : false;
   const eu = fora ? null : ap;
   let reiAp = null; try { const rei = await reiDaSemana(env); reiAp = rei && rei.aparelho; } catch (e) {}
@@ -285,6 +290,24 @@ export async function sairDoRanking(req, env, origin, h) {
   else await env.DB.prepare('DELETE FROM ranking_fora WHERE aparelho = ?').bind(b.aparelho).run();
   REI.em = 0; CAMP.em = 0;   // quem saiu (ou voltou) pode mudar quem é o Rei (e o Campeão do Mês)
   return h.json({ ok: true, fora: !!b.fora }, 200, origin);
+}
+// 31/12 (dono: "alguma coisa para os vencedores de 2026"): quem mais pontuou no ano. O ranking por pontos conta em meses desde novembro: vale a
+// soma de novembro e dezembro. Como nos outros títulos, vale para sócio. Só leitura, guardada por 5 minutos
+const A26 = { em: 0, dados: null };
+export const FIM_2026 = Date.parse('2027-01-01T00:00:00-04:00'), FESTA_2026 = Date.parse('2027-01-02T00:00:00-04:00');
+export async function ano2026(env, agora) {
+  if (A26.dados && agora >= A26.em && agora - A26.em < 5 * 60000 && (A26.em >= FIM_2026) === (agora >= FIM_2026)) return A26.dados;
+  const { results } = await env.DB.prepare(`SELECT aparelho, SUM(pontos) AS pontos, SUM(ganhas) AS ganhas, SUM(jogadas) AS jogadas, MAX(atualizado) AS atualizado FROM calcada r
+      WHERE periodo IN ('M2026-11', 'M2026-12') AND pontos > 0 AND ${FILTRO} GROUP BY aparelho ORDER BY pontos DESC, (SUM(ganhas) * 1.0 / SUM(jogadas)) DESC, atualizado ASC LIMIT 40`).all();
+  const l = results || [], s = await socios(env, l.map(x => x.aparelho)), top = [];
+  for (const x of l) {
+    if (top.length >= 3) break; if (!s.has(x.aparelho)) continue;
+    const u = await env.DB.prepare("SELECT nome, av FROM calcada WHERE aparelho = ? AND periodo IN ('M2026-11', 'M2026-12') ORDER BY atualizado DESC LIMIT 1").bind(x.aparelho).first();
+    if (u && !nomeGenerico(u.nome) && !nomeOfensivo(u.nome)) top.push({ ap: x.aparelho, nome: u.nome, av: u.av, pontos: x.pontos });
+  }
+  const z = (await ordenados(env, 'M2026-12')).slice(0, 40), sz = await socios(env, z.map(x => x.aparelho)), d = z.find(x => sz.has(x.aparelho)) || null;
+  A26.em = agora; A26.dados = { top, dez: d ? { ap: d.aparelho, nome: d.nome, av: d.av, pontos: d.pontos } : null };
+  return A26.dados;
 }
 // No agendado: o ranking guarda no máximo 13 meses; as contas do dia (robôs e pares), 2 dias
 export async function limparRanking(env) {
