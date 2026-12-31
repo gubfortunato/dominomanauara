@@ -6773,6 +6773,112 @@ const MESA_JEITOS = [{ fr: 0 }, { pend: 'proxima' }, { pend: 'proxima', fr: 0 },
 // usada passou de 80% para 84%; nenhuma mão embolada a mais.
 let MESA_CORR = 2.5, MESA_EVITA_MEIO = true, MESA_PEND = false, MESA_PASSO = 1.06;
 const mesmasBordas = (a, b) => !!a && !!b && Math.abs(a.xb - b.xb) < 1e-9 && Math.abs((a.dx || 0) - (b.dx || 0)) < 1e-9 && Math.abs(a.yt - b.yt) < 1e-9 && Math.abs(a.yb - b.yb) < 1e-9;
+// 31/12 (dono, com print: "o jogo ainda movimentou 3x as pedras de lugar. O ideal é tentar ao máximo não movimentar as pedras depois que elas
+// tiverem na mesa"): antes de pôr a pedra nova, a mesa imagina o resto da mão várias vezes (as 4 pontas crescendo ao acaso, com carroças no meio)
+// para cada lugar em que ela pode entrar, e fica com o lugar que quase nunca trava uma ponta mais adiante. As que já estão não se mexem.
+// Tudo em meias casas (número inteiro): cada pedra ocupa 4 x 2 quadradinhos de um quadro de 96 x 96, com um quadradinho livre em volta
+const FUT = { n: 30, total: 25, quadro: new Uint8Array(9216), reta: .02, vira: .02, meio: .04, rente: .1, corre: 3, cabe: 4, tapa: 6, pend: 6, mem: new Map() };
+const FUT_D = { E: [1, 0], S: [0, 1], W: [-1, 0], N: [0, -1] }, FUT_G = { E: ['S', 'N'], W: ['N', 'S'], S: ['W', 'E'], N: ['E', 'W'] };
+function futuroMesa(rects, pontas, B, fora) {   // fora: as pedras que ainda não saíram ([a, b])
+  const G0 = FUT.quadro, x0 = 2 * ((B.dx || 0) - B.xb) - 1e-6, x1 = 2 * ((B.dx || 0) + B.xb) + 1e-6, y0 = -2 * B.yt - 1e-6, y1 = 2 * B.yb + 1e-6;
+  const marca = (g, r, id) => { for (let y = r[2]; y < r[3]; y++) for (let x = r[0]; x < r[1]; x++) g[(y + 48) * 96 + x + 48] = id; };
+  G0.fill(0); let id = 1; const ids = {}; for (const q of rects) { const r = q.r.map(v => Math.round(v * 2)); marca(G0, r, id); ids[q.arm + q.i] = id; id++; }
+  const livre = (g, r, m, ant, prim) => {
+    if (r[0] - m < x0 || r[1] + m > x1 || r[2] - m < y0 || r[3] + m > y1) return false;
+    for (let y = r[2] - 1; y <= r[3]; y++) { let k = (y + 48) * 96 + r[0] + 47; for (let x = r[0] - 1; x <= r[1]; x++, k++) { const v = g[k]; if (v && v !== ant && !(prim && v <= prim)) return false; } }
+    return true;
+  };
+  const reta = (hx, hy, d, car) => { const [dx, dy] = FUT_D[d]; return car ? { r: dx ? [Math.min(hx, hx + 2 * dx), Math.max(hx, hx + 2 * dx), hy - 2, hy + 2] : [hx - 2, hx + 2, Math.min(hy, hy + 2 * dy), Math.max(hy, hy + 2 * dy)], hx: hx + 2 * dx, hy: hy + 2 * dy, d, cx: hx + dx, cy: hy + dy, car: 1 }
+    : { r: dx ? [Math.min(hx, hx + 4 * dx), Math.max(hx, hx + 4 * dx), hy - 1, hy + 1] : [hx - 1, hx + 1, Math.min(hy, hy + 4 * dy), Math.max(hy, hy + 4 * dy)], hx: hx + 4 * dx, hy: hy + 4 * dy, d }; };
+  const vira = (p, e, den) => { const [dx, dy] = FUT_D[p.d], [ex, ey] = FUT_D[e]; if (p.car) return den ? null : reta(p.cx + 2 * ex, p.cy + 2 * ey, e, 0);
+    const k = den ? -1 : 1, cx = p.hx + k * dx + (den ? 3 : 1) * ex, cy = p.hy + k * dy + (den ? 3 : 1) * ey; return { r: ex ? [cx - 2, cx + 2, cy - 1, cy + 1] : [cx - 1, cx + 1, cy - 2, cy + 2], hx: cx + 2 * ex, hy: cy + 2 * ey, d: e }; };
+  // quantos quadradinhos livres há em frente à ponta
+  const corre = (g, o, meu) => { const [dx, dy] = FUT_D[o.d]; let n = 0; for (; n < 28; n++) { const px = o.hx + dx * n, py = o.hy + dy * n, r = dx ? [Math.min(px, px + dx), Math.max(px, px + dx), py - 1, py + 1] : [px - 1, px + 1, Math.min(py, py + dy), Math.max(py, py + dy)];
+      if (r[0] < x0 + (dx ? 1 : 0) || r[1] > x1 - (dx ? 1 : 0) || r[2] < y0 + (dy ? 1 : 0) || r[3] > y1 - (dy ? 1 : 0)) break; let b = false; for (let y = r[2] - 1; y <= r[3] && !b; y++) for (let x = r[0] - 1; x <= r[1]; x++) { const v = g[(y + 48) * 96 + x + 48]; if (v && v !== meu) { b = true; break; } } if (b) break; } return n; };
+  const opcoes = (p, car) => car ? [reta(p.hx, p.hy, p.d, 1)] : [reta(p.hx, p.hy, p.d, 0), vira(p, FUT_G[p.d][0], 0), vira(p, FUT_G[p.d][0], 1), vira(p, FUT_G[p.d][1], 0), vira(p, FUT_G[p.d][1], 1)];
+  // a pedra ficaria na frente de outra ponta?
+  const tapa = (o, eu, ps) => { let n = 0; for (const q of ps) { if (q === eu) continue; const [dx, dy] = FUT_D[q.d], a = q.hx + 5 * dx, b = q.hy + 5 * dy, r = dx ? [Math.min(q.hx, a), Math.max(q.hx, a), q.hy - 2, q.hy + 2] : [q.hx - 2, q.hx + 2, Math.min(q.hy, b), Math.max(q.hy, b)]; if (o.r[0] < r[1] && r[0] < o.r[1] && o.r[2] < r[3] && r[2] < o.r[3]) n += FUT.tapa; } return n; };
+  const escolhe = (g, p, car, prox, ps, pend) => { const ops = opcoes(p, car); let bom = null, nota = -99; for (let m = 1; m >= 0 && !bom; m--) for (let i = 0; i < ops.length; i++) { const o = ops[i]; if (!o || !livre(g, o.r, car ? 0 : m, p.id, p.n ? 0 : p.prim)) continue; if (car) return o;
+      marca(g, o.r, prox); const cc = reta(o.hx, o.hy, o.d, 1), v = corre(g, o, prox) + (i ? 0 : FUT.corre) + (livre(g, cc.r, 0, prox, 0) ? FUT.cabe : pend ? -FUT.pend : 0) - tapa(o, p, ps); marca(g, o.r, 0); if (v > nota) { nota = v; bom = o; } } return bom; };
+  // devolve a chance (0 a 1) de a mão ir até o fim sem nenhuma ponta travar, com as pontas dadas
+  return { G0, ids, id, livre, reta, vira, marca, opcoes, corre, valor(r, idx, o, num) {   // r: pedra nova (meias casas), idx: a ponta em que ela entra, num: o número que fica à mostra
+    const base = new Uint8Array(G0); marca(base, r, id); let soma = 0; const postas = rects.length + 1, resta = Math.max(3, FUT.total - postas), g = new Uint8Array(9216);
+    for (let k = 0; k < FUT.n; k++) {
+      g.set(base); let s = (k * 7919 + 13) | 0, prox = id + 1, j = 0; const ac = () => { s = (s + 0x6D2B79F5) | 0; let t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+      const ps = pontas.map((p, i) => i === idx ? Object.assign({}, o, { n: p.n + 1, id, prim: 0, v: num }) : Object.assign({}, p)), ts = fora.slice();
+      for (; j < resta; j++) { const ab = ps.length > 2 && !(ps[0].n && ps[1].n) ? 2 : ps.length; let nn = 0, q = null, ti = -1;
+        for (let a = 0; a < ts.length; a++) for (let b = 0; b < ab; b++) if ((ts[a][0] === ps[b].v || ts[a][1] === ps[b].v) && ac() * ++nn < 1) { q = ps[b]; ti = a; }
+        if (!q) { j = resta; break; }   // ninguém joga mais: a mão fechou
+        const pd = ts[ti], car = pd[0] === pd[1] ? 1 : 0, nv = pd[0] === q.v ? pd[1] : pd[0]; let pe = 0; if (!car) for (const w of ts) if (w[0] === nv && w[1] === nv) pe = 1; const z = escolhe(g, q, car, prox, ps, pe); if (!z) break; ts[ti] = ts[ts.length - 1]; ts.pop(); q.v = nv;
+        marca(g, z.r, prox); q.hx = z.hx; q.hy = z.hy; q.d = z.d; q.car = z.car || 0; q.cx = z.cx; q.cy = z.cy; q.n++; q.id = prox++; q.prim = 0; }
+      soma += j / resta;
+    }
+    return soma / FUT.n;
+  } };
+}
+const foraDaMesa = T => { const s = new Set(T.chain.map(t => tkey([t.a, t.b]))); for (const a of ['U', 'D']) ((T.bucho || {})[a] || []).forEach(t => s.add(tkey([t.n, t.f]))); const o = []; for (let a = 0; a < 7; a++) for (let b = a; b < 7; b++) if (!s.has(tkey([a, b]))) o.push([a, b]); return o; };
+const pontaFut = (b, rects, saida) => { const s = b.st, u = rects.findIndex(q => q.arm === b.arm && q.i === b.feito - 1); return { hx: Math.round(s.hx * 2), hy: Math.round(s.hy * 2), d: s.d, car: s.dbl ? 1 : 0, cx: s.dbl ? Math.round(s.dbl.x * 2) : 0, cy: s.dbl ? Math.round(s.dbl.y * 2) : 0, n: b.feito, id: b.feito ? u + 1 : 1, prim: 0, v: b.feito ? b.tiles[b.feito - 1].far : saida }; };
+// dos lugares em que a pedra nova cabe sem mexer em nada, o de mais futuro. Seguir reto e não voltar para o meio têm preferência
+function escolheFut(T, BR, b, op, car, i, rects, B, saida, rumoMeio) {
+  const sig = [b.arm, i, T.center, T.chain.map(t => t.a + '' + t.b).join(), JSON.stringify(T.bucho || 0), B.xb.toFixed(3), (B.dx || 0).toFixed(3), B.yt.toFixed(3), B.yb.toFixed(3), rects.map(q => q.r.join()).join(';')].join('/');
+  if (FUT.mem.has(sig)) { const r = FUT.mem.get(sig); return r ? op.find(o => o.r.join() === r) || null : null; }
+  const fut = futuroMesa(rects, BR.map(x => pontaFut(x, rects, saida)), B, foraDaMesa(T)), idx = BR.indexOf(b), eu = pontaFut(b, rects, 0); let bom = null, nota = -9;
+  for (let m = 1; m >= 0; m--) {
+    for (const o of op) {
+      const r = o.r.map(v => Math.round(v * 2)), solta = fut.livre(fut.G0, r, car ? 0 : 1, eu.id, 0); if (m ? !solta : solta || !fut.livre(fut.G0, r, 0, eu.id, 0)) continue;   // m = 0: encostada na borda
+      let v = fut.valor(r, idx, { hx: Math.round(o.hx * 2), hy: Math.round(o.hy * 2), d: o.d, car: o.dbl ? 1 : 0, cx: o.dbl ? Math.round(o.dbl.x * 2) : 0, cy: o.dbl ? Math.round(o.dbl.y * 2) : 0 }, b.tiles[i].far);
+      if (o.d === b.st.d) v += FUT.reta; else v -= FUT.vira + (rumoMeio(o) ? FUT.meio : 0); if (!m) v -= FUT.rente;
+      if (v > nota) { nota = v; bom = o; }
+    }
+    if (bom && nota > .9) break;
+  }
+  if (FUT.mem.size > 300) FUT.mem.clear(); FUT.mem.set(sig, bom ? bom.r.join() : ''); return bom;
+}
+// sem lugar nem ajeitando a mesa: só as últimas pedras da ponta que cresceu (e, se for ela que atrapalha, as últimas de outra ponta) trocam
+// de lugar, o mínimo possível. O resto da mesa fica onde está
+function soltarPontas(T, B, memo) {
+  const ch = T.chain, c = T.center, bu = T.bucho || {}, P = { R: [], L: [], U: [], D: [] };
+  for (let i = c + 1; i < ch.length; i++) P.R.push([ch[i].a, ch[i].b]); for (let i = c - 1; i >= 0; i--) P.L.push([ch[i].b, ch[i].a]);
+  for (const a of ['U', 'D']) for (const t of (bu[a] || [])) P[a].push([t.n, t.f]);
+  const S = memo.slots, cresceu = ['R', 'L', 'U', 'D'].find(a => P[a].length > (S[a] || []).length); if (!cresceu) return null;
+  const INI = { R: [1, 0, 'E'], L: [-1, 0, 'W'], U: [0, -2, 'N'], D: [0, 2, 'S'] }, ate = performance.now() + 60;
+  for (let custo = 1; custo <= 7; custo++) {
+    let bom = null, nota = -Infinity;
+    for (const outro of [null, 'R', 'L', 'U', 'D']) { if (outro === cresceu) continue; for (let mo = outro ? 1 : 0; mo <= (outro ? Math.min(3, custo) : 0); mo++) {
+      const ma = custo - mo; if (ma > (S[cresceu] || []).length || (outro && mo > (S[outro] || []).length) || ma > 5) continue;
+      const fica = a => (S[a] || []).length - (a === cresceu ? ma : a === outro ? mo : 0), rects = [{ r: [-.5, .5, -1, 1], arm: 'C', i: 0 }]; for (const a of ['R', 'L', 'U', 'D']) for (let i = 0; i < fica(a); i++) rects.push({ r: S[a][i].r, arm: a, i });
+      const F = futuroMesa(rects, [], B, []), g = F.G0.slice(), ponta = a => { const n = fica(a), s = n ? S[a][n - 1].st : null; return s ? { hx: Math.round(s.hx * 2), hy: Math.round(s.hy * 2), d: s.d, car: s.dbl ? 1 : 0, cx: s.dbl ? Math.round(s.dbl.x * 2) : 0, cy: s.dbl ? Math.round(s.dbl.y * 2) : 0, id: F.ids[a + (n - 1)], n } : { hx: INI[a][0], hy: INI[a][1], d: INI[a][2], car: 0, id: 1, n: 0 }; };
+      const fila = P[cresceu].slice(fica(cresceu)).map((t, i) => [cresceu, t, fica(cresceu) + i]).concat(outro ? P[outro].slice(fica(outro)).map((t, i) => [outro, t, fica(outro) + i]) : []);
+      const pt = { [cresceu]: ponta(cresceu) }; if (outro) pt[outro] = ponta(outro); const feito = []; let vistos = 0;
+      const vai = q => {
+        if (performance.now() > ate || vistos > 40) return;
+        if (q === fila.length) { vistos++; let v = 0; for (const a in pt) { const p = pt[a], cc = F.reta(p.hx, p.hy, p.d, 1); v += Math.min(12, F.corre(g, p, p.id)) + (F.livre(g, cc.r, 0, p.id, 0) ? 6 : 0); } for (const f of feito) if (f.o.d === f.antes) v += .5; if (v > nota) { nota = v; bom = feito.map(f => Object.assign({}, f)); } return; }
+        const [a, t, i] = fila[q], p = pt[a], car = t[0] === t[1] ? 1 : 0;
+        for (const o of F.opcoes(p, car)) { if (!o) continue; if (!F.livre(g, o.r, car ? 0 : 1, p.id, 0) && !F.livre(g, o.r, 0, p.id, 0)) continue; const id = 100 + q; F.marca(g, o.r, id); feito.push({ a, i, t, o, antes: p.d }); pt[a] = { hx: o.hx, hy: o.hy, d: o.d, car: o.car || 0, cx: o.cx || 0, cy: o.cy || 0, id, n: i + 1 }; vai(q + 1); pt[a] = p; feito.pop(); F.marca(g, o.r, 0); }
+      };
+      vai(0);
+    } }
+    if (bom) { const slots = {}; for (const a of ['R', 'L', 'U', 'D']) slots[a] = (S[a] || []).slice();
+      for (const f of bom) { const o = f.o, r = o.r.map(v => v / 2), h = o.d === 'E' || o.d === 'W', ida = o.d === 'E' || o.d === 'S'; slots[f.a].length = Math.min(slots[f.a].length, f.i); slots[f.a][f.i] = { key: tkey(f.t), r, pos: { x: (r[0] + r[1]) / 2, y: (r[2] + r[3]) / 2, o: (h ? 1 : 0) !== (o.car ? 1 : 0) ? 'h' : 'v', v1: ida ? f.t[0] : f.t[1], v2: ida ? f.t[1] : f.t[0] }, st: { hx: o.hx / 2, hy: o.hy / 2, d: o.d, dbl: o.car ? { x: o.cx / 2, y: o.cy / 2 } : null } }; }
+      return slots; }
+    if (performance.now() > ate) return null;
+  }
+  return null;
+}
+// 31/12: sem lugar com a mesa parada: ela se ajeita o mínimo (um tiquinho para o lado ou para longe, o que mexer menos), sem tirar pedra do lugar
+function ajusteMinimo(L, A, memo, k, dx0, tentar) {
+  const ex = [-1, 1, -1, 1]; for (const a of ['R', 'L', 'U', 'D']) for (const m of (memo.slots[a] || [])) { ex[0] = Math.min(ex[0], m.r[0]); ex[1] = Math.max(ex[1], m.r[1]); ex[2] = Math.min(ex[2], m.r[2]); ex[3] = Math.max(ex[3], m.r[3]); }
+  const t = [];
+  for (let z = 0; z <= 10; z++) {
+    const kk = k * (1 + z / 100), xb = L * kk / 2, yb = A * kk / 2; if (kk > 1.12) break; if (ex[2] < -yb - 1e-6 || ex[3] > yb + 1e-6) continue;
+    const lo = Math.max(-2, ex[1] - xb), hi = Math.min(2, ex[0] + xb); if (lo > hi + 1e-9) continue;
+    const xs = new Set([dx0, lo, hi]); for (let d = -2; d <= 2.001; d += .25) xs.add(Math.max(lo, Math.min(hi, d)));
+    for (const dx of xs) if (dx >= lo - 1e-9 && dx <= hi + 1e-9 && (z || Math.abs(dx - dx0) > .01)) t.push([Math.abs(dx - dx0) + z * .065, kk, dx, xb, yb]);
+  }
+  t.sort((a, b) => a[0] - b[0]);
+  for (const [, kk, dx, xb, yb] of t) { const B = { xb, dx, yt: yb, yb }; if (!tentar(B, memo, { rente: 1, antigo: 1 })) continue; const r = tentar(B, memo, { rente: 1 }); if (r) return Object.assign(r, { k: kk }); }
+  return null;
+}
 function layoutBorda(T, B, jeito) {
   jeito = jeito || {};
   // 15/12 (dono, com print: "as pedras não precisariam estar menores"): arrumar como se a mesa fosse um pouco menor faz as pontas
@@ -6865,6 +6971,8 @@ function layoutBorda(T, B, jeito) {
   };
   const postas = new Set([tkey([c.a, c.b])]);   // as pedras já postas (a carroça que já saiu não precisa de lugar guardado)
   for (const b of BR) for (let i = 0; i < b.feito; i++) postas.add(b.tiles[i].key);
+  // 31/12: uma pedra só para pôr, com as outras no lugar: escolheFut decide
+  const umaSo = MESA_OP.fixa && pin && memo && !jeito.antigo && jeito.memoAte == null && !jeito.fx && !jeito.fy && BR.reduce((q, b) => q + b.tiles.length - b.feito, 0) === 1;
   // 2) as novas procuram o caminho: reta; se não der, vira sempre para o mesmo lado (por fora, depois por dentro); por último, para o outro
   for (const b of BR) {
     let { hx, hy, d, dbl, esp } = b.st;   // esp: a 1ª virada foi para o outro lado (a ponta segue girando espelhada)
@@ -6894,11 +7002,12 @@ function layoutBorda(T, B, jeito) {
       const naBeira = MESA_OP.beira && !!op[0] && op[0].d === d && !car && !dentro(op[0].r, b.arm, false, i, antes, d);
       const aperta = MESA_OP.segue === 2 && !car && op[0].d === d && !postas.has(tkey([t.far, t.far])) && valida(op[0]) && !dentro(op[0].r, b.arm, false, i);
       const cands = naBeira ? op : MESA_EVITA_MEIO ? op.slice(0, 1).concat(op.slice(1).filter(o => !rumoMeio(o)), op.slice(1).filter(rumoMeio)) : op;
-      let ok = ((pend || aperta) && cands.find(o => valida(o) && cabeCar(o))) || cands.find(valida);
+      const esc = umaSo ? escolheFut(T, BR, b, op, car, i, rects, B, c.a, rumoMeio) : null;
+      let ok = esc || ((pend || aperta) && cands.find(o => valida(o) && cabeCar(o))) || cands.find(valida);
       if (!ok) { ok = op[0]; res.fora = true; }
       // 08/12 (dono: "os jogos parecem ficar meio embolados"; escolheu o meio-termo): virada por dentro é a que acontece com a
       // reta ainda dentro da mesa (não foi a borda que fez virar) e o braço passa a andar de volta para o meio
-      else if (ok !== op[0]) { const r0 = op[0].r, cx = (ok.r[0] + ok.r[1]) / 2, cy = (ok.r[2] + ok.r[3]) / 2, meio = (ok.d === 'W' && cx > 1) || (ok.d === 'E' && cx < -1) || (ok.d === 'N' && cy > 1) || (ok.d === 'S' && cy < -1); if (meio && r0[0] >= bx0 + 0.5 - eps && r0[1] <= bx1 - 0.5 + eps && r0[2] >= -B.yt + 0.5 - eps && r0[3] <= B.yb - 0.5 + eps) res.dentro = (res.dentro || 0) + 1; }
+      else if (!esc && ok !== op[0]) { const r0 = op[0].r, cx = (ok.r[0] + ok.r[1]) / 2, cy = (ok.r[2] + ok.r[3]) / 2, meio = (ok.d === 'W' && cx > 1) || (ok.d === 'E' && cx < -1) || (ok.d === 'N' && cy > 1) || (ok.d === 'S' && cy < -1); if (meio && r0[0] >= bx0 + 0.5 - eps && r0[1] <= bx1 - 0.5 + eps && r0[2] >= -B.yt + 0.5 - eps && r0[3] <= B.yb - 0.5 + eps) res.dentro = (res.dentro || 0) + 1; }
       rects.push({ r: ok.r, arm: b.arm, i }); b.out(t, ok.pos); postas.add(t.key);
       if (ok.d !== d && d === b.d && i > 0) esp = ok.d === VOLTA[d];
       hx = ok.hx; hy = ok.hy; d = ok.d; dbl = ok.dbl || null;
@@ -6930,7 +7039,7 @@ function arrumarPonta(T, B, memo, serve) {
 }
 // 21/12: arruma a mão na mesa em pé e devolve { k, B, l }: o afastamento, as bordas e o lugar de cada pedra. L e A: largura e
 // altura da mesa em unidades; memo: como a mesa estava; K: o afastamento de agora; zonas(B): as pontas para soltar cabem?
-const MESA_OP = { desliza: true, guarda: true, busca: 120, buscaAnda: true, ms: 40, maxDx: 2, maxDy: 0, vazio: true, vazioMin: 1, espelha: true, beira: true, rente: true, segue: 1, oposto: 1, reto: .04, semMexer: .08, entra: 45, pontas: 4, torta: 5, centra: 0, equil: .12, mesmo: 1.2 };
+const MESA_OP = { desliza: true, guarda: true, busca: 120, buscaAnda: true, ms: 40, maxDx: 2, maxDy: 0, vazio: true, vazioMin: 1, espelha: true, beira: true, rente: true, segue: 1, oposto: 1, reto: .04, semMexer: .08, entra: 45, pontas: 4, torta: 5, centra: 0, fixa: 1, equil: .12, mesmo: 1.2 };
 function arrumarMesa(T, L, A, memo, K, zonas) { const r = arrumarMesaBase(T, L, A, memo, K, zonas); return r && !zonas ? centrarMesa(T, r, memo) : r; }
 // 30/12 (dono, com print de quem assistia: "Ruim"): as pedras todas na metade de baixo, por cima do nome do patrocinador, com metade da
 // mesa vazia em cima. Quanto sobra em cima menos quanto sobra embaixo:
@@ -6966,7 +7075,11 @@ function arrumarMesaBase(T, L, A, memo, K, zonas) {
     const tem = memo && memo.slots && (memo.k === k || MESA_OP.guarda), dx0 = tem && memo.B ? memo.B.dx || 0 : 0, dy0 = tem && memo.B ? (memo.B.yb - memo.B.yt) / 2 : 0;
     const B0 = borda(dx0, dy0);
     let r = tentar(B0, tem ? memo : null);
-    if (r) { const rr = MESA_OP.reto && k === K && tem ? seguirReto(T, L, A, memo, r, k, tentar, sujo, zonas) : null; if (rr) return rr; mesaBordas = r.B; mesaMemoUso = { B: r.B, slots: r.l.slots }; return r; }
+    if (r) { const rr = MESA_OP.reto && !MESA_OP.fixa && k === K && tem ? seguirReto(T, L, A, memo, r, k, tentar, sujo, zonas) : null; if (rr) return rr; mesaBordas = r.B; mesaMemoUso = { B: r.B, slots: r.l.slots }; return r; }
+    if (tem && MESA_OP.fixa) {   // 31/12: nesta ordem: encostada na borda; a mesa se ajeita o mínimo; só as últimas pedras da ponta trocam de lugar
+      r = tentar(B0, memo, { rente: 1 }) || ajusteMinimo(L, A, memo, k, dx0, tentar); if (r) return r;
+      for (const z of [1, 1.03, 1.06]) { const B = { xb: B0.xb * z, dx: dx0, yt: B0.yt * z, yb: B0.yb * z }, q = soltarPontas(T, B, memo); if (q) { r = tentar(B, { slots: q }); if (r) return Object.assign(r, { k: k * z }); } }
+    }
     if (tem) {
       // 21/12 (dono, com print: "esse exemplo poderia ter avançado mais para as laterais"; "só faltava a direita ir mais pra borda"):
       // a ponta não coube por pouco e do outro lado sobra mesa: a mesa inteira desliza até 2 casas, sem nenhuma pedra trocar de
@@ -7073,6 +7186,12 @@ function seguirReto(T, L, A, memo, r, k, tentar, sujo, zonas) {
     if (x && x.l.slots[arm].length === n + 1 && x.l.slots[arm][n].st.d === d && (MESA_OP.retoVe === 0 || temSaida(T, B, x.l))) return { k: kk, B, l: x.l };
   }
   return null;
+}
+// 31/12: a mesma arrumação numa mesa de outro tamanho: se couber com até 25% de afastamento, ninguém troca de lugar
+function mesmaMesa(m, L, A, sig) {
+  const ex = [-1, 1, -1, 1]; for (const a of ['R', 'L', 'U', 'D']) for (const q of (m.slots[a] || [])) { ex[0] = Math.min(ex[0], q.r[0]); ex[1] = Math.max(ex[1], q.r[1]); ex[2] = Math.min(ex[2], q.r[2]); ex[3] = Math.max(ex[3], q.r[3]); }
+  const k = Math.max(1, (ex[1] - ex[0]) / L, 2 * Math.max(-ex[2], ex[3]) / A); if (k > 1.25) return null;
+  const xb = L * k / 2, yb = A * k / 2, dx = Math.max(ex[1] - xb, Math.min(ex[0] + xb, (m.B && m.B.dx) || 0)); escalaMao = k; return { sig, base: m.base, k, B: { xb, dx, yt: yb, yb }, slots: m.slots };
 }
 function deslizarMesa(borda, dx0, dy0, memo, tentar, jeito) {
   const t = []; for (let x = -MESA_OP.maxDx; x <= MESA_OP.maxDx; x += .5) for (let y = -MESA_OP.maxDy; y <= MESA_OP.maxDy; y += .5) if (x || y) t.push([x, y]);
@@ -7404,6 +7523,7 @@ const TURMA = 'a turma do bairro';
 // ---- Versões ----
 // A cada publicação: acrescente a nova versão no topo. O build usa este número e o celular de todo mundo se atualiza sozinho.
 const NOVIDADES = [
+  { v: '3.64.90', data: '31/12/2026', itens: ['Mesa mais parada: a pedra nova já entra num lugar pensado para o resto da mão, e as que estão na mesa quase nunca mudam de lugar.'] },
   { v: '3.64.89', data: '31/12/2026', itens: ['A pedra sai da sua mão e entra direto no lugar, sem passar por cima das outras. Vale também para as pedras do parceiro e dos adversários.'] },
   { v: '3.64.88', data: '31/12/2026', itens: ['Sócio: quem comprou de novo em outro aparelho agora pode trazer a conta antiga, em Mais › Seu código de sócio. Os dias dos dois planos se somam.'] },
   { v: '3.64.87', data: '31/12/2026', itens: ['Mesa: a pedra de saída fica no meio a mão inteira, sem descer nem subir.', 'Vitória e derrota de cara nova: o nome do jogo no alto, taça nova e textos maiores.', 'Lições e partida guiada com as pedras bem maiores.', 'Fim da mão no offline: botão Desistir ao lado do Voltar ao início.', 'Notificações: ao apagar, elas somem devagar.', 'Teatro Amazonas: 130 anos em 31/12. Nesse dia, a mesa dele fica liberada para todo mundo.'] },
@@ -23799,14 +23919,15 @@ function renderBoard() {
     // 01/12 (o dono: "as pedras continuam ficando menores"): a escala e a memória da mesa valem para esta mão, nesta mesa e neste
     // tamanho de tela. Antes a escala só voltava ao normal quando a tela via a mesa vazia: quem entrava para assistir no meio da
     // mão (ou passava de uma mesa para outra no Desafio ao vivo) herdava as pedras pequenas da mesa anterior.
-    const c0 = G.chain[G.center], sigMao = [mode, ON.cod || '', G.partida, G.handNo, c0 ? tkey([c0.a, c0.b]) : '', W, H].join('|');
+    const c0 = G.chain[G.center], sigBase = [mode, ON.cod || '', G.partida, G.handNo, c0 ? tkey([c0.a, c0.b]) : ''].join('|'), sigMao = sigBase + '|' + W + '|' + H;
+    if (nT > 1 && mesaMemo && mesaMemo.sig !== sigMao && mesaMemo.base === sigBase && mesaMemo.slots) mesaMemo = mesmaMesa(mesaMemo, W / u, hUtil / u, sigMao) || mesaMemo;
     if (nT <= 1 || !mesaMemo || mesaMemo.sig !== sigMao) { escalaMao = 1; mesaMemo = { sig: sigMao, k: 0, B: null, slots: null }; }
     const querZonas = !!(drag && drag.moved && !drag.soArrumar) || !!pedraEscolhida();
     // 21/12: a arrumação inteira mora em arrumarMesa (a simulação usa a mesma função)
     const arr = arrumarMesa(G, W / u, hUtil / u, mesaMemo, escalaMao, querZonas ? B => dropZones().every(z => naBorda(z.pos, B)) : null);
     if (arr) {
       const { k, B, l } = arr; mesaBordas = B; mesaMemoUso = { B, slots: l.slots };
-      escalaMao = k; mesaMemo = { sig: sigMao, k, B, slots: l.slots }; const Hr = (wrap.clientHeight || H) / u * k, Wr = (wrap.clientWidth || W) / u * k, dx = B.dx || 0, dy = (B.yb - B.yt) / 2;
+      escalaMao = k; mesaMemo = { sig: sigMao, base: sigBase, k, B, slots: l.slots }; const Hr = (wrap.clientHeight || H) / u * k, Wr = (wrap.clientWidth || W) / u * k, dx = B.dx || 0, dy = (B.yb - B.yt) / 2;
       // 15/12: com o tamanho de antes, nenhuma pedra pode ficar cortada na borda da mesa de agora; se ficar, refaz no tamanho de agora
       if (usouRef) { const fora = r => r && (r[0] < dx - Wr / 2 - 1e-6 || r[1] > dx + Wr / 2 + 1e-6 || r[2] < dy - Hr / 2 - 1e-6 || r[3] > dy + Hr / 2 + 1e-6); if (Object.values(l.slots || {}).some(a => a.some(x => fora(x.r)))) { mesaTam = { W: wrap.clientWidth, H: wrap.clientHeight }; return renderBoard(); } }
       vbFixo = { x: dx - Wr / 2, y: dy - Hr / 2, w: Wr, h: Hr, a, Xmax };   // 15/12: a vista no tamanho de verdade da mesa (mesma escala)
@@ -23819,8 +23940,9 @@ function renderBoard() {
   const pos = lay.main;
   const bTiles = [];
   for (const k of ['U', 'D']) ((G.bucho && G.bucho[k]) || []).forEach((t, j) => bTiles.push({ key: tkey([t.n, t.f]), pos: lay[k][j] }));
-  const todasZonas = dropZones(), zones = zonasDaPedra(todasZonas);
-  const showZones = !!(drag && drag.moved && !drag.soArrumar) || !!pedraEscolhida();   // 17/11: fora da sua vez, arrastar só arruma a mão
+  const showZones = !!(drag && drag.moved && !drag.soArrumar) || !!pedraEscolhida();
+  const todasZonas = showZones ? dropZones() : [], zones = showZones ? zonasDaPedra(todasZonas) : [];   // 31/12: só quando vão aparecer (antes, em todo desenho da mesa)
+  //   // 17/11: fora da sua vez, arrastar só arruma a mão
   // 03/11 (jogadores: "aponto a pedra para um lado e às vezes joga do outro"): arrastando, as pontas onde a pedra NÃO
   // encaixa também entram na conta (invisíveis). Soltou mais perto delas: a pedra volta para a mão, nunca vai sozinha
   // para a outra ponta.
@@ -24530,7 +24652,7 @@ try { if ('ResizeObserver' in window && $('#boardWrap')) new ResizeObserver(en =
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && screen === 'game' && G) requestAnimationFrame(() => { try { renderBoard(); } catch (e) {} }); });
 
 // ---- Começo ----
-const APP_BUILD = '3.64.89-e005bfc4';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
+const APP_BUILD = '3.64.90-3b38f6ff';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') saveGame(); });
 window.addEventListener('pagehide', saveGame);
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
