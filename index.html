@@ -7347,6 +7347,7 @@ const TURMA = 'a turma do bairro';
 // ---- Versões ----
 // A cada publicação: acrescente a nova versão no topo. O build usa este número e o celular de todo mundo se atualiza sozinho.
 const NOVIDADES = [
+  { v: '3.64.84', data: '30/12/2026', itens: ['Quarta dos Amigos: a arte da Calçada no mesmo tamanho dos outros eventos.', 'Ranking com os fogos do Ano Novo.'] },
   { v: '3.64.83', data: '30/12/2026', itens: ['Quando a tela continua embaixo, a seta aparece sempre.', 'A mesa fica no meio: uma ponta sobe e a outra desce.', 'No Perfil, o botão Trocar fica ao lado do seu nome.'] },
   { v: '3.64.82', data: '30/12/2026', itens: ['Quando a tela continua embaixo, ela sobe um pouquinho e mostra uma seta. Some no primeiro toque.', 'Desafio Carnaval, de 11/01 a 28/02: toda semana, a sua Turma enfrenta outra.'] },
   { v: '3.64.81', data: '30/12/2026', itens: ['Quinta das Duplas: vídeo novo mostrando como jogar com o seu parceiro.'] },
@@ -18250,7 +18251,7 @@ function quartaNoite(qa) {
   const v = $('#scrCalcada .giz.qa'); if (v) v.remove();
   if (!qa) { if (fx) fx.hidden = true; calcArte('qa', null); cab.style.removeProperty('--qa-ceu'); return; }
   // 16/12 (dono): o quadro-negro pintado; o título logo abaixo da contagem e das pedras a giz (no mesmo tamanho dos outros eventos)
-  cab.style.removeProperty('--qa-ceu'); cab.style.setProperty('--qa-ceu', arteNoAlto(cab, 'qa', 'quarta/fundo3.webp', '#22392c'));
+  cab.style.removeProperty('--qa-ceu'); cab.style.setProperty('--qa-ceu', arteNoAlto(cab, 'qa', 'quarta/fundo4.webp', '#22392c'));
   if (!fx) { cab.insertAdjacentHTML('afterend', '<div class="calc-sexta quarta" id="calcQuarta" role="status"></div>'); fx = $('#calcQuarta'); }
   fx.hidden = false;
   const socio = temPlano();
@@ -24434,7 +24435,7 @@ try { if ('ResizeObserver' in window && $('#boardWrap')) new ResizeObserver(en =
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && screen === 'game' && G) requestAnimationFrame(() => { try { renderBoard(); } catch (e) {} }); });
 
 // ---- Começo ----
-const APP_BUILD = '3.64.83-50c459c6';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
+const APP_BUILD = '3.64.84-c41a011c';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') saveGame(); });
 window.addEventListener('pagehide', saveGame);
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
@@ -26631,7 +26632,7 @@ function viradaEnfeites() {
   }
   const pd = $('#brandPedra'); if (pd && !pd.querySelector('.virada-ramo')) pd.insertAdjacentHTML('beforeend', viradaImg('ramo', 'virada-ramo'));
   const rt = $('#roundTable'); if (rt && !rt.querySelector('.vr-dir')) rt.insertAdjacentHTML('beforeend', viradaImg('baloes', 'vr-dir') + viradaImg('foguete', 'vr-esq') + viradaImg('fogosMesa', 'vr-fg'));
-  for (const [scr, k] of [['#scrCalcada', menor ? 'relogio' : 'tacas'], ['#scrRanking', menor ? 'estrela' : 'relogio'], ['#scrMais', 'corneta'], ['#scrProfile', 'baloes']]) {
+  for (const [scr, k] of [['#scrCalcada', menor ? 'relogio' : 'tacas'], ['#scrRanking', 'fogosMesa'], ['#scrMais', 'corneta'], ['#scrProfile', 'baloes']]) {
     const cab = document.querySelector(scr + ' .aba-cab'), im = cab && cab.querySelector('.virada-aba');
     if (im && im.getAttribute('src') !== VIRADA_ART[k]) im.src = VIRADA_ART[k]; else if (cab && !im) cab.insertAdjacentHTML('beforeend', viradaImg(k, 'virada-aba'));
   }
@@ -29553,7 +29554,7 @@ function rolaEscondido(el) {
     px = q.bottom - fim; break;
   }
   // botão principal no pé da tela: a seta também fica acima dele
-  for (const b of el.querySelectorAll('.primary')) { const q = b.getBoundingClientRect(); if (b.offsetHeight && q.bottom > base - 70 && q.top < base && q.top > r.top + r.height * .4) base = q.top - 2; }
+  for (const b of el.querySelectorAll('.primary')) { const q = b.getBoundingClientRect(); if (b.offsetHeight && q.width > r.width * .6 && q.bottom > base - 70 && q.top < base && q.top > r.top + r.height * .4) base = q.top - 2; }
   return { px, base };
 }
 function rolaSumir() { const d = $('#rolaDica'); if (d) d.classList.remove('on'); ROLA.el = null; }
