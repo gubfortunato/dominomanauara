@@ -19,6 +19,8 @@ export function bonusConfig(env) { const v = Number(env && env.BONUS_ATE); if (N
 let natalTeste = false;
 export const natalNoAr = (agora) => { if (natalTeste) return true; const d = new Date((agora || Date.now()) - 4 * 3600000).toISOString().slice(5, 10); return d >= '12-01' && d <= '12-25'; };
 // 25/11 (pedido do dono): de 26/12 a 1º/1 (dia de Manaus), a mesa Réveillon na Ponta Negra fica livre para todo mundo e entra no sorteio
+// 31/12 (dono): nos 130 anos do Teatro Amazonas, a mesa dele é de graça só nesse dia (Manaus)
+export const teatroNoAr = (agora) => new Date((agora || Date.now()) - 4 * 3600000).toISOString().slice(0, 10) === '2026-12-31';
 export const reveillonNoAr = (agora) => { const d = new Date((agora || Date.now()) - 4 * 3600000).toISOString().slice(5, 10); return d >= '12-26' || d <= '01-01'; };
 // 24/11 (dono: "volte as 5 partidas grátis para quem não tem o plano" e "o bônus de 2, ok"): mesa rápida de novo com 5 por
 // dia e mesas com os amigos com 2

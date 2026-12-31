@@ -19,7 +19,7 @@ import { PAPO, limparPapo, tamanho, papoRuim } from './papo.js';
 import { anotarCodigoErrado } from './codigos.js';
 import { campeaoAte } from './copa.js';   // 10/11: o campeão da Copa dos Sócios (troféu na mesa e a mesa do campeão)
 import { VOZ, transcrever } from './voz.js';
-import { limitesValem, limitesAgora, diaBR, usoDoDia, somarUso, podeJogar, LIMITE, tipoRapida, limiteRapida, aparelhoDesde, limiteHerdado, limiteDoIrmao, anotarLimite, mesasDoDia, bonusConfig, natalNoAr, reveillonNoAr, meioLivre } from './planos.js';
+import { limitesValem, limitesAgora, diaBR, usoDoDia, somarUso, podeJogar, LIMITE, tipoRapida, limiteRapida, aparelhoDesde, limiteHerdado, limiteDoIrmao, anotarLimite, mesasDoDia, bonusConfig, natalNoAr, reveillonNoAr, teatroNoAr, meioLivre } from './planos.js';
 import { limitePessoa, nomeComum, anotarSocioRede } from './pessoa.js';
 import { nomeChave } from './planos.js';
 import { quartaValendo, contarQuarta, anotarConvite, anotarQuarta } from './quarta.js';
@@ -132,7 +132,7 @@ const TEMAS_FORA = ['manaus357', 'branca', 'anavilhanas'];   // mesas que saíra
 // 05/11 (pedido do dono): de 5/11 a 19/11, mais 2 mesas grátis por dia (planos.js, mesasDoDia)
 // 18/11 (Natal): de 1º a 25/12, a mesa de Natal é de graça e entra no sorteio; fora disso, não vale
 const temasAgora = () => TEMAS.concat(natalNoAr() ? ['natal'] : [], reveillonNoAr() ? ['reveillon'] : []);   // 25/11: e a do Réveillon
-const temasGratis = () => TEMAS_GRATIS.concat(mesasDoDia(), natalNoAr() ? ['natal'] : [], reveillonNoAr() ? ['reveillon'] : []);
+const temasGratis = () => TEMAS_GRATIS.concat(mesasDoDia(), natalNoAr() ? ['natal'] : [], reveillonNoAr() ? ['reveillon'] : [], teatroNoAr() ? ['teatro'] : []);
 // 15/12 (dono: "voltar o sorteio das mesas como era antes. Todas as mesas"): a mesa nova e cada partida nova sorteiam entre
 // todas as mesas liberadas, sem repetir a de agora (como era até 09/12)
 const sortearTema = (atual, so) => { const l = (so || temasAgora()).filter(t => t !== atual); return l[Math.floor(Math.random() * l.length)]; };

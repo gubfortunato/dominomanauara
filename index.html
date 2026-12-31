@@ -881,6 +881,10 @@ body{touch-action:manipulation}
 .caixa-limpar{flex:none;min-height:40px;padding:8px 14px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--fg);font:inherit;font-size:15px;font-weight:700;cursor:pointer}
 .caixa-limpar[hidden]{display:none}
 .caixa-lista li{position:relative;padding-right:48px}
+/* 31/12 (dono: "Efeito suave quando for apagar as notificações"): some para o lado e o espaço se fecha devagar */
+.caixa-lista li.cx-some{overflow:hidden;pointer-events:none;transition:opacity .24s ease,transform .3s ease,height .32s cubic-bezier(.4,0,.2,1) .1s,padding .32s cubic-bezier(.4,0,.2,1) .1s,margin .32s cubic-bezier(.4,0,.2,1) .1s,border-width .1s linear .34s}
+.caixa-lista li.cx-foi{opacity:0;transform:translateX(36px);height:0!important;padding-top:0;padding-bottom:0;margin-top:-8px;border-width:0}
+.caixa-vazia{animation:cxVazia .35s ease-out}@keyframes cxVazia{from{opacity:0;transform:translateY(6px)}}
 .caixa-x{position:absolute;top:6px;right:6px;width:40px;height:40px;display:grid;place-items:center;border:0;border-radius:999px;background:transparent;color:var(--muted);cursor:pointer}
 .caixa-x svg{width:18px;height:18px}
 .caixa-x:active{background:var(--line)}
@@ -1193,6 +1197,41 @@ body{touch-action:manipulation}
 .res-fixo .primary{margin-top:0}.res-fixo .nota-todos{margin:8px 0 0;font-size:14.5px;line-height:1.35}
 .festa-rev-nota{margin:0;max-width:410px;text-wrap:balance;font-size:14.5px;line-height:1.4;color:#c9d3da}
 .festa-rev-nota b{color:#fff}
+/* 31/12 (dono): vitória e derrota no padrão do jogo: o nome no alto, textos maiores e os botões todos do mesmo tamanho */
+#festa{--wood-ink:var(--fg);--wood-muted:var(--muted);--glow:var(--nos);display:flex;flex-direction:column;align-items:center}
+#festa[hidden]{display:none}
+#festa .festa-card{flex:1 0 auto;display:flex;flex-direction:column;align-items:center;gap:7px;max-width:440px}
+#festa .festa-card>*{flex:none}
+#sheet .dica-img{display:block;width:100%;height:auto;aspect-ratio:16/10;object-fit:cover;object-position:50% 37%;border-radius:16px;margin:8px 0 14px}   /* 31/12: dica com imagem */
+#festa .festa-logo{margin-bottom:auto;text-align:center;color:var(--fg)}
+#festa .festa-logo .brand{font-size:40px;line-height:1;text-align:center}#festa .festa-logo .brand em{display:block}   /* 31/12 (dono): só o nome, no centro e maior */
+#festa .festa-card>:last-child{margin-bottom:auto}
+#festa .festa-trofeu{margin:10px 0 2px;font-size:0;filter:drop-shadow(0 12px 16px rgba(0,0,0,.28));animation:trofeu 3.4s ease-in-out infinite}
+#festa .festa-trofeu img{display:block;height:clamp(120px,22vh,196px);width:auto}
+#festa.deles .festa-derrota{width:clamp(180px,52vw,236px);margin:14px 0 8px}
+#festa .festa-k,#festa.deles .festa-k{margin:4px 0 0;font-size:16.5px;color:var(--muted)}
+/* 31/12 (dono: "Derrota e vitoria estão com tamanhos diferentes"): o nome, o título, o placar e os textos têm o mesmo tamanho nas duas; quando falta altura, só a imagem encolhe */
+#festa .festa-t{font-size:clamp(30px,9vw,40px);color:var(--nos);text-shadow:none}
+#festa.deles .festa-t{font-size:clamp(30px,9vw,40px);color:var(--eles);text-shadow:none}
+#festa .festa-n,#festa.deles .festa-n{font-size:23px;font-weight:700;line-height:1.25;color:var(--fg);text-wrap:balance}
+#festa .festa-p{margin:4px 0;font-size:21px;gap:16px;color:var(--muted)}#festa .festa-p b{font-size:48px}
+#festa .festa-p .nos b,#festa.deles .festa-p .nos b{color:var(--nos)}#festa .festa-p .eles b{color:var(--eles)}
+#festa .xp-linha{margin:0;font-size:19px;line-height:1.35;color:var(--fg)}#festa .xp-linha b{color:var(--nos)}#festa .xp-linha span{color:var(--muted)}
+#festa .xp-seq{margin-top:4px;font-size:17px;line-height:1.35;color:var(--muted);text-wrap:balance}
+#festa .festa-cq{margin:2px 0;font-size:18px;line-height:1.35;color:var(--fg);text-wrap:balance}#festa .festa-cq b{color:var(--nos)}
+#festa .festa-nc{background:var(--bg-2);border:1px solid var(--line)}#festa .festa-nc :is(.nc-t,.nc-s){border-color:var(--line)}
+#festa .cq-falta{font-size:17px}#festa .festa-rev-nota{font-size:16px;color:var(--muted)}#festa .festa-rev-nota b{color:var(--fg)}
+#festa .festa-on{max-width:360px;color:var(--fg);background:var(--bg-2);border-color:var(--line)}#festa .festa-on small{font-size:16px;color:var(--muted)}#festa .festa-on>em{color:var(--eles)}
+#festa .festa-fim{max-width:360px;margin:0}
+#festa :is(#festaRev,#festaOk,#festaSair){width:100%;max-width:360px;min-height:58px;margin:0;padding:10px 12px;font-size:19px;font-weight:700;line-height:1.2;border-radius:16px;box-shadow:none}
+#festa .festa-fim :is(#festaOk,#festaSair){max-width:none;font-size:17.5px;padding:8px}
+#festa :is(#festaRev,#festaOk).primary{background:var(--nos);color:var(--nos-ink);border:0}
+#festa :is(#festaOk,#festaSair).secondary,#festa .festa-fim #festaOk.secondary{background:transparent;color:var(--fg);border:1.5px solid color-mix(in srgb,var(--fg) 34%,transparent)}
+#festa #festaRev,#festa :is(.xp-linha,.festa-cq)+#festaOk{margin-top:8px}#festa #festaSair.so{margin-top:3px}
+#festa.baixa .festa-trofeu{margin-top:4px}#festa.baixa .festa-trofeu img{height:104px}#festa.baixa.deles .festa-derrota{width:150px;margin:6px 0 2px}
+@media (max-height:780px){#festa .festa-logo .brand{font-size:34px}#festa .festa-t,#festa.deles .festa-t{font-size:clamp(28px,8.4vw,36px)}#festa .festa-p b{font-size:44px}#festa .festa-card{gap:6px}}
+@media (max-height:700px){#festa .festa-trofeu img{height:104px}#festa .festa-logo .brand{font-size:30px}#festa :is(#festaRev,#festaOk,#festaSair){min-height:52px}#festa .festa-card{gap:6px}}
+@media (prefers-reduced-motion:reduce){#festa .festa-trofeu{animation:none}}
 @media (prefers-reduced-motion:reduce){.festa-trofeu,.festa-card{animation:none}}
 /* 22/12 (dono: "como o jogador novo vai saber que tem partidas on-line?"): o convite no fim da partida offline */
 .festa-on{display:grid;grid-template-columns:1fr auto;align-items:center;gap:12px;width:100%;max-width:340px;margin-top:10px;padding:13px 16px 13px 18px;border:1.5px solid rgba(150,196,201,.5);border-radius:16px;background:rgba(150,196,201,.1);color:#f2e7d5;text-align:left;font:inherit;cursor:pointer}
@@ -5009,6 +5048,9 @@ body.papo-aberto{overflow:hidden}
 .papo-cab .papo-pega{background:color-mix(in srgb, var(--wood-ink) 34%, transparent)}
 .papo-cab .papo-tit small,.papo-cab .papo-mudo{color:#cdb796}.papo-cab .papo-mudo[aria-pressed="true"]{color:#f0b45e}.papo-cab .papo-x{color:var(--wood-ink)}
 .papo-cab .papo-gente img,.papo-cab .papo-gente b{box-shadow:0 0 0 2px var(--wood-2)}
+/* 31/12: Voltar ao início e Desistir lado a lado, do mesmo tamanho, no fim da mão */
+.res-dois{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}.res-dois>button{width:100%;margin:0;padding-inline:8px;white-space:nowrap}
+.res-dois>.arm{color:var(--alert);border-color:var(--alert)}
 /* 03/11: treino (lições e partida com dicas) */
 /* 30/12: a regra explicada embaixo da mesa, só na 1ª partida (ocupa o lugar do texto das jogadas por uns segundos; a mesa não muda de tamanho) */
 #scrGame .tablefoot{position:relative}
@@ -5035,7 +5077,20 @@ body.papo-aberto{overflow:hidden}
 .coach-tx{margin:0;font-size:15.5px;line-height:1.4}
 .coach-acoes{display:flex;gap:8px;flex-wrap:wrap}
 /* 15/12: em celular de tela baixa, o quadro da lição fica mais compacto (a mesa ficava com poucos pixels de altura) */
-@media (max-height:740px){.coach{padding:9px 12px;gap:4px;margin-top:4px}.coach-k{font-size:11.5px}.coach-tx{font-size:14px;line-height:1.32}.coach-acoes .primary,.coach-acoes .secondary{min-height:40px;padding-top:8px;padding-bottom:8px}}
+/* 31/12 (dono, com prints: "Nas lições as pedras muito pequenas"): o quadro ocupava metade da mesa. Agora ele tem só a altura do texto, a marca do
+   patrocinador sai, e na lição a faixa do lance também (a soma das Pontas fica no canto da mesa) */
+html.treino #scrGame .mesa-patro{display:none}
+.coach{align-content:start}
+html.licao #scrGame .tablefoot{height:0;min-height:0;overflow:visible;padding:0}
+html.licao #scrGame .tablefoot>:not(#ends){display:none}
+html.licao #scrGame .tablefoot #ends:not([hidden]){position:absolute;right:2px;bottom:6px;z-index:3}
+html.partida-guiada .coach{min-height:7.1em}html.partida-guiada #scrGame .tablefoot{display:none}
+.coach-top #ends{margin-left:auto}.coach-top #ends:not([hidden])+.coach-sair{margin-left:4px}
+.coach.cobre{position:fixed;z-index:27;margin:0;display:flex;flex-direction:column;gap:8px;overflow:auto;padding:14px 16px;background:color-mix(in srgb,var(--glow) 14%,var(--bg-2));animation:coachCobre .22s ease-out}
+.coach.cobre .coach-tx{font-size:17px;line-height:1.42}.coach.cobre .coach-acoes{margin-top:auto}.coach-vao{flex:none;margin:6px 12px 2px}
+html.coach-aberto #scrGame .me,html.coach-aberto #scrGame .tablefoot #ends{visibility:hidden}
+@keyframes coachCobre{from{opacity:.2}}
+@media (max-height:740px){.coach{padding:9px 12px;gap:4px;margin-top:4px}.coach-k{font-size:12px}.coach-tx{font-size:15px;line-height:1.32}.coach-acoes .primary,.coach-acoes .secondary{min-height:40px;padding-top:8px;padding-bottom:8px}}
 .coach-acoes[hidden]{display:none}
 .coach-acoes button{flex:1 1 0;min-width:0;width:auto;margin:0;padding:11px 12px;min-height:48px;font-size:16px}
 /* 03/11 (pedido do dono): nas janelas do treino, das boas-vindas e do som, todos os botões do mesmo tamanho */
@@ -6875,7 +6930,7 @@ function arrumarPonta(T, B, memo, serve) {
 }
 // 21/12: arruma a mão na mesa em pé e devolve { k, B, l }: o afastamento, as bordas e o lugar de cada pedra. L e A: largura e
 // altura da mesa em unidades; memo: como a mesa estava; K: o afastamento de agora; zonas(B): as pontas para soltar cabem?
-const MESA_OP = { desliza: true, guarda: true, busca: 120, buscaAnda: true, ms: 40, maxDx: 2, maxDy: 2, vazio: true, vazioMin: 1, espelha: true, beira: true, rente: true, segue: 1, oposto: 1, reto: .04, semMexer: .08, entra: 45, pontas: 4, torta: 5, centra: 3, equil: .12, mesmo: 1.2 };
+const MESA_OP = { desliza: true, guarda: true, busca: 120, buscaAnda: true, ms: 40, maxDx: 2, maxDy: 0, vazio: true, vazioMin: 1, espelha: true, beira: true, rente: true, segue: 1, oposto: 1, reto: .04, semMexer: .08, entra: 45, pontas: 4, torta: 5, centra: 0, equil: .12, mesmo: 1.2 };
 function arrumarMesa(T, L, A, memo, K, zonas) { const r = arrumarMesaBase(T, L, A, memo, K, zonas); return r && !zonas ? centrarMesa(T, r, memo) : r; }
 // 30/12 (dono, com print de quem assistia: "Ruim"): as pedras todas na metade de baixo, por cima do nome do patrocinador, com metade da
 // mesa vazia em cima. Quanto sobra em cima menos quanto sobra embaixo:
@@ -6884,6 +6939,8 @@ function sobraMesa(T, B, l) {
   for (const a of ['R', 'L', 'U', 'D']) for (const m of l.slots[a]) { y0 = Math.min(y0, m.r[2]); y1 = Math.max(y1, m.r[3]); n++; }
   return { n, meio: (y0 + y1) / 2, dif: (y0 + B.yt) - (B.yb - y1) };
 }
+// 31/12 (dono: "Bucho ta descendo"): desligado (centra e maxDy em 0). A saída fica no meio da mesa a mão inteira; quem evita a mesa torta é a
+// conta que manda uma ponta para cima e a outra para baixo (300 mãos em 3 tamanhos: a saída não sai do lugar e as pedras ficam do mesmo tamanho)
 // na chegada de uma pedra, se a mesa ficou torta, ela desliza para o meio, sem nenhuma pedra trocar de lugar com as outras
 function centrarMesa(T, r, memo) {
   if (!MESA_OP.centra) return r;
@@ -7347,6 +7404,7 @@ const TURMA = 'a turma do bairro';
 // ---- Versões ----
 // A cada publicação: acrescente a nova versão no topo. O build usa este número e o celular de todo mundo se atualiza sozinho.
 const NOVIDADES = [
+  { v: '3.64.87', data: '31/12/2026', itens: ['Mesa: a pedra de saída fica no meio a mão inteira, sem descer nem subir.', 'Vitória e derrota de cara nova: o nome do jogo no alto, taça nova e textos maiores.', 'Lições e partida guiada com as pedras bem maiores.', 'Fim da mão no offline: botão Desistir ao lado do Voltar ao início.', 'Notificações: ao apagar, elas somem devagar.', 'Teatro Amazonas: 130 anos em 31/12. Nesse dia, a mesa dele fica liberada para todo mundo.'] },
   { v: '3.64.86', data: '30/12/2026', itens: ['Jogar em dupla: está sem parceiro agora? Na mesma tela, chame quem também quer um parceiro, ou entre na lista e apareça por 10 minutos.'] },
   { v: '3.64.85', data: '30/12/2026', itens: ['Quarta dos Amigos: os riscos de giz do placar ficam parados, sempre no mesmo lugar, para quem joga e para quem assiste.'] },
   { v: '3.64.84', data: '30/12/2026', itens: ['Quarta dos Amigos: a arte da Calçada no mesmo tamanho dos outros eventos.', 'Ranking com os fogos do Ano Novo.'] },
@@ -10286,7 +10344,8 @@ function mudarLaterais(on) {
   document.body.insertAdjacentHTML('beforeend', `<div class="festa" id="festa" hidden role="dialog" aria-modal="true" aria-labelledby="festaT">
     <canvas id="confete" aria-hidden="true"></canvas>
     <div class="festa-card" id="festaCard">
-      <div class="festa-trofeu" aria-hidden="true">🏆</div>
+      <div class="festa-logo" aria-hidden="true"><p class="brand">Dominó <em>Manauara</em></p></div>
+      <div class="festa-trofeu" aria-hidden="true"><img src="arte/taca-vitoria.webp" width="512" height="620" alt="" decoding="async"></div>
       <div class="festa-derrota" aria-hidden="true"><img src="arte/derrota-pedras.webp" width="720" height="347" alt="" decoding="async"></div>
       <p class="festa-k" id="festaK"></p>
       <h2 class="festa-t" id="festaT"></h2>
@@ -10358,6 +10417,16 @@ const sorteia = l => l[Math.floor(Math.random() * l.length)];
 // (na mesa online quem está do outro lado é gente: aí o balão fica neutro)
 function falaPasse(p) { return mode !== 'on' && p !== seatMe && Math.random() < 0.35 ? 'Leseira, passo' : 'Passo'; }
 function falaBati(p) { return mode === 'on' || p === seatMe ? 'Bati!' : sorteia(['Bati!', 'Chibata, bati!', 'Bati, caboco!']); }
+// 31/12 (dono: "o fundo da tela no padrão do jogo", "na parte superior colocar o nome/logo do jogo"): a tela usa as cores da mesa de agora
+// (tema claro, escuro ou a noite do evento), sem a mesa aparecendo por trás, e o nome do jogo com a carroça no alto, como no Início
+function festaPadrao(el) {
+  try {
+    const g = getComputedStyle($('#scrGame')), b = getComputedStyle(document.body);
+    for (const v of ['--bg', '--bg-2', '--fg', '--muted', '--line', '--nos', '--eles', '--nos-t', '--eles-t', '--nos-ink', '--alert', '--ok']) { const x = g.getPropertyValue(v).trim(); if (x) el.style.setProperty(v, x); }
+    const cor = b.backgroundColor, tem = cor && cor !== 'transparent' && !/, 0\)$/.test(cor);
+    el.style.color = g.color; el.style.backgroundColor = tem ? cor : g.getPropertyValue('--bg'); el.style.backgroundImage = b.backgroundImage;
+  } catch (e) {}
+}
 function festa(r, depois) {
   const eu = seatMe == null ? 0 : seatMe, nos = TEAM(eu) === r.matchWinner, w = r.matchWinner;
   const jogo = r.gameWinner != null;
@@ -10366,11 +10435,10 @@ function festa(r, depois) {
   const L = TEAM(eu), R = 1 - L;
   $('#festaK').textContent = jogo ? `Fim do jogo · série ${r.series[L]} × ${r.series[R]}` : `Fim da partida ${r.partida}`;
   $('#festaT').textContent = jogo ? (nos ? 'Vocês ganharam o jogo!' : 'Não foi dessa vez') : (nos ? 'Vocês venceram a partida!' : 'Eles levaram essa');
-  $('#festaN').textContent = nos ? nomes + ' · ' + sorteia(['Chibata!', 'Chibata, é nós!', 'Vô mermo!'])
-    : `${nomes} ${jogo ? 'ganharam o jogo' : 'venceram a partida'}\u00a0· ` + sorteia(['vamos virar na próxima.', 'leseira… vamos virar na próxima.', 'fica pra próxima.']);
+  $('#festaN').textContent = nomes;   // 31/12 (dono): só os nomes, na vitória e na derrota
   $('#festaP').innerHTML = `<span class="nos">Nós <b>${r.score[L]}</b></span> <i>×</i> <span class="eles"><b>${r.score[R]}</b> Eles</span>`;
   const el = $('#festa'); el.classList.remove('sumindo'); el.classList.toggle('deles', !nos); el.classList.toggle('jogo', jogo);
-  el.hidden = false;
+  festaPadrao(el); el.hidden = false;
   const corDupla = nos ? ['#f0b45e', '#e5a650', '#ffd27a'] : ['#8fc7cf', '#5fa3ad', '#bfe3e8'];
   if (nos && jogo) confete(corDupla.concat(['#f6eedf', '#e58a6c', '#86c98f']), 7000);   // quem perdeu não vê festa nem confete; 16/12 (dono): confete só na partida ganha, não a cada mão
   if (navigator.vibrate) try { navigator.vibrate(nos ? [90, 60, 90, 60, 160] : 60); } catch (e) {}
@@ -11616,9 +11684,12 @@ festa = function (r, depois) {
 function festaCabe() {
   const el = $('#festa'), c = $('#festaCard'); if (!el || el.hidden || !c || !($('#festaRev') || $('#festaSair'))) return;
   c.querySelectorAll('.nao-cabe').forEach(x => x.classList.remove('nao-cabe')); el.classList.remove('baixa');
-  const cs = getComputedStyle(el), lim = el.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom), passa = () => c.offsetHeight > lim;
+  const cs = getComputedStyle(el), lim = el.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom), passa = () => c.offsetHeight > lim + 1, im = !el.classList.contains('deles') && c.querySelector('.festa-trofeu img');
+  if (im) im.style.height = '';
   const tira = q => { if (passa()) c.querySelectorAll(q).forEach(x => x.classList.add('nao-cabe')); };
   tira('.festa-sena'); tira('.cq-falta'); if (passa()) el.classList.add('baixa'); tira('.festa-cq:not(.festa-nc):not(.festa-ev)'); tira('.rd-fim'); tira('.xp-seq');   // 29/12: a conquista nova sai antes: ela aparece de novo ao chegar no Início
+  if (im && passa()) im.style.height = '72px';
+  else if (im) { c.style.flex = '0 0 auto'; const sobra = lim - c.offsetHeight; c.style.flex = ''; if (sobra > 24) im.style.height = Math.round(Math.min(212, im.offsetHeight + sobra * .6)) + 'px'; }   // 31/12: a taça usa a folga que ficou
 }
 addEventListener('resize', () => { try { festaCabe(); } catch (e) {} });
 // Na tela de pontos do fim da partida, o botão de continuar e o tempo dele ficam presos embaixo, sem precisar rolar
@@ -12877,8 +12948,7 @@ function abrirPasse(origem, qual) {
     <p class="note">Pago uma vez só, no Pix ou no cartão. Não renova sozinho.</p>
     <div class="ps-cmp"><b>Vai jogar o mês todo?</b> Sendo sócio, sai por <b>${brl(m.valor)} por mês</b>${m.promo ? ` nos ${m.vezes} primeiros meses` : ''}. Dois passes quinzenais dariam ${brl(Math.round(precoDe('apq').valor * 200) / 100)}.</div>
     <div class="pr-acoes"><button type="button" class="primary" id="psPagar" style="width:100%"></button>
-    <button type="button" class="secondary" id="psSocio" style="width:100%;margin-top:10px">Prefiro ser sócio por ${brl(m.valor)} por mês</button>
-    <button type="button" class="linkbtn" id="psFechar" style="width:100%;margin-top:6px">Agora não</button></div>`);
+    <button type="button" class="secondary" id="psSocio" style="width:100%;margin-top:10px">Prefiro ser sócio por ${brl(m.valor)} por mês</button></div>`);
   const marca = () => {
     $$('.ps-op').forEach(b => { const on = b.dataset.p === sel; b.classList.toggle('on', on); b.setAttribute('aria-checked', on ? 'true' : 'false'); });
     $('#psPagar').textContent = `Pagar ${brl(precoDe(sel).valor)} e jogar agora`;
@@ -12887,7 +12957,6 @@ function abrirPasse(origem, qual) {
   marca();
   $('#psPagar').addEventListener('click', e => { track('passe-pagar-' + sel + '-' + (origem || 'direto')); store.set('dmz-socio-origem', 'passe-' + sel + '-' + (origem || 'direto')); pagarProduto(sel, e.currentTarget); });
   $('#psSocio').addEventListener('click', () => { track('passe-prefere-socio'); closeSheet(); abrirApoio(screen === 'game' || screen === 'sala' ? 'home' : (screen || 'home'), 'plano'); });
-  $('#psFechar').addEventListener('click', closeSheet);
 }
 $('#apPrecos').addEventListener('click', e => { const b = e.target.closest('[data-p]'); if (!b) return; if (b.dataset.p === 'ap1') escolherMensal(); else escolherPlano(b.dataset.p, b); });
 // 28/10 (pedido do dono): o mensal — todo mês no cartão (renova sozinho, cancela quando quiser) ou só 1 mês (Pix ou cartão)
@@ -12895,11 +12964,9 @@ function escolherMensal() {
   const cf = cartaoFalhou(), jaRenova = !!cf || temPlano() && renovaSozinho(), a = precoDe('apm'), u = precoDe('ap1');
   openSheet('mensal', `<p class="eyebrow">Sócio da Calçada · mensal</p><h2 id="sheetTitle">Como você quer o mês?</h2>
     ${cf ? '<p class="note">A renovação no cartão antigo continua ligada, mas a cobrança não passou. Pague 1 mês no Pix ou em outro cartão para continuar.</p>' : jaRenova ? '<p class="note">Você já renova sozinho no cartão. Se quiser, pague mais 1 mês avulso: o tempo soma.</p>' : `<button type="button" class="mn-op primary" id="mnTodo"><b>Todo mês no cartão</b><span>${a.promo ? condicaoDe('apm') + '.' : brl(a.valor) + ' por mês.'} Renova sozinho; cancela quando quiser aqui no app.</span></button>`}
-    <button type="button" class="mn-op ${u.pessoal || cf ? 'primary' : 'secondary'}" id="mnUm"><b>Só 1 mês, no Pix</b><span>${brl(u.valor)}, sem renovar. Também dá para pagar no cartão.${u.pessoal ? ` Seu preço da promoção: ${u.pessoal.usados + 1}º de ${u.pessoal.de} meses.` : ''}</span></button>
-    <button type="button" class="linkbtn" id="mnFechar" style="width:100%;margin-top:6px">Agora não</button>`);
+    <button type="button" class="mn-op ${u.pessoal || cf ? 'primary' : 'secondary'}" id="mnUm"><b>Só 1 mês, no Pix</b><span>${brl(u.valor)}, sem renovar. Também dá para pagar no cartão.${u.pessoal ? ` Seu preço da promoção: ${u.pessoal.usados + 1}º de ${u.pessoal.de} meses.` : ''}</span></button>`);
   if ($('#mnTodo')) $('#mnTodo').addEventListener('click', e => pagarProduto('apm', e.currentTarget));
   $('#mnUm').addEventListener('click', e => pagarProduto('ap1', e.currentTarget));
-  $('#mnFechar').addEventListener('click', closeSheet);
 }
 // 28/10: trimestral e anual renovam sozinhos no cartão: antes de abrir o pagamento, as condições bem claras.
 // 04/11 (pedido do dono): e, com menos destaque, a opção de pagar o período uma vez só, no Pix ou no cartão (muita gente
@@ -12911,11 +12978,9 @@ function escolherPlano(k) {
   openSheet('plano-' + k, `<p class="eyebrow">Sócio da Calçada · ${nome}</p><h2 id="sheetTitle">${brl(x.valor)} ${tri ? 'por 3 meses' : 'por 1 ano'}</h2>
     ${cf ? '<p class="note">A renovação no cartão antigo continua ligada, mas a cobrança não passou. Pague uma vez só, no Pix ou em outro cartão, para continuar.</p>' : jaRenova ? '<p class="note">Você já renova sozinho no cartão. Este plano é outra assinatura: o tempo soma ao que você já tem.</p>' : ''}
     <button type="button" class="mn-op primary" id="plAssinar"${cf ? ' hidden' : ''}><b>${tri ? 'A cada 3 meses no cartão' : 'Todo ano no cartão'}</b><span>${x.promo ? `Preço de lançamento: ${condicaoDe(k)}.` : `${brl(x.valor)} ${cada}.`} Renova sozinho; cancela quando quiser aqui no app, e o tempo pago vale até o fim.</span></button>
-    <button type="button" class="mn-op ${cf ? 'primary' : 'secondary'}" id="plUma"><b>${tri ? 'Só 3 meses, no Pix' : 'Só 1 ano, no Pix'}</b><span>${brl(u.valor)}, sem renovar. Também dá para pagar no cartão.</span></button>
-    <button type="button" class="linkbtn" id="plFecharP" style="width:100%;margin-top:6px">Agora não</button>`);
+    <button type="button" class="mn-op ${cf ? 'primary' : 'secondary'}" id="plUma"><b>${tri ? 'Só 3 meses, no Pix' : 'Só 1 ano, no Pix'}</b><span>${brl(u.valor)}, sem renovar. Também dá para pagar no cartão.</span></button>`);
   $('#plAssinar').addEventListener('click', e => pagarProduto(k, e.currentTarget));
   $('#plUma').addEventListener('click', e => pagarProduto(k + 'u', e.currentTarget));
-  $('#plFecharP').addEventListener('click', closeSheet);
 }
 // 28/10: cancelar a renovação (o tempo já pago vale até o fim)
 function cancelarRenovacao() {
@@ -14622,8 +14687,9 @@ function mesasDoDia(agora) {
 }
 // 18/11 (Natal): a mesa da época, nos dias dela, é de graça para todo mundo
 const mesasDaEpoca = () => MESAS.filter(m => m.epoca && naEpoca(m)).map(m => m.id);
-const mesaGratis = id => MESAS_GRATIS.includes(id) || mesasDoDia().includes(id) || mesasDaEpoca().includes(id);
-const mesasLivresHoje = () => MESAS_GRATIS.concat(mesasDoDia(), mesasDaEpoca()).map(id => (MESAS.find(x => x.id === id) || {}).nome).filter(Boolean);   // 23/12
+const mesasDeHoje = () => diaManaus() === '2026-12-31' ? ['teatro'] : [];   // 31/12 (dono): 130 anos do Teatro Amazonas, a mesa dele aberta para todos no dia
+const mesaGratis = id => MESAS_GRATIS.includes(id) || mesasDoDia().includes(id) || mesasDaEpoca().includes(id) || mesasDeHoje().includes(id);
+const mesasLivresHoje = () => MESAS_GRATIS.concat(mesasDoDia(), mesasDaEpoca(), mesasDeHoje()).map(id => (MESAS.find(x => x.id === id) || {}).nome).filter(Boolean);   // 23/12
 // 05/11 (dono): mesa de sócio, com convite amigável e as mesas que estão liberadas hoje
 function avisoMesaSocio(nome) {
   const hoje = mesasLivresHoje();
@@ -14753,6 +14819,7 @@ function subMesa(m) {
     if (mmdd >= '10-14' && mmdd < '10-24') return `3,6 km sobre o Rio Negro · ${anos + 1} anos em 24/10`;
     return `3,6 km sobre o Rio Negro · ${anos} anos`;
   }
+  if (m.id === 'teatro' && diaManaus().slice(5) === '12-31') return `Faz ${+diaManaus().slice(0, 4) - 1896} anos hoje · Patrimônio Mundial da UNESCO`;   // 31/12 (dono): inaugurado em 31/12/1896
   if (m.cor && mesaAlheia()) return 'Lisa, na cor de quem criou a mesa';
   if (SUB_MESA[m.id]) return SUB_MESA[m.id];
   if (m.epoca && !naEpoca(m)) return m.sub ? m.sub.split(' · ')[0] : 'Mesa da época';   // 29/12 (auditoria): fora da época, sem a data que já passou
@@ -15634,6 +15701,7 @@ function abrirHistoria(id) {
   $('#hmProx').addEventListener('click', () => abrirHistoria(lista[(i + 1) % n].id));
   if ($('#hmUsar')) $('#hmUsar').addEventListener('click', () => {
     if (!escolherMesa(m.id, true)) return;
+    if (screen !== 'game' && screen !== 'setup') mesaFixaUmaVez = true;   // 31/12: a próxima partida é nesta mesa
     try { renderMesas(); renderPickers(); } catch (e) {}
     abrirHistoria(m.id);
   });
@@ -19567,17 +19635,35 @@ function caixaRedesenhar(t) {
   ul.insertAdjacentHTML('afterend', caixaVazia); ul.remove();
   const b = $('#caixaLimpar'); if (b) b.hidden = true;
 }
+function caixaSumir(lis, t) {
+  const n = lis.length, vis = matchMedia('(prefers-reduced-motion:reduce)').matches ? 0 : 1;
+  if (!n || !vis) { caixaRedesenhar(t); return; }
+  lis.forEach(li => { li.style.height = li.offsetHeight + 'px'; li.classList.add('cx-some'); });
+  void lis[0].offsetWidth;
+  const passo = i => Math.min(i, 6) * 55;   // Limpar: uma depois da outra
+  lis.forEach((li, i) => setTimeout(() => li.classList.add('cx-foi'), n > 2 ? passo(i) : 0));
+  setTimeout(() => { if (sheetKind === 'caixa' && !document.querySelector('#sheet .caixa-lista li.cx-some:not(.cx-foi)')) { caixaRedesenhar(t); } }, 460 + (n > 2 ? passo(n - 1) : 0));
+}
 function caixaApagar(i, t) {
   const x = CX.itens[i]; if (!x) return;
   const fora = [...caixaFora(), caixaChave(x)].slice(-200);
   store.set(CXFORA, JSON.stringify(fora));
-  CX.itens.splice(i, 1); caixaSinal(); caixaRedesenhar(t);
+  CX.itens.splice(i, 1); caixaSinal();
+  // 31/12: a linha some devagar. As que ficam já ganham o número novo, para um segundo toque logo depois apagar a certa
+  const ul = document.querySelector('#sheet .caixa-lista'), bx = ul && ul.querySelector(`[data-x="${i}"]`), li = bx && bx.closest('li');
+  if (!li) caixaRedesenhar(t);
+  else {
+    bx.removeAttribute('data-x'); li.removeAttribute('data-i');
+    ul.querySelectorAll('[data-x]').forEach(b => { const n = +b.dataset.x; if (n > i) { b.dataset.x = n - 1; const l = b.closest('li'); if (l.dataset.i != null) l.dataset.i = n - 1; } });
+    const vivo = x => { while (x && x.classList.contains('cx-some')) x = x.nextElementSibling; return x; }, sep = li.previousElementSibling, dep = vivo(li.nextElementSibling);
+    caixaSumir(sep && sep.classList.contains('cx-sep') && (!dep || dep.classList.contains('cx-sep')) ? [sep, li] : [li], t);
+  }
   track('caixa-apagar');
 }
 function caixaLimpar(t) {
   const max = Math.max(Number(store.get(CXLIMPA) || 0), ...CX.itens.map(x => Number(x.em) || 0));
   store.set(CXLIMPA, String(max)); store.set(CXFORA, '[]');
-  CX.itens = []; caixaSinal(); caixaRedesenhar(t);
+  CX.itens = []; caixaSinal(); { const b = $('#caixaLimpar'); if (b) b.hidden = true; } caixaSumir([...document.querySelectorAll('#sheet .caixa-lista li:not(.cx-some)')], t);
   toast('Notificações apagadas. As novas continuam chegando aqui.'); track('caixa-limpar');
 }
 async function abrirCaixa() {
@@ -20807,13 +20893,11 @@ function convitePlano(motivo) {
     <div class="pr-acoes">${pode ? '<button type="button" class="primary" id="plVer" style="width:100%">Quero ser sócio</button>' : ''}
     ${pode && motivo !== 'papo' ? `<button type="button" class="secondary pl-passe" id="plPasse" style="width:100%;margin-top:10px"><b>Passe de 7 ou 15 dias: a partir de ${brl(precoDe('aps').valor)}</b><small>Sem limite, sem renovar</small></button>` : ''}
     ${podeRapida ? '<button type="button" class="secondary" id="plRapida" style="width:100%;margin-top:10px">Jogar na mesa rápida</button>' : podeOff ? '<button type="button" class="secondary" id="plOffline" style="width:100%;margin-top:10px">Jogar offline</button>' : ''}
-    ${pagamentosAtivos() ? '<button type="button" class="secondary" id="plTrazer" style="width:100%;margin-top:10px">Já sou sócio em outro aparelho</button>' : ''}
-    <button type="button" class="linkbtn" id="plFechar" style="width:100%;margin-top:6px">Agora não</button></div>`);   // 05/11: os botões ficam sempre à vista
+    ${pagamentosAtivos() ? '<button type="button" class="secondary" id="plTrazer" style="width:100%;margin-top:10px">Já sou sócio em outro aparelho</button>' : ''}</div>`);   // 05/11: os botões ficam sempre à vista
   track('plano-limite-' + motivo + (pessoa ? '-pessoa' : ''));
   if ($('#plVer')) $('#plVer').addEventListener('click', () => { track('plano-quero-' + motivo + (vit ? '-vitrine' : '')); closeSheet(); abrirApoio(screen === 'game' || screen === 'sala' ? 'home' : (screen || 'home'), 'plano'); });
   if ($('#plRapida')) $('#plRapida').addEventListener('click', () => { closeSheet(); const b = $('#goRapida'); if (b && !b.hidden) b.click(); else show('home'); });
   if ($('#plOffline')) $('#plOffline').addEventListener('click', () => { closeSheet(); if (screen !== 'home') show('home'); const b = $('#goOffline'); if (b) b.click(); });
-  $('#plFechar').addEventListener('click', closeSheet);
   if ($('#plPasse')) $('#plPasse').addEventListener('click', () => { closeSheet(); setTimeout(() => abrirPasse('limite-' + motivo), 250); });   // 12/11
   // 11/11 (sócio que pagou num aparelho e joga em outro, sem o plano): o código traz o plano para cá na hora
   if ($('#plTrazer')) $('#plTrazer').addEventListener('click', () => { track('plano-limite-trazer-' + motivo); closeSheet(); setTimeout(abrirTrazerPlano, 250); });
@@ -20963,9 +21047,7 @@ function irmaoOferecer(origem) {
     <p>Você é Sócio da Calçada até <b>${dataBR(IRMAO.ate)}</b>. Só que o plano ficou no outro lugar em que você jogou (o navegador ou outro celular), e aqui ele ainda não vale.</p>
     <p>Traga o plano para cá e jogue sem limite. Ele vale em um aparelho por vez.</p>
     <div class="pr-acoes"><button type="button" class="primary" id="irTrazer" style="width:100%">Trazer o meu plano para cá</button>
-    <p class="note" id="irDica" hidden></p>
-    <button type="button" class="linkbtn" id="irFechar" style="width:100%;margin-top:6px">Agora não</button></div>`);
-  $('#irFechar').addEventListener('click', () => { track('plano-irmao-agora-nao'); closeSheet(); });
+    <p class="note" id="irDica" hidden></p></div>`);
   $('#irTrazer').addEventListener('click', async e => {
     const b = e.currentTarget; b.disabled = true;
     try {
@@ -21919,11 +22001,9 @@ function avisoPromoSocio(forcar, motivo) {
     <p class="note pr-nota">Sem fidelidade: você para a renovação quando quiser.</p>
     <div class="pr-acoes"><button type="button" class="primary" id="prQuero" style="width:100%">Quero ser sócio</button>
     ${motivo ? `<button type="button" class="secondary pl-passe" id="prPasse" style="width:100%;margin-top:8px"><b>Passe de 7 ou 15 dias: a partir de ${brl(precoDe('aps').valor)}</b><small>Sem limite, sem renovar</small></button>` : ''}
-    ${motivo ? '<button type="button" class="secondary" id="prTrazer" style="width:100%;margin-top:8px">Já sou sócio em outro aparelho</button>' : ''}
-    <button type="button" class="linkbtn" id="prFechar" style="width:100%;margin-top:8px">Agora não</button></div>`);   // 12/11: "Agora não" sempre o menor, no fim
+    ${motivo ? '<button type="button" class="secondary" id="prTrazer" style="width:100%;margin-top:8px">Já sou sócio em outro aparelho</button>' : ''}</div>`);   // 31/12 (dono): nas telas de plano, só o X fecha
   track('promo-socio-aviso');
-  promoAte = 0; const bt = $('#prFechar');   // 29/12 (auditoria; dono): sem espera de 10 s
-  bt.addEventListener('click', () => { track('promo-socio-fechou'); closeSheet(); });
+  promoAte = 0;   // 29/12 (auditoria; dono): sem espera de 10 s
   $('#prQuero').addEventListener('click', () => { track('promo-socio-quero'); promoAte = 0; closeSheet(); abrirApoio('home', 'plano'); });
   // 11/11: sócio que pagou em outro aparelho (e bateu o limite neste) traz o plano com o código, sem esperar os 10 s
   if ($('#prPasse')) $('#prPasse').addEventListener('click', () => { promoAte = 0; closeSheet(); setTimeout(() => abrirPasse('promo-' + motivo), 250); });   // 12/11
@@ -23676,6 +23756,7 @@ function trocarFilhos(cont, pecas, svg) {
 }
 // a chave de cada peça da mão é o próprio desenho (pedras de costas iguais: 1ª, 2ª, …)
 function pecasPorDesenho(hs) { const c = {}; return hs.map(h => { c[h] = (c[h] || 0) + 1; return [h + '#' + c[h], h]; }); }
+const LICAO_JA = () => { try { return TREINO.on && TREINO.tipo === 'licao'; } catch (e) { return false; } };
 function renderBoard() {
   try { linhaFalas(); } catch (e) {}   // 26/12
   const wrap = $('#boardWrap'), svg = $('#board');
@@ -23708,7 +23789,7 @@ function renderBoard() {
     const hUtil = H;   // 24/11 (o dono): a mesa toda, até a faixa do Ampliar; as pedras podem passar por cima do "Mesa oferecida por"
     // 24/11: na mesa um pouco deitada, a altura pede menos unidades (simulação de 500 mãos: pedras do tamanho da arrumação
     // antiga ou maiores, espalhadas até a borda; se não couber, a mesa se afasta como sempre)
-    const u = Math.max(18, Math.min(34, W / MESA_UNID, hUtil / (aMesa < 1.05 ? ($('#linhaFalas') && !$('#linhaFalas').hidden ? 13.5 : 15) : aMesa < 1.2 ? 13 : 12)));
+    const u = LICAO_JA() ? Math.max(18, Math.min(36, W / 8, hUtil / 7.6)) : Math.max(18, Math.min(34, W / MESA_UNID, hUtil / (aMesa < 1.05 ? ($('#linhaFalas') && !$('#linhaFalas').hidden ? 13.5 : 15) : aMesa < 1.2 ? 13 : 12)));
     const nT = G.chain.length + ((G.bucho && G.bucho.U) || []).length + ((G.bucho && G.bucho.D) || []).length;
     // 01/12 (o dono: "as pedras continuam ficando menores"): a escala e a memória da mesa valem para esta mão, nesta mesa e neste
     // tamanho de tela. Antes a escala só voltava ao normal quando a tela via a mesa vazia: quem entrava para assistir no meio da
@@ -23774,7 +23855,8 @@ function renderBoard() {
   // 16/12 (auditoria, no navegador do computador): no começo da mão a câmera chega bem perto e, na mesa larga do computador,
   // a 1ª pedra ficava com 310 px de altura (no celular, 55). Agora cada casa da pedra tem no máximo 1/9 da altura da mesa.
   // No celular nada muda (lá a casa já é bem menor que isso); a mesa grande do computador (pedido do dono, 11/11) continua.
-  if (vb.h < 9 && !vbFixo) { const k = 9 / vb.h, cx = vb.x + vb.w / 2, cy = vb.y + vb.h / 2; vb = Object.assign({}, vb, { x: cx - vb.w * k / 2, y: cy - vb.h * k / 2, w: vb.w * k, h: vb.h * k }); }
+  const casas = LICAO_JA() ? 7.6 : 9;   // 31/12: na lição são poucas pedras: maiores
+  if (vb.h < casas && !vbFixo) { const k = casas / vb.h, cx = vb.x + vb.w / 2, cy = vb.y + vb.h / 2; vb = Object.assign({}, vb, { x: cx - vb.w * k / 2, y: cy - vb.h * k / 2, w: vb.w * k, h: vb.h * k }); }
   porVistaMesa(svg, vb);
   const pecas = [];   // 03/12: [chave, desenho] de cada peça da mesa (veja trocarFilhos)
   if (!G.chain.length && !showZones && !dealing) {
@@ -24320,7 +24402,7 @@ function showResult() {
     <h2 id="sheetTitle">${esc(title)}</h2><p>${esc(detail)}</p>
     ${pontosMao}${rows ? `<div class="reveal">${rows}</div>` : ''}</div><div class="res-side">
     <div class="tally"><div class="L"><span>${esc(teamName(L))}</span><b>${r.score[L]}</b></div><div class="R"><span>${esc(teamName(R))}</span><b>${r.score[R]}</b></div></div>
-    ${win}${sh ? `<a class="share-wa" href="${sh}" target="_blank" rel="noopener">Mandar o resultado</a>` : ''}<button type="button" class="primary" id="nextBtn">${btn}</button><button type="button" class="secondary" id="resHome" style="width:100%;margin-top:10px">Voltar ao início</button>
+    ${win}${sh ? `<a class="share-wa" href="${sh}" target="_blank" rel="noopener">Mandar o resultado</a>` : ''}<button type="button" class="primary" id="nextBtn">${btn}</button>${mode !== 'on' && r.gameWinner == null ? `<div class="res-dois"><button type="button" class="secondary" id="resHome">Voltar ao início</button><button type="button" class="secondary" id="resDesiste">Desistir</button></div>` : '<button type="button" class="secondary" id="resHome" style="width:100%;margin-top:10px">Voltar ao início</button>'}
     ${r.matchWinner != null ? sponsorResult() : ''}${r.gameWinner != null ? apoioInvite() : ''}</div></div>`);
   const ra = $('#resApoio'); if (ra) ra.addEventListener('click', () => openApoioSheet(true));
   readySlides();
@@ -24329,6 +24411,11 @@ function showResult() {
     closeSheet(); leaveGame(); show('home');
     toast('Jogo guardado. Para voltar, toque em "Continuar de onde parou".');
   });
+  // 31/12 (dono: "Aqui tem que ter um botão desistir"): encerra o jogo de vez, como no Menu, com dois toques. O Voltar ao início guarda
+  { const q = $('#resDesiste'); let armado = 0; if (q) q.addEventListener('click', () => {
+    if (!armado) { armado = 1; q.textContent = 'Toque de novo'; q.classList.add('arm'); setTimeout(() => { if (q.isConnected) { armado = 0; q.textContent = 'Desistir'; q.classList.remove('arm'); } }, 3500); return; }
+    track('desistir-fim-da-mao'); closeSheet(); leaveGame(); store.del(GKEY); show('home'); toast('Jogo encerrado. Quando quiser, é só começar outro.');
+  }); }
   $('#nextBtn').addEventListener('click', () => {
     closeSheet(); nextHand(G); saveGame(); runDeal(() => { announce(); proceed(); });
   });
@@ -24418,7 +24505,7 @@ try { if ('ResizeObserver' in window && $('#boardWrap')) new ResizeObserver(en =
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && screen === 'game' && G) requestAnimationFrame(() => { try { renderBoard(); } catch (e) {} }); });
 
 // ---- Começo ----
-const APP_BUILD = '3.64.86-5b7b5e39';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
+const APP_BUILD = '3.64.87-850a294c';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') saveGame(); });
 window.addEventListener('pagehide', saveGame);
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
@@ -24732,7 +24819,7 @@ const LICOES = [
     monta: () => ({ chain: ch([[4, 1], [1, 5]]), hands: [[[5, 4], [0, 4], [2, 4], [3, 4], [4, 6], [4, 4]], [[0, 0], [2, 3], [1, 6], [0, 3], [5, 5]], [[3, 3], [1, 2], [0, 6], [3, 5], [2, 2]], [[1, 1], [0, 2], [1, 3], [2, 5], [6, 6]]] }),
     passos: [{
       pede: 'As pontas são 4 e 5, e todas as pedras com 4 estão na mesa ou na sua mão. Jogue o 5|4 do lado do 5: as duas pontas viram 4, e ninguém mais tem 4. Veja o que acontece.',
-      alvo: [[5, 4]], fim: G => (G.events || []).some(e => e.type === 'galo'),
+      alvo: [[5, 4]], lado: 5, fim: G => (G.events || []).some(e => e.type === 'galo'),
       depois: () => 'Galo! Os três passaram e a vez voltou para você: +50 para a sua dupla. Passe normal vale 20 para a dupla de quem jogou por último (o passe do parceiro de quem jogou não vale nada). No galo, os 50 entram no lugar dos passes.'
     }] },
   { id: 'batida', titulo: 'Batida e garagem',
@@ -24760,35 +24847,33 @@ const nomesTreino = () => { const b = (typeof BOT_NAMES !== 'undefined' && BOT_N
 })();
 function coach(k, tx, botoes) {
   const c = $('#coach'); if (!c) return;
+  if (!c.hidden && c.offsetHeight && !c.classList.contains('cobre')) COACH.h = c.offsetHeight;   // 31/12: a altura do pedido, guardada para o lugar dele na mesa
   c.hidden = false; $('#coachK').textContent = k || ''; $('#coachTx').textContent = tx || '';
   const a = $('#coachAcoes'); a.innerHTML = (botoes || []).map((b, i) => `<button type="button" class="${b.sec ? 'secondary' : 'primary'}" data-i="${i}">${esc(b.t)}</button>`).join('');
   a.hidden = !(botoes && botoes.length);
   a.querySelectorAll('button').forEach(el => el.addEventListener('click', () => { const b = botoes[Number(el.dataset.i)]; if (b && b.f) b.f(); }));
-  // 15/12: na partida treino o quadro só cresce (encolher e crescer a cada lance mexia o tamanho da mesa no meio do voo das pedras)
-  try { if (TREINO.on && TREINO.tipo === 'partida') c.style.minHeight = Math.max(parseFloat(c.style.minHeight) || 0, c.offsetHeight) + 'px'; } catch (e) {}
+  try { coachCobre(c, !!(botoes && botoes.length)); } catch (e) {}
 }
-function coachEsconde() { const c = $('#coach'); if (c) { c.hidden = true; c.style.minHeight = ''; } }
-// 15/12 (dono, com foto da lição 1: "a pedra não tá encaixando suavemente"): o quadro da lição crescia logo depois da jogada (o
-// "Encaixou!" é maior que o pedido) e a mesa encolhia no meio do voo: a pedra pousava num lugar e aparecia em outro, menor.
-// Agora o quadro já começa cada passo com a altura do maior texto dele (medida numa cópia escondida), e a mesa fica parada.
-function coachReserva(P, tent) {
-  const c = $('#coach'); if (!c || c.hidden || !c.parentNode) return;
-  c.style.minHeight = '';
-  let max = c.offsetHeight;
-  if (!max) { if ((tent || 0) < 20) setTimeout(() => { if (TREINO.on && TREINO.tipo === 'licao' && !TREINO.fim) coachReserva(P, (tent || 0) + 1); }, 60); return; }   // a tela ainda está aparecendo
-  try {
-    const dep = P && P.depois ? String(P.depois(G) || '') : '';
-    if (dep) {
-      const k = c.cloneNode(true); k.removeAttribute('id'); k.querySelectorAll('[id]').forEach(x => { x.dataset.id = x.id; x.removeAttribute('id'); });
-      k.style.cssText += `;position:absolute;visibility:hidden;pointer-events:none;left:-9999px;top:0;width:${c.offsetWidth}px;min-height:0`;
-      const tx = k.querySelector('[data-id="coachTx"]'), ac = k.querySelector('[data-id="coachAcoes"]');
-      if (tx) tx.textContent = dep;
-      if (ac) { ac.hidden = false; ac.innerHTML = '<button type="button" class="primary">Próxima lição</button><button type="button" class="secondary">Ver as lições</button>'; }
-      c.parentNode.appendChild(k); max = Math.max(max, k.offsetHeight); k.remove();
-    }
-  } catch (e) {}
-  c.style.minHeight = max + 'px';
+// 31/12 (dono: "Nas lições as pedras muito pequenas"): antes o quadro já nascia com a altura do maior texto da lição, para a mesa não encolher
+// no meio do voo da pedra (15/12), e sobrava pouca mesa. Agora ele tem a altura do pedido; na explicação do fim, com os botões, ele cresce por
+// cima da mão, que já não é usada, e a mesa continua do mesmo tamanho
+function coachCobre(c, abre) {
+  const de = document.documentElement, v = $('#coachVao'); abre = abre && TREINO.on && TREINO.tipo === 'licao';
+  if (!abre) { if (v) v.remove(); c.classList.remove('cobre'); de.classList.remove('coach-aberto'); c.style.cssText = ''; return; }
+  if (c.classList.contains('cobre')) { c.style.top = ''; } else {
+    const r = c.getBoundingClientRect(); if (!r.height) return;
+    c.insertAdjacentHTML('afterend', `<div id="coachVao" class="coach-vao" aria-hidden="true"></div>`); c.classList.add('cobre'); de.classList.add('coach-aberto');
+    COACH.r = { l: r.left, t: r.top, w: r.width }; $('#coachVao').style.height = COACH.h + 'px';
+  }
+  const me = $('#scrGame .me').getBoundingClientRect(), fim = Math.min(innerHeight - 10, me.bottom - 2), r = COACH.r;
+  Object.assign(c.style, { left: r.l + 'px', width: r.w + 'px', top: r.t + 'px', height: 'auto', maxHeight: 'none' });
+  const alt = Math.max(c.offsetHeight, fim - r.t), topo = Math.max(60, Math.min(r.t, fim - alt)); c.style.top = topo + 'px'; c.style.height = Math.min(alt, fim - topo) + 'px';
+  const q = c.getBoundingClientRect(); if (Math.abs(q.top - topo) > 1 || Math.abs(q.left - r.l) > 1) { c.style.top = 2 * topo - q.top + 'px'; c.style.left = 2 * r.l - q.left + 'px'; }   // se algum pai deslocar o fixo
 }
+const COACH = { r: null, h: 0 };
+// na partida guiada a faixa do lance sai (a mesa ganha essa altura) e a soma das Pontas vai para o alto do quadro da dica
+function pontasNoQuadro(sim) { const e = $('#ends'), s = $('#coachSair'), tf = $('#scrGame .tablefoot'); if (!e || !s || !tf) return; if (sim) s.insertAdjacentElement('beforebegin', e); else if (e.parentNode !== tf) { const l = $('#lupa'); if (l && l.parentNode === tf) l.insertAdjacentElement('afterend', e); else tf.appendChild(e); } }
+function coachEsconde() { const c = $('#coach'); if (c) { coachCobre(c, false); c.hidden = true; } pontasNoQuadro(false); }
 
 // ---------- entrar e sair do treino ----------
 function prepararTreino() {
@@ -24802,7 +24887,7 @@ function sairTreino(paraInicio) {
   if (!TREINO.on) return;
   TREINO.on = false; TREINO.tipo = null; TREINO.licao = null; TREINO.alvos = null;
   clearTimeout(timer); endDrag(); try { endDeal(); } catch (e) {}
-  coachEsconde(); document.documentElement.classList.remove('treino');
+  coachEsconde(); document.documentElement.classList.remove('treino', 'licao', 'partida-guiada');
   mode = null; G = null; seatMe = null; escolha = null;
   if (paraInicio) { closeSheet(); show('home'); }
 }
@@ -24814,7 +24899,7 @@ function comecarLicao(li) {
     openMode: null, passStreak: [], lastPlayer: 3, lastKey: null, lacks: [[], [], [], []], events: [], result: null, handNo: 1, partida: 1 });
   G = st;
   Object.assign(TREINO, { on: true, tipo: 'licao', licao: L, li, passo: 0, fim: false });
-  document.documentElement.classList.add('treino');
+  document.documentElement.classList.remove('partida-guiada'); document.documentElement.classList.add('treino', 'licao');
   track('licao-' + L.id);
   show('game'); render();
   licaoPede();
@@ -24823,7 +24908,6 @@ function licaoPede() {
   const L = TREINO.licao, P = L.passos[TREINO.passo];
   TREINO.alvos = P.alvo || null; TREINO.fim = false;
   coach(`Lição ${TREINO.li + 1} de ${LICOES.length} · ${L.titulo}`, P.pede);
-  coachReserva(P);   // 15/12
   render();
 }
 // depois de cada lance na lição: a turma passa (só na lição do galo); quando o passo termina, explica
@@ -24836,8 +24920,8 @@ function licaoSegue() {
     const ultimo = TREINO.passo >= L.passos.length - 1;
     if (!ultimo) { coach(`Lição ${TREINO.li + 1} de ${LICOES.length} · ${L.titulo}`, P.depois(G), [{ t: 'Continuar', f: () => { if (P.prox) P.prox(G); TREINO.passo++; licaoPede(); } }]); return; }
     marcarLicao(L.id);
-    const prox = LICOES[TREINO.li + 1];
-    coach(`Lição ${TREINO.li + 1} de ${LICOES.length} · ${L.titulo}`, P.depois(G), prox
+    const prox = LICOES[TREINO.li + 1], diz = (...x) => { if (G.phase !== 'handEnd') return coach(...x); setTimeout(() => { if (TREINO.on && TREINO.licao === L && TREINO.fim) coach(...x); }, 1700); };   // 31/12: depois do carimbo da batida
+    diz(`Lição ${TREINO.li + 1} de ${LICOES.length} · ${L.titulo}`, P.depois(G), prox
       ? [{ t: 'Próxima lição', f: () => comecarLicao(TREINO.li + 1) }, { t: 'Ver as lições', sec: true, f: () => { sairTreino(); show('home'); abrirAprender(); } }]
       : [{ t: 'Partida treino com dicas', f: () => comecarPartidaTreino() }, { t: 'Voltar ao início', sec: true, f: () => sairTreino(true) }]);
     return;
@@ -24857,7 +24941,7 @@ function comecarPartidaTreino() {
   prepararTreino();
   const st = newGame(nomesTreino()); startHand(st); G = st;
   Object.assign(TREINO, { on: true, tipo: 'partida', licao: null, alvos: null, fim: false });
-  document.documentElement.classList.add('treino');
+  coachEsconde(); document.documentElement.classList.remove('licao'); document.documentElement.classList.add('treino', 'partida-guiada'); pontasNoQuadro(true);
   track('treino-partida');
   coach('Partida treino', 'Uma mão contra a turma do bairro. Na sua vez, a dica mostra uma boa jogada e o porquê. Nada aqui conta no seu histórico.');
   prepDeal(); show('game');
@@ -24961,6 +25045,8 @@ humanPlay = function (mv) {
     if (TREINO.fim) { render(); return; }
     const t = G.hands[0][mv.i], alvo = TREINO.licao.passos[TREINO.passo].alvo;
     if (alvo && t && !alvo.some(a => tkey(a) === tkey(t))) { render(); shakeTile(mv.i, `Nesta lição, jogue o ${pedraTx(alvo[0])}.`); return; }
+    const lado = TREINO.licao.passos[TREINO.passo].lado, pt = lado != null && openEnds(G).find(e => e.side === mv.side);   // 31/12
+    if (pt && pt.v !== lado) { render(); toast(`Nesta lição, jogue do lado do ${lado}.`); return; }
   }
   return humanPlayTreino.apply(this, arguments);
 };
@@ -25936,12 +26022,10 @@ function hhConviteNaHome() {
     <div class="pl-ap"><ul class="pr-lista pl-lista">${itens.map(t => `<li>${typeof CHECK !== 'undefined' ? CHECK : '✓'}<span>${t}</span></li>`).join('')}</ul>${a}</div>
     <p class="note">E toda sexta, das 17h às 20h, tem Happy Hour de novo.</p>
     <div class="pr-acoes"><button type="button" class="primary" id="hhQuero" style="width:100%">Quero ser sócio</button>
-    <button type="button" class="secondary pl-passe" id="hhPasse" style="width:100%;margin-top:10px"><b>Passe de 7 ou 15 dias: a partir de ${brl(precoDe('aps').valor)}</b><small>Sem limite, sem renovar</small></button>
-    <button type="button" class="linkbtn" id="hhFechar" style="width:100%;margin-top:6px">Agora não</button></div>`);
+    <button type="button" class="secondary pl-passe" id="hhPasse" style="width:100%;margin-top:10px"><b>Passe de 7 ou 15 dias: a partir de ${brl(precoDe('aps').valor)}</b><small>Sem limite, sem renovar</small></button></div>`);
   track('hh-convite');
   $('#hhQuero').addEventListener('click', () => { track('hh-quero'); closeSheet(); abrirApoio('home', 'plano'); });
   $('#hhPasse').addEventListener('click', () => { track('hh-passe'); closeSheet(); setTimeout(() => abrirPasse('hh'), 250); });
-  $('#hhFechar').addEventListener('click', closeSheet);
   return true;
 }
 const renderHomeHH = renderHome;
@@ -27557,8 +27641,7 @@ function renovaFimFolha() {
     </div>
     <button type="button" class="primary" id="rnFimSim" style="width:100%;margin-top:14px"></button>
     <p class="note rn-nota"${cf ? ' style="margin-top:16px"' : ''}>${cf ? 'A renovação no cartão antigo continua ligada: se a próxima cobrança passar, o tempo soma.' : `No Pix ou no cartão, sem renovar sozinho.${so ? ' Seu número de sócio continua o mesmo.' : ''}`}</p>
-    ${cf ? '<button type="button" class="linkbtn" id="rnCartaoParar" style="width:100%;margin-top:4px">Desligar a renovação no cartão</button>' : ''}
-    <button type="button" class="linkbtn" id="rnFimNao" style="width:100%;margin-top:4px">Agora não</button>`);
+    ${cf ? '<button type="button" class="linkbtn" id="rnCartaoParar" style="width:100%;margin-top:4px">Desligar a renovação no cartão</button>' : ''}`);
   // 02/12 (dono: "deixe os botões dos planos do mesmo tamanho e que assuma a cor conforme o usuário clicar"): os três do
   // mesmo tamanho; o escolhido fica colorido (começa no 1 ano) e o botão de baixo renova com ele
   const valorDe = { ap12u: u12.valor, ap3u: u3.valor, ap1: u1.valor };
@@ -27571,7 +27654,6 @@ function renovaFimFolha() {
   marcar(sel);
   $$('.rn-op').forEach(bt => bt.addEventListener('click', e => { marcar(e.currentTarget.dataset.p); track((a.antes ? 'renova-antes' : 'renova-fim') + '-escolheu-' + sel); }));
   $('#rnFimSim').addEventListener('click', e => { track((a.antes ? 'renova-antes-' : 'renova-fim-') + sel); store.set('dmz-socio-origem', (a.antes ? 'renova-antes-' : 'renova-fim-') + sel); pagarProduto(sel, e.currentTarget); });
-  $('#rnFimNao').addEventListener('click', closeSheet);
   if ($('#rnCartaoParar')) $('#rnCartaoParar').addEventListener('click', () => { track('renova-cartao-parar'); cancelarRenovacao(); });
 }
 const renderHomeRenovaFim = renderHome;
@@ -27987,6 +28069,7 @@ const DICAS_DIA = [
   { id: 'estante', t: 'Sua estante de troféus', x: 'No Perfil fica a sua estante, com os troféus de partidas, vitórias, batidas e galos. Na mesa online, toque no avatar de alguém pra ver a dele.', ir: 'estante' },
   { id: 'turma', t: 'Monte a sua Turma', x: 'Junte os amigos numa Turma, com nome e código pra chamar a galera. No Desafio das Confrarias, cada vitória de vocês conta ponto pra Turma.', ir: 'turma', ate: '2026-12-20' },
   { id: 'horadesafio', t: 'Hora do Desafio', x: 'Todo dia, das 21h às 22h, cada vitória contra outra Turma vale 1 ponto a mais no Desafio das Confrarias.', ir: 'turma', ate: '2026-12-20' },
+  { id: 'teatro130', dia: '2026-12-31', t: 'O Teatro Amazonas faz 130 anos hoje', x: 'Ele foi inaugurado em 31 de dezembro de 1896. Para comemorar, hoje a mesa do Teatro está liberada para todo mundo.', img: 'arte/m-teatro-a3e1e680ae.webp', ir: 'teatro' },   // 31/12 (dono)
   { id: 'natal', t: 'Natal no Largo', x: 'Até o dia 25, a mesa de Natal, com o Teatro Amazonas iluminado, é de todo mundo: escolha ela em Perfil › Personalizar.', ate: '2026-12-25' },
   { id: 'segunda', t: 'Segunda é de Lei', x: 'Toda segunda, das 20h às 23h, cada vitória online entra no Placar da Segunda, ao vivo no Ranking.', ir: 'ranking' },
   { id: 'intervalo', t: 'Intervalo da Facul', x: 'Toda terça, das 20h às 23h, a mesa rápida vai até 100 pontos, do tamanho do intervalo. Cada vitória entra no Placar do Intervalo.', ir: 'calcada' },
@@ -28029,10 +28112,12 @@ const DICA_IR = {
   turma: ['Ver as Turmas', () => abrirTurma()], campeoes: ['Ver o Hall da Fama', () => abrirCampeoes()], som: ['Som e vibração', () => abrirSom()], jogada: ['Ligar agora', () => abrirJogada()],
   fale: ['Fale com a gente', () => abrirFale('home')], socio: ['Ver os passes', () => abrirApoio('home')],
   estiloMesa: ['Escolher a mesa', () => { irAba('profile'); setTimeout(() => abrirEstilo('profile', null, 'mesa'), 120); }], estiloPedra: ['Montar a pedra', () => { irAba('profile'); setTimeout(() => abrirEstilo('profile', null, 'pedras'), 120); }],
+  teatro: ['Ler a história', () => { track('historias-ler'); abrirHistoria('teatro'); }],
   estilo: ['Personalizar', () => { irAba('profile'); setTimeout(() => { const b = $('#goEstilo'); if (b) b.click(); }, 120); }]
 };
 function dicaServe(d) {
   if (d.ate && diaManaus() > d.ate) return false;
+  if (d.dia && diaManaus() !== d.dia) return false;   // 31/12: dica de um dia só (e, no dia, ela vem primeiro)
   const socio = typeof temPlano === 'function' && temPlano(), menor = typeof menorDeIdade === 'function' && menorDeIdade();
   if (d.para === 'adulto') return !menor;
   if (d.para === 'socio') return socio;
@@ -28051,19 +28136,19 @@ function dicaDoDia() {
   if (avisoPlanoDica(hoje)) { janelaAutoEm = Date.now(); return true; }   // 09/12: o sócio sem os avisos ligados vê, no lugar da dica, o aviso antes do plano acabar
   let vistas = []; try { vistas = JSON.parse(store.get(DICAS_VISTAS) || '[]'); if (!Array.isArray(vistas)) vistas = []; } catch (e) {}
   const boas = DICAS_DIA.filter(dicaServe); if (!boas.length) return false;
-  let d = boas.find(x => !vistas.includes(x.id));
+  let d = boas.find(x => x.dia && !vistas.includes(x.id)) || boas.find(x => !vistas.includes(x.id));
   if (!d) { vistas = []; d = boas[0]; }   // passou por todas: começa de novo
   vistas.push(d.id); store.set(DICAS_VISTAS, JSON.stringify(vistas)); store.set(DICA_DIA_KEY, hoje); janelaAutoEm = Date.now();
   try { track('dica-dia-' + d.id); } catch (e) {}
   const ir = d.ir && DICA_IR[d.ir], ir2 = ir && d.ir2 && DICA_IR[d.ir2];   // 10/12: a dica pode ter dois caminhos
-  openSheet('dica', `<p class="eyebrow">Dica do dia</p><h2 id="sheetTitle">${esc(d.t)}</h2>
+  openSheet('dica', `<p class="eyebrow">Dica do dia</p>${d.img ? `<img class="dica-img" src="${d.img}" alt="" width="640" height="400">` : ''}<h2 id="sheetTitle">${esc(d.t)}</h2>
     <p class="pr-lead">${esc(d.x)}</p>
     ${ir ? `<button type="button" class="primary" id="dicaIr" style="width:100%">${esc(ir[0])}</button>` : ''}
     ${ir2 ? `<button type="button" class="primary" id="dicaIr2" style="width:100%;margin-top:8px">${esc(ir2[0])}</button>` : ''}
-    <button type="button" class="${ir ? 'secondary' : 'primary'}" id="dicaFechar" style="width:100%;margin-top:${ir ? 8 : 6}px">${ir ? 'Agora não' : 'Valeu!'}</button>`);
+    ${ir ? '' : '<button type="button" class="primary" id="dicaFechar" style="width:100%;margin-top:6px">Valeu!</button>'}`);   // 31/12 (dono): com outro botão, só o X fecha
   if (ir) $('#dicaIr').addEventListener('click', () => { try { track('dica-dia-ir-' + d.id); } catch (e) {} closeSheet(); try { ir[1](); } catch (e) {} });
   if (ir2) $('#dicaIr2').addEventListener('click', () => { try { track('dica-dia-ir2-' + d.id); } catch (e) {} closeSheet(); try { ir2[1](); } catch (e) {} });
-  $('#dicaFechar').addEventListener('click', closeSheet);
+  if (!ir) $('#dicaFechar').addEventListener('click', closeSheet);
   return true;
 }
 
@@ -29285,10 +29370,9 @@ async function natalFimVer(pelo) {
       <h2 id="sheetTitle">Seus 7 dias de presente acabaram</h2>
       <p class="nx-tx">${n > 0 ? `Você jogou <b>${n} ${n === 1 ? 'partida' : 'partidas'}</b> como sócio. ` : ''}Quer continuar sem limite, com todas as mesas, papo com os amigos e ranking completo?</p>
       <button type="button" class="primary" id="nxPlanos">Eu quero</button>
-      <button type="button" class="secondary" id="nxNao">Agora não</button>
       <p class="note">Sem plano, você continua jogando com as partidas de todo dia.</p>`);
     $('#nxPlanos').addEventListener('click', () => { track('natal-fim-planos'); contaUso('natal-fim-planos'); closeSheet(); setTimeout(() => { const el = $('#apEscolhaK'); if (el) el.scrollIntoView({ block: 'start', behavior: 'smooth' }); }, 260); });
-    $('#nxNao').addEventListener('click', () => { track('natal-fim-nao'); closeSheet(); show('home'); });
+    { const x = $('#sheet .folha-x'); if (x) x.addEventListener('click', () => { track('natal-fim-nao'); show('home'); }); }
   }, 420);
 }
 // tocou no aviso do celular
