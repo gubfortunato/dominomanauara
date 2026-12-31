@@ -16,6 +16,11 @@ M = "date((%s - 14400000) / 1000, 'unixepoch')"
 P = M % 'pago_em'
 FORA = "aparelho NOT LIKE 'teste-%' AND aparelho NOT IN (SELECT aparelho FROM dono_aparelhos)"
 def z(t,sql): add(t, q(sql)); time.sleep(4)
-z('dias', "SELECT p.aparelho a, group_concat(substr(p.dia,6,5)) d FROM partidas_dia p WHERE p.dia >= '2026-10-25' AND p.aparelho IN (SELECT DISTINCT aparelho FROM pedidos WHERE status='pago') GROUP BY p.aparelho")
-z('mind', 'SELECT MIN(dia) m, COUNT(*) n FROM partidas_dia')
+z('lista', "SELECT e.chave, COUNT(*) n, COUNT(DISTINCT e.aviso) av, SUM(CASE WHEN a.id IS NULL THEN 1 ELSE 0 END) sairam FROM avisos_ev e LEFT JOIN avisos a ON a.id = e.aviso WHERE e.chave LIKE 'c26%' GROUP BY e.chave")
+z('inscritos', 'SELECT COUNT(*) n FROM avisos')
+z('semlista', "SELECT COUNT(*) n FROM avisos a WHERE NOT EXISTS (SELECT 1 FROM avisos_ev e WHERE e.aviso = a.id AND e.chave = 'c26:lista')")
+z('tipo', "SELECT CASE WHEN a.endpoint LIKE '%apple%' THEN 'iphone' ELSE 'android' END s, COUNT(*) n FROM avisos_ev e JOIN avisos a ON a.id = e.aviso WHERE e.chave = 'c26:lista' GROUP BY s")
+z('cx', "SELECT * FROM caixa WHERE chave LIKE 'c26%'")
+z('fal', 'SELECT hora, rota, n, substr(erro,1,120) erro FROM falhas ORDER BY hora DESC LIMIT 12')
+z('agora', "SELECT datetime('now','-4 hours') t")
 open(OUT, 'a', encoding='utf-8').write('\n'.join(L) + '\n')
