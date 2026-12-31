@@ -52,7 +52,7 @@ const env = {
 const pend = [];
 const ctx = { waitUntil: p => { pend.push(Promise.resolve(p).catch(() => {})); }, passThroughOnException() {} };
 const worker = (await import(SRV + '/src/index.js')).default;
-const rotas = ['/dono/numeros', '/dono/ritmo', '/dono/relatorio', '/dono/apoiadores', '/dono/quarta', '/dono/pagamentos'];
+const rotas = ['/dono/ritmo'];
 w('== Área do dono: o código de verdade, só leitura', new Date().toISOString());
 for (const r of rotas) {
   const t0 = Date.now(), l0 = lidas;

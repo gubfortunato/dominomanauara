@@ -318,14 +318,15 @@ export async function donoRitmo(req, env, origin, h) {
   // 02/12 (dono: "esses números me preocupam"): os aparelhos de antes da contagem (início de novembro) que nunca voltaram
   // ficam fora das faixas (contados à parte); em cada faixa, quantos têm 5 partidas ou mais
   // 31/12 (conferência do dono): quem trocou de aparelho (ou reinstalou) não sumiu. O aparelho velho sai da conta quando a mesma pessoa seguiu em outro:
-  // pelos pagamentos (pessoas.js) ou pelo mesmo apelido num aparelho que começou de 1 dia antes a 7 dias depois de o velho parar
+  // pelos pagamentos (pessoas.js) ou pelo mesmo apelido num aparelho que começou de 1 dia antes a 7 dias depois de o velho parar,
+  // ou que já tem as mesmas partidas (a conta foi levada para lá)
   const trocou = new Set();
   try {
     const porNome = new Map(), porGrupo = new Map(), G = await grupos(env), dele = new Map((await todos('SELECT aparelho, nome FROM jogadores_nome WHERE nome IS NOT NULL AND menor = 0')).map(r => [r.aparelho, r.nome]));
     const poe = (m, k, x) => { if (!m.has(k)) m.set(k, []); m.get(k).push(x); };
     for (const x of base) { const n = dele.get(x.aparelho), k = nomeChave(n), g = G && G.ap.get(x.aparelho); if (k.length >= 3 && !nomeGenerico(n)) poe(porNome, k, x); if (g) poe(porGrupo, g, x); }
     for (const l of porGrupo.values()) for (const a of l) if (l.some(b => b !== a && b.ultimo > a.ultimo)) trocou.add(a.aparelho);
-    for (const l of porNome.values()) { if (l.length < 2) continue; for (const a of l) if (l.some(b => b !== a && b.ultimo > a.ultimo && b.primeiro >= a.ultimo - DIA && b.primeiro <= a.ultimo + 7 * DIA)) trocou.add(a.aparelho); }
+    for (const l of porNome.values()) { if (l.length < 2) continue; for (const a of l) if (l.some(b => b !== a && b.ultimo > a.ultimo && ((b.primeiro >= a.ultimo - DIA && b.primeiro <= a.ultimo + 7 * DIA) || (a.partidas >= 30 && b.partidas >= .9 * a.partidas)))) trocou.add(a.aparelho); }
   } catch (e) {}
   const antigo = x => !!x.semente && !x.partidas && dias(x) > FAIXAS.sumido;
   const jog = base.filter(x => x.jogou && !antigo(x) && !trocou.has(x.aparelho)), trocaram = base.filter(x => x.jogou && !antigo(x) && trocou.has(x.aparelho)).length, antigos = base.filter(x => x.jogou && antigo(x)).length;
