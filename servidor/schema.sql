@@ -496,3 +496,11 @@ CREATE TABLE IF NOT EXISTS carnaval_conf (edicao INTEGER NOT NULL, semana INTEGE
 CREATE TABLE IF NOT EXISTS carnaval_vit (dia TEXT NOT NULL, aparelho TEXT NOT NULL, turma TEXT NOT NULL, n INTEGER NOT NULL DEFAULT 0, em INTEGER NOT NULL, PRIMARY KEY (dia, aparelho, turma));
 CREATE INDEX IF NOT EXISTS carnaval_vit_turma ON carnaval_vit (turma, dia);
 CREATE TABLE IF NOT EXISTS carnaval_campea (edicao INTEGER PRIMARY KEY, turma TEXT, venceu INTEGER, pontos INTEGER, em INTEGER);
+
+-- 30/12 (dono): "Quero um parceiro", na tela Jogar em dupla: quem pediu para aparecer, por até 10 minutos. visto: a última vez que o app dela perguntou
+CREATE TABLE IF NOT EXISTS rede_parceiro (aparelho TEXT PRIMARY KEY, em INTEGER NOT NULL, ate INTEGER NOT NULL, visto INTEGER NOT NULL);
+CREATE INDEX IF NOT EXISTS rede_parceiro_ate ON rede_parceiro (ate);
+
+-- 30/12 (dono): ajuste do fim do presente de Natal de quem tinha passe: até 23h59 do mesmo dia, como todos os outros (só aumenta)
+UPDATE planos SET ate = ((CAST(ate AS INTEGER) - 14400000) / 86400000 + 1) * 86400000 + 14399999 WHERE EXISTS (SELECT 1 FROM natal_presente n WHERE n.aparelho = planos.aparelho AND n.via = 'passe' AND n.ate = planos.ate) AND ate > CAST(strftime('%s', 'now') AS INTEGER) * 1000;
+UPDATE natal_presente SET ate = ((CAST(ate AS INTEGER) - 14400000) / 86400000 + 1) * 86400000 + 14399999 WHERE via = 'passe' AND EXISTS (SELECT 1 FROM planos p WHERE p.aparelho = natal_presente.aparelho AND p.ate = ((CAST(natal_presente.ate AS INTEGER) - 14400000) / 86400000 + 1) * 86400000 + 14399999);

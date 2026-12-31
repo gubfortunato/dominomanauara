@@ -31,7 +31,7 @@ export async function avisar(req, env, origin, h) {
   // Vem antes do 'aviso repetido' (que não grava de novo), para não pular o aviso.
   const barrado = !menor && b.nome && await apelidoBarrado(env, b.aparelho, limpa(b.nome, 16));
   if (!menor && b.nome) { try { await pegaPeloApelido(env, b.aparelho, limpa(b.nome, 16)); } catch (e) {} }   // 11/11: voltou com outro aparelho
-  let rede; if (!menor && b.nome) { try { const r = await novidades(env, b.aparelho); if (r.n) rede = r; } catch (e) {} }   // 23/12
+  let rede; if (!menor && b.nome) { try { const r = await novidades(env, b.aparelho); if (r.n || r.pq) rede = r; } catch (e) {} }   // 23/12
   if (u && u.k === chave && agora - u.t < REPETE_MS) return h.json(Object.assign({ ok: true }, barrado ? { apelido: 'trocar' } : {}, rede ? { rede } : {}), 200, origin);
   if (ULT.size > 3000) ULT.clear();
   try {

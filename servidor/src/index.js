@@ -816,8 +816,8 @@ const PRINCIPAL = {
       if (url.pathname === '/turma/tirar' && req.method === 'POST') return await turmas.tirar(req, env, origin, H);
       // 25/11: Duelo entre sócios
       if (url.pathname.startsWith('/rede')) {   // 23/12: a rede de jogadores
-        const f = req.method === 'GET' ? { '/rede': rede.minha, '/rede/jogador': rede.jogador, '/rede/jogou': rede.jogou, '/rede/chamado': rede.chamado }
-          : req.method === 'POST' ? { '/rede/cartao': rede.guardarCartao, '/rede/pedir': rede.pedir, '/rede/responder': rede.responder, '/rede/desfazer': rede.desfazer, '/rede/bloquear': rede.bloquear, '/rede/chamar': rede.chamar, '/rede/visto': rede.visto, '/rede/config': rede.config } : {};
+        const f = req.method === 'GET' ? { '/rede': rede.minha, '/rede/jogador': rede.jogador, '/rede/jogou': rede.jogou, '/rede/chamado': rede.chamado, '/rede/parceiros': rede.parceiros }
+          : req.method === 'POST' ? { '/rede/cartao': rede.guardarCartao, '/rede/pedir': rede.pedir, '/rede/responder': rede.responder, '/rede/desfazer': rede.desfazer, '/rede/bloquear': rede.bloquear, '/rede/chamar': rede.chamar, '/rede/visto': rede.visto, '/rede/config': rede.config, '/rede/parceiro': rede.querParceiro } : {};
         if (f[url.pathname]) return await f[url.pathname](req, env, origin, H, url);
       }
       if (url.pathname === '/duelo' && req.method === 'GET') return await duelos.meus(req, env, origin, H, url);

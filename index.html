@@ -4301,7 +4301,8 @@ body.jogo-noite.jogo-qn #scrGame{--bg:#0f2627;--bg-2:#163638;--muted:#a9c6c1;--l
 .sala-tenho.pronto .primary{background:var(--nos);color:var(--nos-ink)}
 #scrSala.para-dupla .sala-amigos p{margin:3px 0 7px;font-size:13.5px;font-weight:600}
 #scrSala.para-dupla .sala-amigos ul{gap:0;border:1px solid var(--line);border-radius:16px;background:var(--bg-2);overflow:hidden}
-#scrSala.para-dupla .sala-amigos li{grid-template-columns:40px minmax(0,1fr) auto;gap:11px;padding:8px 10px 8px 12px;border:0;border-radius:0;background:none}#scrSala.para-dupla .sala-amigos li+li{border-top:1px solid color-mix(in srgb,var(--line) 60%,transparent)}
+#scrSala.para-dupla .sala-amigos .rd-q{grid-template-columns:40px minmax(0,1fr);gap:11px}#scrSala.para-dupla .sala-amigos .pq-eu .rd-q{cursor:default}#scrSala.para-dupla #pqT{font-variant-numeric:tabular-nums}
+#scrSala.para-dupla .sala-amigos li{grid-template-columns:minmax(0,1fr) auto;gap:11px;padding:8px 10px 8px 12px;border:0;border-radius:0;background:none}#scrSala.para-dupla .sala-amigos li+li{border-top:1px solid color-mix(in srgb,var(--line) 60%,transparent)}
 #scrSala.para-dupla .sala-amigos .rd-f,#scrSala.para-dupla .sala-amigos .rd-f>:first-child{width:40px;height:40px}
 #scrSala.para-dupla .sala-amigos .rd-n b{font-size:16px;font-weight:700}#scrSala.para-dupla .sala-amigos .rd-n small{margin-top:0;font-size:13px}
 #scrSala.para-dupla .sala-amigos .rd-b{min-height:36px;padding:0 14px;border:0;border-radius:11px;background:var(--suave);color:var(--nos);font-size:14.5px}
@@ -5568,8 +5569,8 @@ html.mesa-off:not(.treino) #scrGame .table .seat:not(.nos)::before{content:'Turm
       <span class="cd">A gente junta você com outros jogadores</span>
     </button>
     <button type="button" class="card wood hub-fino" id="goDupla" hidden>
-      <span class="ck">Online</span><span class="ct">Em dupla com um amigo</span>
-      <span class="cd">Vocês dois na mesa rápida</span>
+      <span class="ck">Online</span><span class="ct">Jogar em dupla</span>
+      <span class="cd" id="pqCd">Vocês dois na mesa rápida</span>
     </button>
     <button type="button" class="card wood mesa-volta" id="goMesa" hidden>
       <span class="ck">Mesa online · <span id="goMesaNum"></span></span><span class="ct">Voltar para a mesa</span>
@@ -7346,6 +7347,7 @@ const TURMA = 'a turma do bairro';
 // ---- Versões ----
 // A cada publicação: acrescente a nova versão no topo. O build usa este número e o celular de todo mundo se atualiza sozinho.
 const NOVIDADES = [
+  { v: '3.64.86', data: '30/12/2026', itens: ['Jogar em dupla: está sem parceiro agora? Na mesma tela, chame quem também quer um parceiro, ou entre na lista e apareça por 10 minutos.'] },
   { v: '3.64.85', data: '30/12/2026', itens: ['Quarta dos Amigos: os riscos de giz do placar ficam parados, sempre no mesmo lugar, para quem joga e para quem assiste.'] },
   { v: '3.64.84', data: '30/12/2026', itens: ['Quarta dos Amigos: a arte da Calçada no mesmo tamanho dos outros eventos.', 'Ranking com os fogos do Ano Novo.'] },
   { v: '3.64.83', data: '30/12/2026', itens: ['Quando a tela continua embaixo, a seta aparece sempre.', 'A mesa fica no meio: uma ponta sobe e a outra desce.', 'No Perfil, o botão Trocar fica ao lado do seu nome.'] },
@@ -10019,7 +10021,7 @@ const AJ = [
     a: () => 'Na tela Jogar, toque em <b>Mesa com os amigos</b>, crie a mesa e mande o convite. Quem recebe toca no link e já senta. Também dá para entrar digitando o número da mesa.</p><p>Quer jogar só com gente conhecida, sem robô? Espere os quatro sentarem antes de começar.',
     b: () => [['Jogar com os amigos', () => irAmigos()]] },
   { g: 'Amigos e Turma', k: 'dupla', q: 'Quero jogar com o meu parceiro contra outra dupla', p: 'dupla irmão amigo juntos mesa rápida quinta', se: ajAdulto,
-    a: () => 'Na tela Jogar, toque em <b>Em dupla com um amigo</b> e mande o convite. Quando ele sentar, vocês vão juntos para a mesa rápida, como parceiros.</p><p>Toda quinta, das 20h às 23h, tem a Quinta das Duplas: os dois começam a jogar na hora, sem fila.',
+    a: () => 'Na tela Jogar, toque em <b>Jogar em dupla</b> e mande o convite. Quando ele sentar, vocês vão juntos para a mesa rápida, como parceiros.</p><p>Está sem parceiro agora? Na mesma tela, em <b>Quem pode jogar agora</b>, chame quem também quer um parceiro, ou toque em <b>Entrar</b> para aparecer nessa lista por 10 minutos.</p><p>Toda quinta, das 20h às 23h, tem a Quinta das Duplas: os dois começam a jogar na hora, sem fila.',
     b: () => [['Ir para a tela Jogar', () => show('home')]] },
   { g: 'Amigos e Turma', k: 'turma', q: 'Como entro numa Turma ou monto a minha?', p: 'confraria convidar escudo código', se: ajAdulto,
     a: () => 'Com o código de quem criou a Turma, qualquer um entra. Sem o código, o sócio pode tocar em <b>Pedir para entrar</b> numa Turma com vaga, e quem decide lá aceita.</p><p>Para montar a sua, toque em <b>Criar Turma</b>, dê um nome e mande o código para os amigos.',
@@ -13223,7 +13225,7 @@ async function dnRedeCarregar() {
 function dnRedeMostrar() {
   const j = DN_REDE.dados, c = t => j.conta[t] || [0, 0, 0], pl = (n, um, mais) => `${fmtN(n)} ${n === 1 ? um : mais}`;
   $('#dnRedeR').textContent = `${pl(j.amizades, 'amizade feita', 'amizades feitas')} · ${pl(j.esperando, 'pedido esperando resposta', 'pedidos esperando resposta')}${Date.now() < Date.UTC(2027, 0, 22, 4) ? '. Contando desde 23/12, o dia da estreia.' : ''}`;
-  const L = [['Pedidos de amizade', 'pedido'], ['Amizades feitas', 'amizade'], ['Chamados para a mesa', 'chamado'], ['Entraram na mesa', 'entrou', 1], ['Viraram partida', 'partida', 1], ['Partidas com amigos', 'juntos'], ['Recados', 'recado']];
+  const L = [['Pedidos de amizade', 'pedido'], ['Amizades feitas', 'amizade'], ['Chamados para a mesa', 'chamado'], ['Entraram na mesa', 'entrou', 1], ['Viraram partida', 'partida', 1], ['Partidas com amigos', 'juntos'], ['Quiseram um parceiro', 'querparceiro'], ['Duplas formadas pela lista', 'formoupar', 1], ['Recados', 'recado']];
   $('#dnRedeT').innerHTML = `<span></span><i>Hoje</i><i>7 dias</i><i>30 dias</i>` + L.map(([n, t, sub]) => `<span${sub ? ' class="sub"' : ''}>${n}</span>${c(t).map(v => `<b${v ? '' : ' class="zero"'}>${fmtN(v)}</b>`).join('')}`).join('');
   const ch = c('chamado')[2], vi = c('partida')[2], sai = [['nao', 'pedido não aceito', 'pedidos não aceitos'], ['desfez', 'amizade desfeita', 'amizades desfeitas'], ['bloqueou', 'bloqueio', 'bloqueios']].filter(x => c(x[0])[2]).map(x => pl(c(x[0])[2], x[1], x[2]));
   $('#dnRedeM').innerHTML = `<p class="dnr-m"><b>${fmtN(j.comAmigo)} de ${fmtN(j.ativos)}</b> aparelhos ativos na semana têm pelo menos um amigo. Meta: 3 em cada 10.</p>
@@ -20135,7 +20137,7 @@ const VOZ_GIRA = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5a8
 function papoBotoes() {
   const pode = papoNaMesa(), v = papoVista();
   const noJogo = pode && screen === 'game' && mode === 'on';
-  const vis = { papoBtn: noJogo, papoRes: noJogo, papoSala: pode && screen === 'sala' && v.minha >= 0 && v.fase === 'espera' && !(v.paraDupla && v.cad.filter(c => c && !c.bot).length < 2), papoFila: pode && screen === 'sala' && v.naFila >= 0 };
+  const vis = { papoBtn: noJogo, papoRes: noJogo, papoSala: pode && screen === 'sala' && v.minha >= 0 && v.fase === 'espera' && !v.paraDupla, papoFila: pode && screen === 'sala' && v.naFila >= 0 };
   for (const id of ['papoBtn', 'papoSala', 'papoFila', 'papoRes']) {
     const b = $('#' + id); if (!b) continue;
     b.hidden = !vis[id];
@@ -22627,7 +22629,7 @@ const RD = { dados: null, em: 0, buscando: null, volta: 'home', meu: null, timer
 const RD_VISTO = 'dmz-amigos-visto2', RD_MED = 'dmz-cartao-medalhas', RD_ENV = 'dmz-cartao-enviado';
 const RD_ERROS = { 'nao-recebe': 'Essa pessoa não está recebendo pedidos agora.', encontro: 'Joguem uma partida online juntos primeiro. Depois dá para virar amigos.', limite: 'Você já mandou muitos pedidos hoje. Amanhã tem mais.',
   cheio: 'A sua lista de amigos está cheia.', 'limite-recado': 'Você já mandou 3 recados para essa pessoa hoje.', 'limite-chamado': 'Você já chamou bastante por agora. Espere um pouco e tente de novo.',
-  mesa: 'A mesa precisa estar esperando, com cadeira livre. Crie uma mesa nova e tente de novo.', amigo: 'Vocês não são mais amigos.', venceu: 'Esse chamado já venceu.', 'nao-achei': 'Esse cartão não está disponível.', 'nao-aparece': 'Essa pessoa preferiu não mostrar o cartão.' };
+  mesa: 'A mesa precisa estar esperando, com cadeira livre. Crie uma mesa nova e tente de novo.', amigo: 'Vocês não são mais amigos.', venceu: 'Esse chamado já venceu.', 'saiu-lista': 'Essa pessoa já não está mais na lista.', 'saiu-mesa': 'Essa pessoa já saiu da mesa.', desligado: 'O seu cartão está desligado. Para entrar na lista, ligue em Perfil › Meu cartão.', 'nao-achei': 'Esse cartão não está disponível.', 'nao-aparece': 'Essa pessoa preferiu não mostrar o cartão.' };
 const rdPode = () => !!CONFIG.api && !!profile && profile.idade === 'maior' && !menorDeIdade();
 const rdGet = (rota, p) => fetch(CONFIG.api + rota + '?' + new URLSearchParams(Object.assign({ aparelho: meuId() }, p || {})), { cache: 'no-store' }).then(async r => Object.assign({ status: r.status }, await r.json().catch(() => ({}))));
 const rdPost = (rota, c) => fetch(CONFIG.api + rota, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(Object.assign({ aparelho: meuId() }, c)) }).then(async r => Object.assign({ status: r.status }, await r.json().catch(() => ({}))));
@@ -22670,6 +22672,7 @@ function rdBolinhas() {
 setInterval(() => { try { if (document.visibilityState === 'visible' && ['home', 'calcada', 'amigos', 'ranking', 'profile'].includes(screen) && RD.dados && RD.dados.amigos.length) rdBuscar(true); } catch (e) {} }, 60000);
 // a presença (a cada 20 s) diz se tem pedido, recado ou chamado esperando
 function rdNovidade(r) {
+  pqConta((r && r.pq) || 0);
   const n = (r && r.n) || 0; if (n !== RD.nov) { RD.nov = n; rdBolinhas(); if (n) rdBuscar(true); }
   if (r && r.mesa && !RD.vistos.has(r.mesa)) rdBuscar(true).then(d => { const c = d && d.chamados.find(x => x.id === r.mesa); if (c) rdChegouChamado(c); });
 }
@@ -22769,7 +22772,8 @@ document.addEventListener('click', async e => {
   const b = e.target.closest && e.target.closest('[data-cartao],[data-chamar],[data-recado],[data-sim],[data-nao],[data-entrar],[data-addamigo]'); if (!b || b.disabled) return;
   const d = b.dataset, acha = k => (RD.dados ? RD.dados.amigos.concat(RD.dados.pedidos, RD.dados.chamados, (RD.dados.turma && RD.dados.turma.gente) || []) : []).find(x => x.k === k) || { k, nome: d.n || '' };
   e.preventDefault(); e.stopPropagation();
-  if (d.cartao) { abrirCartao(d.cartao, d.n ? { nome: d.n } : acha(d.cartao)); return; }
+  if (d.cartao) { if (d.pq) RD.vistos.delete(+d.pq);   // 30/12: foi ver o cartão de quem chamou para jogar em dupla: o chamado volta quando fechar
+    abrirCartao(d.cartao, d.n ? { nome: d.n } : acha(d.cartao)); return; }
   if (d.chamar) { rdChamar(acha(d.chamar)); return; }
   if (d.recado) { rdRecado(acha(d.recado)); return; }
   b.disabled = true; const antes = b.textContent;
@@ -22922,11 +22926,13 @@ async function rdChamar(a) {
   RD.meu.mesa = ON.cod; rdBanner();
   let j = null;
   for (let t = 0; t < 4; t++) {   // a mesa acabou de nascer: um tempinho para a cadeira aparecer no servidor
-    try { j = await rdPost('/rede/chamar', { k: a.k, mesa: ON.cod }); } catch (x) { j = null; }
+    try { j = await rdPost('/rede/chamar', { k: a.k, mesa: ON.cod, dupla: pqSo() ? 1 : undefined }); } catch (x) { j = null; }
     if (!j || j.ok || j.erro !== 'mesa') break;
     await new Promise(ok => setTimeout(ok, 1300));
   }
   if (!RD.meu) return;
+  if (j && j.ir) { RD.meu = null; rdBanner(); await pqIr(j.ir); return; }
+  if (j && j.erro === 'saiu-lista') pqBuscar();
   Object.assign(RD.meu, j && j.ok ? { id: j.id, estado: 'aberto', longe: !j.on && !j.avisos, push: !j.on && !!j.avisos } : { estado: 'erro', erro: j ? RD_ERROS[j.erro] || 'Não deu para chamar agora.' : 'Sem internet agora.' });
   rdBanner(); rdAcompanhar();
 }
@@ -22988,10 +22994,11 @@ function rdChegouChamado(c, deNovo) {
   if (c.vence < Date.now() || screen === 'game' && mode === 'on') return false;
   if (RD.vistos.has(c.id) && !deNovo) return false;
   RD.vistos.add(c.id);
-  if (rdOcupado() || sheetKind) { toast(`${c.nome} te chamou para a mesa. Veja em Amigos, ao lado do sino.`); return false; }
+  if (pqSo() && sheetKind) { RD.vistos.delete(c.id); return false; }   // 30/12: esperando parceiro, com outra janela aberta: a do chamado vem depois
+  if ((rdOcupado() && !pqSo()) || sheetKind) { toast(`${c.nome} te chamou para a mesa. Veja em Amigos, ao lado do sino.`); return false; }
   track('rede-chamado');
-  openSheet('cartao', `<span class="rd-av" style="margin-top:6px">${rkRosto(c.av, c.nome, c.foto)}</span><h2 class="rd-no" id="sheetTitle">${esc(c.nome)} te chamou</h2><p class="rd-su">A mesa está aberta, esperando você.</p>
-    <div class="rd-bt"><button type="button" class="primary" id="rdIr">Entrar na mesa</button><button type="button" class="secondary" id="rdNaoAgora">Agora não</button></div>`);
+  openSheet('cartao', `${c.dupla ? `<button type="button" class="rd-av rd-av-b" data-cartao="${esc(c.k)}" data-pq="${c.id}" style="margin-top:6px" aria-label="Ver o cartão de ${esc(c.nome)}">${rkRosto(c.av, c.nome, c.foto)}</button>` : `<span class="rd-av" style="margin-top:6px">${rkRosto(c.av, c.nome, c.foto)}</span>`}<h2 class="rd-no" id="sheetTitle">${esc(c.nome)}${c.dupla ? '' : ' te chamou'}</h2><p class="rd-su">${c.dupla ? 'Quer jogar em dupla com você agora.' : 'A mesa está aberta, esperando você.'}</p>
+    <div class="rd-bt"><button type="button" class="primary" id="rdIr">${c.dupla ? 'Jogar juntos' : 'Entrar na mesa'}</button><button type="button" class="secondary" id="rdNaoAgora">Agora não</button></div>`);
   $('#rdIr').addEventListener('click', () => rdEntrar(c));
   $('#rdNaoAgora').addEventListener('click', () => { closeSheet(); rdPost('/rede/visto', { id: c.id }).then(() => rdBuscar(true)).catch(() => {}); });
   return true;
@@ -22999,7 +23006,7 @@ function rdChegouChamado(c, deNovo) {
 async function rdEntrar(c) {
   let j = null; try { j = await rdPost('/rede/visto', { id: c.id, entrar: true }); } catch (e) {}
   if (!j || !j.ok) { closeSheet(); rdErro(j); rdBuscar(true); return; }
-  track('rede-entrar'); closeSheet(); show('sala'); entrarMesa(j.mesa);
+  track('rede-entrar'); closeSheet(); pqIr(j.mesa);
 }
 // quem tocou no aviso do celular
 function rdPeloAviso(ver) {
@@ -24411,7 +24418,7 @@ try { if ('ResizeObserver' in window && $('#boardWrap')) new ResizeObserver(en =
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && screen === 'game' && G) requestAnimationFrame(() => { try { renderBoard(); } catch (e) {} }); });
 
 // ---- Começo ----
-const APP_BUILD = '3.64.85-411bd325';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
+const APP_BUILD = '3.64.86-5b7b5e39';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') saveGame(); });
 window.addEventListener('pagehide', saveGame);
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
@@ -28183,23 +28190,89 @@ $('#goDupla').addEventListener('click', () => {
   if (mesaGuardada()) {   // 29/12: já tem mesa: volta para ela, em vez de tentar criar outra
     const v = ON.vista; voltarMesa(); if (v && !v.paraDupla) toast('Você ainda está nesta mesa. Para jogar em dupla, saia dela primeiro.'); return;
   }
-  track('dupla-inicio'); criarDupla();
+  track('dupla-inicio'); pqBuscar(); criarDupla();
 });
 async function criarDupla() {
   ON.duplaPedido = true; show('sala'); renderSala();
   try { await criarMesa(); } finally { ON.duplaPedido = false; }
 }
-// 29/12: os amigos do jogo que estão online (ou que recebem aviso com o jogo fechado), para chamar com um toque
+// ===== 30/12 (dono aprovou as telas): "Quero um parceiro" =====
+// Uma lista só: os amigos do jogo (os online, ou os que recebem aviso com o jogo fechado) e quem também quer um parceiro agora. A última linha
+// é a própria pessoa: Entrar deixa ela na lista por até 10 minutos, enquanto a sala da dupla estiver aberta. Só para maiores de 18
+const PQ = { lista: [], ate: 0, em: 0, n: 0, fora: 0 };
+// sozinho na sala da dupla, esperando parceiro (mesmo que tenha tocado em Voltar)
+function pqSo() { const v = ON.vista; return !!(ON.ativo && ON.cod && v && v.paraDupla && v.fase === 'espera' && v.dono && screen !== 'game' && v.cad.filter(c => c && !c.bot).length < 2); }
+const pqNela = () => PQ.ate > Date.now();
+const pqFalta = () => { const x = Math.max(0, Math.round((PQ.ate - Date.now()) / 1000)); return `Sai sozinho em ${Math.floor(x / 60)}:${String(x % 60).padStart(2, '0')}`; };
+const pqPinta = () => { if (screen === 'sala' && ON.vista && ON.vista.paraDupla) salaAmigos(pqSo()); };
+// o cartão do Início
+function pqConta(n) {
+  if (n != null) PQ.n = n; const c = $('#pqCd'); if (!c) return;
+  const tx = pqNela() ? 'Você está na lista de parceiros' : PQ.n && rdPode() ? (PQ.n === 1 ? '1 pessoa quer parceiro agora' : `${fmtN(PQ.n)} pessoas querem parceiro agora`) : 'Vocês dois na mesa rápida';
+  if (c.textContent !== tx) c.textContent = tx;
+}
+async function pqBuscar() {
+  if (PQ.indo || PQ.mudando || !rdPode()) return; PQ.indo = true; PQ.em = Date.now();
+  try {
+    const j = await rdGet('/rede/parceiros');
+    if (j.status === 200 && !PQ.mudando) {
+      PQ.lista = j.lista || []; PQ.ate = j.falta > 0 ? Date.now() + j.falta : 0; pqConta(PQ.lista.length); pqPinta();
+      const id = (j.chamados || []).find(x => !RD.vistos.has(x)); if (id) rdBuscar(true).then(d => { const c = d && d.chamados.find(x => x.id === id); if (c) rdChegouChamado(c); });   // o mais antigo primeiro
+    }
+  } catch (e) {}
+  PQ.indo = false;
+}
+async function pqMudar(entrar) {
+  if (PQ.mudando) return; PQ.mudando = true; pqPinta();
+  let j = null; try { j = await rdPost('/rede/parceiro', { entrar: !!entrar, nome: me, av: meuAv(), nv: meuNivel() }); } catch (e) {}
+  PQ.mudando = false;
+  if (j && j.ok) { PQ.ate = j.falta > 0 ? Date.now() + j.falta : 0; track(entrar ? 'parceiro-entrou' : 'parceiro-saiu'); } else rdErro(j);
+  pqConta(); pqPinta();
+}
+// vai para a sala de quem chamou. Quem está na própria sala confere antes se a outra existe; o servidor solta a cadeira de cá (trocar)
+async function pqIr(cod) {
+  const daqui = pqSo() ? ON.cod : null; PQ.ate = 0; pqConta();
+  if (!daqui) { show('sala'); entrarMesa(cod); return; }
+  let j = null; try { j = await (await fetch(CONFIG.api + '/mesa/' + cod + '?id=' + encodeURIComponent(meuId()))).json(); } catch (e) {}
+  if (ON.cod !== daqui) return;
+  if (!j || !j.existe) { toast(j ? 'Essa pessoa já saiu da mesa.' : 'Sem internet agora. Tente de novo.'); return; }
+  if (screen !== 'sala') show('sala');
+  pausarOnline(); ON.trocar = daqui; ON.vista = null; conectar(cod); renderSala();
+}
+setInterval(() => {
+  try {
+    if (document.visibilityState !== 'visible' || !rdPode()) return;
+    const so = pqSo(), nela = pqNela(), agora = Date.now();
+    if (PQ.tinha && !nela) { pqConta(); pqPinta(); } PQ.tinha = nela;
+    if (nela && !so) {   // o parceiro chegou, saiu da sala ou começou uma partida: sai da lista (com folga, para a conexão que cai e volta)
+      if (!PQ.fora) PQ.fora = agora; if (screen === 'game' || !ON.cod || !ON.ativo || agora - PQ.fora > 8000) { PQ.ate = 0; PQ.tinha = false; pqConta(); rdPost('/rede/parceiro', { entrar: false }).catch(() => {}); }
+      return;
+    }
+    PQ.fora = 0;
+    if ((so && screen === 'sala' || nela) && agora - PQ.em >= 5000) pqBuscar();
+    const x = $('#pqT'); if (x && nela) { const tx = pqFalta(); if (x.textContent !== tx) x.textContent = tx; }
+  } catch (e) {}
+}, 1000);
 function salaAmigos(mostra) {
   const el = $('#salaAmigos'); if (!el) return;
-  const d = RD.dados, l = mostra && rdPode() && d ? d.amigos.filter(a => a.on).concat(d.amigos.filter(a => !a.on && a.avisa)).slice(0, 2) : [];
-  if (mostra && rdPode() && (!d || Date.now() - RD.em > 30000) && Date.now() - (ON.amigosEm || 0) > 30000) { ON.amigosEm = Date.now(); rdBuscar(true).then(() => { if (screen === 'sala' && ON.vista && ON.vista.paraDupla) renderSala(); }); }
-  el.hidden = !l.length; if (!l.length) { el.__h = ''; return; }
+  if (!mostra || !rdPode()) { el.hidden = true; el.__h = ''; return; }
+  const d = RD.dados, am = d ? d.amigos.filter(a => a.on).concat(d.amigos.filter(a => !a.on && a.avisa)).slice(0, 2) : [], nela = pqNela();
+  if ((!d || Date.now() - RD.em > 30000) && Date.now() - (ON.amigosEm || 0) > 30000) { ON.amigosEm = Date.now(); rdBuscar(true).then(pqPinta); }
   const cha = RD.meu && RD.meu.mesa === ON.cod && ['mandando', 'aberto', 'aceito'].includes(RD.meu.estado) ? RD.meu.k : null;
-  const h = `<p>Ou chame um amigo do jogo</p><ul>${l.map(a => `<li>${rdFace(a, a.on)}<span class="rd-n"><b>${esc(a.nome)}</b><small>${a.on ? 'Online agora' : 'Recebe um aviso'}</small></span><button type="button" class="rd-b v" data-dupla-chama="${esc(a.k)}"${cha === a.k ? ' disabled' : ''}>${cha === a.k ? 'Chamado' : 'Chamar'}</button></li>`).join('')}</ul>`;
-  if (el.__h !== h) { el.innerHTML = h; el.__h = h; }
+  const li = (x, sub, on) => `<li><button type="button" class="rd-q" data-cartao="${esc(x.k)}" data-n="${esc(x.nome)}" aria-label="Ver o cartão de ${esc(x.nome)}">${rdFace(x, on)}<span class="rd-n"><b>${esc(x.nome)}</b><small>${sub}</small></span></button><button type="button" class="rd-b v" data-dupla-chama="${esc(x.k)}"${cha === x.k ? ' disabled' : ''}>${cha === x.k ? 'Chamado' : 'Chamar'}</button></li>`;
+  const eu = { av: meuAv() || 'a1', nome: me, foto: null };
+  const h = `<p>Quem pode jogar agora</p><ul>${am.map(a => li(a, a.on ? 'Seu amigo' : 'Seu amigo · recebe um aviso', a.on)).join('')}${PQ.lista.filter(x => !am.some(a => a.k === x.k)).map(x => li(x, `Quer um parceiro · Nível ${x.nv || 1}`, true)).join('')}
+    <li class="pq-eu"><span class="rd-q">${rdFace(eu, nela)}<span class="rd-n"><b>${nela ? 'Você está na lista' : 'Quero um parceiro'}</b><small${nela ? ' id="pqT"' : ''}>${nela ? '' : 'Apareça aqui por 10 minutos'}</small></span></span><button type="button" class="rd-b v" id="pqBt"${PQ.mudando ? ' disabled' : ''}>${nela ? 'Sair' : 'Entrar'}</button></li></ul>`;
+  if (el.__h !== h) { el.innerHTML = h; el.__h = h; } const x = $('#pqT'); if (x) x.textContent = pqFalta();
+  el.hidden = false;
 }
-$('#salaAmigos').addEventListener('click', e => { const b = e.target.closest('[data-dupla-chama]'), a = b && RD.dados && RD.dados.amigos.find(x => x.k === b.dataset.duplaChama); if (!a) return; track('dupla-chamar-amigo'); Promise.resolve(rdChamar(a)).finally(() => { if (screen === 'sala') renderSala(); }); renderSala(); });
+$('#salaAmigos').addEventListener('click', e => {
+  if (e.target.closest('#pqBt')) { pqMudar(!pqNela()); return; }
+  const b = e.target.closest('[data-dupla-chama]'), k = b && b.dataset.duplaChama, a = b && ((RD.dados && RD.dados.amigos.find(x => x.k === k)) || PQ.lista.find(x => x.k === k)); if (!a) return;
+  track(PQ.lista.some(x => x.k === k) ? 'parceiro-chamar' : 'dupla-chamar-amigo'); Promise.resolve(rdChamar(a)).finally(() => { if (screen === 'sala') renderSala(); }); renderSala();
+});
+const renderHomePq = renderHome;
+renderHome = function () { const r = renderHomePq.apply(this, arguments); try { pqConta(); } catch (e) {} return r; };
 $('#salaNumCopia').addEventListener('click', async () => { try { await navigator.clipboard.writeText($('#salaNum').textContent); toast('Número copiado.'); } catch (e) { toast('Não deu para copiar. Passe os 5 números.'); } });
 // 29/12 (dono: "não aparece mais a opção de entrar com um código da mesa já criada também"): o parceiro já criou a mesa dele e mandou o
 // número. Confere se ela existe antes de largar a daqui; o servidor solta a cadeira da mesa de cá (trocar)

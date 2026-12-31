@@ -15,7 +15,7 @@ import { chaveHall } from './chaves.js';
 const idOk = v => /^[a-z0-9-]{8,40}$/i.test(String(v || ''));
 const kOk = v => /^[0-9a-f]{12}$/.test(String(v || ''));
 const DIA = 86400000;
-export const REDE = { online: 120000, pedidosDia: 30, amigos: 300, recadosDia: 3, chamadosHora: 3, chamadosDia: 30, chamadoVale: 10 * 60000, recadoVale: 3 * DIA, recusaVale: 60 * DIA, pushPedido: 3, guardaEncontro: 90 * DIA };
+export const REDE = { online: 120000, pedidosDia: 30, amigos: 300, recadosDia: 3, chamadosHora: 3, chamadosDia: 30, chamadoVale: 10 * 60000, recadoVale: 3 * DIA, recusaVale: 60 * DIA, pushPedido: 3, guardaEncontro: 90 * DIA, parceiroVale: 10 * 60000, parceiroVisto: 45000 };
 export const FRASES = ['Bora jogar?', 'Quero revanche!', 'Boa partida a de hoje!', 'Parabéns pela vitória!', 'Tô te esperando na Calçada.', 'Cadê tu?'];
 const inicioDoDia = () => { const d = new Date(Date.now() - 4 * 3600000); d.setUTCHours(0, 0, 0, 0); return d.getTime() + 4 * 3600000; };   // meia-noite de Manaus
 const par = (x, y) => [x, y].sort();
@@ -135,7 +135,7 @@ export async function minha(req, env, origin, h, url) {
   }
   out.amigos.sort((x, y) => (y.on - x.on) || (y.ultimo || 0) - (x.ultimo || 0));
   for (const x of ped) { const e = await encontroDe(env, ap, x.ap); out.pedidos.push(Object.assign(base(x), { nv: x.nv || 1, socio: x.ate > agora, partidas: (e && e.total) || 0 })); }
-  for (const x of ch) out.chamados.push(Object.assign(base(x), { id: x.id, tipo: x.tipo, mesa: x.mesa || null, frase: x.tipo === 'recado' ? FRASES[x.frase] || FRASES[0] : null, em: x.em, visto: x.estado !== 'aberto', vence: x.tipo === 'mesa' ? x.em + REDE.chamadoVale : null }));
+  for (const x of ch) out.chamados.push(Object.assign(base(x), { id: x.id, tipo: x.tipo, mesa: x.mesa || null, frase: x.tipo === 'recado' ? FRASES[x.frase] || FRASES[0] : null, dupla: (x.tipo === 'mesa' && x.frase === 1) || undefined, em: x.em, visto: x.estado !== 'aberto', vence: x.tipo === 'mesa' ? x.em + REDE.chamadoVale : null }));
   out.enviados = (await todos(env, 'SELECT r.k FROM rede_pedidos q JOIN rede_gente r ON r.aparelho = q.para WHERE q.de = ? LIMIT 200', ap)).map(x => x.k);
   out.bloqueados = (await todos(env, 'SELECT r.k, COALESCE(n.nome, r.nome) AS nome FROM rede_bloq q JOIN rede_gente r ON r.aparelho = q.para LEFT JOIN jogadores_nome n ON n.aparelho = q.para WHERE q.de = ? LIMIT 100', ap)).map(x => ({ k: x.k, nome: nomeSeguro(x.nome) }));
   return h.json(out, 200, origin);
@@ -144,7 +144,52 @@ export async function minha(req, env, origin, h, url) {
 export async function novidades(env, ap) {
   const r = await um(env, `SELECT (SELECT COUNT(*) FROM rede_pedidos WHERE para = ?1 AND estado = 'aberto') + (SELECT COUNT(*) FROM rede_chamados WHERE para = ?1 AND estado = 'aberto' AND em > ?2) AS n,
     (SELECT MAX(id) FROM rede_chamados WHERE para = ?1 AND estado = 'aberto' AND tipo = 'mesa' AND em > ?3) AS mesa`, ap, Date.now() - REDE.recadoVale, Date.now() - REDE.chamadoVale);
-  return r ? { n: r.n || 0, mesa: r.mesa || 0 } : { n: 0, mesa: 0 };
+  const pq = await quantosQuerem(env, ap);
+  return r ? { n: r.n || 0, mesa: r.mesa || 0, pq } : { n: 0, mesa: 0, pq };
+}
+
+// ---------- 30/12 (dono): "Quero um parceiro", na tela Jogar em dupla ----------
+// Quem está sem parceiro toca e aparece por até 10 minutos para quem abriu a mesma tela. Só aparece quem pediu, é maior de 18, está com o
+// jogo aberto e fora de partida. Bloqueio vale dos dois lados, e quem disse "agora não" some da lista de quem chamou.
+const PQ_DE = 'FROM rede_parceiro q JOIN presenca p ON p.aparelho = q.aparelho LEFT JOIN jogadores_nome n ON n.aparelho = q.aparelho';
+const PQ_ONDE = `q.ate > ?2 AND q.visto > ?2 - ${REDE.parceiroVisto} AND q.aparelho <> ?1 AND p.visto_em > ?2 - ${REDE.online} AND COALESCE(p.tela, '') <> 'game'
+  AND COALESCE(p.menor, 0) <> 1 AND COALESCE(n.menor, 0) <> 1 AND NOT EXISTS (SELECT 1 FROM bloqueios x WHERE x.aparelho = q.aparelho) AND NOT EXISTS (SELECT 1 FROM rede_off o WHERE o.aparelho = q.aparelho)
+  AND NOT EXISTS (SELECT 1 FROM rede_bloq z WHERE (z.de = ?1 AND z.para = q.aparelho) OR (z.para = ?1 AND z.de = q.aparelho))
+  AND NOT EXISTS (SELECT 1 FROM rede_chamados c WHERE c.de = ?1 AND c.para = q.aparelho AND c.tipo = 'mesa' AND c.estado = 'recusado' AND c.em > ?2 - ${REDE.chamadoVale})`;
+// a presença pergunta a cada 20 s, de cada aparelho: com a lista vazia (quase sempre), uma conta só a cada 8 s serve para todos
+let PQ_ALGUEM = { em: 0, n: 0 };
+async function quantosQuerem(env, ap) {
+  const agora = Date.now();
+  if (Math.abs(agora - PQ_ALGUEM.em) > 8000) PQ_ALGUEM = { em: agora, n: await conta(env, 'SELECT COUNT(*) AS n FROM rede_parceiro WHERE ate > ?', agora) };
+  return PQ_ALGUEM.n ? conta(env, `SELECT COUNT(*) AS n ${PQ_DE} WHERE ${PQ_ONDE}`, ap, agora) : 0;
+}
+const estaNaLista = async (env, eu, ele) => !!(await um(env, `SELECT 1 AS x ${PQ_DE} WHERE ${PQ_ONDE} AND q.aparelho = ?3`, eu, Date.now(), ele));
+const sairDaLista = async (env, ...l) => { try { await env.DB.prepare(`DELETE FROM rede_parceiro WHERE aparelho IN (${l.map(() => '?').join(', ')})`).bind(...l).run(); } catch (e) {} };
+// GET /rede/parceiros?aparelho= — quem quer parceiro agora, quanto falta do meu lugar na lista e se alguém me chamou
+export async function parceiros(req, env, origin, h, url) {
+  const ap = url.searchParams.get('aparelho'), nao = await porta(env, ap);
+  if (nao) return h.json({ erro: nao[0] }, nao[1], origin);
+  const agora = Date.now(), eu = await um(env, 'SELECT ate, visto FROM rede_parceiro WHERE aparelho = ? AND ate > ?', ap, agora);
+  if (eu && agora - eu.visto > 15000) { try { await env.DB.prepare('UPDATE rede_parceiro SET visto = ? WHERE aparelho = ?').bind(agora, ap).run(); } catch (e) {} }
+  const l = await todos(env, `SELECT q.aparelho AS ap, r.k, COALESCE(n.nome, r.nome) AS nome, COALESCE(n.av, r.av) AS av, COALESCE(p.nv, r.nv, 1) AS nv ${PQ_DE} JOIN rede_gente r ON r.aparelho = q.aparelho
+    WHERE ${PQ_ONDE} ORDER BY q.em LIMIT 6`, ap, agora);
+  let fts = new Map(); if (l.length) { try { fts = await fotosDe(env, l.map(x => x.ap)); } catch (e) {} }
+  const c = await todos(env, "SELECT id FROM rede_chamados WHERE para = ? AND estado = 'aberto' AND tipo = 'mesa' AND em > ? ORDER BY id LIMIT 8", ap, agora - REDE.chamadoVale);
+  return h.json({ lista: l.map(x => ({ k: x.k, nome: nomeSeguro(x.nome), av: x.av || null, foto: fts.get(x.ap) || null, nv: x.nv })), falta: eu ? eu.ate - agora : 0, chamados: c.map(x => x.id) }, 200, origin);
+}
+// POST /rede/parceiro {aparelho, entrar, nome, av, nv} — entrar na lista (ou sair)
+export async function querParceiro(req, env, origin, h) {
+  const b = await corpo(req), nao = b ? await porta(env, b.aparelho, b.menor) : ['formato', 400];
+  if (nao) return h.json({ erro: nao[0] }, nao[1], origin);
+  const ap = b.aparelho, agora = Date.now();
+  if (!b.entrar) { await sairDaLista(env, ap); return h.json({ ok: true, falta: 0 }, 200, origin); }
+  if (await desligou(env, ap)) return h.json({ erro: 'desligado' }, 409, origin);
+  const ja = await um(env, 'SELECT ate FROM rede_parceiro WHERE aparelho = ? AND ate > ?', ap, agora), nome = nomeSeguro(b.nome || await meuNome(env, ap));
+  await env.DB.batch([
+    env.DB.prepare('INSERT OR IGNORE INTO rede_gente (aparelho, k, nome, av, nv, em) VALUES (?, ?, ?, ?, ?, ?)').bind(ap, await chaveHall(ap), nome, /^[a-z0-9_-]{1,16}$/i.test(String(b.av || '')) ? b.av : null, Math.max(1, Math.min(50, Math.floor(Number(b.nv) || 1))), agora),
+    env.DB.prepare('INSERT INTO rede_parceiro (aparelho, em, ate, visto) VALUES (?1, ?2, ?3, ?2) ON CONFLICT (aparelho) DO UPDATE SET em = excluded.em, ate = excluded.ate, visto = excluded.visto').bind(ap, agora, agora + REDE.parceiroVale)]);
+  PQ_ALGUEM.em = 0; if (!ja) await contar(env, 'querparceiro');
+  return h.json({ ok: true, falta: REDE.parceiroVale }, 200, origin);
 }
 
 // ---------- GET /rede/jogador?aparelho=&k= — o Cartão do jogador ----------
@@ -292,45 +337,73 @@ export async function bloquear(req, env, origin, h) {
 }
 
 // ---------- POST /rede/chamar {aparelho, k, mesa} ou {aparelho, k, frase} ----------
-async function mesaBoa(env, codigo, ap) {   // a mesa existe, é com os amigos, está esperando, quem chama está sentado nela e tem cadeira livre
+async function mesaBoa(env, codigo, ap) {   // a mesa existe, é com os amigos, está esperando, quem chama está sentado nela e tem cadeira livre. 30/12: devolve a mesa
   try {
     const r = await (await env.MESA.get(env.MESA.idFromName(codigo)).fetch('https://mesa/info?id=' + encodeURIComponent(ap))).json();
-    return !!(r && r.existe && !r.publica && r.fase === 'espera' && r.meu && r.livres > 0);
-  } catch (e) { return false; }
+    return r && r.existe && !r.publica && r.fase === 'espera' && r.meu && r.livres > 0 ? r : null;
+  } catch (e) { return null; }
 }
 export async function chamar(req, env, origin, h) {
   const b = await corpo(req), nao = b ? await porta(env, b.aparelho, b.menor) : ['formato', 400];
   if (nao) return h.json({ erro: nao[0] }, nao[1], origin);
   const ap = b.aparelho, alvo = await acharPorK(env, b.k), agora = Date.now(), dia = inicioDoDia();
-  if (!alvo || !(await saoAmigos(env, ap, alvo)) || await bloqueado(env, alvo)) return h.json({ erro: 'amigo' }, 403, origin);
+  // 30/12: quem está em "Quero um parceiro" também pode ser chamado, por quem está na sala da dupla
+  const recado = b.mesa == null, frase = Number(b.frase), amigo = !!alvo && alvo !== ap && await saoAmigos(env, ap, alvo), querPar = !!alvo && !amigo && !recado && await estaNaLista(env, ap, alvo);
+  if (!alvo || !(amigo || querPar) || await bloqueado(env, alvo)) return h.json({ erro: b.dupla && !recado ? 'saiu-lista' : 'amigo' }, 403, origin);
   if (await desligou(env, alvo)) return h.json({ erro: 'nao-recebe' }, 409, origin);
-  const recado = b.mesa == null, frase = Number(b.frase);
+  let sala = null;
   if (recado && !(Number.isInteger(frase) && FRASES[frase])) return h.json({ erro: 'frase' }, 400, origin);
   if (recado && await conta(env, "SELECT COUNT(*) AS n FROM rede_chamados WHERE de = ? AND para = ? AND tipo = 'recado' AND em >= ?", ap, alvo, dia) >= REDE.recadosDia) return h.json({ erro: 'limite-recado' }, 429, origin);
   if (!recado) {
     if (await conta(env, "SELECT COUNT(*) AS n FROM rede_chamados WHERE de = ? AND para = ? AND tipo = 'mesa' AND em > ?", ap, alvo, agora - 3600000) >= REDE.chamadosHora
       || await conta(env, "SELECT COUNT(*) AS n FROM rede_chamados WHERE de = ? AND tipo = 'mesa' AND em >= ?", ap, dia) >= REDE.chamadosDia) return h.json({ erro: 'limite-chamado' }, 429, origin);
-    if (!/^\d{5}$/.test(String(b.mesa)) || !(await mesaBoa(env, String(b.mesa), ap))) return h.json({ erro: 'mesa' }, 409, origin);
+    if (/^\d{5}$/.test(String(b.mesa))) sala = await mesaBoa(env, String(b.mesa), ap);
+    if (!sala || (querPar && !(sala.dupla && sala.humanos === 1))) return h.json({ erro: 'mesa' }, 409, origin);
+    // os dois se chamaram ao mesmo tempo: quem tocou por último vai para a sala do outro, em vez de um esperar pelo outro
+    if (b.dupla && sala.dupla) {
+      const cruz = await um(env, "SELECT id, mesa FROM rede_chamados WHERE de = ? AND para = ? AND tipo = 'mesa' AND estado = 'aberto' AND em > ? ORDER BY id DESC LIMIT 1", alvo, ap, agora - REDE.chamadoVale);
+      const la = cruz && cruz.mesa && await mesaBoa(env, cruz.mesa, alvo);
+      if (la && la.dupla) { await aceitou(env, cruz.id, alvo, ap); return h.json({ ok: true, ir: cruz.mesa }, 200, origin); }
+    }
     try { await env.DB.prepare("UPDATE rede_chamados SET estado = 'cancelado' WHERE de = ? AND para = ? AND tipo = 'mesa' AND estado = 'aberto'").bind(ap, alvo).run(); } catch (e) {}
   }
-  const r = await env.DB.prepare("INSERT INTO rede_chamados (de, para, tipo, mesa, frase, em, estado) VALUES (?, ?, ?, ?, ?, ?, 'aberto')").bind(ap, alvo, recado ? 'recado' : 'mesa', recado ? null : String(b.mesa), recado ? frase : null, agora).run();
+  const r = await env.DB.prepare("INSERT INTO rede_chamados (de, para, tipo, mesa, frase, em, estado) VALUES (?, ?, ?, ?, ?, ?, 'aberto')").bind(ap, alvo, recado ? 'recado' : 'mesa', recado ? null : String(b.mesa), recado ? frase : sala.dupla ? 1 : null, agora).run();
   const id = r && r.meta && r.meta.last_row_id, eu = await meuNome(env, ap);
+  if (querPar) { try { await env.DB.prepare('INSERT OR IGNORE INTO rede_gente (aparelho, k, nome, nv, em) VALUES (?, ?, ?, 1, ?)').bind(ap, await chaveHall(ap), eu, agora).run(); } catch (e) {} }   // sem esta linha, o chamado não aparece para o outro
   await contar(env, recado ? 'recado' : 'chamado');
   let avisos = 0;
-  try { avisos = await pushPara(env, alvo, 'rede-ch:' + id, recado ? { titulo: `${eu} mandou um recado`, texto: FRASES[frase], url: '/?abrir=rede' } : { titulo: `${eu} te chamou para a mesa`, texto: 'A mesa está aberta esperando você. Toque para entrar.', url: '/?abrir=rede&ver=mesa' }, recado ? undefined : { ttl: REDE.chamadoVale / 1000, urgencia: 'high' }); } catch (e) {}
+  // quem está na lista e não é amigo está com o jogo aberto: a janela aparece na tela, sem aviso no aparelho
+  if (!querPar) try { avisos = await pushPara(env, alvo, 'rede-ch:' + id, recado ? { titulo: `${eu} mandou um recado`, texto: FRASES[frase], url: '/?abrir=rede' } : { titulo: `${eu} te chamou para a mesa`, texto: 'A mesa está aberta esperando você. Toque para entrar.', url: '/?abrir=rede&ver=mesa' }, recado ? undefined : { ttl: REDE.chamadoVale / 1000, urgencia: 'high' }); } catch (e) {}
   const p = await um(env, 'SELECT visto_em FROM presenca WHERE aparelho = ?', alvo);
   return h.json({ ok: true, id, vence: recado ? null : agora + REDE.chamadoVale, on: !!(p && p.visto_em > agora - REDE.online), avisos }, 201, origin);
+}
+// o chamado aceito: conta e, se era para jogar em dupla, tira os dois da lista de quem quer parceiro
+async function aceitou(env, id, de, para) {
+  const r = await env.DB.prepare("UPDATE rede_chamados SET estado = 'aceito' WHERE id = ? AND estado = 'aberto'").bind(id).run();
+  if (!mudou(r)) return;
+  await contar(env, 'entrou');
+  if (await um(env, 'SELECT 1 AS x FROM rede_chamados WHERE id = ? AND frase = 1', id)) {
+    if (!(await saoAmigos(env, de, para))) await contar(env, 'formoupar');
+    await sairDaLista(env, de, para); PQ_ALGUEM.em = 0;
+    // os outros chamados abertos dos dois acabam aqui: ninguém fica esperando quem já tem parceiro
+    try { await env.DB.prepare("UPDATE rede_chamados SET estado = CASE WHEN de IN (?1, ?2) THEN 'cancelado' ELSE 'recusado' END WHERE tipo = 'mesa' AND estado = 'aberto' AND frase = 1 AND (de IN (?1, ?2) OR para IN (?1, ?2))").bind(de, para).run(); } catch (e) {}
+  }
 }
 // POST /rede/visto {aparelho, id, entrar?} — recado lido, ou o chamado respondido (entrar devolve o número da mesa)
 export async function visto(req, env, origin, h) {
   const b = await corpo(req), nao = b ? await porta(env, b.aparelho, b.menor) : ['formato', 400];
   if (nao) return h.json({ erro: nao[0] }, nao[1], origin);
-  const c = await um(env, 'SELECT id, tipo, mesa, em, estado FROM rede_chamados WHERE id = ? AND para = ?', Number(b.id) || 0, b.aparelho);
+  const c = await um(env, 'SELECT id, de, tipo, mesa, frase, em, estado FROM rede_chamados WHERE id = ? AND para = ?', Number(b.id) || 0, b.aparelho);
   if (!c) return h.json({ erro: 'nao-achei' }, 404, origin);
   if (c.tipo === 'mesa' && b.entrar && (c.estado !== 'aberto' || c.em + REDE.chamadoVale < Date.now())) return h.json({ erro: 'venceu' }, 409, origin);
-  await env.DB.prepare('UPDATE rede_chamados SET estado = ? WHERE id = ?').bind(c.tipo === 'mesa' ? (b.entrar ? 'aceito' : 'recusado') : 'lido', c.id).run();
-  if (c.tipo === 'mesa' && c.estado === 'aberto') await contar(env, b.entrar ? 'entrou' : 'agoranao');
-  return h.json({ ok: true, mesa: b.entrar ? c.mesa : null }, 200, origin);
+  if (c.tipo === 'mesa' && b.entrar && c.frase === 1) {   // a sala de quem chamou ainda está lá, com a cadeira do parceiro vazia?
+    const la = await mesaBoa(env, c.mesa, c.de);
+    if (!la || la.humanos > 1) { await env.DB.prepare("UPDATE rede_chamados SET estado = 'cancelado' WHERE id = ?").bind(c.id).run(); return h.json({ erro: 'saiu-mesa' }, 409, origin); }
+  }
+  if (c.tipo === 'mesa' && b.entrar) { await aceitou(env, c.id, c.de, b.aparelho); return h.json({ ok: true, mesa: c.mesa }, 200, origin); }
+  await env.DB.prepare('UPDATE rede_chamados SET estado = ? WHERE id = ?').bind(c.tipo === 'mesa' ? 'recusado' : 'lido', c.id).run();
+  if (c.tipo === 'mesa' && c.estado === 'aberto') await contar(env, 'agoranao');
+  return h.json({ ok: true, mesa: null }, 200, origin);
 }
 // GET /rede/chamado?aparelho=&id= — quem chamou acompanha a resposta
 export async function chamado(req, env, origin, h, url) {
@@ -391,7 +464,7 @@ export async function donoRede(req, env, origin, h) {
 export async function limparRede(env) {
   const agora = Date.now();
   try { await env.DB.prepare('DELETE FROM rede_dia WHERE dia < ?').bind(diaDe(agora - 400 * DIA)).run(); } catch (e) {}
-  for (const [sql, v] of [['DELETE FROM rede_chamados WHERE em < ?', agora - 7 * DIA], ['DELETE FROM rede_pedidos WHERE em < ?', agora - REDE.recusaVale],
+  for (const [sql, v] of [['DELETE FROM rede_chamados WHERE em < ?', agora - 7 * DIA], ['DELETE FROM rede_parceiro WHERE ate < ?', agora - 3600000], ['DELETE FROM rede_pedidos WHERE em < ?', agora - REDE.recusaVale],
     ['DELETE FROM rede_encontros WHERE em < ? AND NOT EXISTS (SELECT 1 FROM rede_amigos f WHERE f.a = rede_encontros.a AND f.b = rede_encontros.b)', agora - REDE.guardaEncontro]])
     { try { await env.DB.prepare(sql).bind(v).run(); } catch (e) {} }
 }

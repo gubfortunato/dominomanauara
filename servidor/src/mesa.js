@@ -241,7 +241,7 @@ export class Mesa {
     if (url.pathname === '/info' && url.searchParams.get('vivo')) return Response.json(this.infoVivo());
     if (url.pathname === '/info') {
       const m = this.viva(), id = url.searchParams.get('id');
-      return Response.json(m ? Object.assign({ existe: true, fase: m.fase, publica: !!m.publica, humanos: m.cad.filter(c => c && !c.bot).length, livres: m.cad.filter((c, k) => !c || (c.bot && !c.saiu && !this.reservada(k))).length },
+      return Response.json(m ? Object.assign({ existe: true, fase: m.fase, publica: !!m.publica, dupla: !!m.paraDupla || undefined, humanos: m.cad.filter(c => c && !c.bot).length, livres: m.cad.filter((c, k) => !c || (c.bot && !c.saiu && !this.reservada(k))).length },
         id ? { meu: this.jaNaMesa(id) } : {}) : { existe: false });   // 10/11: meu = já está sentado ou na fila (rede travada ainda volta)
     }
     if ((req.headers.get('upgrade') || '').toLowerCase() === 'websocket') {
@@ -1833,7 +1833,7 @@ export class Mesa {
     const m = this.m;
     return m.cad.some(c => c && !c.bot && !c.saiu && c.menor) || (m.fila || []).some(c => c && c.menor);
   }
-  papoAberto() { return !!this.m && !this.m.publica && !this.menorNaMesa(); }
+  papoAberto() { return !!this.m && !this.m.publica && !this.m.paraDupla && !this.menorNaMesa(); }   // 30/12: na sala da dupla não tem texto livre
   podeEscrever(id) {
     if (!id) return false;
     const c = this.m.cad.concat(this.m.fila || []).find(x => x && x.id === id);
