@@ -9,7 +9,7 @@ import { parecidos, avisarDono } from './pessoa.js';   // 01/12
 import { motivoBloqueio, liberarQuemPagou } from './bloqueio.js';   // 11/11
 import { casaAoLigar, casaDe, premiosDe, campeaoAte } from './copa.js';
 import { enviarPush } from './webpush.js';
-import { presenteDe, ateNaTroca, levarPresente } from './natal.js';   // 21/12: presente de fim de ano
+import { presenteDe, ateNaTroca, levarPresente, PRESENTE_SQL } from './natal.js';   // 21/12: presente de fim de ano
 import { registrarPagador, grupos, apelidosParecidos, esquecerGrupos } from './pessoas.js';   // 22/12: quem pagou (por pessoa, não por código)
 import { contarSocios, jaPagaram } from './socios.js';   // 08/12: a conta única de sócios   // 17/11: aviso do presente do dono   // 10/11: tempo de casa e Copa dos Sócios
 const DIA = 86400000;
@@ -958,6 +958,7 @@ export async function donoPagamentos(req, env, origin, h) {
 // O apelido e o avatar vêm do último lugar em que a pessoa apareceu (no app, na mesa online ou no ranking).
 export async function donoApoiadores(req, env, origin, h) {
   if (!(await h.ehDono(req, env))) return h.json({ erro: 'nao-autorizado' }, 401, origin);
+  const agora = Date.now();
   const { results } = await env.DB.prepare(`SELECT a.aparelho,
       (SELECT ate FROM planos p WHERE p.aparelho = a.aparelho) AS ate,
       (SELECT desde FROM planos p WHERE p.aparelho = a.aparelho) AS desde,
@@ -967,6 +968,7 @@ export async function donoApoiadores(req, env, origin, h) {
       (SELECT MAX(pago_em) FROM pedidos d WHERE d.aparelho = a.aparelho AND d.status = 'pago') AS ultimo,
       (SELECT 1 FROM cortesias c WHERE c.aparelho = a.aparelho) AS cortesia,
       (SELECT 1 FROM presentes_dono g WHERE g.aparelho = a.aparelho AND g.tirado IS NULL AND g.ate = (SELECT ate FROM planos p WHERE p.aparelho = a.aparelho) AND NOT EXISTS (SELECT 1 FROM pedidos d WHERE d.aparelho = g.aparelho AND d.status = 'pago')) AS presente,   -- 17/11
+      (SELECT 1 FROM planos p WHERE p.aparelho = a.aparelho AND ${PRESENTE_SQL('p', agora)}) AS natal,   -- 31/12: já foi sócio, não renovou e está com o presente de fim de ano
       (SELECT 1 FROM assinaturas s WHERE s.aparelho = a.aparelho AND s.status = 'ativa') AS renova,
       COALESCE((SELECT nome FROM presenca WHERE aparelho = a.aparelho AND nome IS NOT NULL), (SELECT nome FROM jogadores_vistos WHERE aparelho = a.aparelho),
         (SELECT nome FROM ranking WHERE aparelho = a.aparelho ORDER BY atualizado DESC LIMIT 1)) AS nome,
@@ -977,7 +979,7 @@ export async function donoApoiadores(req, env, origin, h) {
     WHERE NOT (EXISTS (SELECT 1 FROM natal_presente np JOIN planos pn ON pn.aparelho = np.aparelho AND pn.ate = np.ate WHERE np.aparelho = a.aparelho) AND NOT EXISTS (SELECT 1 FROM pedidos d WHERE d.aparelho = a.aparelho AND d.status = 'pago'))
     ORDER BY COALESCE(ultimo, desde) DESC LIMIT 2000`).all();
   // 08/12 (dono): o número do topo vem da conta única (antes saía só das 300 linhas mais recentes da lista)
-  const agora = Date.now(), soc = await contarSocios(env, agora);
+  const soc = await contarSocios(env, agora);
   let cort = 0; try { const c = await env.DB.prepare('SELECT COUNT(*) AS n FROM planos WHERE ate > ? AND aparelho IN (SELECT aparelho FROM cortesias)').bind(agora).first(); cort = (c && c.n) || 0; } catch (e) {}
   // 22/12 (conferência do dono): cada linha diz a que pessoa pertence (grupo), os apelidos que o aparelho já usou e, se o plano
   // acabou, se a pessoa segue sócia em outro código (pagou de novo em outro aparelho): essa não "deixou de renovar"
@@ -985,17 +987,17 @@ export async function donoApoiadores(req, env, origin, h) {
   let G = null; try { G = await grupos(env); } catch (e) {}
   const num = new Map(), grupoDe = r => (G && G.ap.get(r.aparelho)) || r.codigo || r.aparelho;
   for (const r of lista) { const k = grupoDe(r); if (!num.has(k)) num.set(k, num.size + 1); r.grupo = num.get(k); }
-  const pagando = r => r.ate > agora && !r.cortesia && !r.presente;
+  const pagando = r => r.ate > agora && !r.cortesia && !r.presente && !r.natal, parou = r => !(r.ate > agora) || !!r.natal;
   const porGrupo = new Map(); for (const r of lista) { if (!porGrupo.has(r.grupo)) porGrupo.set(r.grupo, []); porGrupo.get(r.grupo).push(r); }
   for (const r of lista) {
     const outros = porGrupo.get(r.grupo).filter(x => x !== r);
     if (outros.length) r.junto = [...new Set(outros.map(x => x.nome || 'Sem apelido'))].slice(0, 3);
-    if (!(r.ate > agora) && outros.some(pagando)) r.renovou = 1;
+    if (parou(r) && outros.some(pagando)) r.renovou = 1;
     const ap = (G && G.nomes.get(r.aparelho)) || [];
     const antes = ap.filter(n => n && n !== r.nome); if (antes.length) r.antes = antes.slice(0, 4);
     delete r.aparelho;   // o código do aparelho não precisa ir para a tela
   }
-  const naoRenovaram = new Set(lista.filter(r => r.n > 0 && !(r.ate > agora) && !r.renovou).map(r => r.grupo)).size;
+  const naoRenovaram = new Set(lista.filter(r => r.n > 0 && parou(r) && !r.cortesia && !r.renovou).map(r => r.grupo)).size;
   return h.json({ lista, agora, contagem: { ativos: soc.pessoas, codigos: soc.codigos, aparelhos: soc.aparelhos, jaPagaram: await jaPagaram(env), cortesias: cort, naoRenovaram,
     pagadores: G ? { conhecidos: G.conhecidos, total: G.total } : null } }, 200, origin);
 }

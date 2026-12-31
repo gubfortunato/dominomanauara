@@ -4,6 +4,9 @@
 // contagens: sem apelido, sem foto, sem endereço. O horário é o de Manaus.
 import { produtoDoPedido } from './pagamentos.js';
 import { contarSocios } from './socios.js';
+import { nomeChave } from './planos.js';
+import { nomeGenerico } from './motor.js';
+import { PRESENTE_SQL } from './natal.js';
 import { grupos } from './pessoas.js';   // 22/12: os códigos da mesma pessoa contam como uma   // 08/12: a conta única de sócios   // 17/11: o tempo de sócio de cada pagamento (curvas do painel)
 const MANAUS = -4 * 3600000, DIA = 86400000;
 const idOk = v => /^[a-z0-9-]{8,40}$/i.test(String(v || '')) && !/^teste-/.test(String(v));
@@ -101,6 +104,8 @@ export async function donoNumeros(req, env, origin, h) {
   const volta = await um(`SELECT COUNT(*) AS n, SUM(date((ultimo + ${MANAUS}) / 1000, 'unixepoch') > date((primeiro + ${MANAUS}) / 1000, 'unixepoch')) AS voltaram
       FROM jogadores WHERE semente = 0 AND primeiro >= ? AND primeiro < ?`, inicio(d30[0]), inicio(diaDe(agora - DIA)));
   const part7 = await um('SELECT SUM(n) AS n, COUNT(DISTINCT aparelho) AS jogadores FROM partidas_dia WHERE dia >= ?', d7[0]);
+  // 31/12 (conferência do dono): a média "desde o início" somava de novo as partidas de quem levou a conta para outro aparelho (28 mil a mais). Agora, 30 dias
+  const part30 = await um('SELECT SUM(n) AS n, COUNT(DISTINCT aparelho) AS jogadores FROM partidas_dia WHERE dia >= ?', d30[0]);
   const ativosDias7 = await um('SELECT COUNT(*) AS n FROM (SELECT DISTINCT dia, aparelho FROM acessos_hora WHERE dia >= ?)', d7[0]);
   const soc = await contarSocios(env, agora), socios = { n: soc.pessoas, aparelhos: soc.aparelhos };   // 08/12: a conta única (sem teste e sem os aparelhos do dono)
   // 08/12 (dono: "jogaram" contava quem abriu o app): quem terminou ao menos uma partida (offline ou online) hoje, em 7 e em 30 dias
@@ -124,6 +129,7 @@ export async function donoNumeros(req, env, origin, h) {
     partidas: {
       total: tot.partidas || 0, jogadores: tot.com_partida || 0,
       media: tot.com_partida ? Math.round(10 * tot.partidas / tot.com_partida) / 10 : null,
+      media30: part30.jogadores ? Math.round(10 * (part30.n || 0) / part30.jogadores) / 10 : null, jogadores30: part30.jogadores || 0,
       d7: part7.n || 0, jogadores7: part7.jogadores || 0,
       porAtivoDia: ativosDias7.n ? Math.round(100 * (part7.n || 0) / ativosDias7.n) / 100 : null,
       hoje: (vivoM[hoje] && vivoM[hoje].partidas) || 0, semana: soma(d7, 'partidas'), galos7: soma(d7, 'galos'), carrocas7: soma(d7, 'carrocas')
@@ -311,8 +317,19 @@ export async function donoRitmo(req, env, origin, h) {
   const dias = x => Math.max(0, Math.floor((agora - x.ultimo) / DIA));
   // 02/12 (dono: "esses números me preocupam"): os aparelhos de antes da contagem (início de novembro) que nunca voltaram
   // ficam fora das faixas (contados à parte); em cada faixa, quantos têm 5 partidas ou mais
+  // 31/12 (conferência do dono): quem trocou de aparelho (ou reinstalou) não sumiu. O aparelho velho sai da conta quando a mesma pessoa seguiu em outro:
+  // pelos pagamentos (pessoas.js) ou pelo mesmo apelido num aparelho que começou de 1 dia antes a 7 dias depois de o velho parar,
+  // ou que já tem as mesmas partidas (a conta foi levada para lá)
+  const trocou = new Set();
+  try {
+    const porNome = new Map(), porGrupo = new Map(), G = await grupos(env), dele = new Map((await todos('SELECT aparelho, nome FROM jogadores_nome WHERE nome IS NOT NULL AND menor = 0')).map(r => [r.aparelho, r.nome]));
+    const poe = (m, k, x) => { if (!m.has(k)) m.set(k, []); m.get(k).push(x); };
+    for (const x of base) { const n = dele.get(x.aparelho), k = nomeChave(n), g = G && G.ap.get(x.aparelho); if (k.length >= 2 && !nomeGenerico(n)) poe(porNome, k, x); if (g) poe(porGrupo, g, x); }
+    for (const l of porGrupo.values()) for (const a of l) if (l.some(b => b !== a && b.ultimo > a.ultimo)) trocou.add(a.aparelho);
+    for (const [k, l] of porNome) { if (l.length < 2) continue; for (const a of l) if (l.some(b => b !== a && b.ultimo > a.ultimo && ((k.length >= 3 && b.primeiro >= a.ultimo - DIA && b.primeiro <= a.ultimo + 7 * DIA) || (a.partidas >= 30 && b.partidas >= .9 * a.partidas)))) trocou.add(a.aparelho); }
+  } catch (e) {}
   const antigo = x => !!x.semente && !x.partidas && dias(x) > FAIXAS.sumido;
-  const jog = base.filter(x => x.jogou && !antigo(x)), antigos = base.filter(x => x.jogou && antigo(x)).length;
+  const jog = base.filter(x => x.jogou && !antigo(x) && !trocou.has(x.aparelho)), trocaram = base.filter(x => x.jogou && !antigo(x) && trocou.has(x.aparelho)).length, antigos = base.filter(x => x.jogou && antigo(x)).length;
   const faixas = { ativo: 0, esfriando: 0, sumido: 0, abandonou: 0 }, jogavam = { ativo: 0, esfriando: 0, sumido: 0, abandonou: 0 };
   for (const x of jog) { const f = faixaDe(dias(x)); faixas[f]++; if ((x.partidas || 0) >= 5) jogavam[f]++; }
   // por semana (segunda a domingo, Manaus), 6 semanas: aparelhos que abriram o app e que terminaram partida
@@ -322,7 +339,7 @@ export async function donoRitmo(req, env, origin, h) {
   const jogaram = await todos(`SELECT ${SEM} AS semana, COUNT(DISTINCT aparelho) AS gente, SUM(n) AS feitas FROM partidas_dia WHERE dia >= ${INI} AND ${SEM_DONO} GROUP BY semana ORDER BY semana`);
   const semanas = abriram.map(a => { const b = jogaram.find(x => x.semana === a.semana) || {}; return { semana: a.semana, abriram: a.gente || 0, jogaram: b.gente || 0, partidas: b.feitas || 0 }; });
   const mais = jog.filter(x => x.p30 > 0).sort((a, b) => b.p30 - a.p30 || b.partidas - a.partidas).slice(0, 20);
-  const menos = base.filter(x => agora - x.primeiro >= 7 * DIA && dias(x) <= FAIXAS.sumido)
+  const menos = base.filter(x => !trocou.has(x.aparelho) && agora - x.primeiro >= 7 * DIA && dias(x) <= FAIXAS.sumido)
     .sort((a, b) => a.p30 - b.p30 || a.partidas - b.partidas || b.ultimo - a.ultimo).slice(0, 20);
   const sumidos = jog.filter(x => dias(x) > FAIXAS.esfriando && (x.partidas || 0) >= 5).sort((a, b) => b.partidas - a.partidas || b.ultimo - a.ultimo).slice(0, 20);
   // apelidos só de quem aparece nas listas: o último que o app mandou; senão o da mesa online, o da Turma ou o do ranking
@@ -335,9 +352,9 @@ export async function donoRitmo(req, env, origin, h) {
     for (const r of await todos(`SELECT aparelho, nome, av FROM jogadores_vistos WHERE aparelho IN (${q})`, ...l)) poe(r.aparelho, r.nome, r.av);
     for (const r of await todos(`SELECT aparelho, nome FROM turma_membros WHERE aparelho IN (${q})`, ...l)) poe(r.aparelho, r.nome, null);
     for (const r of await todos(`SELECT aparelho, nome, av FROM calcada WHERE aparelho IN (${q}) ORDER BY atualizado DESC`, ...l)) poe(r.aparelho, r.nome, r.av);
-    for (const r of await todos(`SELECT aparelho FROM planos WHERE ate > ? AND aparelho IN (${q})`, agora, ...l)) socios.add(r.aparelho);
+    for (const r of await todos(`SELECT p.aparelho FROM planos p WHERE p.ate > ? AND NOT ${PRESENTE_SQL('p', agora)} AND p.aparelho IN (${q})`, agora, ...l)) socios.add(r.aparelho);
   }
   const item = x => ({ nome: nomes.get(x.aparelho) || null, av: avs.get(x.aparelho) || null, menor: menores.has(x.aparelho), socio: socios.has(x.aparelho),
     p30: x.p30 || 0, total: x.partidas || 0, dias: dias(x), faixa: faixaDe(dias(x)), desde: diaDe(x.primeiro) });
-  return h.json({ agora, faixas, jogavam, antigos, semanas, limites: FAIXAS, jogaram: jog.length, mais: mais.map(item), menos: menos.map(item), sumidos: sumidos.map(item) }, 200, origin);
+  return h.json({ agora, faixas, jogavam, antigos, trocaram, semanas, limites: FAIXAS, jogaram: jog.length, mais: mais.map(item), menos: menos.map(item), sumidos: sumidos.map(item) }, 200, origin);
 }

@@ -25,7 +25,7 @@ export async function contarSocios(env, agora) {
 export async function jaPagaram(env) {
   try {
     const { results } = await env.DB.prepare(`SELECT DISTINCT aparelho FROM pedidos WHERE status = 'pago' AND aparelho IS NOT NULL AND aparelho <> ''
-      AND aparelho NOT LIKE 'teste-%' AND aparelho NOT IN (SELECT aparelho FROM dono_aparelhos)`).all();
+      AND aparelho NOT LIKE 'teste-%' AND aparelho NOT IN (SELECT aparelho FROM dono_aparelhos) AND aparelho NOT IN (SELECT aparelho FROM cortesias)`).all();
     let g = null; try { g = await grupos(env); } catch (e) {}
     return new Set((results || []).map(r => (g && g.ap.get(r.aparelho)) || r.aparelho)).size;
   } catch (e) { return 0; }

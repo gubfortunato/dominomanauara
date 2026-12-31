@@ -62,7 +62,7 @@ export async function montarRelatorio(env, dia) {
   // destaques simples (regras, não IA): o que mudou muito em relação à média dos 7 dias anteriores
   const d = [];
   const comp = (v, m, nome) => { if (m >= 5 && v <= m * 0.6) d.push(`${nome} abaixo da média (${v} contra ${m})`); else if (m >= 5 && v >= m * 1.4) d.push(`${nome} acima da média (${v} contra ${m})`); };
-  comp(pessoas, r.pessoasMedia, 'Pessoas'); comp(r.partidas, r.partidasMedia, 'Partidas');
+  if (agora >= fim) { comp(pessoas, Math.round(r.pessoasMedia), 'Pessoas'); comp(r.partidas, r.partidasMedia, 'Partidas'); }   // 31/12: só com o dia inteiro (de manhã, hoje sempre parecia abaixo da média)
   if (pendentes) d.push(`${pendentes} ${pendentes === 1 ? 'mensagem esperando' : 'mensagens esperando'} resposta`);
   if (bloqueios + vigia) d.push(`Fraude: ${bloqueios} ${bloqueios === 1 ? 'bloqueio' : 'bloqueios'} e ${vigia} ${vigia === 1 ? 'apelido' : 'apelidos'} em vigia`);
   if (r.robo) d.push(`🤖 O robô melhorou (versão ${r.robo.versao}): ganha ${String(Math.round(10 * r.robo.ganho) / 10).replace('.', ',')} ${Math.abs(r.robo.ganho) === 1 ? 'ponto' : 'pontos'} por mão do anterior`);

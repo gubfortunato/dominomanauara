@@ -258,20 +258,22 @@ CREATE TABLE IF NOT EXISTS jogo_hora (dia TEXT NOT NULL, hora INTEGER NOT NULL, 
 CREATE TABLE IF NOT EXISTS partidas_dia (dia TEXT NOT NULL, aparelho TEXT NOT NULL, n INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (dia, aparelho));
 -- quem já existia antes da contagem (uma tabela por vez: o D1 recusa um SELECT composto grande)
 INSERT OR IGNORE INTO jogadores (aparelho, primeiro, ultimo, jogou, semente)
-  SELECT aparelho, desde, desde, 1, 1 FROM aparelhos WHERE aparelho NOT LIKE 'teste-%';
+  SELECT aparelho, desde, desde, 1, 1 FROM aparelhos WHERE aparelho NOT LIKE 'teste-%' AND desde < 1793764800000;
+-- 31/12 (conferência do dono): cada publicação copiava também quem só passou pela entrada e saiu, sem abrir o jogo (182 em dez dias contavam como "já jogaram")
+DELETE FROM jogadores WHERE semente = 1 AND primeiro >= 1793764800000 AND partidas = 0 AND maos = 0 AND informou = 0 AND ultimo = primeiro;
 INSERT OR IGNORE INTO jogadores (aparelho, primeiro, ultimo, jogou, semente)
-  SELECT aparelho, visto_em, visto_em, 1, 1 FROM jogadores_vistos WHERE aparelho NOT LIKE 'teste-%';
+  SELECT aparelho, visto_em, visto_em, 1, 1 FROM jogadores_vistos WHERE aparelho NOT LIKE 'teste-%' AND visto_em < 1793764800000;
 INSERT OR IGNORE INTO jogadores (aparelho, primeiro, ultimo, jogou, semente)
-  SELECT aparelho, MIN(atualizado), MAX(atualizado), 1, 1 FROM calcada WHERE aparelho NOT LIKE 'teste-%' GROUP BY aparelho;
+  SELECT aparelho, MIN(atualizado), MAX(atualizado), 1, 1 FROM calcada WHERE aparelho NOT LIKE 'teste-%' GROUP BY aparelho HAVING MIN(atualizado) < 1793764800000;
 INSERT OR IGNORE INTO jogadores (aparelho, primeiro, ultimo, jogou, semente)
-  SELECT aparelho, MIN(atualizado), MAX(atualizado), 1, 1 FROM ranking WHERE aparelho NOT LIKE 'teste-%' GROUP BY aparelho;
+  SELECT aparelho, MIN(atualizado), MAX(atualizado), 1, 1 FROM ranking WHERE aparelho NOT LIKE 'teste-%' GROUP BY aparelho HAVING MIN(atualizado) < 1793764800000;
 INSERT OR IGNORE INTO jogadores (aparelho, primeiro, ultimo, jogou, semente)
-  SELECT aparelho, atualizado, atualizado, 1, 1 FROM progresso WHERE aparelho NOT LIKE 'teste-%';
+  SELECT aparelho, atualizado, atualizado, 1, 1 FROM progresso WHERE aparelho NOT LIKE 'teste-%' AND atualizado < 1793764800000;
 INSERT OR IGNORE INTO jogadores (aparelho, primeiro, ultimo, jogou, semente)
-  SELECT aparelho, desde, desde, 1, 1 FROM planos WHERE aparelho NOT LIKE 'teste-%';
+  SELECT aparelho, desde, desde, 1, 1 FROM planos WHERE aparelho NOT LIKE 'teste-%' AND desde < 1793764800000;
 INSERT OR IGNORE INTO jogadores (aparelho, primeiro, ultimo, jogou, semente)
   SELECT aparelho, CASE WHEN visto_em > 0 THEN visto_em ELSE CAST(strftime('%s', 'now') AS INTEGER) * 1000 END,
-    CASE WHEN visto_em > 0 THEN visto_em ELSE CAST(strftime('%s', 'now') AS INTEGER) * 1000 END, 0, 1 FROM presenca WHERE aparelho NOT LIKE 'teste-%';
+    CASE WHEN visto_em > 0 THEN visto_em ELSE CAST(strftime('%s', 'now') AS INTEGER) * 1000 END, 0, 1 FROM presenca WHERE aparelho NOT LIKE 'teste-%' AND visto_em > 0 AND visto_em < 1793764800000;
 
 -- 03/11 (pedido do dono): os aparelhos com cortesia (o dono e a Erika) são sócios como um jogador de verdade: plano de
 -- sócio por 10 anos (o mesmo que o /dono/cortesia dá desde a 3.36; os aparelhos de antes da 3.36 ficaram sem plano).

@@ -6796,7 +6796,7 @@ const mesmasBordas = (a, b) => !!a && !!b && Math.abs(a.xb - b.xb) < 1e-9 && Mat
 // tiverem na mesa"): antes de pôr a pedra nova, a mesa imagina o resto da mão várias vezes (as 4 pontas crescendo ao acaso, com carroças no meio)
 // para cada lugar em que ela pode entrar, e fica com o lugar que quase nunca trava uma ponta mais adiante. As que já estão não se mexem.
 // Tudo em meias casas (número inteiro): cada pedra ocupa 4 x 2 quadradinhos de um quadro de 96 x 96, com um quadradinho livre em volta
-const FUT = { n: 30, total: 25, quadro: new Uint8Array(9216), reta: .02, vira: .02, meio: .1, rente: .1, atoa: .15, volta: .1, escada: .1, campo: .2, corre: 3, cabe: 4, tapa: 6, pend: 6, mem: new Map() };
+const FUT = { n: 30, total: 25, quadro: new Uint8Array(9216), reta: .02, vira: .02, meio: .1, rente: .1, atoa: .15, volta: .1, escada: .1, campo: .2, lota: 4, bucho: .12, corre: 3, cabe: 4, tapa: 6, pend: 6, mem: new Map() };
 const FUT_D = { E: [1, 0], S: [0, 1], W: [-1, 0], N: [0, -1] }, FUT_G = { E: ['S', 'N'], W: ['N', 'S'], S: ['W', 'E'], N: ['E', 'W'] };
 function futuroMesa(rects, pontas, B, fora) {   // fora: as pedras que ainda não saíram ([a, b])
   const G0 = FUT.quadro, x0 = 2 * ((B.dx || 0) - B.xb) - 1e-6, x1 = 2 * ((B.dx || 0) + B.xb) + 1e-6, y0 = -2 * B.yt - 1e-6, y1 = 2 * B.yb + 1e-6;
@@ -6817,8 +6817,10 @@ function futuroMesa(rects, pontas, B, fora) {   // fora: as pedras que ainda nã
   const opcoes = (p, car) => car ? [reta(p.hx, p.hy, p.d, 1)] : [reta(p.hx, p.hy, p.d, 0), vira(p, FUT_G[p.d][0], 0), vira(p, FUT_G[p.d][0], 1), vira(p, FUT_G[p.d][1], 0), vira(p, FUT_G[p.d][1], 1)];
   // a pedra ficaria na frente de outra ponta?
   const tapa = (o, eu, ps) => { let n = 0; for (const q of ps) { if (q === eu) continue; const [dx, dy] = FUT_D[q.d], a = q.hx + 5 * dx, b = q.hy + 5 * dy, r = dx ? [Math.min(q.hx, a), Math.max(q.hx, a), q.hy - 2, q.hy + 2] : [q.hx - 2, q.hx + 2, Math.min(q.hy, b), Math.max(q.hy, b)]; if (o.r[0] < r[1] && r[0] < o.r[1] && o.r[2] < r[3] && r[2] < o.r[3]) n += FUT.tapa; } return n; };
+  // quantas outras pontas moram do lado para onde esta viraria (a do bucho que ainda não saiu conta meia)
+  const gente = (d, p, ps) => { const [dx, dy] = FUT_D[d]; let n = 0; for (const q of ps) if (q !== p) { const k = dx ? (q.hx - p.hx) * dx : (q.hy - p.hy) * dy; if (k > 2 || (q.n < 1 && q.d === d)) n += q.n ? 1 : .5; } return n; };
   const escolhe = (g, p, car, prox, ps, pend) => { const ops = opcoes(p, car); let bom = null, nota = -99; for (let m = 1; m >= 0 && !bom; m--) for (let i = 0; i < ops.length; i++) { const o = ops[i]; if (!o || !livre(g, o.r, car ? 0 : m, p.id, p.n ? 0 : p.prim)) continue; if (car) return o;
-      marca(g, o.r, prox); const cc = reta(o.hx, o.hy, o.d, 1), v = corre(g, o, prox) + (i ? 0 : FUT.corre) + (livre(g, cc.r, 0, prox, 0) ? FUT.cabe : pend ? -FUT.pend : 0) - tapa(o, p, ps); marca(g, o.r, 0); if (v > nota) { nota = v; bom = o; } } return bom; };
+      marca(g, o.r, prox); const cc = reta(o.hx, o.hy, o.d, 1), v = corre(g, o, prox) + (i ? 0 : FUT.corre) + (livre(g, cc.r, 0, prox, 0) ? FUT.cabe : pend ? -FUT.pend : 0) - tapa(o, p, ps) - (i && FUT.lota ? FUT.lota * gente(o.d, p, ps) : 0); marca(g, o.r, 0); if (v > nota) { nota = v; bom = o; } } return bom; };
   // devolve a chance (0 a 1) de a mão ir até o fim sem nenhuma ponta travar, com as pontas dadas
   return { G0, ids, id, livre, reta, vira, marca, opcoes, corre, valor(r, idx, o, num) {   // r: pedra nova (meias casas), idx: a ponta em que ela entra, num: o número que fica à mostra
     const base = new Uint8Array(G0); marca(base, r, id); let soma = 0; const postas = rects.length + 1, resta = Math.max(3, FUT.total - postas), g = new Uint8Array(9216);
@@ -6850,6 +6852,8 @@ function escolheFut(T, BR, b, op, car, i, rects, B, saida, rumoMeio, antes) {
       const r = o.r.map(v => Math.round(v * 2)), solta = fut.livre(fut.G0, r, car ? 0 : 1, eu.id, 0); if (m ? !solta : solta || !fut.livre(fut.G0, r, 0, eu.id, 0)) continue;   // m = 0: encostada na borda
       let v = fut.valor(r, idx, { hx: Math.round(o.hx * 2), hy: Math.round(o.hy * 2), d: o.d, car: o.dbl ? 1 : 0, cx: o.dbl ? Math.round(o.dbl.x * 2) : 0, cy: o.dbl ? Math.round(o.dbl.y * 2) : 0 }, b.tiles[i].far);
       if (FUT.campo) { fut.marca(fut.G0, r, 99); v += FUT.campo * Math.min(16, fut.corre(fut.G0, { hx: Math.round(o.hx * 2), hy: Math.round(o.hy * 2), d: o.d }, 99)) / 16; fut.marca(fut.G0, r, 0); }   // o lado com mais mesa livre pela frente
+      // 31/12 (dono, com print: "O lado direito não poderia ter subido?"): os lados não viram para onde o bucho já cresceu se o outro bucho está vazio
+      if ((o.d === 'N' || o.d === 'S') && o.d !== b.st.d && (b.arm === 'R' || b.arm === 'L')) { const c = o.d === 'N' ? 'U' : 'D', k = a => rects.filter(q => q.arm === a).length, x = k(c), y = k(c === 'U' ? 'D' : 'U'); if (x >= 2 && !y) v -= FUT.bucho; }
       if (o.d === b.st.d) v += FUT.reta; else v -= FUT.vira + (rumoMeio(o) ? FUT.meio : 0) + (segue ? FUT.atoa : 0) + (Math.abs(giro + gira(b.st.d, o.d)) >= 3 ? FUT.volta : 0) + (virou ? FUT.escada : 0); if (!m) v -= FUT.rente;
       if (v > nota) { nota = v; bom = o; }
     }
@@ -7546,6 +7550,7 @@ const TURMA = 'a turma do bairro';
 // ---- Versões ----
 // A cada publicação: acrescente a nova versão no topo. O build usa este número e o celular de todo mundo se atualiza sozinho.
 const NOVIDADES = [
+  { v: '3.64.92', data: '31/12/2026', itens: ['Mesa: quando um lado vira ou o bucho abre, as pedras vão para a metade mais vazia.', 'Administrador: números do painel conferidos e corrigidos (quem já jogou, média de partidas, quem sumiu, convites e quem não renovou).'] },
   { v: '3.64.91', data: '31/12/2026', itens: ['Campeões de 2026: quem mais pontuou no ano, os campeões do mês, os Reis e as Rainhas da Calçada, a Copa, os torneios de sábado e a Turma campeã. Até 1º de janeiro, no Início e no Ranking.', 'Ranking de 2027: a partir de 1º de janeiro, uma aba nova soma os pontos do ano inteiro, com todo mundo do zero.', 'Mesa: os braços seguem até a borda antes de virar, e as pedras continuam paradas no lugar.', 'Pedra jogada: vai direto e encaixa de uma vez.', 'Telas: abrem paradas. A setinha de baixo pula de leve quando tem mais para ver.', 'Calçada: fogos maiores no Feliz 2027.'] },
   { v: '3.64.90', data: '31/12/2026', itens: ['Mesa mais parada: a pedra nova já entra num lugar pensado para o resto da mão, e as que estão na mesa quase nunca mudam de lugar.'] },
   { v: '3.64.89', data: '31/12/2026', itens: ['A pedra sai da sua mão e entra direto no lugar, sem passar por cima das outras. Vale também para as pedras do parceiro e dos adversários.'] },
@@ -9652,8 +9657,8 @@ async function dnNumeros() {
   $('#dnnVoltaram').textContent = pct(j.voltaram.voltaram, j.voltaram.n);
   $('#dnnNota').textContent = `Tudo pelo código de cada aparelho, não por pessoa (quem usa dois celulares conta duas vezes). "Abriram": o app aberto no período, jogando ou não. "Já jogaram": pelo menos uma mão desde o início. "Terminaram uma partida": fecharam uma partida, offline ou online, no período. Quem jogou antes de 03/11 entra quando abre o app de novo. "Voltaram": dos novos dos últimos 30 dias, quantos abriram o app em outro dia.`;
   const P = j.partidas;
-  $('#dnnMedia').textContent = dnDec(P.media);
-  $('#dnnMedia').nextElementSibling.textContent = P.jogadores ? `por jogador, desde o início (${fmtN(P.jogadores)} jogadores)` : 'por jogador, desde o início';
+  $('#dnnMedia').textContent = dnDec(P.media30 != null ? P.media30 : P.media);   // 31/12: 30 dias (desde o início, contava duas vezes quem trocou de aparelho)
+  $('#dnnMedia').nextElementSibling.textContent = P.media30 != null ? `por jogador em 30 dias (${fmtN(P.jogadores30)} jogadores)` : 'por jogador, desde o início';
   $('#dnnPorDia').textContent = dnDec(P.porAtivoDia);
   $('#dnnPartHoje').textContent = fmtN(P.hoje);
   dnGrafico($('#dnnGPartidas'), $('#dnnTipPartidas'), j.dias.map(x => ({ rot: dnDM(x.d), curto: dnDM(x.d), v: x.partidas, dica: `${dnDM(x.d)}: ${plural(x.partidas, 'partida terminada', 'partidas terminadas')}` })),
@@ -13379,6 +13384,7 @@ async function dnApoiadoresCarregar() {
 }
 function dnApoiadoresMostrar() {
   const agora = DN_AP.agora || Date.now(), l = DN_AP.lista;
+  l.forEach(x => { if (x.natal) x.presente = 1; });   // 31/12: já pagou antes, não renovou e está com o presente de fim de ano
   const ativo = x => x.ate && x.ate > agora && !x.cortesia && !x.presente;   // pagando: é o que entra no número (17/11: presente do dono também não)
   const socio = x => x.ate && x.ate > agora;   // 10/11 (pedido do dono): cortesia aparece como sócio na lista
   // 08/12 (dono): o topo vem da conta única do servidor (antes saía só das 300 linhas mais recentes)
@@ -13394,7 +13400,7 @@ function dnApoiadoresMostrar() {
     if (DN_AP.f === 'ativos') $('#dnApoiadoresR').textContent = `${v.length} aparelhos com plano valendo: ${v.length - c - g} de planos pagos ou do administrador, ${c} de cortesia e ${g} de presente. O número de pagantes conta pessoas, sem os do administrador.`; }
   const busca = (($('#dnApBusca') || {}).value || '').trim().toLowerCase();   // 10/11: achar um sócio pelo nome
   if (DN_AP.f === 'antigos' && C && C.naoRenovaram != null) $('#dnApoiadoresR').textContent = `${C.naoRenovaram} ${C.naoRenovaram === 1 ? 'pessoa deixou' : 'pessoas deixaram'} o plano acabar e não pagaram de novo. Quem pagou de novo em outro aparelho não entra aqui.`;   // 22/12
-  const vis = l.filter(x => (DN_AP.f === 'ativos' ? socio(x) : DN_AP.f === 'antigos' ? !socio(x) && x.n > 0 && !x.renovou : true)
+  const vis = l.filter(x => (DN_AP.f === 'ativos' ? socio(x) : DN_AP.f === 'antigos' ? (!socio(x) || x.natal) && x.n > 0 && !x.cortesia && !x.renovou : true)
     && (!busca || [x.nome].concat(x.antes || []).some(n => String(n || '').toLowerCase().includes(busca))));   // 22/12: acha também pelo apelido antigo
   $('#dnApoiadoresLista').innerHTML = vis.length ? vis.map(x => {
     const tags = [socio(x) ? `★ Sócio até ${dataBR(x.ate)}${x.cortesia ? ' (cortesia)' : x.presente ? ' (presente)' : ''}` : x.cortesia ? 'cortesia' : x.ate ? `plano acabou em ${dataBR(x.ate)}` : '',
@@ -24377,7 +24383,16 @@ function proceed() {
   // modo torneio: se a sua dupla tem ponto para pedir, o próximo espera um pouco mais (dá tempo de pedir)
   const dar = G.torneio && G.pedido && G.pedido.team === 0 ? 3200 : 0;
   if (!moves.length) { schedule(() => { applyPass(G, p); announce(); proceed(); }, Math.max(sp.pass, dar)); return; }
-  schedule(() => { applyMove(G, p, jogadaRobo(G, p)); if (G.pedido) pedirPonto(G, p, true); announce(); proceed(); }, Math.max(pensaRobo(G, p), dar));   // 03/12: pensa como gente
+  schedule(() => { applyMove(G, p, ladoDoBucho(jogadaRobo(G, p))); if (G.pedido) pedirPonto(G, p, true); announce(); proceed(); }, Math.max(pensaRobo(G, p), dar));   // 03/12: pensa como gente
+}
+// 31/12 (dono, com print: "O lado direito não poderia ter subido?"): a primeira pedra do bucho pode ir em cima ou embaixo da carroça, e vale o mesmo.
+// A turma do bairro escolhe a metade da mesa com menos pedras
+function ladoDoBucho(mv) {
+  try {
+    const b = G.bucho || {}; if (!mv || (mv.side !== 'U' && mv.side !== 'D') || (b.U || []).length || (b.D || []).length || !mesaMemo || !mesaMemo.slots) return mv;
+    let n = 0; for (const a of ['R', 'L']) for (const q of mesaMemo.slots[a] || []) { const y = (q.r[2] + q.r[3]) / 2; n += y > 1 ? 1 : y < -1 ? -1 : 0; }
+    return n ? Object.assign({}, mv, { side: n > 0 ? 'U' : 'D' }) : mv;
+  } catch (e) { return mv; }
 }
 function humanPlay(mv) { clearTimeout(timer); applyMove(G, 0, mv); announce(); proceed(); }
 function saiDaMao(i) {   // 31/12
@@ -24727,7 +24742,7 @@ try { if ('ResizeObserver' in window && $('#boardWrap')) new ResizeObserver(en =
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && screen === 'game' && G) requestAnimationFrame(() => { try { renderBoard(); } catch (e) {} }); });
 
 // ---- Começo ----
-const APP_BUILD = '3.64.91-2b2820b6';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
+const APP_BUILD = '3.64.92-fcd91136';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') saveGame(); });
 window.addEventListener('pagehide', saveGame);
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
@@ -27256,8 +27271,8 @@ async function dnRitmoCarregar() {
   // 02/12 (dono: "esses números me preocupam"): em cada faixa, quantos têm 5+ partidas; fora da conta, os de antes da contagem
   const jv = RT.j.jogavam;
   $('#dnRtFx').innerHTML = Object.keys(RT_FX).map(k => `<div class="dn-rt-f" style="--c:${RT_FX[k][1]}"><b>${fmtN(f[k] || 0)}</b><span>${RT_FX[k][0]}</span><small>${sub[k]}</small>${jv ? `<small class="dn-rt-jv">${fmtN(jv[k] || 0)} com 5+ partidas · ${fmtN(Math.max(0, (f[k] || 0) - (jv[k] || 0)))} só experimentaram</small>` : ''}</div>`).join('');
-  const an = $('#dnRtAntigos'); an.hidden = !RT.j.antigos;
-  if (RT.j.antigos) an.textContent = `Fora da conta: ${fmtN(RT.j.antigos)} aparelhos de antes da contagem (início de novembro) que não abriram o app desde então. Parte é a mesma pessoa, que trocou o navegador pelo app instalado.`;
+  const an = $('#dnRtAntigos'), tr = RT.j.trocaram || 0; an.hidden = !RT.j.antigos && !tr;
+  if (!an.hidden) an.textContent = (tr ? `Fora da conta: ${fmtN(tr)} aparelhos de quem trocou de aparelho ou instalou de novo e continuou jogando. ` : '') + `${tr ? 'E' : 'Fora da conta:'} ${fmtN(RT.j.antigos)} aparelhos de antes da contagem (início de novembro) que não abriram o app desde então. Parte é a mesma pessoa, que trocou o navegador pelo app instalado.`;
   dnRitmoSemanas(RT.j.semanas);
   dnRitmoLista();
 }
