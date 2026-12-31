@@ -422,6 +422,7 @@ html g.ouro .t-div{stroke:rgba(70,52,30,.42)}
 .last .t-body{stroke:var(--glow);stroke-width:.08}
 .fresh{animation:drop .35s ease-out;transform-box:fill-box;transform-origin:center}
 .incoming{opacity:0}
+html:not(.tela-jogo) :is(.flytile,.deal-layer,.dragtile){display:none!important}   /* 31/12: saiu da mesa, nenhuma pedra fica solta na outra tela */
 .flytile{position:fixed;left:0;top:0;z-index:16;pointer-events:none;will-change:transform,opacity}
 .fly-sombra{position:absolute;inset:3%;border-radius:10%;box-shadow:0 10px 14px rgba(0,0,0,.45);will-change:opacity}   /* 15/12: a sombra do voo numa camada própria */
 .flytile svg{width:100%;height:100%;display:block;overflow:visible}
@@ -4160,8 +4161,10 @@ html.leve .rvl{opacity:1;translate:none;scale:none}
 .cm-hoje{display:grid;gap:3px;margin:14px 0 0;padding:14px 16px;border-radius:16px;background:var(--bg);box-shadow:inset 0 0 0 1px var(--line)}.cm-hoje small{font-size:14.5px;color:var(--muted)}.cm-hoje b{font-size:18px}.cm-hoje span{font-size:15.5px;line-height:1.4}
 .cm-festa{display:flex;align-items:center;gap:clamp(8px,3vw,16px);margin:2px 0 0}#sheet .cm-festa h2{margin:0;padding:0;max-width:none}.cm-festa img{flex:none;width:clamp(78px,23vw,104px);height:auto;margin:-6px 0 -4px}
 .cm-ev{margin:16px 0 0}.cm-ev .ev-card{cursor:default}.cm-ev .ev-card .cd{display:none}.cm-ev .card.ev-card.sabado{min-height:calc(29vw + 60px)}
+.card.ev-card.livre{gap:4px;padding:calc(24.5% + 8px) 18px 16px;border-radius:18px;background:linear-gradient(180deg,rgba(9,8,14,0) 18%,rgba(9,8,14,var(--lve,.6)) 54%,rgba(9,8,14,.88) 92%),var(--lv) center var(--lvy,40%)/100% auto no-repeat,#0c0b12;box-shadow:inset 0 0 0 2px #f3c063,inset 0 0 0 3px rgba(11,31,32,.85),0 10px 30px -14px var(--shadow)}
+.ev-card.livre .ck{color:#ffd98a}.ev-card.livre .ct{color:#fff3d6}.ev-card.livre .cm{color:#f3e9d8}.ev-card.livre :is(.ck,.ct,.cm){text-shadow:0 1px 6px rgba(6,5,12,.9)}
 #sheet .cm-vale{margin:10px 2px 0;text-align:center;text-wrap:balance}
-.cm-dica{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;margin-top:10px;padding:13px 16px;border:1px solid var(--line);border-radius:16px;background:none;color:var(--fg);font:inherit;font-size:16px;line-height:1.35;text-align:left}
+.cm-dica{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;margin-top:12px;padding:11px 16px 11px 12px;border:1px solid var(--line);border-radius:16px;background:var(--bg);color:var(--fg);font:inherit;font-size:16.5px;font-weight:700;line-height:1.3;text-align:left}.cm-dica span:nth-child(2){flex:1}.cm-di{flex:none;display:grid;place-items:center;width:40px;height:40px}.cm-di dm-e{width:36px;height:36px;vertical-align:0}.cm-di img{width:42px;height:auto;display:block}
 .av-lista{list-style:none;margin:2px 0 12px;padding:0;display:grid;gap:9px}
 .av-lista li{display:flex;gap:10px;align-items:baseline;font-size:16px;line-height:1.35;font-weight:600}
 .av-lista li::before{content:"";flex:none;width:9px;height:9px;border-radius:50%;background:var(--ok);transform:translateY(-1px)}
@@ -7560,6 +7563,7 @@ const TURMA = 'a turma do bairro';
 // ---- Versões ----
 // A cada publicação: acrescente a nova versão no topo. O build usa este número e o celular de todo mundo se atualiza sozinho.
 const NOVIDADES = [
+  { v: '3.64.97', data: '31/12/2026', itens: ['Ao sair da mesa, nenhuma pedra fica solta na outra tela.', 'Sócio novo: o quadro do dia ganhou pintura também nos dias sem evento.'] },
   { v: '3.64.96', data: '31/12/2026', itens: ['Mesa: a pedra voa um pouco mais rápido até o lugar dela.', 'Sócio novo: os seis primeiros dias de jogo viram as seis carroças, com o evento do dia na mesma tela.'] },
   { v: '3.64.95', data: '31/12/2026', itens: ['Campeões de 2026: o texto do fim da lista não quebra mais no meio da frase.'] },
   { v: '3.64.94', data: '31/12/2026', itens: ['Campeões de 2026: o 2º e o 3º lugares, os títulos das listas e o aviso do fim do ano ficaram mais fáceis de ler.'] },
@@ -8831,6 +8835,7 @@ function show(name) {
   screen = name;
   // 16/12 (fluidez): a classe no html no lugar do seletor :has(#scrGame…), que o navegador reavaliava a cada mudança na tela
   document.documentElement.classList.toggle('tela-jogo', name === 'game');
+  if (name !== 'game') try { pendingFly = null; pousarVoos(); } catch (e) {}   // 31/12: a pedra no ar pousa ao sair da mesa
   const next = $('#scr' + name[0].toUpperCase() + name.slice(1));
   const cur = SCREENS.map(s => $('#scr' + s)).find(el => !el.hidden && el !== next && !el.classList.contains('fade-out'));
   const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -24757,7 +24762,7 @@ try { if ('ResizeObserver' in window && $('#boardWrap')) new ResizeObserver(en =
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && screen === 'game' && G) requestAnimationFrame(() => { try { renderBoard(); } catch (e) {} }); });
 
 // ---- Começo ----
-const APP_BUILD = '3.64.96-132577a5';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
+const APP_BUILD = '3.64.97-6b2b79c4';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') saveGame(); });
 window.addEventListener('pagehide', saveGame);
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
@@ -29754,12 +29759,12 @@ const cmData = d => d.slice(8, 10) + '/' + d.slice(5, 7);
 // uma sugestão por dia, só com o que já existe no jogo
 function cmDica(n) {
   return [
-    ['Escolha a sua mesa e a sua pedra', () => abrirEstilo('home')],
-    ['Escolha a sua mesa e a sua pedra', () => abrirEstilo('home')],
-    ['Entre numa Turma ou crie a sua', () => abrirTurma()],
-    ['Veja quem está jogando agora', () => irAba('calcada')],
-    [typeof amAberto === 'function' && amAberto() ? 'Traga um amigo para a mesa' : 'Chame um amigo para a mesa', () => typeof amAbrir === 'function' && amAberto() ? amAbrir('caminho') : irAba('mais')],
-    ['Veja a sua posição no ranking', () => irAba('ranking')]
+    ['Escolha a sua mesa e a sua pedra', () => abrirEstilo('home'), '<img src="arte/pedras-botao-7a88ef7e29.webp" alt="">'],
+    ['Escolha a sua mesa e a sua pedra', () => abrirEstilo('home'), '<img src="arte/pedras-botao-7a88ef7e29.webp" alt="">'],
+    ['Entre numa Turma ou crie a sua', () => abrirTurma(), 'pessoas'],
+    ['Veja quem está jogando agora', () => irAba('calcada'), 'cadeira'],
+    [typeof amAberto === 'function' && amAberto() ? 'Traga um amigo para a mesa' : 'Chame um amigo para a mesa', () => typeof amAbrir === 'function' && amAberto() ? amAbrir('caminho') : irAba('mais'), 'aperto'],
+    ['Veja a sua posição no ranking', () => irAba('ranking'), 'trofeu']
   ][Math.min(5, n)];
 }
 function cmPintar() {
@@ -29770,17 +29775,24 @@ function cmPintar() {
   b.setAttribute('aria-label', `Seus primeiros dias de sócio: ${c.n} de ${c.meta} dias de jogo${c.jogouHoje ? ', hoje já valeu' : ''}`);
   b.innerHTML = `<b>Seus primeiros dias de sócio</b><span class="cm-go"><small>${c.n} de ${c.meta}</small><span aria-hidden="true">›</span></span>${cmPedras(c.n, c.meta)}`;
 }
+// dia sem evento: na virada do ano, os fogos da Ponta Negra; nos domingos, uma mesa por semana
+function cmPintura() {
+  const d = cmHojeD(); if (/-(12-(2[6-9]|3[01])|01-01)$/.test(d)) return ['m-reveillon-ba4ab778eb', '26%', .12];
+  return [['m-ponte-ddfa685fce', '30%'], ['m-calcadao-f64646018e', '20%'], ['m-barco-b7d4b7bd47', '30%'], ['m-papagaio-8af3502931', '19%']][Math.floor(Date.parse(d) / 604800000) % 4];
+}
 function cmAbrir() {
   const c = cmDados(); if (!c) return;
-  const falta = c.meta - c.n, ev = (() => { try { return evCardDados(); } catch (e) { return null; } })(), [dt, df] = cmDica(c.n);
+  const falta = c.meta - c.n, ev = (() => { try { return evCardDados(); } catch (e) { return null; } })(), [dt, df, di] = cmDica(c.n);
   openSheet('info', `<div class="cm-folha"><p class="eyebrow">Sócio novo</p><h2 id="sheetTitle">${c.n ? `${c.n} de ${c.meta} dias de jogo` : `${c.meta} dias de jogo nos primeiros 10`}</h2>
     ${cmPedras(c.n, c.meta)}
     <p>Cada dia com uma partida completa vira uma carroça. Não precisa ser seguido: <span style="white-space:nowrap">${falta === 1 ? 'falta 1 dia' : `faltam ${falta} dias`}, até ${cmData(c.ate)}.</span></p>
-    ${ev ? `<div class="cm-ev" id="cmEv"><div class="card wood ev-card"><span class="ck"></span><span class="ct"></span><span class="cm" hidden></span><span class="cd"></span></div></div><p class="cm-vale">${c.jogouHoje ? 'O dia de hoje já valeu. Amanhã tem mais.' : 'Qualquer partida vale, até contra a turma do bairro.'}</p>`
-      : `<div class="cm-hoje"><small>Hoje</small><b>${c.jogouHoje ? 'O dia de hoje já valeu' : 'Uma partida já vale'}</b><span>${c.jogouHoje ? 'Amanhã tem mais.' : 'Online ou contra a turma do bairro.'}</span></div>`}
-    <button type="button" class="cm-dica" id="cmDica"><span>${dt}</span><span aria-hidden="true">›</span></button>
+    <div class="cm-ev" id="cmEv"><div class="card wood ev-card"><span class="ck"></span><span class="ct"></span><span class="cm" hidden></span><span class="cd"></span></div></div>
+    ${ev ? `<p class="cm-vale">${c.jogouHoje ? 'O dia de hoje já valeu. Amanhã tem mais.' : 'Qualquer partida vale, até contra a turma do bairro.'}</p>` : ''}
+    <button type="button" class="cm-dica" id="cmDica"><span class="cm-di" aria-hidden="true">${di[0] === '<' ? di : `<dm-e class="e-${di}"></dm-e>`}</span><span>${dt}</span><span aria-hidden="true">›</span></button>
     <div class="am-bts" style="display:grid;gap:10px;margin-top:16px"><button type="button" class="primary" id="cmJogar" style="width:100%;margin:0">Jogar agora</button></div></div>`);
-  if (ev) evCardPintar($('#cmEv .ev-card'), ev);   // a arte do evento do dia, igual à do Início
+  { const el = $('#cmEv .ev-card');   // a arte do evento do dia, igual à do Início; sem evento, uma pintura das mesas
+    evCardPintar(el, ev || { tipo: 'livre', ck: 'Hoje', ct: c.jogouHoje ? 'O dia de hoje já valeu' : 'Uma partida já vale', cd: '' });
+    if (!ev) { const m = el.querySelector('.cm'), [a, y, e] = cmPintura(); m.hidden = false; m.textContent = c.jogouHoje ? 'Amanhã tem mais.' : 'Online ou contra a turma do bairro.'; el.style.setProperty('--lv', `url(arte/${a}.webp)`); el.style.setProperty('--lvy', y); if (e) el.style.setProperty('--lve', e); } }
   $('#cmDica').addEventListener('click', () => { track('caminho-dica-' + c.n); closeSheet(); setTimeout(df, 250); });
   $('#cmJogar').addEventListener('click', () => { track('caminho-jogar'); closeSheet(); irAba('calcada'); });
 }
