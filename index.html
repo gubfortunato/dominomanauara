@@ -4174,7 +4174,7 @@ html.leve .rvl{opacity:1;translate:none;scale:none}
 .card.ev-card.livre{gap:4px;padding:calc(24.5% + 8px) 18px 16px;border-radius:18px;background:linear-gradient(180deg,rgba(9,8,14,0) 18%,rgba(9,8,14,var(--lve,.6)) 54%,rgba(9,8,14,.88) 92%),var(--lv) center var(--lvy,40%)/100% auto no-repeat,#0c0b12;box-shadow:inset 0 0 0 2px #f3c063,inset 0 0 0 3px rgba(11,31,32,.85),0 10px 30px -14px var(--shadow)}
 .ev-card.livre .ck{color:#ffd98a}.ev-card.livre .ct{color:#fff3d6}.ev-card.livre .cm{color:#f3e9d8}.ev-card.livre :is(.ck,.ct,.cm){text-shadow:0 1px 6px rgba(6,5,12,.9)}
 #sheet .cm-vale{margin:10px 2px 0;text-align:center;text-wrap:balance}
-.cm-dica{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;margin-top:12px;padding:11px 16px 11px 12px;border:1px solid var(--line);border-radius:16px;background:var(--bg);color:var(--fg);font:inherit;font-size:16.5px;font-weight:700;line-height:1.3;text-align:left}.cm-dica span:nth-child(2){flex:1}.cm-di{flex:none;display:grid;place-items:center;width:40px;height:40px}.cm-di dm-e{width:36px;height:36px;vertical-align:0}.cm-di img{width:42px;height:auto;display:block}
+.cm-dica{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;margin-top:12px;padding:11px 16px 11px 12px;border:1px solid var(--line);border-radius:16px;background:var(--bg);color:var(--fg);font:inherit;font-size:16.5px;font-weight:700;line-height:1.3;text-align:left}.cm-dica span:nth-child(2){flex:1}.cm-di{flex:none;display:grid;place-items:center;width:40px;height:40px}.cm-di dm-e{width:36px;height:36px;vertical-align:0}.cm-di img{width:42px;height:auto;display:block}.cm-di svg{display:block}.cm-di svg:not(.brasao){width:44px;height:44px;filter:drop-shadow(0 2px 3px rgba(40,20,5,.3))}
 .av-lista{list-style:none;margin:2px 0 12px;padding:0;display:grid;gap:9px}
 .av-lista li{display:flex;gap:10px;align-items:baseline;font-size:16px;line-height:1.35;font-weight:600}
 .av-lista li::before{content:"";flex:none;width:9px;height:9px;border-radius:50%;background:var(--ok);transform:translateY(-1px)}
@@ -7573,6 +7573,7 @@ const TURMA = 'a turma do bairro';
 // ---- Versões ----
 // A cada publicação: acrescente a nova versão no topo. O build usa este número e o celular de todo mundo se atualiza sozinho.
 const NOVIDADES = [
+  { v: '3.64.99', data: '31/12/2026', itens: ['Sócio novo: o atalho da Turma aparece só quando tem Desafio valendo.'] },
   { v: '3.64.98', data: '31/12/2026', itens: ['Início: ajuste na ordem dos cartões.'] },
   { v: '3.64.97', data: '31/12/2026', itens: ['Ao sair da mesa, nenhuma pedra fica solta na outra tela.', 'Sócio novo: o quadro do dia ganhou pintura também nos dias sem evento.'] },
   { v: '3.64.96', data: '31/12/2026', itens: ['Mesa: a pedra voa um pouco mais rápido até o lugar dela.', 'Sócio novo: os seis primeiros dias de jogo viram as seis carroças, com o evento do dia na mesma tela.'] },
@@ -24776,7 +24777,7 @@ try { if ('ResizeObserver' in window && $('#boardWrap')) new ResizeObserver(en =
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && screen === 'game' && G) requestAnimationFrame(() => { try { renderBoard(); } catch (e) {} }); });
 
 // ---- Começo ----
-const APP_BUILD = '3.64.98-6b92f7f8';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
+const APP_BUILD = '3.64.99-18167edc';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') saveGame(); });
 window.addEventListener('pagehide', saveGame);
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
@@ -29917,7 +29918,9 @@ function cmDica(n) {
   return [
     ['Escolha a sua mesa e a sua pedra', () => abrirEstilo('home'), '<img src="arte/pedras-botao-7a88ef7e29.webp" alt="">'],
     ['Escolha a sua mesa e a sua pedra', () => abrirEstilo('home'), '<img src="arte/pedras-botao-7a88ef7e29.webp" alt="">'],
-    ['Entre numa Turma ou crie a sua', () => abrirTurma(), 'pessoas'],
+    desafioAgora().aberto || (cvAgora() && cvAgora().fase !== 'depois')
+      ? [TM.info ? 'Veja a sua Turma no Desafio' : 'Entre numa Turma ou crie a sua', () => abrirTurma(), TM.info ? brasao(TM.info.nome, 34) : brasao('Turma', 34, { c: BRASAO_CORES.length, s: 'pedra' })]
+      : ['Leia as histórias das mesas', () => hsAbrir(), (($('#calcHist .mais-ic') || {}).innerHTML || 'livros').replace(/(id="|url\(#)/g, '$1cm-')],
     ['Veja quem está jogando agora', () => irAba('calcada'), 'cadeira'],
     [typeof amAberto === 'function' && amAberto() ? 'Traga um amigo para a mesa' : 'Chame um amigo para a mesa', () => typeof amAbrir === 'function' && amAberto() ? amAbrir('caminho') : irAba('mais'), 'aperto'],
     ['Veja a sua posição no ranking', () => irAba('ranking'), 'trofeu']
