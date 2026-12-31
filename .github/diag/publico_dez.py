@@ -1,60 +1,35 @@
-# 31/12 (dono: "overview do jogo desde o início" e "analise todos os dados do adm"), como em 29/12 (dono: "avaliação do crescimento de acordo com os dados do adm; revise se tudo está correto"). Só SELECT e GET; códigos viram resumo. Sai criptografado.
-import json, subprocess, sys, time, os, re, hashlib, urllib.request, urllib.error, datetime
-OUT = sys.argv[1]; D = os.environ['GITHUB_WORKSPACE'] + '/.github/diag'
-wt = open('wrangler.toml').read(); idb = re.search(r'database_id\s*=\s*"([0-9a-f-]{30,})"', wt).group(1)
-r = subprocess.run(['node', D + '/adm_real.mjs', '/tmp/adm.txt', '/tmp/m/servidor'], env=dict(os.environ, D1_ID=idb), capture_output=True, text=True, timeout=900)
-L = []
-def add(t, v): L.append('== ' + t); L.append(json.dumps(v, ensure_ascii=False))
-add('adm', [open('/tmp/adm.txt').read() if os.path.exists('/tmp/adm.txt') else 'sem', r.stderr[-600:]])
+# 22/12: conferir as reguas do painel da auditoria das 21h (pedido do dono). Só SELECT, só contas, sem nome de Turma. Sai criptografado.
+import json, subprocess, sys, time
+OUT = sys.argv[1]; L = []
 def q(sql):
-    assert re.match(r'\s*(SELECT|WITH)', sql)
-    for k in range(3):
-        r = subprocess.run(['wrangler', 'd1', 'execute', 'dominomanauara', '--remote', '--json', '--command', sql], capture_output=True, text=True)
-        try: return json.loads(r.stdout)[0]['results']
-        except Exception: time.sleep(4)
-    return [{'erro': (r.stderr or r.stdout or '')[-300:]}]
-h = lambda x: hashlib.sha256(('g31' + str(x)).encode()).hexdigest()[:12] if x else None
-def raw(t, sql, cols=('aparelho', 'codigo', 'a')):
-    l = q(sql)
-    for x in l:
-        for c in cols:
-            if c in x: x[c] = ('teste-' if str(x[c]).startswith('teste-') else '') + str(h(x[c]))
-    add(t, l)
-raw('pedidos', "SELECT id, aparelho, produto, valor, status, criado_em, pago_em FROM pedidos WHERE status IN ('pago','devolvido') ORDER BY pago_em")
-raw('abertos', "SELECT date((criado_em - 14400000)/1000,'unixepoch') AS dia, status, COUNT(*) AS n, COUNT(DISTINCT aparelho) AS ap FROM pedidos WHERE criado_em >= 1795752000000 GROUP BY dia, status")
-raw('planos', "SELECT aparelho, codigo, ate, desde FROM planos")
-raw('pagadores', "SELECT p.pedido AS id, p.pessoa AS a FROM pagadores p")
-raw('cortesias', "SELECT aparelho FROM cortesias"); raw('dono', "SELECT aparelho FROM dono_aparelhos")
-raw('presentes', "SELECT aparelho, ate, tirado FROM presentes_dono"); raw('natal', "SELECT aparelho, via, ate_antes, ate, em FROM natal_presente")
-raw('assin', "SELECT pedido, aparelho, status, produto, valor, promo, pagos, criado_em, cancelada_em, reajustada FROM assinaturas")
-raw('jog', "SELECT aparelho, primeiro, ultimo, jogou, semente, partidas, informou FROM jogadores")
-raw('ah', "SELECT dia, COUNT(DISTINCT aparelho) AS n, SUM(CASE WHEN aparelho LIKE 'teste-%' THEN 1 ELSE 0 END) AS t FROM acessos_hora GROUP BY dia ORDER BY dia")
-raw('ahap', "SELECT aparelho, group_concat(DISTINCT substr(dia, 6)) AS d FROM acessos_hora GROUP BY aparelho")
-raw('vivo', "SELECT * FROM vivo_dia ORDER BY dia"); raw('pd', "SELECT dia, SUM(n) AS n, COUNT(DISTINCT aparelho) AS ap FROM partidas_dia GROUP BY dia ORDER BY dia")
-raw('pico', "SELECT dia, MAX(maximo) AS m FROM pico_hora GROUP BY dia ORDER BY dia"); raw('mesas', "SELECT date((criado_em - 14400000)/1000,'unixepoch') AS dia, COUNT(*) AS n FROM mesas_criadas GROUP BY dia ORDER BY dia")
-raw('rel', "SELECT dia, dados FROM relatorios ORDER BY dia DESC LIMIT 80")
-raw('jh', "SELECT * FROM jogo_hora ORDER BY dia, hora")
-raw('mdia', "SELECT * FROM mesas_dia ORDER BY dia, tipo")
-raw('funil', "SELECT dia, passo, modo, n FROM funil_uso ORDER BY dia")
-raw('patro', "SELECT p.nome, c.patro, c.dia, c.espaco, c.vistas, c.cliques FROM patro_contagem c LEFT JOIN patrocinadores p ON p.id = c.patro ORDER BY c.dia")
-raw('avis', "SELECT (SELECT COUNT(*) FROM avisos) AS avisos, (SELECT COUNT(*) FROM avisos_id) AS ids, (SELECT COUNT(DISTINCT aparelho) FROM avisos_id) AS aparelhos, (SELECT COUNT(*) FROM turmas) AS turmas, (SELECT COUNT(*) FROM turma_membros) AS membros, (SELECT COUNT(*) FROM fotos) AS fotos, (SELECT COUNT(*) FROM bloqueios) AS bloqueios")
-raw('usoh', "SELECT dia, COUNT(*) AS ap, SUM(partidas) AS partidas, SUM(publicas) AS publicas, SUM(mesas) AS mesas FROM limites GROUP BY dia ORDER BY dia")
-raw('nps1', "SELECT * FROM nps LIMIT 1")
-raw('convites', "SELECT COUNT(*) AS n FROM convites")
-raw('novosdia', "SELECT date((primeiro - 14400000)/1000,'unixepoch') AS dia, semente, COUNT(*) AS n, SUM(jogou) AS j FROM jogadores WHERE aparelho NOT LIKE 'teste-%' GROUP BY dia, semente ORDER BY dia")
-raw('calc', "SELECT periodo, COUNT(*) AS n, SUM(jogadas) AS j, SUM(pontos) AS p FROM calcada GROUP BY periodo")
-raw('ultpg', "SELECT MAX(pago_em) AS u, COUNT(*) AS n, SUM(valor) AS v FROM pedidos WHERE status='pago'")
-K = os.environ.get('ASAAS_API_KEY', ''); AS = 'https://api.asaas.com/v3'
-def get(p):
-    try: return json.loads(urllib.request.urlopen(urllib.request.Request(AS + p, headers={'access_token': K, 'User-Agent': 'dominomanauara-servidor'}), timeout=40).read().decode())
-    except Exception as e: return {'erro': str(e)[:100]}
-pg, off = [], 0
-while off < 4000:
-    j = get(f'/payments?dateCreated%5Bge%5D=2026-10-20&limit=100&offset={off}'); d = j.get('data') or []
-    if j.get('erro'): pg.append(j); break
-    for x in d: pg.append({k: x.get(k) for k in ('id', 'status', 'value', 'netValue', 'billingType', 'dateCreated', 'paymentDate', 'confirmedDate', 'dueDate', 'checkoutSession', 'externalReference', 'deleted')} | {'sub': bool(x.get('subscription')), 'desc': (x.get('description') or '')[:40]})
-    if not j.get('hasMore'): break
-    off += 100
-add('asaas', pg)
-ck = q("SELECT id, checkout FROM pedidos WHERE status IN ('pago','devolvido')"); add('ck', ck)
+    r = subprocess.run(['wrangler', 'd1', 'execute', 'dominomanauara', '--remote', '--json', '--command', sql], capture_output=True, text=True)
+    try: return json.loads(r.stdout)[0]['results']
+    except Exception: return [{'erro': (r.stderr or r.stdout or '')[-300:]}]
+def add(t, v): L.append('== ' + t); L.append(json.dumps(v, ensure_ascii=False))
+A = int(time.time() * 1000)
+import urllib.request, urllib.error
+def pega(u):
+    try:
+        r = urllib.request.urlopen(urllib.request.Request(u, headers={'User-Agent': 'Mozilla/5.0', 'Origin': 'https://dominomanauara.com.br'}), timeout=20); return r.status, r.read().decode()
+    except Exception as e: return 0, repr(e)[:300]
+M = "date((%s - 14400000) / 1000, 'unixepoch')"
+P = M % 'pago_em'
+FORA = "aparelho NOT LIKE 'teste-%' AND aparelho NOT IN (SELECT aparelho FROM dono_aparelhos)"
+def z(t,sql): add(t, q(sql)); time.sleep(4)
+# 31/12 (dono: "analise todos os dados do adm"): so SELECT
+z('origem', "SELECT COUNT(*) AS n, SUM(EXISTS (SELECT 1 FROM aparelhos t WHERE t.aparelho = j.aparelho)) AS aparelhos, SUM(EXISTS (SELECT 1 FROM jogadores_vistos t WHERE t.aparelho = j.aparelho)) AS vistos, SUM(EXISTS (SELECT 1 FROM calcada t WHERE t.aparelho = j.aparelho)) AS calcada, SUM(EXISTS (SELECT 1 FROM ranking t WHERE t.aparelho = j.aparelho)) AS ranking, SUM(EXISTS (SELECT 1 FROM progresso t WHERE t.aparelho = j.aparelho)) AS progresso, SUM(EXISTS (SELECT 1 FROM planos t WHERE t.aparelho = j.aparelho)) AS planos, SUM(EXISTS (SELECT 1 FROM presenca t WHERE t.aparelho = j.aparelho)) AS presenca, SUM(EXISTS (SELECT 1 FROM jogadores_nome t WHERE t.aparelho = j.aparelho)) AS nome, SUM(EXISTS (SELECT 1 FROM pedidos t WHERE t.aparelho = j.aparelho)) AS pedidos, SUM(EXISTS (SELECT 1 FROM limites t WHERE t.aparelho = j.aparelho)) AS limites, SUM(EXISTS (SELECT 1 FROM dono_aparelhos t WHERE t.aparelho = j.aparelho)) AS dono, SUM(EXISTS (SELECT 1 FROM cortesias t WHERE t.aparelho = j.aparelho)) AS cortesia FROM jogadores j WHERE j.semente = 1 AND j.primeiro >= 1793764800000 AND NOT EXISTS (SELECT 1 FROM acessos_hora a WHERE a.aparelho = j.aparelho)")
+z('origem2', "SELECT substr(j.aparelho,1,7) AS pre, length(j.aparelho) AS t, COUNT(*) AS n FROM jogadores j WHERE j.semente = 1 AND j.primeiro >= 1793764800000 AND NOT EXISTS (SELECT 1 FROM acessos_hora a WHERE a.aparelho = j.aparelho) GROUP BY pre, t ORDER BY n DESC LIMIT 12")
+z('origem3', "SELECT date((j.primeiro - 14400000)/1000,'unixepoch') AS dia, j.jogou, COUNT(*) AS n, SUM((SELECT COUNT(*) FROM limites l WHERE l.aparelho = j.aparelho AND l.partidas > 0)) AS partidas FROM jogadores j WHERE j.semente = 1 AND j.primeiro >= 1793764800000 AND NOT EXISTS (SELECT 1 FROM acessos_hora a WHERE a.aparelho = j.aparelho) GROUP BY dia, j.jogou ORDER BY dia")
+z('conv', "SELECT COUNT(*) AS n, SUM(EXISTS (SELECT 1 FROM planos x WHERE x.aparelho = c.aparelho AND x.ate > 0 AND x.desde >= c.em)) AS plano, SUM(EXISTS (SELECT 1 FROM pedidos d WHERE d.aparelho = c.aparelho AND d.status = 'pago' AND d.pago_em >= c.em)) AS pagou, SUM(EXISTS (SELECT 1 FROM natal_presente x WHERE x.aparelho = c.aparelho)) AS natal FROM convites c WHERE c.em > (strftime('%s','now') - 2592000) * 1000")
+z('convtudo', "SELECT COUNT(*) AS n, SUM(EXISTS (SELECT 1 FROM pedidos d WHERE d.aparelho = c.aparelho AND d.status = 'pago' AND d.pago_em >= c.em)) AS pagou FROM convites c")
+z('convq', "SELECT date((c.em - 14400000)/1000,'unixepoch') AS dia, date((g.ultimo - 14400000)/1000,'unixepoch') AS ult, g.partidas FROM convites c LEFT JOIN jogadores g ON g.aparelho = c.aparelho WHERE c.quarta = 1 ORDER BY c.em")
+z('nomes', "SELECT COUNT(*) AS n, SUM(menor) AS menores FROM jogadores_nome")
+z('avis2', "SELECT COUNT(DISTINCT i.aparelho) AS ap, SUM(EXISTS (SELECT 1 FROM acessos_hora a WHERE a.aparelho = i.aparelho AND a.dia >= date('now','-30 days'))) AS ativos30 FROM avisos_id i")
+z('foraj', "SELECT COUNT(*) AS n FROM jogadores WHERE aparelho IN (SELECT aparelho FROM dono_aparelhos) OR aparelho IN (SELECT aparelho FROM cortesias)")
+z('parad', "SELECT COUNT(DISTINCT aparelho) AS ap FROM parados")
+z('esq', "SELECT sql FROM sqlite_master WHERE name = 'parados'")
+z('npsn', "SELECT COUNT(*) AS n FROM nps")
+z('limdia', "SELECT dia, COUNT(*) AS ap, SUM(partidas) AS p FROM limites GROUP BY dia ORDER BY dia DESC LIMIT 5")
+z('mensal', "SELECT substr(dia,1,7) AS mes, COUNT(DISTINCT aparelho) AS ap FROM acessos_hora GROUP BY mes")
+z('msgs', "SELECT COUNT(*) AS n FROM mensagens")
 open(OUT, 'a', encoding='utf-8').write('\n'.join(L) + '\n')
