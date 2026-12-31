@@ -656,7 +656,7 @@ async function avisosDeEvento(env, agora) {
       if (pn) [sql, binds] = pn;
       else if (ev.para === 'todos') {
         const menos = ev.menos || [];
-        sql = `SELECT a.id, a.endpoint, a.p256dh, a.auth FROM avisos a WHERE ${naoFoi} AND ${ativoSQL('a.endpoint', agora)}`
+        sql = `SELECT a.id, a.endpoint, a.p256dh, a.auth FROM avisos a WHERE ${naoFoi}${ev.geral ? '' : ' AND ' + ativoSQL('a.endpoint', agora)}`
           + (menos.length ? ` AND a.endpoint NOT IN (SELECT endpoint FROM avisos_id WHERE aparelho IN (${menos.map(() => '?').join(',')}))` : '') + ' ORDER BY a.id LIMIT ?';
         binds = [ev.chave, ...menos, sobra];
       } else if (ev.para === 'socios') {

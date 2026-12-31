@@ -132,6 +132,9 @@ export async function rota(req, env, origin, hh, url) {
 export async function avisosCampeoes(env, agora) {
   agora = agora || Date.now();
   const d = new Date(agora - MANAUS), h = d.getUTCHours(), out = [];
+  // 31/12 (dono): a lista dos campeões, uma vez só, para todos os que ligaram os avisos (também quem não abre o jogo há mais de uma semana)
+  if (d.toISOString().slice(0, 10) === '2026-12-31' && h >= 12 && h <= 19) out.push({ chave: 'c26:lista', para: 'todos', geral: true, caixa: true, msg: { titulo: 'Campeões de 2026',
+    texto: 'Veja quem brilhou na calçada: Reis e Rainhas, campeões do mês, da Copa e dos torneios, e a Turma campeã. O ano fecha hoje, à meia-noite.', url: '/?abrir=campeoes2026' } });
   if (h < 9 || h >= 12) return out;
   if (d.getUTCDate() === 1) {
     try {
