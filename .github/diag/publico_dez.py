@@ -22,18 +22,22 @@ def nn(s): return re.sub('[^a-z0-9]', '', unicodedata.normalize('NFD', str(s or 
 def hh(s): return hashlib.sha256(('dmz-ct|' + s).encode()).hexdigest()[:12]
 D = lambda c: f"datetime(({c}-14400000)/1000,'unixepoch')"
 
-INI = 1798257600000   # 26/12/2026 0h de Manaus
-ped = q(f"SELECT d.id, d.aparelho, d.produto, d.valor, d.status, d.criado_em AS cri, d.pago_em AS pag, {D('d.criado_em')} AS criado, {D('d.pago_em')} AS pago, g.pessoa FROM pedidos d LEFT JOIN pagadores g ON g.pedido = d.id WHERE d.criado_em >= {INI} OR d.pago_em >= {INI}")
-add('total', [len(ped), sum(1 for p in ped if p.get('status') == 'pago')])
-# junta por pessoa (Asaas) e por aparelho
-grupo = {}
-for p in ped:
-    if p['status'] != 'pago': continue
-    grupo.setdefault(p['pessoa'] or p['aparelho'], []).append(p)
-suspeitos = {k: v for k, v in grupo.items() if len(v) >= 2 or (any(abs(x['valor'] - 12.9) < .01 for x in v) and any(x['produto'] == 'aps' for x in v))}
-add('quantos', [len(suspeitos)])
-for k, v in suspeitos.items():
-    aps = {x['aparelho'] for x in v}
-    add('pessoa', [dict(pag=[dict(ap=hh(x['aparelho'])[:6], prod=x['produto'], v=x['valor'], pago=x['pago']) for x in sorted(v, key=lambda x: x['pag'])],
-        contas=[dict(ap=hh(a)[:6], nome=(q(f"SELECT nome FROM jogadores_nome WHERE aparelho = '{a}'") or [{}])[0].get('nome'), jog=q(f"SELECT {D('primeiro')} AS de, {D('ultimo')} AS ate, partidas AS n FROM jogadores WHERE aparelho = '{a}'"), plano=q(f"SELECT {D('ate')} AS ate FROM planos WHERE aparelho = '{a}'"), natal=q(f"SELECT via, {D('ate')} AS ate FROM natal_presente WHERE aparelho = '{a}'")) for a in aps])])
+INI = 1798257600000
+tabs = q("SELECT name, sql FROM sqlite_master WHERE type = 'table' AND sql LIKE '%aparelho%'"); add('tabelas', [','.join(x['name'] for x in tabs)])
+# a pessoa que pagou 5,90 duas vezes e 12,90
+ped = q(f"SELECT d.aparelho, d.produto, g.pessoa FROM pedidos d JOIN pagadores g ON g.pedido = d.id WHERE d.status = 'pago' AND d.pago_em >= {INI}")
+por = {}
+for p in ped: por.setdefault(p['pessoa'], []).append(p)
+alvo = [k for k, v in por.items() if k and sum(x['produto'] == 'aps' for x in v) == 2 and any(x['produto'] == 'ap1' for x in v)]
+add('alvo', [len(alvo)])
+nomes = q("SELECT aparelho, nome, em FROM jogadores_nome")
+if len(alvo) == 1:
+    meus = {x['aparelho'] for x in por[alvo[0]]}; nm = {nn(r['nome']) for r in nomes if r['aparelho'] in meus and r.get('nome')}
+    ig = {r['aparelho'] for r in nomes if r.get('nome') and (nn(r['nome']) in nm or any(nn(r['nome'])[:9] == x[:9] for x in nm))} | meus
+    add('contas', [len(ig)])
+    for a in ig:
+        o = dict(ap=hh(a)[:6], pagou=a in meus)
+        for k, sql in dict(jog=f"SELECT {D('primeiro')} AS de, {D('ultimo')} AS ate, partidas AS n, maos FROM jogadores WHERE aparelho='@'", horas="SELECT GROUP_CONCAT(dia || ' ' || hora, ', ') AS h FROM acessos_hora WHERE aparelho='@'", plano=f"SELECT {D('ate')} AS ate FROM planos WHERE aparelho='@'", pres=f"SELECT * FROM presenca WHERE aparelho='@'", av="SELECT COUNT(*) AS n FROM avisos_id WHERE aparelho='@'", ped=f"SELECT produto, status, {D('criado_em')} AS em FROM pedidos WHERE aparelho='@' ORDER BY criado_em", msg=f"SELECT COUNT(*) AS n FROM suporte WHERE aparelho='@'").items():
+            r = q(sql.replace('@', a)); o[k] = [{c: (hh(str(v))[:6] if c in ('aparelho', 'marca', 'ip', 'codigo') else v) for c, v in x.items()} for x in r]
+        add('conta', [o])
 open(OUT, 'a', encoding='utf-8').write('\n'.join(L) + '\n')
