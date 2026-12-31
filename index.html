@@ -4160,9 +4160,14 @@ html.leve .rvl{opacity:1;translate:none;scale:none}
 .rn-nota{margin:10px 0 0;text-align:center}
 /* 31/12: Traga um amigo */
 .am-teste{display:grid;gap:8px;margin-top:18px;padding:14px;border:1.5px dashed var(--line);border-radius:16px}.am-teste b{font-size:16.5px}.am-teste small{font-size:14.5px;line-height:1.4;color:var(--muted)}.am-teste button{width:100%;margin:0}
+.am-card{min-height:81px;padding:12px 14px}.am-card[hidden],#shareApp.am-some{display:none}.am-ped{flex:none;width:64px;display:block;rotate:-8deg;filter:drop-shadow(0 3px 5px rgba(0,0,0,.45))}.am-ped svg{display:block;width:100%;height:auto}.am-card .ap-banner-tx b{font-size:18px}.am-card .ap-banner-tx small{font-size:14.5px}.am-card .ap-banner-tx small{text-wrap:balance}
+@media (max-width:400px){.am-card{gap:10px;padding:11px 12px 11px 11px}.am-ped{width:48px}.am-card .ap-banner-tx b{font-size:16.5px;white-space:nowrap}.am-card .ap-banner-tx small{font-size:13.5px}.am-card .bn-cta{padding:8px 11px;font-size:13.5px}}
+.sala-am{margin:-4px 0 2px;text-align:center}
 .am-par{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0 16px}
 .am-par div{display:grid;justify-items:center;gap:3px;padding:14px 8px 12px;border-radius:16px;background:var(--bg);box-shadow:inset 0 0 0 1px var(--line);text-align:center}
 .am-par svg{width:92px;height:auto;margin-bottom:5px}.am-par b{font-size:19px;color:var(--fg)}.am-par small{font-size:15px;color:var(--muted)}
+#sheet .am-ast[hidden]{display:none}
+#sheet .am-ast:not([hidden]){display:grid;grid-template-columns:auto 1fr;gap:7px;margin:-4px 2px 14px;font-size:15.5px;line-height:1.4;color:var(--muted)}#sheet .am-ast b{color:var(--fg)}
 .am-bts{display:grid;gap:10px;margin-top:16px}.am-bts button{width:100%;margin:0;display:flex;align-items:center;justify-content:center;gap:10px}.am-bts .turma-ic{margin:0;flex:none;position:static}
 #sheet .am-k{margin:22px 0 2px;font-size:15px;font-weight:700;color:var(--muted)}
 .am-lista{list-style:none;margin:0;padding:0}.am-lista li{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-top:1px solid var(--line)}.am-lista li:first-child{border-top:0}
@@ -6801,8 +6806,9 @@ function botChoose(st, p, rnd, W) {
 // B = { xb, yt, yb }: até onde as pedras podem ir, em unidades, a partir do centro. fora: alguma pedra não coube.
 let mesaBordas = null, escalaMao = 1, mesaTam = null;
 let mesaMemo = null, mesaMemoUso = null;   // 01/12: onde cada pedra da mão foi posta (por mão, mesa, tamanho e escala)
-const MESA_UNID = 12;   // unidades na largura da mesa em pé (24/11, o dono: "aumente um pouquinho" e "ainda estão muito pequenas": era 14, depois 12,5, depois 11,5;
-                        // 01/12: 12, para a fileira que vira rente à borda caber com lugar para a carroça atravessada)
+const MESA_UNID = 13;   // unidades na largura da mesa em pé (24/11, o dono: "aumente um pouquinho" e "ainda estão muito pequenas": era 14, depois 12,5, depois 11,5;
+                        // 01/12: 12, para a fileira que vira rente à borda caber com lugar para a carroça atravessada;
+                        // 31/12: 13, para a ponta ir até o lado e a carroça ainda caber ali, sem a mesa se mexer)
 // 02/12 (dono, com print: "dava pro jogo ter seguido um pouco mais pra esquerda sem diminuir as pedras"): os outros jeitos de
 // arrumar a mão, tentados antes de afastar a mesa. fr: folga contra os corredores guardados (0: encosta, sem entrar);
 // pend 'proxima': só guarda lugar para a carroça que já é a próxima pedra da ponta (não para a que ainda não saiu)
@@ -6824,7 +6830,7 @@ const mesmasBordas = (a, b) => !!a && !!b && Math.abs(a.xb - b.xb) < 1e-9 && Mat
 // tiverem na mesa"): antes de pôr a pedra nova, a mesa imagina o resto da mão várias vezes (as 4 pontas crescendo ao acaso, com carroças no meio)
 // para cada lugar em que ela pode entrar, e fica com o lugar que quase nunca trava uma ponta mais adiante. As que já estão não se mexem.
 // Tudo em meias casas (número inteiro): cada pedra ocupa 4 x 2 quadradinhos de um quadro de 96 x 96, com um quadradinho livre em volta
-const FUT = { n: 30, total: 25, quadro: new Uint8Array(9216), reta: .02, vira: .02, meio: .1, rente: .1, atoa: .15, volta: .1, escada: .1, campo: .2, lota: 4, par: .4, conv: .2, convB: .1, fundo: .4, raso: 2.4, corre: 3, cabe: 4, tapa: 6, pend: 6, den: .1, renteC: .02, mem: new Map() };
+const FUT = { n: 30, total: 25, quadro: new Uint8Array(9216), reta: .02, vira: .02, meio: .1, rente: .1, atoa: .15, volta: .1, escada: .1, campo: .2, lota: 4, par: .4, conv: .2, convB: .1, fundo: .4, raso: 2.4, lados: .2, corre: 3, cabe: 4, tapa: 6, pend: 6, den: .1, renteC: .02, mem: new Map() };
 const FUT_D = { E: [1, 0], S: [0, 1], W: [-1, 0], N: [0, -1] }, FUT_G = { E: ['N', 'S'], W: ['S', 'N'], S: ['E', 'W'], N: ['W', 'E'] };
 function futuroMesa(rects, pontas, B, fora) {   // fora: as pedras que ainda não saíram ([a, b])
   const G0 = FUT.quadro, x0 = 2 * ((B.dx || 0) - B.xb) - 1e-6, x1 = 2 * ((B.dx || 0) + B.xb) + 1e-6, y0 = -2 * B.yt - 1e-6, y1 = 2 * B.yb + 1e-6;
@@ -6898,7 +6904,9 @@ function escolheFut(T, BR, b, op, car, i, rects, B, saida, rumoMeio, antes, memo
     if (meio) { const outra = b.arm === 'R' ? vizL : vizR; return outra ? (outra === o.d ? FUT.par : 0) : o.d !== casa ? FUT.conv : 0; }
     return o.d === (dono === 'L' ? 'E' : 'W') ? 0 : FUT.convB;
   };
-  if (segue && !rumo(reto)) { FUT.mem.set(sig, reto.r.join()); return reto; }   // 31/12: há mesa pela frente: segue reto, sem conta nenhuma
+  // 31/12 (dono, com print: "poderia ter avançado mais para os lados"): os lados só viram na borda. A carroça que viesse depois ainda cabe (ou já saiu)
+  const falta = !rr || !meio || b.st.d !== b.d || !fut.livre(fut.G0, rr, 1, eu.id, 0) ? 9 : saiuCar ? 0 : Math.max(0, Math.abs(reto.hx + (b.arm === 'R' ? 1 : -1) - (B.dx || 0)) - B.xb);
+  if ((segue || falta <= FUT.lados + 1e-6) && !rumo(reto)) { FUT.mem.set(sig, reto.r.join()); return reto; }   // 31/12: há mesa pela frente: segue reto, sem conta nenhuma
   let kb = 0;
   for (let m = 1; m >= 0; m--) {
     const cs = [];
@@ -7615,6 +7623,7 @@ const TURMA = 'a turma do bairro';
 // ---- Versões ----
 // A cada publicação: acrescente a nova versão no topo. O build usa este número e o celular de todo mundo se atualiza sozinho.
 const NOVIDADES = [
+  { v: '3.65.2', data: '31/12/2026', itens: ['Mesa: as pontas vão até a borda dos lados antes de virar, mesmo depois de uma carroça, e a mesa se mexe menos.', 'Ajustes no Início e na sala da mesa com os amigos.'] },
   { v: '3.65.1', data: '31/12/2026', itens: ['Jogo mais leve: a pedra entra na mesa e a turma do bairro joga sem engasgo, também em celular simples ou em economia de bateria.', 'Mesa: a ponta direita sobe, a esquerda desce e o bucho vira antes, para todos terem espaço. As pedras mudam menos de lugar.', 'Quero um parceiro: você pode sair da tela e continua na lista pelos 10 minutos. Se alguém te chamar, aparece um aviso no alto da tela; com os avisos ligados, chega até com o jogo fechado.', 'Antes de pagar, o jogo avisa se já existe um sócio com o seu apelido, para ninguém pagar duas vezes.'] },
   { v: '3.65.0', data: '31/12/2026', itens: ['Início: com os primeiros dias de sócio na tela, a Calçada aparece logo abaixo.'] },
   { v: '3.64.99', data: '31/12/2026', itens: ['Sócio novo: o atalho da Turma aparece só quando tem Desafio valendo.'] },
@@ -19634,7 +19643,7 @@ function renderMais() {
   const itens = [
     souAdmin() && vis('donoCard') && { k: 'dono', ic: 'dono', t: 'Área do administrador', s: (el('donoCardTx') || {}).textContent || 'Os números do jogo', destaque: true },
     natalNoMais() && { k: 'natal', ic: 'chamar', t: NX.d.pedeConvite ? 'Recebeu um convite de Natal?' : 'Convites de Natal', s: NX.d.pedeConvite ? 'Digite o código e ganhe 7 dias de sócio' : 'Dê 7 dias de sócio a quem ainda não joga · até 25/12', destaque: true },   // 21/12
-    amPode() && amAberto() && { k: 'amigo', ic: 'chamar', t: 'Traga um amigo', s: amSocio() ? 'Ele vira sócio, os dois ganham 7 dias' : 'Ele vira sócio, você guarda 7 dias' },   // 31/12 (dono)
+    amPode() && amAberto() && { k: 'amigo', ic: 'chamar', t: 'Traga um amigo', s: amSocio() ? 'Ele vira sócio, os dois ganham 7 dias' : 'Ele vira sócio, você ganha 7 dias*' },   // 31/12 (dono)
     { k: 'hall', ic: 'hall', t: 'Hall da Fama', s: 'Os campeões da Calçada e a disputa da semana' },   // 25/11
     { k: 'aprender', ic: 'aprender', t: 'Aprender a jogar', s: 'Regras, lições e partida treino' },   // 03/11; 21/12 (dono): as Regras ficam aqui dentro
     { k: 'historia', ic: 'historia', t: 'Histórias das mesas', s: 'Bichos, frutas, lugares e monumentos de Manaus' },   // 17/11
@@ -24905,7 +24914,7 @@ try { if ('ResizeObserver' in window && $('#boardWrap')) new ResizeObserver(en =
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && screen === 'game' && G) requestAnimationFrame(() => { try { renderBoard(); } catch (e) {} }); });
 
 // ---- Começo ----
-const APP_BUILD = '3.65.1-bcd3dbf3';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
+const APP_BUILD = '3.65.2-0a0116bd';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') saveGame(); });
 window.addEventListener('pagehide', saveGame);
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
@@ -28405,7 +28414,7 @@ function hubJogar() {
   $('#hubJogarTx').innerHTML = hoje ? `${esc(hoje)}<i>Conta ao começar a partida</i>` : 'Contra a turma do bairro';   // 22/12 (auditoria das 21h)
   // 22/12, 18h (dono: "as contas gratuitas novas sem o banner de sócio até completar as partidas grátis"): até lá, só o Jogar no alto e
   // nenhum banner na tela; depois, o Seja Sócio entra no lugar do Jogar, de vez
-  const bn = $('#apBanner'); if (bn) { { const c6 = $('#cmCard'); if (c6 ? b.previousElementSibling !== c6 || c6.previousElementSibling !== bn : b.previousElementSibling !== bn) { b.before(bn); if (c6) b.before(c6); } } bn.classList.toggle('hub-oculto', oferta && !subiu); }
+  const bn = $('#apBanner'); if (bn) { { const fila = [bn, $('#cmCard'), $('#amCard')].filter(Boolean); let x = b, certo = true; for (let i = fila.length - 1; i >= 0; i--) { if (x.previousElementSibling !== fila[i]) certo = false; x = fila[i]; } if (!certo) fila.forEach(e => b.before(e)); } bn.classList.toggle('hub-oculto', oferta && !subiu); }
 }
 // 08/12 (dono): nome de Turma comprido ("CERVEJETARIANOS-PRIME") passava da borda do cartão do confronto. A letra diminui
 // (até 12 px) até a palavra mais comprida caber na metade do cartão; se nem assim couber, a palavra quebra. Só mede o que está à vista.
@@ -29918,14 +29927,14 @@ function amAbrir(de) {
   const soc = amSocio();
   track('amigo-' + (de || 'ver')); contaUso('amigo-ver');
   openSheet('info', `<p class="eyebrow">${soc ? 'Vantagem de sócio' : 'Traga um amigo'}</p>
-    <h2 id="sheetTitle">${soc ? 'Traga um amigo e ganhe 7 dias' : 'Traga um amigo e guarde 7 dias'}</h2>
-    <div class="am-par"><div>${amPedra()}<b>7 dias</b><small>${soc ? 'para você' : 'guardados para você'}</small></div><div>${amPedra()}<b>7 dias</b><small>para o seu amigo</small></div></div>
-    <p>Mande o seu convite para quem ainda não joga. ${soc ? 'Quando ele virar sócio de 1 mês ou mais, os dias entram sozinhos no plano dos dois.' : 'Quando ele virar sócio de 1 mês ou mais, os dias dele entram na hora. Os seus ficam guardados e entram quando você virar sócio.'}</p>
+    <h2 id="sheetTitle">${soc ? 'Traga um amigo e ganhe 7 dias' : 'Traga um amigo e ganhe 7 dias*'}</h2>
+    <div class="am-par"><div>${amPedra()}<b>7 dias${soc ? '' : '*'}</b><small>para você</small></div><div>${amPedra()}<b>7 dias</b><small>para o seu amigo</small></div></div>${soc ? '' : '<p class="am-ast" id="amAst"><b>*</b><span>Você ganha os 7 dias e eles ficam guardados. Entram no seu plano quando você virar sócio de 1 mês ou mais, e não vencem.</span></p>'}
+    <p>Mande o seu convite para quem ainda não joga. ${soc ? 'Quando ele virar sócio de 1 mês ou mais, os dias entram sozinhos no plano dos dois.' : 'Quando ele virar sócio de 1 mês ou mais, os dois ganham os dias.'}</p>
     <p><b>Cada amigo soma mais 7 dias para você, sem limite:</b> 4 amigos dão 28 dias.</p>
     <div id="amGuarda"></div>
     <div class="am-bts"><button type="button" class="primary" id="amMandar" disabled>${TURMA_IC}Mandar o convite</button><button type="button" class="secondary" id="amCopiar" disabled>Copiar o link</button></div>
     <div id="amQuem" aria-live="polite"></div>
-    <p class="note am-nota">Vale para quem chegar de 04/01 a 28/02, com 18 anos ou mais. O amigo tem 30 dias para virar sócio, e os passes de 7 e 15 dias não contam.${soc ? '' : ' Os seus dias guardados não vencem.'}</p>${contaDeTeste() ? '<div id="amTeste"></div>' : ''}`);
+    <p class="note am-nota">Vale para quem chegar de 04/01 a 28/02, com 18 anos ou mais. O amigo tem 30 dias para virar sócio, e os passes de 7 e 15 dias não contam.</p>${contaDeTeste() ? '<div id="amTeste"></div>' : ''}`);
   amBuscar().then(d => {
     const m = $('#amMandar'), c = $('#amCopiar'); if (!m) return;
     if (!d || !d.codigo) { $('#amQuem').innerHTML = `<p class="am-dica">${d && d.fora ? 'O convite não está liberado para este aparelho.' : 'Precisa de internet para abrir o seu convite. Tente de novo daqui a pouco.'}</p>`; return; }
@@ -29933,14 +29942,42 @@ function amAbrir(de) {
     m.addEventListener('click', () => { track('amigo-mandar'); contaUso('amigo-mandar'); window.open('https://wa.me/?text=' + encodeURIComponent(amTexto(d.codigo)), '_blank', 'noopener'); });
     c.addEventListener('click', async () => { track('amigo-copiar'); contaUso('amigo-copiar'); try { await navigator.clipboard.writeText(amLink(d.codigo)); toast('Link copiado. É só colar na conversa.'); } catch (e) { toast('Não deu para copiar. Use o botão de mandar.'); } });
     if (d.guardados && !amSocio()) {   // com dias guardados, virar sócio é o botão cheio; mandar o convite fica com a borda
-      $('#amGuarda').innerHTML = `<div class="am-guarda"><b>${d.guardados} dias guardados</b><span>Eles não vencem: entram quando você virar sócio de 1 mês ou mais.</span></div><button type="button" class="primary" id="amVirar" style="width:100%;margin-top:12px">Virar sócio e usar os ${d.guardados} dias</button>`;
-      m.classList.replace('primary', 'secondary'); $('#amVirar').addEventListener('click', () => { track('amigo-virar'); closeSheet(); abrirApoio('home', 'plano'); });
+      $('#amGuarda').innerHTML = `<div class="am-guarda"><b>Você já ganhou ${d.guardados} dias</b><span>* Eles estão guardados e não vencem. Entram quando você virar sócio de 1 mês ou mais.</span></div><button type="button" class="primary" id="amVirar" style="width:100%;margin-top:12px">Virar sócio e usar os ${d.guardados} dias</button>`;
+      m.classList.replace('primary', 'secondary'); if ($('#amAst')) $('#amAst').hidden = true; $('#amVirar').addEventListener('click', () => { track('amigo-virar'); closeSheet(); abrirApoio('home', 'plano'); });
     }
     if (contaDeTeste()) amTestePintar(d);
-    const st = x => !x.socio ? 'Chegou em ' + amDia(x.em) : x.guardado ? 'Virou sócio: 7 dias guardados' : 'Virou sócio: +7 dias';
+    const st = x => !x.socio ? 'Chegou em ' + amDia(x.em) : x.guardado ? 'Virou sócio: +7 dias*' : 'Virou sócio: +7 dias';
     if (d.lista && d.lista.length) $('#amQuem').innerHTML = `<p class="am-k">${d.dias ? `Você já ganhou ${d.dias} dias` : 'Quem veio por você'}</p><ul class="am-lista">${d.lista.map(x => `<li><b>${esc(x.nome || 'Amigo novo')}</b><span${x.socio ? ' class="ok"' : ''}>${st(x)}</span></li>`).join('')}</ul>`;
   });
 }
+// 31/12 18h11 (dono: "o convite só no Mais vai ficar escondido"): no Início. Para o sócio, no lugar em que os outros veem o Seja Sócio; depois de aberto,
+// desce por 7 dias para o cartão de chamar os amigos, que vira o Traga um amigo (o mesmo para quem não é sócio). E uma linha na sala da mesa
+const AM_TOPO = 'dmz-am-topo';
+function amInicio() {
+  const ref = $('#apBanner'), sh = $('#shareApp'); if (!ref || !sh) return;
+  const on = amPode() && amAberto(), soc = on && amSocio(), c6 = $('#cmCard'), topo = soc && ref.hidden && (!c6 || c6.hidden) && Date.now() - (Number(store.get(AM_TOPO)) || 0) > 7 * 86400000;
+  let c = $('#amCard');
+  if (topo && !c) {
+    ref.insertAdjacentHTML('afterend', `<button type="button" class="ap-banner am-card" id="amCard"><span class="am-ped" aria-hidden="true">${amPedra()}</span><span class="ap-banner-tx"><b>Traga um amigo</b><small>Ele vira sócio, os dois ganham 7 dias.</small></span><span class="bn-cta">Convidar</span></button>`);
+    c = $('#amCard'); c.addEventListener('click', () => { store.set(AM_TOPO, String(Date.now())); amAbrir('inicio'); });
+  }
+  if (c) c.hidden = !topo;
+  const b = sh.querySelector('b'), sm = sh.querySelector('small'); if (!sh.__t) sh.__t = [b.textContent, sm.textContent];
+  const tx = on ? ['Traga um amigo', soc ? 'Ele vira sócio, os dois ganham 7 dias' : 'Ele vira sócio, você ganha 7 dias*'] : sh.__t;
+  if (b.textContent !== tx[0]) b.textContent = tx[0]; if (sm.textContent !== tx[1]) sm.textContent = tx[1];
+  sh.classList.toggle('am-some', topo);
+}
+$('#shareApp').addEventListener('click', e => { if (!amPode() || !amAberto()) return; e.stopImmediatePropagation(); amAbrir('inicio-pe'); }, true);
+const renderHomeAm = renderHome;
+renderHome = function () { const r = renderHomeAm.apply(this, arguments); try { amInicio(); hubJogar(); } catch (e) {} return r; };
+try { new MutationObserver(() => { try { if (screen === 'home') amInicio(); } catch (e) {} }).observe($('#back'), { attributes: true, attributeFilter: ['hidden'] }); } catch (e) {}   // fechou o convite: o cartão já desce
+function amSala() {
+  const cv = $('#salaConvite'); if (!cv) return; let n = $('#salaAm');
+  if (!n) { cv.insertAdjacentHTML('afterend', '<p class="note sala-am" id="salaAm" hidden>Amigo novo que virar sócio: 7 dias para cada um.</p>'); n = $('#salaAm'); }
+  n.hidden = !(amPode() && amAberto()) || cv.hidden || $('#scrSala').classList.contains('publica');
+}
+const renderSalaAm = renderSala;
+renderSala = function () { const r = renderSalaAm.apply(this, arguments); try { amSala(); } catch (e) {} return r; };
 // Só na conta de teste do dono: os botões que fazem de conta que houve pagamento
 function amTestePintar(d) {
   const el = $('#amTeste'); if (!el) return;
@@ -29968,7 +30005,7 @@ function amFesta(ja) {
   const tp = n.tipo || 'ganhou', virou = q > 1 ? 'viraram sócios' : 'virou sócio', noPlano = ate ? `Os dias já estão no seu plano. Agora ele vale até <b>${dataBR(ate)}</b>.` : 'Os dias já estão no seu plano.';
   const T = !q ? [`O convite de ${esc(n.de)} te deu mais 7 dias`, noPlano]
     : tp === 'soltou' ? [`Seus ${dias} dias guardados entraram`, noPlano]
-    : tp === 'guardou' ? [`${quem} ${virou}. Você guardou ${dias} dias!`, 'Eles entram no seu plano quando você virar sócio de 1 mês ou mais.']
+    : tp === 'guardou' ? [`${quem} ${virou}. Você ganhou ${dias} dias!`, 'Eles ficam guardados e entram no seu plano quando você virar sócio de 1 mês ou mais.']
     : [`${quem} ${virou}. Você ganhou ${dias} dias!`, noPlano];
   AM.nov = null; janelaAutoEm = Date.now(); track('amigo-' + (q ? tp : 'recebeu')); amBuscar({ visto: 1 });
   openSheet('info', `<p class="eyebrow">Traga um amigo</p>
@@ -30010,7 +30047,7 @@ function amFesta(ja) {
     try {
       const d = JSON.parse(store.get(AM_DE) || 'null'), alvo = $('#sheet h2');
       const gd = Number(store.get('dmz-amigo-guardado')) || 0;
-      if (gd && amPode() && !temPlano() && alvo && !$('#amDica')) alvo.insertAdjacentHTML('afterend', `<p class="am-dica" id="amDica" style="margin:0 0 12px">Você tem <b>${gd} dias guardados</b>: eles entram junto quando você virar sócio de 1 mês ou mais.</p>`);
+      if (gd && amPode() && !temPlano() && alvo && !$('#amDica')) alvo.insertAdjacentHTML('afterend', `<p class="am-dica" id="amDica" style="margin:0 0 12px">Você já ganhou <b>${gd} dias</b>: eles entram junto quando você virar sócio de 1 mês ou mais.</p>`);
       else if (d && d.ate > Date.now() && amPode() && !temPlano() && alvo && !$('#amDica')) alvo.insertAdjacentHTML('afterend', `<p class="am-dica" id="amDica" style="margin:0 0 12px">Convite de <b>${esc(d.nome || 'um amigo')}</b>: virando sócio de 1 mês ou mais, vocês dois ganham <b>7 dias</b>.</p>`);
     } catch (e) {}
     return r;
