@@ -7573,6 +7573,7 @@ const TURMA = 'a turma do bairro';
 // ---- Versões ----
 // A cada publicação: acrescente a nova versão no topo. O build usa este número e o celular de todo mundo se atualiza sozinho.
 const NOVIDADES = [
+  { v: '3.65.0', data: '31/12/2026', itens: ['Início: com os primeiros dias de sócio na tela, a Calçada aparece logo abaixo.'] },
   { v: '3.64.99', data: '31/12/2026', itens: ['Sócio novo: o atalho da Turma aparece só quando tem Desafio valendo.'] },
   { v: '3.64.98', data: '31/12/2026', itens: ['Início: ajuste na ordem dos cartões.'] },
   { v: '3.64.97', data: '31/12/2026', itens: ['Ao sair da mesa, nenhuma pedra fica solta na outra tela.', 'Sócio novo: o quadro do dia ganhou pintura também nos dias sem evento.'] },
@@ -24777,7 +24778,7 @@ try { if ('ResizeObserver' in window && $('#boardWrap')) new ResizeObserver(en =
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && screen === 'game' && G) requestAnimationFrame(() => { try { renderBoard(); } catch (e) {} }); });
 
 // ---- Começo ----
-const APP_BUILD = '3.64.99-18167edc';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
+const APP_BUILD = '3.65.0-4fc40bb4';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') saveGame(); });
 window.addEventListener('pagehide', saveGame);
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
@@ -28268,7 +28269,7 @@ function topoSocio() {
 function hubJogar() {
   const b = $('#hubJogar'); if (!b) return;
   const oferta = topoOferta(), subiu = oferta && topoSocio();
-  b.hidden = !$('#goMesa').hidden || !$('#goResume').hidden || (oferta ? subiu : (loadHist().partidas || 0) >= 3);
+  b.hidden = !$('#goMesa').hidden || !$('#goResume').hidden || (oferta ? subiu : (loadHist().partidas || 0) >= 3) || (typeof cmNaTela === 'function' && cmNaTela());   // 31/12 (dono): com os 6 dias do sócio novo, sem o Jogar grande
   $('#goOffline').classList.toggle('hub-oculto', !b.hidden);
   // com o cartão do offline escondido, a conta do dia fica aqui
   let hoje = ''; try { if (oferta && (loadHist().partidas || 0) && offlineLimitado() && !hhOff() && !offConferindo()) hoje = `Offline · hoje ${Math.min(offlineUsoHoje(), offPorDia())} de ${offPorDia()} grátis`; } catch (e) {}
@@ -29926,10 +29927,11 @@ function cmDica(n) {
     ['Veja a sua posição no ranking', () => irAba('ranking'), 'trofeu']
   ][Math.min(5, n)];
 }
+function cmNaTela() { const c = cmDados(), r = $('#apBanner'); return !!c && c.n < c.meta && (!r || r.hidden || !!c.teste); }
 function cmPintar() {
   let b = $('#cmCard'); const ref = $('#apBanner'); if (!ref) return;
   if (!b) { ref.insertAdjacentHTML('afterend', '<button type="button" class="cm-card" id="cmCard" hidden></button>'); b = $('#cmCard'); b.addEventListener('click', () => { track('caminho-abrir'); cmAbrir(); }); }
-  const c = cmDados(); b.hidden = !c || c.n >= c.meta || (!ref.hidden && !c.teste);   // perto do fim do plano, o aviso de renovar fica no lugar
+  const c = cmDados(), antes = b.hidden; b.hidden = !cmNaTela(); if (antes !== b.hidden) try { hubJogar(); } catch (e) {}   // perto do fim do plano, o aviso de renovar fica no lugar
   if (b.hidden) return;
   b.setAttribute('aria-label', `Seus primeiros dias de sócio: ${c.n} de ${c.meta} dias de jogo${c.jogouHoje ? ', hoje já valeu' : ''}`);
   b.innerHTML = `<b>Seus primeiros dias de sócio</b><span class="cm-go"><small>${c.n} de ${c.meta}</small><span aria-hidden="true">›</span></span>${cmPedras(c.n, c.meta)}`;
