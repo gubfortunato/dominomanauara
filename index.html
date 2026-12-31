@@ -4153,6 +4153,16 @@ html.leve .rvl{opacity:1;translate:none;scale:none}
 .rn-lista li::before{content:"★";flex:none;color:#e9b94f;font-weight:800}
 .rn-selo{display:inline-block;margin-left:6px;padding:2px 9px;border-radius:999px;background:#ffe08a;color:#2a1a08;font-size:12px;font-weight:800;vertical-align:3px;letter-spacing:.01em}
 .rn-nota{margin:10px 0 0;text-align:center}
+/* 31/12: Traga um amigo */
+.am-teste{display:grid;gap:8px;margin-top:18px;padding:14px;border:1.5px dashed var(--line);border-radius:16px}.am-teste b{font-size:16.5px}.am-teste small{font-size:14.5px;line-height:1.4;color:var(--muted)}.am-teste button{width:100%;margin:0}
+.am-par{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0 16px}
+.am-par div{display:grid;justify-items:center;gap:3px;padding:14px 8px 12px;border-radius:16px;background:var(--bg);box-shadow:inset 0 0 0 1px var(--line);text-align:center}
+.am-par svg{width:92px;height:auto;margin-bottom:5px}.am-par b{font-size:19px;color:var(--fg)}.am-par small{font-size:15px;color:var(--muted)}
+.am-bts{display:grid;gap:10px;margin-top:16px}.am-bts button{width:100%;margin:0;display:flex;align-items:center;justify-content:center;gap:10px}.am-bts .turma-ic{margin:0;flex:none;position:static}
+#sheet .am-k{margin:22px 0 2px;font-size:15px;font-weight:700;color:var(--muted)}
+.am-lista{list-style:none;margin:0;padding:0}.am-lista li{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-top:1px solid var(--line)}.am-lista li:first-child{border-top:0}
+.am-lista b{font-size:17px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}.am-lista span{flex:none;font-size:15px;color:var(--muted)}.am-lista .ok{color:var(--fg);font-weight:700}
+#sheet .am-nota{margin:18px 0 0}.am-guarda{display:grid;gap:2px;margin-top:16px;padding:14px 16px;border-radius:16px;background:var(--bg);box-shadow:inset 0 0 0 1.5px var(--glow)}.am-guarda b{font-family:var(--font-display);font-weight:400;font-size:24px;color:var(--fg)}.am-guarda span{font-size:15.5px;color:var(--muted)}.am-dica{margin:10px 0 0;padding:11px 14px;border-radius:14px;box-shadow:inset 0 0 0 1px var(--line);font-size:15.5px;line-height:1.4}
 /* 31/12: o caminho do sócio novo (6 dias de jogo nos primeiros 10): cada dia vira uma carroça */
 .cm-card{display:grid;grid-template-columns:1fr auto;align-items:center;gap:9px 10px;width:100%;padding:11px 16px 13px;border:1px solid var(--line);border-radius:16px;background:var(--bg-2);color:var(--fg);text-align:left;font:inherit;-webkit-tap-highlight-color:transparent}
 .cm-card[hidden]{display:none}.cm-card b{display:block;font-size:clamp(15px,4.8vw,21.5px);line-height:1.25}@media (max-width:345px){.cm-card b{font-size:14.8px!important}}.cm-card small{white-space:nowrap;font-size:clamp(14px,3.7vw,16px);color:var(--muted);line-height:1.35}.cm-card .cm-go{display:flex;align-items:center;gap:8px;font-size:22px;line-height:1;color:var(--muted)}
@@ -7563,6 +7573,7 @@ const TURMA = 'a turma do bairro';
 // ---- Versões ----
 // A cada publicação: acrescente a nova versão no topo. O build usa este número e o celular de todo mundo se atualiza sozinho.
 const NOVIDADES = [
+  { v: '3.64.98', data: '31/12/2026', itens: ['Início: ajuste na ordem dos cartões.'] },
   { v: '3.64.97', data: '31/12/2026', itens: ['Ao sair da mesa, nenhuma pedra fica solta na outra tela.', 'Sócio novo: o quadro do dia ganhou pintura também nos dias sem evento.'] },
   { v: '3.64.96', data: '31/12/2026', itens: ['Mesa: a pedra voa um pouco mais rápido até o lugar dela.', 'Sócio novo: os seis primeiros dias de jogo viram as seis carroças, com o evento do dia na mesma tela.'] },
   { v: '3.64.95', data: '31/12/2026', itens: ['Campeões de 2026: o texto do fim da lista não quebra mais no meio da frase.'] },
@@ -19513,6 +19524,7 @@ function renderMais() {
   const itens = [
     souAdmin() && vis('donoCard') && { k: 'dono', ic: 'dono', t: 'Área do administrador', s: (el('donoCardTx') || {}).textContent || 'Os números do jogo', destaque: true },
     natalNoMais() && { k: 'natal', ic: 'chamar', t: NX.d.pedeConvite ? 'Recebeu um convite de Natal?' : 'Convites de Natal', s: NX.d.pedeConvite ? 'Digite o código e ganhe 7 dias de sócio' : 'Dê 7 dias de sócio a quem ainda não joga · até 25/12', destaque: true },   // 21/12
+    amPode() && amAberto() && { k: 'amigo', ic: 'chamar', t: 'Traga um amigo', s: amSocio() ? 'Ele vira sócio, os dois ganham 7 dias' : 'Ele vira sócio, você guarda 7 dias' },   // 31/12 (dono)
     { k: 'hall', ic: 'hall', t: 'Hall da Fama', s: 'Os campeões da Calçada e a disputa da semana' },   // 25/11
     { k: 'aprender', ic: 'aprender', t: 'Aprender a jogar', s: 'Regras, lições e partida treino' },   // 03/11; 21/12 (dono): as Regras ficam aqui dentro
     { k: 'historia', ic: 'historia', t: 'Histórias das mesas', s: 'Bichos, frutas, lugares e monumentos de Manaus' },   // 17/11
@@ -19528,7 +19540,7 @@ function renderMais() {
     vis('fbCard') && { k: 'fale', ic: 'fale', t: 'Ajuda e suporte', s: SUP.novas ? (SUP.novas === 1 ? 'Chegou 1 resposta do suporte' : `Chegaram ${SUP.novas} respostas do suporte`) : 'Dúvidas comuns e fale com a gente', destaque: !!SUP.novas },   // 12/11
     typeof npsMaisMostra === 'function' && npsMaisMostra() && { k: 'opiniao', ic: 'opiniao', t: 'Avalie o Dominó Manauara', s: npsMaisTx() },   // 08/12 (dono): responder o NPS quando quiser
     anuncieAtivo() && { k: 'anuncie', ic: 'anuncie', t: 'Anuncie no Dominó Manauara', s: 'A sua empresa para quem joga todo dia' },   // 21/12 (dono): mais fácil de achar (era o último)
-    { k: 'chamar', ic: 'chamar', t: 'Chamar os amigos', s: 'Mande o jogo para a turma' },
+    !(amPode() && amAberto()) && { k: 'chamar', ic: 'chamar', t: 'Chamar os amigos', s: 'Mande o jogo para a turma' },   // 31/12: para maior de 18, é o Traga um amigo, no alto
     { k: 'insta', ic: 'insta', t: 'Siga no Instagram', s: '@dominomanauara · novidades e dicas', href: 'https://www.instagram.com/dominomanauara/' },
     vis('footInstalar') && { k: 'instalar', ic: 'instalar', t: 'Como instalar o app', s: 'Deixe o jogo na tela de início' }
   ].filter(Boolean);
@@ -19619,6 +19631,7 @@ function abasMaisClique(k) {
   else if (k === 'progresso') abrirProgresso();
   else if (k === 'fale') abrirAjuda();   // 12/11: Ajuda (respostas prontas) e a conversa com o suporte
   else if (k === 'chamar') clica('shareApp');
+  else if (k === 'amigo') amAbrir('mais');   // 31/12
   else if (k === 'instalar') { clica('footInstalar'); const bt = $('#instPular'); if (bt) bt.textContent = 'Voltar'; }
   else if (k === 'anuncie') clica('anuncieLink');
 }
@@ -21920,6 +21933,7 @@ function abrirPeloAviso(alvo, ver) {
     turmaCarregar(true).then(() => { if (sheetKind || screen !== 'home') return; if (!abrirCampea('aviso')) abrirTurma(); });
     return true;
   }
+  if (alvo === 'amigo' && amPode()) { if (['game', 'sala', 'who'].includes(screen) || ON.ativo || ON.buscando) return false; if (sheetKind) closeSheet(); if (screen !== 'home') show('home'); track('aviso-abrir-amigo'); conferirPlano(true).then(() => { if (!sheetKind && !amFesta(true)) amAbrir('aviso'); }); return true; }   // 31/12
   if (alvo === 'presente') { try { store.del('dmz-plano-conferido'); conferirPlano(true); } catch (e) {} return true; }   // 17/11: presente do dono
   if (alvo === 'dono') { if (!souAdmin()) return false; if (sheetKind) closeSheet(); show('dono'); setTimeout(() => { try { dnGrupoAbrir(DN_GRUPOS.findIndex(g => g[1].includes('dnBurlas')), true, false); } catch (e) {} const el = $('#dnBurlas'); if (el && !el.hidden) el.scrollIntoView({ block: 'start', behavior: 'smooth' }); }, 700); return true; }   // 12/11: aviso de burla para o dono (abre o grupo Dinheiro)
   if (alvo === 'relatorio') { if (!souAdmin()) return false; if (sheetKind) closeSheet(); show('dono'); setTimeout(() => { try { dnGrupoAbrir(DN_GRUPOS.findIndex(g => g[1].includes('dnRel')), true, false); } catch (e) {} const el = $('#dnRel'); if (el && !el.hidden) el.scrollIntoView({ block: 'start', behavior: 'smooth' }); }, 700); track('aviso-abrir-relatorio'); return true; }   // 13/11
@@ -24762,7 +24776,7 @@ try { if ('ResizeObserver' in window && $('#boardWrap')) new ResizeObserver(en =
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && screen === 'game' && G) requestAnimationFrame(() => { try { renderBoard(); } catch (e) {} }); });
 
 // ---- Começo ----
-const APP_BUILD = '3.64.97-6b2b79c4';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
+const APP_BUILD = '3.64.98-6b92f7f8';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') saveGame(); });
 window.addEventListener('pagehide', saveGame);
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
@@ -28262,7 +28276,7 @@ function hubJogar() {
   $('#hubJogarTx').innerHTML = hoje ? `${esc(hoje)}<i>Conta ao começar a partida</i>` : 'Contra a turma do bairro';   // 22/12 (auditoria das 21h)
   // 22/12, 18h (dono: "as contas gratuitas novas sem o banner de sócio até completar as partidas grátis"): até lá, só o Jogar no alto e
   // nenhum banner na tela; depois, o Seja Sócio entra no lugar do Jogar, de vez
-  const bn = $('#apBanner'); if (bn) { if (b.previousElementSibling !== bn) b.before(bn); bn.classList.toggle('hub-oculto', oferta && !subiu); }
+  const bn = $('#apBanner'); if (bn) { { const c6 = $('#cmCard'); if (c6 ? b.previousElementSibling !== c6 || c6.previousElementSibling !== bn : b.previousElementSibling !== bn) { b.before(bn); if (c6) b.before(c6); } } bn.classList.toggle('hub-oculto', oferta && !subiu); }
 }
 // 08/12 (dono): nome de Turma comprido ("CERVEJETARIANOS-PRIME") passava da borda do cartão do confronto. A letra diminui
 // (até 12 px) até a palavra mais comprida caber na metade do cartão; se nem assim couber, a palavra quebra. Só mede o que está à vista.
@@ -29738,6 +29752,148 @@ async function dnNatalCarregar() {
   try { if (screen === 'home') renderHome(); else natalBuscar(); } catch (e) {}
 })();
 
+// ===== 31/12 (dono, Plano 2.500: "3 sim"): TRAGA UM AMIGO =====
+// Quem trouxe alguém que vira sócio de 1 mês ou mais em até 30 dias ganha 7 dias de sócio, e o amigo também. O convite é um link
+// (/?amigo=CODIGO); o link de uma mesa também conta. Quem confere e dá os dias é o servidor (amigo.js), depois do pagamento.
+const AM_COD = 'dmz-amigo', AM_DE = 'dmz-amigo-de', AM = { d: null, nov: null, indo: null };
+function amPode() { return pagamentosAtivos() && !!profile && !menorDeIdade(); }
+const amLink = c => 'https://dominomanauara.com.br/?amigo=' + c;
+const amTexto = c => `Jogo dominó de dupla no celular, do jeito da calçada de Manaus. Entra pelo meu convite e vem jogar comigo: ${amLink(c)}\n\nSe você virar sócio, ${amSocio() ? 'nós dois ganhamos 7 dias.' : 'ganha 7 dias a mais.'}`;   // 31/12: texto da Muse, ajustado
+const amDia = ms => new Date(ms).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', timeZone: 'America/Manaus' });
+async function amBuscar(mais) {
+  try {
+    const r = await fetch(CONFIG.api + '/amigo', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(Object.assign({ aparelho: meuId(), nome: profile.name, menor: false }, mais || {})) });
+    if (!r.ok) return null;
+    const d = await r.json(); AM.d = d;
+    if (d.guardados) store.set('dmz-amigo-guardado', String(d.guardados)); else store.del('dmz-amigo-guardado');
+    if (d.de && !d.de.valeu) store.set(AM_DE, JSON.stringify({ nome: d.de.nome, ate: d.de.ate })); else store.del(AM_DE);
+    return d;
+  } catch (e) { return null; }
+}
+const amPedra = () => `<svg viewBox="-0.05 -0.05 2.1 1.1" aria-hidden="true">${tileSVG({ x: 1, y: .5, o: 'h', v1: 3, v2: 4 }, '', false)}</svg>`;
+const AM_FIM = Date.UTC(2027, 2, 1, 4) - 1;   // 28/02/2027, 23h59 de Manaus
+const AM_TODOS = false;   // 31/12 15h19 (dono): por enquanto só na conta de teste dele; vira true no lançamento
+function contaDeTeste() { return store.get('dmz-teste') === '1'; }
+function amAberto() { return (AM_TODOS || contaDeTeste()) && Date.now() <= AM_FIM; }
+function amSocio() { const v = contaDeTeste() && store.get('dmz-am-ver'); if (v) return v === '1'; return temPlano() && !presenteNatal(); }   // o presente de Natal não conta como sócio
+// sócio: os dias entram na hora. Quem não é sócio: ficam guardados até virar sócio de 1 mês ou mais (31/12 13h21, dono)
+function amAbrir(de) {
+  if (!amPode() || !amAberto()) return;
+  const soc = amSocio();
+  track('amigo-' + (de || 'ver')); contaUso('amigo-ver');
+  openSheet('info', `<p class="eyebrow">${soc ? 'Vantagem de sócio' : 'Traga um amigo'}</p>
+    <h2 id="sheetTitle">${soc ? 'Traga um amigo e ganhe 7 dias' : 'Traga um amigo e guarde 7 dias'}</h2>
+    <div class="am-par"><div>${amPedra()}<b>7 dias</b><small>${soc ? 'para você' : 'guardados para você'}</small></div><div>${amPedra()}<b>7 dias</b><small>para o seu amigo</small></div></div>
+    <p>Mande o seu convite para quem ainda não joga. ${soc ? 'Quando ele virar sócio de 1 mês ou mais, os dias entram sozinhos no plano dos dois.' : 'Quando ele virar sócio de 1 mês ou mais, os dias dele entram na hora. Os seus ficam guardados e entram quando você virar sócio.'}</p>
+    <p><b>Cada amigo soma mais 7 dias para você, sem limite:</b> 4 amigos dão 28 dias.</p>
+    <div id="amGuarda"></div>
+    <div class="am-bts"><button type="button" class="primary" id="amMandar" disabled>${TURMA_IC}Mandar o convite</button><button type="button" class="secondary" id="amCopiar" disabled>Copiar o link</button></div>
+    <div id="amQuem" aria-live="polite"></div>
+    <p class="note am-nota">Vale para quem chegar de 04/01 a 28/02, com 18 anos ou mais. O amigo tem 30 dias para virar sócio, e os passes de 7 e 15 dias não contam.${soc ? '' : ' Os seus dias guardados não vencem.'}</p>${contaDeTeste() ? '<div id="amTeste"></div>' : ''}`);
+  amBuscar().then(d => {
+    const m = $('#amMandar'), c = $('#amCopiar'); if (!m) return;
+    if (!d || !d.codigo) { $('#amQuem').innerHTML = `<p class="am-dica">${d && d.fora ? 'O convite não está liberado para este aparelho.' : 'Precisa de internet para abrir o seu convite. Tente de novo daqui a pouco.'}</p>`; return; }
+    m.disabled = c.disabled = false;
+    m.addEventListener('click', () => { track('amigo-mandar'); contaUso('amigo-mandar'); window.open('https://wa.me/?text=' + encodeURIComponent(amTexto(d.codigo)), '_blank', 'noopener'); });
+    c.addEventListener('click', async () => { track('amigo-copiar'); contaUso('amigo-copiar'); try { await navigator.clipboard.writeText(amLink(d.codigo)); toast('Link copiado. É só colar na conversa.'); } catch (e) { toast('Não deu para copiar. Use o botão de mandar.'); } });
+    if (d.guardados && !amSocio()) {   // com dias guardados, virar sócio é o botão cheio; mandar o convite fica com a borda
+      $('#amGuarda').innerHTML = `<div class="am-guarda"><b>${d.guardados} dias guardados</b><span>Eles não vencem: entram quando você virar sócio de 1 mês ou mais.</span></div><button type="button" class="primary" id="amVirar" style="width:100%;margin-top:12px">Virar sócio e usar os ${d.guardados} dias</button>`;
+      m.classList.replace('primary', 'secondary'); $('#amVirar').addEventListener('click', () => { track('amigo-virar'); closeSheet(); abrirApoio('home', 'plano'); });
+    }
+    if (contaDeTeste()) amTestePintar(d);
+    const st = x => !x.socio ? 'Chegou em ' + amDia(x.em) : x.guardado ? 'Virou sócio: 7 dias guardados' : 'Virou sócio: +7 dias';
+    if (d.lista && d.lista.length) $('#amQuem').innerHTML = `<p class="am-k">${d.dias ? `Você já ganhou ${d.dias} dias` : 'Quem veio por você'}</p><ul class="am-lista">${d.lista.map(x => `<li><b>${esc(x.nome || 'Amigo novo')}</b><span${x.socio ? ' class="ok"' : ''}>${st(x)}</span></li>`).join('')}</ul>`;
+  });
+}
+// Só na conta de teste do dono: os botões que fazem de conta que houve pagamento
+function amTestePintar(d) {
+  const el = $('#amTeste'); if (!el) return;
+  const s = amSocio(), bt = (k, t, em) => `<button type="button" class="secondary" data-t="${k}"${em ? ` data-em="${em}"` : ''}>${t}</button>`;
+  el.innerHTML = `<div class="am-teste"><b>Só na sua conta de teste</b><small>Ninguém mais vê esta parte. Aqui ninguém paga: os botões fazem de conta.</small>
+    ${bt('ver', s ? 'Ver como quem não é sócio' : 'Ver como sócio')}
+    ${(d.lista || []).filter(x => !x.socio).slice(0, 4).map(x => bt('virou', `${esc(x.nome || 'Amigo novo')} virou sócio`, x.em)).join('')}
+    ${d.guardados ? bt('comprei', 'Eu virei sócio: usar os guardados') : ''}
+    ${d.chegaram ? bt('zerar', 'Recomeçar o teste') : '<small>Abra o seu link em outro aparelho, ou numa aba privada, e entre com outro nome. Depois volte aqui.</small>'}</div>`;
+  el.querySelectorAll('button').forEach(b => b.addEventListener('click', async () => {
+    const k = b.dataset.t; if (k === 'ver') { store.set('dmz-am-ver', s ? '0' : '1'); amAbrir('teste'); return; }
+    el.querySelectorAll('button').forEach(x => { x.disabled = true; });
+    await amBuscar({ testar: k, em: Number(b.dataset.em) || 0, socio: s });
+    if (k === 'comprei') store.set('dmz-am-ver', '1'); if (k === 'zerar') store.del('dmz-am-ver');
+    AM.nov = null; store.del('dmz-plano-conferido'); await conferirPlano(true); if (screen === 'home') renderHome();
+    if (k === 'zerar') { amAbrir('teste'); return; }
+    closeSheet(); setTimeout(() => { if (!amFesta(true)) amAbrir('teste'); }, 450);
+  }));
+}
+// os 7 dias chegaram: quem trouxe vê uma folha, uma vez; quem veio pelo convite vê na carta de boas-vindas (ou aqui, se ela já passou)
+function amFesta(ja) {
+  const n = AM.nov; if (!n || !amPode() || screen !== 'home' || sheetKind || (!ja && !janelaPode('direta'))) return false;
+  const q = (n.trouxe || []).length, nomes = (n.trouxe || []).filter(Boolean).map(esc), ate = (planoLocal() || {}).ate, dias = 7 * (q || 1);
+  const quem = nomes.length === 1 && q === 1 ? nomes[0] : nomes.length === 2 && q === 2 ? `${nomes[0]} e ${nomes[1]}` : q > 1 ? `${q} amigos` : 'Seu amigo';
+  const tp = n.tipo || 'ganhou', virou = q > 1 ? 'viraram sócios' : 'virou sócio', noPlano = ate ? `Os dias já estão no seu plano. Agora ele vale até <b>${dataBR(ate)}</b>.` : 'Os dias já estão no seu plano.';
+  const T = !q ? [`O convite de ${esc(n.de)} te deu mais 7 dias`, noPlano]
+    : tp === 'soltou' ? [`Seus ${dias} dias guardados entraram`, noPlano]
+    : tp === 'guardou' ? [`${quem} ${virou}. Você guardou ${dias} dias!`, 'Eles entram no seu plano quando você virar sócio de 1 mês ou mais.']
+    : [`${quem} ${virou}. Você ganhou ${dias} dias!`, noPlano];
+  AM.nov = null; janelaAutoEm = Date.now(); track('amigo-' + (q ? tp : 'recebeu')); amBuscar({ visto: 1 });
+  openSheet('info', `<p class="eyebrow">Traga um amigo</p>
+    <h2 id="sheetTitle">${T[0]}</h2><p>${T[1]}</p>
+    <div class="am-bts">${tp === 'guardou' && q ? '<button type="button" class="primary" id="amVirar2">Virar sócio</button><button type="button" class="secondary" id="amOutro">Trazer outro amigo</button>' : `<button type="button" class="primary" id="amOutro">Trazer ${q ? 'outro' : 'um'} amigo</button><button type="button" class="secondary" id="amOk">Fechar</button>`}</div>`);
+  if ($('#amVirar2')) $('#amVirar2').addEventListener('click', () => { track('amigo-virar'); closeSheet(); abrirApoio('home', 'plano'); });
+  $('#amOutro').addEventListener('click', () => amAbrir('de-novo')); if ($('#amOk')) $('#amOk').addEventListener('click', closeSheet);
+  try { confete(['#f0b45e', '#e5a650', '#ffd27a', '#f6eedf', '#86c98f'], 3500); } catch (e) {}
+  return true;
+}
+(function () {
+  try {   // chegou pelo link: guarda o código e limpa o endereço
+    const q = new URLSearchParams(location.search);
+    if (q.has('amigo')) {
+      const c = (q.get('amigo') || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+      if (c.length === 6) store.set(AM_COD, c);
+      q.delete('amigo'); history.replaceState(history.state, '', location.pathname + (q.toString() ? '?' + q : '') + location.hash);
+    }
+    if (store.get(AM_COD) && !profile) $('#enterBtn').insertAdjacentHTML('beforebegin', '<p class="nx-entrada" id="amEntrada">Um amigo te chamou para a mesa.</p>');
+  } catch (e) {}
+  const contaAm = guardarConta;
+  guardarConta = function (j) { const r = contaAm.apply(this, arguments); if (j && j.teste) store.set('dmz-teste', '1'); else if (j && 'codigo' in j) store.del('dmz-teste'); if (j && j.amigo) { AM.nov = j.amigo; setTimeout(() => amFesta(), 1500); } return r; };
+  const cartaAm = cartaApoiador;
+  cartaApoiador = function () {
+    const r = cartaAm.apply(this, arguments);
+    try {
+      const n = AM.nov, ok = $('#cartaOk'), p1 = $('#sheet h2 + p'), ate = (planoLocal() || {}).ate;
+      if (n && n.de && ok && p1) {
+        p1.insertAdjacentHTML('afterend', `<p class="am-dica" style="margin:0 0 14px">O convite de <b>${esc(n.de)}</b> deu <b>7 dias a mais</b> para vocês dois.${ate ? ` Seu plano vale até <b>${dataBR(ate)}</b>.` : ''}</p>`);
+        if ((n.trouxe || []).length) AM.nov = { dias: 7, de: null, trouxe: n.trouxe, tipo: n.tipo }; else { AM.nov = null; amBuscar({ visto: 1 }); }
+      }
+    } catch (e) {}
+    return r;
+  };
+  // quem veio por um convite vê o ganho na hora do limite, com o nome de quem chamou
+  const planoAm = convitePlano;
+  convitePlano = function () {
+    const r = planoAm.apply(this, arguments);
+    try {
+      const d = JSON.parse(store.get(AM_DE) || 'null'), alvo = $('#sheet h2');
+      const gd = Number(store.get('dmz-amigo-guardado')) || 0;
+      if (gd && amPode() && !temPlano() && alvo && !$('#amDica')) alvo.insertAdjacentHTML('afterend', `<p class="am-dica" id="amDica" style="margin:0 0 12px">Você tem <b>${gd} dias guardados</b>: eles entram junto quando você virar sócio de 1 mês ou mais.</p>`);
+      else if (d && d.ate > Date.now() && amPode() && !temPlano() && alvo && !$('#amDica')) alvo.insertAdjacentHTML('afterend', `<p class="am-dica" id="amDica" style="margin:0 0 12px">Convite de <b>${esc(d.nome || 'um amigo')}</b>: virando sócio de 1 mês ou mais, vocês dois ganham <b>7 dias</b>.</p>`);
+    } catch (e) {}
+    return r;
+  };
+  const homeAm = renderHome;
+  renderHome = function () {
+    const r = homeAm.apply(this, arguments);
+    try {
+      const e = $('#amEntrada'); if (e) e.remove();
+      const c = store.get(AM_COD);
+      if (c && !amPode() && profile) store.del(AM_COD);
+      else if (c && amPode() && !AM.indo) AM.indo = amBuscar({ convite: c }).then(d => { AM.indo = null; if (!d) return; store.del(AM_COD); if (d.de && !d.motivo) { contaUso('amigo-chegou'); toast(`Você veio pelo convite de ${d.de.nome || 'um amigo'}.`); } });
+      if (AM.nov) setTimeout(() => amFesta(), 1500);
+    } catch (e) {}
+    return r;
+  };
+  try { if (screen === 'home') renderHome(); } catch (e) {}
+})();
+
 // ===== 31/12 (Plano 2.500; Muse e Claude de acordo): O CAMINHO DO SÓCIO NOVO =====
 // 6 dias de jogo nos primeiros 10, sem precisar ser seguidos. Cada dia com uma partida completa vira uma carroça, do ás à sena. Sem prêmio:
 // é só o costume. O cartão fica no Início, no lugar do convite para ser sócio, e some quando completa ou quando passam os 10 dias.
@@ -29769,7 +29925,7 @@ function cmDica(n) {
 }
 function cmPintar() {
   let b = $('#cmCard'); const ref = $('#apBanner'); if (!ref) return;
-  if (!b) { ref.insertAdjacentHTML('beforebegin', '<button type="button" class="cm-card" id="cmCard" hidden></button>'); b = $('#cmCard'); b.addEventListener('click', () => { track('caminho-abrir'); cmAbrir(); }); }
+  if (!b) { ref.insertAdjacentHTML('afterend', '<button type="button" class="cm-card" id="cmCard" hidden></button>'); b = $('#cmCard'); b.addEventListener('click', () => { track('caminho-abrir'); cmAbrir(); }); }
   const c = cmDados(); b.hidden = !c || c.n >= c.meta || (!ref.hidden && !c.teste);   // perto do fim do plano, o aviso de renovar fica no lugar
   if (b.hidden) return;
   b.setAttribute('aria-label', `Seus primeiros dias de sócio: ${c.n} de ${c.meta} dias de jogo${c.jogouHoje ? ', hoje já valeu' : ''}`);

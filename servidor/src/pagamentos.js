@@ -12,6 +12,7 @@ import { enviarPush } from './webpush.js';
 import { presenteDe, ateNaTroca, levarPresente, PRESENTE_SQL } from './natal.js';   // 21/12: presente de fim de ano
 import { caminhoDe, caminhoTeste } from './caminho.js';   // 31/12: os 6 dias do sócio novo
 import { contaTeste } from './contateste.js';
+import { amigoPago, amigoNovidade, amigoDesfaz, amigoLevar } from './amigo.js';   // 31/12: Traga um amigo
 import { registrarPagador, grupos, apelidosParecidos, esquecerGrupos } from './pessoas.js';   // 22/12: quem pagou (por pessoa, não por código)
 import { contarSocios, jaPagaram } from './socios.js';   // 08/12: a conta única de sócios   // 17/11: aviso do presente do dono   // 10/11: tempo de casa e Copa dos Sócios
 const DIA = 86400000;
@@ -130,7 +131,7 @@ async function novaConta(env, aparelho, ate) {
     catch (e) { if (k === 4) throw e; }   // código repetido (raríssimo): tenta outro
   }
 }
-async function ligarPlano(env, aparelho, dias) {
+export async function ligarPlano(env, aparelho, dias) {
   const agora = Date.now(), p = await planoDe(env, aparelho);
   const ate = Math.max(agora, (p && p.ate) || 0) + dias * DIA;
   if (p) await env.DB.prepare('UPDATE planos SET ate = ? WHERE aparelho = ?').bind(ate, aparelho).run();
@@ -195,6 +196,7 @@ export async function contaDe(env, aparelho) {
   // 21/12: o presente de fim de ano (o app mostra até quando vale, quem deu, e a tela dos planos quando acaba). Quem só tem o
   // presente não ganha número de carteira: ele vem na primeira compra
   try { const te = await contaTeste(env, aparelho); if (te) conta.teste = true; const c = te ? await caminhoTeste(env, aparelho) : p && p.ate > Date.now() ? await caminhoDe(env, aparelho) : null; if (c) conta.caminho = c; } catch (e) {}   // 31/12: os 6 dias do sócio novo
+  try { const n = await amigoNovidade(env, aparelho); if (n) conta.amigo = n; } catch (e) {}   // 31/12: Traga um amigo
   let soPresente = false;
   try {
     const g = p && p.ate ? await presenteDe(env, aparelho) : null;
@@ -285,6 +287,7 @@ export async function pedido(env, origin, h, id) {
     if (c.ate) out.ate = c.ate;
     if (c.doador) out.doador = c.doador;
     out.renova = c.renova;   // 28/10
+    if (c.amigo) out.amigo = c.amigo;   // 31/12
   }
   return h.json(out, 200, origin);
 }
@@ -418,6 +421,7 @@ async function levarPlano(env, p, para) {
     await env.DB.prepare('DELETE FROM planos WHERE aparelho = ?').bind(b.aparelho).run();
     await env.DB.prepare('UPDATE planos SET aparelho = ?, ate = ? WHERE codigo = ?').bind(b.aparelho, ate, codigo).run();
     try { await levarPresente(env, p, lado); } catch (e) {}   // 21/12
+    try { await amigoLevar(env, p.aparelho, b.aparelho); } catch (e) {}   // 31/12
     // as doações vêm junto (o selo ♥ e o avatar do doador acompanham o código)
     await env.DB.prepare('UPDATE pedidos SET aparelho = ? WHERE aparelho = ?').bind(b.aparelho, p.aparelho).run();
     // e a foto da mesa online também
@@ -632,6 +636,7 @@ async function unirCodigoAntigo(env, pedidoId, aparelho) {
   await env.DB.prepare('UPDATE pedidos SET aparelho = ? WHERE aparelho = ?').bind(aparelho, velho.aparelho).run();
   await env.DB.prepare('UPDATE assinaturas SET aparelho = ? WHERE aparelho = ?').bind(aparelho, velho.aparelho).run();
   try { await env.DB.prepare('INSERT INTO codigos_unidos (codigo, de, para, codigo_novo, pedido, em) VALUES (?, ?, ?, ?, ?, ?)').bind(velho.codigo, velho.aparelho, aparelho, aqui ? aqui.codigo : null, pedidoId, agora).run(); } catch (e) {}
+  try { await amigoLevar(env, velho.aparelho, aparelho); } catch (e) {}   // 31/12
   esquecerGrupos();
   return true;
 }
@@ -645,6 +650,7 @@ async function pedidoPago(env, p) {
     if (prod.dias || prod.brinde) { try { await unirCodigoAntigo(env, p.id, p.aparelho); } catch (e) {} }   // 22/12: quem já foi sócio e pagou em outro aparelho
     if (prod.dias || prod.brinde) await ligarPlano(env, p.aparelho, prod.dias || prod.brinde);
     else await garantirConta(env, p.aparelho);
+    try { await amigoPago(env, p, prod.dias || 0, ligarPlano); } catch (e) {}   // 31/12: veio pelo convite de alguém: 7 dias para os dois
   }
   return true;
 }
@@ -918,6 +924,7 @@ export async function donoDevolver(req, env, origin, h, id) {
   if (!p) return h.json({ erro: 'nao-encontrado' }, 404, origin);
   if (p.status !== 'pago') return h.json({ erro: 'nao-pago', status: p.status }, 409, origin);
   await env.DB.prepare("UPDATE pedidos SET status = 'devolvido' WHERE id = ?").bind(id).run();
+  try { await amigoDesfaz(env, id); } catch (e) {}   // 31/12: os 7 dias dos dois
   const prod = produtoDoPedido(p.produto, p.valor) || {}, dias = prod.dias || prod.brinde || 0;
   if (dias && p.aparelho) {
     const pl = await planoDe(env, p.aparelho);

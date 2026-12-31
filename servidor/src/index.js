@@ -2,8 +2,9 @@
 // Caixa de mensagens "Fale com a gente", lembretes para jogar (Web Push), painel do dono e mesa online por convite.
 import { enviarPush } from './webpush.js';
 import { Mesa, chavePessoa, outraMesaDe, liberarEm } from './mesa.js';
-import { pagar, pedido, plano, trazerPlano, irmaoVer, irmaoTrazer, webhook, donoPagamentos, donoDevolver, donoAssinaturas, auditarAssinaturas, cobrancaFalhou, manterChaveAsaas, donoCortesia, donoPresenteBuscar, donoPresentear, donoPresenteTirar, guardarProgresso, verProgresso, donoApoiadores, cancelarAssinatura, precos, reajustesPendentes, contaDe, novoCodigo, resumoWidget } from './pagamentos.js';
+import { ligarPlano, pagar, pedido, plano, trazerPlano, irmaoVer, irmaoTrazer, webhook, donoPagamentos, donoDevolver, donoAssinaturas, auditarAssinaturas, cobrancaFalhou, manterChaveAsaas, donoCortesia, donoPresenteBuscar, donoPresentear, donoPresenteTirar, guardarProgresso, verProgresso, donoApoiadores, cancelarAssinatura, precos, reajustesPendentes, contaDe, novoCodigo, resumoWidget } from './pagamentos.js';
 import { avisosCaminho } from './caminho.js';   // 31/12: os 6 dias do sócio novo
+import { amigo } from './amigo.js';   // 31/12: Traga um amigo
 import { natal, avisosNatal, publicoNatal, donoNatal, donoNatalPausar, PRESENTE_SQL } from './natal.js';   // 21/12: presente de fim de ano
 import { atuais, imagem, contar, donoLista, donoImagem, donoSalvar, donoApagar } from './patrocinadores.js';
 import { avisarDono } from './pessoa.js';
@@ -841,6 +842,7 @@ const PRINCIPAL = {
         return json({ dia: u.dia, rapida: u.publicas || 0, amigos: u.partidas || 0, intervalo: u.intervalo || 0, mesas: u.mesas || 0 }, 200, origin);   // 15/12: mesas criadas hoje
       }
       if (url.pathname === '/natal' && req.method === 'POST') return await natal(req, env, origin, H, { conta: contaDe, novoCodigo });   // 21/12: presente de fim de ano
+      if (url.pathname === '/amigo' && req.method === 'POST') return await amigo(req, env, origin, Object.assign({}, H, { ligarPlano }));   // 31/12: Traga um amigo
       if (url.pathname === '/dono/natal' && req.method === 'GET') return await donoNatal(req, env, origin, H);
       if (url.pathname === '/dono/natal/pausar' && req.method === 'POST') return await donoNatalPausar(req, env, origin, H);
       if (url.pathname === '/precos' && req.method === 'GET') return await precos(env, origin, H, url);   // 28/10: preços de agora (promoção)

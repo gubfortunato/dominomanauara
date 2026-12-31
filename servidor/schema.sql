@@ -506,3 +506,12 @@ CREATE INDEX IF NOT EXISTS rede_parceiro_ate ON rede_parceiro (ate);
 -- 30/12 (dono): ajuste do fim do presente de Natal de quem tinha passe: até 23h59 do mesmo dia, como todos os outros (só aumenta)
 UPDATE planos SET ate = ((CAST(ate AS INTEGER) - 14400000) / 86400000 + 1) * 86400000 + 14399999 WHERE EXISTS (SELECT 1 FROM natal_presente n WHERE n.aparelho = planos.aparelho AND n.via = 'passe' AND n.ate = planos.ate) AND ate > CAST(strftime('%s', 'now') AS INTEGER) * 1000;
 UPDATE natal_presente SET ate = ((CAST(ate AS INTEGER) - 14400000) / 86400000 + 1) * 86400000 + 14399999 WHERE via = 'passe' AND EXISTS (SELECT 1 FROM planos p WHERE p.aparelho = natal_presente.aparelho AND p.ate = ((CAST(natal_presente.ate AS INTEGER) - 14400000) / 86400000 + 1) * 86400000 + 14399999);
+
+-- 31/12 (dono): Traga um amigo (amigo.js). O convite de cada pessoa; e quem chegou por ele (via: link ou mesa), quando virou sócio de 1 mês
+-- ou mais (pago_em), os dias que os dois ganharam, o que o app já mostrou a cada um e se a compra foi devolvida (desfeito)
+CREATE TABLE IF NOT EXISTS amigo_convite (codigo TEXT PRIMARY KEY, aparelho TEXT NOT NULL UNIQUE, nome TEXT, em INTEGER NOT NULL);
+CREATE TABLE IF NOT EXISTS amigo_chegou (aparelho TEXT PRIMARY KEY, padrinho TEXT NOT NULL, via TEXT NOT NULL, em INTEGER NOT NULL, pago_em INTEGER, pedido TEXT,
+  dias INTEGER NOT NULL DEFAULT 0, guardado INTEGER NOT NULL DEFAULT 0, visto_amigo INTEGER NOT NULL DEFAULT 0, visto_padrinho INTEGER NOT NULL DEFAULT 0, desfeito INTEGER);
+CREATE INDEX IF NOT EXISTS amigo_chegou_pad ON amigo_chegou (padrinho);
+CREATE INDEX IF NOT EXISTS amigo_chegou_ped ON amigo_chegou (pedido);
+CREATE INDEX IF NOT EXISTS convites_anf ON convites (anfitriao);
