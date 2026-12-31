@@ -16,8 +16,8 @@ M = "date((%s - 14400000) / 1000, 'unixepoch')"
 P = M % 'pago_em'
 FORA = "aparelho NOT LIKE 'teste-%' AND aparelho NOT IN (SELECT aparelho FROM dono_aparelhos)"
 def z(t,sql): add(t, q(sql)); time.sleep(4)
-z('conv', "SELECT c.em, c.anfitriao h, c.socio_anfitriao s, c.via_nat, (SELECT group_concat(d.produto || ':' || d.pago_em) FROM pedidos d WHERE d.aparelho = c.aparelho AND d.status = 'pago') p, (SELECT ate FROM planos x WHERE x.aparelho = c.anfitriao) hate, (SELECT MIN(pago_em) FROM pedidos d WHERE d.aparelho = c.anfitriao AND d.status = 'pago') hp, (SELECT menor FROM jogadores_nome n WHERE n.aparelho = c.aparelho) menor, (SELECT 1 FROM cortesias z WHERE z.aparelho = c.anfitriao) cort FROM (SELECT *, 0 AS via_nat FROM convites) c")
-z('nat', 'SELECT via, COUNT(*) n, COUNT(DISTINCT padrinho) pad FROM natal_presente GROUP BY via')
-z('natc', 'SELECT tipo, COUNT(*) n FROM natal_convite GROUP BY tipo')
-z('natp', "SELECT c.tipo, COUNT(*) n FROM natal_presente p JOIN natal_convite c ON c.aparelho = p.padrinho WHERE p.via = 'convite' GROUP BY c.tipo")
+z('convap', 'SELECT aparelho, anfitriao, socio_anfitriao s, em FROM convites')
+z('funil', "SELECT passo, modo, SUM(n) n FROM funil_uso WHERE dia >= '2026-12-05' AND dia <= '2026-12-30' GROUP BY passo, modo")
+z('funil2', "SELECT passo, SUM(n) n FROM funil_uso WHERE dia >= '2026-12-23' AND dia <= '2026-12-26' GROUP BY passo")
+z('novos', 'SELECT aparelho, primeiro FROM jogadores WHERE primeiro >= 1796083200000')
 open(OUT, 'a', encoding='utf-8').write('\n'.join(L) + '\n')
