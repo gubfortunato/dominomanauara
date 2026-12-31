@@ -7623,6 +7623,7 @@ const TURMA = 'a turma do bairro';
 // ---- Versões ----
 // A cada publicação: acrescente a nova versão no topo. O build usa este número e o celular de todo mundo se atualiza sozinho.
 const NOVIDADES = [
+  { v: '3.65.3', data: '31/12/2026', itens: ['Privacidade: a página agora explica como o seu apelido pode aparecer nos agradecimentos do Instagram e como pedir para tirar.', 'Pequenos ajustes.'] },
   { v: '3.65.2', data: '31/12/2026', itens: ['Mesa: as pontas vão até a borda dos lados antes de virar, mesmo depois de uma carroça, e a mesa se mexe menos.', 'Ajustes no Início e na sala da mesa com os amigos.'] },
   { v: '3.65.1', data: '31/12/2026', itens: ['Jogo mais leve: a pedra entra na mesa e a turma do bairro joga sem engasgo, também em celular simples ou em economia de bateria.', 'Mesa: a ponta direita sobe, a esquerda desce e o bucho vira antes, para todos terem espaço. As pedras mudam menos de lugar.', 'Quero um parceiro: você pode sair da tela e continua na lista pelos 10 minutos. Se alguém te chamar, aparece um aviso no alto da tela; com os avisos ligados, chega até com o jogo fechado.', 'Antes de pagar, o jogo avisa se já existe um sócio com o seu apelido, para ninguém pagar duas vezes.'] },
   { v: '3.65.0', data: '31/12/2026', itens: ['Início: com os primeiros dias de sócio na tela, a Calçada aparece logo abaixo.'] },
@@ -24914,7 +24915,7 @@ try { if ('ResizeObserver' in window && $('#boardWrap')) new ResizeObserver(en =
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && screen === 'game' && G) requestAnimationFrame(() => { try { renderBoard(); } catch (e) {} }); });
 
 // ---- Começo ----
-const APP_BUILD = '3.65.2-0a0116bd';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
+const APP_BUILD = '3.65.3-3934b7ed';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') saveGame(); });
 window.addEventListener('pagehide', saveGame);
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
@@ -29073,6 +29074,7 @@ function npsPode() {
   if ((h.partidas || 0) < 3) { if (!s.primeiro) { s.primeiro = diaManaus(); npsGuardar(s); } return false; }   // quem está começando
   if (s.primeiro === diaManaus()) return false;   // o primeiro dia de quem começou agora
   if ((s.dia.convites || 0) >= 2 || Date.now() - NPS.convite < 60000) return false;   // viu o convite do Sócio
+  if (Date.now() - (s.dia.limite || 0) < 30 * 60000 || s.dia.pend === 'limite') return false;   // 31/12 (dono): a grátis acabou agora há pouco
   return true;
 }
 function npsTalvez() {
@@ -29101,7 +29103,8 @@ festa = function (r) {
 };
 const convitePlanoNps = convitePlano;
 convitePlano = function (motivo) {
-  try { const s = npsHoje(); s.dia.convites = (s.dia.convites || 0) + 1; npsGuardar(s); NPS.convite = Date.now(); if (/^limite/.test(String(motivo || ''))) npsPend('limite'); } catch (e) {}
+  try { const s = npsHoje(); s.dia.convites = (s.dia.convites || 0) + 1; npsGuardar(s); NPS.convite = Date.now(); if (/^limite/.test(String(motivo || ''))) { const l = npsHoje(); l.dia.limite = Date.now(); npsGuardar(l); } }   // 31/12 (dono): ali a pessoa avalia o limite, não o jogo
+    catch (e) {}
   return convitePlanoNps.apply(this, arguments);
 };
 const guardarContaNps = guardarConta;
