@@ -7404,6 +7404,7 @@ const TURMA = 'a turma do bairro';
 // ---- Versões ----
 // A cada publicação: acrescente a nova versão no topo. O build usa este número e o celular de todo mundo se atualiza sozinho.
 const NOVIDADES = [
+  { v: '3.64.89', data: '31/12/2026', itens: ['A pedra sai da sua mão e entra direto no lugar, sem passar por cima das outras. Vale também para as pedras do parceiro e dos adversários.'] },
   { v: '3.64.88', data: '31/12/2026', itens: ['Sócio: quem comprou de novo em outro aparelho agora pode trazer a conta antiga, em Mais › Seu código de sócio. Os dias dos dois planos se somam.'] },
   { v: '3.64.87', data: '31/12/2026', itens: ['Mesa: a pedra de saída fica no meio a mão inteira, sem descer nem subir.', 'Vitória e derrota de cara nova: o nome do jogo no alto, taça nova e textos maiores.', 'Lições e partida guiada com as pedras bem maiores.', 'Fim da mão no offline: botão Desistir ao lado do Voltar ao início.', 'Notificações: ao apagar, elas somem devagar.', 'Teatro Amazonas: 130 anos em 31/12. Nesse dia, a mesa dele fica liberada para todo mundo.'] },
   { v: '3.64.86', data: '30/12/2026', itens: ['Jogar em dupla: está sem parceiro agora? Na mesma tela, chame quem também quer um parceiro, ou entre na lista e apareça por 10 minutos.'] },
@@ -11500,7 +11501,7 @@ function jogarOnline(mv) {
 
 // ---------- Ganchos no jogo (offline continua igual) ----------
 const humanPlayBase = humanPlay;
-humanPlay = function (mv) { if (mode === 'on') { clearTimeout(timer); jogarOnline(mv); return; } humanPlayBase(mv); };
+humanPlay = function (mv) { saiDaMao(mv.i); if (mode === 'on') { clearTimeout(timer); jogarOnline(mv); return; } humanPlayBase(mv); };
 const announceBase = announce;
 announce = function () {
   announceBase();
@@ -23942,6 +23943,22 @@ function vezSolta() {
     if (G && !dealing) renderPrompt();
   } catch (e) {}
 }
+// 31/12: o caminho do voo. A pedra chega pelo lado livre: das 4 direções, a que não passa por cima das vizinhas no fim do voo e fica mais
+// perto de onde ela vem. Uma curva só, sem subir além do lugar e voltar
+function rotaDoVoo(S, T, u, horiz, key) {
+  const eu = posDaPedra(key), viz = [], W = horiz ? u : u / 2, H = horiz ? u / 2 : u, dist = Math.hypot(S.x - T.x, S.y - T.y) || 1, L = Math.min(u * 2.6, dist * .6);
+  if (eu) for (const [k, q] of posAtual) if (k !== key) viz.push([T.x + (q.x - eu.x) * u, T.y + (q.y - eu.y) * u, q.o === 'h' ? u : u / 2, q.o === 'h' ? u / 2 : u]);
+  let rota = null, melhor = Infinity;
+  for (const [dx, dy] of [[0, 1], [0, -1], [1, 0], [-1, 0]]) {
+    const Q = { x: T.x + dx * L, y: T.y + dy * L }, P = { x: S.x + (Q.x - S.x) * .5, y: S.y + (Q.y - S.y) * .5 };
+    const em = p => { const n = 1 - p, a = n * n * n, b = 3 * n * n * p, c = 3 * n * p * p, d = p * p * p; return [a * S.x + b * P.x + c * Q.x + d * T.x, a * S.y + b * P.y + c * Q.y + d * T.y]; };
+    let cobre = 0;
+    for (const [p, peso] of [[.8, 1], [.87, 2], [.94, 3]]) { const [x, y] = em(p); for (const [vx, vy, vw, vh] of viz) { const ox = W + vw - Math.abs(x - vx), oy = H + vh - Math.abs(y - vy); if (ox > 2 && oy > 2) cobre += peso * Math.min(ox, 2 * W) * Math.min(oy, 2 * H) / (u * u); } }
+    const lado = (dx * (S.x - T.x) + dy * (S.y - T.y)) / dist, nota = cobre + .25 * (1 - lado) + (lado < -.5 ? 1.5 : 0);   // passar do lugar e voltar é o último recurso
+    if (nota < melhor) { melhor = nota; rota = em; }
+  }
+  return rota;
+}
 function flyIn(pf) {
   const g = $('#board .tk' + pf.key);
   const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -23961,14 +23978,18 @@ function flyIn(pf) {
   el.innerHTML = `<i class="fly-sombra"></i><svg viewBox="${horiz ? '-1 -0.5 2 1' : '-0.5 -1 1 2'}">${tileSVG({ x: 0, y: 0, o: horiz ? 'h' : 'v', v1: vf[0], v2: vf[1] }, fcls)}</svg>`;
   document.body.appendChild(el);
   // de onde a pedra sai: o ponto onde você soltou, ou a foto de quem jogou
-  let sx, sy, s0, r0, dur;
+  let sx, sy, s0, r0, dur, topo = null;
   const mine = pf.p === seatMe && lastDrop && Date.now() - lastDrop.t < 4000;
-  if (mine) { sx = lastDrop.x; sy = lastDrop.y; s0 = 1.05; r0 = horiz ? -90 : 0; dur = Math.max(270, Math.min(380, 220 + Math.hypot(lastDrop.x - (tr.left + tr.width / 2), lastDrop.y - (tr.top + tr.height / 2)) * 0.35)); lastDrop = null; }   // 25/11: no mínimo 270 ms, o tempo da mesa terminar de se ajustar (260 ms)   // 17/11: mais longe, um pouco mais de tempo (suave)
+  if (mine) {
+    sx = lastDrop.x; sy = lastDrop.y; s0 = lastDrop.h ? Math.max(.6, Math.min(2.4, lastDrop.h / (2 * u))) : 1.05; topo = lastDrop.topo;
+    r0 = horiz ? (topo != null && vf[0] === topo ? 90 : -90) : 0;   // deita para o lado certo: a ponta de cima da mão vai para a ponta em que ela fica na mesa
+    dur = Math.max(290, Math.min(380, 220 + Math.hypot(sx - (tr.left + tr.width / 2), sy - (tr.top + tr.height / 2)) * 0.35)); lastDrop = null;   // 25/11: no mínimo o tempo da mesa terminar de se ajustar (260 ms)
+  }
   else {
     const pos = (pf.p - base() + 4) % 4;
     const src = pos === 0 ? $('#hand') : $(`.seat[data-pos="${pos}"] .av`);
     const r = src.getBoundingClientRect();
-    sx = r.left + r.width / 2; sy = r.top + r.height / 2; s0 = .45; r0 = (Math.random() < .5 ? -1 : 1) * (20 + Math.random() * 20); dur = batidaLenta ? 1150 : 420;
+    sx = r.left + r.width / 2; sy = r.top + r.height / 2; s0 = pos === 0 ? 1 : .45; r0 = (Math.random() < .5 ? -1 : 1) * (20 + Math.random() * 20); dur = batidaLenta ? 1150 : 420;
   }
   batidaLenta = false;
   const tx = tr.left + tr.width / 2, ty = tr.top + tr.height / 2;
@@ -23976,24 +23997,17 @@ function flyIn(pf) {
   // trecho ela vem reta e pousa reta
   const T = (x, y, sc) => `translate(${(x - tr.width / 2).toFixed(1)}px, ${(y - tr.height / 2).toFixed(1)}px) scale(${sc})`;
   el.style.transform = T(sx, sy, s0); if (!mine) el.style.opacity = '0';   // 09/12: antes do 1º quadro, já no ponto de saída (não no canto)
-  flying = { key: pf.key, p: pf.p }; g.classList.add('incoming'); g.classList.remove('fresh');
+  flying = { key: pf.key, p: pf.p, dur }; g.classList.add('incoming'); g.classList.remove('fresh');
   vezEspera(pf.p);
-  // 17/11 (dono: "mais suave, direto"): a sua pedra vai reta do dedo até o lugar, girando e encolhendo junto; a dos outros mantém o arco
-  // 25/11: a sombra do voo (pedra no alto) vai baixando e some no pouso, onde fica só a sombra da pedra na mesa
+  // 17/11 (dono: "mais suave, direto"); 31/12 (dono, com vídeo): de todo mundo do mesmo jeito: uma curva só, que chega pelo lado livre (rotaDoVoo)
   // 15/12 (dono: "a pedra dá um solavanco antes de encaixar"): o voo anima só a posição e a transparência, que o celular desenha
   // liso mesmo com a mesa ocupada; a sombra (que antes era um filtro animado junto) some na camada dela
-  const a = el.animate(mine ? [
-    { transform: T(sx, sy, s0), opacity: 1 },
-    { transform: T(tx, ty, 1), opacity: 1 }
-  ] : [
-    { transform: T(sx, sy, s0), opacity: 0 },
-    { transform: T((sx + tx) / 2, Math.min(sy, ty) - 30, (s0 + 1) / 2 + .08), opacity: 1, offset: .55 },
-    { transform: T(tx, ty, 1), opacity: 1 }
-  ], { duration: dur, easing: mine ? 'cubic-bezier(.2,.85,.25,1)' : 'cubic-bezier(.3,.6,.25,1)', fill: 'forwards' });
-  const sb = el.querySelector('.fly-sombra');
+  const rota = rotaDoVoo({ x: sx, y: sy }, { x: tx, y: ty }, u, horiz, pf.key), N = 18, qs = [];
+  for (let k = 0; k <= N; k++) { const q = k / N, v = 1 - Math.pow(1 - q, 2.3), [x, y] = rota(v); qs.push({ transform: T(x, y, (s0 + (1 - s0) * v).toFixed(3)), opacity: mine ? 1 : Math.min(1, q * 6), offset: q }); }
+  const a = el.animate(qs, { duration: dur, easing: 'linear', fill: 'forwards' });
+  const sb = el.querySelector('.fly-sombra'), sv = el.querySelector('svg'), giro = { duration: Math.round(dur * .6), easing: 'cubic-bezier(.3,.6,.35,1)', fill: 'both' };
   if (sb) sb.animate([{ opacity: 1 }, { opacity: 1, offset: .6 }, { opacity: 0 }], { duration: dur, fill: 'forwards' });
-  const sv = el.querySelector('svg');
-  if (sv && r0) sv.animate([{ transform: `rotate(${r0}deg)` }, { transform: 'rotate(0deg)' }], { duration: Math.round(dur * .7), easing: 'cubic-bezier(.25,.8,.3,1)', fill: 'both' });
+  if (r0) for (const x of [sv, sb]) if (x) x.animate([{ transform: `rotate(${r0}deg)` }, { transform: 'rotate(0deg)' }], giro);
   const land = () => {
     VOOS.delete(land);
     el.remove();
@@ -24169,6 +24183,13 @@ function proceed() {
   schedule(() => { applyMove(G, p, jogadaRobo(G, p)); if (G.pedido) pedirPonto(G, p, true); announce(); proceed(); }, Math.max(pensaRobo(G, p), dar));   // 03/12: pensa como gente
 }
 function humanPlay(mv) { clearTimeout(timer); applyMove(G, 0, mv); announce(); proceed(); }
+function saiDaMao(i) {   // 31/12
+  try {
+    const e = $(`#hand .ht[data-i="${i}"]`), r = e && e.getBoundingClientRect(), d = G.hands[seatMe][i];
+    if (lastDrop && Date.now() - lastDrop.t < 500) { if (d) lastDrop.topo = d[0]; return; }
+    if (r && r.height && d) lastDrop = { x: r.left + r.width / 2, y: r.top + r.height / 2, h: r.height, topo: d[0], t: Date.now() };
+  } catch (e) {}
+}
 
 // ---- Arrastar a pedra da mão até a ponta ----
 let drag = null; // { i, x0, y0, moved, el, side, zones, pid }
@@ -24250,7 +24271,7 @@ function onDragEnd(e) {
   if (!drag || e.pointerId !== drag.pid) return;
   let { i, moved, side } = drag;
   if (moved && drag.el) {
-    const r = drag.el.getBoundingClientRect(); lastDrop = { x: r.left + r.width / 2, y: r.top + r.height / 2, t: Date.now() };
+    const r = drag.el.getBoundingClientRect(); lastDrop = { x: r.left + r.width / 2, y: r.top + r.height / 2, h: drag.el.offsetHeight, t: Date.now() };
     // 03/11: confere de novo onde a pedra foi solta (a mesa pode ter acabado de se ajustar depois do último movimento)
     try { side = ladoDoSolto(e.clientX, e.clientY - (r.height || 90) * 0.65); } catch (er) {}   // 17/11
   }
@@ -24509,7 +24530,7 @@ try { if ('ResizeObserver' in window && $('#boardWrap')) new ResizeObserver(en =
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && screen === 'game' && G) requestAnimationFrame(() => { try { renderBoard(); } catch (e) {} }); });
 
 // ---- Começo ----
-const APP_BUILD = '3.64.88-324eb363';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
+const APP_BUILD = '3.64.89-e005bfc4';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') saveGame(); });
 window.addEventListener('pagehide', saveGame);
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
@@ -25425,10 +25446,10 @@ const flyInSom = flyIn;
 flyIn = function (pf) {
   const info = SOM.pts.get(pf.key); SOM.pts.delete(pf.key);
   const minha = pf.p === seatMe, reduz = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const dur = minha && lastDrop && Date.now() - lastDrop.t < 4000 ? 260 : (batidaLenta ? 1150 : 420);
   const pousa = () => { tocar('pedra', 0, minha ? 1.1 : 0.9); if (info && info.pts) tocar('ponto', 60, info.nosso); if (minha) haptico(info && info.pts ? [15, 50, 25] : [12]); };
-  setTimeout(pousa, reduz ? 0 : dur - 10);
-  return flyInSom.apply(this, arguments);
+  const r = flyInSom.apply(this, arguments);
+  setTimeout(pousa, reduz || !flying || flying.key !== pf.key ? 0 : Math.max(0, (flying.dur || 420) - 30));   // 31/12: no tempo do voo de verdade
+  return r;
 };
 const runDealSom = runDeal;
 runDeal = function () { try { if (screen === 'game') tocar('embaralhar', 50); } catch (e) {} return runDealSom.apply(this, arguments); };
