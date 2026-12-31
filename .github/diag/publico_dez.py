@@ -1,4 +1,4 @@
-# 31/12 (dono): o placar do ano ao vivo. So SELECT
+# 31/12 (dono): movimento e vendas por dia. So SELECT, so totais
 import json, subprocess, sys, time
 OUT = sys.argv[1]; L = []
 def q(sql):
@@ -16,11 +16,10 @@ M = "date((%s - 14400000) / 1000, 'unixepoch')"
 P = M % 'pago_em'
 FORA = "aparelho NOT LIKE 'teste-%' AND aparelho NOT IN (SELECT aparelho FROM dono_aparelhos)"
 def z(t,sql): add(t, q(sql)); time.sleep(4)
-H = "strftime('%d/%m %H:%M', ({} - 14400000) / 1000, 'unixepoch')"
-z('ano', f"SELECT (SELECT c.nome FROM calcada c WHERE c.aparelho = r.aparelho AND c.periodo IN ('M2026-11','M2026-12') ORDER BY c.atualizado DESC LIMIT 1) AS nome, SUM(r.pontos) AS pontos, {H.format('MAX(r.atualizado)')} AS ultima, (SELECT {H.format('p.ate')} FROM planos p WHERE p.aparelho = r.aparelho) AS plano_ate FROM calcada r WHERE r.periodo IN ('M2026-11','M2026-12') AND r.pontos > 0 GROUP BY r.aparelho ORDER BY pontos DESC LIMIT 8")
-z('dez', f"SELECT r.nome, r.pontos, {H.format('r.atualizado')} AS ultima, (SELECT {H.format('p.ate')} FROM planos p WHERE p.aparelho = r.aparelho) AS plano_ate FROM calcada r WHERE r.periodo = 'M2026-12' AND r.pontos > 0 ORDER BY r.pontos DESC LIMIT 6")
-c, t = pega('https://api.gubfort.workers.dev/campeoes')
-try: add('tela', [json.loads(t).get('ano2026'), json.loads(t).get('agora')])
-except Exception as e: add('tela', [c, t[:200]])
-add('hora', [time.strftime('%H:%M', time.gmtime(time.time() - 14400))])
+z('abriu', "SELECT dia, COUNT(DISTINCT aparelho) AS n FROM acessos_hora WHERE dia >= '2026-11-22' GROUP BY dia ORDER BY dia")
+z('jogou', "SELECT dia, COUNT(*) AS gente, SUM(n) AS partidas FROM partidas_dia WHERE dia >= '2026-11-22' GROUP BY dia ORDER BY dia")
+z('vendas', f"SELECT {P} AS dia, COUNT(*) AS n FROM pedidos WHERE status = 'pago' AND pago_em > {A} - 40 * 86400000 AND {FORA} GROUP BY dia ORDER BY dia")
+z('dom_hora', "SELECT hora, COUNT(*) AS n FROM acessos_hora WHERE dia IN ('2026-12-06','2026-12-13','2026-12-20') GROUP BY hora ORDER BY hora")
+z('seg_hora', "SELECT hora, COUNT(*) AS n FROM acessos_hora WHERE dia IN ('2026-12-07','2026-12-14','2026-12-21') GROUP BY hora ORDER BY hora")
+z('convites_dia', f"SELECT {M % 'em'} AS dia, COUNT(*) AS n FROM convites WHERE em > {A} - 40 * 86400000 GROUP BY dia ORDER BY dia")
 open(OUT, 'a', encoding='utf-8').write('\n'.join(L) + '\n')
