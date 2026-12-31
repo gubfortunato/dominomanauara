@@ -22,11 +22,18 @@ def nn(s): return re.sub('[^a-z0-9]', '', unicodedata.normalize('NFD', str(s or 
 def hh(s): return hashlib.sha256(('dmz-ct|' + s).encode()).hexdigest()[:12]
 D = lambda c: f"datetime(({c}-14400000)/1000,'unixepoch')"
 
-m = q("SELECT nome, status FROM mensagens WHERE id = 240"); alvo = nn(m[0]['nome'])
-aps = [r['aparelho'] for r in q("SELECT aparelho, nome FROM jogadores_nome") if r.get('nome') and nn(r['nome']) == alvo]
-for a in aps:
-    p = q(f"SELECT codigo, {D('ate')} AS ate FROM planos WHERE aparelho = '{a}'"); n = q(f"SELECT COUNT(*) AS n, MAX({D('pago_em')}) AS ultimo FROM pedidos WHERE aparelho = '{a}' AND status = 'pago'")
-    antiga = n[0]['n'] == 2 and str(n[0]['ultimo']).startswith('2026-12-22')
-    add('conta', [dict(ap=hh(a), antiga=antiga, compras=n[0], ate=(p[0]['ate'] if p else None), codigo=(p[0]['codigo'] if p and antiga else None))])
-add('msg', [dict(status=m[0]['status'])])
+INI = 1798257600000   # 26/12/2026 0h de Manaus
+ped = q(f"SELECT d.id, d.aparelho, d.produto, d.valor, d.status, d.criado_em AS cri, d.pago_em AS pag, {D('d.criado_em')} AS criado, {D('d.pago_em')} AS pago, g.pessoa FROM pedidos d LEFT JOIN pagadores g ON g.pedido = d.id WHERE d.criado_em >= {INI} OR d.pago_em >= {INI}")
+add('total', [len(ped), sum(1 for p in ped if p.get('status') == 'pago')])
+# junta por pessoa (Asaas) e por aparelho
+grupo = {}
+for p in ped:
+    if p['status'] != 'pago': continue
+    grupo.setdefault(p['pessoa'] or p['aparelho'], []).append(p)
+suspeitos = {k: v for k, v in grupo.items() if len(v) >= 2 or (any(abs(x['valor'] - 12.9) < .01 for x in v) and any(x['produto'] == 'aps' for x in v))}
+add('quantos', [len(suspeitos)])
+for k, v in suspeitos.items():
+    aps = {x['aparelho'] for x in v}
+    add('pessoa', [dict(pag=[dict(ap=hh(x['aparelho'])[:6], prod=x['produto'], v=x['valor'], pago=x['pago']) for x in sorted(v, key=lambda x: x['pag'])],
+        contas=[dict(ap=hh(a)[:6], nome=(q(f"SELECT nome FROM jogadores_nome WHERE aparelho = '{a}'") or [{}])[0].get('nome'), jog=q(f"SELECT {D('primeiro')} AS de, {D('ultimo')} AS ate, partidas AS n FROM jogadores WHERE aparelho = '{a}'"), plano=q(f"SELECT {D('ate')} AS ate FROM planos WHERE aparelho = '{a}'"), natal=q(f"SELECT via, {D('ate')} AS ate FROM natal_presente WHERE aparelho = '{a}'")) for a in aps])])
 open(OUT, 'a', encoding='utf-8').write('\n'.join(L) + '\n')
