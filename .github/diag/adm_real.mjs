@@ -53,7 +53,7 @@ const pend = [];
 const ctx = { waitUntil: p => { pend.push(Promise.resolve(p).catch(() => {})); }, passThroughOnException() {} };
 const worker = (await import(SRV + '/src/index.js')).default;
 const rotas = ['/dono/numeros', '/dono/crescimento?dias=7', '/dono/crescimento?dias=30', '/dono/ritmo', '/dono/relatorio', '/dono/pagamentos',
-  '/dono/assinaturas', '/dono/apoiadores', '/dono/quarta', '/dono/presenca', '/dono/nps'];
+  '/dono/assinaturas', '/dono/apoiadores', '/dono/quarta', '/dono/presenca', '/dono/nps', '/dono/crescimento?dias=60&novo=1', '/dono/parados', '/dono/burlas', '/dono/rede', '/dono/natal', '/dono/turmas', '/dono/robos', '/dono/robo', '/dono/patrocinadores', '/dono/avisos', '/dono/papo', '/dono/apelidos', '/dono/jogadores', '/dono/mesas', '/vivo/resumo'];
 w('== Área do dono: o código de verdade, só leitura', new Date().toISOString());
 for (const r of rotas) {
   const t0 = Date.now(), l0 = lidas;
@@ -61,7 +61,7 @@ for (const r of rotas) {
     const res = await worker.fetch(new Request('https://api.gubfort.workers.dev' + r, { headers: { 'x-admin-key': CHAVE, origin: 'https://dominomanauara.com.br' } }), env, ctx);
     const tx = await res.text();
     w(`\n### ${r} (http ${res.status}, ${lidas - l0} consultas, ${Date.now() - t0} ms)`);
-    w(tx.length > 60000 ? tx.slice(0, 60000) + ' …(cortado)' : tx);
+    w(tx.length > 400000 ? tx.slice(0, 400000) + ' …(cortado)' : tx);
   } catch (e) { w(`\n### ${r} ERRO`, String(e && e.stack || e).slice(0, 400)); }
 }
 await Promise.race([Promise.all(pend), new Promise(r => setTimeout(r, 20000))]);
