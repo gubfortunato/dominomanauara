@@ -10,6 +10,8 @@ import { motivoBloqueio, liberarQuemPagou } from './bloqueio.js';   // 11/11
 import { casaAoLigar, casaDe, premiosDe, campeaoAte } from './copa.js';
 import { enviarPush } from './webpush.js';
 import { presenteDe, ateNaTroca, levarPresente, PRESENTE_SQL } from './natal.js';   // 21/12: presente de fim de ano
+import { caminhoDe, caminhoTeste } from './caminho.js';   // 31/12: os 6 dias do sócio novo
+import { contaTeste } from './contateste.js';
 import { registrarPagador, grupos, apelidosParecidos, esquecerGrupos } from './pessoas.js';   // 22/12: quem pagou (por pessoa, não por código)
 import { contarSocios, jaPagaram } from './socios.js';   // 08/12: a conta única de sócios   // 17/11: aviso do presente do dono   // 10/11: tempo de casa e Copa dos Sócios
 const DIA = 86400000;
@@ -192,6 +194,7 @@ export async function contaDe(env, aparelho) {
   // que já mostravam; quem chega depois recebe o próximo.
   // 21/12: o presente de fim de ano (o app mostra até quando vale, quem deu, e a tela dos planos quando acaba). Quem só tem o
   // presente não ganha número de carteira: ele vem na primeira compra
+  try { const te = await contaTeste(env, aparelho); if (te) conta.teste = true; const c = te ? await caminhoTeste(env, aparelho) : p && p.ate > Date.now() ? await caminhoDe(env, aparelho) : null; if (c) conta.caminho = c; } catch (e) {}   // 31/12: os 6 dias do sócio novo
   let soPresente = false;
   try {
     const g = p && p.ate ? await presenteDe(env, aparelho) : null;

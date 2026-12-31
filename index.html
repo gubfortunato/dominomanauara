@@ -4152,6 +4152,16 @@ html.leve .rvl{opacity:1;translate:none;scale:none}
 .rn-lista li::before{content:"★";flex:none;color:#e9b94f;font-weight:800}
 .rn-selo{display:inline-block;margin-left:6px;padding:2px 9px;border-radius:999px;background:#ffe08a;color:#2a1a08;font-size:12px;font-weight:800;vertical-align:3px;letter-spacing:.01em}
 .rn-nota{margin:10px 0 0;text-align:center}
+/* 31/12: o caminho do sócio novo (6 dias de jogo nos primeiros 10): cada dia vira uma carroça */
+.cm-card{display:grid;grid-template-columns:1fr auto;align-items:center;gap:9px 10px;width:100%;padding:11px 16px 13px;border:1px solid var(--line);border-radius:16px;background:var(--bg-2);color:var(--fg);text-align:left;font:inherit;-webkit-tap-highlight-color:transparent}
+.cm-card[hidden]{display:none}.cm-card b{display:block;font-size:clamp(15px,4.8vw,21.5px);line-height:1.25}@media (max-width:345px){.cm-card b{font-size:14.8px!important}}.cm-card small{white-space:nowrap;font-size:clamp(14px,3.7vw,16px);color:var(--muted);line-height:1.35}.cm-card .cm-go{display:flex;align-items:center;gap:8px;font-size:22px;line-height:1;color:var(--muted)}
+.cm-pedras{display:flex;gap:7px}.cm-card .cm-pedras{grid-column:1/-1;gap:clamp(8px,2.7vw,12px);justify-content:center}.cm-pedras svg{display:block;width:100%;height:auto}.cm-pedras span{flex:1;max-width:38px}
+.cm-folha .cm-pedras{gap:9px;margin:16px 0}.cm-folha .cm-pedras span{max-width:none;padding:0}
+.cm-hoje{display:grid;gap:3px;margin:14px 0 0;padding:14px 16px;border-radius:16px;background:var(--bg);box-shadow:inset 0 0 0 1px var(--line)}.cm-hoje small{font-size:14.5px;color:var(--muted)}.cm-hoje b{font-size:18px}.cm-hoje span{font-size:15.5px;line-height:1.4}
+.cm-festa{display:flex;align-items:center;gap:clamp(8px,3vw,16px);margin:2px 0 0}#sheet .cm-festa h2{margin:0;padding:0;max-width:none}.cm-festa img{flex:none;width:clamp(78px,23vw,104px);height:auto;margin:-6px 0 -4px}
+.cm-ev{margin:16px 0 0}.cm-ev .ev-card{cursor:default}.cm-ev .ev-card .cd{display:none}.cm-ev .card.ev-card.sabado{min-height:calc(29vw + 60px)}
+#sheet .cm-vale{margin:10px 2px 0;text-align:center;text-wrap:balance}
+.cm-dica{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;margin-top:10px;padding:13px 16px;border:1px solid var(--line);border-radius:16px;background:none;color:var(--fg);font:inherit;font-size:16px;line-height:1.35;text-align:left}
 .av-lista{list-style:none;margin:2px 0 12px;padding:0;display:grid;gap:9px}
 .av-lista li{display:flex;gap:10px;align-items:baseline;font-size:16px;line-height:1.35;font-weight:600}
 .av-lista li::before{content:"";flex:none;width:9px;height:9px;border-radius:50%;background:var(--ok);transform:translateY(-1px)}
@@ -7550,6 +7560,7 @@ const TURMA = 'a turma do bairro';
 // ---- Versões ----
 // A cada publicação: acrescente a nova versão no topo. O build usa este número e o celular de todo mundo se atualiza sozinho.
 const NOVIDADES = [
+  { v: '3.64.96', data: '31/12/2026', itens: ['Mesa: a pedra voa um pouco mais rápido até o lugar dela.', 'Sócio novo: os seis primeiros dias de jogo viram as seis carroças, com o evento do dia na mesma tela.'] },
   { v: '3.64.95', data: '31/12/2026', itens: ['Campeões de 2026: o texto do fim da lista não quebra mais no meio da frase.'] },
   { v: '3.64.94', data: '31/12/2026', itens: ['Campeões de 2026: o 2º e o 3º lugares, os títulos das listas e o aviso do fim do ano ficaram mais fáceis de ler.'] },
   { v: '3.64.93', data: '31/12/2026', itens: ['Campeões de 2026: a Turma campeã aparece com o escudo dela.'] },
@@ -9203,6 +9214,7 @@ function trackOffline() {
     // 15/12 (NPS): o parceiro saiu no meio e a dupla perdeu: a derrota não entra no histórico de quem ficou
     const semParceiro = mode === 'on' && !!(ON.vista && ON.vista.parceiroSaiu);
     if (r.matchWinner != null && ((G.alvo || TARGET) >= TARGET || G.intervalo) && !(semParceiro && r.matchWinner !== 0)) { t.partidas++; if (r.matchWinner === 0) t.partidasVencidas++; }   // 18/11: só as de 200
+    if (r.matchWinner != null) try { cmJogou(); } catch (e) {}   // 31/12: conta o dia do sócio novo
     if (r.matchWinner != null) try { natalPartida(r.matchWinner === 0); } catch (e) {}   // 24/12: as partidas dos 7 dias do presente
     if (r.matchWinner != null) cqAnotar(t, r.matchWinner === 0, (G.alvo || TARGET) >= TARGET || !!G.intervalo);   // 23/12
     if (r.gameWinner != null && !(semParceiro && r.gameWinner !== 0)) { t.jogos++; if (r.gameWinner === 0) t.vitorias++; }
@@ -10752,8 +10764,8 @@ function deslizarPedras(svg, posMain, bTiles) {
   if (!reduz && G.chain.length > 1 && Element.prototype.animate) for (const [k, p] of novo) {
     const q = posAnt.get(k); if (!q || (Math.abs(q.x - p.x) < 1e-6 && Math.abs(q.y - p.y) < 1e-6 && q.o === p.o)) continue;
     const g = svg.querySelector('.tk' + k); if (!g) continue;
-    if (q.o === p.o) g.animate([{ transform: `translate(${q.x - p.x}px, ${q.y - p.y}px)` }, { transform: 'translate(0px, 0px)' }], { duration: 340, easing: 'cubic-bezier(.2,.8,.2,1)' });
-    else g.animate([{ opacity: 0.2 }, { opacity: 1 }], { duration: 340 });
+    if (q.o === p.o) g.animate([{ transform: `translate(${q.x - p.x}px, ${q.y - p.y}px)` }, { transform: 'translate(0px, 0px)' }], { duration: 260, easing: 'cubic-bezier(.2,.8,.2,1)' });
+    else g.animate([{ opacity: 0.2 }, { opacity: 1 }], { duration: 260 });
   }
   posAnt = novo;
 }
@@ -10771,7 +10783,7 @@ function porVistaMesa(svg, vb) {
   svg.setAttribute('viewBox', txt(fim));
   const mudou = de.length === 4 && de.every(isFinite) && de.some((v, k) => Math.abs(v - fim[k]) > 0.02);
   if (!mudou || reduz || screen !== 'game') return;
-  const t0 = performance.now(), D = 260, ease = x => 1 - Math.pow(1 - x, 3);
+  const t0 = performance.now(), D = 210, ease = x => 1 - Math.pow(1 - x, 3);
   const passo = agora => {
     const e = ease(Math.max(0, Math.min(1, (agora - t0) / D))), v = de.map((x, k) => x + (fim[k] - x) * e);
     if (vbAnim) vbAnim.agora = v;
@@ -24189,13 +24201,13 @@ function flyIn(pf) {
   if (mine) {
     sx = lastDrop.x; sy = lastDrop.y; s0 = lastDrop.h ? Math.max(.6, Math.min(2.4, lastDrop.h / (2 * u))) : 1.05; topo = lastDrop.topo;
     r0 = horiz ? (topo != null && vf[0] === topo ? 90 : -90) : 0;   // deita para o lado certo: a ponta de cima da mão vai para a ponta em que ela fica na mesa
-    dur = Math.max(290, Math.min(380, 220 + Math.hypot(sx - (tr.left + tr.width / 2), sy - (tr.top + tr.height / 2)) * 0.35)); lastDrop = null;   // 25/11: no mínimo o tempo da mesa terminar de se ajustar (260 ms)
+    dur = Math.max(230, Math.min(300, 174 + Math.hypot(sx - (tr.left + tr.width / 2), sy - (tr.top + tr.height / 2)) * 0.28)); lastDrop = null;   // 25/11: no mínimo o tempo da mesa terminar de se ajustar (210 ms). 31/12 (dono): um pouco mais rápido
   }
   else {
     const pos = (pf.p - base() + 4) % 4;
     const src = pos === 0 ? $('#hand') : $(`.seat[data-pos="${pos}"] .av`);
     const r = src.getBoundingClientRect();
-    sx = r.left + r.width / 2; sy = r.top + r.height / 2; s0 = pos === 0 ? 1 : .45; r0 = (Math.random() < .5 ? -1 : 1) * (20 + Math.random() * 20); dur = batidaLenta ? 1150 : 420;
+    sx = r.left + r.width / 2; sy = r.top + r.height / 2; s0 = pos === 0 ? 1 : .45; r0 = (Math.random() < .5 ? -1 : 1) * (20 + Math.random() * 20); dur = batidaLenta ? 1150 : 330;
   }
   batidaLenta = false;
   const tx = tr.left + tr.width / 2, ty = tr.top + tr.height / 2;
@@ -24745,7 +24757,7 @@ try { if ('ResizeObserver' in window && $('#boardWrap')) new ResizeObserver(en =
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && screen === 'game' && G) requestAnimationFrame(() => { try { renderBoard(); } catch (e) {} }); });
 
 // ---- Começo ----
-const APP_BUILD = '3.64.95-cd76cede';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
+const APP_BUILD = '3.64.96-132577a5';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') saveGame(); });
 window.addEventListener('pagehide', saveGame);
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
@@ -25663,7 +25675,7 @@ flyIn = function (pf) {
   const minha = pf.p === seatMe, reduz = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
   const pousa = () => { tocar('pedra', 0, minha ? 1.1 : 0.9); if (info && info.pts) tocar('ponto', 60, info.nosso); if (minha) haptico(info && info.pts ? [15, 50, 25] : [12]); };
   const r = flyInSom.apply(this, arguments);
-  setTimeout(pousa, reduz || !flying || flying.key !== pf.key ? 0 : Math.max(0, (flying.dur || 420) - 30));   // 31/12: no tempo do voo de verdade
+  setTimeout(pousa, reduz || !flying || flying.key !== pf.key ? 0 : Math.max(0, (flying.dur || 330) - 30));   // 31/12: no tempo do voo de verdade
   return r;
 };
 const runDealSom = runDeal;
@@ -29719,6 +29731,74 @@ async function dnNatalCarregar() {
   }, 60000);
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') try { natalBuscar(); if (screen === 'home') natalFimVer(); } catch (e) {} });
   try { if (screen === 'home') renderHome(); else natalBuscar(); } catch (e) {}
+})();
+
+// ===== 31/12 (Plano 2.500; Muse e Claude de acordo): O CAMINHO DO SÓCIO NOVO =====
+// 6 dias de jogo nos primeiros 10, sem precisar ser seguidos. Cada dia com uma partida completa vira uma carroça, do ás à sena. Sem prêmio:
+// é só o costume. O cartão fica no Início, no lugar do convite para ser sócio, e some quando completa ou quando passam os 10 dias.
+const CM_KEY = 'dmz-caminho', CM_JOGOU = 'dmz-caminho-jogou', CM_FIM = 'dmz-caminho-fim';
+const cmHojeD = () => new Date(Date.now() - 4 * 3600000).toISOString().slice(0, 10);
+function cmDados() {
+  let c = null; try { c = JSON.parse(store.get(CM_KEY) || 'null'); } catch (e) {}
+  if (c && c.teste) return Object.assign({}, c, c.de === cmHojeD() ? { n: Math.min(c.meta, c.dias), jogouHoje: false } : { de: cmHojeD(), dias: 0, partidas: 0, n: 0, jogouHoje: false });   // a conta de teste do dono
+  if (!c || !temPlano() || menorDeIdade() || cmHojeD() > c.ate) return null;
+  const jogou = store.get(CM_JOGOU) === cmHojeD(), contou = c.hoje && c.visto === cmHojeD();
+  return Object.assign({}, c, { n: Math.min(c.meta, c.dias + (jogou && !contou ? 1 : 0)), jogouHoje: jogou || contou });
+}
+function cmJogou() {
+  const c = cmDados(); store.set(CM_JOGOU, cmHojeD());
+  if (c && c.teste) store.set(CM_KEY, JSON.stringify(Object.assign({}, c, { dias: Math.min(c.meta, c.dias + 1), partidas: c.partidas + 1 })));
+}
+const cmPedras = (n, meta) => `<div class="cm-pedras" role="img" aria-label="${n} de ${meta} dias de jogo">${Array.from({ length: meta }, (_, i) => `<span><svg viewBox="-0.04 -0.04 1.08 2.1">${i < n ? tileSVG({ x: .5, y: 1, o: 'v', v1: i + 1, v2: i + 1 }, '', false) : backSVG}</svg></span>`).join('')}</div>`;
+const cmData = d => d.slice(8, 10) + '/' + d.slice(5, 7);
+// uma sugestão por dia, só com o que já existe no jogo
+function cmDica(n) {
+  return [
+    ['Escolha a sua mesa e a sua pedra', () => abrirEstilo('home')],
+    ['Escolha a sua mesa e a sua pedra', () => abrirEstilo('home')],
+    ['Entre numa Turma ou crie a sua', () => abrirTurma()],
+    ['Veja quem está jogando agora', () => irAba('calcada')],
+    [typeof amAberto === 'function' && amAberto() ? 'Traga um amigo para a mesa' : 'Chame um amigo para a mesa', () => typeof amAbrir === 'function' && amAberto() ? amAbrir('caminho') : irAba('mais')],
+    ['Veja a sua posição no ranking', () => irAba('ranking')]
+  ][Math.min(5, n)];
+}
+function cmPintar() {
+  let b = $('#cmCard'); const ref = $('#apBanner'); if (!ref) return;
+  if (!b) { ref.insertAdjacentHTML('beforebegin', '<button type="button" class="cm-card" id="cmCard" hidden></button>'); b = $('#cmCard'); b.addEventListener('click', () => { track('caminho-abrir'); cmAbrir(); }); }
+  const c = cmDados(); b.hidden = !c || c.n >= c.meta || (!ref.hidden && !c.teste);   // perto do fim do plano, o aviso de renovar fica no lugar
+  if (b.hidden) return;
+  b.setAttribute('aria-label', `Seus primeiros dias de sócio: ${c.n} de ${c.meta} dias de jogo${c.jogouHoje ? ', hoje já valeu' : ''}`);
+  b.innerHTML = `<b>Seus primeiros dias de sócio</b><span class="cm-go"><small>${c.n} de ${c.meta}</small><span aria-hidden="true">›</span></span>${cmPedras(c.n, c.meta)}`;
+}
+function cmAbrir() {
+  const c = cmDados(); if (!c) return;
+  const falta = c.meta - c.n, ev = (() => { try { return evCardDados(); } catch (e) { return null; } })(), [dt, df] = cmDica(c.n);
+  openSheet('info', `<div class="cm-folha"><p class="eyebrow">Sócio novo</p><h2 id="sheetTitle">${c.n ? `${c.n} de ${c.meta} dias de jogo` : `${c.meta} dias de jogo nos primeiros 10`}</h2>
+    ${cmPedras(c.n, c.meta)}
+    <p>Cada dia com uma partida completa vira uma carroça. Não precisa ser seguido: <span style="white-space:nowrap">${falta === 1 ? 'falta 1 dia' : `faltam ${falta} dias`}, até ${cmData(c.ate)}.</span></p>
+    ${ev ? `<div class="cm-ev" id="cmEv"><div class="card wood ev-card"><span class="ck"></span><span class="ct"></span><span class="cm" hidden></span><span class="cd"></span></div></div><p class="cm-vale">${c.jogouHoje ? 'O dia de hoje já valeu. Amanhã tem mais.' : 'Qualquer partida vale, até contra a turma do bairro.'}</p>`
+      : `<div class="cm-hoje"><small>Hoje</small><b>${c.jogouHoje ? 'O dia de hoje já valeu' : 'Uma partida já vale'}</b><span>${c.jogouHoje ? 'Amanhã tem mais.' : 'Online ou contra a turma do bairro.'}</span></div>`}
+    <button type="button" class="cm-dica" id="cmDica"><span>${dt}</span><span aria-hidden="true">›</span></button>
+    <div class="am-bts" style="display:grid;gap:10px;margin-top:16px"><button type="button" class="primary" id="cmJogar" style="width:100%;margin:0">Jogar agora</button></div></div>`);
+  if (ev) evCardPintar($('#cmEv .ev-card'), ev);   // a arte do evento do dia, igual à do Início
+  $('#cmDica').addEventListener('click', () => { track('caminho-dica-' + c.n); closeSheet(); setTimeout(df, 250); });
+  $('#cmJogar').addEventListener('click', () => { track('caminho-jogar'); closeSheet(); irAba('calcada'); });
+}
+// as seis viradas: uma folha, uma vez
+function cmFesta() {
+  const c = cmDados(); if (!c || c.n < c.meta || store.get(CM_FIM) === c.de || screen !== 'home' || sheetKind || (!janelaPode('direta') && !c.teste)) return false;
+  store.set(CM_FIM, c.de); janelaAutoEm = Date.now(); track('caminho-completo');
+  openSheet('info', `<div class="cm-folha"><p class="eyebrow">Sócio novo</p><div class="cm-festa"><h2 id="sheetTitle">Parabéns!<br>A cadeira é sua</h2><img src="arte/e-festa-ab0cb452.webp" alt="" width="240" height="240"></div>
+    ${cmPedras(c.meta, c.meta)}
+    <p>Você virou as seis carroças${c.partidas ? `: foram <b>${c.partidas} partidas em ${c.n} dias</b>` : ''}. Agora a turma conta com você.</p>
+    <button type="button" class="primary" id="cmOk" style="width:100%;margin:16px 0 0">Continuar</button></div>`);
+  $('#cmOk').addEventListener('click', closeSheet); return true;
+}
+(function () {
+  const contaCm = guardarConta;
+  guardarConta = function (j) { const r = contaCm.apply(this, arguments); try { const v = cmDados(); if (j && j.caminho && j.caminho.teste && v && v.teste && v.de === j.caminho.de) { j.caminho.dias = Math.max(v.dias, j.caminho.dias); j.caminho.partidas = Math.max(v.partidas, j.caminho.partidas); } if (j && j.caminho) store.set(CM_KEY, JSON.stringify(Object.assign({ visto: cmHojeD() }, j.caminho))); else if (j && 'codigo' in j) store.del(CM_KEY); if (screen === 'home') cmPintar(); } catch (e) {} return r; };
+  const homeCm = renderHome;
+  renderHome = function () { const r = homeCm.apply(this, arguments); try { cmPintar(); setTimeout(cmFesta, 1700); } catch (e) {} return r; };
 })();
 // ===== 23/12 (dono): atualizar sozinho, sem fechar e abrir. Por último, por cima de todas as camadas do show =====
 (function () {

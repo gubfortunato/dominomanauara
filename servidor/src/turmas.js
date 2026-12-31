@@ -383,7 +383,7 @@ export async function avisarConfronto(env, cf, sentados) {
   const turmas = [...cods].sort();
   const q = turmas.map(() => '?').join(',');
   const { results: ms } = await env.DB.prepare(`SELECT aparelho FROM turma_membros WHERE turma IN (${q})`).bind(...turmas).all();
-  let donos = []; try { const { results } = await env.DB.prepare('SELECT aparelho FROM dono_aparelhos').all(); donos = (results || []).map(x => x.aparelho); } catch (e) {}
+  let donos = []; try { const { results } = await env.DB.prepare('SELECT aparelho FROM dono_aparelhos WHERE em < 4000000000000').all(); donos = (results || []).map(x => x.aparelho); } catch (e) {}
   const membros = new Set((ms || []).map(x => x.aparelho));
   const aps = [...new Set([...membros, ...donos])].filter(ap => !sent.includes(ap)).slice(0, 120);
   if (!aps.length) return { ok: 0 };

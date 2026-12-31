@@ -3,6 +3,7 @@
 import { enviarPush } from './webpush.js';
 import { Mesa, chavePessoa, outraMesaDe, liberarEm } from './mesa.js';
 import { pagar, pedido, plano, trazerPlano, irmaoVer, irmaoTrazer, webhook, donoPagamentos, donoDevolver, donoAssinaturas, auditarAssinaturas, cobrancaFalhou, manterChaveAsaas, donoCortesia, donoPresenteBuscar, donoPresentear, donoPresenteTirar, guardarProgresso, verProgresso, donoApoiadores, cancelarAssinatura, precos, reajustesPendentes, contaDe, novoCodigo, resumoWidget } from './pagamentos.js';
+import { avisosCaminho } from './caminho.js';   // 31/12: os 6 dias do sócio novo
 import { natal, avisosNatal, publicoNatal, donoNatal, donoNatalPausar, PRESENTE_SQL } from './natal.js';   // 21/12: presente de fim de ano
 import { atuais, imagem, contar, donoLista, donoImagem, donoSalvar, donoApagar } from './patrocinadores.js';
 import { avisarDono } from './pessoa.js';
@@ -637,6 +638,7 @@ async function avisosDeEvento(env, agora) {
   agora = agora || Date.now();
   const lista = await avisosAgendados(env, agora);
   try { lista.unshift(...await avisosNatal(env, agora)); } catch (e) {}   // 21/12: presente de fim de ano
+  try { lista.unshift(...await avisosCaminho(env, agora)); } catch (e) {}   // 31/12: sócio novo há 2 dias sem jogar (antes dos outros: fica no lugar do aviso do evento)
   try { lista.push(...await turmas.avisosDesafio(env, agora)); } catch (e) {}   // 10/11: avisos do Desafio das Confrarias
   try { lista.push(...await avisosCarnaval(env, agora)); } catch (e) {}   // 30/12: Desafio Carnaval (o confronto da semana, na segunda de manhã)
   try { lista.push(...await turmas.avisosPedidos(env, agora)); } catch (e) {}   // 22/12: pedido de Turma há 24 horas sem resposta
@@ -681,7 +683,8 @@ async function avisosDeEvento(env, agora) {
       const para = results || [];
       if (!para.length) continue;
       const st = env.DB.prepare('INSERT OR IGNORE INTO avisos_ev (aviso, chave, em) VALUES (?, ?, ?)');
-      await env.DB.batch(para.map(x => st.bind(x.id, ev.chave, agora)));   // anota antes: se a rodada cair, ninguém recebe duas vezes
+      const chaves = ev.noLugar ? [ev.chave, ...lista.filter(o => typeof o.para === 'string').map(o => o.chave)] : [ev.chave];   // 31/12: este vai no lugar do aviso geral desta rodada
+      await env.DB.batch(para.flatMap(x => chaves.map(k => st.bind(x.id, k, agora))));   // anota antes: se a rodada cair, ninguém recebe duas vezes
       const r = await mandarPara(para, () => Object.assign(caixa ? { id: caixa } : {}, ev.msg), env);
       ok += r.ok; falhas += r.falhas; sobra -= para.length;
     } catch (e) { falhas++; }

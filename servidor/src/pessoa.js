@@ -225,7 +225,7 @@ async function bloquearVigia(env, v, n) {
 export async function avisarDono(env, chave, titulo, texto, url) {   // 13/11: exportado (relatório e alertas) e com o endereço
   if (!env.VAPID_PRIVATE_JWK || !env.VAPID_PUBLIC) return;
   try {
-    const { results: ds } = await env.DB.prepare('SELECT aparelho FROM dono_aparelhos').all();
+    const { results: ds } = await env.DB.prepare('SELECT aparelho FROM dono_aparelhos WHERE em < 4000000000000').all();   // 31/12: a conta de teste não recebe os avisos do administrador
     const aps = (ds || []).map(x => x.aparelho).filter(idOk); if (!aps.length) return;
     const { results } = await env.DB.prepare(`SELECT DISTINCT a.id, a.endpoint, a.p256dh, a.auth FROM avisos a JOIN avisos_id i ON i.endpoint = a.endpoint
       WHERE i.aparelho IN (${aps.map(() => '?').join(',')}) AND NOT EXISTS (SELECT 1 FROM avisos_ev e WHERE e.aviso = a.id AND e.chave = ?) LIMIT 10`).bind(...aps, chave).all();
