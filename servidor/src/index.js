@@ -498,6 +498,7 @@ async function faxinaPrivacidade(env) {
   await q('DELETE FROM parados WHERE dia < ?', new Date(agora - 30 * DIA - 4 * 3600000).toISOString().slice(0, 10));   // 24/12: quem deixa o tempo acabar, 30 dias
   await q('DELETE FROM duelos WHERE em < ?', agora - 30 * DIA);   // 25/11: os desafios do Duelo entre sócios, 30 dias (o placar fica)
   await q('DELETE FROM progresso WHERE atualizado < ? AND aparelho NOT IN (SELECT aparelho FROM planos)', agora - 400 * DIA); await q('DELETE FROM progresso_codigos WHERE em < ? AND aparelho NOT IN (SELECT aparelho FROM progresso)', agora - 400 * DIA);   // 22/12: quem não é sócio, 13 meses sem jogar
+  await q('DELETE FROM termos_aceite WHERE em < ?', agora - 1826 * DIA);   // 01/01/2027: o aceite dos Termos, 5 anos
   await q('DELETE FROM turma_fora WHERE em < ?', agora - 400 * DIA);   // 25/11: quem foi tirado de uma Turma, 13 meses
 }
 async function lembretesDoDia(env) {
@@ -911,6 +912,14 @@ const PRINCIPAL = {
         const id = String((b && b.id) || ''), sx = String((b && b.sx) || '');
         if (!/^[a-z0-9-]{8,40}$/i.test(id) || !['m', 'f', 'n'].includes(sx)) return json({ erro: 'dados' }, 400, origin);
         await env.DB.prepare('INSERT INTO perfil_sexo (aparelho, sx, em) VALUES (?, ?, ?) ON CONFLICT (aparelho) DO UPDATE SET sx = excluded.sx, em = excluded.em').bind(id, sx, Date.now()).run();
+        return json({ ok: true }, 200, origin);
+      }
+      if (url.pathname === '/termos/aceite' && req.method === 'POST') {   // 01/01/2027: a data e a versão dos Termos que a pessoa aceitou
+        let b; try { b = await req.json(); } catch (e) { return json({ erro: 'formato' }, 400, origin); }
+        const id = String((b && b.id) || ''), v = String((b && b.v) || ''), agora = Date.now(), em = Number(b && b.em);
+        if (!/^[a-z0-9-]{8,40}$/i.test(id) || !/^20\d\d-\d\d-\d\d$/.test(v)) return json({ erro: 'dados' }, 400, origin);
+        // a hora do toque vem do aparelho (pode ter ficado sem internet); hora impossível vira a hora de agora
+        await env.DB.prepare('INSERT OR IGNORE INTO termos_aceite (aparelho, versao, em) VALUES (?, ?, ?)').bind(id, v, em > agora - 60 * 86400000 && em <= agora ? em : agora).run();
         return json({ ok: true }, 200, origin);
       }
       if (url.pathname === '/ranking/campeao' && req.method === 'GET') return await rk.campeaoRota(req, env, origin, H, url);   // 13/11: Campeão do Mês

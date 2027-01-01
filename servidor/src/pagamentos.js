@@ -497,6 +497,7 @@ async function levarIdentidade(env, de, para) {
   await run('UPDATE OR IGNORE copa_premios SET aparelho = ? WHERE aparelho = ?', para, de);
   // o sexo do perfil (para os títulos no feminino), a marca de fora do ranking e as conversas com o suporte
   await run('INSERT OR IGNORE INTO perfil_sexo (aparelho, sx, em) SELECT ?, sx, em FROM perfil_sexo WHERE aparelho = ?', para, de);
+  await run('INSERT OR IGNORE INTO termos_aceite (aparelho, versao, em) SELECT ?, versao, em FROM termos_aceite WHERE aparelho = ?', para, de);   // 01/01/2027
   await run('INSERT OR IGNORE INTO ranking_fora (aparelho, em) SELECT ?, em FROM ranking_fora WHERE aparelho = ?', para, de);
   await run('UPDATE suporte SET aparelho = ? WHERE aparelho = ?', para, de);
   await levarRede(env, de, para);   // 23/12: os amigos vão junto

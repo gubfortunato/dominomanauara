@@ -425,6 +425,8 @@ CREATE TABLE IF NOT EXISTS meio_uso (dia TEXT NOT NULL, aparelho TEXT NOT NULL, 
 -- 01/12 (pedido do dono): o sexo marcado no perfil (m, f ou n = prefiro não dizer), só para os títulos no feminino (Rainha
 -- da Calçada, Campeã do Mês). Só o código do aparelho e a letra; menor de 18 não manda.
 CREATE TABLE IF NOT EXISTS perfil_sexo (aparelho TEXT PRIMARY KEY, sx TEXT NOT NULL, em INTEGER NOT NULL);
+-- 01/01/2027 (pedido do dono): quando cada aparelho aceitou os Termos, e qual versão. Só de quem tem 18 anos ou mais; apagado depois de 5 anos
+CREATE TABLE IF NOT EXISTS termos_aceite (aparelho TEXT NOT NULL, versao TEXT NOT NULL, em INTEGER NOT NULL, PRIMARY KEY (aparelho, versao));
 -- 01/12 (pedido do dono: controle rígido das assinaturas): a última conferência de cada assinatura no Asaas (situação, valor
 -- da próxima cobrança, as que vão vencer e os alertas quando algo sai do prometido). Sem dados de cartão nem de pessoa.
 CREATE TABLE IF NOT EXISTS assinaturas_auditoria (pedido TEXT PRIMARY KEY, em INTEGER NOT NULL, alertas TEXT NOT NULL DEFAULT '[]', asaas TEXT,

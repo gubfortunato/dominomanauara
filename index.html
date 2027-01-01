@@ -569,6 +569,7 @@ body{touch-action:manipulation}
 .apoio-vals a:active{background:rgba(243,192,99,.15)}
 /* 3.38.2: só a etiqueta do início (antes era ".apoiador" solto e pegava também a cadeira de quem é Apoiador na mesa online,
    que tem essa mesma classe: o cartão virava um bloco alto e o nome encostava no avatar) */
+#homeName .nome-selo{position:relative;margin:0 .1em 0 .2em;padding:0}#homeName .nome-selo::after{content:'';position:absolute;inset:-12px -10px}#homeName .nome-selo svg{width:.94em;height:.94em;vertical-align:-.1em}   /* 01/01/2027 (dono) */
 #homeName .apoiador{display:inline-block;margin-left:6px;padding:2px 8px;border-radius:999px;background:var(--glow);color:var(--wood-2);font-size:12px;font-weight:700;letter-spacing:.06em;vertical-align:2px}
 .res-apoio{display:block;text-align:center;margin-top:10px;color:var(--muted);font-weight:600;text-decoration:underline;background:none;border:0;width:100%;cursor:pointer;font:inherit;padding:6px}
 .sp-logo{max-height:38px;max-width:160px;object-fit:contain;margin:2px 0}
@@ -677,7 +678,8 @@ body{touch-action:manipulation}
 .dn-list li:first-child{border-top:0}
 .dn-list li b{font-family:var(--font-display);font-weight:400;font-size:21.5px;font-variant-numeric:tabular-nums}
 .dn-list li.dn-empty span{color:var(--wood-muted);font-size:15px}
-.aceite{text-align:center}
+.aceite{text-align:center;font-size:16px;line-height:1.4;color:var(--fg);margin:2px 0 0}
+.sheet p.note.tm-pag{text-align:center;margin:16px 0 12px;font-size:15.5px;line-height:1.4}.tm-pag a{color:inherit}.sheet #sheetTitle + p.note.tm-pag{text-align:left;margin:6px 0 14px}.sheet .pr-acoes p.note.tm-pag{margin:0 0 10px}
 .aceite a{color:inherit}
 .dn-tela{font-size:12.5px;word-break:break-word}
 .dn-open{display:grid;gap:6px;padding:18px 20px;text-decoration:none}
@@ -5642,14 +5644,15 @@ html.mesa-off:not(.treino) #scrGame .table .seat:not(.nos)::before{content:'Turm
     <div class="cart-perfil" id="perfilCart" role="button" tabindex="0" aria-label="Ver e compartilhar a sua carteira de sócio" hidden></div>
     <div class="field">
       <label for="nameInput">Seu nome ou apelido</label>
-      <input id="nameInput" type="text" maxlength="14" autocomplete="nickname" autocapitalize="words" enterkeyhint="done" spellcheck="false" placeholder="Ex.: Zé do Bairro">
+      <input id="nameInput" type="text" maxlength="14" autocomplete="nickname" autocapitalize="words" enterkeyhint="done" spellcheck="false" placeholder="Ex.: Zé do Bairro" aria-describedby="nomeQuemVe">
+      <p class="note" id="nomeQuemVe">Os outros veem na mesa, no ranking e na Calçada. Se preferir, não use o sobrenome.</p>
     </div>
     <div class="field">
       <span class="flabel" id="idadeLbl">Sua idade</span>
       <div class="dn-seg idade" id="idadeSeg" role="radiogroup" aria-labelledby="idadeLbl">
         <button type="button" role="radio" data-i="maior" aria-checked="false">18 anos ou mais</button><button type="button" role="radio" data-i="menor" aria-checked="false">Menos de 18</button>
       </div>
-      <p class="note">Guardamos só a faixa, não a data de nascimento, e ela fica neste aparelho.</p>
+      <p class="note">Guardamos só a faixa, não a data de nascimento.</p>
     </div>
     <div class="field" id="sexoField" hidden>
       <span class="flabel" id="sexoLbl">Sexo <small>· se quiser</small></span>
@@ -5661,7 +5664,7 @@ html.mesa-off:not(.treino) #scrGame .table .seat:not(.nos)::before{content:'Turm
     <div class="field" id="bairroField">
       <label for="bairroSel">Seu bairro <small>· se quiser</small></label>
       <select id="bairroSel" class="bairro-sel"></select>
-      <p class="note">Aparece na mesa online para quem está jogando com você. Fica guardado só neste aparelho.</p>
+      <p class="note">Quem joga com você vê na mesa online.</p>
     </div>
     <div class="field" hidden>
       <span class="flabel">Sua cara na mesa</span>
@@ -5672,8 +5675,8 @@ html.mesa-off:not(.treino) #scrGame .table .seat:not(.nos)::before{content:'Turm
       </button>
     </div>
     <div class="perfil-avisos" id="perfilAvisos" hidden><span id="perfilAvisosTx">🔔 Os avisos do jogo estão ligados.</span><button type="button" class="linkbtn" id="perfilAvisosOff">Desligar</button></div>
-    <button type="button" class="primary" id="saveProfile">Salvar e entrar</button>
-    <p class="note aceite">Ao salvar, você aceita os <a href="termos.html">Termos de uso</a> e a <a href="privacidade.html">Privacidade</a>.</p>
+    <p class="note aceite"><span id="aceiteQuando">Ao tocar em Aceitar e entrar</span>, você aceita os <a href="termos.html">Termos de uso</a> e confirma que viu a <a href="privacidade.html">Privacidade</a>.</p>
+    <button type="button" class="primary" id="saveProfile">Aceitar e entrar</button>
     <div class="aba-patro" id="perfilPatro"></div>
   </section>
 
@@ -5682,7 +5685,7 @@ html.mesa-off:not(.treino) #scrGame .table .seat:not(.nos)::before{content:'Turm
       <div class="brand-linha"><h1 class="brand"><button type="button" class="brandlink" id="brandHome" aria-label="Dominó Manauara: ir para a tela inicial">Dominó <em>Manauara</em></button></h1><span class="brand-pedra" id="brandPedra" aria-hidden="true"></span></div>
       <button type="button" class="mechip" id="meChip" aria-label="Editar perfil: nome e foto"><span class="face" id="meChipFace"></span><span class="edit" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16v4Z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/></svg></span></button>
     </div>
-    <p class="lead">Fala, <b id="homeName"></b>. Vamos pra mesa?</p>
+    <p class="lead">Fala, <b id="homeName"></b><span id="homePonto">.</span> Vamos pra mesa?</p>
     <button type="button" class="ap-banner" id="apBanner" hidden><span class="bn-luz" aria-hidden="true"><i></i></span><span class="bn-anel" aria-hidden="true"><i></i></span><span class="bn-avs" id="apBannerAvs" aria-hidden="true"></span><span class="ap-banner-tx"><b id="apBannerT">Seja Sócio da Calçada</b><small id="apBannerS"></small></span><span class="bn-cta" id="apBannerCta" aria-hidden="true">Ser sócio</span></button>
     <!-- Banner do patrocinador: primeira coisa da tela inicial -->
     <button type="button" class="rulescard" id="howBtn">
@@ -5943,7 +5946,7 @@ html.mesa-off:not(.treino) #scrGame .table .seat:not(.nos)::before{content:'Turm
         <div class="ap-outro-l"><label class="ap-outro-in"><span aria-hidden="true">R$</span><input type="text" id="apOutroValor" inputmode="decimal" autocomplete="off" placeholder="30" maxlength="6" aria-label="Valor, a partir de 30 reais" aria-describedby="apOutroDica"></label><button type="button" class="primary ap-outro-b" id="apOutroDoar" disabled>Ser sócio</button></div>
         <p class="ap-outro-h" id="apOutroDica" aria-live="polite">Valor mínimo: R$ 30.</p>
       </div>
-      <p class="note ap-nota">Pagamento na página segura do Asaas. Mensal, trimestral e anual renovam sozinhos no cartão, e você cancela quando quiser aqui no app (o tempo pago vale até o fim). Quem prefere o Pix paga 1 mês, 3 meses ou 1 ano de uma vez, sem renovar. <span id="apNotaPreco">Os preços promocionais valem para quem assinar até 30/11; depois, R$ 12,90 por mês, R$ 27,90 a cada 3 meses ou R$ 84,90 por ano.</span> O tempo novo soma ao que você já tiver.</p>
+      <p class="note ap-nota">Pagamento na página segura do Asaas. Mensal, trimestral e anual renovam sozinhos no cartão, e você cancela quando quiser aqui no app (o tempo pago vale até o fim). Quem prefere o Pix paga 1 mês, 3 meses ou 1 ano de uma vez, sem renovar. <span id="apNotaPreco">Os preços promocionais valem para quem assinar até 30/11; depois, R$ 12,90 por mês, R$ 27,90 a cada 3 meses ou R$ 84,90 por ano.</span> O tempo novo soma ao que você já tiver. Ao pagar, você aceita os <a href="termos.html" style="color:inherit">Termos de uso</a>.</p>
     </div>
     <div class="ap-perso">
       <button type="button" class="secondary" id="apEstilo" style="width:100%">Escolher mesa e montar avatar</button>
@@ -7653,6 +7656,7 @@ const TURMA = 'a turma do bairro';
 // ---- Versões ----
 // A cada publicação: acrescente a nova versão no topo. O build usa este número e o celular de todo mundo se atualiza sozinho.
 const NOVIDADES = [
+  { v: '3.65.13', data: '01/01/2027', itens: ['Cadastro e pagamento: o aceite dos Termos de uso ficou mais claro, antes do botão.', 'Início: a estrela de sócio fica mais perto do nome.'] },
   { v: '3.65.12', data: '01/01/2027', itens: ['Mesa: pedras maiores, no celular de quem joga e de quem assiste.', 'Mesa: as pontas de cima e de baixo vão até o fim antes de virar.'] },
   { v: '3.65.11', data: '01/01/2027', itens: ['Mesa: o braço que sobe agora vai até o fim da mesa antes de virar, para quem joga e para quem assiste.'] },
   { v: '3.65.10', data: '01/01/2027', itens: ['Página para empresas: os números agora são os do mês de dezembro inteiro.'] },
@@ -9195,6 +9199,7 @@ function renderHome() {
   // 3.37.3 (ideia do dono): no lugar da etiqueta "Apoiador ♥", uma estrela ao lado do nome enquanto for Apoiador; depois
   // que o tempo acaba, fica o selo de doador ♥ (para sempre). Os dois parados, como na mesa online. Tocar abre o Apoie o jogo.
   const plano = typeof temPlano === 'function' && temPlano();
+  $('#homePonto').hidden = !!(plano || nv);   // 01/01/2027: com a estrela, o ponto ficava solto depois dela
   $('#homeName').innerHTML = esc(me || 'turma') + (plano ? '<button type="button" class="nome-selo nome-estrela" data-selo="apoio" aria-label="Você é Sócio da Calçada">' + seloEstrela() + '</button>'
     : nv ? `<button type="button" class="nome-selo nome-coracao" data-selo="apoio" aria-label="Sócio de coração">${seloCoracao(nv)}</button>` : '');
 }
@@ -12866,6 +12871,7 @@ function mesmoPerguntar(seguir) {
   $('#msSup').addEventListener('click', () => { contaUso('mesmo-suporte'); closeSheet(); abrirFale('ajuda');
     setTimeout(() => { const x = $('#faleTexto'); if (x && !x.value) { x.value = `Já sou sócio e perdi a minha conta. Meu apelido é ${profile.name}.\nPaguei no dia: \nValor: \nPix ou cartão: `; faleConta(); } }, 350); });
 }
+const TERMOS_PAG = '<p class="note tm-pag">Ao pagar, você aceita os <a href="termos.html">Termos de uso</a>.</p>';   // 01/01/2027: antes do botão de pagar
 async function pagarProduto(produto, btn, valor) {
   if (!pagamentosAtivos()) { toast('Pagamentos ainda não estão ligados.'); return; }
   { const tx = btn ? btn.innerHTML : ''; if (btn) btn.disabled = true; const m = await mesmoSocio(); if (btn) { btn.disabled = false; btn.innerHTML = tx; } if (m) { mesmoPerguntar(() => pagarProduto(produto, null, valor)); return; } }
@@ -13267,7 +13273,7 @@ function abrirPasse(origem, qual) {
     <p>Enquanto o passe valer, você é Sócio da Calçada: partidas sem limite na mesa rápida, com os amigos e no offline, todas as mesas de Manaus, papo nas mesas com os amigos e ranking completo.</p>
     <p class="note">Pago uma vez só, no Pix ou no cartão. Não renova sozinho.</p>
     <div class="ps-cmp"><b>Vai jogar o mês todo?</b> Sendo sócio, sai por <b>${brl(m.valor)} por mês</b>${m.promo ? ` nos ${m.vezes} primeiros meses` : ''}. Dois passes quinzenais dariam ${brl(Math.round(precoDe('apq').valor * 200) / 100)}.</div>
-    <div class="pr-acoes"><button type="button" class="primary" id="psPagar" style="width:100%"></button>
+    <div class="pr-acoes">${TERMOS_PAG}<button type="button" class="primary" id="psPagar" style="width:100%"></button>
     <button type="button" class="secondary" id="psSocio" style="width:100%;margin-top:10px">Prefiro ser sócio por ${brl(m.valor)} por mês</button></div>`);
   const marca = () => {
     $$('.ps-op').forEach(b => { const on = b.dataset.p === sel; b.classList.toggle('on', on); b.setAttribute('aria-checked', on ? 'true' : 'false'); });
@@ -13283,6 +13289,7 @@ $('#apPrecos').addEventListener('click', e => { const b = e.target.closest('[dat
 function escolherMensal() {
   const cf = cartaoFalhou(), jaRenova = !!cf || temPlano() && renovaSozinho(), a = precoDe('apm'), u = precoDe('ap1');
   openSheet('mensal', `<p class="eyebrow">Sócio da Calçada · mensal</p><h2 id="sheetTitle">Como você quer o mês?</h2>
+    ${TERMOS_PAG}
     ${cf ? '<p class="note">A renovação no cartão antigo continua ligada, mas a cobrança não passou. Pague 1 mês no Pix ou em outro cartão para continuar.</p>' : jaRenova ? '<p class="note">Você já renova sozinho no cartão. Se quiser, pague mais 1 mês avulso: o tempo soma.</p>' : `<button type="button" class="mn-op primary" id="mnTodo"><b>Todo mês no cartão</b><span>${a.promo ? condicaoDe('apm') + '.' : brl(a.valor) + ' por mês.'} Renova sozinho; cancela quando quiser aqui no app.</span></button>`}
     <button type="button" class="mn-op ${u.pessoal || cf ? 'primary' : 'secondary'}" id="mnUm"><b>Só 1 mês, no Pix</b><span>${brl(u.valor)}, sem renovar. Também dá para pagar no cartão.${u.pessoal ? ` Seu preço da promoção: ${u.pessoal.usados + 1}º de ${u.pessoal.de} meses.` : ''}</span></button>`);
   if ($('#mnTodo')) $('#mnTodo').addEventListener('click', e => pagarProduto('apm', e.currentTarget));
@@ -13296,6 +13303,7 @@ function escolherPlano(k) {
   const nome = tri ? 'trimestral' : 'anual', cada = tri ? 'a cada 3 meses' : 'todo ano';
   const cf = cartaoFalhou(), jaRenova = temPlano() && renovaSozinho();
   openSheet('plano-' + k, `<p class="eyebrow">Sócio da Calçada · ${nome}</p><h2 id="sheetTitle">${brl(x.valor)} ${tri ? 'por 3 meses' : 'por 1 ano'}</h2>
+    ${TERMOS_PAG}
     ${cf ? '<p class="note">A renovação no cartão antigo continua ligada, mas a cobrança não passou. Pague uma vez só, no Pix ou em outro cartão, para continuar.</p>' : jaRenova ? '<p class="note">Você já renova sozinho no cartão. Este plano é outra assinatura: o tempo soma ao que você já tem.</p>' : ''}
     <button type="button" class="mn-op primary" id="plAssinar"${cf ? ' hidden' : ''}><b>${tri ? 'A cada 3 meses no cartão' : 'Todo ano no cartão'}</b><span>${x.promo ? `Preço de lançamento: ${condicaoDe(k)}.` : `${brl(x.valor)} ${cada}.`} Renova sozinho; cancela quando quiser aqui no app, e o tempo pago vale até o fim.</span></button>
     <button type="button" class="mn-op ${cf ? 'primary' : 'secondary'}" id="plUma"><b>${tri ? 'Só 3 meses, no Pix' : 'Só 1 ano, no Pix'}</b><span>${brl(u.valor)}, sem renovar. Também dá para pagar no cartão.</span></button>`);
@@ -19249,7 +19257,7 @@ function entrarAoVivo(codigo) {
 // do mesmo jeito das Regras, e fechar volta exatamente para onde você estava. As páginas continuam no site para quem
 // chega por fora (e servem de reserva se a leitura falhar).
 const LEGAL = { 'termos.html': 'Termos de uso', 'privacidade.html': 'Privacidade' };
-const legalPronto = {};
+const legalPronto = {}; let legalVolta = null;   // 01/01/2027: a janela de pagamento de onde a pessoa abriu os Termos
 async function abrirLegal(arq) {
   try {
     let html = legalPronto[arq];
@@ -19264,6 +19272,7 @@ async function abrirLegal(arq) {
       main.querySelectorAll('a[href]').forEach(a => { if (!LEGAL[a.getAttribute('href')]) { a.target = '_blank'; a.rel = 'noopener'; } });
       html = legalPronto[arq] = `<p class="eyebrow">Dominó Manauara</p><h2 id="sheetTitle">${esc(titulo)}</h2><div class="legal">${main.innerHTML}</div>`;
     }
+    const sh = $('#sheet'); if (sheetKind && sheetKind !== 'legal' && sh.querySelector('.tm-pag')) { legalVolta = { k: sheetKind, top: sh.scrollTop, nos: [...sh.childNodes] }; sh.replaceChildren(); } else if (sheetKind !== 'legal') legalVolta = null;
     openSheet('legal', html + '<button type="button" class="primary" id="closeLegal">Fechar</button>');
     $('#sheet').scrollTop = 0;
     $('#closeLegal').addEventListener('click', closeSheet);
@@ -21383,7 +21392,7 @@ function pfOrganizar() {
   // o que vai em cada aba (na ordem); o que é criado depois cai no lugar na próxima vez
   for (const id of ['perfilTitulos', 'perfilCart', 'perfilRede', 'cqCard', 'perfilEstante', 'myTreino', 'mtStats', 'perfilPatro']) { const el = document.getElementById(id); if (el && el.closest('#scrProfile') && el.parentElement !== jogo) jogo.appendChild(el); else if (el && el.parentElement === jogo) jogo.appendChild(el); }
   const campo = q => { const el = $(q); return el && el.closest('.field'); };
-  for (const el of [campo('#nameInput'), campo('#idadeSeg'), $('#sexoField'), $('#bairroField'), $('#perfilAvisos'), $('#saveProfile'), $('#scrProfile .note.aceite')]) if (el) dados.appendChild(el);
+  for (const el of [campo('#nameInput'), campo('#idadeSeg'), $('#sexoField'), $('#bairroField'), $('#perfilAvisos'), $('#scrProfile .note.aceite'), $('#saveProfile')]) if (el) dados.appendChild(el);
   const tem = !!(profile && profile.idade);
   if (cab) cab.hidden = tem;
   if ($('#pfCab')) $('#pfCab').hidden = !tem;   // 02/12 (dono): o nome da tela no alto, como na tela Mais
@@ -21393,7 +21402,7 @@ function pfOrganizar() {
   $$('#pfAbas [data-pf]').forEach(b => b.setAttribute('aria-selected', String(b.dataset.pf === PF.aba)));
   scr.classList.toggle('pf-tem', tem);
   const face = (typeof myFaceURI === 'function' && myFaceURI()) || '';
-  const sv = $('#saveProfile'); if (sv) sv.textContent = tem ? 'Salvar' : 'Salvar e entrar';
+  const sv = $('#saveProfile'); if (sv) sv.textContent = tem ? 'Salvar' : 'Aceitar e entrar'; if ($('#aceiteQuando')) $('#aceiteQuando').textContent = tem ? 'Ao salvar' : 'Ao tocar em Aceitar e entrar';
   if (!tem) return;
   let v = null; try { v = nivelDe(nvEstado().xp); } catch (e) {}
   const pl = typeof planoLocal === 'function' ? planoLocal() : null, socio = typeof temPlano === 'function' && temPlano();
@@ -21435,6 +21444,21 @@ function sexoPerguntar() {
   });
 }
 setTimeout(() => { try { sexoEnviar(); } catch (e) {} }, 5000);
+// ===== 01/01/2027 (dono): o aceite dos Termos fica registrado (a data e a versão) =====
+// A versão é a data da "Última atualização" do termos.html: mudou lá, muda aqui. De quem tem menos de 18 anos, fica só no aparelho
+const TERMOS_V = '2027-01-01', TERMOS_KEY = 'dmz-termos', TERMOS_ENV = 'dmz-termos-env';
+function termosEnviar() {
+  const g = store.get(TERMOS_KEY); if (!CONFIG.api || !g || store.get(TERMOS_ENV) === g || !profile || profile.idade !== 'maior') return;
+  const [v, em] = g.split('|');
+  fetch(CONFIG.api + '/termos/aceite', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ id: meuId(), v, em: Number(em) }) })
+    .then(r => { if (r.ok) store.set(TERMOS_ENV, g); }).catch(() => {});
+}
+$('#saveProfile').addEventListener('click', () => setTimeout(() => {
+  if (screen === 'profile' || !profile || !profile.idade) return;   // não salvou
+  if (!String(store.get(TERMOS_KEY) || '').startsWith(TERMOS_V + '|')) store.set(TERMOS_KEY, TERMOS_V + '|' + Date.now());
+  termosEnviar();
+}, 0));
+setTimeout(() => { try { termosEnviar(); } catch (e) {} }, 8000);
 const renderHomeSexo = renderHome;
 renderHome = function () { const r = renderHomeSexo.apply(this, arguments); setTimeout(() => { try { sexoPerguntar(); } catch (e) {} }, 6000); return r; };
 // ===== 01/12 (dono: "paguei 9,90 ontem e só posso jogar 5 partidas?"; "aconteceu com outros também") =====
@@ -25059,7 +25083,7 @@ try { if ('ResizeObserver' in window && $('#boardWrap')) new ResizeObserver(en =
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && screen === 'game' && G) requestAnimationFrame(() => { try { renderBoard(); } catch (e) {} }); });
 
 // ---- Começo ----
-const APP_BUILD = '3.65.12-6954e093';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
+const APP_BUILD = '3.65.13-7644e7f5';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') saveGame(); });
 window.addEventListener('pagehide', saveGame);
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
@@ -28195,7 +28219,8 @@ function renovaFimFolha() {
       <button type="button" class="mn-op rn-op" role="radio" data-p="ap3u"><b>3 meses · ${rs(u3.valor)}</b><span>Sai ${rs(u3.valor / 3)} por mês</span></button>
       <button type="button" class="mn-op rn-op" role="radio" data-p="ap1"><b>1 mês · ${rs(u1.valor)}</b><span>${rs(u1.valor)} por mês</span></button>
     </div>
-    <button type="button" class="primary" id="rnFimSim" style="width:100%;margin-top:14px"></button>
+    ${TERMOS_PAG}
+    <button type="button" class="primary" id="rnFimSim" style="width:100%"></button>
     <p class="note rn-nota"${cf ? ' style="margin-top:16px"' : ''}>${cf ? 'A renovação no cartão antigo continua ligada: se a próxima cobrança passar, o tempo soma.' : `No Pix ou no cartão, sem renovar sozinho.${so ? ' Seu número de sócio continua o mesmo.' : ''}`}</p>
     ${cf ? '<button type="button" class="linkbtn" id="rnCartaoParar" style="width:100%;margin-top:4px">Desligar a renovação no cartão</button>' : ''}`);
   // 02/12 (dono: "deixe os botões dos planos do mesmo tamanho e que assuma a cor conforme o usuário clicar"): os três do
@@ -30485,6 +30510,13 @@ function cvConvite() {
 }
 const openSheetCv = openSheet;
 openSheet = function (k) { const r = openSheetCv.apply(this, arguments); if (k === 'result' && CV.nudge) setTimeout(cvConvite, 60); return r; };
+// 01/01/2027: fechou os Termos abertos de dentro de um pagamento: volta para o pagamento, com a escolha que estava
+const closeSheetTermos = closeSheet;
+closeSheet = function () {
+  const v = legalVolta; legalVolta = null;
+  if (!v || sheetKind !== 'legal') return closeSheetTermos.apply(this, arguments);
+  openSheet(v.k, ''); $('#sheet').replaceChildren(...v.nos); $('#sheet').scrollTop = v.top;
+};
 // 25/12: quem acabou de virar sócio e não tem Turma escolhe uma logo depois da carta de boas-vindas (é a segunda semana que decide)
 function turmaDepoisDaCarta() {
   const l = TM.abertas || [];
