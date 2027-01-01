@@ -227,6 +227,14 @@ a.card{text-decoration:none}
 .nps-pontas{display:flex;justify-content:space-between;gap:12px;margin:10px 2px 0;font-size:12.5px;opacity:.8}
 .nps-msg{margin:18px 0 10px;font-size:15px;line-height:1.5}
 .nps-por{display:block;margin:12px 0 6px;font-size:14.5px;font-weight:700}
+/* 01/01: o que pesou na nota, com um toque */
+.nps-motivos{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.nps-motivos button{min-height:58px;padding:8px 10px;border-radius:12px;border:0;background:var(--bg);color:var(--fg);box-shadow:0 0 0 1.5px var(--line);font:inherit;font-size:16px;font-weight:700;line-height:1.25;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.nps-motivos button:active,.nps-motivos button.sel{background:var(--glow);color:#2a1a08;box-shadow:0 0 0 2px var(--glow)}
+#sheet .nps-motivos + .nps-msg{text-align:center;margin:18px 0 4px}#sheet .nps-tx{resize:none}
+/* 01/01 (dono: "Deixe todos os botoes no mesmo tamanho") */
+#sheet .nps-motivos button,#sheet .nps-igual{box-sizing:border-box;height:60px;min-height:60px;margin:0;padding:6px 10px;border-radius:14px;font-size:16px;line-height:1.25;font-weight:700}
+#sheet .nps-igual{display:flex;align-items:center;justify-content:center;width:100%}#sheet .nps-dois{display:grid;gap:10px;margin-top:16px}#sheet .nps-nome{margin:14px 0 2px;text-align:center;font-size:15px}
 /* 09/12 (dono: "dê um respiro nessa tela e a pergunta na parte superior"): a pergunta fica presa no alto da folha (rolando as
    opções, ela continua à vista), com mais espaço em volta; opções mais espaçadas */
 .nps-cab{position:sticky;top:-22px;z-index:3;margin:-22px -20px 18px;padding:24px 20px 16px;background:var(--bg-2);border-radius:22px 22px 0 0;box-shadow:0 10px 14px -12px var(--shadow)}
@@ -7634,6 +7642,7 @@ const TURMA = 'a turma do bairro';
 // ---- Versões ----
 // A cada publicação: acrescente a nova versão no topo. O build usa este número e o celular de todo mundo se atualiza sozinho.
 const NOVIDADES = [
+  { v: '3.65.7', data: '01/01/2027', itens: ['Sua opinião: quem dá nota baixa conta o motivo com um toque e escolhe se quer uma resposta nossa ou se prefere não se identificar.'] },
   { v: '3.65.6', data: '31/12/2026', itens: ['Papo de mesa ao lado do jogo: continua aberto depois de mandar a mensagem. Fecha no X, no aviso Sua vez ou quando o teclado baixa.', 'Android: a conversa do papo ganhou o elástico na ponta quando você corre o dedo.', 'Para quem assiste: as pedras usam a mesa toda, também para quem entra no meio da mão.'] },
   { v: '3.65.5', data: '31/12/2026', itens: ['Quem renova o plano recebe uma carta de agradecimento, com o tempo de sócio, as partidas e até quando vale. A carta de quem vira sócio também agradece.', 'Início: o cartão Jogar em dupla agora diz Você e um parceiro na mesa rápida.'] },
   { v: '3.65.4', data: '31/12/2026', itens: ['Termos, Privacidade e a comparação dos planos conferidos e atualizados: Happy Hour, partidas de 100 pontos que contam no ranking, ranking do ano e papo nas mesas com os amigos.'] },
@@ -25009,7 +25018,7 @@ try { if ('ResizeObserver' in window && $('#boardWrap')) new ResizeObserver(en =
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && screen === 'game' && G) requestAnimationFrame(() => { try { renderBoard(); } catch (e) {} }); });
 
 // ---- Começo ----
-const APP_BUILD = '3.65.6-1e09edd6';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
+const APP_BUILD = '3.65.7-36a07c9d';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') saveGame(); });
 window.addEventListener('pagehide', saveGame);
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
@@ -29164,7 +29173,7 @@ const NPS = { convite: 0, aberto: false };
 function npsPode() {
   const s = npsHoje(), h = loadHist();
   if (!profile || profile.idade === 'menor' || souAdmin() || !CONFIG.api) return false;
-  if (s.ultimo && Date.now() - s.ultimo < NPS_30) return false;
+  if (Date.now() - Math.max(s.ultimo || 0, s.mostrado || 0) < NPS_30) return false;   // 01/01 (dono: "não pode ser chato e insistente"): conta de quando apareceu, mesmo que a pessoa feche arrastando ou tocando fora
   if ((h.partidas || 0) < 3) { if (!s.primeiro) { s.primeiro = diaManaus(); npsGuardar(s); } return false; }   // quem está começando
   if (s.primeiro === diaManaus()) return false;   // o primeiro dia de quem começou agora
   if ((s.dia.convites || 0) >= 2 || Date.now() - NPS.convite < 60000) return false;   // viu o convite do Sócio
@@ -29242,16 +29251,46 @@ function npsNota(n, b) {
   npsPost('/nps/nota', { chave: NPS.chave, nota: n, gatilho: NPS.g, socio: npsSocio(), versao: npsVersao() });
   setTimeout(() => {
     if (sheetKind !== 'nps') return;
+    if (n <= 6) { npsMotivo(); return; }
     $('#sheet').innerHTML = NPS_CAB + `<p class="eyebrow">Sua opinião</p><h2 class="nps-p" id="sheetTitle">Obrigado. Sua opinião ajuda a melhorar o jogo.</h2>
-      ${n <= 6 ? `<label class="nps-por" for="npsPor1">O que pesou nessa nota? Conte com suas palavras (opcional).</label><textarea class="nps-tx" id="npsPor1" maxlength="300" placeholder="Escreva com suas palavras, se quiser."></textarea>` : ''}
       <p class="nps-msg">Quer ajudar um pouco mais? Responda um questionário rápido, de cerca de 2 minutos.</p>
       <button type="button" class="primary" id="npsSim" style="width:100%">Sim, vou responder</button>
       <button type="button" class="linkbtn" id="npsNao2" style="width:100%;margin-top:6px">Agora não</button>`;
-    const por = () => { const t = $('#npsPor1'); if (t && t.value.trim()) { NPS.q.p1por = t.value.trim(); npsSalvar(false); } };   // 08/12: o porquê da nota baixa
-    const fim = () => { por(); NPS.aberto = false; track('nps-questionario-nao'); closeSheet(); };
+    const fim = () => { NPS.aberto = false; track('nps-questionario-nao'); closeSheet(); };
     $('#npsX').addEventListener('click', fim); $('#npsNao2').addEventListener('click', fim);
-    $('#npsSim').addEventListener('click', () => { por(); track('nps-questionario-sim'); npsPergunta(0); });
+    $('#npsSim').addEventListener('click', () => { track('nps-questionario-sim'); npsPergunta(0); });
   }, 350);
+}
+// 01/01 (dono: "Precisamos investigar"): das 10 notas de 0 a 6, nenhuma veio com o porquê, porque era preciso escrever. Agora é um toque, sem nome.
+// O motivo vai na hora do toque; o texto é só para quem quiser explicar
+function npsMotivo() {
+  const ops = ['Travou ou caiu', 'Tempo da jogada', 'Gente saindo da mesa', 'Parceiro ou adversários', 'As pedras que vieram', 'Espera para jogar', npsSocio() ? 'Preço do plano' : 'Limite grátis ou preço', 'Outro motivo'];
+  $('#sheet').innerHTML = NPS_CAB + `<p class="eyebrow">Sua opinião</p><h2 class="nps-p" id="sheetTitle">Obrigado. O que mais pesou nessa nota?</h2>
+    <div class="nps-motivos" role="group" aria-label="O que mais pesou">${ops.map((o, i) => `<button type="button" data-m="${i}">${o}</button>`).join('')}</div>
+    <p class="nps-msg">Seu nome só aparece se você quiser.</p>`;
+  const fim = () => { NPS.aberto = false; track('nps-motivo-nao'); closeSheet(); };
+  $('#npsX').addEventListener('click', fim);
+  $('#sheet .nps-motivos').addEventListener('click', e => {
+    const b = e.target.closest('button[data-m]'); if (!b || NPS.q.p1por) return;
+    b.classList.add('sel'); NPS.q.p1por = ops[+b.dataset.m]; npsSalvar(false); track('nps-motivo-' + b.dataset.m);
+    setTimeout(() => { if (sheetKind === 'nps') npsMotivoMais(ops[+b.dataset.m], +b.dataset.m === ops.length - 1); }, 300);
+  });
+}
+function npsMotivoMais(motivo, outro) {
+  $('#sheet').innerHTML = NPS_CAB + `<p class="eyebrow">Sua opinião</p><h2 class="nps-p" id="sheetTitle">${outro ? 'O que foi?' : 'Anotado. Obrigado por contar.'}</h2>
+    <label class="nps-por" for="npsPor1">${outro ? 'Conte com suas palavras.' : 'Quer explicar melhor? (opcional)'}</label><textarea class="nps-tx" id="npsPor1" rows="3" maxlength="260"></textarea>
+    <div class="nps-dois"><button type="button" class="primary nps-igual" id="npsResp">Quero uma resposta</button>
+    <button type="button" class="linkbtn nps-igual" id="npsSemNome">Enviar sem me identificar</button></div>
+    <p class="nps-msg nps-nome">Para responder, a gente vê o seu apelido. A resposta chega em Ajuda e suporte, aqui no jogo.</p>`;
+  // 01/01 (dono: "Será se a resposta anônima é a melhor opção?"): a pessoa escolhe. Só com "Quero uma resposta" o apelido e o aparelho vão junto (é o "Sim" da P10, que o painel já sabe responder)
+  const fim = () => { NPS.aberto = false; closeSheet(); };
+  const manda = resp => {
+    const x = $('#npsPor1').value.trim(); if (x) NPS.q.p1por = motivo + ': ' + x;
+    if (resp) { NPS.q.p10 = 'sim'; if (profile && profile.name) NPS.q.p10nome = String(profile.name).slice(0, 16); }
+    if (x || resp) npsSalvar(false); track(resp ? 'nps-motivo-resposta' : 'nps-motivo-anonimo'); fim();
+    setTimeout(() => toast(resp ? 'Recebido. A resposta chega em Ajuda e suporte.' : 'Recebido. Obrigado.'), 350);
+  };
+  $('#npsX').addEventListener('click', fim); $('#npsResp').addEventListener('click', () => manda(true)); $('#npsSemNome').addEventListener('click', () => manda(false));
 }
 // o questionário (as perguntas de sócio só para sócio, as de quem não é sócio só para quem não é)
 const NPS_QS = [
