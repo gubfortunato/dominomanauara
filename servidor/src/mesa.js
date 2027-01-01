@@ -1631,6 +1631,7 @@ export class Mesa {
       return true;
     }
     const robo = this.nomeDeRobo();
+    (m.comoSaiu || (m.comoSaiu = {}))[c.id] = motivo;   // 01/01: só para o total do dia (contarSaidas); apaga no começo da próxima partida
     m.cad[p] = { id: null, nome: robo, av: null, nv: nivelRobo(), bot: true, saiu: false, lugarDe: c.id };
     if (m.G) m.G.names[p] = robo;
     this.avisarTroca({ entraram: [robo], sairam: [c.nome], robo: true, motivo });
@@ -2042,7 +2043,7 @@ export class Mesa {
   contarTempo(k) { const m = this.m; if (!m) return; m.tz = m.tz || {}; m.tz[k] = (m.tz[k] || 0) + 1; }
   async gravarTempos() {
     const m = this.m, tz = m && m.tz; if (!tz) return; delete m.tz;
-    const ks = ['esgotou', 'sem_conexao', 'troca'].filter(k => tz[k] > 0); if (!ks.length) return;
+    const ks = ['esgotou', 'sem_conexao', 'troca', 'saiu_botao', 'saiu_conexao', 'saiu_tempo', 'saiu_outro'].filter(k => tz[k] > 0); if (!ks.length) return;
     const agora = Date.now(), dia = diaBR(agora);
     try {
       const st = this.env.DB.prepare('INSERT INTO tempo_uso (dia, k, n) VALUES (?, ?, ?) ON CONFLICT (dia, k) DO UPDATE SET n = n + excluded.n');
@@ -2196,7 +2197,7 @@ export class Mesa {
   }
   // Ranking (3.29): quem estava em cada cadeira quando a partida começou (só conta quem jogou a partida inteira)
   inicioDePartida() {
-    const m = this.m; delete m.tEsg; delete m.tTroca; delete m.cotaFim; delete m.evFim; m.naPartida = m.cad.map(c => c && !c.bot && c.id ? c.id : null); m.sxG = [0, 0, 0, 0]; m.sxC = [0, 0, 0, 0];   // 13/11 (17/11: carroças)
+    const m = this.m; delete m.tEsg; delete m.tTroca; delete m.comoSaiu; delete m.cotaFim; delete m.evFim; m.naPartida = m.cad.map(c => c && !c.bot && c.id ? c.id : null); m.sxG = [0, 0, 0, 0]; m.sxC = [0, 0, 0, 0];   // 13/11 (17/11: carroças)
     m.naPartidaInfo = m.cad.map(c => c && !c.bot && c.id ? { nome: c.nome, av: c.av || null, nv: c.nv || 1, menor: !!c.menor } : null);   // 10/11: para quem abandonar
   }
   // 24/12 (dono): "jogadores param de jogar somente para o robô jogar por eles?" Só mede, para o administrador ver quem repete: nada muda
@@ -2238,6 +2239,8 @@ export class Mesa {
     if (sairam.length) {
       try { await somarRanking(this.env, sairam); } catch (e) {}
       if (m.publica) for (const q of sairam) { try { await anotarAbandono(this.env, q.id); } catch (e) {} }
+      // 01/01 (dono): das saídas no meio da partida, quantas foram pelo botão e quantas porque a conexão caiu (ou o aplicativo fechou). Só o total do dia
+      if (m.publica) for (const q of sairam) { const c = (m.comoSaiu || {})[q.id]; this.contarTempo(c === 'saiu' ? 'saiu_botao' : c === 'conexao' ? 'saiu_conexao' : c === 'tempo' ? 'saiu_tempo' : 'saiu_outro'); }
     }
   }
   // 25/11: senta quem esperava a próxima mão (na cadeira prometida; se ela já tem gente, em outra do robô; senão, na fila

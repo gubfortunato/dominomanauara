@@ -7642,6 +7642,7 @@ const TURMA = 'a turma do bairro';
 // ---- Versões ----
 // A cada publicação: acrescente a nova versão no topo. O build usa este número e o celular de todo mundo se atualiza sozinho.
 const NOVIDADES = [
+  { v: '3.65.8', data: '01/01/2027', itens: ['Sua opinião: a pergunta de 0 a 10 agora aparece no máximo uma vez a cada 90 dias. Quem quiser dar a nota antes encontra em Mais › Avalie o Dominó Manauara.'] },
   { v: '3.65.7', data: '01/01/2027', itens: ['Sua opinião: quem dá nota baixa conta o motivo com um toque e escolhe se quer uma resposta nossa ou se prefere não se identificar.'] },
   { v: '3.65.6', data: '31/12/2026', itens: ['Papo de mesa ao lado do jogo: continua aberto depois de mandar a mensagem. Fecha no X, no aviso Sua vez ou quando o teclado baixa.', 'Android: a conversa do papo ganhou o elástico na ponta quando você corre o dedo.', 'Para quem assiste: as pedras usam a mesa toda, também para quem entra no meio da mão.'] },
   { v: '3.65.5', data: '31/12/2026', itens: ['Quem renova o plano recebe uma carta de agradecimento, com o tempo de sócio, as partidas e até quando vale. A carta de quem vira sócio também agradece.', 'Início: o cartão Jogar em dupla agora diz Você e um parceiro na mesa rápida.'] },
@@ -25018,7 +25019,7 @@ try { if ('ResizeObserver' in window && $('#boardWrap')) new ResizeObserver(en =
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && screen === 'game' && G) requestAnimationFrame(() => { try { renderBoard(); } catch (e) {} }); });
 
 // ---- Começo ----
-const APP_BUILD = '3.65.7-36a07c9d';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
+const APP_BUILD = '3.65.8-5c8a853a';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') saveGame(); });
 window.addEventListener('pagehide', saveGame);
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
@@ -29161,10 +29162,10 @@ receberOnline = function (m) {
 // ===== 08/12 (pedido do dono, com as instruções do NPS): "De 0 a 10, o quanto você recomendaria..." =====
 // Só depois do fim de uma partida, quando a pessoa volta ao início ou à Calçada (nunca no meio da mesa nem com a revanche
 // contando). Gatilhos: a 3ª partida do dia (sócio ou não), o limite do dia, a renovação do Sócio, e o público crítico (o tempo
-// acabou e o robô assumiu a cadeira, ou a partida não contou). No máximo 1 vez a cada 30 dias. Nunca: para menor de 18, para
+// acabou e o robô assumiu a cadeira, ou a partida não contou). No máximo 1 vez a cada 90 dias. Nunca: para menor de 18, para
 // quem está começando (menos de 3 partidas), no primeiro dia, no dia em que a pessoa já viu o convite do Sócio duas vezes,
 // nem logo depois de um convite. Nada de dado pessoal: a chave é sorteada só para juntar o questionário à nota.
-const NPS_KEY = 'dmz-nps', NPS_30 = 30 * 86400000;
+const NPS_KEY = 'dmz-nps', NPS_30 = 30 * 86400000, NPS_90 = 90 * 86400000;   // 01/01 (dono): sozinha, a cada 90 dias; em Mais, 1 vez por mês
 function npsEstado() { try { return JSON.parse(store.get(NPS_KEY) || '{}') || {}; } catch (e) { return {}; } }
 function npsGuardar(s) { try { store.set(NPS_KEY, JSON.stringify(s)); } catch (e) {} }
 function npsHoje() { const s = npsEstado(), d = diaManaus(); if (!s.dia || s.dia.d !== d) s.dia = { d, partidas: 0, convites: 0, pend: null }; return s; }
@@ -29173,7 +29174,7 @@ const NPS = { convite: 0, aberto: false };
 function npsPode() {
   const s = npsHoje(), h = loadHist();
   if (!profile || profile.idade === 'menor' || souAdmin() || !CONFIG.api) return false;
-  if (Date.now() - Math.max(s.ultimo || 0, s.mostrado || 0) < NPS_30) return false;   // 01/01 (dono: "não pode ser chato e insistente"): conta de quando apareceu, mesmo que a pessoa feche arrastando ou tocando fora
+  if (Date.now() - Math.max(s.ultimo || 0, s.mostrado || 0) < NPS_90) return false;   // 01/01 (dono: "não pode ser chato e insistente"): conta de quando apareceu, mesmo que a pessoa feche arrastando ou tocando fora
   if ((h.partidas || 0) < 3) { if (!s.primeiro) { s.primeiro = diaManaus(); npsGuardar(s); } return false; }   // quem está começando
   if (s.primeiro === diaManaus()) return false;   // o primeiro dia de quem começou agora
   if ((s.dia.convites || 0) >= 2 || Date.now() - NPS.convite < 60000) return false;   // viu o convite do Sócio
