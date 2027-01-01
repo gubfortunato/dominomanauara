@@ -6925,7 +6925,17 @@ function escolheFut(T, BR, b, op, car, i, rects, B, saida, rumoMeio, antes, memo
   };
   // 31/12 (dono, com print: "poderia ter avançado mais para os lados"): os lados só viram na borda. A carroça que viesse depois ainda cabe (ou já saiu)
   const falta = !rr || !meio || b.st.d !== b.d || !fut.livre(fut.G0, rr, 1, eu.id, 0) ? 9 : saiuCar ? 0 : Math.max(0, Math.abs(reto.hx + (b.arm === 'R' ? 1 : -1) - (B.dx || 0)) - B.xb);
-  if ((segue || falta <= FUT.lados + 1e-6) && !rumo(reto)) { FUT.mem.set(sig, reto.r.join()); return reto; }   // 31/12: há mesa pela frente: segue reto, sem conta nenhuma
+  // 01/01 (dono, com print de quem assistia: "O lado direito deveria ter subido mais"): o lado que já virou anda até o fim da mesa antes de virar de novo. Antes,
+  // ele virava cedo por precaução quando a carroça da ponta, que ainda não saiu, passaria meia casa da borda. Agora, se ela vier, a mesa se ajeita esse
+  // tiquinho, sem nenhuma pedra trocar de lugar. Simulação de 300 mãos: lados que viram cedo de 25% para 2%
+  const ateOFim = () => {
+    if (!rr || !meio || b.st.d === b.d || !fut.livre(fut.G0, rr, 0, eu.id, 0)) return false;
+    const [vx, vy] = FUT_D[reto.d], fr = vx ? B.xb + vx * (B.dx || 0) - vx * reto.hx : (vy < 0 ? B.yt : B.yb) - vy * reto.hy; if (fr < .5 - 1e-6) return false;   // a mesa que sobra na frente depois desta pedra
+    if (saiuCar) return true;
+    const c = fut.reta(Math.round(reto.hx * 2), Math.round(reto.hy * 2), reto.d, 1).r, x0 = Math.ceil(2 * ((B.dx || 0) - B.xb) - 1e-6), x1 = Math.floor(2 * ((B.dx || 0) + B.xb) + 1e-6), y0 = Math.ceil(-2 * B.yt - 1e-6), y1 = Math.floor(2 * B.yb + 1e-6);
+    fut.marca(fut.G0, rr, 99); const k = fut.livre(fut.G0, [Math.max(c[0], x0), Math.min(c[1], x1), Math.max(c[2], y0), Math.min(c[3], y1)], 0, 99, 0); fut.marca(fut.G0, rr, 0); return k;   // e nenhuma pedra no lugar dela
+  };
+  if ((segue || falta <= FUT.lados + 1e-6 || ateOFim()) && !rumo(reto)) { FUT.mem.set(sig, reto.r.join()); return reto; }   // 31/12: há mesa pela frente: segue reto, sem conta nenhuma
   let kb = 0;
   for (let m = 1; m >= 0; m--) {
     const cs = [];
@@ -7642,6 +7652,7 @@ const TURMA = 'a turma do bairro';
 // ---- Versões ----
 // A cada publicação: acrescente a nova versão no topo. O build usa este número e o celular de todo mundo se atualiza sozinho.
 const NOVIDADES = [
+  { v: '3.65.9', data: '01/01/2027', itens: ['Mesa: o lado que já virou agora anda até o fim da mesa antes de virar de novo, para quem joga e para quem assiste.', 'Papo de mesa: com o teclado aberto, arrastar o dedo não move mais a tela inteira. Só a conversa rola.', 'Fim do presente de Natal: o botão Eu quero abre a tela do sócio desde o começo.'] },
   { v: '3.65.8', data: '01/01/2027', itens: ['Sua opinião: a pergunta de 0 a 10 agora aparece no máximo uma vez a cada 90 dias. Quem quiser dar a nota antes encontra em Mais › Avalie o Dominó Manauara.'] },
   { v: '3.65.7', data: '01/01/2027', itens: ['Sua opinião: quem dá nota baixa conta o motivo com um toque e escolhe se quer uma resposta nossa ou se prefere não se identificar.'] },
   { v: '3.65.6', data: '31/12/2026', itens: ['Papo de mesa ao lado do jogo: continua aberto depois de mandar a mensagem. Fecha no X, no aviso Sua vez ou quando o teclado baixa.', 'Android: a conversa do papo ganhou o elástico na ponta quando você corre o dedo.', 'Para quem assiste: as pedras usam a mesa toda, também para quem entra no meio da mão.'] },
@@ -20620,14 +20631,15 @@ function papoDica() {
 document.addEventListener('scroll', e => { if (e.target && e.target.id === 'papoLista') { const cx = e.target.closest('.papo-caixa'); if (cx) cx.classList.toggle('rolou', e.target.scrollTop > 4); } }, true);
 // 31/12 (dono: "no Android, quando vai correr o dedo no chat, não rola fluido"): lá a lista para seca na ponta, sem o elástico do iPhone; numa conversa curta,
 // parece travada. Na ponta, a conversa acompanha o dedo com resistência e volta; quando chega embalada, dá um balanço curto. O rolar continua sendo o do celular
+const PAPO_IOS = !!(window.CSS && CSS.supports && CSS.supports('-webkit-touch-callout', 'none'));
 function papoElastico(l) {
-  if (!l || l.__elastico || (window.CSS && CSS.supports && CSS.supports('-webkit-touch-callout', 'none')) || reduzMov()) return; l.__elastico = true;
+  if (!l || l.__elastico || reduzMov()) return; l.__elastico = true;
   let dedo = false, y0 = null, d = 0, ut = 0, up = 0, v = 0, largou = 0;
   const noTopo = () => l.scrollTop <= 0, noPe = () => l.scrollHeight - l.clientHeight - l.scrollTop <= 1;
   const solta = () => { dedo = false; y0 = null; largou = performance.now(); if (!d) return; d = 0; l.style.transition = 'transform .42s cubic-bezier(.2,.9,.25,1)'; l.style.transform = ''; };
   l.addEventListener('touchstart', e => { if (e.touches.length !== 1) return solta(); dedo = true; y0 = null; l.style.transition = 'none'; }, { passive: true });
   l.addEventListener('touchmove', e => {
-    if (!dedo || e.touches.length !== 1) return; const y = e.touches[0].clientY;
+    if (!dedo || e.touches.length !== 1 || (PAPO_IOS && l.scrollHeight - l.clientHeight > 1)) return; const y = e.touches[0].clientY;   // no iPhone, só na conversa curta: a comprida já tem o elástico do celular
     if (!noTopo() && !noPe()) { y0 = null; if (d) { d = 0; l.style.transform = ''; } return; }
     if (y0 == null) { y0 = y; return; }
     const q = y - y0; if ((q > 0 && !noTopo()) || (q < 0 && !noPe())) { y0 = y; d = 0; l.style.transform = ''; return; }
@@ -20636,10 +20648,32 @@ function papoElastico(l) {
   ['touchend', 'touchcancel'].forEach(k => l.addEventListener(k, solta, { passive: true }));
   l.addEventListener('scroll', () => {
     const a = performance.now(), p = l.scrollTop, dt = a - ut; if (dt > 0 && dt < 120) v = (p - up) / dt; else v = 0; ut = a; up = p;
-    if (dedo || d || a - largou > 1800 || Math.abs(v) < .35 || !l.animate || (!noTopo() && !noPe())) return;
+    if (PAPO_IOS || dedo || d || a - largou > 1800 || Math.abs(v) < .35 || !l.animate || (!noTopo() && !noPe())) return;
     const am = Math.min(20, Math.abs(v) * 9) * (v < 0 ? 1 : -1); v = 0;
     l.animate([{ transform: 'translateY(0)' }, { transform: `translateY(${am.toFixed(1)}px)`, offset: .32, easing: 'cubic-bezier(.3,0,.3,1)' }, { transform: 'translateY(0)' }], { duration: 380, easing: 'ease-out' });
   }, { passive: true });
+}
+// 01/01 (dono, com vídeo: "toquei sem querer no chat e arrastei pra cima"): com o teclado aberto, o iPhone deixa a página inteira ser arrastada, e a mesa, o
+// campo e a conversa subiam e desciam com o dedo. Com o papo aberto, para cima e para baixo só a conversa rola; o resto fica parado
+const DEDO = { x: 0, y: 0, rola: null, liga: false };
+const dedoLista = () => CR.aberto ? $('#campoHist') : PP.aberto ? $('#papoLista') : null;
+function dedoToca(e) {
+  const l = dedoLista(), q = e.touches[0]; if (!l || !q) return; DEDO.x = q.clientX; DEDO.y = q.clientY; DEDO.rola = null;
+  // no iPhone, a conversa parada na ponta passaria o arrasto para a página: sai 1 px da ponta, e o elástico dela continua
+  if (PAPO_IOS && l.contains(e.target)) { const m = l.scrollHeight - l.clientHeight; if (m >= 2) { if (l.scrollTop <= 0) l.scrollTop = 1; else if (l.scrollTop >= m - .5) l.scrollTop = m - 1; } }
+}
+function dedoArrasta(e) {
+  const l = dedoLista(), q = e.touches[0]; if (!l || !q || !e.cancelable) return;
+  if (e.touches.length > 1) { e.preventDefault(); return; }
+  if (DEDO.rola == null) {
+    const dx = q.clientX - DEDO.x, dy = q.clientY - DEDO.y, lado = Math.abs(dx) > Math.abs(dy), m = l.scrollHeight - l.clientHeight; if (!dx && !dy) return;
+    DEDO.rola = l.contains(e.target) ? !lado && m > 1 && !(dy > 0 && l.scrollTop <= 0) && !(dy < 0 && l.scrollTop >= m - .5) : lado && (!CR.aberto || e.target.id === 'campoTxt');   // para o lado: o cursor do campo e a fileira das frases
+  }
+  if (!DEDO.rola) e.preventDefault();
+}
+function dedoTrava() {
+  const on = CR.aberto || PP.aberto; if (on === DEDO.liga) return; DEDO.liga = on; const f = on ? 'addEventListener' : 'removeEventListener';
+  document[f]('touchstart', dedoToca, { passive: true, capture: true }); document[f]('touchmove', dedoArrasta, { passive: false, capture: true });
 }
 function abrirPapo() {
   if (!papoNaMesa()) return;
@@ -20648,7 +20682,7 @@ function abrirPapo() {
   // 03/11: "mensagens novas" em cima da primeira que chegou com o papo fechado
   PP.novasDe = null;
   if (PP.nao > 0 && !PP.mudo) { const de = PP.itens.filter(it => !it.eu && !papoCalado(it)); const x = de[Math.max(0, de.length - PP.nao)]; if (x) PP.novasDe = { n: x.n, qtd: Math.min(PP.nao, de.length) }; }
-  PP.aberto = true; PP.nao = 0; PP.acao = null; PP.denunciar = null;
+  PP.aberto = true; PP.nao = 0; PP.acao = null; PP.denunciar = null; dedoTrava();
   $('#papoFlutua').hidden = true;
   const p = $('#papoPainel'), cx = p.querySelector('.papo-caixa');
   clearTimeout(PP.fechaT); p.classList.remove('saindo', 'puxando'); cx.classList.remove('parada', 'volta'); cx.style.transform = '';
@@ -20660,7 +20694,7 @@ function abrirPapo() {
 function fecharPapo(rapido) {
   const estava = PP.aberto;
   if (GR.rec || GR.blob) vozCancelar(true);   // 10/11: fechou o papo gravando: o áudio não vai
-  PP.aberto = false; PP.acao = null; PP.denunciar = null;
+  PP.aberto = false; PP.acao = null; PP.denunciar = null; dedoTrava();
   document.body.classList.remove('papo-aberto');
   try { $('#papoTxt').blur(); } catch (e) {}
   papoBotoes();
@@ -20828,7 +20862,7 @@ function campoAbrir() {
   CR.H = window.innerHeight; CR.mesa = m.getBoundingClientRect(); CR.teve = false; CR.aberto = true;
   g.style.height = g.offsetHeight + 'px';   // Android antigo encolhe a página com o teclado: a mesa não pode ser refeita por causa disso
   PP.nao = 0; papoBotoes(); CR.vistos = null; CR.hist = '';
-  el.hidden = false; document.body.classList.add('escrevendo'); campoHist(); campoVoz(); campoLugar(); { const h = $('#campoHist'); h.scrollTop = h.scrollHeight; } void el.offsetWidth; el.classList.add('abre');
+  dedoTrava(); el.hidden = false; document.body.classList.add('escrevendo'); campoHist(); campoVoz(); campoLugar(); { const h = $('#campoHist'); h.scrollTop = h.scrollHeight; } void el.offsetWidth; el.classList.add('abre');
   $('#campoTxt').focus({ preventScroll: true }); campoVez();
   clearInterval(CR.tick); CR.tick = setInterval(() => { if (screen !== 'game' || mode !== 'on' || sheetKind != null || ON.assistindo || !papoEscreve()) { campoFechar(true); return; } campoVez(); }, 250);
   track('papo-campo-abriu');
@@ -20848,7 +20882,7 @@ function campoVoz() {
 function campoFechar(rapido, mandando) {   // mandando: o áudio está indo, não é para cancelar
   if (!CR.aberto) return;
   if (!mandando && campoGravando()) { vozCancelar(true); toast('Áudio cancelado.'); }
-  CR.aberto = false; clearInterval(CR.tick); const el = CR.el, m = $('#scrGame .table'), g = $('#scrGame');
+  CR.aberto = false; dedoTrava(); clearInterval(CR.tick); const el = CR.el, m = $('#scrGame .table'), g = $('#scrGame');
   try { $('#campoTxt').blur(); } catch (e) {}
   document.body.classList.remove('escrevendo'); el.classList.remove('abre'); m.style.transform = '';
   const fim = () => { el.hidden = true; m.style.transition = m.style.transformOrigin = ''; g.style.height = ''; };
@@ -25019,7 +25053,7 @@ try { if ('ResizeObserver' in window && $('#boardWrap')) new ResizeObserver(en =
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && screen === 'game' && G) requestAnimationFrame(() => { try { renderBoard(); } catch (e) {} }); });
 
 // ---- Começo ----
-const APP_BUILD = '3.65.8-5c8a853a';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
+const APP_BUILD = '3.65.9-e2a38029';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') saveGame(); });
 window.addEventListener('pagehide', saveGame);
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
@@ -29926,7 +29960,7 @@ async function natalFimVer(pelo) {
       <p class="nx-tx">${n > 0 ? `Você jogou <b>${n} ${n === 1 ? 'partida' : 'partidas'}</b> como sócio. ` : ''}Quer continuar sem limite, com todas as mesas, papo com os amigos e ranking completo?</p>
       <button type="button" class="primary" id="nxPlanos">Eu quero</button>
       <p class="note">Sem plano, você continua jogando com as partidas de todo dia.</p>`);
-    $('#nxPlanos').addEventListener('click', () => { track('natal-fim-planos'); contaUso('natal-fim-planos'); closeSheet(); setTimeout(() => { const el = $('#apEscolhaK'); if (el) el.scrollIntoView({ block: 'start', behavior: 'smooth' }); }, 260); });
+    $('#nxPlanos').addEventListener('click', () => { track('natal-fim-planos'); contaUso('natal-fim-planos'); closeSheet(); $('#scrApoio').scrollTop = 0; });   // 01/01 (dono): a tela do sócio desde o começo, com as vantagens (antes descia direto para os preços)
     { const x = $('#sheet .folha-x'); if (x) x.addEventListener('click', () => { track('natal-fim-nao'); show('home'); }); }
   }, 420);
 }
