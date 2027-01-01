@@ -4897,6 +4897,11 @@ body.papo-aberto{overflow:hidden}
 .campo-vez i{font-style:normal;font-variant-numeric:tabular-nums}
 .campo-vez span{padding:4px 11px;border-radius:999px;background:#1b1206;color:#ffe9c4;font-size:14px}
 @media (prefers-reduced-motion:reduce){.campo-cx,.campo-lado,.campo-hist .papo-item.chegou{transition:none;animation:none}}
+/* 31/12: a conversa fica aberta depois de mandar */
+.campo-lado{overflow:hidden;border-radius:14px;background:var(--bg-2)}
+.campo-vez.chama,.campo-x.chama{animation:campoChama .5s ease-out}
+@keyframes campoChama{0%,100%{transform:none}30%{transform:scale(1.14)}60%{transform:scale(.97)}}
+@media (prefers-reduced-motion:reduce){.campo-vez.chama,.campo-x.chama{animation:none}}
 .campo-vez{white-space:nowrap}.campo-r.aperta .campo-vez{font-size:15px;padding:8px 14px}.campo-r.aperta .campo-vez span{display:none}
 /* 28/10: nada da mesa (balão de cadeira, fala comprida) pode sair pela lateral e alargar a página no celular */
 .shell{overflow-x:clip}   /* 28/10: corta só na borda da tela (no #scrGame cortava o anel do avatar e a moldura da mão) */
@@ -7629,6 +7634,7 @@ const TURMA = 'a turma do bairro';
 // ---- Versões ----
 // A cada publicação: acrescente a nova versão no topo. O build usa este número e o celular de todo mundo se atualiza sozinho.
 const NOVIDADES = [
+  { v: '3.65.6', data: '31/12/2026', itens: ['Papo de mesa ao lado do jogo: continua aberto depois de mandar a mensagem. Fecha no X, no aviso Sua vez ou quando o teclado baixa.', 'Android: a conversa do papo ganhou o elástico na ponta quando você corre o dedo.', 'Para quem assiste: as pedras usam a mesa toda, também para quem entra no meio da mão.'] },
   { v: '3.65.5', data: '31/12/2026', itens: ['Quem renova o plano recebe uma carta de agradecimento, com o tempo de sócio, as partidas e até quando vale. A carta de quem vira sócio também agradece.', 'Início: o cartão Jogar em dupla agora diz Você e um parceiro na mesa rápida.'] },
   { v: '3.65.4', data: '31/12/2026', itens: ['Termos, Privacidade e a comparação dos planos conferidos e atualizados: Happy Hour, partidas de 100 pontos que contam no ranking, ranking do ano e papo nas mesas com os amigos.'] },
   { v: '3.65.3', data: '31/12/2026', itens: ['Privacidade: a página agora explica como o seu apelido pode aparecer nos agradecimentos do Instagram e como pedir para tirar.', 'Pequenos ajustes.'] },
@@ -20513,8 +20519,8 @@ const VOZ_GIRA = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5a8
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && PP.aberto) fecharPapo(); });
   // voltar do celular com o papo aberto: só fecha o papo (antes do voltar do app, que abriria o menu da partida)
   window.addEventListener('popstate', e => {
-    if (!PP.aberto) return;
-    e.stopImmediatePropagation(); fecharPapo();
+    if (!PP.aberto && !CR.aberto) return;
+    e.stopImmediatePropagation(); if (PP.aberto) fecharPapo(); else campoFechar();
     try { VOLTA.armado = false; voltaArmar(); } catch (er) {}
   });
   const papoOrdem = l => LINHA_K.map(k => l.find(x => x.k === k)).filter(Boolean);   // 26/12: a mesma ordem da linha de falas da mesa
@@ -20602,8 +20608,32 @@ function papoDica() {
 // ---------- painel ----------
 // a barra do topo ganha a linha e a sombra quando a conversa rola por baixo dela
 document.addEventListener('scroll', e => { if (e.target && e.target.id === 'papoLista') { const cx = e.target.closest('.papo-caixa'); if (cx) cx.classList.toggle('rolou', e.target.scrollTop > 4); } }, true);
+// 31/12 (dono: "no Android, quando vai correr o dedo no chat, não rola fluido"): lá a lista para seca na ponta, sem o elástico do iPhone; numa conversa curta,
+// parece travada. Na ponta, a conversa acompanha o dedo com resistência e volta; quando chega embalada, dá um balanço curto. O rolar continua sendo o do celular
+function papoElastico(l) {
+  if (!l || l.__elastico || (window.CSS && CSS.supports && CSS.supports('-webkit-touch-callout', 'none')) || reduzMov()) return; l.__elastico = true;
+  let dedo = false, y0 = null, d = 0, ut = 0, up = 0, v = 0, largou = 0;
+  const noTopo = () => l.scrollTop <= 0, noPe = () => l.scrollHeight - l.clientHeight - l.scrollTop <= 1;
+  const solta = () => { dedo = false; y0 = null; largou = performance.now(); if (!d) return; d = 0; l.style.transition = 'transform .42s cubic-bezier(.2,.9,.25,1)'; l.style.transform = ''; };
+  l.addEventListener('touchstart', e => { if (e.touches.length !== 1) return solta(); dedo = true; y0 = null; l.style.transition = 'none'; }, { passive: true });
+  l.addEventListener('touchmove', e => {
+    if (!dedo || e.touches.length !== 1) return; const y = e.touches[0].clientY;
+    if (!noTopo() && !noPe()) { y0 = null; if (d) { d = 0; l.style.transform = ''; } return; }
+    if (y0 == null) { y0 = y; return; }
+    const q = y - y0; if ((q > 0 && !noTopo()) || (q < 0 && !noPe())) { y0 = y; d = 0; l.style.transform = ''; return; }
+    d = Math.sign(q) * 70 * (1 - 1 / (Math.abs(q) * .55 / 70 + 1)); l.style.transform = Math.abs(d) < .5 ? '' : `translateY(${d.toFixed(1)}px)`;
+  }, { passive: true });
+  ['touchend', 'touchcancel'].forEach(k => l.addEventListener(k, solta, { passive: true }));
+  l.addEventListener('scroll', () => {
+    const a = performance.now(), p = l.scrollTop, dt = a - ut; if (dt > 0 && dt < 120) v = (p - up) / dt; else v = 0; ut = a; up = p;
+    if (dedo || d || a - largou > 1800 || Math.abs(v) < .35 || !l.animate || (!noTopo() && !noPe())) return;
+    const am = Math.min(20, Math.abs(v) * 9) * (v < 0 ? 1 : -1); v = 0;
+    l.animate([{ transform: 'translateY(0)' }, { transform: `translateY(${am.toFixed(1)}px)`, offset: .32, easing: 'cubic-bezier(.3,0,.3,1)' }, { transform: 'translateY(0)' }], { duration: 380, easing: 'ease-out' });
+  }, { passive: true });
+}
 function abrirPapo() {
   if (!papoNaMesa()) return;
+  papoElastico($('#papoLista'));
   if (PD.el) papoDicaFechar(true);   // 13/11: viu a dica e abriu o papo
   // 03/11: "mensagens novas" em cima da primeira que chegou com o papo fechado
   PP.novasDe = null;
@@ -20731,7 +20761,9 @@ function campoMontar() {
       <button type="button" class="papo-mic" id="campoMic" hidden>${PAPO_MIC}</button><button type="submit" class="papo-enviar" id="campoOk" aria-label="Enviar" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.2 12.1 19.6 4.6c.6-.3 1.2.3.9.9l-7.5 15.4c-.3.6-1.2.5-1.3-.2l-1.4-6.4-6.4-1.4c-.7-.1-.8-1-.2-1.3Z" fill="currentColor"/></svg></button>
       <div class="papo-grava" id="campoGrava" hidden role="group" aria-label="Gravando áudio"><button type="button" class="papo-grava-x" id="campoGravaX" aria-label="Cancelar o áudio">×</button><span class="papo-grava-ponto" aria-hidden="true"></span><span class="papo-grava-t" aria-live="off">0:00</span><span class="papo-grava-barra" aria-hidden="true"><i></i></span><button type="button" class="papo-enviar" id="campoGravaOk" aria-label="Enviar o áudio"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.2 12.1 19.6 4.6c.6-.3 1.2.3.9.9l-7.5 15.4c-.3.6-1.2.5-1.3-.2l-1.4-6.4-6.4-1.4c-.7-.1-.8-1-.2-1.3Z" fill="currentColor"/></svg></button></div></form></div></div>`);
   const el = CR.el = $('#campoR'), tx = $('#campoTxt');
-  // 30/12: tocar na conversa ou no enviar não tira o teclado; quem fecha é o X, o "Voltar", o toque na mesa ou o próprio teclado
+  // 30/12: tocar na conversa ou no enviar não tira o teclado
+  // 31/12 (dono: "manter aberto e fechar somente quando o jogador tocar no x ou no aviso que é a vez dele jogar"): mandar e tocar na mesa não fecham mais. Baixou o teclado, a mesa volta ao normal
+  papoElastico($('#campoHist'));
   $('#campoLado').addEventListener('mousedown', e => e.preventDefault());
   $('#campoForm').addEventListener('mousedown', e => { if (e.target !== tx) e.preventDefault(); });
   // 30/12 (dono): o áudio, igual ao do Papo. O campo fica focado por baixo: cancelou, o teclado segue no lugar; mandou, fecha
@@ -20739,14 +20771,23 @@ function campoMontar() {
   let solto = 0;   // a barra some no fim do toque: o clique que vem depois não pode cair no botão que estava por baixo dela
   $('#campoForm').addEventListener('click', e => { if (Date.now() - solto < 600 && !e.target.closest('#campoGrava')) { e.preventDefault(); e.stopPropagation(); } }, true);
   toqueOuClique($('#campoGravaX'), () => { solto = Date.now(); vozCancelar(); tx.focus({ preventScroll: true }); });
-  toqueOuClique($('#campoGravaOk'), () => { solto = Date.now(); vozParar(true); campoFechar(false, true); });
+  toqueOuClique($('#campoGravaOk'), () => { solto = Date.now(); vozParar(true); });
   $('#campoX').addEventListener('click', () => campoFechar());
-  el.addEventListener('pointerdown', e => { if (e.target === el) { e.preventDefault(); campoFechar(); } });   // tocou na mesa: volta para o jogo
+  // tocou na mesa: continua aberto e mostra por onde volta (o aviso da vez ou o X). O Menu continua valendo
+  el.addEventListener('pointerdown', e => {
+    if (e.target !== el) return; e.preventDefault();
+    const b = $('#campoVez').hidden ? $('#campoX') : $('#campoVez'); b.classList.remove('chama'); void b.offsetWidth; b.classList.add('chama');
+  });
+  el.addEventListener('mousedown', e => { if (e.target === el) e.preventDefault(); });   // o teclado fica
+  el.addEventListener('click', e => {
+    const m = $('#menuBtn'), q = e.target === el && m && m.offsetParent ? m.getBoundingClientRect() : null;
+    if (q && e.clientX >= q.left && e.clientX <= q.right && e.clientY >= q.top && e.clientY <= q.bottom) m.click();
+  });
   $('#campoVez').addEventListener('click', () => campoFechar());
   $('#campoTudo').addEventListener('click', () => { campoFechar(true); abrirPapo(); });
   tx.addEventListener('input', () => { const n = [...tx.value.trim()].length, c = $('#campoConta'); $('#campoOk').disabled = !n; c.hidden = n < PAPO_MAX - 20; c.textContent = String(PAPO_MAX - n); });
   tx.addEventListener('blur', () => { setTimeout(() => { if (CR.aberto && document.activeElement !== tx && !campoGravando()) campoFechar(); }, 160); });
-  $('#campoForm').addEventListener('submit', e => { e.preventDefault(); const antes = PP.enviouEm; papoEnviar({ txt: tx.value }); if (PP.enviouEm !== antes) { track('papo-campo'); tx.value = ''; $('#campoOk').disabled = true; $('#campoConta').hidden = true; campoFechar(); } else tx.focus({ preventScroll: true }); });   // 30/12 (dono): mandou, fecha e a mesa volta; se não foi, continua aberto com o texto
+  $('#campoForm').addEventListener('submit', e => { e.preventDefault(); const antes = PP.enviouEm; papoEnviar({ txt: tx.value }); if (PP.enviouEm !== antes) { track('papo-campo'); tx.value = ''; $('#campoOk').disabled = true; $('#campoConta').hidden = true; } tx.focus({ preventScroll: true }); });   // 31/12 (dono): mandou, continua aberto; se não foi, fica com o texto
   if (window.visualViewport) ['resize', 'scroll'].forEach(k => visualViewport.addEventListener(k, () => { if (CR.aberto) campoLugar(); }));
   return el;
 }
@@ -24189,6 +24230,7 @@ function renderBoard() {
   const a = W / H;
   boardSemTam = !wrap.clientWidth || !wrap.clientHeight;   // 09/12: desenhada sem tamanho: redesenha quando a mesa aparecer
   if (boardSemTam) requestAnimationFrame(() => { if (boardSemTam && wrap.clientWidth && wrap.clientHeight && screen === 'game' && G) { boardSemTam = false; try { renderBoard(); } catch (e) {} } });
+  const memoAntes = mesaMemo, escalaAntes = escalaMao;
   const base = Math.sqrt(112 * a) / 2;
   const pin = G.chain.length && G.chain[G.center].a === G.chain[G.center].b;
   // 03/11 (o dono: "as pedras continuam ficando pequenas quando o jogo aumenta"): na mesa em pé (celular), as fileiras
@@ -24209,7 +24251,11 @@ function renderBoard() {
     const hUtil = H;   // 24/11 (o dono): a mesa toda, até a faixa do Ampliar; as pedras podem passar por cima do "Mesa oferecida por"
     // 24/11: na mesa um pouco deitada, a altura pede menos unidades (simulação de 500 mãos: pedras do tamanho da arrumação
     // antiga ou maiores, espalhadas até a borda; se não couber, a mesa se afasta como sempre)
-    const u = LICAO_JA() ? Math.max(18, Math.min(36, W / 8, hUtil / 7.6)) : Math.max(18, Math.min(34, W / MESA_UNID, hUtil / (aMesa < 1.05 ? ($('#linhaFalas') && !$('#linhaFalas').hidden ? 13.5 : 15) : aMesa < 1.2 ? 13 : 12)));
+    let u = LICAO_JA() ? Math.max(18, Math.min(36, W / 8, hUtil / 7.6)) : Math.max(18, Math.min(34, W / MESA_UNID, hUtil / (aMesa < 1.05 ? ($('#linhaFalas') && !$('#linhaFalas').hidden ? 13.5 : 15) : aMesa < 1.2 ? 13 : 12)));
+    // 31/12 (dono, com print de quem assistia: "era pra ter descido mais"): as fileiras andam de meia em meia casa. Quando faltava um pouquinho de altura para mais
+    // meia casa, a ponta virava antes, com mesa sobrando embaixo. A pedra fica no máximo 4% menor e a fileira desce. Simulação de 150 mãos em 8 telas: mãos em
+    // que nenhuma pedra muda de lugar, de 78% para 87%
+    if (aMesa < 1.05 && !LICAO_JA()) { const meia = hUtil / u / 2, cheia = Math.ceil(meia * 2 - 1e-6) / 2; if (cheia - meia > 1e-6 && cheia - meia <= .335) u = Math.max(18, hUtil / (2 * cheia)); }
     const nT = G.chain.length + ((G.bucho && G.bucho.U) || []).length + ((G.bucho && G.bucho.D) || []).length;
     // 01/12 (o dono: "as pedras continuam ficando menores"): a escala e a memória da mesa valem para esta mão, nesta mesa e neste
     // tamanho de tela. Antes a escala só voltava ao normal quando a tela via a mesa vazia: quem entrava para assistir no meio da
@@ -24228,6 +24274,9 @@ function renderBoard() {
       vbFixo = { x: dx - Wr / 2, y: dy - Hr / 2, w: Wr, h: Hr, a, Xmax };   // 15/12: a vista no tamanho de verdade da mesa (mesma escala)
     } else { mesaBordas = null; mesaMemoUso = null; }   // garantia: se nem assim couber, usa a mesa de antes (nunca uma pedra por cima da outra)
   }   // 3.25: fileiras longas e retas, viram só perto da borda (3.40.1: no celular em pé, 2 pedras de cada lado antes de virar, em vez de 3: a mesa fica mais estreita e as pedras maiores)
+  // 31/12 (dono, com print de quem assistia): desenhada com a tela ainda escondida, a mesa não tem tamanho. Essa arrumação não vale: as pedras ficavam onde
+  // caberiam numa mesa minúscula, viradas cedo, e não mudavam mais. Quando a mesa aparece, ela é arrumada no tamanho de verdade
+  if (boardSemTam) { mesaMemo = memoAntes; escalaMao = escalaAntes; }
   mesaA = a; Xmax = xmaxMelhor(W, H, a, Xmax);   // a mesma largura a mão inteira (a mesa não se rearruma no meio)
   let lay = layoutTable(G, Xmax);
   // segurança: se alguma pedra ficar por cima de outra, a fileira alarga até não ficar (vale para o resto da mão)
@@ -24960,7 +25009,7 @@ try { if ('ResizeObserver' in window && $('#boardWrap')) new ResizeObserver(en =
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && screen === 'game' && G) requestAnimationFrame(() => { try { renderBoard(); } catch (e) {} }); });
 
 // ---- Começo ----
-const APP_BUILD = '3.65.5-936e3985';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
+const APP_BUILD = '3.65.6-1e09edd6';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') saveGame(); });
 window.addEventListener('pagehide', saveGame);
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
