@@ -54,7 +54,7 @@ def quant(nome, filtros, grupos, ini, fim, lim=60, ordena=1):
     except Exception as e: add(nome, [repr(e)[:100], str(r)[:700]])
     time.sleep(1)
 EV = F('$workers.eventType', 'eq', 'fetch', 'string'); EN = F('$metadata.type', 'eq', 'cf-worker-event', 'string')
-C0 = 1798788113000   # depois da subida
+C0 = 1798789656000   # depois da subida
 ENT = '$workers.entrypoint'; CL = '$workers.event.request.cf.colo'
 tel('por entrada', [EN, EV], [ENT, (ST, 'number')], ini=C0, fim=ag, lim=20)
 SN = {'key': ENT, 'operation': 'is_null', 'type': 'string'}
@@ -70,4 +70,4 @@ for v in range(2): add('saude perto', [json.dumps(cf2('https://api.gubfort.worke
 # rodada 1798233234.163938
 
 open(OUT, 'a', encoding='utf-8').write('\n'.join(L) + '\n')
-# rodada 1798788190
+# rodada 1798789690
