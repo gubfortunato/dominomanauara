@@ -38,7 +38,6 @@ z('falhas', "SELECT hora, rota, n, substr(erro,1,120) AS erro FROM falhas WHERE 
 z('jogo_hora', "SELECT * FROM jogo_hora WHERE dia IN ('2026-12-24','2026-12-31') AND hora >= 17 OR dia IN ('2026-12-25','2027-01-01') AND hora <= 3 ORDER BY dia, hora")
 z('pico', "SELECT dia, MAX(maximo) AS pico FROM pico_hora WHERE dia >= '2026-12-22' GROUP BY dia ORDER BY dia")
 z('vendas', "SELECT date((pago_em - 14400000)/1000,'unixepoch') AS dia, produto, COUNT(*) AS n, ROUND(SUM(valor),2) AS v FROM pedidos WHERE status = 'pago' AND pago_em >= 1798603200000 AND " + FORA + " GROUP BY dia, produto ORDER BY dia")
-j = cf2('https://api.gubfort.workers.dev/campeoes'); add('pub_campeoes', {k: j.get(k) for k in ('ano2026', 'atuais', 'erro')} if isinstance(j, dict) else j)
-j = cf2('https://api.gubfort.workers.dev/ranking'); add('pub_ranking', {k: (v if not isinstance(v, (list, dict)) else str(v)[:700]) for k, v in j.items()} if isinstance(j, dict) else j)
-j = cf2('https://api.gubfort.workers.dev/ranking/campeao'); add('pub_campeao', j)
+for n, u in (('pub_campeoes', '/campeoes'), ('pub_ranking', '/ranking'), ('pub_campeao', '/ranking/campeao')):
+    a, b = pega('https://api.gubfort.workers.dev' + u); add(n, [a, b[:2600]])
 open(OUT, 'a', encoding='utf-8').write('\n'.join(L) + '\n')
