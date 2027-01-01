@@ -1,4 +1,4 @@
-# 01/01 (dono): saidas no meio da partida, so totais. So SELECT
+# opiniao: quantas vezes apareceu. So SELECT
 import json, subprocess, sys, time
 OUT = sys.argv[1]; L = []
 def q(sql):
@@ -16,11 +16,8 @@ M = "date((%s - 14400000) / 1000, 'unixepoch')"
 P = M % 'pago_em'
 FORA = "aparelho NOT LIKE 'teste-%' AND aparelho NOT IN (SELECT aparelho FROM dono_aparelhos)"
 def z(t,sql): add(t, q(sql)); time.sleep(4)
-z('rel', "SELECT dia, dados FROM relatorios WHERE dia >= '2026-12-22' ORDER BY dia")
-z('funil', "SELECT dia, passo, modo, n FROM funil_uso WHERE dia >= '2026-12-26' AND (passo LIKE '%sai%' OR passo LIKE '%aband%' OR passo LIKE '%robo%' OR passo LIKE '%substit%' OR passo LIKE '%conex%' OR passo LIKE 'rap%') ORDER BY dia, passo")
-z('passos', "SELECT passo, SUM(n) AS n FROM funil_uso WHERE dia >= '2026-12-28' GROUP BY passo ORDER BY n DESC LIMIT 120")
-z('robo', "SELECT dia, COUNT(*) AS gente, SUM(n) AS n FROM calcada_robo WHERE dia >= '2026-12-22' GROUP BY dia ORDER BY dia")
-z('online_hora', "SELECT dia, hora, online, offline FROM jogo_hora WHERE dia >= '2026-12-26' AND hora IN (0, 1, 2, 20, 21, 22) ORDER BY dia, hora")
-z('mesas', "SELECT dia, tipo, n FROM mesas_dia WHERE dia >= '2026-12-26' ORDER BY dia, tipo")
-z('tempo', "SELECT dia, k, n FROM tempo_uso WHERE dia >= '2026-12-18' ORDER BY dia, k")
+z('visto', "SELECT gatilho, socio, SUM(n) AS n FROM nps_visto GROUP BY gatilho, socio ORDER BY n DESC")
+z('resp', "SELECT gatilho, socio, COUNT(*) AS n FROM nps GROUP BY gatilho, socio ORDER BY n DESC")
+z('visto_dia', "SELECT dia, SUM(n) AS n FROM nps_visto WHERE gatilho != 'mais' GROUP BY dia ORDER BY dia")
+z('resp_dia', "SELECT date((criado - 14400000)/1000, 'unixepoch') AS dia, COUNT(*) AS n FROM nps WHERE gatilho != 'mais' GROUP BY dia ORDER BY dia")
 open(OUT, 'a', encoding='utf-8').write('\n'.join(L) + '\n')
