@@ -1331,6 +1331,7 @@ body{touch-action:manipulation}
 /* Mesa parada: o quadro da mesa não muda de tamanho durante a mão (o texto das jogadas, o aviso de vez e a mão
    têm altura fixa), senão o zoom da mesa ia e voltava a cada jogada */
 #scrGame .tablefoot{height:46px;min-height:46px;overflow:hidden}
+body:not(.laterais) #scrGame .board-wrap{margin-inline:-4px}   /* 01/01 (dono: "As pedras estão menores ou é impressão?"): a mesa usa quase a moldura inteira, e as 13 casas cabem com a pedra maior */
 #scrGame .feed{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;overflow:hidden}
 #scrGame .me-txt{min-width:0}
 #scrGame #prompt{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -3585,7 +3586,7 @@ body.assistindo #menuBtn,body.assistindo #passBtn{visibility:hidden}
 /* 11/11: saiu do app no meio da partida online: as pedras somem (a miniatura da troca de apps não mostra a mão) */
 html.mao-fora #hand > *{visibility:hidden}
 body.assistindo #scrGame .hand{display:none}   /* 03/11: quem assiste não vê as pedras de baixo: a mesa ganha a altura (a contagem vai na linha do nome) */
-body.assistindo #scrGame.game{padding-bottom:calc(env(safe-area-inset-bottom,0px) + 76px)}
+body.assistindo #scrGame.game{padding-bottom:76px}   /* 01/01: a faixa de baixo do aparelho já está descontada na .shell; contada duas vezes, a mesa perdia 34 px no iPhone */
 /* 24/11: quem assiste: uma linha só embaixo da mesa (de quem é a vez já aparece na cadeira e na própria linha) */
 body.assistindo #scrGame #prompt{display:none}
 body.assistindo #scrGame .me-name{display:flex;align-items:center;white-space:nowrap;min-width:0}
@@ -6849,7 +6850,7 @@ const mesmasBordas = (a, b) => !!a && !!b && Math.abs(a.xb - b.xb) < 1e-9 && Mat
 // tiverem na mesa"): antes de pôr a pedra nova, a mesa imagina o resto da mão várias vezes (as 4 pontas crescendo ao acaso, com carroças no meio)
 // para cada lugar em que ela pode entrar, e fica com o lugar que quase nunca trava uma ponta mais adiante. As que já estão não se mexem.
 // Tudo em meias casas (número inteiro): cada pedra ocupa 4 x 2 quadradinhos de um quadro de 96 x 96, com um quadradinho livre em volta
-const FUT = { n: 30, total: 25, quadro: new Uint8Array(9216), reta: .02, vira: .02, meio: .1, rente: .1, atoa: .15, volta: .1, escada: .1, campo: .2, lota: 4, par: .4, conv: .2, convB: .1, fundo: .4, raso: 2.4, lados: .2, corre: 3, cabe: 4, tapa: 6, pend: 6, den: .1, renteC: .02, mem: new Map() };
+const FUT = { n: 30, total: 25, quadro: new Uint8Array(9216), reta: .02, vira: .02, meio: .1, rente: .1, atoa: .15, volta: .1, escada: .1, campo: .2, lota: 4, par: .4, conv: .2, convB: .1, lados: .2, corre: 3, cabe: 4, tapa: 6, pend: 6, den: .1, renteC: .02, mem: new Map() };
 const FUT_D = { E: [1, 0], S: [0, 1], W: [-1, 0], N: [0, -1] }, FUT_G = { E: ['N', 'S'], W: ['S', 'N'], S: ['E', 'W'], N: ['W', 'E'] };
 function futuroMesa(rects, pontas, B, fora) {   // fora: as pedras que ainda não saíram ([a, b])
   const G0 = FUT.quadro, x0 = 2 * ((B.dx || 0) - B.xb) - 1e-6, x1 = 2 * ((B.dx || 0) + B.xb) + 1e-6, y0 = -2 * B.yt - 1e-6, y1 = 2 * B.yb + 1e-6;
@@ -6914,11 +6915,11 @@ function escolheFut(T, BR, b, op, car, i, rects, B, saida, rumoMeio, antes, memo
   const nf = b.tiles[i].far, saiuCar = !car && !foraDaMesa(T).some(t => t[0] === nf && t[1] === nf), solto = o => fut.livre(fut.G0, o.r.map(v => Math.round(v * 2)), 1, eu.id, 0);
   const porFora = o => o.d !== b.st.d && op.some(x => x !== o && x.d === o.d && solto(x) && (x.hx - o.hx) * FUT_D[b.st.d][0] + (x.hy - o.hy) * FUT_D[b.st.d][1] > .1);
   // 31/12 (dono, com print: "a esquerda poderia descer e a direita subir… o bucho desce menos pra ponta esquerda descer mais e todos irem pra direita"):
-  // as duas pontas nunca vão para o mesmo lado, e o bucho vira antes do fim para a outra ponta passar por baixo (ou por cima)
-  const lat = a => { const q = (memoSt[a] || []).find(m => m.st.d === 'N' || m.st.d === 'S'); return q && q.st.d; }, meio = b.arm === 'R' || b.arm === 'L', buc = !meio, casa = { R: 'N', L: 'S', D: 'E', U: 'W' }[b.arm];
-  const vizR = lat('R'), vizL = lat('L'), dono = b.arm === 'D' ? (vizR === 'S' && vizL !== 'S' ? 'R' : 'L') : (vizL === 'N' && vizR !== 'N' ? 'L' : 'R'), livreF = buc && lat(dono) === (b.arm === 'D' ? 'N' : 'S');
+  // as duas pontas nunca vão para o mesmo lado (01/01: e o bucho não vira mais antes do fim)
+  const lat = a => { const q = (memoSt[a] || []).find(m => m.st.d === 'N' || m.st.d === 'S'); return q && q.st.d; }, meio = b.arm === 'R' || b.arm === 'L', casa = { R: 'N', L: 'S', D: 'E', U: 'W' }[b.arm];
+  const vizR = lat('R'), vizL = lat('L'), dono = b.arm === 'D' ? (vizR === 'S' && vizL !== 'S' ? 'R' : 'L') : (vizL === 'N' && vizR !== 'N' ? 'L' : 'R');
   const rumo = o => {
-    if (o.d === b.st.d) return b.arm === 'D' && b.st.d === b.d && !livreF && Math.abs(o.hy) > B.yb - FUT.raso ? FUT.fundo : 0;   // 01/01 (dono, com print: "Aqui dava pra ter subido mais em cima"): só o de baixo vira antes do fim
+    if (o.d === b.st.d) return 0;   // 01/01 (dono, com prints: "Aqui dava pra ter subido mais em cima", "Não ficou bom"): o bucho também vai até o fim, em cima e embaixo
     if (b.st.d !== b.d) return 0;
     if (meio) { const outra = b.arm === 'R' ? vizL : vizR; return outra ? (outra === o.d ? FUT.par : 0) : o.d !== casa ? FUT.conv : 0; }
     return o.d === (dono === 'L' ? 'E' : 'W') ? 0 : FUT.convB;
@@ -7168,7 +7169,7 @@ function arrumarPonta(T, B, memo, serve) {
 }
 // 21/12: arruma a mão na mesa em pé e devolve { k, B, l }: o afastamento, as bordas e o lugar de cada pedra. L e A: largura e
 // altura da mesa em unidades; memo: como a mesa estava; K: o afastamento de agora; zonas(B): as pontas para soltar cabem?
-const MESA_OP = { desliza: true, guarda: true, busca: 120, buscaAnda: true, ms: 40, maxDx: 2, maxDy: 0, vazio: true, vazioMin: 1, espelha: true, beira: true, rente: true, segue: 1, oposto: 1, reto: .04, semMexer: .08, entra: 45, pontas: 4, torta: 5, centra: 0, fixa: 1, equil: .12, mesmo: 1.2, raso: 1 };
+const MESA_OP = { desliza: true, guarda: true, busca: 120, buscaAnda: true, ms: 40, maxDx: 2, maxDy: 0, vazio: true, vazioMin: 1, espelha: true, beira: true, rente: true, segue: 1, oposto: 1, reto: .04, semMexer: .08, entra: 45, pontas: 4, torta: 5, centra: 0, fixa: 1, equil: .12, mesmo: 1.2, raso: 0 };
 function arrumarMesa(T, L, A, memo, K, zonas) { const r = arrumarMesaBase(T, L, A, memo, K, zonas); return r && !zonas ? centrarMesa(T, r, memo) : r; }
 // 30/12 (dono, com print de quem assistia: "Ruim"): as pedras todas na metade de baixo, por cima do nome do patrocinador, com metade da
 // mesa vazia em cima. Quanto sobra em cima menos quanto sobra embaixo:
@@ -7652,6 +7653,7 @@ const TURMA = 'a turma do bairro';
 // ---- Versões ----
 // A cada publicação: acrescente a nova versão no topo. O build usa este número e o celular de todo mundo se atualiza sozinho.
 const NOVIDADES = [
+  { v: '3.65.12', data: '01/01/2027', itens: ['Mesa: pedras maiores, no celular de quem joga e de quem assiste.', 'Mesa: as pontas de cima e de baixo vão até o fim antes de virar.'] },
   { v: '3.65.11', data: '01/01/2027', itens: ['Mesa: o braço que sobe agora vai até o fim da mesa antes de virar, para quem joga e para quem assiste.'] },
   { v: '3.65.10', data: '01/01/2027', itens: ['Página para empresas: os números agora são os do mês de dezembro inteiro.'] },
   { v: '3.65.9', data: '01/01/2027', itens: ['Mesa: o lado que já virou agora anda até o fim da mesa antes de virar de novo, para quem joga e para quem assiste.', 'Papo de mesa: com o teclado aberto, arrastar o dedo não move mais a tela inteira. Só a conversa rola.', 'Fim do presente de Natal: o botão Eu quero abre a tela do sócio desde o começo.'] },
@@ -24301,7 +24303,9 @@ function renderBoard() {
     // 31/12 (dono, com print de quem assistia: "era pra ter descido mais"): as fileiras andam de meia em meia casa. Quando faltava um pouquinho de altura para mais
     // meia casa, a ponta virava antes, com mesa sobrando embaixo. A pedra fica no máximo 4% menor e a fileira desce. Simulação de 150 mãos em 8 telas: mãos em
     // que nenhuma pedra muda de lugar, de 78% para 87%
-    if (aMesa < 1.05 && !LICAO_JA()) { const meia = hUtil / u / 2, cheia = Math.ceil(meia * 2 - 1e-6) / 2; if (cheia - meia > 1e-6 && cheia - meia <= .335) u = Math.max(18, hUtil / (2 * cheia)); }
+    // 01/01 (dono: "As pedras estão menores ou é impressão?"): só encolhe para completar uma casa inteira. Com meia casa a mais, a pedra diminuía e as pontas
+    // ainda viravam cedo (55% das mãos; com a casa inteira, 9%)
+    if (aMesa < 1.05 && !LICAO_JA()) { const meia = hUtil / u / 2, cheia = Math.ceil(meia - 1e-6); if (cheia - meia > 1e-6 && cheia - meia <= .335) u = Math.max(18, hUtil / (2 * cheia)); }
     const nT = G.chain.length + ((G.bucho && G.bucho.U) || []).length + ((G.bucho && G.bucho.D) || []).length;
     // 01/12 (o dono: "as pedras continuam ficando menores"): a escala e a memória da mesa valem para esta mão, nesta mesa e neste
     // tamanho de tela. Antes a escala só voltava ao normal quando a tela via a mesa vazia: quem entrava para assistir no meio da
@@ -25055,7 +25059,7 @@ try { if ('ResizeObserver' in window && $('#boardWrap')) new ResizeObserver(en =
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && screen === 'game' && G) requestAnimationFrame(() => { try { renderBoard(); } catch (e) {} }); });
 
 // ---- Começo ----
-const APP_BUILD = '3.65.11-e7df93e6';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
+const APP_BUILD = '3.65.12-6954e093';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') saveGame(); });
 window.addEventListener('pagehide', saveGame);
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
