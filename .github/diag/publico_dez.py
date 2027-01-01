@@ -1,4 +1,4 @@
-# 22/12: conferir as reguas do painel da auditoria das 21h (pedido do dono). Só SELECT, só contas, sem nome de Turma. Sai criptografado.
+# numeros do mes e virada do ano. So SELECT
 import json, subprocess, sys, time
 OUT = sys.argv[1]; L = []
 def q(sql):
@@ -16,58 +16,29 @@ M = "date((%s - 14400000) / 1000, 'unixepoch')"
 P = M % 'pago_em'
 FORA = "aparelho NOT LIKE 'teste-%' AND aparelho NOT IN (SELECT aparelho FROM dono_aparelhos)"
 def z(t,sql): add(t, q(sql)); time.sleep(4)
-# 23/12 (pedido do dono): impulsionamento do Reels, 23 a 27/12. Só SELECT, só totais por dia
-INI = 1797393600000   # 16/12/2026 0h em Manaus
-D = "date((j.primeiro - 14400000) / 1000, 'unixepoch')"
-JN = f"j.primeiro >= {INI} AND j.semente = 0 AND " + "j.aparelho NOT LIKE 'teste-%' AND j.aparelho NOT IN (SELECT da.aparelho FROM dono_aparelhos da)"
-JS = "EXISTS (SELECT 1 FROM planos pl WHERE pl.aparelho = j.aparelho AND pl.desde < j.primeiro - 600000)"   # sócio antigo que só trocou de aparelho
-import os, urllib.request as _u, urllib.error as _e
-ACC = os.environ.get('CLOUDFLARE_ACCOUNT_ID'); TK = os.environ.get('CLOUDFLARE_API_TOKEN')
-def cf(url, corpo=None):
-    try: return json.loads(_u.urlopen(_u.Request('https://api.cloudflare.com/client/v4' + url, data=json.dumps(corpo).encode() if corpo else None, headers={'Authorization': 'Bearer ' + TK, 'Content-Type': 'application/json'}), timeout=60).read())
-    except _e.HTTPError as x: return {'erro': str(x.code) + ' ' + x.read().decode()[:400]}
-    except Exception as x: return {'erro': repr(x)[:200]}
-def cf2(u):
-    try: return json.loads(_u.urlopen(_u.Request(u, headers={'User-Agent': 'diag', 'Origin': 'https://dominomanauara.com.br'}), timeout=30).read())
-    except Exception as x: return {'erro': repr(x)[:200]}
-ag = int(time.time() * 1000)
-def tel(nome, filtros, grupos, dias=7, lim=200, ini=None, fim=None):
-    q = {'queryId': 'aud', 'view': 'calculations', 'limit': lim, 'timeframe': {'from': ini or ag - int(dias * 86400000), 'to': fim or ag}, 'parameters': {'datasets': ['cloudflare-workers'], 'filters': filtros, 'calculations': [{'operator': 'count'}], 'limit': lim, 'groupBys': [{'type': g[1] if isinstance(g, tuple) else 'string', 'value': g[0] if isinstance(g, tuple) else g} for g in grupos]}}
-    r = cf('/accounts/%s/workers/observability/telemetry/query' % ACC, q)
-    try:
-        ls = []
-        for c in r['result']['calculations']:
-            for a in c.get('aggregates') or []: ls.append([a.get('count', a.get('value'))] + [str(g.get('value'))[:170] for g in a.get('groups') or []])
-        ls.sort(key=lambda x: -(x[0] or 0)); add(nome, [json.dumps(x, ensure_ascii=False) for x in ls[:lim]])
-    except Exception as e: add(nome, [repr(e)[:100], str(r)[:500]])
-    time.sleep(1)
-F = lambda k, o, v, t='number': {'key': k, 'operation': o, 'type': t, 'value': v}
-ST = '$workers.event.response.status'; TG = '$metadata.trigger'
-H = 3600000; d24 = 1798084800000; DD = 86400000; WT = '$workers.wallTimeMs'
-def quant(nome, filtros, grupos, ini, fim, lim=60, ordena=1):
-    q = {'queryId': 'aud', 'view': 'calculations', 'limit': lim, 'timeframe': {'from': ini, 'to': fim}, 'parameters': {'datasets': ['cloudflare-workers'], 'filters': filtros, 'calculations': [{'operator': 'count'}, {'operator': 'median', 'key': WT, 'keyType': 'number'}, {'operator': 'p90', 'key': WT, 'keyType': 'number'}, {'operator': 'p99', 'key': WT, 'keyType': 'number'}], 'limit': lim, 'groupBys': [{'type': 'string', 'value': g} for g in grupos]}}
-    r = cf('/accounts/%s/workers/observability/telemetry/query' % ACC, q); d = {}
-    try:
-        for c in r['result']['calculations']:
-            for a in c.get('aggregates') or []: d.setdefault(' '.join(str(g.get('value')) for g in a.get('groups') or []), {})[c.get('calculation') or c.get('operator') or c.get('alias') or '?'] = round(a.get('value') or 0)
-        add(nome, [json.dumps([k, v]) for k, v in sorted(d.items(), key=lambda x: -max([y for y in x[1].values()] or [0]))[:lim]])
-    except Exception as e: add(nome, [repr(e)[:100], str(r)[:700]])
-    time.sleep(1)
-EV = F('$workers.eventType', 'eq', 'fetch', 'string'); EN = F('$metadata.type', 'eq', 'cf-worker-event', 'string')
-C0 = 1798789656000   # depois da subida
-ENT = '$workers.entrypoint'; CL = '$workers.event.request.cf.colo'
-tel('por entrada', [EN, EV], [ENT, (ST, 'number')], ini=C0, fim=ag, lim=20)
-SN = {'key': ENT, 'operation': 'is_null', 'type': 'string'}
-quant('BORDA', [EV, EN, SN, F(TG, 'in', 'GET /plano,GET /ranking,GET /turma,GET /campeoes,GET /rede,GET /rede/jogou,POST /offline,POST /mesa/rapida,POST /mesa/nova,GET /uso,GET /ranking/campeao,POST /rede/pedir', 'string')], [TG], C0, ag, 40)
-tel('BORDA status', [EV, EN, SN], [(ST, 'number')], ini=C0, fim=ag, lim=12)
-quant('perto', [EV, EN, F(ENT, 'eq', 'Perto', 'string')], [TG], C0, ag, 45)
-tel('erros', [F('$metadata.level', 'eq', 'error', 'string')], ['$metadata.message'], ini=C0, fim=ag, lim=20)
-z('falhas', "SELECT hora, rota, n, erro FROM falhas LIMIT 20")
-for u in ('versao.txt', 'arte/m-pontedeferro-8ad8d425c3.webp', 'arte/h-pontedeferro-064020c1.webp'):
-    try: rr = _u.urlopen(_u.Request('https://dominomanauara.com.br/' + u, headers={'User-Agent': 'diag'}), timeout=30); bb = rr.read(); add('site mesa ' + u, [str(rr.status) + ' ' + str(len(bb)) + (' ' + bb.decode()[:30] if u.endswith('txt') else '')])
-    except Exception as e: add('site mesa ' + u, [repr(e)[:120]])
-for v in range(2): add('saude perto', [json.dumps(cf2('https://api.gubfort.workers.dev/saude/perto'))]); time.sleep(3)
-# rodada 1798233234.163938
-
+z('ap_dia', "SELECT substr(dia,1,7) AS mes, ROUND(AVG(n),1) AS media, COUNT(*) AS dias, MIN(dia) AS de, MAX(dia) AS ate FROM (SELECT dia, COUNT(DISTINCT aparelho) AS n FROM acessos_hora GROUP BY dia) GROUP BY mes")
+z('ap_mes', "SELECT substr(dia,1,7) AS mes, COUNT(DISTINCT aparelho) AS n FROM acessos_hora GROUP BY mes")
+z('ap_janelas', "SELECT (SELECT COUNT(DISTINCT aparelho) FROM acessos_hora WHERE dia BETWEEN '2026-12-02' AND '2026-12-31') AS d30, (SELECT ROUND(AVG(n),1) FROM (SELECT COUNT(DISTINCT aparelho) AS n FROM acessos_hora WHERE dia BETWEEN '2026-12-23' AND '2026-12-29' GROUP BY dia)) AS s2329, (SELECT ROUND(AVG(n),1) FROM (SELECT COUNT(DISTINCT aparelho) AS n FROM acessos_hora WHERE dia BETWEEN '2026-12-25' AND '2026-12-31' GROUP BY dia)) AS s2531")
+z('dias', "SELECT a.dia, COUNT(DISTINCT a.aparelho) AS ap, (SELECT partidas FROM vivo_dia v WHERE v.dia = a.dia) AS partidas FROM acessos_hora a WHERE a.dia >= '2026-12-01' GROUP BY a.dia ORDER BY a.dia")
+z('partidas', "SELECT substr(dia,1,7) AS mes, ROUND(AVG(partidas),1) AS media, SUM(partidas) AS total, COUNT(*) AS dias, MIN(dia) AS de FROM vivo_dia WHERE dia < '2027-01-01' GROUP BY mes")
+z('partidas_s', "SELECT (SELECT ROUND(AVG(partidas),1) FROM vivo_dia WHERE dia BETWEEN '2026-12-23' AND '2026-12-29') AS s2329, (SELECT ROUND(AVG(partidas),1) FROM vivo_dia WHERE dia BETWEEN '2026-12-25' AND '2026-12-31') AS s2531")
+z('nps', "SELECT COUNT(*) AS n, SUM(nota >= 9) AS prom, SUM(nota <= 6) AS det, ROUND(100.0 * (SUM(nota >= 9) - SUM(nota <= 6)) / COUNT(*), 1) AS nps FROM nps")
+z('nps_dez', "SELECT COUNT(*) AS n, ROUND(100.0 * (SUM(nota >= 9) - SUM(nota <= 6)) / COUNT(*), 1) AS nps FROM nps WHERE criado < 1798776000000")
+z('nps_novas', "SELECT nota, socio, versao, gatilho, q, " + "datetime((criado - 14400000)/1000,'unixepoch') AS quando FROM nps WHERE criado >= 1798776000000 ORDER BY criado")
+z('nps_visto', "SELECT dia, SUM(n) AS n FROM nps_visto WHERE dia >= '2026-12-28' AND gatilho != 'mais' GROUP BY dia")
+z('periodos', "SELECT periodo, COUNT(*) AS gente, MAX(pontos) AS maior, SUM(jogadas) AS jogadas FROM calcada WHERE periodo LIKE 'A20%' OR periodo LIKE 'M%' OR periodo >= 'S2026-12-14' GROUP BY periodo ORDER BY periodo")
+z('top_a', "SELECT r.nome, r.pontos, r.jogadas, EXISTS (SELECT 1 FROM planos p WHERE p.aparelho = r.aparelho AND p.ate > " + str(A) + ") AS socio FROM calcada r WHERE periodo = 'A2027' ORDER BY pontos DESC LIMIT 5")
+z('top_dez', "SELECT r.nome, r.pontos, r.ganhas, r.jogadas, EXISTS (SELECT 1 FROM planos p WHERE p.aparelho = r.aparelho AND p.ate > " + str(A) + ") AS socio FROM calcada r WHERE periodo = 'M2026-12' ORDER BY pontos DESC LIMIT 6")
+z('top_ano', "SELECT MAX(nome) AS nome, SUM(pontos) AS pontos, EXISTS (SELECT 1 FROM planos p WHERE p.aparelho = r.aparelho AND p.ate > " + str(A) + ") AS socio FROM calcada r WHERE periodo IN ('M2026-11','M2026-12') GROUP BY aparelho ORDER BY pontos DESC LIMIT 6")
+z('campeoes', "SELECT tipo, periodo, nome, pontos, datetime((em - 14400000)/1000,'unixepoch') AS em FROM campeoes WHERE em >= 1798689600000 ORDER BY em")
+z('avisos', "SELECT e.chave, COUNT(*) AS n, datetime((MIN(e.em) - 14400000)/1000,'unixepoch') AS de, datetime((MAX(e.em) - 14400000)/1000,'unixepoch') AS ate FROM avisos_ev e WHERE e.em >= 1798689600000 GROUP BY e.chave ORDER BY MIN(e.em)")
+z('avisos_total', "SELECT COUNT(*) AS n FROM avisos")
+z('saidas', "SELECT dia, k, n FROM tempo_uso WHERE k LIKE 'saiu%' ORDER BY dia, k")
+z('falhas', "SELECT hora, rota, n, substr(erro,1,120) AS erro FROM falhas WHERE hora >= '2026-12-31T20' OR hora >= '2026-12-31 20' ORDER BY hora DESC LIMIT 20")
+z('jogo_hora', "SELECT * FROM jogo_hora WHERE dia IN ('2026-12-24','2026-12-31') AND hora >= 17 OR dia IN ('2026-12-25','2027-01-01') AND hora <= 3 ORDER BY dia, hora")
+z('pico', "SELECT dia, MAX(maximo) AS pico FROM pico_hora WHERE dia >= '2026-12-22' GROUP BY dia ORDER BY dia")
+z('vendas', "SELECT date((pago_em - 14400000)/1000,'unixepoch') AS dia, produto, COUNT(*) AS n, ROUND(SUM(valor),2) AS v FROM pedidos WHERE status = 'pago' AND pago_em >= 1798603200000 AND " + FORA + " GROUP BY dia, produto ORDER BY dia")
+j = cf2('https://api.gubfort.workers.dev/campeoes'); add('pub_campeoes', {k: j.get(k) for k in ('ano2026', 'atuais', 'erro')} if isinstance(j, dict) else j)
+j = cf2('https://api.gubfort.workers.dev/ranking'); add('pub_ranking', {k: (v if not isinstance(v, (list, dict)) else str(v)[:700]) for k, v in j.items()} if isinstance(j, dict) else j)
+j = cf2('https://api.gubfort.workers.dev/ranking/campeao'); add('pub_campeao', j)
 open(OUT, 'a', encoding='utf-8').write('\n'.join(L) + '\n')
-# rodada 1798789690
