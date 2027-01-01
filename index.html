@@ -6918,7 +6918,7 @@ function escolheFut(T, BR, b, op, car, i, rects, B, saida, rumoMeio, antes, memo
   const lat = a => { const q = (memoSt[a] || []).find(m => m.st.d === 'N' || m.st.d === 'S'); return q && q.st.d; }, meio = b.arm === 'R' || b.arm === 'L', buc = !meio, casa = { R: 'N', L: 'S', D: 'E', U: 'W' }[b.arm];
   const vizR = lat('R'), vizL = lat('L'), dono = b.arm === 'D' ? (vizR === 'S' && vizL !== 'S' ? 'R' : 'L') : (vizL === 'N' && vizR !== 'N' ? 'L' : 'R'), livreF = buc && lat(dono) === (b.arm === 'D' ? 'N' : 'S');
   const rumo = o => {
-    if (o.d === b.st.d) return buc && b.st.d === b.d && !livreF && Math.abs(o.hy) > (b.arm === 'D' ? B.yb : B.yt) - FUT.raso ? FUT.fundo : 0;
+    if (o.d === b.st.d) return b.arm === 'D' && b.st.d === b.d && !livreF && Math.abs(o.hy) > B.yb - FUT.raso ? FUT.fundo : 0;   // 01/01 (dono, com print: "Aqui dava pra ter subido mais em cima"): só o de baixo vira antes do fim
     if (b.st.d !== b.d) return 0;
     if (meio) { const outra = b.arm === 'R' ? vizL : vizR; return outra ? (outra === o.d ? FUT.par : 0) : o.d !== casa ? FUT.conv : 0; }
     return o.d === (dono === 'L' ? 'E' : 'W') ? 0 : FUT.convB;
@@ -7652,6 +7652,7 @@ const TURMA = 'a turma do bairro';
 // ---- Versões ----
 // A cada publicação: acrescente a nova versão no topo. O build usa este número e o celular de todo mundo se atualiza sozinho.
 const NOVIDADES = [
+  { v: '3.65.11', data: '01/01/2027', itens: ['Mesa: o braço que sobe agora vai até o fim da mesa antes de virar, para quem joga e para quem assiste.'] },
   { v: '3.65.10', data: '01/01/2027', itens: ['Página para empresas: os números agora são os do mês de dezembro inteiro.'] },
   { v: '3.65.9', data: '01/01/2027', itens: ['Mesa: o lado que já virou agora anda até o fim da mesa antes de virar de novo, para quem joga e para quem assiste.', 'Papo de mesa: com o teclado aberto, arrastar o dedo não move mais a tela inteira. Só a conversa rola.', 'Fim do presente de Natal: o botão Eu quero abre a tela do sócio desde o começo.'] },
   { v: '3.65.8', data: '01/01/2027', itens: ['Sua opinião: a pergunta de 0 a 10 agora aparece no máximo uma vez a cada 90 dias. Quem quiser dar a nota antes encontra em Mais › Avalie o Dominó Manauara.'] },
@@ -25054,7 +25055,7 @@ try { if ('ResizeObserver' in window && $('#boardWrap')) new ResizeObserver(en =
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && screen === 'game' && G) requestAnimationFrame(() => { try { renderBoard(); } catch (e) {} }); });
 
 // ---- Começo ----
-const APP_BUILD = '3.65.10-4b5f3734';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
+const APP_BUILD = '3.65.11-e7df93e6';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') saveGame(); });
 window.addEventListener('pagehide', saveGame);
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
