@@ -5374,11 +5374,11 @@ html.carrega #scrWho :is(.entry-actions,.entry-frase,#rtCenter,.friend){visibili
 #scrWho .entry-frase{font-family:var(--font-body);font-weight:700;font-size:min(22px,5.4vw);line-height:1.3;letter-spacing:0;opacity:1}#scrWho:is(.ap1,.apm,.apn) .entry-frase{font-size:min(18px,5.4vw)}#scrWho .entry-frase b{display:block;font-weight:inherit;color:var(--nos)}
 /* 23h25 (dono: "escurecer um pouco igual quando começa o jogo?"): a pintura aparece clara enquanto carrega e escurece um pouco, no mesmo tempo do jogo (1,4 s), quando a turma senta; as mais claras escurecem mais */
 #scrWho .rt.pintura::after{content:"";position:absolute;inset:7px;border-radius:15px;background:#0e0905;opacity:var(--ent-esc,.2);transition:opacity 1.4s cubic-bezier(.45,0,.55,1) calc(var(--esp,0s) + .1s)}/* da entrada para o Início: a mesa se abre e some, o nome e o seu avatar voam para o lugar deles no Início, e os cartões sobem um a um */
-.ent-voo{position:fixed;inset:0;z-index:60;pointer-events:none;overflow:hidden}.ent-voo b,.ent-voo img{position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform}.ent-voo b{font-family:var(--font-display);font-weight:400;line-height:1;letter-spacing:-.01em;white-space:nowrap;color:var(--fg)}.ent-voo b + b{color:var(--nos)}.ent-voo img{border-radius:50%;object-fit:cover;box-shadow:0 0 0 3px var(--tile),0 0 0 6px var(--glow)}
-#scrWho.indo{pointer-events:none}#scrWho.indo :is(.entry-title,#meSeat){visibility:hidden}#scrWho.indo.indo :is(.rt,#rtCenter,.friend,.vr-dir,.vr-esq,.vr-fg){animation:entSaiMesa .17s cubic-bezier(.4,0,1,1) both}#scrWho.indo.indo #rtCenter > *{animation:none}#scrWho.indo.indo :is(.entry-actions,.entry-frase){animation:entSaiBaixo .15s cubic-bezier(.4,0,1,1) both}#scrWho.indo.indo .kicker{animation:entSaiCima .16s cubic-bezier(.4,0,1,1) both}
-html.voando #abas{visibility:hidden}/* a barra de baixo só sobe com os cartões */@keyframes entSaiMesa{to{opacity:0;scale:1.1}}@keyframes entSaiBaixo{to{opacity:0;translate:0 16px}}@keyframes entSaiCima{to{opacity:0;translate:0 -8px}}
+.ent-voo{position:fixed;inset:0;z-index:60;pointer-events:none;overflow:hidden}.ent-voo b,.ent-voo img{position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform}.ent-voo b{font-family:var(--font-display);font-weight:400;line-height:1;white-space:nowrap;color:var(--fg)}.ent-voo b + b{color:var(--nos)}.ent-voo img{border-radius:50%;object-fit:cover;box-shadow:0 0 0 3px var(--tile),0 0 0 6px var(--glow)}
+#scrWho.indo{pointer-events:none}#scrWho.indo.fade-out{animation:none}html.entrando #rolaDica{opacity:0!important;transition:none}#scrWho.euvai #meSeat{visibility:hidden}#scrWho.nomevai .entry-title{visibility:hidden}#scrWho.vai.vai :is(.rt,#rtCenter,.friend,.vr-dir,.vr-esq,.vr-fg){animation:entSaiMesa .28s cubic-bezier(.4,0,.6,1) both}#scrWho.vai.vai #rtCenter > *{animation:none}#scrWho.vai.vai :is(.entry-actions,.entry-frase,.kicker,.entry-title){animation:entSome .24s cubic-bezier(.4,0,.6,1) both}#scrWho.vai.vai:not(.some) .entry-title,#scrWho.vai.vai #meSeat{animation:none}#scrWho.vai.vai #meSeat :is(.fn,.edit){animation:entSome .2s ease-out both}
+@keyframes entSaiMesa{to{opacity:0;scale:1.06}}@keyframes entSome{to{opacity:0}}
 html.carrega #scrWho .rt.pintura::after,#scrWho .rt.pintura.clara::after{opacity:0;transition:none}
-#scrWho .rt.pintura{background:linear-gradient(rgba(14,9,5,.1),rgba(14,9,5,.1)),var(--ent-arte) var(--ent-pos,50% 50%)/cover no-repeat,var(--wood-2);box-shadow:inset 0 0 0 7px var(--wood-edge),inset 0 0 0 9px rgba(0,0,0,.3),inset 0 0 34px rgba(0,0,0,.42),0 24px 40px -18px var(--shadow)}
+#scrWho .rt.pintura{background:linear-gradient(rgba(14,9,5,.1),rgba(14,9,5,.1)),var(--ent-arte) var(--ent-pos,50% 50%)/var(--ent-tam,cover) no-repeat,var(--wood-2);box-shadow:inset 0 0 0 7px var(--wood-edge),inset 0 0 0 9px rgba(0,0,0,.3),inset 0 0 34px rgba(0,0,0,.42),0 24px 40px -18px var(--shadow)}
 /* 03/12 (dono: "retire essa guirlanda em definitivo"): a abertura não tem mais a coroa de Natal em volta do ícone */
 #abertura img{width:96px;height:96px;border-radius:22px;box-shadow:0 8px 24px rgba(0,0,0,.35)}
 #abertura b{font-family:var(--font-display);font-weight:400;font-size:34px;line-height:1.05;letter-spacing:.01em}
@@ -5669,7 +5669,7 @@ html.mesa-off:not(.treino) #scrGame .table .seat:not(.nos)::before{content:'Turm
     var h=document.documentElement,w=document.getElementById('scrWho'),a=document.getElementById('abertura'),r=w.querySelector('.rt'),m={};
     try{m=JSON.parse(localStorage.getItem('dmz-ent-mesa')||'{}')||{}}catch(e){}
     if(!m.arte&&!m.c1)m={arte:'arte/m-teatro-a3e1e680ae.webp',esc:.36}; /* primeira vez neste aparelho: o Teatro Amazonas */
-    if(m.arte&&/^arte\/m-[a-z0-9-]+\.webp$/.test(m.arte)){r.classList.add('pintura');r.style.setProperty('--ent-arte','url('+m.arte+')');if(m.pos)r.style.setProperty('--ent-pos',m.pos);if(m.esc)r.style.setProperty('--ent-esc',m.esc)}
+    if(m.arte&&/^arte\/m-[a-z0-9-]+\.webp$/.test(m.arte)){r.classList.add('pintura');r.style.setProperty('--ent-arte','url('+m.arte+')');if(m.pos)r.style.setProperty('--ent-pos',m.pos);if(m.esc)r.style.setProperty('--ent-esc',m.esc);if(m.tam)r.style.setProperty('--ent-tam',m.tam)}
     else if(m.c1&&m.c2){r.style.setProperty('--wood-1',m.c1);r.style.setProperty('--wood-2',m.c2)}
     if(!a)return;String(m.cls||'').split(' ').forEach(function(c){if(/^ap[123mn]$/.test(c))w.classList.add(c)});
     if(/^(12-(29|3[01])|01-01)$/.test(new Date(Date.now()-144e5).toISOString().slice(5,10)))h.classList.add('virada'); /* o lugar dos enfeites do Ano-Novo já conta, para nada descer depois */
@@ -6880,9 +6880,10 @@ function botChoose(st, p, rnd, W) {
 // B = { xb, yt, yb }: até onde as pedras podem ir, em unidades, a partir do centro. fora: alguma pedra não coube.
 let mesaBordas = null, escalaMao = 1, mesaTam = null;
 let mesaMemo = null, mesaMemoUso = null;   // 01/12: onde cada pedra da mão foi posta (por mão, mesa, tamanho e escala)
-const MESA_UNID = 13;   // unidades na largura da mesa em pé (24/11, o dono: "aumente um pouquinho" e "ainda estão muito pequenas": era 14, depois 12,5, depois 11,5;
+const MESA_UNID = 12;   // unidades na largura da mesa em pé (24/11, o dono: "aumente um pouquinho" e "ainda estão muito pequenas": era 14, depois 12,5, depois 11,5;
                         // 01/12: 12, para a fileira que vira rente à borda caber com lugar para a carroça atravessada;
-                        // 31/12: 13, para a ponta ir até o lado e a carroça ainda caber ali, sem a mesa se mexer)
+                        // 31/12: 13, para a ponta ir até o lado e a carroça ainda caber ali, sem a mesa se mexer;
+                        // 02/01/2027 (dono: as pedras estão menores?): 12 de novo. A ponta vai até a borda mesmo assim: se a carroça vier, a mesa desliza meia casa)
 // 02/12 (dono, com print: "dava pro jogo ter seguido um pouco mais pra esquerda sem diminuir as pedras"): os outros jeitos de
 // arrumar a mão, tentados antes de afastar a mesa. fr: folga contra os corredores guardados (0: encosta, sem entrar);
 // pend 'proxima': só guarda lugar para a carroça que já é a próxima pedra da ponta (não para a que ainda não saiu)
@@ -7006,7 +7007,7 @@ function escolheFut(T, BR, b, op, car, i, rects, B, saida, rumoMeio, antes, memo
     return !op.some(o => { if (o === reto || o.d !== (lado > 0 ? 'E' : 'W')) return false; const r = o.r.map(v => Math.round(v * 2)); if (!fut.livre(fut.G0, r, 0, eu.id, 0)) return false;
       fut.marca(fut.G0, r, 98); const n = fut.corre(fut.G0, { hx: Math.round(o.hx * 2), hy: Math.round(o.hy * 2), d: o.d }, 98); fut.marca(fut.G0, r, 0); return n >= 8; });
   };
-  if ((segue || falta <= FUT.lados + 1e-6 || ateOFim() || porBaixo()) && !rumo(reto)) { FUT.mem.set(sig, reto.r.join()); return reto; }   // 31/12: há mesa pela frente: segue reto, sem conta nenhuma
+  if ((segue || falta <= (B.xb < 6.3 ? .5 : FUT.lados) + 1e-6 || ateOFim() || porBaixo()) && !rumo(reto)) { FUT.mem.set(sig, reto.r.join()); return reto; }   // 31/12: há mesa pela frente: segue reto, sem conta nenhuma
   let kb = 0;
   for (let m = 1; m >= 0; m--) {
     const cs = [];
@@ -7723,6 +7724,7 @@ const TURMA = 'a turma do bairro';
 // ---- Versões ----
 // A cada publicação: acrescente a nova versão no topo. O build usa este número e o celular de todo mundo se atualiza sozinho.
 const NOVIDADES = [
+  { v: '3.65.20', data: '02/01/2027', itens: ['Mesa: as pedras voltaram a ficar maiores, e a ponta continua indo até a borda.', 'Entrada: os balões só trazem as frases curtas do Reagir, mais Galo e Passei. Os pontos seguem no balão dourado.', 'Entrada: as pedras do centro encaixam, e as mesas de plástico, Boteco, Bar, Amazonas e Igreja de São Sebastião foram enquadradas de novo.', 'Da entrada para o Início, a troca de tela ficou mais suave.'] },
   { v: '3.65.19', data: '01/01/2027', itens: ['Entrada: a turma e a mesa ficam mais perto do nome, e o botão e a frase subiram.', 'Entrada: a mesa muda toda vez que você volta para essa tela, e a Jiu-jitsu entrou no sorteio.', 'Entrada: todas as pinturas foram enquadradas de novo.', 'Ao entrar, o nome e o seu avatar vão até o lugar deles no Início, e os cartões sobem um a um.'] },
   { v: '3.65.18', data: '01/01/2027', itens: ['Abertura: uma mesa diferente a cada vez que o jogo abre, com a pintura inteira no meio da turma.', 'Abertura: o nome e a mesa já aparecem enquanto o jogo carrega, e as frases e os pontos da turma são sorteados.', 'Abertura: saiu a fileira de pedras de baixo, e a frase ganhou letra e cores novas.'] },
   { v: '3.65.17', data: '01/01/2027', itens: ['Mesa: a pedra fica do mesmo tamanho em todas as partidas.', 'Mesa: quando uma ponta encosta na borda, as pedras dão um respiro para o lado que tem espaço.'] },
@@ -9027,29 +9029,36 @@ let showTimer = null, showRaf = 0;
 let entVoo = null;
 const entTexto = e => { const ns = [], w = document.createTreeWalker(e, NodeFilter.SHOW_TEXT); while (w.nextNode()) if (w.currentNode.data.trim()) ns.push(w.currentNode); return ns; };
 function entCaixa(ns) { let q = null; for (const n of ns) { const r = document.createRange(); r.selectNodeContents(n); const b = r.getBoundingClientRect(); if (b.width) q = q ? { left: Math.min(q.left, b.left), top: Math.min(q.top, b.top) } : { left: b.left, top: b.top }; } return q; }
-const entLinhas = h => { const m = [...h.children].filter(x => /Manauara/.test(x.textContent)).pop(), ns = entTexto(h); return [entCaixa(ns.filter(n => !m.contains(n))), entCaixa(ns.filter(n => m.contains(n)))]; };
+const entLinhas = h => { const m = [...h.children].filter(x => /Manauara/.test(x.textContent)).pop(); if (!m || h.querySelector('.d-gorro,.d-cartola,img')) return null; const ns = entTexto(h), q = [entCaixa(ns.filter(n => !m.contains(n))), entCaixa(ns.filter(n => m.contains(n)))]; return q[0] && q[1] ? q : null; };
 function entPrepara() {   // no toque em "Entrar como…" (quem está chegando agora vai para o cadastro, como antes)
   entVoo = null; const s = $('#scrWho'); if (!profile || screen !== 'who' || !s.animate || document.documentElement.classList.contains('leve') || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  const t = s.querySelector('.entry-title'), eu = $('#meSeat .fp'), de = entLinhas(t); if (!de[0] || !de[1]) return;
-  entVoo = { de, f: parseFloat(getComputedStyle(t).fontSize), eu: eu && eu.src ? eu.getBoundingClientRect() : null, src: eu && eu.src }; setTimeout(() => { if (entVoo && !entVoo.cam) entVoo = null; }, 600);
+  const t = s.querySelector('.entry-title'), eu = $('#meSeat .fp'), r = s.getBoundingClientRect(), c = getComputedStyle(s);
+  entVoo = { de: entLinhas(t), f: parseFloat(getComputedStyle(t).fontSize), eu: eu && eu.src ? eu.getBoundingClientRect() : null, src: eu && eu.src, caixa: `left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px;padding:${c.padding}` }; setTimeout(() => { if (entVoo && !entVoo.saiu) entVoo = null; }, 600);
 }
-function entSai(cur) {   // a entrada sai; o nome e o avatar ficam, numa camada por cima
-  const v = entVoo, H = document.documentElement.classList; cur.classList.add('indo'); if (v.cam) return; H.add('voando'); setTimeout(() => H.remove('voando'), 700);
-  const c = v.cam = document.createElement('div'); c.className = 'ent-voo'; c.setAttribute('aria-hidden', 'true'); c.innerHTML = '<b>Dominó</b><b>Manauara</b>'; document.body.append(c);
-  v.base = [0, 1].map(i => { const e = c.children[i]; e.style.fontSize = v.f + 'px'; const r = entCaixa(entTexto(e)); e.style.transform = `translate(${v.de[i].left - r.left}px,${v.de[i].top - r.top}px)`; return r; });
-  if (v.eu) { const g = document.createElement('img'); g.src = v.src; g.alt = ''; g.style.cssText = `width:${v.eu.width}px;height:${v.eu.height}px;transform:translate(${v.eu.left}px,${v.eu.top}px)`; c.append(g); }
-  setTimeout(() => c.remove(), 1500);   // nunca fica presa
+function entSai(cur) {   // no toque: a entrada, parada no mesmo lugar, já começa a se dissolver por cima enquanto o Início é montado embaixo (o nome e o avatar esperam)
+  const v = entVoo; v.t0 = performance.now(); v.saiu = true; v.cur = cur; cur.style.cssText += ';position:fixed;z-index:40;margin:0;max-width:none;overflow:hidden;' + v.caixa; cur.classList.add('indo', 'fade-out', 'vai'); if (!v.de || !entLinhas($('#brandHome'))) cur.classList.add('some'); document.documentElement.classList.add('entrando'); setTimeout(() => document.documentElement.classList.remove('entrando'), 900);
 }
+function entLimpa() { const s = $('#scrWho'); s.classList.remove('indo', 'vai', 'some', 'nomevai', 'euvai', 'fade-out'); for (const p of ['position', 'z-index', 'margin', 'max-width', 'overflow', 'left', 'top', 'width', 'height', 'padding']) s.style.removeProperty(p); }
 function entVoa(v, casa) {
-  document.documentElement.classList.remove('voando'); const b = $('#brandHome'), para = entLinhas(b), k = parseFloat(getComputedStyle(b).fontSize) / v.f, face = $('#meChipFace'), chip = $('#meChip'), D = 560, voa = { duration: D, easing: 'cubic-bezier(.32,.02,.1,1)', fill: 'both' };
-  const surge = (e, o, atraso, dur) => e && e.animate([o, { opacity: 1, transform: 'none' }], { duration: dur || 480, delay: atraso, easing: 'cubic-bezier(.16,1,.3,1)', fill: 'backwards' }), troca = e => e && e.animate([{ opacity: 0 }, { opacity: 0 }], { duration: D });   // o de verdade aparece na hora em que o que voou chega
-  if (!para[0] || !para[1] || casa.scrollTop > 4) { v.cam.remove(); surge(casa, { opacity: 0 }, 0, 340); return; }
-  [0, 1].forEach(i => { const r = v.base[i]; v.cam.children[i].animate([{ transform: v.cam.children[i].style.transform }, { transform: `translate(${para[i].left - k * r.left}px,${para[i].top - k * r.top}px) scale(${k})` }], voa); v.cam.children[i].animate([{ letterSpacing: '-.01em' }, { letterSpacing: getComputedStyle(b).letterSpacing === 'normal' ? '0px' : getComputedStyle(b).letterSpacing }], voa); });
-  const g = v.cam.querySelector('img'), al = face && face.getBoundingClientRect(); if (g && al && al.width) { g.animate([{ transform: g.style.transform }, { transform: `translate(${al.left}px,${al.top}px) scale(${al.width / v.eu.width})` }], voa); troca(chip); } else if (g) g.remove();
-  troca(b); setTimeout(() => v.cam.remove(), D + 30);
-  surge($('#brandPedra'), { opacity: 0, transform: 'translateY(-14px) rotate(-16deg) scale(.8)' }, 260);
-  [...casa.children].filter(x => x.offsetHeight && !x.classList.contains('home-top') && x.getBoundingClientRect().top < innerHeight).forEach((x, i) => surge(x, { opacity: 0, transform: i ? 'translateY(34px)' : 'translateY(-10px)' }, i * 50));
-  const nav = $('#abas'); if (nav && !nav.hidden) { nav.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 260, delay: 60, fill: 'backwards' }); surge(nav.querySelector('.abas-in'), { opacity: 0, transform: 'translateY(22px)' }, 80, 420); }
+  try { acoesNaTela('home'); } catch (e) {}   // o sino e o claro/escuro já no lugar: nada desce depois
+  const s = v.cur, D = 620, espera = Math.max(30, 200 - (performance.now() - v.t0)),   // os cartões só sobem com a mesa quase sumida
+     suave = 'cubic-bezier(.4,0,.15,1)', fim = (f, ms) => setTimeout(f, ms);
+  const surge = (e, o, atraso, dur) => e && e.animate([o, { opacity: 1, transform: 'none' }], { duration: dur || 560, delay: atraso, easing: 'cubic-bezier(.2,.7,.2,1)', fill: 'backwards' }), troca = e => e && e.animate([{ opacity: 0 }, { opacity: 0 }], { duration: D });
+  const b = $('#brandHome'), para = v.de && casa.scrollTop < 4 ? entLinhas(b) : null, face = $('#meChipFace'), al = casa.scrollTop < 4 && face && face.getBoundingClientRect(), cam = document.createElement('div');
+  cam.className = 'ent-voo'; cam.setAttribute('aria-hidden', 'true'); document.body.append(cam); fim(() => cam.remove(), D + 30);
+  if (para) {   // o nome vai para o lugar dele no Início
+    const k = parseFloat(getComputedStyle(b).fontSize) / v.f; cam.innerHTML = '<b>Dominó</b><b>Manauara</b>';
+    [0, 1].forEach(i => { const e = cam.children[i]; e.style.fontSize = v.f + 'px'; const r = entCaixa(entTexto(e)); e.animate([{ transform: `translate(${v.de[i].left - r.left}px,${v.de[i].top - r.top}px)` }, { transform: `translate(${para[i].left - k * r.left}px,${para[i].top - k * r.top}px) scale(${k})` }], { duration: D, easing: suave, fill: 'both' }); });
+    troca(b); s.classList.add('nomevai');
+  } else { s.classList.add('some'); surge(b, { opacity: 0, transform: 'translateY(10px)' }, espera); }
+  if (v.eu && al && al.width) {   // e o avatar também
+    const g = document.createElement('img'); g.src = v.src; g.alt = ''; g.style.cssText = `width:${v.eu.width}px;height:${v.eu.height}px`; cam.append(g); s.classList.add('euvai');
+    g.animate([{ transform: `translate(${v.eu.left}px,${v.eu.top}px)` }, { transform: `translate(${al.left}px,${al.top}px) scale(${al.width / v.eu.width})` }], { duration: D, easing: suave, fill: 'both' }); troca($('#meChip'));
+  }
+  fim(() => { entLimpa(); if (screen !== 'who') s.hidden = true; }, 220);
+  surge($('#brandPedra'), { opacity: 0, transform: 'translateY(-10px) rotate(-10deg)' }, 220);
+  [...casa.children].filter(x => x.offsetHeight && !x.classList.contains('home-top') && x.getBoundingClientRect().top < innerHeight).forEach((x, i) => surge(x, { opacity: 0, transform: i ? 'translateY(24px)' : 'none' }, espera + i * 45));
+  const nav = $('#abas'); if (nav && !nav.hidden) nav.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 360, delay: espera, fill: 'backwards' });
 }
 function show(name) {
   screen = name;
@@ -9061,7 +9070,7 @@ function show(name) {
   const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   clearTimeout(showTimer);
   const finish = () => {
-    SCREENS.forEach(s => { const el = $('#scr' + s); el.hidden = el !== next; el.classList.remove('fade-out', 'indo'); });
+    SCREENS.forEach(s => { const el = $('#scr' + s); if (entVoo && entVoo.saiu && el === entVoo.cur && el !== next) return; el.hidden = el !== next; if (s === 'Who') entLimpa(); else el.classList.remove('fade-out'); });
     next.classList.remove('fade-in', 'pre-in'); cancelAnimationFrame(showRaf);
     if (!reduce) next.classList.add('pre-in');
     if (name === 'home') renderHome();
@@ -9081,20 +9090,23 @@ function show(name) {
     if (name === 'estilo') renderEstilo();
     if (name === 'historias') hsDesenhar();   // 25/12
     if (name === 'game' && G) render();
-    if (entVoo && entVoo.cam && name === 'home') { const v = entVoo; entVoo = null; next.classList.remove('pre-in'); try { entVoa(v, next); } catch (e) { v.cam.remove(); } }
+    if (entVoo && entVoo.saiu && name === 'home') {   // o Início já está montado: no próximo quadro, tudo começa junto
+      const v = entVoo; entVoo = null; next.classList.remove('pre-in');
+      try { entVoa(v, next); } catch (e) { entLimpa(); v.cur.hidden = screen !== 'who'; document.querySelectorAll('.ent-voo').forEach(x => x.remove()); next.animate([{ opacity: 0 }, { opacity: 1 }], 340); }
+    }
     else if (!reduce) showRaf = requestAnimationFrame(() => { showRaf = requestAnimationFrame(() => { next.classList.remove('pre-in'); void next.offsetWidth; next.classList.add('fade-in'); }); });
   };
   if (!cur || reduce) { finish(); return; }
-  const voo = entVoo && name === 'home' && cur.id === 'scrWho'; if (voo) entSai(cur); else { if (entVoo && entVoo.cam) entVoo.cam.remove(); entVoo = null; cur.classList.add('fade-out'); }
-  showTimer = setTimeout(finish, voo ? 150 : 100);
+  const voo = entVoo && name === 'home' && cur.id === 'scrWho'; if (voo) { entSai(cur); let foi = false; const ja = () => { if (foi) return; foi = true; if (screen === name) finish(); }; requestAnimationFrame(() => setTimeout(ja, 0)); showTimer = setTimeout(ja, 90); return; } entVoo = null; cur.classList.add('fade-out');
+  showTimer = setTimeout(finish, 100);
 }
 
 // ---- Tela de entrada: você e a turma do bairro em volta da mesa ----
 (function buildEntry() {
   // carroça de sena no meio, com as primeiras pedras encostadas
   $('#rtCenter').innerHTML =
-    tileSVG({ x: -2, y: 0, o: 'h', v1: 1, v2: 6 }) + tileSVG({ x: 0, y: 0, o: 'v', v1: 6, v2: 6 }) +
-    tileSVG({ x: 2, y: 0, o: 'h', v1: 6, v2: 3 }) + tileSVG({ x: 0, y: -1.5 - .5, o: 'v', v1: 5, v2: 6 }, '', true);
+    tileSVG({ x: -1.5, y: 0, o: 'h', v1: 1, v2: 6 }) + tileSVG({ x: 0, y: 0, o: 'v', v1: 6, v2: 6 }) +
+    tileSVG({ x: 1.5, y: 0, o: 'h', v1: 6, v2: 3 }) + tileSVG({ x: 0, y: -1.5 - .5, o: 'v', v1: 5, v2: 6 }, '', true);
 })();
 // 03/11 (dono): a entrada mistura a galera nova com os da calçada de sempre (sorteados a cada vez que abre)
 const ENTRY_SEATS = [{ ang: -90, bot: 'Ryan' }, { ang: 0, bot: 'Raimundo' }, { ang: 90, you: true }, { ang: 180, bot: 'Yasmin' }];
@@ -10863,15 +10875,18 @@ renderEntry = function () {
   Promise.race([document.fonts.ready, new Promise(r => setTimeout(r, 700))]).then(vai, vai);
 };
 // Falas da turma na entrada: metade com termos de Manaus (só do Amazonas), intercaladas e curtas para o balão caber na tela
-const FALAS = ['Ei, maninho!', 'Ê, caroço!', '10 pontos!', 'Chibata, bati!', 'Senta aí, %!', 'Chibata!', 'Quem sai?', 'Tá de bubuia?',
-  'Passei!', 'Leseira, passei!', 'Mais 5!', 'Vô mermo!', 'Joga, %!', 'Telezé!', '20 na mesa!',
-  'Galo!', 'Passo!', 'Bati!', 'Leseira baré!', 'Fechou!', 'Carroça!', 'Tô brocado!', '15 na mesa!', 'Quem tá na vez?'];
+// 02/01/2027 (dono): só as frases curtas do Reagir (00h35: as longas deixam o balão grande), mais Galo e Passei. Os pontos ficam no balão dourado
+const FALAS = () => REACOES.filter(t => t.length <= 17 && !/^\p{Extended_Pictographic}/u.test(t) && falaDaEpoca(t)).concat('Galo!', 'Passei!');
 // 01/01/2027 (dono): tudo sorteado: a frase (sem repetir as 12 últimas, nem da abertura anterior), os pontos e o que aparece primeiro
 let falaVez = Math.floor(Math.random() * 2), falaPt = 0;
 const FALA_KEY = 'dmz-ent-falas', sorteiaUm = l => l[Math.floor(Math.random() * l.length)];
 function sorteiaFala() {
   let u = []; try { u = JSON.parse(store.get(FALA_KEY) || '[]'); } catch (e) {} if (!Array.isArray(u)) u = [];
-  const f = sorteiaUm(FALAS.filter(x => !u.includes(x))) || sorteiaUm(FALAS); store.set(FALA_KEY, JSON.stringify([f].concat(u).slice(0, 12))); return f;
+  const l = FALAS(), f = sorteiaUm(l.filter(x => !u.includes(x))) || sorteiaUm(l); store.set(FALA_KEY, JSON.stringify([f].concat(u).slice(0, 12))); return f;
+}
+// uma linha só; se passar da tela num celular estreito, a letra diminui o que precisar
+function falaCabe(b, t) {
+  const f = mostrarFala(b, t), [e, d] = limitesVisiveis(f), cabe = d - e - 12; let k = 15; while (f.offsetWidth > cabe && k > 11) f.style.fontSize = (k -= .5) + 'px'; encaixarBalao(f, b); return f;
 }
 const sorteiaPontos = () => falaPt = sorteiaUm([5, 10, 15, 20].filter(x => x !== falaPt));
 setInterval(() => {
@@ -10882,7 +10897,7 @@ setInterval(() => {
   if (!livres.length || todos.length - todos.filter(b => !b.querySelector('.fala')).length > 1) return;
   const b = livres[Math.floor(Math.random() * livres.length)]; let f;
   if (pt) { f = mostrarFala(b, '+' + sorteiaPontos()); f.classList.add('fala-pt'); encaixarBalao(f, b); }
-  else { f = mostrarFala(b, sorteiaFala().replace('%', me || 'parceiro')); }
+  else { f = falaCabe(b, sorteiaFala()); }
   setTimeout(() => f.remove(), 2600);
 }, 1900);
 // O balão fica centrado em quem fala, mas nunca sai da tela (nos lados, ele chega para dentro e a ponta continua apontando).
@@ -25202,7 +25217,7 @@ try { if ('ResizeObserver' in window && $('#boardWrap')) new ResizeObserver(en =
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && screen === 'game' && G) requestAnimationFrame(() => { try { renderBoard(); } catch (e) {} }); });
 
 // ---- Começo ----
-const APP_BUILD = '3.65.19-309154f5';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
+const APP_BUILD = '3.65.20-1dce9597';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') saveGame(); });
 window.addEventListener('pagehide', saveGame);
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
@@ -29822,20 +29837,21 @@ function entSorteia() {
   let ult = []; try { ult = JSON.parse(store.get(ENT_ULT) || '["teatro"]'); } catch (e) {}
   const l = MESAS.filter(m => !ENT_FORA.includes(m.id)), novas = l.filter(m => !ult.includes(m.id)), m = (novas.length ? novas : l)[Math.floor(Math.random() * (novas.length || l.length))];
   const nome = (/--img-([a-z0-9]+)-sw/.exec(m.bg || '') || [])[1], arq = nome && (/arte\/m-[a-z0-9-]+\.webp/.exec(document.documentElement.style.getPropertyValue('--img-' + nome + '-sw')) || [])[0];
-  const o = arq ? { id: m.id, arte: arq, pos: ENT_POS[m.id] || '', esc: ENT_ESC(m.id) } : { id: m.id, c1: m.c1 || '#26262a', c2: m.c2 || '#08080a' };
+  const o = arq ? { id: m.id, arte: arq, pos: ENT_POS[m.id] || '', esc: ENT_ESC(m.id), tam: ENT_TAM[m.id] || '' } : { id: m.id, c1: m.c1 || '#26262a', c2: m.c2 || '#08080a' };
   o.cls = [...$('#scrWho').classList].filter(c => /^ap[123mn]$/.test(c)).join(' ');
   store.set(ENT_KEY, JSON.stringify(o)); store.set(ENT_ULT, JSON.stringify([m.id].concat(ult).slice(0, 40))); if (arq) { const i = new Image(); i.src = arq; }
 }
 // onde o recorte quadrado fica melhor fora do meio (o assunto da pintura inteiro dentro do quadro)
 // quanto a pintura escurece quando a turma senta: as claras mais, as que já são escuras quase nada
-const ENT_ESC = id => / (encontro|relogio|manaos|rionegro|justica|papagaio|palacete|pontanegra|metropole|barco|palacio|igreja|mercado|centro|chamine|solimoes|teatro|calcadao) /.test(` ${id} `) ? .36 : / (cachoeira|pordosol|mesadebar|skylinenoite|cuias|preguica|sauim|tacaca) /.test(` ${id} `) ? .1 : .2;
-const ENT_POS = { floresta: '50% 38%', solimoes: '50% 36%', ruagastro: '50% 56%', manaos: '50% 55%', boteco: '50% 6%', plastico: '50% 5%', mesadebar: '50% 8%', muiracatiara: '50% 30%', pontedeferro: '50% 36%', papagaio: '50% 24%', jiujitsu: '50% 22%', calcadabairro: '50% 30%', preguica: '50% 22%', encontro: '50% 10%', feltro: '50% 80%', pontanegra: '50% 18%', acai: '50% 40%', ponte: '50% 30%', rionegro: '50% 10%', tucuma: '50% 40%', guarana: '50% 20%', flutuantes: '50% 28%', justica: '50% 32%', pupunha: '50% 14%', cachoeira: '50% 40%', catedral: '50% 8%', tacaca: '50% 14%', sauim: '50% 22%', cuias: '50% 4%', alfandega: '50% 26%', palco: '50% 14%', sumauma: '50% 40%', palafitas: '50% 56%', anavilhanas: '50% 26%', arena: '50% 90%', mercado: '50% 36%', vitoria: '50% 24%', calcadao: '50% 36%', centro: '50% 86%', relogio: '50% 42%', chamine: '50% 42%', arara: '50% 52%', boto: '50% 60%', beiradao: '50% 36%', skylinenoite: '50% 50%', palacete: '50% 30%', onca: '50% 46%', pirarucu: '50% 94%', tucunare: '50% 90%', tambaqui: '50% 84%', pordosol: '50% 74%', tucano: '50% 26%', peixeboi: '50% 42%', igreja: '50% 32%' };
+const ENT_ESC = id => / (encontro|relogio|manaos|rionegro|justica|papagaio|palacete|pontanegra|metropole|barco|palacio|igreja|mercado|centro|chamine|solimoes|teatro|calcadao) /.test(` ${id} `) ? .36 : / (plastico|cachoeira|pordosol|mesadebar|skylinenoite|cuias|preguica|sauim|tacaca) /.test(` ${id} `) ? .1 : .2;
+const ENT_TAM = { plastico: '134% auto', mesadebar: '118% auto', boteco: '112% auto', amazonas: '114% auto' };
+const ENT_POS = { amazonas: '50% 50%', floresta: '50% 38%', solimoes: '50% 36%', ruagastro: '50% 56%', manaos: '50% 55%', boteco: '50% 10%', plastico: '50% 7%', mesadebar: '50% 14%', muiracatiara: '50% 30%', pontedeferro: '50% 36%', papagaio: '50% 24%', jiujitsu: '50% 22%', calcadabairro: '50% 30%', preguica: '50% 22%', encontro: '50% 10%', feltro: '50% 80%', pontanegra: '50% 18%', acai: '50% 40%', ponte: '50% 30%', rionegro: '50% 10%', tucuma: '50% 40%', guarana: '50% 20%', flutuantes: '50% 28%', justica: '50% 32%', pupunha: '50% 14%', cachoeira: '50% 40%', catedral: '50% 8%', tacaca: '50% 14%', sauim: '50% 22%', cuias: '50% 4%', alfandega: '50% 26%', palco: '50% 14%', sumauma: '50% 40%', palafitas: '50% 56%', anavilhanas: '50% 26%', arena: '50% 90%', mercado: '50% 36%', vitoria: '50% 24%', calcadao: '50% 36%', centro: '50% 86%', relogio: '50% 42%', chamine: '50% 42%', arara: '50% 52%', boto: '50% 60%', beiradao: '50% 36%', skylinenoite: '50% 50%', palacete: '50% 30%', onca: '50% 46%', pirarucu: '50% 94%', tucunare: '50% 90%', tambaqui: '50% 84%', pordosol: '50% 74%', tucano: '50% 26%', peixeboi: '50% 42%', igreja: '50% 22%' };
 // 23h53 (dono: "quero que ela mude também todas as vezes que eu voltar pra essa tela mesmo com o jogo aberto"): põe a mesa já sorteada e baixada, e sorteia a seguinte
 let entVista = '', entSaiu = 0;
 function entTroca() {
   let o = null; try { o = JSON.parse(store.get(ENT_KEY) || 'null'); } catch (e) {} const r = $('#roundTable .rt'); if (!r || !o || !o.id || o.id === entVista) return;
-  entVista = o.id; r.classList.toggle('pintura', !!o.arte); r.classList.toggle('clara', !!o.arte); for (const v of ['--ent-arte', '--ent-pos', '--ent-esc', '--wood-1', '--wood-2']) r.style.removeProperty(v);
-  if (o.arte) { r.style.setProperty('--ent-arte', `url(${o.arte})`); if (o.pos) r.style.setProperty('--ent-pos', o.pos); if (o.esc) r.style.setProperty('--ent-esc', o.esc); setTimeout(() => r.classList.remove('clara'), 1100); }
+  entVista = o.id; r.classList.toggle('pintura', !!o.arte); r.classList.toggle('clara', !!o.arte); for (const v of ['--ent-arte', '--ent-pos', '--ent-esc', '--ent-tam', '--wood-1', '--wood-2']) r.style.removeProperty(v);
+  if (o.arte) { r.style.setProperty('--ent-arte', `url(${o.arte})`); if (o.pos) r.style.setProperty('--ent-pos', o.pos); if (o.esc) r.style.setProperty('--ent-esc', o.esc); if (o.tam) r.style.setProperty('--ent-tam', o.tam); setTimeout(() => r.classList.remove('clara'), 1100); }
   else { r.style.setProperty('--wood-1', o.c1); r.style.setProperty('--wood-2', o.c2); }
   setTimeout(() => { try { entSorteia(); } catch (e) {} }, 300);
 }
