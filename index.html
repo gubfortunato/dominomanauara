@@ -1348,19 +1348,22 @@ body:not(.laterais) #scrGame .board-wrap{margin-inline:-4px}   /* 01/01 (dono: "
 @keyframes folhaSobe{from{transform:translateY(100%)}}@keyframes fundoEntra{from{background-color:transparent}}
 .back.sobe{animation:fundoEntra .3s ease-out}.back .sheet.trocou{animation:none}.back.sobe:not(.saindo) .sheet:not(.nx-pop):not(.troca):not(.trocou){animation:folhaSobe .42s cubic-bezier(.32,.72,0,1)}
 @keyframes folhaDesce{to{transform:translateY(40px);opacity:0}}
-@keyframes folhaTroca{from{opacity:.3}}@keyframes folhaSai{from{transform:translateY(var(--fy,0px))}to{transform:translateY(100%)}}@keyframes fundoSai{to{background-color:transparent}}
+@keyframes folhaTroca{from{opacity:.3}}@keyframes folhaSai{from{transform:translateY(var(--fy,0px))}to{transform:translateY(calc(100% + 30px))}}@keyframes fundoSai{to{background-color:transparent}}
 @keyframes toastEntra{from{opacity:0;transform:translate(-50%,-14px)}to{opacity:1;transform:translateX(-50%)}}
 /* 02/01/2027 (dono: o efeito em todo o app): as faixas e o que abre no lugar (Ajuda) entram macio */
 @keyframes faixaEntra{from{opacity:0;translate:0 12px}}@keyframes abreNoLugar{from{opacity:0;translate:0 -8px}}
 .versao-nova,.ga-barra{animation:faixaEntra .34s cubic-bezier(.2,.7,.2,1)}details[open]>:not(summary){animation:abreNoLugar .28s cubic-bezier(.2,.7,.2,1)}
 html.leve :is(.versao-nova,.ga-barra,details[open]>:not(summary)){animation:none}@media (prefers-reduced-motion:reduce){.versao-nova,.ga-barra,details[open]>:not(summary){animation:none}}
 .sumindo{animation:sumir .22s ease-in both!important}
-.back.saindo,.back.solta{animation:fundoSai .24s ease-in both}
-.back.saindo .sheet{animation:folhaSai .24s cubic-bezier(.4,0,.9,.6) both}
+.back.saindo,.back.solta{animation:fundoSai .21s ease-out both}
+.back.saindo .sheet{animation:folhaSai .26s cubic-bezier(.4,0,.9,.6) both}
 .back.saindo.nx-meio{animation:sumir .21s ease-in both}.back.saindo.nx-meio .sheet{animation:folhaDesce .21s ease-in both}
 .sheet.troca{animation:none}.sheet.troca>:not(.folha-alca,.folha-x,.cruza){animation:folhaTroca .22s ease-out}
 /* o conteúdo velho, que apaga por cima do novo */
-.cruza{position:absolute;inset:0;z-index:1;overflow:hidden;pointer-events:none}.cruza *{animation:none!important;transition:none!important}.cruza.so-texto li{background:none!important;border-color:transparent!important;box-shadow:none!important}
+.cruza{position:absolute;inset:0;z-index:1;overflow:hidden;pointer-events:none}.cruza *{animation:none!important;transition:none!important}
+/* a marca da aba, que desliza até a aba nova; e a tela que corre para o lado */
+.aba-marca{position:absolute;z-index:0;left:0;top:0;pointer-events:none}.anda{position:relative}.anda>button{position:relative;z-index:1;transition:color .2s ease!important}.anda>button[aria-selected="true"]{background:none!important;box-shadow:none!important;border-color:transparent!important}
+.rk-abas button,.pf-abas button,.es-abas button,.es-tabs button{transition:color .2s ease}.folha-velha *{animation:none!important;transition:none!important}.corre{overflow-x:hidden!important}.screen.corre{position:relative}.corre-velho{position:absolute!important;margin:0!important;box-sizing:border-box;pointer-events:none}.corre-velho,.corre-velho *{animation:none!important;transition:none!important}.corre-velho .rvl{opacity:1;translate:none;scale:none}
 .toast.entrando{animation:toastEntra .3s cubic-bezier(.2,.7,.2,1)}
 html.recarregando body{opacity:0;transition:opacity .25s ease-in}
 @media (prefers-reduced-motion: reduce){.back.saindo,.back.solta,.back.saindo .sheet,.sheet.troca,.sheet.troca>*,.toast.entrando,.sumindo{animation:none!important}}
@@ -1979,7 +1982,7 @@ html[data-theme="dark"] .sala-dupla{background:linear-gradient(180deg,#2f9a9f,#1
 .cv-turma{margin-top:26px !important}.cv-nudge{margin:14px 0 0;padding:12px 14px;border:1.5px solid var(--line);border-radius:14px;font-size:15.5px;line-height:1.4}.cv-nudge .linkbtn{display:block;margin-top:8px;padding:0}
 /* 30/12: a dica de que a tela continua embaixo */
 .rola-dica{position:fixed;left:50%;z-index:70;width:min(100%,560px);height:76px;transform:translateX(-50%);opacity:0;pointer-events:none;transition:opacity .3s ease;background:linear-gradient(to bottom,transparent,color-mix(in srgb,var(--rola-f,var(--bg)) 80%,transparent) 50%,var(--rola-f,var(--bg)) 90%)}
-.rola-dica.on{opacity:1}
+.rola-dica.on{opacity:1}.rola-dica.copia{z-index:14;transition:none}
 .rola-dica button{position:absolute;left:50%;bottom:0;width:44px;height:44px;margin-left:-22px;padding:0;display:grid;place-items:center;border:0;border-radius:50%;background:none;color:var(--nos)}
 .rola-dica.on button{pointer-events:auto}
 .rola-dica svg{width:30px;height:30px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
@@ -3162,7 +3165,7 @@ html[data-mesa="palacio"] .table.wood{--wood-1:#14306e;--wood-2:#0b1c44;--wood-e
 .hf-cta{width:100%;margin-top:10px}
 .hf-abas{margin:2px 0 4px;background:var(--bg)}
 .hf-abas button{font-size:14.5px;padding:6px 10px}
-.hf-abas button,.hf-seg button{transition:background-color .2s ease,color .2s ease}   /* 25/11: troca de aba macia */
+.hf-abas button,.hf-seg button{transition:color .2s ease}   /* 25/11: troca de aba macia */
 .hf-it{all:unset;box-sizing:border-box;grid-column:1/-1;display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:10px;align-items:center;width:100%;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .hf-it:focus-visible{outline:2px solid var(--nos);outline-offset:4px;border-radius:10px}
 .hf-go{color:var(--muted);font-size:22px;line-height:1;padding-right:2px}
@@ -4171,8 +4174,8 @@ html.nx-so :is(#vivoPresLista,#dnNoAppLista) li:not([data-nx]){display:none}
    translate (e não transform) para não brigar com o movimento que o cartão já tenha */
 /* 03/12 (dono: "não consegui perceber"): mais visível: sobe mais, cresce um pouco e demora um pouco mais */
 /* 03/12 (bug: era "rv", a classe das linhas de pedras do resultado da mão, que ficavam invisíveis): "rvl" */
-.rvl{opacity:0;translate:0 44px;scale:.95}
-.rvl.rvl-on{opacity:1;translate:0 0;scale:1;transition:opacity .6s ease-out,translate .75s cubic-bezier(.16,.8,.24,1),scale .75s cubic-bezier(.16,.8,.24,1)}
+.rvl{opacity:0;translate:0 22px}
+.rvl.rvl-on{opacity:1;translate:0 0;transition:opacity .3s ease-out,translate .42s cubic-bezier(.2,.7,.2,1)}
 html.leve .rvl{opacity:1;translate:none;scale:none}
 @media (prefers-reduced-motion:reduce){.rvl{opacity:1;translate:none;scale:none}}
 .rn-lista{list-style:none;margin:4px 0 6px;padding:0;display:grid;gap:9px}
@@ -7336,7 +7339,7 @@ const pontasPerto = l => {
   const p = a[a.length - 1].st, q = b[b.length - 1].st, d = Math.hypot(p.hx - q.hx, p.hy - q.hy); return d < MESA_OP.pontas ? (MESA_OP.pontas - d) * .35 : 0;
 };
 function notaMesa(x, memo) {
-  const B = x.B, dx = B.dx || 0, fim = { R: dx + B.xb, L: B.xb - dx, U: B.yt, D: B.yb }, ini = { R: 'E', L: 'W', U: 'N', D: 'S' }; let v = Math.abs(dx) * .2;
+  const B = x.B, dx = B.dx || 0, fim = { R: Math.max(dx, 0) + B.xb, L: B.xb - Math.min(dx, 0), U: B.yt, D: B.yb }, ini = { R: 'E', L: 'W', U: 'N', D: 'S' };   /* 02/01/2027: puxar a mesa para o lado não conta como ponta encostada na borda */ let v = Math.abs(dx) * .2;
   for (const a of ['R', 'L', 'U', 'D']) {
     const sl = x.l.slots[a]; if (!sl.some(m => m.st.d !== ini[a])) continue;
     const vai = Math.max(...sl.map(m => a === 'R' ? m.r[1] : a === 'L' ? -m.r[0] : a === 'U' ? -m.r[2] : m.r[3])); v += Math.max(0, fim[a] - vai - .5) * (a === 'U' || a === 'D' ? .5 : 1);
@@ -7735,6 +7738,7 @@ const TURMA = 'a turma do bairro';
 // ---- Versões ----
 // A cada publicação: acrescente a nova versão no topo. O build usa este número e o celular de todo mundo se atualiza sozinho.
 const NOVIDADES = [
+  { v: '3.65.26', data: '02/01/2027', itens: ['Abas: a marca desliza e a tela corre para o lado, sem piscar.', 'Hall da Fama e cartão do jogador: uma janela entra no lugar da outra, sem misturar.', 'Entrada: os peixes ficam no meio da mesa.', 'Assistindo a uma mesa já começada: a saída fica no meio.'] },
   { v: '3.65.25', data: '02/01/2027', itens: ['Cartão do jogador: abre já com a foto e o lugar de tudo, sem pular de tamanho.', 'Janelas: descem inteiras ao fechar e deslizam quando mudam de tamanho.', 'Ranking e Hall da Fama: a troca de aba não pisca mais.'] },
   { v: '3.65.24', data: '02/01/2027', itens: ['Hall da Fama: ao trocar Rei da semana e Campeão do mês, a lista não sai mais do lugar.', 'Ranking: o cartão do novo campeão entra no lugar certo, sem encolher.', 'Calçada: a arte do evento não desliza mais para o lado ao abrir.'] },
   { v: '3.65.23', data: '02/01/2027', itens: ['Janelas: sobem inteiras, e o que tem dentro entra aos poucos, no mesmo efeito das telas.', 'Abas de Perfil, Ranking, Personalizar e Histórias: o conteúdo novo entra suave.', 'Um toque duplo sem querer não fecha mais a janela que acabou de abrir.'] },
@@ -9152,14 +9156,40 @@ function cruzaGuarda(el) {
   d.style.cssText = `display:${c.display};padding:${c.padding};gap:${c.gap};text-align:${c.textAlign};justify-items:${c.justifyItems}`; v.append(d); d.append(...el.childNodes);
   return { el, v, d, f, y, topo };
 }
+// dir 1: o novo entra pela direita e o velho sai pela esquerda; -1: o contrário; 0: o novo só aparece
+const CORRE = { duration: 340, easing: 'cubic-bezier(.32,.72,0,1)' };
 function cruzaSolta(g, o) {
-  if (!g || !g.el.isConnected || !g.el.offsetHeight) return []; o = o || {}; const { el, v, d, f, y, topo } = g, as = [];
-  const novos = o.linhas ? [...el.querySelectorAll('li > *'), ...[...el.children].filter(x => !x.querySelector('li'))].filter(x => x.getBoundingClientRect().top < innerHeight) : el.children; if (o.linhas) v.classList.add('so-texto');
-  for (const x of novos) { const op = getComputedStyle(x).opacity; if (o.velho || !x.offsetHeight || !+op) continue; as.push(x.animate([Object.assign({ opacity: 0 }, o.dx ? { translate: `${o.dx}px 0` } : {}), Object.assign({ opacity: op }, o.dx ? { translate: '0 0' } : {})], { duration: o.dx ? 220 : 170, delay: 45, easing: 'ease-out', fill: 'backwards' })); }
-  if (getComputedStyle(el).position === 'static') { el.style.position = 'relative'; setTimeout(() => { if (!el.querySelector(':scope > .cruza')) el.style.position = ''; }, 260); }
-  el.append(v); d.style.translate = `0 ${(y - (f.getBoundingClientRect().top - topo())).toFixed(1)}px`;
-  const a = v.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 80, easing: 'linear', fill: 'forwards' }), fora = () => v.remove(); a.onfinish = a.oncancel = fora; setTimeout(fora, 400); as.push(a);
+  if (!g || !g.el.isConnected || !g.el.offsetHeight) return []; o = o || {}; const { el, v, d, f, y, topo } = g, as = [], caixa = el.closest('.hf-disp,#sheet') || el, w = Math.round(caixa.clientWidth), fixo = /folha-(alca|x)/;
+  const novos = [...el.children].filter(x => x.offsetHeight && !fixo.test(x.className) && +getComputedStyle(x).opacity);
+  if (!o.dir) { for (const x of novos) as.push(x.animate([{ opacity: 0 }, { opacity: getComputedStyle(x).opacity }], { duration: 180, easing: 'ease-out' })); return as; }
+  if (getComputedStyle(el).position === 'static') { el.style.position = 'relative'; setTimeout(() => { if (!el.querySelector(':scope > .cruza')) el.style.position = ''; }, 420); }
+  el.append(v); d.querySelectorAll(':scope > .folha-alca, :scope > .folha-x').forEach(x => { x.style.visibility = 'hidden'; }); d.style.translate = `0 ${(y - (f.getBoundingClientRect().top - topo())).toFixed(1)}px`;
+  for (const x of novos) { const c = getComputedStyle(x).translate; if (c && c !== 'none') continue; const a = x.animate([{ translate: `${o.dir * w}px 0` }, { translate: '0 0' }], CORRE); a.id = 'corre'; as.push(a); }
+  const a = v.animate([{ translate: '0 0' }, { translate: `${-o.dir * w}px 0` }], Object.assign({ fill: 'forwards' }, CORRE)), fora = () => v.remove(); a.id = 'corre'; a.onfinish = a.oncancel = fora; setTimeout(fora, 600); as.push(a);
   return as;
+}
+// uma janela por cima da outra: a nova sobe de baixo e cobre a velha; ao voltar, a de cima desce e a de baixo já está lá
+function folhaGuarda(nos) {
+  const sh = $('#sheet'); if (!surgeLigado() || !sh.offsetHeight || screen === 'game' || sh.classList.contains('nx-pop') || document.visibilityState !== 'visible') return null;
+  document.querySelectorAll('.folha-velha').forEach(x => x.remove()); const y = sh.scrollTop, o = sh.cloneNode(!nos), h = sh.offsetHeight, pulsa = new Map(); try { for (const a of sh.getAnimations({ subtree: true })) if (a.animationName && a.effect.getTiming().iterations === Infinity) pulsa.set(a.animationName, a.currentTime); } catch (e) {}
+  o.style.cssText = `position:absolute;bottom:0;margin:0;left:${sh.offsetLeft}px;width:${sh.offsetWidth}px;height:${h}px;max-height:none;overflow:hidden;animation:none`;
+  if (nos) o.append(...sh.childNodes); o.querySelectorAll('img').forEach(i => { i.decoding = 'sync'; i.loading = 'eager'; }); o.classList.add('folha-velha'); o.setAttribute('aria-hidden', 'true'); o.inert = true; return { o, y, h, pulsa };
+}
+function folhaSolta(g, dir) {
+  const sh = $('#sheet'); if (!g || !sheetKind || !sh.offsetHeight) return; { const s = $('#rolaDica'); if (s) { s.style.transition = 'none'; rolaAbriu(560); setTimeout(() => { s.style.transition = ''; }, 80); } } const n = sh.offsetHeight, d = Math.max(0, dir > 0 ? g.h - n : n - g.h); sh.__folga = performance.now() + 40;   /* só a troca em si: se uma foto chega depois e muda o tamanho, a janela desliza */
+  g.o.style.zIndex = dir > 0 ? 0 : 2; sh.style.zIndex = 1; sh.after(g.o); g.o.scrollTop = g.y; try { for (const a of g.o.getAnimations({ subtree: true })) if (g.pulsa.has(a.animationName)) a.currentTime = g.pulsa.get(a.animationName); } catch (e) {}   /* o brilho que pulsa continua de onde estava */ const C = { duration: 420, easing: CORRE.easing }, sai = { duration: 300, easing: 'cubic-bezier(.4,0,.9,.6)', fill: 'forwards' };
+  if (dir > 0) { sh.animate([{ translate: '0 calc(100% + 60px)' }, { translate: '0 0' }], C).id = 'corre'; g.o.animate([{ translate: '0 0' }, { translate: `0 ${d}px` }], Object.assign({ fill: 'forwards' }, C)).id = 'corre'; }
+  else { g.o.animate([{ translate: '0 0' }, { translate: '0 calc(100% + 30px)' }], sai).id = 'corre'; if (d) sh.animate([{ translate: `0 ${d}px` }, { translate: '0 0' }], { duration: 340, easing: CORRE.easing }).id = 'corre'; }
+  setTimeout(() => { g.o.remove(); if (!document.querySelector('.folha-velha')) sh.style.zIndex = ''; }, 440);
+}
+// a marca escura da aba sai de onde estava e desliza até a aba nova
+function abaMede(bar) { const b = bar.querySelector('[aria-selected="true"]'); if (!b || !b.offsetWidth) return null; const q = bar.getBoundingClientRect(), r = b.getBoundingClientRect(); return { b, x: r.left - q.left + bar.scrollLeft - bar.clientLeft, y: r.top - q.top + bar.scrollTop - bar.clientTop, w: r.width, h: r.height }; }
+function abaAnda(bar, de) {
+  const velha = bar.querySelector(':scope > .aba-marca'); if (velha) { velha.remove(); } bar.classList.remove('anda'); clearTimeout(bar.__anda);
+  const para = abaMede(bar); if (!de || !para || (Math.abs(de.x - para.x) < 2 && Math.abs(de.y - para.y) < 2)) return;
+  const c = getComputedStyle(para.b), m = document.createElement('span'); m.className = 'aba-marca'; m.setAttribute('aria-hidden', 'true'); m.style.cssText = `background:${c.background};border-radius:${c.borderRadius};box-shadow:${c.boxShadow}`;
+  bar.classList.add('anda'); bar.append(m); const g = z => ({ transform: `translate(${z.x}px,${z.y}px)`, width: z.w + 'px', height: z.h + 'px' });
+  Object.assign(m.style, g(para)); m.animate([g(de), g(para)], CORRE); bar.__anda = setTimeout(() => { bar.classList.remove('anda'); m.remove(); }, CORRE.duration + 20);
 }
 // a janela que muda de tamanho já aberta (chegaram os dados, abriu um detalhe) desliza até o tamanho novo, em vez de pular
 (function () {
@@ -9171,15 +9201,40 @@ function cruzaSolta(g, o) {
     sh.animate([Object.assign({ transform: `translateY(${d}px)` }, s), Object.assign({ transform: 'translateY(0px)' }, s)], { duration: 340, easing: 'cubic-bezier(.32,.72,0,1)', composite: 'add' });
   }).observe(sh);
 })();
-// uma aba dentro da tela ou da janela (Meu jogo / Meus dados, Semana / Mês, Avatar / Mesa / Pedras…): sobe só o que está abaixo dela e mudou de verdade
+// uma aba dentro da tela (Semana / Mês, Meu jogo / Meus dados, Avatar / Mesa / Pedras…): a marca desliza e o que está embaixo corre para o lado, na direção tocada
+function abaPartes(de, bar) { const y = bar.getBoundingClientRect().bottom - 2; return surgeLista(de, { com: bar }).filter(([x, c, r]) => r.top >= y && !/sticky|fixed|absolute/.test(c.position) && !x.classList.contains('corre-velho')); }
 document.addEventListener('click', e => {
-  const b = e.target.closest && e.target.closest('button'), bar = b && b.closest('[role="tablist"],#hsFiltros'); if (!bar || bar.id === 'abas' || screen === 'game') return;
-  if (b.getAttribute('aria-selected') === 'true' || b.getAttribute('aria-pressed') === 'true' || !surgeLigado()) return;   // já estava nela
-  const de = bar.closest('#sheet') || bar.closest('.screen'), tela = screen; if (!de) return;
-  const baixo = () => { const y = bar.getBoundingClientRect().bottom - 2; return surgeLista(de, { com: bar }).filter(([x, c, r]) => r.top >= y && !/sticky|fixed/.test(c.position)); };
-  const antes = new Map(baixo().map(([x]) => [x, x.innerHTML]));
-  requestAnimationFrame(() => { try { if (screen !== tela || !bar.isConnected || !bar.offsetHeight) return; let i = 0; for (const [x, c] of baixo()) if (antes.get(x) !== x.innerHTML && !(x.contains($('#rkLista')) && performance.now() - (RK.cruza || 0) < 200) && surgePode(x, de)) surgeAnima(x, c, ++i, { dur: 260, passo: 14, max: 3, desl: 10, de: .3 }); } catch (x) {} });
+  const b = e.target.closest && e.target.closest('button'), bar = b && b.closest('[role="tablist"],#hsFiltros'); if (!bar || bar.id === 'abas' || screen === 'game' || !surgeLigado()) return;
+  if (b.getAttribute('aria-selected') === 'true' || b.getAttribute('aria-pressed') === 'true') return;   // já estava nela
+  const folha = bar.closest('#sheet'), de = bar.closest('.screen'), tela = screen, bs = [...bar.querySelectorAll('button')], n = bs.indexOf(b), marca = abaMede(bar), era = marca ? bs.indexOf(marca.b) : bs.findIndex(x => x.getAttribute('aria-pressed') === 'true'), dir = n >= era ? 1 : -1;
+  if (folha) { requestAnimationFrame(() => { try { if (bar.isConnected) abaAnda(bar, marca); } catch (x) {} }); return; }   // na janela, o conteúdo tem a troca dele (Hall da Fama)
+  if (!de) return; de.querySelectorAll('.corre-velho').forEach(x => x.remove()); let nos = 0; const y0 = de.scrollTop, alvos = new Set(), mo = new MutationObserver(rs => rs.forEach(r => alvos.add(r.target))); mo.observe(de, { childList: true, characterData: true, subtree: true });   // o que a aba nova escreveu de novo
+  // só o que está na tela é copiado inteiro (o resto vai vazio, com a mesma altura): uma lista comprida não pesa
+  const copia = x => { const n = x.getElementsByTagName('*').length; if (n < 40) { nos += n + 1; return x.cloneNode(true); } const c = x.cloneNode(false); nos++; for (const f of x.childNodes) { if (f.nodeType !== 1) { c.append(f.cloneNode(false)); continue; } if (nos > 1500 || f.getBoundingClientRect().top > innerHeight + 30) { const v = f.cloneNode(false), a = f.offsetHeight; if (v.style && a) { v.style.height = v.style.minHeight = a + 'px'; v.style.boxSizing = 'border-box'; } nos++; c.append(v); continue; } c.append(copia(f)); } return c; };
+  const antes = abaPartes(de, bar).map(([x, c, r]) => {
+    const o = { x, r, pai: x.parentElement, modo: c.display }; if (nos > 1500) return o;
+    const k = o.copia = copia(x); k.classList.add('corre-velho'); k.setAttribute('aria-hidden', 'true'); k.inert = true; k.querySelectorAll('img').forEach(i => { i.decoding = 'sync'; i.loading = 'eager'; });   // sem isto as fotos piscam no primeiro quadro
+    k.querySelectorAll('svg').forEach(v => { const ids = [...v.querySelectorAll('[id]')].map(i => i.id); if (ids.length) v.innerHTML = v.innerHTML.replace(/(\bid="|url\((?:&quot;)?#|href="#)([\w-]+)/g, (t, a, i) => ids.includes(i) ? a + i + '_v' : t); });   // o desenho da pedra usa nomes próprios por dentro: a cópia tem os dela
+    return o;
+  });
+  requestAnimationFrame(() => { mo.takeRecords().forEach(r => alvos.add(r.target)); mo.disconnect(); const mudou = x => { for (const t of alvos) if (x.contains(t)) return true; return false; }; try {
+    if (screen !== tela || !bar.isConnected || !bar.offsetHeight) return;
+    const fundo = de.scrollHeight - de.clientHeight;   // a aba nova é mais curta e a página pularia: segura o lugar e desce até o fim dela no mesmo movimento
+    if (y0 > fundo + 4 && de.scrollTop >= fundo - 1) { const b0 = de.style.paddingBottom; de.style.paddingBottom = (parseFloat(getComputedStyle(de).paddingBottom) + y0 - fundo) + 'px'; de.scrollTop = y0; de.scrollTo({ top: fundo, behavior: 'smooth' }); setTimeout(() => { de.style.paddingBottom = b0; }, 700); }
+    abaAnda(bar, marca);
+    const w = de.clientWidth, depois = abaPartes(de, bar), igual = new Set(antes.filter(o => o.x.isConnected && o.x.offsetHeight && !mudou(o.x)).map(o => o.x)), novos = depois.filter(([x]) => !igual.has(x) && surgePode(x, de)), velhos = antes.filter(o => !igual.has(o.x) && o.copia);
+    if (!novos.length && !velhos.length) return; de.classList.add('corre'); clearTimeout(de.__corre);
+    for (const o of velhos) {
+      const pai = o.pai.isConnected && o.pai.offsetHeight ? o.pai : de, k = o.copia; k.hidden = false; k.style.cssText += `;display:${o.modo}!important;left:0;top:0;width:${o.r.width}px;height:${o.r.height}px`; pai.insertBefore(k, pai.lastElementChild);
+      const q = k.getBoundingClientRect(); k.style.left = (o.r.left - q.left) + 'px'; k.style.top = (o.r.top - q.top) + 'px'; k.animate([{ translate: '0 0' }, { translate: `${-dir * w}px 0` }], Object.assign({ fill: 'forwards' }, CORRE)).id = 'corre';
+    }
+    for (const [x, c] of novos) if (!c.translate || c.translate === 'none') x.animate([{ translate: `${dir * w}px 0` }, { translate: '0 0' }], CORRE).id = 'corre';
+    de.__corre = setTimeout(() => { velhos.forEach(o => o.copia.remove()); de.classList.remove('corre'); }, CORRE.duration + 10);
+  } catch (x) { de.querySelectorAll('.corre-velho').forEach(k => k.remove()); de.classList.remove('corre'); } });
 }, true);
+// as fotos das outras abas são baixadas antes: quando a pessoa troca, elas já estão lá (antes, um círculo vazio até chegar)
+const FOTO_VISTA = new Set();
+function preFotos(html) { const tp = document.createElement('template'); tp.innerHTML = html; tp.content.querySelectorAll('img').forEach(i => { const u = i.getAttribute('src'); if (!u || /^data:/.test(u) || FOTO_VISTA.has(u) || FOTO_VISTA.size > 150) return; FOTO_VISTA.add(u); const m = new Image(); m.decoding = 'async'; m.src = u; }); }
 function show(name) {
   screen = name;
   // 16/12 (fluidez): a classe no html no lugar do seletor :has(#scrGame…), que o navegador reavaliava a cada mudança na tela
@@ -14718,26 +14773,28 @@ closeSheet = function () {
   clearTimeout(closeSheet.t);
   if (back.hidden || fecharSemAnim || reduzMov() || document.visibilityState !== 'visible') { back.classList.remove('saindo'); closeSheetSeco(); return; }
   { const sh = $('#sheet'); let y = 0; if (Date.now() - folhaEm < 460) try { y = new DOMMatrixReadOnly(getComputedStyle(sh).transform).m42; } catch (e) {} sh.style.setProperty('--fy', Math.max(0, y) + 'px'); }   // fechou no meio da subida: desce de onde está
-  back.classList.add('saindo');
-  closeSheet.t = setTimeout(() => { back.classList.remove('saindo'); if (!sheetKind) closeSheetSeco(); }, 235);
+  document.querySelectorAll('.folha-velha').forEach(x => x.remove()); back.classList.add('saindo');
+  closeSheet.t = setTimeout(() => { back.classList.remove('saindo'); if (!sheetKind) closeSheetSeco(); }, 265);
 };
 const openSheetSuave = openSheet;
-let folhaEm = 0;
+let folhaEm = 0, ultVolta = 0, ultLado = 0, ultLadoEm = 0;   // de onde veio o toque: Voltar (desce), Anterior e Próxima (correm para o lado)
+document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('#sheet button, #sheet a'); const tx = b ? b.textContent.trim() : '', l = /^[‹←]?\s*anterior/i.test(tx) ? -1 : /^próxim/i.test(tx) ? 1 : 0; ultLado = l; ultLadoEm = l ? Date.now() : 0; ultVolta = b && !l && /^([‹←]|voltar|cancelar|agora não)/i.test(tx) ? Date.now() : 0; }, true);
 $('#back').addEventListener('click', e => { if (e.target.id === 'back' && Date.now() - folhaEm < 350) { e.stopImmediatePropagation(); e.preventDefault(); } }, true);   // 02/01/2027: o segundo toque de um toque duplo não fecha a janela que acabou de abrir
 try { $('#sheet').addEventListener('touchstart', () => { $('#sheet').__mexeu = true; }, { passive: true }); } catch (e) {}
 openSheet = function (kind, html) {
   const back = $('#back'), trocando = !back.hidden && !back.classList.contains('saindo'), antes = sheetKind;
   clearTimeout(closeSheet.t); back.classList.remove('saindo');
   if (!trocando) { folhaEm = Date.now(); const seta = $('#rolaDica'); if (seta) { seta.style.transition = 'none'; seta.classList.remove('on'); setTimeout(() => { seta.style.transition = ''; }, 80); } back.classList.toggle('sobe', screen !== 'game' || kind === 'result'); $('#sheet').classList.remove('troca', 'trocou'); }
-  const sh = $('#sheet'), tit = () => (sh.querySelector('#sheetTitle') || {}).textContent, tinha = trocando && tit(), velho = trocando && screen !== 'game' ? cruzaGuarda(sh) : null;
+  const sh = $('#sheet'), tit = () => (sh.querySelector('#sheetTitle') || {}).textContent, tinha = trocando && tit(), lado = Date.now() - ultLadoEm < 600 ? ultLado : 0, velho = !trocando || screen === 'game' ? null : lado ? cruzaGuarda(sh) : folhaGuarda(true);
   openSheetSuave(kind, html);
   const mesma = trocando && antes === kind && !!tinha && tit() === tinha;   // a mesma janela com os dados novos: troca no lugar, sem piscar
   // 25/11 (dono): janela nova (ou outra no lugar) abre no topo; a mesma sendo atualizada fica onde a pessoa deixou
   if (!trocando || antes !== kind) { void sh.offsetHeight; sh.scrollTop = 0; requestAnimationFrame(() => { if (sheetKind === kind && sh.scrollTop && !sh.__mexeu) sh.scrollTop = 0; }); sh.__mexeu = false; }
+  const corre = velho && !mesma && !sh.classList.contains('nx-pop');   // 02/01/2027: uma janela por cima da outra: a nova sobe; em "Voltar", a de cima desce
   if (trocando) sh.classList.remove('troca', 'trocou');
-  if (trocando && !mesma && !reduzMov()) { void sh.offsetWidth; sh.classList.add('troca'); }
-  if (!trocando || antes !== kind) queueMicrotask(() => { try { surgeFolha(kind); } catch (e) {} });   // 02/01/2027: depois que quem abriu terminar de montar a janela
-  if (velho && !mesma) queueMicrotask(() => { try { cruzaSolta(velho, { velho: true }); } catch (e) {} });
+  if (trocando && !mesma && !corre && !reduzMov()) { void sh.offsetWidth; sh.classList.add('troca'); }
+  if (!trocando || (antes !== kind && !corre)) queueMicrotask(() => { try { surgeFolha(kind); } catch (e) {} });   // 02/01/2027: depois que quem abriu terminar de montar a janela
+  if (corre) { const dir = Date.now() - ultVolta < 600 ? -1 : 1; sh.classList.add('trocou'); if (lado) { sh.classList.add('corre'); clearTimeout(sh.__corre); sh.__corre = setTimeout(() => sh.classList.remove('corre'), 400); } queueMicrotask(() => { try { if (lado) cruzaSolta(velho, { dir: lado }); else folhaSolta(velho, dir); } catch (e) {} }); }
 };
 // Avisos rápidos (toast): entram e saem com fade
 toast = function (msg) {
@@ -23661,7 +23718,7 @@ function rdCartaoHTML(c, carregando) {
   const linha2 = [c.turma ? esc(nomeTurma(c.turma)) : '', c.desde ? (c.turma ? 'joga' : 'Joga') + ' desde ' + rdMes(c.desde) : ''].filter(Boolean).join(' · ');
   return `<div class="rd-cap" aria-hidden="true">${carregando ? '' : `<i style="${esc(rdCapa(c.capa))}"></i>`}</div><span class="rd-av${c.socio ? ' ouro' : ''}">${c.rosto && !c.av && !c.foto ? `<img src="${esc(c.rosto)}" alt="">` : rkRosto(c.av, c.nome, c.foto)}</span>
     <h2 class="rd-no" id="sheetTitle">${esc(c.nome || 'Jogador')}${c.socio ? seloEstrela() : ''}</h2>
-    <p class="rd-su">${carregando ? '&nbsp;' : `Nível ${nv} · ${c.socio ? `<b>${c.f ? 'Sócia' : 'Sócio'} da Calçada</b>` : esc(tituloNv(nv))}${linha2 ? '<br>' + linha2 : ''}${c.on && !c.eu ? `<br>${esc(c.onde)}` : ''}`}</p>
+    <p class="rd-su">${carregando ? (c.socio ? '&nbsp;<br>&nbsp;' : '&nbsp;') : `Nível ${nv} · ${c.socio ? `<b>${c.f ? 'Sócia' : 'Sócio'} da Calçada</b>` : esc(tituloNv(nv))}${linha2 ? '<br>' + linha2 : ''}${c.on && !c.eu ? `<br>${esc(c.onde)}` : ''}`}</p>
     ${c.selos || ''}
     ${carregando ? `<div class="rd-tr rd-espera">${['vitórias', 'galos', 'taças'].map(x => `<div><b>&nbsp;</b><small>${x}</small></div>`).join('')}</div><div class="rd-md rd-espera" aria-hidden="true"><i></i><i></i><i></i></div><div class="rd-bt"><p class="rd-su" style="margin:0">&nbsp;</p></div><div class="rd-pe"><button type="button" class="linkbtn" tabindex="-1" aria-hidden="true" style="visibility:hidden">Bloquear</button></div>` : c.tem || c.eu ? `<div class="rd-tr"><div><b>${fmtN(c.vit)}</b><small>${c.vit === 1 ? 'vitória' : 'vitórias'}</small></div><div><b>${fmtN(c.galos)}</b><small>${c.galos === 1 ? 'galo' : 'galos'}</small></div><div><b>${rdTacas(c.est)}</b><small>${rdTacas(c.est) === 1 ? 'taça' : 'taças'}</small></div></div>
       ${med.length ? `<div class="rd-md">${med.map(id => { const q = CONQUISTAS.find(x => x.id === id); return `<img src="${CQ_IMG[id]}" alt="${esc(q ? q.nome : '')}" title="${esc(q ? q.nome : '')}">`; }).join('')}</div>` : ''}`
@@ -23958,7 +24015,7 @@ async function rdFimBuscar() {
     try { rdBolinhas(); if (['home', 'calcada', 'profile'].includes(n)) { rdBuscar(); setTimeout(rdGuardarCartao, 4000); } } catch (e) {}
     return x;
   };
-  const cs = closeSheet; closeSheet = function () { const r = cs.apply(this, arguments); setTimeout(() => { if (!sheetKind) $('#sheet').classList.remove('rd-cartao'); }, 240); return r; };   // 02/01/2027: a margem do cartão só sai depois que ele desceu
+  const cs = closeSheet; closeSheet = function () { const r = cs.apply(this, arguments); setTimeout(() => { if (!sheetKind) $('#sheet').classList.remove('rd-cartao'); }, 275); return r; };   // 02/01/2027: a margem do cartão só sai depois que ele desceu
   const os = openSheet; openSheet = function (k) { if (k !== 'cartao' || !sheetKind) $('#sheet').classList.remove('rd-cartao'); return os.apply(this, arguments); };
 })();
 // a ficha do Hall da Fama: todos os títulos de uma pessoa
@@ -23990,12 +24047,13 @@ function hfTroca(el, html, modo, depois) {
   el.innerHTML = html;
   if (depois) depois();   // a rolagem certa (ex.: voltar para onde estava) antes de medir
   const h1 = el.getBoundingClientRect().height, t1 = sh.getBoundingClientRect().top;
-  el.__anims = cruzaSolta(g, { dx: modo === 'frente' ? 16 : modo === 'volta' ? -16 : 0 });   // 02/01/2027: o velho apaga por cima do novo (antes a janela ficava vazia no meio)
+  const dir = modo === 'frente' ? 1 : modo === 'volta' ? -1 : 0, caixa = el.closest('.hf-disp,#sheet') || el, lado = Math.round(el.getBoundingClientRect().left - caixa.getBoundingClientRect().left);
+  el.__anims = dir || Math.abs(h1 - h0) > 40 ? cruzaSolta(g, { dir }) : [];   // 02/01/2027: o velho sai por um lado e o novo entra pelo outro. Dados novos na mesma tela: trocam no lugar
+  if (dir) { const meu = el.__anims; el.style.clipPath = `inset(-60px -${lado}px -8px)`; setTimeout(() => { if (el.__anims === meu) el.style.clipPath = ''; }, 380); }
   // a janela que cresce sobe sozinha até o tamanho novo (o vigia do tamanho, em cruzaGuarda). Se diminuiu, ou mudou só por dentro: a altura do conteúdo acompanha, e o que vem embaixo desliza em vez de pular
   if (t0 - t1 <= 2 && Math.abs(h1 - h0) > 2) {
-    sh.__folga = performance.now() + 330; el.style.clipPath = 'inset(-40px -40px 0)';   // recorta só embaixo: o brilho da foto não some nem volta de estalo
-    const a = el.animate([{ height: h0 + 'px' }, { height: h1 + 'px' }], { duration: 280, easing: 'cubic-bezier(.22,.7,.25,1)' });
-    a.onfinish = a.oncancel = () => { if (el.__anims && el.__anims.includes(a)) el.style.clipPath = ''; };
+    sh.__folga = performance.now() + 380; el.style.clipPath = `inset(-60px -${lado}px 0)`;   // recorta nos lados e embaixo: o brilho da foto não some nem volta de estalo
+    const a = el.animate([{ height: h0 + 'px' }, { height: h1 + 'px' }], CORRE); if (!dir) a.onfinish = a.oncancel = () => { if (el.__anims && el.__anims.includes(a)) el.style.clipPath = ''; };
     el.__anims.push(a);
   }
   return true;
@@ -24016,7 +24074,8 @@ function hfPintar(modo) {
   const box = $('#hfCorpo'), sh = $('.sheet'), y = (sh || {}).scrollTop || 0;
   // ficha: abre no topo; voltar: volta para onde a pessoa estava na lista; dados chegando: fica onde está
   const rolar = () => { if (sh) sh.scrollTop = modo === 'frente' ? 0 : modo === 'volta' ? (HF.y || 0) : y; };
-  if (!hfTroca(box, hfHTML(), modo, rolar)) return;
+  const g = modo === 'frente' || modo === 'volta' ? folhaGuarda() : null; if (g) box.__ok = false;   // a ficha sobe por cima da lista; voltar: ela desce
+  const foi = hfTroca(box, hfHTML(), g ? '' : modo, rolar); if (g) folhaSolta(g, modo === 'frente' ? 1 : -1); if (!foi) return;
   if (!HF.ficha) { const bar = box.querySelector('.hf-abas'), sel = bar && bar.querySelector('[aria-selected="true"]');
     if (sel && bar.scrollWidth > bar.clientWidth) bar.scrollLeft = Math.max(0, sel.offsetLeft - (bar.clientWidth - sel.offsetWidth) / 2); }
 }
@@ -24062,8 +24121,9 @@ function abrirCampeoes(aba, ficha) {
     else if (k === 'socio') { track('hall-socio'); closeSheet(); const f = $('#footApoio'); if (f) f.click(); }
   });
   hfPintar();
-  campBuscar(true).then(hfPintar);
-  hfRanking().then(hfPintar);
+  const fotos = () => { try { const era = HF.aba; for (const k of [...CAMP_TIPOS.map(t => t.k), 'maiores']) { HF.aba = k; preFotos(hfAbaCorpoHTML()); } HF.aba = era; const d = HF.disp; for (const k of ['semana', 'mes']) { HF.disp = k; preFotos(hfDisputa()); } HF.disp = d; } catch (e) {} };
+  campBuscar(true).then(() => hfPintar()).then(fotos);
+  hfRanking().then(() => hfPintar()).then(fotos);
 }
 // a comemoração do próprio campeão (uma vez por título, até 7 dias depois): o Rei e o Campeão do Sábado. A Copa e o
 // mês já têm a deles (copaComemorar e campeaoParabens), que ganham o confete
@@ -25382,7 +25442,7 @@ try { if ('ResizeObserver' in window && $('#boardWrap')) new ResizeObserver(en =
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && screen === 'game' && G) requestAnimationFrame(() => { try { renderBoard(); } catch (e) {} }); });
 
 // ---- Começo ----
-const APP_BUILD = '3.65.25-06eac98b';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
+const APP_BUILD = '3.65.26-bb20202a';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') saveGame(); });
 window.addEventListener('pagehide', saveGame);
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
@@ -27010,12 +27070,9 @@ function rankingAbrir(seg) {
   const box = $('#rnkAbas'), corpo = $('#rnkCorpo'); if (!box || !corpo) return;
   box.addEventListener('click', e => {
     const b = e.target.closest('[data-seg]'); if (!b) return;
-    const so = rkSeg(RNK.seg) && rkSeg(b.dataset.seg) && RNK.seg !== b.dataset.seg && RK.dados, gs = so ? ['#rkTi', '#rkMeu', '#rkLista'].map(q => cruzaGuarda($(q))) : [];   // 02/01/2027: o cartão fica parado e só a lista troca
-    if (so) RK.cruza = performance.now();
     RNK.seg = b.dataset.seg; RNK.auto = false; track('ranking-aba-' + RNK.seg);
     if (rkSeg(RNK.seg)) RK.aba = RNK.seg;
     rnkAbasPintar(); try { rkDesenhar(); } catch (e) {}
-    try { gs.forEach(g => cruzaSolta(g, { linhas: true })); } catch (e) {}
   });
   // cada ranking aparece (ou some) quando os dados chegam: as abas de cima acompanham
   try { new MutationObserver(() => { try { rnkAbasPintar(); } catch (e) {} }).observe(corpo, { attributes: true, attributeFilter: ['hidden'], childList: true, subtree: true }); } catch (e) {}
@@ -28748,13 +28805,13 @@ function rvMarcar() {
 }
 function rvMostrar(el, i) {
   RV.io.unobserve(el);
-  const d = Math.min(i, 4) * 90;
+  const d = Math.min(i, 3) * 30;   // 02/01/2027: curto e um pouco antes de entrar na tela: rolando, a linha já chega pronta
   el.style.transitionDelay = d + 'ms'; el.classList.add('rvl-on');
-  setTimeout(() => { el.classList.remove('rvl', 'rvl-on'); el.style.transitionDelay = ''; }, 950 + d);
+  setTimeout(() => { el.classList.remove('rvl', 'rvl-on'); el.style.transitionDelay = ''; }, 460 + d);
 }
 (function () {
   if (!('IntersectionObserver' in window) || !('MutationObserver' in window)) return;
-  RV.io = new IntersectionObserver(ents => { let i = 0; for (const e of ents) if (e.isIntersecting) rvMostrar(e.target, i++); }, { rootMargin: '0px 0px -10% 0px', threshold: 0.01 });
+  RV.io = new IntersectionObserver(ents => { let i = 0; for (const e of ents) if (e.isIntersecting) rvMostrar(e.target, i++); }, { rootMargin: '0px 0px 14% 0px', threshold: 0.01 });
   // o que o app desenha depois (dados que chegam, listas redesenhadas) é conferido antes de aparecer na tela
   const mo = new MutationObserver(() => { try { rvMarcar(); } catch (e) {} });
   for (const k in RV_ALVOS) { const s = document.getElementById(RV_ALVOS[k][0]); if (s) mo.observe(s, { childList: true, subtree: true, attributes: true, attributeFilter: ['hidden'] }); }
@@ -30013,8 +30070,8 @@ function entSorteia() {
 // quanto a pintura escurece quando a turma senta: as claras mais, as que já são escuras quase nada
 const ENT_ESC = id => / (encontro|relogio|manaos|rionegro|justica|papagaio|palacete|pontanegra|metropole|barco|palacio|mercado|centro|chamine|solimoes|teatro|calcadao) /.test(` ${id} `) ? .36 : / (plastico|cachoeira|pordosol|mesadebar|skylinenoite|cuias|preguica|sauim|tacaca) /.test(` ${id} `) ? .1 : .2;
 const ENT_ARTE = { igreja: 'arte/m-igreja-entrada-831a62e788.webp' };
-const ENT_TAM = { plastico: '134% auto', mesadebar: '118% auto', boteco: '112% auto', amazonas: '114% auto' };
-const ENT_POS = { amazonas: '50% 50%', floresta: '50% 38%', solimoes: '50% 36%', ruagastro: '50% 56%', manaos: '50% 55%', boteco: '50% 10%', plastico: '50% 7%', mesadebar: '50% 14%', muiracatiara: '50% 30%', pontedeferro: '50% 36%', papagaio: '50% 24%', jiujitsu: '50% 22%', calcadabairro: '50% 30%', preguica: '50% 22%', encontro: '50% 10%', feltro: '50% 80%', pontanegra: '50% 18%', acai: '50% 40%', ponte: '50% 30%', rionegro: '50% 10%', tucuma: '50% 40%', guarana: '50% 20%', flutuantes: '50% 28%', justica: '50% 32%', pupunha: '50% 14%', cachoeira: '50% 40%', catedral: '50% 8%', tacaca: '50% 14%', sauim: '50% 22%', cuias: '50% 4%', alfandega: '50% 26%', palco: '50% 14%', sumauma: '50% 40%', palafitas: '50% 56%', anavilhanas: '50% 26%', arena: '50% 90%', mercado: '50% 36%', vitoria: '50% 24%', calcadao: '50% 36%', centro: '50% 86%', relogio: '50% 42%', chamine: '50% 42%', arara: '50% 52%', boto: '50% 60%', beiradao: '50% 36%', skylinenoite: '50% 50%', palacete: '50% 30%', onca: '50% 46%', pirarucu: '50% 94%', tucunare: '50% 90%', tambaqui: '50% 84%', pordosol: '50% 74%', tucano: '50% 26%', peixeboi: '50% 42%', igreja: '50% 50%' };
+const ENT_TAM = { plastico: '134% auto', mesadebar: '118% auto', boteco: '112% auto', amazonas: '114% auto', tucunare: '106% auto', tambaqui: '106% auto' };
+const ENT_POS = { amazonas: '50% 50%', floresta: '50% 38%', solimoes: '50% 36%', ruagastro: '50% 56%', manaos: '50% 55%', boteco: '50% 10%', plastico: '50% 7%', mesadebar: '50% 14%', muiracatiara: '50% 30%', pontedeferro: '50% 36%', papagaio: '50% 24%', jiujitsu: '50% 22%', calcadabairro: '50% 30%', preguica: '50% 22%', encontro: '50% 10%', feltro: '50% 80%', pontanegra: '50% 18%', acai: '50% 40%', ponte: '50% 30%', rionegro: '50% 10%', tucuma: '50% 40%', guarana: '50% 20%', flutuantes: '50% 28%', justica: '50% 32%', pupunha: '50% 14%', cachoeira: '50% 40%', catedral: '50% 8%', tacaca: '50% 14%', sauim: '50% 22%', cuias: '50% 4%', alfandega: '50% 26%', palco: '50% 14%', sumauma: '50% 40%', palafitas: '50% 56%', anavilhanas: '50% 26%', arena: '50% 90%', mercado: '50% 36%', vitoria: '50% 24%', calcadao: '50% 36%', centro: '50% 86%', relogio: '50% 42%', chamine: '50% 42%', arara: '50% 52%', boto: '50% 60%', beiradao: '50% 36%', skylinenoite: '50% 50%', palacete: '50% 30%', onca: '50% 46%', pirarucu: '50% 51%', tucunare: '100% 51%', tambaqui: '0% 50%', pordosol: '50% 74%', tucano: '50% 26%', peixeboi: '50% 42%', igreja: '50% 50%' };
 // 23h53 (dono: "quero que ela mude também todas as vezes que eu voltar pra essa tela mesmo com o jogo aberto"): põe a mesa já sorteada e baixada, e sorteia a seguinte
 let entVista = '', entSaiu = 0;
 function entTroca() {
@@ -30903,6 +30960,7 @@ function rolaEscondido(el) {
 }
 function rolaSumir() { const d = $('#rolaDica'); if (d) d.classList.remove('on'); ROLA.el = null; }
 function rolaVer() {
+  if (document.querySelector('.folha-velha')) return;   // uma janela ainda subindo por cima da outra
   if (document.hidden || (screen === 'game' && !sheetKind && ($('#festa') || { hidden: true }).hidden) || ROLA.rolou > Date.now()) return ROLA.el ? rolaSumir() : undefined;
   const a = document.activeElement; if (a && /^(INPUT|TEXTAREA)$/.test(a.tagName) && !/^(checkbox|radio|range|button)$/.test(a.type)) return rolaSumir();   // escrevendo: o teclado ocupa o pé
   let no = null, h = null; for (const el of rolaAtiva()) { if (!el) continue; h = rolaEscondido(el); if (h.px >= 24) { no = el; break; } }
@@ -30927,8 +30985,11 @@ document.addEventListener('scroll', e => {
 document.addEventListener('visibilitychange', () => { if (!document.hidden) rolaAbriu(700); });
 setInterval(rolaVer, 1200);   // a lista que chega depois (Calçada, Ranking) também ganha a seta
 { const a = show; show = function () { const r = a.apply(this, arguments); rolaAbriu(500); return r; };
-  const b = openSheet; openSheet = function () { const r = b.apply(this, arguments); rolaAbriu(500); return r; };
-  const c = closeSheet; closeSheet = function () { const r = c.apply(this, arguments); rolaSumir(); clearTimeout(ROLA.t); ROLA.t = setTimeout(rolaVer, 500); return r; }; }
+  // 02/01/2027: a seta da tela fica parada atrás da janela (uma cópia), em vez de apagar ao abrir e reaparecer depois de fechar
+  const tiraCopia = () => document.querySelectorAll('.rola-dica.copia').forEach(x => x.remove());
+  const b = openSheet; openSheet = function () { const d = $('#rolaDica'); if (!sheetKind && $('#back').hidden && d && d.classList.contains('on')) { tiraCopia(); const k = d.cloneNode(true); k.removeAttribute('id'); k.classList.add('copia'); k.inert = true; document.body.append(k); } const r = b.apply(this, arguments); rolaAbriu(500); return r; };
+  const c = closeSheet; closeSheet = function () { const r = c.apply(this, arguments); rolaSumir(); clearTimeout(ROLA.t); ROLA.t = setTimeout(() => { const d = $('#rolaDica'), tem = document.querySelector('.rola-dica.copia'); if (tem && d) d.style.transition = 'none'; rolaVer(); requestAnimationFrame(() => { tiraCopia(); if (d) setTimeout(() => { d.style.transition = ''; }, 60); }); }, $('#back').hidden ? 0 : 300); return r; };
+  const n = show; show = function () { tiraCopia(); return n.apply(this, arguments); }; }
 // 30/12 (dono, com a resposta de um sócio: "mudar de nome, não encontrei esta opção"): o botão ao lado do nome leva direto ao campo
 document.addEventListener('click', e => {
   if (!(e.target.closest && e.target.closest('#pfNome'))) return;
