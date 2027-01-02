@@ -1346,21 +1346,24 @@ body:not(.laterais) #scrGame .board-wrap{margin-inline:-4px}   /* 01/01 (dono: "
 /* Transições suaves ao fechar */
 @keyframes sumir{to{opacity:0}}
 @keyframes folhaSobe{from{transform:translateY(100%)}}@keyframes fundoEntra{from{background-color:transparent}}
-.back.sobe{animation:fundoEntra .3s ease-out}.back .sheet.trocou{animation:none}.back.sobe:not(.saindo) .sheet:not(.nx-pop):not(.troca):not(.trocou){animation:folhaSobe .32s cubic-bezier(.2,.8,.25,1)}
+.back.sobe{animation:fundoEntra .3s ease-out}.back .sheet.trocou{animation:none}.back.sobe:not(.saindo) .sheet:not(.nx-pop):not(.troca):not(.trocou){animation:folhaSobe .42s cubic-bezier(.32,.72,0,1)}
 @keyframes folhaDesce{to{transform:translateY(40px);opacity:0}}
-@keyframes folhaTroca{from{opacity:.25}to{opacity:1}}
+@keyframes folhaTroca{from{opacity:.3}}@keyframes folhaSai{from{transform:translateY(var(--fy,0px))}to{transform:translateY(100%)}}@keyframes fundoSai{to{background-color:transparent}}
 @keyframes toastEntra{from{opacity:0;transform:translate(-50%,-14px)}to{opacity:1;transform:translateX(-50%)}}
 /* 02/01/2027 (dono: o efeito em todo o app): as faixas e o que abre no lugar (Ajuda) entram macio */
 @keyframes faixaEntra{from{opacity:0;translate:0 12px}}@keyframes abreNoLugar{from{opacity:0;translate:0 -8px}}
 .versao-nova,.ga-barra{animation:faixaEntra .34s cubic-bezier(.2,.7,.2,1)}details[open]>:not(summary){animation:abreNoLugar .28s cubic-bezier(.2,.7,.2,1)}
 html.leve :is(.versao-nova,.ga-barra,details[open]>:not(summary)){animation:none}@media (prefers-reduced-motion:reduce){.versao-nova,.ga-barra,details[open]>:not(summary){animation:none}}
 .sumindo{animation:sumir .22s ease-in both!important}
-.back.saindo{animation:sumir .21s ease-in both}
-.back.saindo .sheet{animation:folhaDesce .21s ease-in both}
-.sheet.troca{animation:folhaTroca .2s ease-out}
+.back.saindo,.back.solta{animation:fundoSai .24s ease-in both}
+.back.saindo .sheet{animation:folhaSai .24s cubic-bezier(.4,0,.9,.6) both}
+.back.saindo.nx-meio{animation:sumir .21s ease-in both}.back.saindo.nx-meio .sheet{animation:folhaDesce .21s ease-in both}
+.sheet.troca{animation:none}.sheet.troca>:not(.folha-alca,.folha-x,.cruza){animation:folhaTroca .22s ease-out}
+/* o conteúdo velho, que apaga por cima do novo */
+.cruza{position:absolute;inset:0;z-index:1;overflow:hidden;pointer-events:none}.cruza *{animation:none!important;transition:none!important}.cruza.so-texto li{background:none!important;border-color:transparent!important;box-shadow:none!important}
 .toast.entrando{animation:toastEntra .3s cubic-bezier(.2,.7,.2,1)}
 html.recarregando body{opacity:0;transition:opacity .25s ease-in}
-@media (prefers-reduced-motion: reduce){.back.saindo,.back.saindo .sheet,.sheet.troca,.toast.entrando,.sumindo{animation:none!important}}
+@media (prefers-reduced-motion: reduce){.back.saindo,.back.solta,.back.saindo .sheet,.sheet.troca,.sheet.troca>*,.toast.entrando,.sumindo{animation:none!important}}
 
 /* Primeiro passo: instalar o app */
 .inst .inst-topo{display:flex;align-items:center;gap:14px}
@@ -3121,7 +3124,8 @@ html[data-mesa="palacio"] .table.wood{--wood-1:#14306e;--wood-2:#0b1c44;--wood-e
 .rd-pe{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 18px;margin:22px 0 4px}
 /* o cartão */
 .sheet.rd-cartao{padding-top:14px}
-.rd-cap{position:relative;height:112px;margin:0 -4px;border-radius:18px;background:repeating-linear-gradient(92deg,rgba(255,255,255,.035) 0 2px,transparent 2px 9px),linear-gradient(160deg,#6b3d1c,#3a1f0e)}
+.rd-cap{position:relative;height:112px;margin:0 -4px;border-radius:18px;background:var(--line)}.rd-cap i{position:absolute;inset:0;border-radius:18px;background:repeating-linear-gradient(92deg,rgba(255,255,255,.035) 0 2px,transparent 2px 9px),linear-gradient(160deg,#6b3d1c,#3a1f0e);opacity:0;transition:opacity .3s ease-out}.rd-cap i.ok{opacity:1}
+.rd-espera{animation:rdEspera 1.3s ease-in-out .5s infinite alternate}@keyframes rdEspera{to{opacity:.55}}.rd-md.rd-espera i{width:66px;height:66px;border-radius:50%;background:var(--line);opacity:.45}@media (max-width:350px){.rd-md.rd-espera i{width:58px;height:58px}}@media (prefers-reduced-motion:reduce){.rd-espera{animation:none}.rd-cap i{transition:none}}
 .rd-cap:after{content:"";position:absolute;inset:0;border-radius:18px;background:linear-gradient(rgba(20,12,6,.05),rgba(20,12,6,.34))}
 .rd-av{position:relative;z-index:1;display:block;width:104px;height:104px;margin:-58px auto 0;border-radius:50%;box-shadow:0 0 0 5px var(--bg-2)}
 .rd-av>:is(img,.rk-ini){display:grid;place-items:center;width:104px;height:104px;border-radius:50%;object-fit:cover;background:var(--line);font-style:normal;font-size:40px;font-weight:800}
@@ -7731,6 +7735,7 @@ const TURMA = 'a turma do bairro';
 // ---- Versões ----
 // A cada publicação: acrescente a nova versão no topo. O build usa este número e o celular de todo mundo se atualiza sozinho.
 const NOVIDADES = [
+  { v: '3.65.25', data: '02/01/2027', itens: ['Cartão do jogador: abre já com a foto e o lugar de tudo, sem pular de tamanho.', 'Janelas: descem inteiras ao fechar e deslizam quando mudam de tamanho.', 'Ranking e Hall da Fama: a troca de aba não pisca mais.'] },
   { v: '3.65.24', data: '02/01/2027', itens: ['Hall da Fama: ao trocar Rei da semana e Campeão do mês, a lista não sai mais do lugar.', 'Ranking: o cartão do novo campeão entra no lugar certo, sem encolher.', 'Calçada: a arte do evento não desliza mais para o lado ao abrir.'] },
   { v: '3.65.23', data: '02/01/2027', itens: ['Janelas: sobem inteiras, e o que tem dentro entra aos poucos, no mesmo efeito das telas.', 'Abas de Perfil, Ranking, Personalizar e Histórias: o conteúdo novo entra suave.', 'Um toque duplo sem querer não fecha mais a janela que acabou de abrir.'] },
   { v: '3.65.22', data: '02/01/2027', itens: ['Mesa: as pedras ganharam um respiro entre elas e a borda da mesa.', 'Telas: ao trocar de tela, os cartões sobem um a um, como na chegada ao Início.', 'Do Início para o Perfil, o seu avatar vai até o lugar dele.'] },
@@ -9095,7 +9100,7 @@ function euChega(name) {
 }
 // as partes que aparecem, de cima para baixo. abre: entra nelas mesmo pequenas (a janela com tudo dentro de uma caixa só); com: entra no que tiver este elemento dentro
 function surgeLista(raiz, o) {
-  const fim = innerHeight - 26, ps = [], ve = x => { if (!x.offsetHeight || x.classList.contains('rvl')) return null; const r = x.getBoundingClientRect(); return r.top < fim && r.bottom > 0 ? r : null; };
+  const fim = innerHeight - 26, ps = [], ve = x => { if (!x.offsetHeight || x.classList.contains('rvl') || x.classList.contains('cruza')) return null; const r = x.getBoundingClientRect(); return r.top < fim && r.bottom > 0 ? r : null; };
   const pega = (el, n) => { const fs = [...el.children].filter(ve); for (const x of fs) {
     const r = x.getBoundingClientRect(), c = getComputedStyle(x), liso = c.backgroundImage === 'none' && /, 0\)$|transparent/.test(c.backgroundColor) && !parseFloat(c.borderTopWidth) && c.boxShadow === 'none';
     const entra = n < 4 && !SURGE_INTEIRO.includes(x.id) && !/^(P|H\d|UL|OL|BUTTON|A|LABEL|TABLE|SVG)$/i.test(x.tagName) && ((o.com && x !== o.com && x.contains(o.com)) || (liso && (r.height > fim * .5 || (o.abre && fs.filter(y => getComputedStyle(y).position !== 'absolute' && getComputedStyle(y).position !== 'sticky').length === 1)))), dentro = entra ? [...x.children].filter(ve).length : 0;
@@ -9116,9 +9121,9 @@ function surgePode(x, raiz) {
 }
 // sobe com "translate", que se soma à posição da peça sem mexer nela, e termina na opacidade de verdade (um cartão apagado continua apagado)
 function surgeAnima(x, c, i, o) {
-  const op = c.opacity; if (!+op) return null; const de = { opacity: 0 }, ate = { opacity: op };
+  const op = c.opacity; if (!+op) return null; const de = { opacity: (o.de || 0) * op }, ate = { opacity: op };
   if (o.desl && (!c.translate || c.translate === 'none')) { de.translate = `0 ${i ? o.desl : Math.round(o.desl * .4)}px`; ate.translate = '0 0'; }
-  const a = x.animate([de, ate], { duration: o.dur, delay: Math.min(i, o.max) * o.passo, easing: 'cubic-bezier(.2,.7,.2,1)', fill: 'backwards' }); a.id = 'surge'; return a;
+  const a = x.animate([de, ate], { duration: o.dur, delay: (o.atraso || 0) + Math.min(i, o.max) * o.passo, easing: 'cubic-bezier(.2,.7,.2,1)', fill: 'backwards' }); a.id = 'surge'; return a;
 }
 function surgeTela(tela, name) {
   if (SURGE_FORA.includes(name) || !surgeLigado()) return false;
@@ -9135,8 +9140,37 @@ function surgeTela(tela, name) {
 function surgeFolha(kind) {
   const sh = $('#sheet'); if (sheetKind !== kind || $('#back').hidden || !surgeLigado() || sh.classList.contains('nx-pop') || (screen === 'game' && kind !== 'result')) return;
   const ps = surgeLista(sh, { abre: true }).filter(([x, c]) => !/folha-(alca|x)/.test(x.className) && !/sticky|fixed|absolute/.test(c.position)); if (ps.length < 2) return;
-  if (sh.classList.contains('troca')) { sh.classList.remove('troca'); sh.classList.add('trocou'); } ps.filter(([x]) => surgePode(x, sh)).forEach(([x, c], i) => surgeAnima(x, c, i, { dur: 340, passo: 26, max: 7, desl: 16 }));
+  const troca = sh.classList.contains('troca'); if (troca) { sh.classList.remove('troca'); sh.classList.add('trocou'); }
+  ps.filter(([x]) => surgePode(x, sh)).forEach(([x, c], i) => surgeAnima(x, c, i, troca ? { dur: 240, passo: 8, max: 4, desl: 8, atraso: 40 } : { dur: 340, passo: 26, max: 7, desl: 16 }));
 }
+// 02/01/2027 (dono, com vídeo: "Ainda precisa melhorar"): trocar o que está numa caixa sem a tela vazia no meio. O conteúdo velho fica por cima e apaga, enquanto o novo já está embaixo
+function cruzaGuarda(el) {
+  if (!surgeLigado() || !el || !el.offsetHeight || document.visibilityState !== 'visible') return null;
+  el.querySelectorAll(':scope > .cruza').forEach(x => x.remove());
+  const ref = el.closest('#sheet') || el, topo = () => ref.getBoundingClientRect().top, f = [...el.children].find(x => x.offsetHeight), c = getComputedStyle(el); if (!f) return null;
+  const v = document.createElement('div'), d = document.createElement('div'), y = f.getBoundingClientRect().top - topo(); v.className = 'cruza'; v.setAttribute('aria-hidden', 'true'); v.inert = true;
+  d.style.cssText = `display:${c.display};padding:${c.padding};gap:${c.gap};text-align:${c.textAlign};justify-items:${c.justifyItems}`; v.append(d); d.append(...el.childNodes);
+  return { el, v, d, f, y, topo };
+}
+function cruzaSolta(g, o) {
+  if (!g || !g.el.isConnected || !g.el.offsetHeight) return []; o = o || {}; const { el, v, d, f, y, topo } = g, as = [];
+  const novos = o.linhas ? [...el.querySelectorAll('li > *'), ...[...el.children].filter(x => !x.querySelector('li'))].filter(x => x.getBoundingClientRect().top < innerHeight) : el.children; if (o.linhas) v.classList.add('so-texto');
+  for (const x of novos) { const op = getComputedStyle(x).opacity; if (o.velho || !x.offsetHeight || !+op) continue; as.push(x.animate([Object.assign({ opacity: 0 }, o.dx ? { translate: `${o.dx}px 0` } : {}), Object.assign({ opacity: op }, o.dx ? { translate: '0 0' } : {})], { duration: o.dx ? 220 : 170, delay: 45, easing: 'ease-out', fill: 'backwards' })); }
+  if (getComputedStyle(el).position === 'static') { el.style.position = 'relative'; setTimeout(() => { if (!el.querySelector(':scope > .cruza')) el.style.position = ''; }, 260); }
+  el.append(v); d.style.translate = `0 ${(y - (f.getBoundingClientRect().top - topo())).toFixed(1)}px`;
+  const a = v.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 80, easing: 'linear', fill: 'forwards' }), fora = () => v.remove(); a.onfinish = a.oncancel = fora; setTimeout(fora, 400); as.push(a);
+  return as;
+}
+// a janela que muda de tamanho já aberta (chegaram os dados, abriu um detalhe) desliza até o tamanho novo, em vez de pular
+(function () {
+  const sh = $('#sheet'); if (!sh || !('ResizeObserver' in window)) return; let h = 0, w = 0, t = 0;
+  new ResizeObserver(() => {
+    const n = sh.offsetHeight, d = n - h, tinha = h, virou = w !== innerWidth || t !== innerHeight; h = n; w = innerWidth; t = innerHeight;
+    if (!tinha || !n || virou || Math.abs(d) < 4 || !sheetKind || !surgeLigado() || sh.classList.contains('nx-pop') || Date.now() - folhaEm < 60 || performance.now() < (sh.__folga || 0) || /^(INPUT|TEXTAREA)$/.test((document.activeElement || {}).tagName)) return;
+    const c = getComputedStyle(sh), s = d < 0 ? { boxShadow: `0 ${-d}px 0 0 ${c.backgroundColor}, ${c.boxShadow}` } : {};   // encolhendo: a cor da janela cobre o vão embaixo
+    sh.animate([Object.assign({ transform: `translateY(${d}px)` }, s), Object.assign({ transform: 'translateY(0px)' }, s)], { duration: 340, easing: 'cubic-bezier(.32,.72,0,1)', composite: 'add' });
+  }).observe(sh);
+})();
 // uma aba dentro da tela ou da janela (Meu jogo / Meus dados, Semana / Mês, Avatar / Mesa / Pedras…): sobe só o que está abaixo dela e mudou de verdade
 document.addEventListener('click', e => {
   const b = e.target.closest && e.target.closest('button'), bar = b && b.closest('[role="tablist"],#hsFiltros'); if (!bar || bar.id === 'abas' || screen === 'game') return;
@@ -9144,7 +9178,7 @@ document.addEventListener('click', e => {
   const de = bar.closest('#sheet') || bar.closest('.screen'), tela = screen; if (!de) return;
   const baixo = () => { const y = bar.getBoundingClientRect().bottom - 2; return surgeLista(de, { com: bar }).filter(([x, c, r]) => r.top >= y && !/sticky|fixed/.test(c.position)); };
   const antes = new Map(baixo().map(([x]) => [x, x.innerHTML]));
-  requestAnimationFrame(() => { try { if (screen !== tela || !bar.isConnected || !bar.offsetHeight) return; let i = 0; for (const [x, c] of baixo()) if (antes.get(x) !== x.innerHTML && surgePode(x, de)) surgeAnima(x, c, i++, { dur: 340, passo: 26, max: 7, desl: 16 }); } catch (x) {} });
+  requestAnimationFrame(() => { try { if (screen !== tela || !bar.isConnected || !bar.offsetHeight) return; let i = 0; for (const [x, c] of baixo()) if (antes.get(x) !== x.innerHTML && !(x.contains($('#rkLista')) && performance.now() - (RK.cruza || 0) < 200) && surgePode(x, de)) surgeAnima(x, c, ++i, { dur: 260, passo: 14, max: 3, desl: 10, de: .3 }); } catch (x) {} });
 }, true);
 function show(name) {
   screen = name;
@@ -14643,8 +14677,8 @@ openSheet = function (kind, html) {
     const rapido = dy > 40 && (Date.now() - t0) < 250;
     sh.style.transition = 'transform .22s ease-out';
     if (puxando && (dy > 110 || rapido)) {
-      sh.style.transform = 'translateY(100%)';
-      setTimeout(() => { fecharSemAnim = true; fecharFolha(); fecharSemAnim = false; sh.style.transition = ''; sh.style.transform = ''; }, 200);
+      sh.style.transform = 'translateY(100%)'; $('#back').classList.add('solta');   // o escuro de trás apaga junto
+      setTimeout(() => { fecharSemAnim = true; fecharFolha(); fecharSemAnim = false; $('#back').classList.remove('solta'); sh.style.transition = ''; sh.style.transform = ''; }, 220);
     } else {
       sh.style.transform = '';
       setTimeout(() => { sh.style.transition = ''; }, 230);
@@ -14683,8 +14717,9 @@ closeSheet = function () {
   sheetKind = null;
   clearTimeout(closeSheet.t);
   if (back.hidden || fecharSemAnim || reduzMov() || document.visibilityState !== 'visible') { back.classList.remove('saindo'); closeSheetSeco(); return; }
+  { const sh = $('#sheet'); let y = 0; if (Date.now() - folhaEm < 460) try { y = new DOMMatrixReadOnly(getComputedStyle(sh).transform).m42; } catch (e) {} sh.style.setProperty('--fy', Math.max(0, y) + 'px'); }   // fechou no meio da subida: desce de onde está
   back.classList.add('saindo');
-  closeSheet.t = setTimeout(() => { back.classList.remove('saindo'); if (!sheetKind) closeSheetSeco(); }, 210);
+  closeSheet.t = setTimeout(() => { back.classList.remove('saindo'); if (!sheetKind) closeSheetSeco(); }, 235);
 };
 const openSheetSuave = openSheet;
 let folhaEm = 0;
@@ -14694,12 +14729,15 @@ openSheet = function (kind, html) {
   const back = $('#back'), trocando = !back.hidden && !back.classList.contains('saindo'), antes = sheetKind;
   clearTimeout(closeSheet.t); back.classList.remove('saindo');
   if (!trocando) { folhaEm = Date.now(); const seta = $('#rolaDica'); if (seta) { seta.style.transition = 'none'; seta.classList.remove('on'); setTimeout(() => { seta.style.transition = ''; }, 80); } back.classList.toggle('sobe', screen !== 'game' || kind === 'result'); $('#sheet').classList.remove('troca', 'trocou'); }
+  const sh = $('#sheet'), tit = () => (sh.querySelector('#sheetTitle') || {}).textContent, tinha = trocando && tit(), velho = trocando && screen !== 'game' ? cruzaGuarda(sh) : null;
   openSheetSuave(kind, html);
-  const sh = $('#sheet');
+  const mesma = trocando && antes === kind && !!tinha && tit() === tinha;   // a mesma janela com os dados novos: troca no lugar, sem piscar
   // 25/11 (dono): janela nova (ou outra no lugar) abre no topo; a mesma sendo atualizada fica onde a pessoa deixou
   if (!trocando || antes !== kind) { void sh.offsetHeight; sh.scrollTop = 0; requestAnimationFrame(() => { if (sheetKind === kind && sh.scrollTop && !sh.__mexeu) sh.scrollTop = 0; }); sh.__mexeu = false; }
-  if (trocando && !reduzMov()) { sh.classList.remove('troca'); void sh.offsetWidth; sh.classList.add('troca'); }
+  if (trocando) sh.classList.remove('troca', 'trocou');
+  if (trocando && !mesma && !reduzMov()) { void sh.offsetWidth; sh.classList.add('troca'); }
   if (!trocando || antes !== kind) queueMicrotask(() => { try { surgeFolha(kind); } catch (e) {} });   // 02/01/2027: depois que quem abriu terminar de montar a janela
+  if (velho && !mesma) queueMicrotask(() => { try { cruzaSolta(velho, { velho: true }); } catch (e) {} });
 };
 // Avisos rápidos (toast): entram e saem com fade
 toast = function (msg) {
@@ -23437,7 +23475,7 @@ const RD_ERROS = { 'nao-recebe': 'Essa pessoa não está recebendo pedidos agora
   mesa: 'A mesa precisa estar esperando, com cadeira livre. Crie uma mesa nova e tente de novo.', amigo: 'Vocês não são mais amigos.', venceu: 'Esse chamado já venceu.', 'saiu-lista': 'Essa pessoa já não está mais na lista.', 'saiu-mesa': 'Essa pessoa já saiu da mesa.', desligado: 'O seu cartão está desligado. Para entrar na lista, ligue em Perfil › Meu cartão.', 'nao-achei': 'Esse cartão não está disponível.', 'nao-aparece': 'Essa pessoa preferiu não mostrar o cartão.' };
 const rdPode = () => !!CONFIG.api && !!profile && profile.idade === 'maior' && !menorDeIdade();
 const rdGet = (rota, p) => fetch(CONFIG.api + rota + '?' + new URLSearchParams(Object.assign({ aparelho: meuId() }, p || {})), { cache: 'no-store' }).then(async r => Object.assign({ status: r.status }, await r.json().catch(() => ({}))));
-const rdPost = (rota, c) => fetch(CONFIG.api + rota, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(Object.assign({ aparelho: meuId() }, c)) }).then(async r => Object.assign({ status: r.status }, await r.json().catch(() => ({}))));
+const rdPost = (rota, c) => (RD_CARTOES.clear(), 0) || fetch(CONFIG.api + rota, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(Object.assign({ aparelho: meuId() }, c)) }).then(async r => Object.assign({ status: r.status }, await r.json().catch(() => ({}))));
 const rdErro = j => toast(j ? RD_ERROS[j.erro] || 'Não deu agora. Tente de novo.' : 'Sem internet agora.');
 const rdOcupado = () => ['game', 'sala', 'who'].includes(screen) || (typeof ON !== 'undefined' && (ON.ativo || ON.buscando));
 function rdBuscar(agora) {
@@ -23578,7 +23616,7 @@ document.addEventListener('click', async e => {
   const d = b.dataset, acha = k => (RD.dados ? RD.dados.amigos.concat(RD.dados.pedidos, RD.dados.chamados, (RD.dados.turma && RD.dados.turma.gente) || []) : []).find(x => x.k === k) || { k, nome: d.n || '' };
   e.preventDefault(); e.stopPropagation();
   if (d.cartao) { if (d.pq) { RD.vistos.delete(+d.pq); const ch = $('#chamada'); if (ch) { clearInterval(ch.v); ch.remove(); PQ.rosto = Date.now(); } }   // 30/12: foi ver o cartão de quem chamou para jogar em dupla: o chamado volta quando fechar
-    abrirCartao(d.cartao, d.n ? { nome: d.n } : acha(d.cartao)); return; }
+    abrirCartao(d.cartao, d.n ? { nome: d.n } : acha(d.cartao), b); return; }
   if (d.chamar) { rdChamar(acha(d.chamar)); return; }
   if (d.recado) { rdRecado(acha(d.recado)); return; }
   b.disabled = true; const antes = b.textContent;
@@ -23610,14 +23648,22 @@ function rdCapa(id) {
 }
 const rdTacas = est => { const e = estDoCod(est); return e ? e.tiers.filter(Boolean).length + e.raras.filter(Boolean).length : 0; };
 const rdMes = t => { const d = new Date(t - 4 * 3600000); return `${MESES[d.getUTCMonth()]} de ${d.getUTCFullYear()}`; };
+// a capa aparece quando a pintura da mesa já está pronta para mostrar (antes, um degradê cinza piscava no lugar)
+function rdCapaEntra() {
+  $$('.rd-cap i:not(.ok):not(.vem)').forEach(i => {
+    i.classList.add('vem'); const ok = () => i.classList.add('ok'), u = /url\(["']?([^"')]+)/.exec(getComputedStyle(i).backgroundImage); if (!u) { requestAnimationFrame(ok); return; }
+    const im = new Image(); im.src = u[1]; setTimeout(ok, 1500); (im.decode ? im.decode() : new Promise(r => { im.onload = im.onerror = r; })).then(ok, ok);
+  });
+}
 function rdCartaoHTML(c, carregando) {
+  setTimeout(rdCapaEntra, 0);
   const med = (c.medalhas || []).filter(id => CQ_IMG[id]), nv = c.nv || 1;
   const linha2 = [c.turma ? esc(nomeTurma(c.turma)) : '', c.desde ? (c.turma ? 'joga' : 'Joga') + ' desde ' + rdMes(c.desde) : ''].filter(Boolean).join(' · ');
-  return `<div class="rd-cap" aria-hidden="true" style="${esc(rdCapa(c.capa))}"></div><span class="rd-av${c.socio ? ' ouro' : ''}">${rkRosto(c.av, c.nome, c.foto)}</span>
+  return `<div class="rd-cap" aria-hidden="true">${carregando ? '' : `<i style="${esc(rdCapa(c.capa))}"></i>`}</div><span class="rd-av${c.socio ? ' ouro' : ''}">${c.rosto && !c.av && !c.foto ? `<img src="${esc(c.rosto)}" alt="">` : rkRosto(c.av, c.nome, c.foto)}</span>
     <h2 class="rd-no" id="sheetTitle">${esc(c.nome || 'Jogador')}${c.socio ? seloEstrela() : ''}</h2>
-    <p class="rd-su">Nível ${nv} · ${c.socio ? `<b>${c.f ? 'Sócia' : 'Sócio'} da Calçada</b>` : esc(tituloNv(nv))}${linha2 ? '<br>' + linha2 : ''}${c.on && !c.eu ? `<br>${esc(c.onde)}` : ''}</p>
+    <p class="rd-su">${carregando ? '&nbsp;' : `Nível ${nv} · ${c.socio ? `<b>${c.f ? 'Sócia' : 'Sócio'} da Calçada</b>` : esc(tituloNv(nv))}${linha2 ? '<br>' + linha2 : ''}${c.on && !c.eu ? `<br>${esc(c.onde)}` : ''}`}</p>
     ${c.selos || ''}
-    ${carregando ? '<p class="rk-vazio">Carregando…</p>' : c.tem || c.eu ? `<div class="rd-tr"><div><b>${fmtN(c.vit)}</b><small>${c.vit === 1 ? 'vitória' : 'vitórias'}</small></div><div><b>${fmtN(c.galos)}</b><small>${c.galos === 1 ? 'galo' : 'galos'}</small></div><div><b>${rdTacas(c.est)}</b><small>${rdTacas(c.est) === 1 ? 'taça' : 'taças'}</small></div></div>
+    ${carregando ? `<div class="rd-tr rd-espera">${['vitórias', 'galos', 'taças'].map(x => `<div><b>&nbsp;</b><small>${x}</small></div>`).join('')}</div><div class="rd-md rd-espera" aria-hidden="true"><i></i><i></i><i></i></div><div class="rd-bt"><p class="rd-su" style="margin:0">&nbsp;</p></div><div class="rd-pe"><button type="button" class="linkbtn" tabindex="-1" aria-hidden="true" style="visibility:hidden">Bloquear</button></div>` : c.tem || c.eu ? `<div class="rd-tr"><div><b>${fmtN(c.vit)}</b><small>${c.vit === 1 ? 'vitória' : 'vitórias'}</small></div><div><b>${fmtN(c.galos)}</b><small>${c.galos === 1 ? 'galo' : 'galos'}</small></div><div><b>${rdTacas(c.est)}</b><small>${rdTacas(c.est) === 1 ? 'taça' : 'taças'}</small></div></div>
       ${med.length ? `<div class="rd-md">${med.map(id => { const q = CONQUISTAS.find(x => x.id === id); return `<img src="${CQ_IMG[id]}" alt="${esc(q ? q.nome : '')}" title="${esc(q ? q.nome : '')}">`; }).join('')}</div>` : ''}`
       : `<p class="rd-su">As vitórias e as medalhas aparecem quando ${esc(c.nome)} abrir o jogo de novo.</p>`}`;
 }
@@ -23626,31 +23672,62 @@ function rdEncontroHTML(c) {
   if (e.completo) return `<p class="rd-vs"><b>Você e ${n}:</b> ${[e.juntos ? `${rdPartidas(e.juntos)} na mesma dupla, ${e.juntosV} ${e.juntosV === 1 ? 'vitória' : 'vitórias'}` : '', e.eu + e.ele ? `um contra o outro, ${e.eu} a ${e.ele}` : ''].filter(Boolean).join('.<br>').replace('.<br>u', '.<br>U')}.</p>`;
   return `<p class="rd-vs"><b>Você e ${n}</b> já jogaram ${rdPartidas(e.total)}.${pagamentosAtivos() ? '<button type="button" class="linkbtn" id="rdHist">★ Ver quem ganhou mais</button>' : ''}</p>`;
 }
-async function abrirCartao(k, base) {
-  if (!k || !rdPode()) return false;
-  if (RD.dados && k === RD.eu) { rdMeuCartao(); return true; }
-  track('rede-cartao');
-  const b = Object.assign({}, base || {}), jogo = screen === 'game';
-  openSheet('cartao', '<div id="rdCorpo">' + rdCartaoHTML(b, true) + '</div>'); $('#sheet').classList.add('rd-cartao');
-  let c = null; try { c = await rdGet('/rede/jogador', { k }); } catch (e) {}
-  if (sheetKind !== 'cartao') return true;
-  if (!c || c.status !== 200) { if (base && base.est !== undefined && base.cad) { abrirEstanteBase(base.cad); return true; } closeSheet(); rdErro(c); return false; }
-  if (c.eu) { RD.eu = k; rdMeuCartao(); return true; }
-  c.selos = b.selos || '';
+const RD_CARTOES = new Map();   // os cartões já abertos nesta visita: reabrir é na hora (e os dados são conferidos por trás)
+// o que a tela de onde a pessoa tocou já sabe: a foto e a estrela de sócio aparecem junto com a janela
+function rdBase(k, b) {
+  const ls = [], poe = o => { if (o) for (const x of Object.values(o)) { if (Array.isArray(x)) ls.push(x); else if (x && Array.isArray(x.top)) ls.push(x.top); } };
+  try { poe(RK.dados); poe(HF.rk); poe(CAMP.dados && CAMP.dados.hall); } catch (e) {}
+  const x = ls.flat().filter(y => y && y.k === k).sort((a, c) => (c.socio ? 1 : 0) - (a.socio ? 1 : 0))[0], im = b && (b.closest('li') || b).querySelector('img'); return Object.assign({ k }, x ? { nome: x.nome, av: x.av, foto: x.foto, socio: x.socio } : {}, im ? { rosto: im.currentSrc || im.src } : {});
+}
+// preenche o cartão no lugar: só troca o que mudou, e o que chega aparece de leve
+function rdPreenche(box, html) {
+  const tp = document.createElement('template'); tp.innerHTML = html; const novos = [...tp.content.children], liga = surgeLigado(), chega = x => { if (liga && x.offsetHeight) x.animate([{ opacity: x.matches('.rd-md') ? .4 : 0 }, { opacity: getComputedStyle(x).opacity }], { duration: 260, easing: 'ease-out' }); };
+  const velho = q => box.querySelector(':scope > ' + q), cap = velho('.rd-cap'), av = velho('.rd-av'), h = velho('.rd-no'), tr = velho('.rd-tr'); let ult = null;
+  for (const n of novos) {
+    const igual = n.matches('.rd-cap') ? cap : n.matches('.rd-av') ? av : n.matches('.rd-no') ? h : n.matches('.rd-tr') ? tr : null;
+    if (!igual) { n.__novo = 1; if (ult) ult.after(n); else box.prepend(n); ult = n; continue; }
+    if (ult && ult.nextElementSibling !== igual) ult.after(igual);
+    if (n.matches('.rd-cap')) { const a = igual.querySelector('i'), i = n.querySelector('i'); if (!a || a.getAttribute('style') !== i.getAttribute('style')) { igual.append(i); if (a) setTimeout(() => a.remove(), 400); } }
+    else if (n.matches('.rd-tr')) { igual.classList.remove('rd-espera'); [...n.children].forEach((d, i) => { const a = igual.children[i]; if (a && a.innerHTML !== d.innerHTML) { a.innerHTML = d.innerHTML; chega(a.firstElementChild); } }); }
+    else { igual.className = n.className; if (igual.innerHTML !== n.innerHTML) igual.innerHTML = n.innerHTML; }
+    ult = igual;
+  }
+  const antes = new Map([...box.children].filter(x => !x.__novo && ![cap, av, h, tr].includes(x)).map(x => [x.outerHTML, x]));
+  for (const x of [...box.children]) { if ([cap, av, h].includes(x) || x === tr && novos.some(n => n.matches('.rd-tr'))) continue; if (!x.__novo) { x.remove(); continue; } x.__novo = 0; if (!antes.has(x.outerHTML)) chega(x); }
+  setTimeout(rdCapaEntra, 0);
+}
+function rdCartaoTodo(c, k, jogo) {
   const n = esc(c.nome);
   const bts = c.bloqueei ? '<button type="button" class="secondary" id="rdDesbl">Desbloquear</button>'
     : c.amigo ? (jogo ? '' : `<button type="button" class="primary" id="rdCham">Chamar para a mesa</button>`) + '<button type="button" class="secondary" id="rdRec">Mandar um recado</button>'
     : c.pedido === 'recebido' ? `<button type="button" class="primary" data-sim="${esc(k)}">Aceitar a amizade</button><button type="button" class="secondary" data-nao="${esc(k)}">Agora não</button>`
     : c.pedido === 'enviado' ? '<button type="button" class="secondary" disabled>Pedido enviado</button>'
     : c.pode ? `<button type="button" class="primary" data-addamigo="${esc(k)}" data-n="${n}">Adicionar aos amigos</button>` : '';
-  $('#rdCorpo').innerHTML = rdCartaoHTML(c) + rdEncontroHTML(c) + `<div class="rd-bt">${bts}${!bts || !c.amigo && !c.pode && !c.pedido && !c.bloqueei ? `<p class="rd-su" style="margin:0">Joguem uma partida online juntos para virar amigos.</p>` : ''}</div>
+  return rdCartaoHTML(c) + rdEncontroHTML(c) + `<div class="rd-bt">${bts}${!bts || !c.amigo && !c.pode && !c.pedido && !c.bloqueei ? `<p class="rd-su" style="margin:0">Joguem uma partida online juntos para virar amigos.</p>` : ''}</div>
     <div class="rd-pe">${estDoCod(c.est) ? '<button type="button" class="linkbtn" id="rdEst">Ver a estante</button>' : ''}${c.amigo ? '<button type="button" class="linkbtn" id="rdTirar">Desfazer amizade</button>' : ''}${c.bloqueei ? '' : '<button type="button" class="linkbtn" id="rdBloq">Bloquear ou denunciar</button>'}</div>`;
-  const on = (id, f) => { const x = $(id); if (x) x.addEventListener('click', f); };
+}
+function rdCartaoLiga(c, k) {
+  const on = (id, f) => { const x = $(id); if (x) x.onclick = f; };
   on('#rdEst', () => { track('rede-estante'); abrirEstanteBase({ nome: c.nome, av: c.av, foto: c.foto, nv: c.nv, est: c.est, apoiador: c.socio }); });
   on('#rdCham', () => rdChamar(c)); on('#rdRec', () => rdRecado(c)); on('#rdBloq', () => rdBloquear(c));
   on('#rdHist', () => { track('rede-hist-socio'); closeSheet(); abrirApoio(screen || 'home', 'plano'); });
   on('#rdDesbl', async () => { try { await rdPost('/rede/bloquear', { k, tirar: true }); toast(`${c.nome} foi desbloqueado.`); } catch (e) { toast('Sem internet agora.'); } closeSheet(); rdBuscar(true); });
   on('#rdTirar', async ev => { const x = ev.currentTarget; if (!x.dataset.ok) { x.dataset.ok = '1'; x.textContent = 'Toque de novo para desfazer'; return; } try { await rdPost('/rede/desfazer', { k }); track('rede-desfazer'); toast('Amizade desfeita. A outra pessoa não recebe aviso.'); } catch (e) { toast('Sem internet agora.'); } closeSheet(); rdBuscar(true); });
+}
+async function abrirCartao(k, base, botao) {
+  if (!k || !rdPode()) return false;
+  if (RD.dados && k === RD.eu) { rdMeuCartao(); return true; }
+  track('rede-cartao');
+  const b = Object.assign(rdBase(k, botao), Object.fromEntries(Object.entries(base || {}).filter(([, v]) => v !== undefined && v !== ''))), jogo = screen === 'game', g = RD_CARTOES.get(k), visto = g && Date.now() - g.em < 600000 ? Object.assign({}, g.c, { selos: b.selos || '' }) : null;
+  openSheet('cartao', `<div id="rdCorpo" data-k="${esc(k)}"${visto ? '' : ' aria-busy="true"'}>` + (visto ? rdCartaoTodo(visto, k, jogo) : rdCartaoHTML(b, true)) + '</div>'); $('#sheet').classList.add('rd-cartao');
+  if (visto) rdCartaoLiga(visto, k);
+  let c = null; try { c = await rdGet('/rede/jogador', { k }); } catch (e) {}
+  const corpo = $('#rdCorpo'); if (sheetKind !== 'cartao' || !corpo || corpo.dataset.k !== String(k)) return true;   // 02/01/2027: já abriu outra janela (ou outro cartão)
+  if (!c || c.status !== 200) { if (visto) return true; if (base && base.est !== undefined && base.cad) { abrirEstanteBase(base.cad); return true; } closeSheet(); rdErro(c); return false; }
+  if (c.eu) { RD.eu = k; rdMeuCartao(); return true; }
+  RD_CARTOES.set(k, { c: Object.assign({}, c), em: Date.now() });
+  c.selos = b.selos || ''; corpo.removeAttribute('aria-busy');
+  rdPreenche(corpo, rdCartaoTodo(c, k, jogo)); rdCartaoLiga(c, k);
   return true;
 }
 function rdBloquear(c) {
@@ -23881,8 +23958,8 @@ async function rdFimBuscar() {
     try { rdBolinhas(); if (['home', 'calcada', 'profile'].includes(n)) { rdBuscar(); setTimeout(rdGuardarCartao, 4000); } } catch (e) {}
     return x;
   };
-  const cs = closeSheet; closeSheet = function () { $('#sheet').classList.remove('rd-cartao'); return cs.apply(this, arguments); };
-  const os = openSheet; openSheet = function (k) { if (k !== 'cartao') $('#sheet').classList.remove('rd-cartao'); return os.apply(this, arguments); };
+  const cs = closeSheet; closeSheet = function () { const r = cs.apply(this, arguments); setTimeout(() => { if (!sheetKind) $('#sheet').classList.remove('rd-cartao'); }, 240); return r; };   // 02/01/2027: a margem do cartão só sai depois que ele desceu
+  const os = openSheet; openSheet = function (k) { if (k !== 'cartao' || !sheetKind) $('#sheet').classList.remove('rd-cartao'); return os.apply(this, arguments); };
 })();
 // a ficha do Hall da Fama: todos os títulos de uma pessoa
 function hfFichaHTML(k) {
@@ -23906,23 +23983,19 @@ function hfTroca(el, html, modo, depois) {
   if (el.__html === html) return false;
   const primeira = !el.__ok; el.__html = html; el.__ok = true;
   try { (el.__anims || []).forEach(a => a.cancel()); } catch (e) {}
-  el.__anims = []; el.style.overflow = '';
+  el.__anims = []; el.style.clipPath = '';
   const sh = $('.sheet');
   if (primeira || !sh || reduzMov() || !Element.prototype.animate || document.visibilityState !== 'visible') { el.innerHTML = html; if (depois) depois(); return true; }
-  const h0 = el.getBoundingClientRect().height, t0 = sh.getBoundingClientRect().top;
+  const h0 = el.getBoundingClientRect().height, t0 = sh.getBoundingClientRect().top, g = cruzaGuarda(el);
   el.innerHTML = html;
   if (depois) depois();   // a rolagem certa (ex.: voltar para onde estava) antes de medir
   const h1 = el.getBoundingClientRect().height, t1 = sh.getBoundingClientRect().top;
-  const dx = modo === 'frente' ? 16 : modo === 'volta' ? -16 : 0, ease = 'cubic-bezier(.22,.7,.25,1)';
-  el.__anims.push(el.animate([{ opacity: 0, transform: `translateX(${dx}px)` }, { opacity: 1, transform: 'translateX(0px)' }], { duration: 240, easing: ease }));
-  if (t0 - t1 > 2) {
-    // a janela cresceu: ela sobe macia do tamanho antigo até o novo (a parte de baixo fica escondida embaixo da tela)
-    el.__anims.push(sh.animate([{ transform: `translateY(${(t0 - t1).toFixed(1)}px)` }, { transform: 'translateY(0px)' }], { duration: 280, easing: ease, composite: 'add' }));
-  } else if (Math.abs(h1 - h0) > 2) {
-    // diminuiu (ou mudou só por dentro): a altura do conteúdo acompanha, e o que vem embaixo desliza em vez de pular
-    el.style.overflow = 'hidden';
-    const a = el.animate([{ height: h0 + 'px' }, { height: h1 + 'px' }], { duration: 280, easing: ease });
-    a.onfinish = a.oncancel = () => { if (el.__anims && el.__anims.includes(a)) el.style.overflow = ''; };
+  el.__anims = cruzaSolta(g, { dx: modo === 'frente' ? 16 : modo === 'volta' ? -16 : 0 });   // 02/01/2027: o velho apaga por cima do novo (antes a janela ficava vazia no meio)
+  // a janela que cresce sobe sozinha até o tamanho novo (o vigia do tamanho, em cruzaGuarda). Se diminuiu, ou mudou só por dentro: a altura do conteúdo acompanha, e o que vem embaixo desliza em vez de pular
+  if (t0 - t1 <= 2 && Math.abs(h1 - h0) > 2) {
+    sh.__folga = performance.now() + 330; el.style.clipPath = 'inset(-40px -40px 0)';   // recorta só embaixo: o brilho da foto não some nem volta de estalo
+    const a = el.animate([{ height: h0 + 'px' }, { height: h1 + 'px' }], { duration: 280, easing: 'cubic-bezier(.22,.7,.25,1)' });
+    a.onfinish = a.oncancel = () => { if (el.__anims && el.__anims.includes(a)) el.style.clipPath = ''; };
     el.__anims.push(a);
   }
   return true;
@@ -25309,7 +25382,7 @@ try { if ('ResizeObserver' in window && $('#boardWrap')) new ResizeObserver(en =
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && screen === 'game' && G) requestAnimationFrame(() => { try { renderBoard(); } catch (e) {} }); });
 
 // ---- Começo ----
-const APP_BUILD = '3.65.24-325343f1';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
+const APP_BUILD = '3.65.25-06eac98b';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') saveGame(); });
 window.addEventListener('pagehide', saveGame);
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
@@ -26937,9 +27010,12 @@ function rankingAbrir(seg) {
   const box = $('#rnkAbas'), corpo = $('#rnkCorpo'); if (!box || !corpo) return;
   box.addEventListener('click', e => {
     const b = e.target.closest('[data-seg]'); if (!b) return;
+    const so = rkSeg(RNK.seg) && rkSeg(b.dataset.seg) && RNK.seg !== b.dataset.seg && RK.dados, gs = so ? ['#rkTi', '#rkMeu', '#rkLista'].map(q => cruzaGuarda($(q))) : [];   // 02/01/2027: o cartão fica parado e só a lista troca
+    if (so) RK.cruza = performance.now();
     RNK.seg = b.dataset.seg; RNK.auto = false; track('ranking-aba-' + RNK.seg);
     if (rkSeg(RNK.seg)) RK.aba = RNK.seg;
     rnkAbasPintar(); try { rkDesenhar(); } catch (e) {}
+    try { gs.forEach(g => cruzaSolta(g, { linhas: true })); } catch (e) {}
   });
   // cada ranking aparece (ou some) quando os dados chegam: as abas de cima acompanham
   try { new MutationObserver(() => { try { rnkAbasPintar(); } catch (e) {} }).observe(corpo, { attributes: true, attributeFilter: ['hidden'], childList: true, subtree: true }); } catch (e) {}
