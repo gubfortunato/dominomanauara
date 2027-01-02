@@ -11,7 +11,7 @@
 <title>Dominó Manauara</title>
 <meta name="description" content="Dominó em duplas com bucho, garagem, passe e galo, do jeito de Manaus, no celular e até sem internet.">
 <meta name="theme-color" content="#15100c">
-<script>try{var t=localStorage.getItem("dmz-tema");if(t==="light"||t==="dark"){document.documentElement.dataset.theme=t;if(t==="light")document.querySelector('meta[name="theme-color"]').content="#e3d0ae"}}catch(e){}</script>
+<script>try{var t=localStorage.getItem("dmz-tema");if(t==="light"||t==="dark"){document.documentElement.dataset.theme=t;}}catch(e){}</script>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="/favicon.ico" sizes="48x48">
 <link rel="icon" href="/icons/fav-96.png" sizes="96x96" type="image/png">
@@ -37,6 +37,7 @@ window.addEventListener('unhandledrejection',function(e){try{if(__erros.length<6
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preload" href="fonts/alfa-slab-one.woff" as="font" type="font/woff" crossorigin>
 <link rel="preload" href="fonts/figtree.woff" as="font" type="font/woff" crossorigin>
+<link rel="preload" href="arte/ab-mesa-74f45022.webp" as="image"><link rel="preload" href="arte/ab-p0-0b6637b4.webp" as="image">
 <style>
 @font-face{font-family:"Alfa Slab One";src:url(fonts/alfa-slab-one.woff) format("woff");font-weight:400;font-style:normal;font-display:swap}
 @font-face{font-family:"Figtree";src:url(fonts/figtree.woff) format("woff");font-weight:300 900;font-style:normal;font-display:swap}
@@ -5261,6 +5262,16 @@ html.leve .papo-caixa{background:var(--bg-2)}
 /* 12/11 (pedido do dono, Android com o app instalado): a tela de entrada precisava de ~800 px de altura e a frase de baixo
    ficava cortada nas telas mais baixas. Em pé e com até 830 px de altura, os espaços encolhem; até 720 px, a fileira
    de pedras sai para a frase caber. */
+/* 01/01/2027 (dono, com print no Safari: "No navegador parece que as pedras estão menores"): com a barra do navegador a tela perde altura e a mesa
+   se afastava para a mão caber. Em tela baixa, as folgas em volta viram mesa (24 px) e a pedra fica do tamanho da do app */
+@media (orientation: portrait) and (max-height: 830px){
+  body:not(.laterais) #scrGame.game{padding-top:5px;row-gap:4px}
+  body:not(.laterais):not(.assistindo) #scrGame.game{padding-bottom:10px}
+  body:not(.laterais) #scrGame .table{padding-bottom:4px}
+  html:not(.licao) body:not(.laterais) #scrGame .tablefoot{height:42px;min-height:42px}
+  body:not(.laterais) #scrGame .feed{line-height:1.2}
+  body:not(.laterais) #scrGame .linha-falas{padding-block:2px}
+}
 /* 22/12 (dono: "a mesa e os avatares podem subir um pouquinho; o dominó e a frase também"): o balão de quem está em cima ainda não toca no nome */
 @media (orientation: portrait) and (min-height: 831px){
   #scrWho .rt-wrap{margin-top:76px;margin-bottom:44px}
@@ -5334,24 +5345,71 @@ dm-e.e-sabado{background-image:url(arte/e-sabado.webp)}
 dm-e.e-passeio{background-image:url(arte/e-passeio.webp)}
 </style>
 <style>
+/* ===== 01/01/2027 (dono): a tela de entrada é a mesa de madeira inteira, com a turma sentada em volta ===== */
+#whoFundo{position:fixed;inset:0;z-index:-1;background:radial-gradient(75% 42% at 50% 50%,rgba(255,190,100,.13),transparent 70%),linear-gradient(180deg,rgba(12,7,4,.28),transparent 34%,transparent 62%,rgba(12,7,4,.6)),#1a0f08 url(arte/ab-mesa-74f45022.webp) 50% 50%/100% 100%;opacity:0;visibility:hidden;transition:opacity .18s,visibility 0s .18s}
+html.tela-who #whoFundo{opacity:1;visibility:visible;transition:none}
+@media (min-width:600px){#whoFundo,#abertura{background-size:auto,auto,cover}#abertura{background-size:cover}}
+#scrWho{--th:min(41vh,92vw,430px);--fg:#fbf1de;--muted:#e6d3b0;color:var(--fg);gap:0}
+#scrWho .kicker,#scrWho .rt,#scrWho .rt-center,#scrWho .train,#scrWho :is(.vr-dir,.vr-esq,.vr-fg,.natal-mesa-box,.natal-arvore,.natal-presentes,.gorro-d,.d-cartola img){display:none}
+#scrWho .entry-title{font-size:min(11vw,6.2vh,52px);line-height:1;margin:0;letter-spacing:0;text-shadow:0 3px 14px rgba(0,0,0,.55)}#scrWho .entry-title>span:last-child{color:#f2b85c}
+#scrWho .rt-wrap,#scrWho.apm .rt-wrap,#scrWho.apn .rt-wrap{width:calc(var(--th)*.82);height:var(--th);aspect-ratio:auto;max-width:none;margin:calc(var(--th)*.19 + 12px) auto calc(var(--th)*.17 + 14px)}
+#scrWho.apm{--th:min(37vh,86vw,430px)}#scrWho.apn{--th:min(33vh,80vw,430px)}#scrWho.ap2{--th:min(29vh,74vw)}
+#scrWho .pm{position:absolute;left:50%;top:50%;font-size:calc(var(--th)*.0935)}
+#scrWho .friend{gap:0}#scrWho .friend :is(.fp,.fi){width:calc(var(--th)*.212);height:calc(var(--th)*.212);min-width:54px;min-height:54px;box-shadow:0 0 0 3px #f6ead4,0 0 0 5px #c79a4a,0 8px 18px rgba(0,0,0,.5)}
+#scrWho .friend.you :is(.fp,.fi){width:calc(var(--th)*.242);height:calc(var(--th)*.242);box-shadow:0 0 0 3px #f6ead4,0 0 0 6px #f2b85c,0 0 30px 4px rgba(242,184,92,.42)}
+#scrWho .friend .fn{position:relative;z-index:1;margin-top:-3px;padding:4px 13px;font-size:15.5px;background:#f6ead4;border:0;color:#22160d;box-shadow:0 2px 8px rgba(0,0,0,.4)}#scrWho .friend.you .fn{background:#f2b85c}
+/* 01/01/2027 18h47 (dono): "jogadores pulsando levemente e os balõezinhos com as frases e pontos" */
+#scrWho .friend{--d:calc(var(--th)*.212)}#scrWho .friend.you{--d:calc(var(--th)*.242)}
+#scrWho .friend :is(.fp,.fi){animation:whoPulsa 2.8s ease-in-out calc(var(--i)*-.7s) infinite}
+#scrWho .friend::before{content:'';position:absolute;z-index:-1;left:50%;top:0;width:max(54px,var(--d));height:max(54px,var(--d));translate:-50% 0;border-radius:50%;background:rgba(242,184,92,.5);animation:whoOnda 2.8s ease-out calc(var(--i)*-.7s) infinite}
+@keyframes whoPulsa{0%,100%{scale:1}50%{scale:1.05}}
+@keyframes whoOnda{0%{transform:scale(1);opacity:0}35%{opacity:.55}100%{transform:scale(1.42);opacity:0}}
+#scrWho .friend .fala{background:#f6ead4;color:#22160d}#scrWho .friend .fala::after{border-top-color:#f6ead4}
+#scrWho .friend .fala.fala-pt{background:linear-gradient(180deg,#ffdc92,#f2b04a);color:#22160d;font-family:var(--font-display);font-weight:400;font-size:21px;line-height:1;padding:7px 13px 8px}
+/* 01/01/2027 (dono: "gostei dos balões de pontos, tornar padrão no jogo; os de mensagem ficam como estão"): na mesa, quem marca ganha o balão dourado, e você também */
+.bubble.pontos,.minha-fala.pontos,body.assistindo .minha-fala.pontos{background:linear-gradient(180deg,#ffdc92,#f2b04a);color:#22160d;font-family:var(--font-display);font-weight:400;font-size:23px;line-height:1;padding:7px 13px 8px}
+.bubble.pontos::before{border-bottom-color:#ffdc92}
+.minha-fala.pontos{bottom:calc(100% + 11px)}.minha-fala.pontos::after{content:"";position:absolute;left:10px;bottom:-7px;border:7px solid transparent;border-bottom:0;border-top-color:#f2b04a}
+body.assistindo .minha-fala.pontos{left:0;right:auto;bottom:calc(100% + 11px);box-shadow:0 6px 16px rgba(0,0,0,.35)}@media (max-width:374px){.bubble.pontos{font-size:20px;padding:7px 10px 8px}}
+#feed{transition:opacity .15s}#scrGame:has(.minha-fala.pontos.show) #feed{opacity:0}   /* a linha do lance não fica cortada pela metade atrás do seu balão */
+#scrWho .friend .fala.fala-pt::after{border-top-color:#f2b04a}
+@media (prefers-reduced-motion:reduce){#scrWho .friend::before{display:none}#scrWho .friend :is(.fp,.fi){animation:none}}
+#scrWho #enterBtn{width:100%;min-height:56px;background:#a9601a;color:#fff;box-shadow:0 8px 24px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.18)}
+#scrWho .entry-actions{margin-top:0}#scrWho .entry-frase{font-family:var(--font-body);font-size:17px;line-height:1.35;opacity:1;color:#f0dfc0;text-shadow:0 2px 8px rgba(0,0,0,.8);margin-top:20px;max-width:300px}#scrWho.ap1 .entry-frase{font-size:16px;margin-top:12px}
+#scrWho .nx-entrada{color:#fbf1de}
+#scrWho.entra .entry-actions{animation-delay:.15s}#scrWho.entra .entry-frase{animation-delay:.3s}
+.entra-pre .pm{opacity:0}#scrWho.ent-pronta .entry-title,#scrWho.ent-pronta .entry-title span,#scrWho.ent-pronta .pm *{animation:none!important;opacity:1}
+html.ent-junto #scrWho :is(.entry-title,.pm){visibility:hidden}
 /* 14/11 (pedido do dono): tela de abertura. Aparece logo que a página começa a chegar e some quando o jogo termina de
    carregar (no lugar da tela branca, que parecia travada, principalmente logo depois de uma versão nova) */
-#abertura{position:fixed;inset:0;z-index:2147483000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;
-  padding:24px;background:var(--bg);color:var(--fg);font-family:var(--font-body);text-align:center;transition:opacity .3s ease}
+#abertura{position:fixed;inset:0;z-index:2147483000;background:#1a0f08 url(arte/ab-mesa-74f45022.webp) 50% 50%/100% 100%;color:#fbf1de;font-family:var(--font-body);text-align:center;transition:opacity .3s ease}
 #abertura.sai{opacity:0;pointer-events:none}
-/* 03/12 (dono: "retire essa guirlanda em definitivo"): a abertura não tem mais a coroa de Natal em volta do ícone */
-#abertura img{width:96px;height:96px;border-radius:22px;box-shadow:0 8px 24px rgba(0,0,0,.35)}
-#abertura b{font-family:var(--font-display);font-weight:400;font-size:34px;line-height:1.05;letter-spacing:.01em}
-#abertura b span{display:block;color:var(--nos)}
-#abertura p{margin:6px 0 0;font-size:18px;color:var(--muted)}
-#abertura i{display:flex;gap:8px;margin-top:4px}
-#abertura i u{width:10px;height:10px;border-radius:50%;background:var(--nos);opacity:.25;animation:abPisca 1.2s infinite ease-in-out}
-#abertura i u:nth-child(2){animation-delay:.2s} #abertura i u:nth-child(3){animation-delay:.4s}
-@keyframes abPisca{0%,100%{opacity:.25;transform:scale(.85)}40%{opacity:1;transform:scale(1)}}
-@media (prefers-reduced-motion: reduce){#abertura i u{animation:none;opacity:.7}}
+#abertura.vai{background:none;pointer-events:none}#abertura.vai p{opacity:0;transition:opacity .2s}
+#abertura .ab-tit{position:absolute;left:50%;top:calc(env(safe-area-inset-top,0px) + 11vh);translate:-50% 0;transform-origin:0 0}
+#abertura b{display:block;font-family:var(--font-display);font-weight:400;font-size:min(13.6vw,7.6vh,62px);line-height:1;white-space:nowrap;text-shadow:0 3px 14px rgba(0,0,0,.55);animation:abTit .45s cubic-bezier(.16,1,.3,1) both}
+#abertura b span{display:block;color:#f2b85c}
+#abertura .pm{position:absolute;left:50%;top:55%;font-size:min(15vw,7.4vh,66px)}
+#abertura p{position:absolute;left:0;right:0;top:84%;margin:0;font-size:18px;color:#f0dfc0;text-shadow:0 2px 8px rgba(0,0,0,.8)}
+/* a cruz de pedras: 1em = meia pedra. Cada uma na posição final; a animação só traz para o lugar (transform e opacity, que não esperam o jogo carregar) */
+.pm{width:0;height:0}.pm>div{position:absolute;left:0;top:0;width:0;height:0}.pm img{position:absolute;display:block;max-width:none}
+.pm-p0,.pm-p3,.pm-p4{width:1.72em;height:2.72em;left:-.86em}.pm-p1,.pm-p2{width:2.72em;height:1.72em;top:-.86em}
+.pm-p0{top:-1.36em}.pm-p3{top:-3.36em}.pm-p4{top:.64em}.pm-p1{left:.14em}.pm-p2{left:-2.86em}
+#abertura .pm>div,.entra .pm>div{animation:pmBate .22s linear .44s both}
+#abertura .pm-p0,.entra .pm-p0{animation:pmCai .28s cubic-bezier(.55,0,.95,.5) .16s both}
+#abertura .pm-p1,.entra .pm-p1{--x:1.3em;animation:pmVem .24s cubic-bezier(.16,1,.3,1) .62s both}
+#abertura .pm-p2,.entra .pm-p2{--x:-1.3em;animation:pmVem .24s cubic-bezier(.16,1,.3,1) .76s both}
+#abertura .pm-p3,.entra .pm-p3{--y:-1.3em;animation:pmVem .24s cubic-bezier(.16,1,.3,1) .9s both}
+#abertura .pm-p4,.entra .pm-p4{--y:1.3em;animation:pmVem .24s cubic-bezier(.16,1,.3,1) 1.04s both}
+@keyframes abTit{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+@keyframes pmCai{from{opacity:0;transform:translateY(-.7em) scale(2.3)}35%{opacity:1}to{opacity:1;transform:none}}
+@keyframes pmVem{from{opacity:0;transform:translate(var(--x,0),var(--y,0)) scale(1.12)}45%{opacity:1}to{opacity:1;transform:none}}
+@keyframes pmBate{0%,100%{transform:none}20%{transform:translate(2px,4px)}45%{transform:translate(-2px,-3px)}70%{transform:translate(1px,2px)}}
+@media (prefers-reduced-motion:reduce){#abertura *,.entra .pm *,.entra .pm>div{animation:none!important}}
+/* o jogo não abriu: some a mesa, ficam o recado e os botões */
+#abertura.erro{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px}#abertura.erro .pm{display:none}#abertura.erro .ab-tit,#abertura.erro p{position:static;translate:none}
 #abertura .ab-erro{max-width:92%;max-height:30vh;overflow:auto;margin:6px 0 0;padding:10px 12px;border-radius:12px;background:var(--bg-2);color:var(--fg);font-size:13px;line-height:1.35;text-align:left;white-space:pre-wrap;word-break:break-word}
-#abertura button{font:inherit;font-size:18px;font-weight:700;padding:12px 22px;border-radius:14px;border:0;background:var(--nos);color:var(--bg);min-width:220px}
-#abertura button.ab-seg{background:transparent;color:var(--muted);border:1.5px solid var(--line);font-weight:600}
+#abertura button{font:inherit;font-size:18px;font-weight:700;padding:12px 22px;border-radius:14px;border:0;background:#a9601a;color:#fff;min-width:220px}
+#abertura button.ab-seg{background:transparent;color:#f0dfc0;border:1.5px solid rgba(240,223,192,.45);font-weight:600}
 /* ===== 08/12 (dono: "que o jogo funcionasse somente em pé nos celulares") =====
    Celular deitado: uma tela pedindo para virar o celular em pé, por cima de tudo (a partida continua por trás). Tablet e
    computador continuam girando à vontade. O app instalado no Android já abre travado em pé (manifest). */
@@ -5573,7 +5631,8 @@ html.mesa-off:not(.treino) #scrGame .table .seat:not(.nos)::before{content:'Turm
 </style>
 </head>
 <body>
-<div id="abertura" role="status" aria-live="polite"><img src="icons/icon-192-v4.png" alt="" width="96" height="96"><b>Dominó<span>Manauara</span></b><p id="aberturaT">Carregando o jogo…</p><i aria-hidden="true"><u></u><u></u><u></u></i></div>
+<div id="abertura" role="status" aria-live="polite"><div class="ab-tit"><b>Dominó<span>Manauara</span></b></div><div class="pm" aria-hidden="true"><div><img class="pm-p3" src="arte/ab-p3-8860f042.webp" alt="" decoding="async"><img class="pm-p0" src="arte/ab-p0-0b6637b4.webp" alt="" decoding="async"><img class="pm-p2" src="arte/ab-p2-6eb8e001.webp" alt="" decoding="async"><img class="pm-p1" src="arte/ab-p1-9e2f7a3a.webp" alt="" decoding="async"><img class="pm-p4" src="arte/ab-p4-5a644bf4.webp" alt="" decoding="async"></div></div><p id="aberturaT">Arrumando a mesa…</p></div>
+<div id="whoFundo" aria-hidden="true"></div>
 <script>/* 01/12 (Natal): de 1º a 25/12 (dia de Manaus), o app fica em clima de Natal desde a abertura. 03/12 (dono: "retire essa guirlanda em
    definitivo"): a coroa em volta do ícone da abertura saiu de vez */
 (function () { try {
@@ -5618,6 +5677,7 @@ html.mesa-off:not(.treino) #scrGame .table .seat:not(.nos)::before{content:'Turm
     <div class="rt-wrap" id="roundTable">
       <div class="rt" aria-hidden="true"></div>
       <svg class="rt-center" id="rtCenter" viewBox="-3.4 -2.2 6.8 4.4" aria-hidden="true"></svg>
+      <div class="pm" aria-hidden="true"><div><img class="pm-p3" src="arte/ab-p3-8860f042.webp" alt="" decoding="async"><img class="pm-p0" src="arte/ab-p0-0b6637b4.webp" alt="" decoding="async"><img class="pm-p2" src="arte/ab-p2-6eb8e001.webp" alt="" decoding="async"><img class="pm-p1" src="arte/ab-p1-9e2f7a3a.webp" alt="" decoding="async"><img class="pm-p4" src="arte/ab-p4-5a644bf4.webp" alt="" decoding="async"></div></div>
     </div>
     <div class="entry-actions">
       <button type="button" class="primary" id="enterBtn">Começar</button>
@@ -6853,7 +6913,7 @@ const mesmasBordas = (a, b) => !!a && !!b && Math.abs(a.xb - b.xb) < 1e-9 && Mat
 // tiverem na mesa"): antes de pôr a pedra nova, a mesa imagina o resto da mão várias vezes (as 4 pontas crescendo ao acaso, com carroças no meio)
 // para cada lugar em que ela pode entrar, e fica com o lugar que quase nunca trava uma ponta mais adiante. As que já estão não se mexem.
 // Tudo em meias casas (número inteiro): cada pedra ocupa 4 x 2 quadradinhos de um quadro de 96 x 96, com um quadradinho livre em volta
-const FUT = { n: 30, total: 25, quadro: new Uint8Array(9216), reta: .02, vira: .02, meio: .1, rente: .1, atoa: .15, volta: .1, escada: .1, campo: .2, lota: 4, par: .4, conv: .2, convB: .1, lados: .2, corre: 3, cabe: 4, tapa: 6, pend: 6, den: .1, renteC: .02, mem: new Map() };
+const FUT = { n: 30, total: 25, quadro: new Uint8Array(9216), reta: .02, vira: .02, meio: .1, rente: .1, atoa: .15, volta: .1, escada: .1, campo: .2, lota: 4, par: .4, conv: .2, convB: .1, passa: 1, lados: .2, corre: 3, cabe: 4, tapa: 6, pend: 6, den: .1, renteC: .02, mem: new Map() };
 const FUT_D = { E: [1, 0], S: [0, 1], W: [-1, 0], N: [0, -1] }, FUT_G = { E: ['N', 'S'], W: ['S', 'N'], S: ['E', 'W'], N: ['W', 'E'] };
 function futuroMesa(rects, pontas, B, fora) {   // fora: as pedras que ainda não saíram ([a, b])
   const G0 = FUT.quadro, x0 = 2 * ((B.dx || 0) - B.xb) - 1e-6, x1 = 2 * ((B.dx || 0) + B.xb) + 1e-6, y0 = -2 * B.yt - 1e-6, y1 = 2 * B.yb + 1e-6;
@@ -6922,7 +6982,12 @@ function escolheFut(T, BR, b, op, car, i, rects, B, saida, rumoMeio, antes, memo
   const lat = a => { const q = (memoSt[a] || []).find(m => m.st.d === 'N' || m.st.d === 'S'); return q && q.st.d; }, meio = b.arm === 'R' || b.arm === 'L', casa = { R: 'N', L: 'S', D: 'E', U: 'W' }[b.arm];
   const vizR = lat('R'), vizL = lat('L'), dono = b.arm === 'D' ? (vizR === 'S' && vizL !== 'S' ? 'R' : 'L') : (vizL === 'N' && vizR !== 'N' ? 'L' : 'R');
   const rumo = o => {
-    if (o.d === b.st.d) return 0;   // 01/01 (dono, com prints: "Aqui dava pra ter subido mais em cima", "Não ficou bom"): o bucho também vai até o fim, em cima e embaixo
+    if (o.d === b.st.d) {   // 01/01 (dono, com prints: "Aqui dava pra ter subido mais em cima", "Não ficou bom"): o bucho também vai até o fim, em cima e embaixo
+      // 01/01 20h56 (dono, com print: "o bucho depois da segunda pedra poderia ter virado a direita"): menos o de baixo quando um lado já vem descendo perto do fim
+      // da mesa: ele vira duas casas antes e deixa a faixa de baixo para o lado passar
+      const u = b.arm === 'D' && b.st.d === b.d && reto && lat(dono) === 'S' && (memoSt[dono] || []).slice(-1)[0];
+      return u && u.st.d === 'S' && B.yb - u.st.hy < 5.5 && B.yb - reto.hy < 2.4 ? FUT.passa : 0;
+    }
     if (b.st.d !== b.d) return 0;
     if (meio) { const outra = b.arm === 'R' ? vizL : vizR; return outra ? (outra === o.d ? FUT.par : 0) : o.d !== casa ? FUT.conv : 0; }
     return o.d === (dono === 'L' ? 'E' : 'W') ? 0 : FUT.convB;
@@ -6939,7 +7004,16 @@ function escolheFut(T, BR, b, op, car, i, rects, B, saida, rumoMeio, antes, memo
     const c = fut.reta(Math.round(reto.hx * 2), Math.round(reto.hy * 2), reto.d, 1).r, x0 = Math.ceil(2 * ((B.dx || 0) - B.xb) - 1e-6), x1 = Math.floor(2 * ((B.dx || 0) + B.xb) + 1e-6), y0 = Math.ceil(-2 * B.yt - 1e-6), y1 = Math.floor(2 * B.yb + 1e-6);
     fut.marca(fut.G0, rr, 99); const k = fut.livre(fut.G0, [Math.max(c[0], x0), Math.min(c[1], x1), Math.max(c[2], y0), Math.min(c[3], y1)], 0, 99, 0); fut.marca(fut.G0, rr, 0); return k;   // e nenhuma pedra no lugar dela
   };
-  if ((segue || falta <= FUT.lados + 1e-6 || ateOFim()) && !rumo(reto)) { FUT.mem.set(sig, reto.r.join()); return reto; }   // 31/12: há mesa pela frente: segue reto, sem conta nenhuma
+  // 01/01 20h56 (dono, com print: "a esquerda poderia ter descido mais e virado pra direita"): virando agora, o lado bateria logo no bucho; a faixa de baixo está
+  // livre: ele desce até a borda e segue por ela
+  const porBaixo = () => {
+    if (!rr || !meio || b.st.d !== 'S' || b.st.d === b.d || !fut.livre(fut.G0, rr, 0, eu.id, 0)) return false;
+    const lado = b.arm === 'L' ? 1 : -1, hx = Math.round(reto.hx * 2) + lado, hy = Math.round(reto.hy * 2) - 1, fila = [Math.min(hx, hx + 12 * lado), Math.max(hx, hx + 12 * lado), hy - 1, hy + 1];
+    fut.marca(fut.G0, rr, 99); const longe = fut.livre(fut.G0, fila, 0, 99, 0); fut.marca(fut.G0, rr, 0); if (!longe) return false;
+    return !op.some(o => { if (o === reto || o.d !== (lado > 0 ? 'E' : 'W')) return false; const r = o.r.map(v => Math.round(v * 2)); if (!fut.livre(fut.G0, r, 0, eu.id, 0)) return false;
+      fut.marca(fut.G0, r, 98); const n = fut.corre(fut.G0, { hx: Math.round(o.hx * 2), hy: Math.round(o.hy * 2), d: o.d }, 98); fut.marca(fut.G0, r, 0); return n >= 8; });
+  };
+  if ((segue || falta <= FUT.lados + 1e-6 || ateOFim() || porBaixo()) && !rumo(reto)) { FUT.mem.set(sig, reto.r.join()); return reto; }   // 31/12: há mesa pela frente: segue reto, sem conta nenhuma
   let kb = 0;
   for (let m = 1; m >= 0; m--) {
     const cs = [];
@@ -7656,6 +7730,7 @@ const TURMA = 'a turma do bairro';
 // ---- Versões ----
 // A cada publicação: acrescente a nova versão no topo. O build usa este número e o celular de todo mundo se atualiza sozinho.
 const NOVIDADES = [
+  { v: '3.65.14', data: '01/01/2027', itens: ['Abertura e tela de entrada novas: a mesa de madeira, a carroça caindo e a turma sentada em volta, com as frases e os pontos.', 'Na mesa, os pontos de cada jogada aparecem num balão dourado em cima de quem marcou. Os seus também.', 'A pedra voa em linha reta até o lugar, já na posição em que vai encaixar.', 'No navegador e nos celulares menores, a mesa ganhou altura e as pedras ficaram maiores.', 'Quando um lado está descendo, o bucho de baixo vira antes e deixa a passagem livre para ele.', 'A tela do Sócio da Calçada abre sempre do começo.'] },
   { v: '3.65.13', data: '01/01/2027', itens: ['Cadastro e pagamento: o aceite dos Termos de uso ficou mais claro, antes do botão.', 'Início: a estrela de sócio fica mais perto do nome.'] },
   { v: '3.65.12', data: '01/01/2027', itens: ['Mesa: pedras maiores, no celular de quem joga e de quem assiste.', 'Mesa: as pontas de cima e de baixo vão até o fim antes de virar.'] },
   { v: '3.65.11', data: '01/01/2027', itens: ['Mesa: o braço que sobe agora vai até o fim da mesa antes de virar, para quem joga e para quem assiste.'] },
@@ -10771,20 +10846,20 @@ renderEntry = function () {
 };
 // Falas da turma na entrada: metade com termos de Manaus (só do Amazonas), intercaladas e curtas para o balão caber na tela
 const FALAS = ['Ei, maninho!', 'Ê, caroço!', '10 pontos!', 'Chibata, bati!', 'Senta aí, %!', 'Chibata!', 'Quem sai?', 'Tá de bubuia?',
-  'Passei!', 'Leseira, passei!', 'Mais 5!', 'Vô mermo!', 'Joga, %!', 'Telezé!', '20 na mesa!',
-  'Bati!', 'Leseira baré!', 'Fechou!', 'Carroça!', 'Tô brocado!', '15 na mesa!', 'Quem tá na vez?'];
-let falaIdx = Math.floor(Math.random() * FALAS.length);
+  'Passei!', 'Leseira, passei!', 'Mais 5!', 'Vô mermo!', 'Joga, %!', 'Telezé!', '10 na mesa!',
+  'Bati!', 'Leseira baré!', 'Fechou!', 'Carroça!', 'Tô brocado!', 'Quem tá na vez?'];
+let falaIdx = Math.floor(Math.random() * FALAS.length), falaVez = 0;
 setInterval(() => {
   if (screen !== 'who' || document.visibilityState !== 'visible') return;
   if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  const outros = $$('#roundTable .friend').filter(b => !b.classList.contains('me') && b.id !== 'meSeat');   // quem fala é a turma, não você
-  if (!outros.length) return;
-  const b = outros[Math.floor(Math.random() * outros.length)];
-  if (b.querySelector('.fala')) return;
-  falaIdx = (falaIdx + 1 + Math.floor(Math.random() * 3)) % FALAS.length;
-  mostrarFala(b, FALAS[falaIdx].replace('%', me || 'parceiro'));
-  setTimeout(() => { const f = b.querySelector('.fala'); if (f) f.remove(); }, 2700);
-}, 3200);
+  // 01/01/2027 (dono): uma frase da turma, depois os pontos de alguém (aí pode ser você). No máximo dois balões ao mesmo tempo
+  const pt = ++falaVez % 2 === 1, todos = $$('#roundTable .friend'), livres = todos.filter(b => !b.querySelector('.fala') && (b.id !== 'meSeat' || (pt && profile)));
+  if (!livres.length || todos.length - todos.filter(b => !b.querySelector('.fala')).length > 1) return;
+  const b = livres[Math.floor(Math.random() * livres.length)]; let f;
+  if (pt) { f = mostrarFala(b, '+' + [10, 5, 20, 15][(falaVez >> 1) % 4]); f.classList.add('fala-pt'); encaixarBalao(f, b); }
+  else { falaIdx = (falaIdx + 1 + Math.floor(Math.random() * 3)) % FALAS.length; f = mostrarFala(b, FALAS[falaIdx].replace('%', me || 'parceiro')); }
+  setTimeout(() => f.remove(), 2600);
+}, 1900);
 // O balão fica centrado em quem fala, mas nunca sai da tela (nos lados, ele chega para dentro e a ponta continua apontando).
 // 3.24: o limite é a área que realmente aparece (a tela de entrada corta 16 px antes da borda), não só a largura da tela.
 function larguraDaTela() {
@@ -11434,12 +11509,12 @@ function mostrarReacao(pos, txt) {
   if (screen !== 'game' || (mode !== 'on' && mode !== 'off')) return;   // 3.23: offline também (reações dos robôs)
   if (pos === 0) {
     const el = $('#minhaFala'); if (!el) return;
-    el.textContent = txt; el.classList.remove('show'); void el.offsetWidth; el.classList.add('show');
+    el.textContent = txt; el.classList.remove('show', 'pontos'); void el.offsetWidth; el.classList.add('show');
     clearTimeout(falaMinhaT); falaMinhaT = setTimeout(() => el.classList.remove('show'), FALA_MS);
     return;
   }
   const el = $(`.seat[data-pos="${pos}"] .bubble`); if (!el) return;
-  el.textContent = txt; el.classList.remove('galo'); el.classList.add('show', 'reacao');
+  el.textContent = txt; el.classList.remove('galo', 'pontos'); el.classList.add('show', 'reacao');
   try { encaixarBalaoDaCadeira(pos); } catch (e) {}
   clearTimeout(bubbleTimers[pos]); bubbleTimers[pos] = setTimeout(() => el.classList.remove('show', 'reacao'), FALA_MS);
 }
@@ -13000,8 +13075,12 @@ function abrirApoio(deOnde, rolarPara) {
   if (!temPlano()) store.set('dmz-socio-origem', gatilhoSocio || ('tela-' + (deOnde || 'home')));
   gatilhoSocio = '';
   buscarPrecos();   // 28/10: os preços de agora (promoção)
+  const jaAqui = screen === 'apoio';
   show('apoio');
-  if (rolarPara === 'plano') setTimeout(() => { const el = $('#apPlano'); if (el) el.scrollIntoView({ block: 'start', behavior: 'smooth' }); }, 320);
+  // 01/01/2027 (dono: "quero que seja a tela desde o início"): todos os caminhos abrem no começo da tela, com a apresentação e as
+  // vantagens. Só vai direto para os preços quem já é sócio e tocou em Renovar, ou quem já estava nesta tela (a escolha do passe)
+  const precos = rolarPara === 'plano' && (jaAqui || (temPlano() && !presenteNatal()));
+  setTimeout(() => { const el = $('#scrApoio'), k = $('#apEscolhaK'); if (!el || screen !== 'apoio') return; if (precos && k) k.scrollIntoView({ block: 'start', behavior: 'smooth' }); else if (!jaAqui) el.scrollTop = 0; }, precos ? 320 : 130);
 }
 function renderApoioTela() {
   const on = temPlano(), p = planoLocal();
@@ -21126,7 +21205,7 @@ const toastPapo = toast;
 toast = function () { const r = toastPapo.apply(this, arguments); try { papoAbaixoDoAviso(); } catch (e) {} return r; };
 function papoNaCadeira(pos, txt) {
   const el = $(`.seat[data-pos="${pos}"] .bubble`); if (!el) return false;
-  el.textContent = txt; el.classList.remove('galo'); el.classList.add('show', 'reacao', 'papo');
+  el.textContent = txt; el.classList.remove('galo', 'pontos'); el.classList.add('show', 'reacao', 'papo');
   try { encaixarBalaoDaCadeira(pos); } catch (e) {}
   // 28/10: some primeiro (com o estilo do papo) e só depois esvazia: o texto longo, escondido e numa linha só, passava da
   // borda da tela e o celular alargava a página (o papo e os avisos saíam deslocados para o lado)
@@ -21137,7 +21216,7 @@ function papoMeu(it) {
   // a sua mensagem escrita aparece também no seu balão, como a dos outros na cadeira deles
   if (!it.eu || it.txt == null || PP.aberto || CR.aberto || screen !== 'game' || mode !== 'on' || sheetKind != null) return;
   const el = $('#minhaFala'); if (!el) return;
-  el.textContent = it.txt; el.classList.add('papo'); el.classList.remove('show'); void el.offsetWidth; el.classList.add('show');
+  el.textContent = it.txt; el.classList.add('papo'); el.classList.remove('show', 'pontos'); void el.offsetWidth; el.classList.add('show');
   clearTimeout(falaMinhaT); falaMinhaT = setTimeout(() => { el.classList.remove('show'); setTimeout(() => { if (!el.classList.contains('show')) { el.classList.remove('papo'); el.textContent = ''; } }, 450); }, FALA_PAPO_MS(it.txt));
 }
 const receberOnlinePapo = receberOnline;
@@ -24047,14 +24126,14 @@ function announce() {
       freshKey = tkey(ev.t);
       const placed = findPlaced(freshKey);
       if (placed) pendingFly = { key: freshKey, p: ev.p, v1: placed[0], v2: placed[1] };
-      if (ev.pts && !ev.pedir) { floatPts(ev.team, '+' + ev.pts); bubble(ev.p, '+' + ev.pts); }
+      if (ev.pts && !ev.pedir) { floatPts(ev.team, '+' + ev.pts); bubble(ev.p, '+' + ev.pts, false, true); }
     }
-    if (ev.type === 'ponto') { floatPts(ev.team, '+' + ev.pts); bubble(ev.p, 'Ponto! ' + ev.pts); }
+    if (ev.type === 'ponto') { floatPts(ev.team, '+' + ev.pts); bubble(ev.p, 'Ponto! ' + ev.pts, false, true); }
     if (ev.type === 'pontoErrado') { floatPts(ev.team, '+20'); bubble(ev.p, 'Ih, não tinha ponto'); }
     if (ev.type === 'pontoPerdido') { if (ev.team === TEAM(base())) aviso('Ponto perdido', `Ninguém pediu os ${ev.pts} pontos`, 2600); }
     {
     }
-    if (ev.type === 'pass') { if (!ev.voided && ev.pts) floatPts(ev.team, '+20'); bubble(ev.p, falaPasse(ev.p)); }
+    if (ev.type === 'pass') { if (!ev.voided && ev.pts) { floatPts(ev.team, '+20'); if (G.lastPlayer != null && G.lastPlayer !== ev.p) bubble(G.lastPlayer, '+20', false, true); } bubble(ev.p, innerWidth < 360 && ev.pts ? 'Passo' : falaPasse(ev.p)); }   // 01/01/2027: os 20 do passe aparecem em quem deu o passe
     if (ev.type === 'galo') { floatPts(ev.team, '+50'); bubble(ev.p, 'Galo!', true); }
     if (ev.type === 'semCarroca') floatPts(ev.team, '+20');
     if (ev.type === 'quatroAnuncio') bubble(ev.p, '4 carroças!');   // 09/12
@@ -24069,10 +24148,16 @@ function floatPts(team, text) {
   // 21/12 (auditoria: "+N sobre ELES"): enquanto o ganho aparece, o nome do lado dá lugar a ele (em pé, os dois disputavam a mesma linha)
   const tm = el.closest('.team'); if (tm) { tm.classList.add('com-mais'); clearTimeout(tm.__mais); tm.__mais = setTimeout(() => tm.classList.remove('com-mais'), 1450); }
 }
-function bubble(p, text, galo) {
-  const pos = (p - base() + 4) % 4; if (!pos) return;
+// 01/01/2027: pontos = balão dourado, em quem marcou. Os seus saem no lugar da sua fala, em cima da sua mão
+function meusPontos(text) {
+  const el = $('#minhaFala'); if (!el) return;
+  el.textContent = text; el.classList.remove('show', 'papo'); el.classList.add('pontos'); void el.offsetWidth; el.classList.add('show');
+  el.dataset.ate = String(Date.now() + 2600); clearTimeout(falaMinhaT); falaMinhaT = setTimeout(() => el.classList.remove('show'), 1800);
+}
+function bubble(p, text, galo, pontos) {
+  const pos = (p - base() + 4) % 4; if (!pos) { if (pontos) meusPontos(text); return; }
   const el = $(`.seat[data-pos="${pos}"] .bubble`); if (!el) return;
-  el.textContent = text; el.classList.toggle('galo', !!galo); el.classList.add('show');
+  el.textContent = text; el.classList.toggle('galo', !!galo); el.classList.toggle('pontos', !!pontos); if (pontos) el.classList.remove('reacao', 'papo'); el.classList.add('show');
   clearTimeout(bubbleTimers[pos]); bubbleTimers[pos] = setTimeout(() => el.classList.remove('show'), 1800);
 }
 
@@ -24323,7 +24408,7 @@ function renderBoard() {
     const hUtil = H;   // 24/11 (o dono): a mesa toda, até a faixa do Ampliar; as pedras podem passar por cima do "Mesa oferecida por"
     // 24/11: na mesa um pouco deitada, a altura pede menos unidades (simulação de 500 mãos: pedras do tamanho da arrumação
     // antiga ou maiores, espalhadas até a borda; se não couber, a mesa se afasta como sempre)
-    let u = LICAO_JA() ? Math.max(18, Math.min(36, W / 8, hUtil / 7.6)) : Math.max(18, Math.min(34, W / MESA_UNID, hUtil / (aMesa < 1.05 ? ($('#linhaFalas') && !$('#linhaFalas').hidden ? 13.5 : 15) : aMesa < 1.2 ? 13 : 12)));
+    let u = LICAO_JA() ? Math.max(18, Math.min(36, W / 8, hUtil / 7.6)) : Math.max(18, Math.min(34, W / MESA_UNID, hUtil / (aMesa < 1.05 ? (aMesa > .95 || ($('#linhaFalas') && !$('#linhaFalas').hidden) ? 13.5 : 15) : aMesa < 1.2 ? 13 : 12)));
     // 31/12 (dono, com print de quem assistia: "era pra ter descido mais"): as fileiras andam de meia em meia casa. Quando faltava um pouquinho de altura para mais
     // meia casa, a ponta virava antes, com mesa sobrando embaixo. A pedra fica no máximo 4% menor e a fileira desce. Simulação de 150 mãos em 8 telas: mãos em
     // que nenhuma pedra muda de lugar, de 78% para 87%
@@ -24483,25 +24568,6 @@ function vezSolta() {
     if (G && !dealing) renderPrompt();
   } catch (e) {}
 }
-// 31/12: o caminho do voo. A pedra chega pelo lado livre: das 4 direções, a que não passa por cima das vizinhas no fim do voo e fica mais
-// perto de onde ela vem. Uma curva só, sem subir além do lugar e voltar
-function rotaDoVoo(S, T, u, horiz, key) {
-  const eu = posDaPedra(key), viz = [], W = horiz ? u : u / 2, H = horiz ? u / 2 : u, dist = Math.hypot(S.x - T.x, S.y - T.y) || 1, L = Math.min(u * 1.3, dist * .3);
-  if (eu) for (const [k, q] of posAtual) if (k !== key) viz.push([T.x + (q.x - eu.x) * u, T.y + (q.y - eu.y) * u, q.o === 'h' ? u : u / 2, q.o === 'h' ? u / 2 : u]);
-  let rota = null, melhor = Infinity;
-  for (const [dx, dy] of [[(S.x - T.x) / dist, (S.y - T.y) / dist], [0, 1], [0, -1], [1, 0], [-1, 0]]) {   // a primeira é a linha reta
-    const Q = { x: T.x + dx * L, y: T.y + dy * L }, P = { x: S.x + (Q.x - S.x) * .5, y: S.y + (Q.y - S.y) * .5 };
-    const em = p => { const n = 1 - p, a = n * n * n, b = 3 * n * n * p, c = 3 * n * p * p, d = p * p * p; return [a * S.x + b * P.x + c * Q.x + d * T.x, a * S.y + b * P.y + c * Q.y + d * T.y]; };
-    // a mesma curva medida em distância: o passo depende só do tempo (antes, ela quase parava ao lado do lugar e escorregava para dentro)
-    const pts = [[S.x, S.y, 0]]; for (let k = 1; k <= 48; k++) { const [x, y] = em(k / 48), a = pts[k - 1]; pts.push([x, y, a[2] + Math.hypot(x - a[0], y - a[1])]); }
-    const tot = pts[48][2] || 1, anda = v => { const m = v * tot; let k = 1; while (k < 48 && pts[k][2] < m) k++; const a = pts[k - 1], b = pts[k], f = b[2] > a[2] ? Math.min(1, (m - a[2]) / (b[2] - a[2])) : 1; return [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f]; };
-    let cobre = 0;
-    for (const [falta, peso] of [[.7, 1], [.4, 2], [.2, 3]]) { const [x, y] = anda(Math.max(0, 1 - falta * u / tot)); for (const [vx, vy, vw, vh] of viz) { const ox = W + vw - Math.abs(x - vx), oy = H + vh - Math.abs(y - vy); if (ox > 2 && oy > 2) cobre += peso * Math.min(ox, 2 * W) * Math.min(oy, 2 * H) / (u * u); } }
-    const lado = (dx * (S.x - T.x) + dy * (S.y - T.y)) / dist, nota = cobre + .5 * (1 - lado) + (lado < -.3 ? 2 : 0);   // passar do lugar e voltar é o último recurso
-    if (nota < melhor) { melhor = nota; rota = anda; }
-  }
-  return rota;
-}
 function flyIn(pf) {
   const g = $('#board .tk' + pf.key);
   const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -24532,23 +24598,24 @@ function flyIn(pf) {
     const pos = (pf.p - base() + 4) % 4;
     const src = pos === 0 ? $('#hand') : $(`.seat[data-pos="${pos}"] .av`);
     const r = src.getBoundingClientRect();
-    sx = r.left + r.width / 2; sy = r.top + r.height / 2; s0 = pos === 0 ? 1 : .45; r0 = (Math.random() < .5 ? -1 : 1) * (20 + Math.random() * 20); dur = batidaLenta ? 1150 : 330;
+    sx = r.left + r.width / 2; sy = r.top + r.height / 2; s0 = pos === 0 ? 1 : .45; r0 = 0; dur = batidaLenta ? 1150 : 330;
   }
   batidaLenta = false;
   const tx = tr.left + tr.width / 2, ty = tr.top + tr.height / 2;
-  // 08/12 (auditoria: "pedra torta por um instante no pouso"): o giro vai no desenho de dentro e acaba aos 70% do voo; o último
-  // trecho ela vem reta e pousa reta
+  // 08/12 (auditoria: "pedra torta por um instante no pouso"): o giro vai no desenho de dentro e acaba nos primeiros 80 ms;
+  // daí em diante ela vem reta e pousa reta
   const T = (x, y, sc) => `translate(${(x - tr.width / 2).toFixed(1)}px, ${(y - tr.height / 2).toFixed(1)}px) scale(${sc})`;
   el.style.transform = T(sx, sy, s0); if (!mine) el.style.opacity = '0';   // 09/12: antes do 1º quadro, já no ponto de saída (não no canto)
   flying = { key: pf.key, p: pf.p, dur }; g.classList.add('incoming'); g.classList.remove('fresh');
   vezEspera(pf.p);
-  // 17/11 (dono: "mais suave, direto"); 31/12 (dono, com vídeo): de todo mundo do mesmo jeito: caminho quase reto, que chega pelo lado livre e encaixa sem frear antes (rotaDoVoo)
+  // 01/01/2027 (dono: "seguir reta, já na posição de encaixe"): uma linha só, de onde ela sai até o lugar, sem curva. A dos outros já sai deitada
+  // ou em pé, como vai ficar; a sua deita logo que sai da mão
   // 15/12 (dono: "a pedra dá um solavanco antes de encaixar"): o voo anima só a posição e a transparência, que o celular desenha
   // liso mesmo com a mesa ocupada; a sombra (que antes era um filtro animado junto) some na camada dela
-  const rota = rotaDoVoo({ x: sx, y: sy }, { x: tx, y: ty }, u, horiz, pf.key), N = 18, qs = [];
-  for (let k = 0; k <= N; k++) { const q = k / N, v = 1 - Math.pow(1 - q, 1.55), [x, y] = rota(v), e = Math.min(1, v / .72); qs.push({ transform: T(x, y, (s0 + (1 - s0) * e * (2 - e)).toFixed(3)), opacity: mine ? 1 : Math.min(1, q * 6), offset: q }); }
+  const N = 18, qs = [];
+  for (let k = 0; k <= N; k++) { const q = k / N, v = 1 - Math.pow(1 - q, 1.55), x = sx + (tx - sx) * v, y = sy + (ty - sy) * v, e = Math.min(1, v / .72); qs.push({ transform: T(x, y, (s0 + (1 - s0) * e * (2 - e)).toFixed(3)), opacity: mine ? 1 : Math.min(1, q * 6), offset: q }); }
   const a = el.animate(qs, { duration: dur, easing: 'linear', fill: 'forwards' });
-  const sb = el.querySelector('.fly-sombra'), sv = el.querySelector('svg'), giro = { duration: Math.round(dur * .6), easing: 'cubic-bezier(.3,.6,.35,1)', fill: 'both' };
+  const sb = el.querySelector('.fly-sombra'), sv = el.querySelector('svg'), giro = { duration: 80, easing: 'ease-out', fill: 'both' };
   if (sb) sb.animate([{ opacity: 1 }, { opacity: 1, offset: .35 }, { opacity: 0, offset: .8 }, { opacity: 0 }], { duration: dur, fill: 'forwards' });
   if (r0) for (const x of [sv, sb]) if (x) x.animate([{ transform: `rotate(${r0}deg)` }, { transform: 'rotate(0deg)' }], giro);
   const land = () => {
@@ -25083,7 +25150,7 @@ try { if ('ResizeObserver' in window && $('#boardWrap')) new ResizeObserver(en =
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && screen === 'game' && G) requestAnimationFrame(() => { try { renderBoard(); } catch (e) {} }); });
 
 // ---- Começo ----
-const APP_BUILD = '3.65.13-7644e7f5';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
+const APP_BUILD = '3.65.14-69520d04';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') saveGame(); });
 window.addEventListener('pagehide', saveGame);
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
@@ -29188,7 +29255,7 @@ function quintaChip(m) {
 // A cada mão nova (online e offline) e ao entrar numa mesa, a mesa começa limpa. E o balão que passou da hora (o celular
 // segura o cronômetro com o app em segundo plano) some quando o app volta.
 function limparMesaVisual() {
-  $$('.seat .bubble').forEach(el => el.classList.remove('show', 'reacao', 'galo'));
+  $$('.seat .bubble').forEach(el => el.classList.remove('show', 'reacao', 'galo', 'pontos'));
   try { Object.keys(bubbleTimers).forEach(k => clearTimeout(bubbleTimers[k])); } catch (e) {}
   const mf = $('#minhaFala'); if (mf) mf.classList.remove('show');
   $$('#fL, #fR').forEach(el => { el.classList.remove('go'); el.textContent = ''; });
@@ -29696,15 +29763,41 @@ const openSheetJanela = openSheet;
 openSheet = function () { if (Date.now() - JN.cand < 120) { JN.usada = true; JN.cand = 0; } return openSheetJanela.apply(this, arguments); };
 const convitePlanoJanela = convitePlano;
 convitePlano = function () { JN.usada = true; return convitePlanoJanela.apply(this, arguments); };   // a oferta no limite é a janela desta abertura
+// ===== 01/01/2027 (dono): a mesa de madeira de fundo só na tela de entrada; a barra do navegador acompanha =====
+function whoFundo() {
+  const on = screen === 'who' && !$('#scrWho').hidden; document.documentElement.classList.toggle('tela-who', on);
+  const m = document.querySelector('meta[name="theme-color"]'); if (m) m.content = on || temaAtual() !== 'light' ? '#15100c' : '#e3d0ae';
+}
+const showWhoF = show;
+show = function (name) {
+  const r = showWhoF.apply(this, arguments); document.documentElement.classList.toggle('tela-who', screen === 'who');
+  setTimeout(() => { try { whoFundo(); } catch (e) {} }, 130); return r;
+};
+const aplicarTemaWho = aplicarTema; aplicarTema = function () { const r = aplicarTemaWho.apply(this, arguments); try { whoFundo(); } catch (e) {} return r; };
+const renderEntryWho = renderEntry; renderEntry = function () { if (window.__abFoi) $('#scrWho').classList.remove('ent-pronta'); return renderEntryWho.apply(this, arguments); };
+try { whoFundo(); } catch (e) {}
 window.__iniciou = true;   // 14/11: o script principal chegou ao fim (a tela de abertura confere)
 </script>
 <script>
 // 14/11: o jogo carregou: some a tela de abertura (num script separado, para sumir mesmo se algo acima der erro)
 (function(){var a=document.getElementById('abertura');if(!a)return;
-  function sai(){a.classList.add('sai');setTimeout(function(){if(a.parentNode)a.parentNode.removeChild(a)},400)}
+  function some(){a.classList.add('sai');setTimeout(function(){if(a.parentNode)a.parentNode.removeChild(a)},400)}
+  // 01/01/2027 (dono): a abertura vira a tela de entrada: o título e as pedras deslizam para o lugar deles lá, e a turma senta em volta. O botão já vale
+  function sai(){
+    var h=document.documentElement,w=document.getElementById('scrWho'),tt=w&&w.querySelector('.entry-title'),mm=w&&w.querySelector('.pm'),at=a.querySelector('.ab-tit'),am=a.querySelector('.pm');
+    try{if(!h.classList.contains('tela-who')||!tt||!mm||a.classList.contains('erro')||matchMedia('(prefers-reduced-motion: reduce)').matches||!a.getAnimations){some();return}
+      w.classList.add('ent-pronta');h.classList.add('ent-junto');a.classList.add('vai');
+      if(w.classList.contains('entra')){w.classList.remove('entra');void w.offsetWidth;w.classList.add('entra')}   // a turma senta agora, um por um
+      var vai=function(e,k,x,y){e.style.transition='transform .6s cubic-bezier(.6,0,.25,1)';void e.offsetWidth;e.style.transform='translate('+x+'px,'+y+'px) scale('+k+')'};
+      var r1=at.getBoundingClientRect(),r2=tt.getBoundingClientRect(),k=parseFloat(getComputedStyle(tt).fontSize)/parseFloat(getComputedStyle(at.firstChild).fontSize);vai(at,k,r2.left+r2.width/2-(r1.left+r1.width*k/2),r2.top-r1.top);
+      var m1=am.getBoundingClientRect(),m2=mm.getBoundingClientRect();am.style.transformOrigin='0 0';vai(am,parseFloat(getComputedStyle(mm).fontSize)/parseFloat(getComputedStyle(am).fontSize),m2.left-m1.left,m2.top-m1.top);
+      var ok=false,fim=function(){if(ok)return;ok=true;h.classList.remove('ent-junto');window.__abFoi=true;if(a.parentNode)a.parentNode.removeChild(a)};
+      Promise.all(a.getAnimations({subtree:true}).map(function(x){return x.finished.catch(function(){})})).then(fim,fim);setTimeout(fim,2200);
+    }catch(e){h.classList.remove('ent-junto');some()}
+  }
   if(window.__iniciou){sai();return}
   // 14/11: o jogo não terminou de abrir: mostra o erro (o dono manda o print) e deixa tentar de novo ou seguir
-  try{var t=document.getElementById('aberturaT'),i=a.querySelector('i');if(i)i.remove();
+  try{var t=document.getElementById('aberturaT');a.classList.add('erro');
     t.textContent='O jogo não abriu direito. Tire um print desta tela e mande para o suporte.';
     var pre=document.createElement('pre');pre.className='ab-erro';pre.textContent=(window.__erros&&__erros.length?__erros.join('\n'):'sem mensagem de erro')+'\n'+navigator.userAgent.slice(0,140);
     var b1=document.createElement('button');b1.type='button';b1.textContent='Tentar de novo';b1.onclick=function(){location.reload()};
@@ -29940,7 +30033,7 @@ function natalAcabando() {
     <button type="button" class="primary" id="nxAcSim">Ver os planos</button>
     <button type="button" class="secondary" id="nxAcNao">Agora não</button>`);
   $('#nxAcNao').addEventListener('click', closeSheet);
-  $('#nxAcSim').addEventListener('click', () => { contaUso('natal-acaba-planos'); closeSheet(); store.set('dmz-socio-origem', 'natal-acabando'); abrirApoio('home'); store.set('dmz-socio-origem', 'natal-acabando'); setTimeout(() => { const el = $('#apEscolhaK'); if (el) el.scrollIntoView({ block: 'start', behavior: 'smooth' }); }, 420); });
+  $('#nxAcSim').addEventListener('click', () => { contaUso('natal-acaba-planos'); closeSheet(); store.set('dmz-socio-origem', 'natal-acabando'); abrirApoio('home'); store.set('dmz-socio-origem', 'natal-acabando'); });
   return true;
 }
 function natalErro(d) {
