@@ -5361,6 +5361,20 @@ body.assistindo .minha-fala.pontos{left:0;right:auto;bottom:calc(100% + 11px);bo
 #abertura{position:fixed;inset:0;z-index:2147483000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;
   padding:24px;background:var(--bg);color:var(--fg);font-family:var(--font-body);text-align:center;transition:opacity .3s ease}
 #abertura.sai{opacity:0;pointer-events:none}
+/* 01/01/2027 (dono): a entrada já aparece com o título e a mesa do dia, e o "Carregando o jogo…" fica no lugar do botão. A turma senta quando o jogo termina de carregar */
+#abertura.nova:not(.erro){background:none;justify-content:flex-start;gap:10px;padding:var(--ab-y,70vh) 24px 0}#abertura.nova:not(.erro) :is(img,b){display:none}#abertura.nova:not(.erro) p{margin:0}
+html.carrega #scrWho :is(.entry-actions,.entry-frase,#rtCenter,.friend){visibility:hidden}
+/* 23h13 (dono: "a mesa tem um efeito também"): o nome e a mesa chegam com o mesmo efeito de hoje (a mesa gira e assenta) logo que a tela abre, e não repetem quando o jogo termina de carregar */
+#scrWho.ja.pre-in{opacity:1}#scrWho.ja.fade-in{animation:none}/* a tela já está à vista: sem o apagar e acender da troca de telas */#scrWho.ja .kicker{animation:entKicker .7s cubic-bezier(.16,1,.3,1) both}#scrWho.ja .entry-title{animation:entTitulo .9s cubic-bezier(.16,1,.3,1) .06s both}
+#scrWho.ja .entry-title span:not(.d-gorro):not(.d-cartola){display:inline-block;animation:entManauara .9s cubic-bezier(.16,1,.3,1) .2s both}#scrWho.ja .rt{animation:entMesa .9s cubic-bezier(.16,1,.3,1) .28s both}
+#scrWho.ja.entra .friend{animation-delay:calc(var(--esp,0s) + .04s + var(--i)*.09s)}#scrWho.ja.entra #rtCenter > :nth-child(2){animation-delay:calc(var(--esp,0s) + .42s)}#scrWho.ja.entra #rtCenter > :nth-child(1){animation-delay:calc(var(--esp,0s) + .54s)}#scrWho.ja.entra #rtCenter > :nth-child(3){animation-delay:calc(var(--esp,0s) + .66s)}#scrWho.ja.entra #rtCenter > :nth-child(4){animation-delay:calc(var(--esp,0s) + .78s)}#scrWho.ja.entra .entry-actions{animation-delay:.12s}#scrWho.ja.entra .entry-frase{animation-delay:.24s}
+/* 23h24 (dono: "ficou um espaço vazio ali onde eram as pedras que caíam"): a mesa cresce e o espaço se divide por igual entre o nome, a mesa, o botão e a frase, em qualquer altura de celular */
+@media (orientation:portrait) and (max-width:560px){#scrWho .entry-head{margin-bottom:auto}#scrWho .entry-actions{margin-block:auto}#scrWho .entry-frase{margin-top:0}#scrWho:not(.apm):not(.apn) .rt-wrap{width:min(72vw,37vh,340px);margin-top:84px;margin-bottom:50px}}
+/* 23h22 (dono: outra fonte e as cores do jogo, conforme o modo): a letra dos textos do jogo, com as duas cores do nome */
+#scrWho .entry-frase{font-family:var(--font-body);font-weight:700;font-size:min(22px,5.4vw);line-height:1.3;letter-spacing:0;opacity:1}#scrWho:is(.ap1,.apm,.apn) .entry-frase{font-size:min(18px,5.4vw)}#scrWho .entry-frase b{display:block;font-weight:inherit;color:var(--nos)}
+/* 23h25 (dono: "escurecer um pouco igual quando começa o jogo?"): a pintura aparece clara enquanto carrega e escurece um pouco, no mesmo tempo do jogo (1,4 s), quando a turma senta; as mais claras escurecem mais */
+#scrWho .rt.pintura::after{content:"";position:absolute;inset:7px;border-radius:15px;background:#0e0905;opacity:var(--ent-esc,.2);transition:opacity 1.4s cubic-bezier(.45,0,.55,1) calc(var(--esp,0s) + .1s)}html.carrega #scrWho .rt.pintura::after{opacity:0;transition:none}
+#scrWho .rt.pintura{background:linear-gradient(rgba(14,9,5,.1),rgba(14,9,5,.1)),var(--ent-arte) var(--ent-pos,50% 50%)/cover no-repeat,var(--wood-2);box-shadow:inset 0 0 0 7px var(--wood-edge),inset 0 0 0 9px rgba(0,0,0,.3),inset 0 0 34px rgba(0,0,0,.42),0 24px 40px -18px var(--shadow)}
 /* 03/12 (dono: "retire essa guirlanda em definitivo"): a abertura não tem mais a coroa de Natal em volta do ícone */
 #abertura img{width:96px;height:96px;border-radius:22px;box-shadow:0 8px 24px rgba(0,0,0,.35)}
 #abertura b{font-family:var(--font-display);font-weight:400;font-size:34px;line-height:1.05;letter-spacing:.01em}
@@ -5644,9 +5658,20 @@ html.mesa-off:not(.treino) #scrGame .table .seat:not(.nos)::before{content:'Turm
     <div class="entry-actions">
       <button type="button" class="primary" id="enterBtn">Começar</button>
     </div>
-    <div class="train go" id="train" role="button" tabindex="0" aria-label="Derrubar as pedras de novo"></div>
-    <p class="entry-frase">O dominó das calçadas de Manaus, agora para todo o Brasil.</p>   <!-- 03/12 (dono): no plural -->
+    <p class="entry-frase">O dominó das calçadas de Manaus, <b>agora para todo o Brasil.</b></p>   <!-- 03/12 (dono): no plural -->
   </section>
+  <script>/* 01/01/2027: a mesa desta abertura (sorteada na abertura anterior, para a pintura já estar no aparelho) e a tela montada antes de o jogo carregar */
+  (function(){try{
+    var h=document.documentElement,w=document.getElementById('scrWho'),a=document.getElementById('abertura'),r=w.querySelector('.rt'),m={};
+    try{m=JSON.parse(localStorage.getItem('dmz-ent-mesa')||'{}')||{}}catch(e){}
+    if(!m.arte&&!m.c1)m={arte:'arte/m-teatro-a3e1e680ae.webp',esc:.36}; /* primeira vez neste aparelho: o Teatro Amazonas */
+    if(m.arte&&/^arte\/m-[a-z0-9-]+\.webp$/.test(m.arte)){r.classList.add('pintura');r.style.setProperty('--ent-arte','url('+m.arte+')');if(m.pos)r.style.setProperty('--ent-pos',m.pos);if(m.esc)r.style.setProperty('--ent-esc',m.esc)}
+    else if(m.c1&&m.c2){r.style.setProperty('--wood-1',m.c1);r.style.setProperty('--wood-2',m.c2)}
+    if(!a)return;String(m.cls||'').split(' ').forEach(function(c){if(/^ap[123mn]$/.test(c))w.classList.add(c)});
+    if(/^(12-(29|3[01])|01-01)$/.test(new Date(Date.now()-144e5).toISOString().slice(5,10)))h.classList.add('virada'); /* o lugar dos enfeites do Ano-Novo já conta, para nada descer depois */
+    w.hidden=false;w.classList.add('ja');h.classList.add('carrega');a.classList.add('nova');var b=document.getElementById('enterBtn').getBoundingClientRect();a.style.setProperty('--ab-y',Math.round(b.top)+'px');
+  }catch(e){document.documentElement.classList.remove('carrega')}})();
+  </script>
 
   <section class="screen panel inst" id="scrInstalar" hidden>
     <div class="inst-topo">
@@ -7694,6 +7719,7 @@ const TURMA = 'a turma do bairro';
 // ---- Versões ----
 // A cada publicação: acrescente a nova versão no topo. O build usa este número e o celular de todo mundo se atualiza sozinho.
 const NOVIDADES = [
+  { v: '3.65.18', data: '01/01/2027', itens: ['Abertura: uma mesa diferente a cada vez que o jogo abre, com a pintura inteira no meio da turma.', 'Abertura: o nome e a mesa já aparecem enquanto o jogo carrega, e as frases e os pontos da turma são sorteados.', 'Abertura: saiu a fileira de pedras de baixo, e a frase ganhou letra e cores novas.'] },
   { v: '3.65.17', data: '01/01/2027', itens: ['Mesa: a pedra fica do mesmo tamanho em todas as partidas.', 'Mesa: quando uma ponta encosta na borda, as pedras dão um respiro para o lado que tem espaço.'] },
   { v: '3.65.16', data: '01/01/2027', itens: ['A tela de carregamento e a de entrada voltaram a ser as de antes. Os pontos da turma continuam nos balões dourados.'] },
   { v: '3.65.15', data: '01/01/2027', itens: ['Os números ficaram no meio do balão de pontos.', 'O bucho de baixo desce uma pedra a mais antes de virar, e o lado que vem descendo passa por baixo dele.'] },
@@ -9006,7 +9032,7 @@ function show(name) {
     next.classList.remove('fade-in', 'pre-in'); cancelAnimationFrame(showRaf);
     if (!reduce) next.classList.add('pre-in');
     if (name === 'home') renderHome();
-    if (name === 'who') { renderEntry(); topple(true); }
+    if (name === 'who') renderEntry();
     if (name === 'profile') renderProfile();
     if (name === 'dono') renderDono();
     if (name === 'fale') renderFale();
@@ -9035,17 +9061,7 @@ function show(name) {
   $('#rtCenter').innerHTML =
     tileSVG({ x: -2, y: 0, o: 'h', v1: 1, v2: 6 }) + tileSVG({ x: 0, y: 0, o: 'v', v1: 6, v2: 6 }) +
     tileSVG({ x: 2, y: 0, o: 'h', v1: 6, v2: 3 }) + tileSVG({ x: 0, y: -1.5 - .5, o: 'v', v1: 5, v2: 6 }, '', true);
-  // fileira de pedras que cai em efeito dominó (os números se encaixam: 6|6, 6|3, 3|5…)
-  const run = [[6, 6], [6, 3], [3, 5], [5, 5], [5, 1], [1, 4], [4, 4]];
-  $('#train').innerHTML = run.map((t, i) => `<div class="dom" style="--i:${i}"><svg viewBox="-0.04 -0.04 1.08 2.08">${tileSVG({ x: .5, y: 1, o: 'v', v1: t[0], v2: t[1] }, '', false)}</svg></div>`).join('');
 })();
-function topple(first) {
-  const tr = $('#train');
-  tr.style.setProperty('--d0', first ? '.9s' : '.15s');
-  tr.classList.remove('go'); void tr.offsetWidth; tr.classList.add('go');
-}
-$('#train').addEventListener('click', () => topple(false));
-$('#train').addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); topple(false); } });
 // 03/11 (dono): a entrada mistura a galera nova com os da calçada de sempre (sorteados a cada vez que abre)
 const ENTRY_SEATS = [{ ang: -90, bot: 'Ryan' }, { ang: 0, bot: 'Raimundo' }, { ang: 90, you: true }, { ang: 180, bot: 'Yasmin' }];
 (function () {
@@ -10805,8 +10821,8 @@ renderEntry = function () {
   entrarOriginal();
   const s = $('#scrWho'); s.classList.remove('entra'); s.classList.add('entra-pre');
   const vai = () => requestAnimationFrame(() => requestAnimationFrame(() => {
+    try { const m = s.classList.contains('ja') && s.querySelector('.rt').getAnimations()[0]; s.style.setProperty('--esp', Math.max(0, m ? 760 - (m.currentTime || 0) : 0) + 'ms'); } catch (e) {}   // a turma só senta com a mesa assentada
     entradaPronta = true; s.classList.remove('entra-pre'); void s.offsetWidth; s.classList.add('entra');
-    try { topple(true); } catch (e) {}
   }));
   if (entradaPronta || !document.fonts || document.fonts.status === 'loaded') { vai(); return; }
   Promise.race([document.fonts.ready, new Promise(r => setTimeout(r, 700))]).then(vai, vai);
@@ -10814,8 +10830,15 @@ renderEntry = function () {
 // Falas da turma na entrada: metade com termos de Manaus (só do Amazonas), intercaladas e curtas para o balão caber na tela
 const FALAS = ['Ei, maninho!', 'Ê, caroço!', '10 pontos!', 'Chibata, bati!', 'Senta aí, %!', 'Chibata!', 'Quem sai?', 'Tá de bubuia?',
   'Passei!', 'Leseira, passei!', 'Mais 5!', 'Vô mermo!', 'Joga, %!', 'Telezé!', '20 na mesa!',
-  'Bati!', 'Leseira baré!', 'Fechou!', 'Carroça!', 'Tô brocado!', '15 na mesa!', 'Quem tá na vez?'];
-let falaIdx = Math.floor(Math.random() * FALAS.length), falaVez = 0;
+  'Galo!', 'Passo!', 'Bati!', 'Leseira baré!', 'Fechou!', 'Carroça!', 'Tô brocado!', '15 na mesa!', 'Quem tá na vez?'];
+// 01/01/2027 (dono): tudo sorteado: a frase (sem repetir as 12 últimas, nem da abertura anterior), os pontos e o que aparece primeiro
+let falaVez = Math.floor(Math.random() * 2), falaPt = 0;
+const FALA_KEY = 'dmz-ent-falas', sorteiaUm = l => l[Math.floor(Math.random() * l.length)];
+function sorteiaFala() {
+  let u = []; try { u = JSON.parse(store.get(FALA_KEY) || '[]'); } catch (e) {} if (!Array.isArray(u)) u = [];
+  const f = sorteiaUm(FALAS.filter(x => !u.includes(x))) || sorteiaUm(FALAS); store.set(FALA_KEY, JSON.stringify([f].concat(u).slice(0, 12))); return f;
+}
+const sorteiaPontos = () => falaPt = sorteiaUm([5, 10, 15, 20].filter(x => x !== falaPt));
 setInterval(() => {
   if (screen !== 'who' || document.visibilityState !== 'visible') return;
   if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
@@ -10823,8 +10846,8 @@ setInterval(() => {
   const pt = ++falaVez % 2 === 1, todos = $$('#roundTable .friend'), livres = todos.filter(b => !b.querySelector('.fala') && (b.id !== 'meSeat' || (pt && profile)));
   if (!livres.length || todos.length - todos.filter(b => !b.querySelector('.fala')).length > 1) return;
   const b = livres[Math.floor(Math.random() * livres.length)]; let f;
-  if (pt) { f = mostrarFala(b, '+' + [10, 5, 20, 15][(falaVez >> 1) % 4]); f.classList.add('fala-pt'); encaixarBalao(f, b); }
-  else { falaIdx = (falaIdx + 1 + Math.floor(Math.random() * 3)) % FALAS.length; f = mostrarFala(b, FALAS[falaIdx].replace('%', me || 'parceiro')); }
+  if (pt) { f = mostrarFala(b, '+' + sorteiaPontos()); f.classList.add('fala-pt'); encaixarBalao(f, b); }
+  else { f = mostrarFala(b, sorteiaFala().replace('%', me || 'parceiro')); }
   setTimeout(() => f.remove(), 2600);
 }, 1900);
 // O balão fica centrado em quem fala, mas nunca sai da tela (nos lados, ele chega para dentro e a ponta continua apontando).
@@ -25144,7 +25167,7 @@ try { if ('ResizeObserver' in window && $('#boardWrap')) new ResizeObserver(en =
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && screen === 'game' && G) requestAnimationFrame(() => { try { renderBoard(); } catch (e) {} }); });
 
 // ---- Começo ----
-const APP_BUILD = '3.65.17-d51d9f4a';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
+const APP_BUILD = '3.65.18-3e9284db';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') saveGame(); });
 window.addEventListener('pagehide', saveGame);
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
@@ -29757,15 +29780,32 @@ const openSheetJanela = openSheet;
 openSheet = function () { if (Date.now() - JN.cand < 120) { JN.usada = true; JN.cand = 0; } return openSheetJanela.apply(this, arguments); };
 const convitePlanoJanela = convitePlano;
 convitePlano = function () { JN.usada = true; return convitePlanoJanela.apply(this, arguments); };   // a oferta no limite é a janela desta abertura
+// ===== 01/01/2027 (dono): uma mesa diferente na entrada a cada abertura, todas menos Réveillon, Natal e Jiu-jitsu (e as de campeão, que são de quem ganha) =====
+// Sorteia agora a da próxima abertura e já baixa a pintura: assim ela aparece na hora, também sem internet
+const ENT_FORA = ['reveillon', 'natal', 'jiujitsu', 'campeao', 'confraria', 'basica'], ENT_KEY = 'dmz-ent-mesa', ENT_ULT = 'dmz-ent-ult';
+function entSorteia() {
+  let ult = []; try { ult = JSON.parse(store.get(ENT_ULT) || '["teatro"]'); } catch (e) {}
+  const l = MESAS.filter(m => !ENT_FORA.includes(m.id)), novas = l.filter(m => !ult.includes(m.id)), m = (novas.length ? novas : l)[Math.floor(Math.random() * (novas.length || l.length))];
+  const nome = (/--img-([a-z0-9]+)-sw/.exec(m.bg || '') || [])[1], arq = nome && (/arte\/m-[a-z0-9-]+\.webp/.exec(document.documentElement.style.getPropertyValue('--img-' + nome + '-sw')) || [])[0];
+  const o = arq ? { id: m.id, arte: arq, pos: ENT_POS[m.id] || '', esc: ENT_ESC(m.id) } : { id: m.id, c1: m.c1 || '#26262a', c2: m.c2 || '#08080a' };
+  o.cls = [...$('#scrWho').classList].filter(c => /^ap[123mn]$/.test(c)).join(' ');
+  store.set(ENT_KEY, JSON.stringify(o)); store.set(ENT_ULT, JSON.stringify([m.id].concat(ult).slice(0, 40))); if (arq) { const i = new Image(); i.src = arq; }
+}
+// onde o recorte quadrado fica melhor fora do meio (o assunto da pintura inteiro dentro do quadro)
+// quanto a pintura escurece quando a turma senta: as claras mais, as que já são escuras quase nada
+const ENT_ESC = id => / (encontro|relogio|manaos|rionegro|justica|papagaio|palacete|pontanegra|metropole|barco|palacio|igreja|mercado|centro|chamine|solimoes|teatro|calcadao) /.test(` ${id} `) ? .36 : / (cachoeira|pordosol|mesadebar|skylinenoite|cuias|preguica|sauim|tacaca) /.test(` ${id} `) ? .1 : .2;
+const ENT_POS = { preguica: '50% 22%', sauim: '50% 24%', vitoria: '50% 24%', cuias: '50% 12%', cachoeira: '50% 24%', alfandega: '50% 26%', palafitas: '50% 28%', tacaca: '50% 22%', catedral: '50% 30%', anavilhanas: '50% 26%', calcadabairro: '50% 30%', tucano: '50% 36%', boteco: '50% 6%', mesadebar: '50% 8%', skylinenoite: '50% 62%', solimoes: '50% 36%', rionegro: '50% 36%', ruagastro: '50% 56%', calcadao: '50% 44%', onca: '50% 46%' };
+setTimeout(() => { try { entSorteia(); } catch (e) {} }, 4000);
+setTimeout(() => { $('#scrWho').classList.remove('ja', 'fade-in'); }, 3500);   // voltando à entrada depois, a animação inteira vale de novo
 window.__iniciou = true;   // 14/11: o script principal chegou ao fim (a tela de abertura confere)
 </script>
 <script>
 // 14/11: o jogo carregou: some a tela de abertura (num script separado, para sumir mesmo se algo acima der erro)
 (function(){var a=document.getElementById('abertura');if(!a)return;
-  function sai(){a.classList.add('sai');setTimeout(function(){if(a.parentNode)a.parentNode.removeChild(a)},400)}
+  function sai(){document.documentElement.classList.remove('carrega');a.classList.add('sai');setTimeout(function(){if(a.parentNode)a.parentNode.removeChild(a)},400)}
   if(window.__iniciou){sai();return}
   // 14/11: o jogo não terminou de abrir: mostra o erro (o dono manda o print) e deixa tentar de novo ou seguir
-  try{var t=document.getElementById('aberturaT'),i=a.querySelector('i');if(i)i.remove();
+  try{a.classList.add('erro');var t=document.getElementById('aberturaT'),i=a.querySelector('i');if(i)i.remove();
     t.textContent='O jogo não abriu direito. Tire um print desta tela e mande para o suporte.';
     var pre=document.createElement('pre');pre.className='ab-erro';pre.textContent=(window.__erros&&__erros.length?__erros.join('\n'):'sem mensagem de erro')+'\n'+navigator.userAgent.slice(0,140);
     var b1=document.createElement('button');b1.type='button';b1.textContent='Tentar de novo';b1.onclick=function(){location.reload()};
