@@ -5365,12 +5365,14 @@ html.tela-who #whoFundo{opacity:1;visibility:visible;transition:none}
 @keyframes whoPulsa{0%,100%{scale:1}50%{scale:1.05}}
 @keyframes whoOnda{0%{transform:scale(1);opacity:0}35%{opacity:.55}100%{transform:scale(1.42);opacity:0}}
 #scrWho .friend .fala{background:#f6ead4;color:#22160d}#scrWho .friend .fala::after{border-top-color:#f6ead4}
-#scrWho .friend .fala.fala-pt{background:linear-gradient(180deg,#ffdc92,#f2b04a);color:#22160d;font-family:var(--font-display);font-weight:400;font-size:21px;line-height:1;padding:7px 13px 8px}
+#scrWho .friend .fala.fala-pt{background:linear-gradient(180deg,#ffdc92,#f2b04a);color:#22160d;font-family:var(--font-display);font-weight:400;font-size:21px;line-height:1;padding:8.75px 13.5px 6.25px 12.5px}
 /* 01/01/2027 (dono: "gostei dos balões de pontos, tornar padrão no jogo; os de mensagem ficam como estão"): na mesa, quem marca ganha o balão dourado, e você também */
-.bubble.pontos,.minha-fala.pontos,body.assistindo .minha-fala.pontos{background:linear-gradient(180deg,#ffdc92,#f2b04a);color:#22160d;font-family:var(--font-display);font-weight:400;font-size:23px;line-height:1;padding:7px 13px 8px}
+.bubble.pontos,.minha-fala.pontos,body.assistindo .minha-fala.pontos{background:linear-gradient(180deg,#ffdc92,#f2b04a);color:#22160d;font-family:var(--font-display);font-weight:400;font-size:23px;line-height:1;padding:8.75px 13.5px 6.25px 12.5px}
 .bubble.pontos::before{border-bottom-color:#ffdc92}
 .minha-fala.pontos{bottom:calc(100% + 11px)}.minha-fala.pontos::after{content:"";position:absolute;left:10px;bottom:-7px;border:7px solid transparent;border-bottom:0;border-top-color:#f2b04a}
-body.assistindo .minha-fala.pontos{left:0;right:auto;bottom:calc(100% + 11px);box-shadow:0 6px 16px rgba(0,0,0,.35)}@media (max-width:374px){.bubble.pontos{font-size:20px;padding:7px 10px 8px}}
+body.assistindo .minha-fala.pontos{left:0;right:auto;bottom:calc(100% + 11px);box-shadow:0 6px 16px rgba(0,0,0,.35)}@media (max-width:374px){.bubble.pontos{font-size:20px;padding:8.75px 10.5px 6.25px 9.5px}}
+/* 01/01/2027 21h29 (dono: "deixe os números bem centralizados no balão"): onde o navegador sabe medir a altura do número, o meio é exato em qualquer celular */
+@supports (text-box:trim-both cap alphabetic){.bubble.pontos,.minha-fala.pontos,body.assistindo .minha-fala.pontos,#scrWho .friend .fala.fala-pt{text-box:trim-both cap alphabetic;padding-block:calc((1em + 15px - 1cap)/2)}}
 #feed{transition:opacity .15s}#scrGame:has(.minha-fala.pontos.show) #feed{opacity:0}   /* a linha do lance não fica cortada pela metade atrás do seu balão */
 #scrWho .friend .fala.fala-pt::after{border-top-color:#f2b04a}
 @media (prefers-reduced-motion:reduce){#scrWho .friend::before{display:none}#scrWho .friend :is(.fp,.fi){animation:none}}
@@ -6913,7 +6915,7 @@ const mesmasBordas = (a, b) => !!a && !!b && Math.abs(a.xb - b.xb) < 1e-9 && Mat
 // tiverem na mesa"): antes de pôr a pedra nova, a mesa imagina o resto da mão várias vezes (as 4 pontas crescendo ao acaso, com carroças no meio)
 // para cada lugar em que ela pode entrar, e fica com o lugar que quase nunca trava uma ponta mais adiante. As que já estão não se mexem.
 // Tudo em meias casas (número inteiro): cada pedra ocupa 4 x 2 quadradinhos de um quadro de 96 x 96, com um quadradinho livre em volta
-const FUT = { n: 30, total: 25, quadro: new Uint8Array(9216), reta: .02, vira: .02, meio: .1, rente: .1, atoa: .15, volta: .1, escada: .1, campo: .2, lota: 4, par: .4, conv: .2, convB: .1, passa: 1, lados: .2, corre: 3, cabe: 4, tapa: 6, pend: 6, den: .1, renteC: .02, mem: new Map() };
+const FUT = { n: 30, total: 25, quadro: new Uint8Array(9216), reta: .02, vira: .02, meio: .1, rente: .1, atoa: .15, volta: .1, escada: .1, campo: .2, lota: 4, par: .4, conv: .2, convB: .1, passa: 1, faixa: 1.9, lados: .2, corre: 3, cabe: 4, tapa: 6, pend: 6, den: .1, renteC: .02, mem: new Map() };
 const FUT_D = { E: [1, 0], S: [0, 1], W: [-1, 0], N: [0, -1] }, FUT_G = { E: ['N', 'S'], W: ['S', 'N'], S: ['E', 'W'], N: ['W', 'E'] };
 function futuroMesa(rects, pontas, B, fora) {   // fora: as pedras que ainda não saíram ([a, b])
   const G0 = FUT.quadro, x0 = 2 * ((B.dx || 0) - B.xb) - 1e-6, x1 = 2 * ((B.dx || 0) + B.xb) + 1e-6, y0 = -2 * B.yt - 1e-6, y1 = 2 * B.yb + 1e-6;
@@ -6981,13 +6983,15 @@ function escolheFut(T, BR, b, op, car, i, rects, B, saida, rumoMeio, antes, memo
   // as duas pontas nunca vão para o mesmo lado (01/01: e o bucho não vira mais antes do fim)
   const lat = a => { const q = (memoSt[a] || []).find(m => m.st.d === 'N' || m.st.d === 'S'); return q && q.st.d; }, meio = b.arm === 'R' || b.arm === 'L', casa = { R: 'N', L: 'S', D: 'E', U: 'W' }[b.arm];
   const vizR = lat('R'), vizL = lat('L'), dono = b.arm === 'D' ? (vizR === 'S' && vizL !== 'S' ? 'R' : 'L') : (vizL === 'N' && vizR !== 'N' ? 'L' : 'R');
+  const ladoVem = () => { const u = lat(dono) === 'S' && (memoSt[dono] || []).slice(-1)[0]; return !!u && u.st.d === 'S' && B.yb - u.st.hy < 5.5; };   // um lado já está descendo, perto do fim da mesa
   const rumo = o => {
     if (o.d === b.st.d) {   // 01/01 (dono, com prints: "Aqui dava pra ter subido mais em cima", "Não ficou bom"): o bucho também vai até o fim, em cima e embaixo
       // 01/01 20h56 (dono, com print: "o bucho depois da segunda pedra poderia ter virado a direita"): menos o de baixo quando um lado já vem descendo perto do fim
       // da mesa: ele vira duas casas antes e deixa a faixa de baixo para o lado passar
-      const u = b.arm === 'D' && b.st.d === b.d && reto && lat(dono) === 'S' && (memoSt[dono] || []).slice(-1)[0];
-      return u && u.st.d === 'S' && B.yb - u.st.hy < 5.5 && B.yb - reto.hy < 2.4 ? FUT.passa : 0;
+      // 21h31 (dono, com print: "o bucho poderia ter descido uma pedra mais antes de virar"; o lado pode passar por cima do "Mesa oferecida por"): a faixa é só de uma fileira
+      return reto && ladoVem() && B.yb - reto.hy < FUT.faixa ? FUT.passa : 0;
     }
+    if (b.arm === 'D' && b.st.d === b.d && !car && B.yb - o.r[3] < FUT.faixa && ladoVem() && op.some(x => x.d === o.d && x !== o && B.yb - x.r[3] >= FUT.faixa && solto(x))) return FUT.passa;   // virando por aqui ele fecharia a faixa; por dentro, não
     if (b.st.d !== b.d) return 0;
     if (meio) { const outra = b.arm === 'R' ? vizL : vizR; return outra ? (outra === o.d ? FUT.par : 0) : o.d !== casa ? FUT.conv : 0; }
     return o.d === (dono === 'L' ? 'E' : 'W') ? 0 : FUT.convB;
@@ -7730,6 +7734,7 @@ const TURMA = 'a turma do bairro';
 // ---- Versões ----
 // A cada publicação: acrescente a nova versão no topo. O build usa este número e o celular de todo mundo se atualiza sozinho.
 const NOVIDADES = [
+  { v: '3.65.15', data: '01/01/2027', itens: ['Os números ficaram no meio do balão de pontos.', 'O bucho de baixo desce uma pedra a mais antes de virar, e o lado que vem descendo passa por baixo dele.'] },
   { v: '3.65.14', data: '01/01/2027', itens: ['Abertura e tela de entrada novas: a mesa de madeira, a carroça caindo e a turma sentada em volta, com as frases e os pontos.', 'Na mesa, os pontos de cada jogada aparecem num balão dourado em cima de quem marcou. Os seus também.', 'A pedra voa em linha reta até o lugar, já na posição em que vai encaixar.', 'No navegador e nos celulares menores, a mesa ganhou altura e as pedras ficaram maiores.', 'Quando um lado está descendo, o bucho de baixo vira antes e deixa a passagem livre para ele.', 'A tela do Sócio da Calçada abre sempre do começo.'] },
   { v: '3.65.13', data: '01/01/2027', itens: ['Cadastro e pagamento: o aceite dos Termos de uso ficou mais claro, antes do botão.', 'Início: a estrela de sócio fica mais perto do nome.'] },
   { v: '3.65.12', data: '01/01/2027', itens: ['Mesa: pedras maiores, no celular de quem joga e de quem assiste.', 'Mesa: as pontas de cima e de baixo vão até o fim antes de virar.'] },
@@ -25150,7 +25155,7 @@ try { if ('ResizeObserver' in window && $('#boardWrap')) new ResizeObserver(en =
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && screen === 'game' && G) requestAnimationFrame(() => { try { renderBoard(); } catch (e) {} }); });
 
 // ---- Começo ----
-const APP_BUILD = '3.65.14-69520d04';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
+const APP_BUILD = '3.65.15-d5a823a6';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') saveGame(); });
 window.addEventListener('pagehide', saveGame);
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
