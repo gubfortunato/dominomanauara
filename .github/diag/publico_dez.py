@@ -1,4 +1,5 @@
-# 1o sorteio do Desafio Carnaval (tarefa de 11/01). So SELECT, sem nome de Turma
+# numeros do mes para a pagina de empresas (tarefa de 01/02). Trocar o MES abaixo. So SELECT, so totais. Conferencia: dezembro tem que dar 418 por dia, 3.413 no mes, 1.135 partidas, +87 (224 respostas)
+MES = '2026-12'
 import json, subprocess, sys, time, collections, datetime
 OUT = sys.argv[1]; L = []
 def q(sql):
@@ -9,8 +10,11 @@ def add(t, v): L.append('== ' + t); L.append(json.dumps(v, ensure_ascii=False))
 A = int(time.time() * 1000); D = 86400000; M = lambda y, m, d: int(datetime.datetime(y, m, d, 4, tzinfo=datetime.timezone.utc).timestamp() * 1000)
 dia = lambda t: time.strftime('%Y-%m-%d', time.gmtime(t / 1000 - 14400)); FORA = "aparelho NOT LIKE 'teste-%' AND aparelho NOT IN (SELECT aparelho FROM dono_aparelhos)"
 
-add('sorteios', q("SELECT edicao, semana, vez, em FROM carnaval_sem ORDER BY em DESC LIMIT 5")); add('confrontos por semana (folga = sem adversaria)', q("SELECT edicao, semana, COUNT(*) AS n, SUM(b IS NULL) AS folga, SUM(fechado) AS fechados FROM carnaval_conf GROUP BY edicao, semana"))
-add('turmas com 2+ pessoas', q("SELECT COUNT(*) AS n FROM (SELECT turma FROM turma_membros GROUP BY turma HAVING COUNT(*) >= 2)")); add('erros recentes', q("SELECT hora, rota, n FROM falhas ORDER BY hora DESC LIMIT 15"))
-add('avisos do Carnaval enviados', q("SELECT chave, em FROM marcos WHERE chave LIKE '%cv:2027%' LIMIT 20"))
+y, m = map(int, MES.split('-')); fim = M(y + (m == 12), m % 12 + 1, 1)
+d = q(f"SELECT dia, COUNT(DISTINCT aparelho) AS n FROM acessos_hora WHERE dia LIKE '{MES}-%' GROUP BY dia ORDER BY dia")
+add('dias e media de aparelhos por dia', [len(d), round(sum(x['n'] for x in d) / max(1, len(d)), 1)])
+add('aparelhos no mes', q(f"SELECT COUNT(DISTINCT aparelho) AS n FROM acessos_hora WHERE dia LIKE '{MES}-%'"))
+v = q(f"SELECT dia, partidas FROM vivo_dia WHERE dia LIKE '{MES}-%'"); add('dias e media de partidas online por dia', [len(v), round(sum(x['partidas'] for x in v) / max(1, len(v)), 1)])
+n = q(f"SELECT COUNT(*) AS n, SUM(nota >= 9) AS p, SUM(nota <= 6) AS r FROM nps WHERE criado < {fim}"); add('NPS ate o fim do mes', [n, round(100 * (n[0]['p'] - n[0]['r']) / max(1, n[0]['n'])) if n else None])
 open(OUT, 'a', encoding='utf-8').write('\n'.join(L) + '\n')
-# rodada 1798898746
+# rodada 1798898790
