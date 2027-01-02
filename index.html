@@ -854,7 +854,7 @@ body{touch-action:manipulation}
    com a curva que desacelera no fim; a que sai some rápido. Só opacidade e movimento: o celular anima sem esforço. */
 .screen.pre-in{opacity:0}
 .screen.fade-in{animation:scrIn .34s cubic-bezier(.2,.8,.2,1) both;will-change:opacity}
-.screen.fade-out{animation:scrOut .15s cubic-bezier(.4,0,1,1) both;pointer-events:none;will-change:opacity}
+.screen.fade-out{animation:scrOut .1s ease-in-out both;pointer-events:none;will-change:opacity}
 @keyframes scrIn{from{opacity:0}to{opacity:1}}
 /* 3.41: botão do modo claro e escuro, no alto do início, ao lado da sua foto */
 .home-top{align-items:center}
@@ -6880,6 +6880,7 @@ function botChoose(st, p, rnd, W) {
 // B = { xb, yt, yb }: até onde as pedras podem ir, em unidades, a partir do centro. fora: alguma pedra não coube.
 let mesaBordas = null, escalaMao = 1, mesaTam = null;
 let mesaMemo = null, mesaMemoUso = null;   // 01/12: onde cada pedra da mão foi posta (por mão, mesa, tamanho e escala)
+const MESA_RESP = 8;   // 02/01/2027 (dono: "ficou colado com a borda da mesa; precisa de um pequeno respiro"): px livres de cada lado, entre as pedras e a moldura
 const MESA_UNID = 12;   // unidades na largura da mesa em pé (24/11, o dono: "aumente um pouquinho" e "ainda estão muito pequenas": era 14, depois 12,5, depois 11,5;
                         // 01/12: 12, para a fileira que vira rente à borda caber com lugar para a carroça atravessada;
                         // 31/12: 13, para a ponta ir até o lado e a carroça ainda caber ali, sem a mesa se mexer;
@@ -7724,6 +7725,7 @@ const TURMA = 'a turma do bairro';
 // ---- Versões ----
 // A cada publicação: acrescente a nova versão no topo. O build usa este número e o celular de todo mundo se atualiza sozinho.
 const NOVIDADES = [
+  { v: '3.65.22', data: '02/01/2027', itens: ['Mesa: as pedras ganharam um respiro entre elas e a borda da mesa.', 'Telas: ao trocar de tela, os cartões sobem um a um, como na chegada ao Início.', 'Do Início para o Perfil, o seu avatar vai até o lugar dele.'] },
   { v: '3.65.21', data: '02/01/2027', itens: ['Entrada: a Igreja de São Sebastião aparece inteira, com a torre ao lado das pedras.', 'Início: a pedra ao lado do nome chega sem solavanco.'] },
   { v: '3.65.20', data: '02/01/2027', itens: ['Mesa: as pedras voltaram a ficar maiores, e a ponta continua indo até a borda.', 'Entrada: os balões só trazem as frases curtas do Reagir, mais Galo e Passei. Os pontos seguem no balão dourado.', 'Entrada: as pedras do centro encaixam, e as mesas de plástico, Boteco, Bar, Amazonas e Igreja de São Sebastião foram enquadradas de novo.', 'Da entrada para o Início, a troca de tela ficou mais suave.'] },
   { v: '3.65.19', data: '01/01/2027', itens: ['Entrada: a turma e a mesa ficam mais perto do nome, e o botão e a frase subiram.', 'Entrada: a mesa muda toda vez que você volta para essa tela, e a Jiu-jitsu entrou no sorteio.', 'Entrada: todas as pinturas foram enquadradas de novo.', 'Ao entrar, o nome e o seu avatar vão até o lugar deles no Início, e os cartões sobem um a um.'] },
@@ -9062,6 +9064,43 @@ function entVoa(v, casa) {
   [...casa.children].filter(x => x.offsetHeight && !x.classList.contains('home-top') && x.getBoundingClientRect().top < innerHeight).forEach((x, i) => surge(x, { opacity: 0, transform: i ? 'translateY(24px)' : 'none' }, espera + i * 45));
   const nav = $('#abas'); if (nav && !nav.hidden) nav.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 360, delay: espera, fill: 'backwards' });
 }
+// ---- 02/01/2027 (dono: "podemos aplicar nas demais telas?"): as partes da tela nova sobem uma a uma; do Início para o Perfil (e de volta), o avatar voa ----
+const SURGE_FORA = ['who', 'game', 'sala', 'dono'], SURGE_INTEIRO = ['calcCorpo', 'rnkCorpo'];   // INTEIRO: o que o servidor redesenha sobe de uma vez
+const surgeLigado = () => !!Element.prototype.animate && !document.documentElement.classList.contains('leve');
+let euVoo = null;
+const euFoto = n => n === 'home' ? $('#meChipFace img') : n === 'profile' ? [...document.querySelectorAll('#pfTopo img')].find(x => x.offsetWidth > 60) : null;
+function euSai(de, para, cur) {   // o avatar fica no lugar enquanto a tela velha some
+  if (euVoo) { euVoo.cam.remove(); euVoo = null; }
+  if (!surgeLigado() || !((de === 'home' && para === 'profile') || (de === 'profile' && para === 'home'))) return;
+  const i = euFoto(de), r = i && i.getBoundingClientRect(); if (!r || !r.width || r.top < 0 || r.bottom > innerHeight) return;
+  const cam = document.createElement('div'), g = document.createElement('img'); cam.className = 'ent-voo'; cam.setAttribute('aria-hidden', 'true'); g.src = i.src; g.alt = '';
+  g.style.cssText = `width:${r.width}px;height:${r.height}px;transform:translate(${r.left}px,${r.top}px);box-shadow:${getComputedStyle(i).boxShadow}`; cam.append(g); document.body.append(cam); i.style.visibility = 'hidden';
+  const v = euVoo = { cam, g, r, sombra: g.style.boxShadow }; setTimeout(() => { i.style.visibility = ''; cam.remove(); if (euVoo === v) euVoo = null; }, 900);
+}
+function euChega(name) {
+  const v = euVoo; if (!v) return; euVoo = null; const a = euFoto(name), q = a && a.getBoundingClientRect(); if (!q || !q.width) { v.cam.remove(); return; }
+  a.style.visibility = ''; const D = 460, k = q.width / v.r.width, s = getComputedStyle(a).boxShadow;
+  v.g.animate([{ transform: v.g.style.transform }, { transform: `translate(${q.left}px,${q.top}px) scale(${k})` }], { duration: D, easing: 'cubic-bezier(.4,0,.15,1)', fill: 'both' });
+  v.g.animate([{ boxShadow: v.sombra }, { boxShadow: s }], { duration: D, fill: 'both' }); a.animate([{ opacity: 0 }, { opacity: 0 }], { duration: D });
+  const lapis = name === 'home' && $('#meChip .edit'); if (lapis) lapis.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 260, delay: D, fill: 'backwards' });
+   setTimeout(() => v.cam.remove(), D + 30);
+}
+function surgeTela(tela, name) {
+  if (SURGE_FORA.includes(name) || !surgeLigado()) return false;
+  try { acoesNaTela(name); } catch (e) {}   // o sino e o claro/escuro já no lugar: nada desce depois
+  const alto = innerHeight, ps = [], ve = x => { if (!x.offsetHeight || x.classList.contains('rvl')) return null; const r = x.getBoundingClientRect(); return r.top < alto && r.bottom > 0 ? r : null; };
+  const pega = (el, n) => { for (const x of el.children) {
+    const r = ve(x); if (!r) continue; const c = getComputedStyle(x), liso = c.backgroundImage === 'none' && /, 0\)$|transparent/.test(c.backgroundColor) && !parseFloat(c.borderTopWidth) && c.boxShadow === 'none', dentro = r.height > alto * .5 && liso && n < 3 && !SURGE_INTEIRO.includes(x.id) ? [...x.children].filter(ve).length : 0;
+    if (dentro > 1 && dentro <= 16) pega(x, n + 1); else ps.push([x, c]);
+  } };
+  pega(tela, 0); if (!ps.length) return false; tela.classList.remove('pre-in'); euChega(name); let i = 0;   // o avatar mede o lugar dele antes de os cartões se mexerem
+  for (const [x, c] of ps) {
+    const parado = x.classList.contains('topo-acoes') || x.classList.contains('backbtn') || c.position === 'sticky' || c.position === 'fixed';
+    if (parado) { x.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 200, fill: 'backwards' }); continue; }
+    x.animate([{ opacity: 0, transform: `translateY(${i ? 24 : 10}px)` }, { opacity: 1, transform: c.transform }], { duration: 460, delay: Math.min(i, 8) * 34, easing: 'cubic-bezier(.2,.7,.2,1)', fill: 'backwards' }); i++;
+  }
+  return true;
+}
 function show(name) {
   screen = name;
   // 16/12 (fluidez): a classe no html no lugar do seletor :has(#scrGame…), que o navegador reavaliava a cada mudança na tela
@@ -9096,10 +9135,11 @@ function show(name) {
       const v = entVoo; entVoo = null; next.classList.remove('pre-in');
       try { entVoa(v, next); } catch (e) { entLimpa(); v.cur.hidden = screen !== 'who'; document.querySelectorAll('.ent-voo').forEach(x => x.remove()); next.animate([{ opacity: 0 }, { opacity: 1 }], 340); }
     }
+    else if (!reduce && cur && (() => { try { return surgeTela(next, name); } catch (e) { return false; } })()) {}
     else if (!reduce) showRaf = requestAnimationFrame(() => { showRaf = requestAnimationFrame(() => { next.classList.remove('pre-in'); void next.offsetWidth; next.classList.add('fade-in'); }); });
   };
   if (!cur || reduce) { finish(); return; }
-  const voo = entVoo && name === 'home' && cur.id === 'scrWho'; if (voo) { entSai(cur); let foi = false; const ja = () => { if (foi) return; foi = true; if (screen === name) finish(); }; requestAnimationFrame(() => setTimeout(ja, 0)); showTimer = setTimeout(ja, 90); return; } entVoo = null; cur.classList.add('fade-out');
+  const voo = entVoo && name === 'home' && cur.id === 'scrWho'; if (voo) { entSai(cur); let foi = false; const ja = () => { if (foi) return; foi = true; if (screen === name) finish(); }; requestAnimationFrame(() => setTimeout(ja, 0)); showTimer = setTimeout(ja, 90); return; } entVoo = null; try { euSai(cur.id.slice(3).toLowerCase(), name, cur); } catch (e) {} cur.classList.add('fade-out');
   showTimer = setTimeout(finish, 100);
 }
 
@@ -24423,7 +24463,7 @@ const FOLGA_MESA = 9;
 function folgaMesa(wrap) {
   const f0 = +wrap.dataset.folga || 0, W = wrap.clientWidth, H = wrap.clientHeight - f0; let f = 0;
   if (W && H > 0 && W / H < 1.05 && !LICAO_JA() && !document.body.classList.contains('laterais')) {
-    const lf = $('#linhaFalas'), um = Math.min(34, W / MESA_UNID), u = Math.min(um, H / (W / H > .93 || (lf && !lf.hidden) ? 13.5 : 15));
+    const lf = $('#linhaFalas'), um = Math.min(34, (W - 2 * MESA_RESP) / MESA_UNID), u = Math.min(um, H / (W / H > .93 || (lf && !lf.hidden) ? 13.5 : 15));
     if (u === um) { const falta = (Math.ceil(H / u / 2 - 1e-6) - H / u / 2) * 2 * u; if (falta > .5 && falta <= .335 * 2 * u) f = Math.min(FOLGA_MESA, Math.ceil(falta)); }
   }
   if (f !== f0) { wrap.dataset.folga = f; wrap.style.marginTop = f ? -Math.floor(f / 3) + 'px' : ''; wrap.style.marginBottom = f ? -(f - Math.floor(f / 3)) + 'px' : ''; }
@@ -24476,7 +24516,7 @@ function renderBoard() {
     const hUtil = H;   // 24/11 (o dono): a mesa toda, até a faixa do Ampliar; as pedras podem passar por cima do "Mesa oferecida por"
     // 24/11: na mesa um pouco deitada, a altura pede menos unidades (simulação de 500 mãos: pedras do tamanho da arrumação
     // antiga ou maiores, espalhadas até a borda; se não couber, a mesa se afasta como sempre)
-    let u = LICAO_JA() ? Math.max(18, Math.min(36, W / 8, hUtil / 7.6)) : Math.max(18, Math.min(34, W / MESA_UNID, hUtil / (aMesa < 1.05 ? (aMesa > .93 || ($('#linhaFalas') && !$('#linhaFalas').hidden) ? 13.5 : 15) : aMesa < 1.2 ? 13 : 12)));
+    let u = LICAO_JA() ? Math.max(18, Math.min(36, W / 8, hUtil / 7.6)) : Math.max(18, Math.min(34, (W - 2 * MESA_RESP) / MESA_UNID, hUtil / (aMesa < 1.05 ? (aMesa > .93 || ($('#linhaFalas') && !$('#linhaFalas').hidden) ? 13.5 : 15) : aMesa < 1.2 ? 13 : 12)));
     // 31/12 (dono, com print de quem assistia: "era pra ter descido mais"): as fileiras andam de meia em meia casa. Quando faltava um pouquinho de altura para mais
     // meia casa, a ponta virava antes, com mesa sobrando embaixo. A pedra fica no máximo 4% menor e a fileira desce. Simulação de 150 mãos em 8 telas: mãos em
     // que nenhuma pedra muda de lugar, de 78% para 87%
@@ -24488,11 +24528,11 @@ function renderBoard() {
     // tamanho de tela. Antes a escala só voltava ao normal quando a tela via a mesa vazia: quem entrava para assistir no meio da
     // mão (ou passava de uma mesa para outra no Desafio ao vivo) herdava as pedras pequenas da mesa anterior.
     const c0 = G.chain[G.center], sigBase = [mode, ON.cod || '', G.partida, G.handNo, c0 ? tkey([c0.a, c0.b]) : ''].join('|'), sigMao = sigBase + '|' + W + '|' + H;
-    if (nT > 1 && mesaMemo && mesaMemo.sig !== sigMao && mesaMemo.base === sigBase && mesaMemo.slots) mesaMemo = mesmaMesa(mesaMemo, W / u, hUtil / u, sigMao) || mesaMemo;
+    if (nT > 1 && mesaMemo && mesaMemo.sig !== sigMao && mesaMemo.base === sigBase && mesaMemo.slots) mesaMemo = mesmaMesa(mesaMemo, (W - 2 * MESA_RESP) / u, hUtil / u, sigMao) || mesaMemo;
     if (nT <= 1 || !mesaMemo || mesaMemo.sig !== sigMao) { escalaMao = 1; mesaMemo = { sig: sigMao, k: 0, B: null, slots: null }; }
     const querZonas = !!(drag && drag.moved && !drag.soArrumar) || !!pedraEscolhida();
     // 21/12: a arrumação inteira mora em arrumarMesa (a simulação usa a mesma função)
-    const arr = arrumarMesa(G, W / u, hUtil / u, mesaMemo, escalaMao, querZonas ? B => dropZones().every(z => naBorda(z.pos, B)) : null);
+    const arr = arrumarMesa(G, (W - 2 * MESA_RESP) / u, hUtil / u, mesaMemo, escalaMao, querZonas ? B => dropZones().every(z => naBorda(z.pos, B)) : null);
     if (arr) {
       const { k, B, l } = arr; mesaBordas = B; mesaMemoUso = { B, slots: l.slots };
       escalaMao = k; mesaMemo = { sig: sigMao, base: sigBase, k, B, slots: l.slots }; const Hr = (wrap.clientHeight || H) / u * k, Wr = (wrap.clientWidth || W) / u * k, dx = B.dx || 0, dy = (B.yb - B.yt) / 2;
@@ -25219,7 +25259,7 @@ try { if ('ResizeObserver' in window && $('#boardWrap')) new ResizeObserver(en =
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && screen === 'game' && G) requestAnimationFrame(() => { try { renderBoard(); } catch (e) {} }); });
 
 // ---- Começo ----
-const APP_BUILD = '3.65.21-4df085f6';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
+const APP_BUILD = '3.65.22-45d69b2a';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') saveGame(); });
 window.addEventListener('pagehide', saveGame);
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
