@@ -1333,6 +1333,7 @@ body{touch-action:manipulation}
 /* Mesa parada: o quadro da mesa não muda de tamanho durante a mão (o texto das jogadas, o aviso de vez e a mão
    têm altura fixa), senão o zoom da mesa ia e voltava a cada jogada */
 #scrGame .tablefoot{height:46px;min-height:46px;overflow:hidden}
+body:not(.laterais) #scrGame.game{padding-top:5px}body:not(.laterais) #scrGame .table{padding-bottom:6px}body:not(.laterais) #scrGame .feed{line-height:1.2}   /* 01/01/2027 (dono: pedra do mesmo tamanho em toda partida) */
 body:not(.laterais) #scrGame .board-wrap{margin-inline:-4px}   /* 01/01 (dono: "As pedras estão menores ou é impressão?"): a mesa usa quase a moldura inteira, e as 13 casas cabem com a pedra maior */
 #scrGame .feed{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;overflow:hidden}
 #scrGame .me-txt{min-width:0}
@@ -7693,6 +7694,7 @@ const TURMA = 'a turma do bairro';
 // ---- Versões ----
 // A cada publicação: acrescente a nova versão no topo. O build usa este número e o celular de todo mundo se atualiza sozinho.
 const NOVIDADES = [
+  { v: '3.65.17', data: '01/01/2027', itens: ['Mesa: a pedra fica do mesmo tamanho em todas as partidas.', 'Mesa: quando uma ponta encosta na borda, as pedras dão um respiro para o lado que tem espaço.'] },
   { v: '3.65.16', data: '01/01/2027', itens: ['A tela de carregamento e a de entrada voltaram a ser as de antes. Os pontos da turma continuam nos balões dourados.'] },
   { v: '3.65.15', data: '01/01/2027', itens: ['Os números ficaram no meio do balão de pontos.', 'O bucho de baixo desce uma pedra a mais antes de virar, e o lado que vem descendo passa por baixo dele.'] },
   { v: '3.65.14', data: '01/01/2027', itens: ['Abertura e tela de entrada novas: a mesa de madeira, a carroça caindo e a turma sentada em volta, com as frases e os pontos.', 'Na mesa, os pontos de cada jogada aparecem num balão dourado em cima de quem marcou. Os seus também.', 'A pedra voa em linha reta até o lugar, já na posição em que vai encaixar.', 'No navegador e nos celulares menores, a mesa ganhou altura e as pedras ficaram maiores.', 'Quando um lado está descendo, o bucho de baixo vira antes e deixa a passagem livre para ele.', 'A tela do Sócio da Calçada abre sempre do começo.'] },
@@ -24340,8 +24342,34 @@ function trocarFilhos(cont, pecas, svg) {
 // a chave de cada peça da mão é o próprio desenho (pedras de costas iguais: 1ª, 2ª, …)
 function pecasPorDesenho(hs) { const c = {}; return hs.map(h => { c[h] = (c[h] || 0) + 1; return [h + '#' + c[h], h]; }); }
 const LICAO_JA = () => { try { return TREINO.on && TREINO.tipo === 'licao'; } catch (e) { return false; } };
+// 01/01/2027 (dono: "impressão minha ou as pedras estão menores nessa partida?"): faltando pouca altura para mais uma casa, a pedra encolhia até 4,5% só naquela partida.
+// Agora a mesa pega essa altura emprestada da folga em volta (até 9 px: um terço em cima, dois terços embaixo) e a pedra fica do mesmo tamanho em todas
+const FOLGA_MESA = 9;
+function folgaMesa(wrap) {
+  const f0 = +wrap.dataset.folga || 0, W = wrap.clientWidth, H = wrap.clientHeight - f0; let f = 0;
+  if (W && H > 0 && W / H < 1.05 && !LICAO_JA() && !document.body.classList.contains('laterais')) {
+    const lf = $('#linhaFalas'), um = Math.min(34, W / MESA_UNID), u = Math.min(um, H / (W / H > .93 || (lf && !lf.hidden) ? 13.5 : 15));
+    if (u === um) { const falta = (Math.ceil(H / u / 2 - 1e-6) - H / u / 2) * 2 * u; if (falta > .5 && falta <= .335 * 2 * u) f = Math.min(FOLGA_MESA, Math.ceil(falta)); }
+  }
+  if (f !== f0) { wrap.dataset.folga = f; wrap.style.marginTop = f ? -Math.floor(f / 3) + 'px' : ''; wrap.style.marginBottom = f ? -(f - Math.floor(f / 3)) + 'px' : ''; }
+}
+// 01/01/2027 (dono, com print: "pode dar um respirozinho da borda da mesa mesmo que o bucho não fique centralizado"): com uma ponta encostada na borda e espaço do outro
+// lado, a vista desliza até .45 casa. Nenhuma pedra troca de lugar com as outras, e o lugar da próxima pedra nunca sai da tela
+const RESPIRO = .45; let respMesa = { sig: '', s: 0 };
+function respiroMesa(l, dx, Wr, sig) {
+  const antes = respMesa.sig === sig ? respMesa.s : 0, c = G.chain[G.center], h = c && c.a !== c.b ? 1 : .5; let x0 = -h, x1 = h;
+  for (const a of ['R', 'L', 'U', 'D']) for (const m of l.slots[a]) { x0 = Math.min(x0, m.r[0]); x1 = Math.max(x1, m.r[1]); }
+  const e = x0 - (dx - Wr / 2), d = dx + Wr / 2 - x1, alvo = Math.min(RESPIRO, (e + d) / 2); let v = antes;
+  if (alvo <= .02) v = 0;
+  else {
+    v = Math.max(alvo - d, Math.min(e - alvo, antes));   // o menor movimento que dá o respiro dos dois lados
+    if (v) for (const z of dropZones()) { if (!z.pos) continue; const w = z.pos.o === 'h' ? 1 : .5; if (v > 0) v = Math.min(v, Math.max(0, z.pos.x - w - (dx - Wr / 2))); else v = Math.max(v, -Math.max(0, dx + Wr / 2 - z.pos.x - w)); }
+  }
+  if (Math.abs(v) < .03) v = 0; respMesa = { sig, s: v }; return v;
+}
 function renderBoard() {
   try { linhaFalas(); } catch (e) {}   // 26/12
+  try { folgaMesa($('#boardWrap')); } catch (e) {}   // 01/01/2027
   const wrap = $('#boardWrap'), svg = $('#board');
   let W = wrap.clientWidth || 320, H = wrap.clientHeight || 300;
   // 15/12 (dono: "a mesa bruscamente diminuiu um pouco e ampliou, um solavanco"): se a mesa muda só uns pixels no meio da mão
@@ -24373,7 +24401,7 @@ function renderBoard() {
     const hUtil = H;   // 24/11 (o dono): a mesa toda, até a faixa do Ampliar; as pedras podem passar por cima do "Mesa oferecida por"
     // 24/11: na mesa um pouco deitada, a altura pede menos unidades (simulação de 500 mãos: pedras do tamanho da arrumação
     // antiga ou maiores, espalhadas até a borda; se não couber, a mesa se afasta como sempre)
-    let u = LICAO_JA() ? Math.max(18, Math.min(36, W / 8, hUtil / 7.6)) : Math.max(18, Math.min(34, W / MESA_UNID, hUtil / (aMesa < 1.05 ? (aMesa > .95 || ($('#linhaFalas') && !$('#linhaFalas').hidden) ? 13.5 : 15) : aMesa < 1.2 ? 13 : 12)));
+    let u = LICAO_JA() ? Math.max(18, Math.min(36, W / 8, hUtil / 7.6)) : Math.max(18, Math.min(34, W / MESA_UNID, hUtil / (aMesa < 1.05 ? (aMesa > .93 || ($('#linhaFalas') && !$('#linhaFalas').hidden) ? 13.5 : 15) : aMesa < 1.2 ? 13 : 12)));
     // 31/12 (dono, com print de quem assistia: "era pra ter descido mais"): as fileiras andam de meia em meia casa. Quando faltava um pouquinho de altura para mais
     // meia casa, a ponta virava antes, com mesa sobrando embaixo. A pedra fica no máximo 4% menor e a fileira desce. Simulação de 150 mãos em 8 telas: mãos em
     // que nenhuma pedra muda de lugar, de 78% para 87%
@@ -24395,7 +24423,8 @@ function renderBoard() {
       escalaMao = k; mesaMemo = { sig: sigMao, base: sigBase, k, B, slots: l.slots }; const Hr = (wrap.clientHeight || H) / u * k, Wr = (wrap.clientWidth || W) / u * k, dx = B.dx || 0, dy = (B.yb - B.yt) / 2;
       // 15/12: com o tamanho de antes, nenhuma pedra pode ficar cortada na borda da mesa de agora; se ficar, refaz no tamanho de agora
       if (usouRef) { const fora = r => r && (r[0] < dx - Wr / 2 - 1e-6 || r[1] > dx + Wr / 2 + 1e-6 || r[2] < dy - Hr / 2 - 1e-6 || r[3] > dy + Hr / 2 + 1e-6); if (Object.values(l.slots || {}).some(a => a.some(x => fora(x.r)))) { mesaTam = { W: wrap.clientWidth, H: wrap.clientHeight }; return renderBoard(); } }
-      vbFixo = { x: dx - Wr / 2, y: dy - Hr / 2, w: Wr, h: Hr, a, Xmax };   // 15/12: a vista no tamanho de verdade da mesa (mesma escala)
+      let resp = 0; try { resp = respiroMesa(l, dx, Wr, sigBase); } catch (e) {}   // 01/01/2027
+      vbFixo = { x: dx - Wr / 2 + resp, y: dy - Hr / 2, w: Wr, h: Hr, a, Xmax };   // 15/12: a vista no tamanho de verdade da mesa (mesma escala)
     } else { mesaBordas = null; mesaMemoUso = null; }   // garantia: se nem assim couber, usa a mesa de antes (nunca uma pedra por cima da outra)
   }   // 3.25: fileiras longas e retas, viram só perto da borda (3.40.1: no celular em pé, 2 pedras de cada lado antes de virar, em vez de 3: a mesa fica mais estreita e as pedras maiores)
   // 31/12 (dono, com print de quem assistia): desenhada com a tela ainda escondida, a mesa não tem tamanho. Essa arrumação não vale: as pedras ficavam onde
@@ -25115,7 +25144,7 @@ try { if ('ResizeObserver' in window && $('#boardWrap')) new ResizeObserver(en =
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && screen === 'game' && G) requestAnimationFrame(() => { try { renderBoard(); } catch (e) {} }); });
 
 // ---- Começo ----
-const APP_BUILD = '3.65.16-c6364855';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
+const APP_BUILD = '3.65.17-d51d9f4a';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') saveGame(); });
 window.addEventListener('pagehide', saveGame);
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
