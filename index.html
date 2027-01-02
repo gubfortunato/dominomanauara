@@ -7724,6 +7724,7 @@ const TURMA = 'a turma do bairro';
 // ---- Versões ----
 // A cada publicação: acrescente a nova versão no topo. O build usa este número e o celular de todo mundo se atualiza sozinho.
 const NOVIDADES = [
+  { v: '3.65.21', data: '02/01/2027', itens: ['Entrada: a Igreja de São Sebastião aparece inteira, com a torre ao lado das pedras.', 'Início: a pedra ao lado do nome chega sem solavanco.'] },
   { v: '3.65.20', data: '02/01/2027', itens: ['Mesa: as pedras voltaram a ficar maiores, e a ponta continua indo até a borda.', 'Entrada: os balões só trazem as frases curtas do Reagir, mais Galo e Passei. Os pontos seguem no balão dourado.', 'Entrada: as pedras do centro encaixam, e as mesas de plástico, Boteco, Bar, Amazonas e Igreja de São Sebastião foram enquadradas de novo.', 'Da entrada para o Início, a troca de tela ficou mais suave.'] },
   { v: '3.65.19', data: '01/01/2027', itens: ['Entrada: a turma e a mesa ficam mais perto do nome, e o botão e a frase subiram.', 'Entrada: a mesa muda toda vez que você volta para essa tela, e a Jiu-jitsu entrou no sorteio.', 'Entrada: todas as pinturas foram enquadradas de novo.', 'Ao entrar, o nome e o seu avatar vão até o lugar deles no Início, e os cartões sobem um a um.'] },
   { v: '3.65.18', data: '01/01/2027', itens: ['Abertura: uma mesa diferente a cada vez que o jogo abre, com a pintura inteira no meio da turma.', 'Abertura: o nome e a mesa já aparecem enquanto o jogo carrega, e as frases e os pontos da turma são sorteados.', 'Abertura: saiu a fileira de pedras de baixo, e a frase ganhou letra e cores novas.'] },
@@ -9043,7 +9044,7 @@ function entVoa(v, casa) {
   try { acoesNaTela('home'); } catch (e) {}   // o sino e o claro/escuro já no lugar: nada desce depois
   const s = v.cur, D = 620, espera = Math.max(30, 200 - (performance.now() - v.t0)),   // os cartões só sobem com a mesa quase sumida
      suave = 'cubic-bezier(.4,0,.15,1)', fim = (f, ms) => setTimeout(f, ms);
-  const surge = (e, o, atraso, dur) => e && e.animate([o, { opacity: 1, transform: 'none' }], { duration: dur || 560, delay: atraso, easing: 'cubic-bezier(.2,.7,.2,1)', fill: 'backwards' }), troca = e => e && e.animate([{ opacity: 0 }, { opacity: 0 }], { duration: D });
+  const surge = (e, o, atraso, dur) => e && e.animate([o, { opacity: 1, transform: getComputedStyle(e).transform }], { duration: dur || 560, delay: atraso, easing: 'cubic-bezier(.2,.7,.2,1)', fill: 'backwards' }), troca = e => e && e.animate([{ opacity: 0 }, { opacity: 0 }], { duration: D });
   const b = $('#brandHome'), para = v.de && casa.scrollTop < 4 ? entLinhas(b) : null, face = $('#meChipFace'), al = casa.scrollTop < 4 && face && face.getBoundingClientRect(), cam = document.createElement('div');
   cam.className = 'ent-voo'; cam.setAttribute('aria-hidden', 'true'); document.body.append(cam); fim(() => cam.remove(), D + 30);
   if (para) {   // o nome vai para o lugar dele no Início
@@ -9053,10 +9054,11 @@ function entVoa(v, casa) {
   } else { s.classList.add('some'); surge(b, { opacity: 0, transform: 'translateY(10px)' }, espera); }
   if (v.eu && al && al.width) {   // e o avatar também
     const g = document.createElement('img'); g.src = v.src; g.alt = ''; g.style.cssText = `width:${v.eu.width}px;height:${v.eu.height}px`; cam.append(g); s.classList.add('euvai');
-    g.animate([{ transform: `translate(${v.eu.left}px,${v.eu.top}px)` }, { transform: `translate(${al.left}px,${al.top}px) scale(${al.width / v.eu.width})` }], { duration: D, easing: suave, fill: 'both' }); troca($('#meChip'));
+    g.animate([{ transform: `translate(${v.eu.left}px,${v.eu.top}px)` }, { transform: `translate(${al.left}px,${al.top}px) scale(${al.width / v.eu.width})` }], { duration: D, easing: suave, fill: 'both' }); g.animate([{ boxShadow: '0 0 0 3px var(--tile),0 0 0 6px var(--glow)' }, { boxShadow: '0 0 0 3px var(--bg),0 0 0 6px var(--glow)' }], { duration: D, fill: 'both' }); troca($('#meChip'));
+    const lapis = $('#meChip .edit'); if (lapis) lapis.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 260, delay: D, fill: 'backwards' });
   }
   fim(() => { entLimpa(); if (screen !== 'who') s.hidden = true; }, 220);
-  surge($('#brandPedra'), { opacity: 0, transform: 'translateY(-10px) rotate(-10deg)' }, 220);
+  surge($('#brandPedra'), { opacity: 0, transform: 'translateY(-8px) rotate(9deg)' }, 200, 640);
   [...casa.children].filter(x => x.offsetHeight && !x.classList.contains('home-top') && x.getBoundingClientRect().top < innerHeight).forEach((x, i) => surge(x, { opacity: 0, transform: i ? 'translateY(24px)' : 'none' }, espera + i * 45));
   const nav = $('#abas'); if (nav && !nav.hidden) nav.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 360, delay: espera, fill: 'backwards' });
 }
@@ -25217,7 +25219,7 @@ try { if ('ResizeObserver' in window && $('#boardWrap')) new ResizeObserver(en =
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && screen === 'game' && G) requestAnimationFrame(() => { try { renderBoard(); } catch (e) {} }); });
 
 // ---- Começo ----
-const APP_BUILD = '3.65.20-1dce9597';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
+const APP_BUILD = '3.65.21-4df085f6';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') saveGame(); });
 window.addEventListener('pagehide', saveGame);
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
@@ -29836,16 +29838,17 @@ const ENT_FORA = ['reveillon', 'natal', 'campeao', 'confraria', 'basica'], ENT_K
 function entSorteia() {
   let ult = []; try { ult = JSON.parse(store.get(ENT_ULT) || '["teatro"]'); } catch (e) {}
   const l = MESAS.filter(m => !ENT_FORA.includes(m.id)), novas = l.filter(m => !ult.includes(m.id)), m = (novas.length ? novas : l)[Math.floor(Math.random() * (novas.length || l.length))];
-  const nome = (/--img-([a-z0-9]+)-sw/.exec(m.bg || '') || [])[1], arq = nome && (/arte\/m-[a-z0-9-]+\.webp/.exec(document.documentElement.style.getPropertyValue('--img-' + nome + '-sw')) || [])[0];
+  const nome = (/--img-([a-z0-9]+)-sw/.exec(m.bg || '') || [])[1], arq = ENT_ARTE[m.id] || nome && (/arte\/m-[a-z0-9-]+\.webp/.exec(document.documentElement.style.getPropertyValue('--img-' + nome + '-sw')) || [])[0];
   const o = arq ? { id: m.id, arte: arq, pos: ENT_POS[m.id] || '', esc: ENT_ESC(m.id), tam: ENT_TAM[m.id] || '' } : { id: m.id, c1: m.c1 || '#26262a', c2: m.c2 || '#08080a' };
   o.cls = [...$('#scrWho').classList].filter(c => /^ap[123mn]$/.test(c)).join(' ');
   store.set(ENT_KEY, JSON.stringify(o)); store.set(ENT_ULT, JSON.stringify([m.id].concat(ult).slice(0, 40))); if (arq) { const i = new Image(); i.src = arq; }
 }
 // onde o recorte quadrado fica melhor fora do meio (o assunto da pintura inteiro dentro do quadro)
 // quanto a pintura escurece quando a turma senta: as claras mais, as que já são escuras quase nada
-const ENT_ESC = id => / (encontro|relogio|manaos|rionegro|justica|papagaio|palacete|pontanegra|metropole|barco|palacio|igreja|mercado|centro|chamine|solimoes|teatro|calcadao) /.test(` ${id} `) ? .36 : / (plastico|cachoeira|pordosol|mesadebar|skylinenoite|cuias|preguica|sauim|tacaca) /.test(` ${id} `) ? .1 : .2;
+const ENT_ESC = id => / (encontro|relogio|manaos|rionegro|justica|papagaio|palacete|pontanegra|metropole|barco|palacio|mercado|centro|chamine|solimoes|teatro|calcadao) /.test(` ${id} `) ? .36 : / (plastico|cachoeira|pordosol|mesadebar|skylinenoite|cuias|preguica|sauim|tacaca) /.test(` ${id} `) ? .1 : .2;
+const ENT_ARTE = { igreja: 'arte/m-igreja-entrada-831a62e788.webp' };
 const ENT_TAM = { plastico: '134% auto', mesadebar: '118% auto', boteco: '112% auto', amazonas: '114% auto' };
-const ENT_POS = { amazonas: '50% 50%', floresta: '50% 38%', solimoes: '50% 36%', ruagastro: '50% 56%', manaos: '50% 55%', boteco: '50% 10%', plastico: '50% 7%', mesadebar: '50% 14%', muiracatiara: '50% 30%', pontedeferro: '50% 36%', papagaio: '50% 24%', jiujitsu: '50% 22%', calcadabairro: '50% 30%', preguica: '50% 22%', encontro: '50% 10%', feltro: '50% 80%', pontanegra: '50% 18%', acai: '50% 40%', ponte: '50% 30%', rionegro: '50% 10%', tucuma: '50% 40%', guarana: '50% 20%', flutuantes: '50% 28%', justica: '50% 32%', pupunha: '50% 14%', cachoeira: '50% 40%', catedral: '50% 8%', tacaca: '50% 14%', sauim: '50% 22%', cuias: '50% 4%', alfandega: '50% 26%', palco: '50% 14%', sumauma: '50% 40%', palafitas: '50% 56%', anavilhanas: '50% 26%', arena: '50% 90%', mercado: '50% 36%', vitoria: '50% 24%', calcadao: '50% 36%', centro: '50% 86%', relogio: '50% 42%', chamine: '50% 42%', arara: '50% 52%', boto: '50% 60%', beiradao: '50% 36%', skylinenoite: '50% 50%', palacete: '50% 30%', onca: '50% 46%', pirarucu: '50% 94%', tucunare: '50% 90%', tambaqui: '50% 84%', pordosol: '50% 74%', tucano: '50% 26%', peixeboi: '50% 42%', igreja: '50% 22%' };
+const ENT_POS = { amazonas: '50% 50%', floresta: '50% 38%', solimoes: '50% 36%', ruagastro: '50% 56%', manaos: '50% 55%', boteco: '50% 10%', plastico: '50% 7%', mesadebar: '50% 14%', muiracatiara: '50% 30%', pontedeferro: '50% 36%', papagaio: '50% 24%', jiujitsu: '50% 22%', calcadabairro: '50% 30%', preguica: '50% 22%', encontro: '50% 10%', feltro: '50% 80%', pontanegra: '50% 18%', acai: '50% 40%', ponte: '50% 30%', rionegro: '50% 10%', tucuma: '50% 40%', guarana: '50% 20%', flutuantes: '50% 28%', justica: '50% 32%', pupunha: '50% 14%', cachoeira: '50% 40%', catedral: '50% 8%', tacaca: '50% 14%', sauim: '50% 22%', cuias: '50% 4%', alfandega: '50% 26%', palco: '50% 14%', sumauma: '50% 40%', palafitas: '50% 56%', anavilhanas: '50% 26%', arena: '50% 90%', mercado: '50% 36%', vitoria: '50% 24%', calcadao: '50% 36%', centro: '50% 86%', relogio: '50% 42%', chamine: '50% 42%', arara: '50% 52%', boto: '50% 60%', beiradao: '50% 36%', skylinenoite: '50% 50%', palacete: '50% 30%', onca: '50% 46%', pirarucu: '50% 94%', tucunare: '50% 90%', tambaqui: '50% 84%', pordosol: '50% 74%', tucano: '50% 26%', peixeboi: '50% 42%', igreja: '50% 50%' };
 // 23h53 (dono: "quero que ela mude também todas as vezes que eu voltar pra essa tela mesmo com o jogo aberto"): põe a mesa já sorteada e baixada, e sorteia a seguinte
 let entVista = '', entSaiu = 0;
 function entTroca() {
