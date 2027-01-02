@@ -7731,6 +7731,7 @@ const TURMA = 'a turma do bairro';
 // ---- Versões ----
 // A cada publicação: acrescente a nova versão no topo. O build usa este número e o celular de todo mundo se atualiza sozinho.
 const NOVIDADES = [
+  { v: '3.65.24', data: '02/01/2027', itens: ['Hall da Fama: ao trocar Rei da semana e Campeão do mês, a lista não sai mais do lugar.', 'Ranking: o cartão do novo campeão entra no lugar certo, sem encolher.', 'Calçada: a arte do evento não desliza mais para o lado ao abrir.'] },
   { v: '3.65.23', data: '02/01/2027', itens: ['Janelas: sobem inteiras, e o que tem dentro entra aos poucos, no mesmo efeito das telas.', 'Abas de Perfil, Ranking, Personalizar e Histórias: o conteúdo novo entra suave.', 'Um toque duplo sem querer não fecha mais a janela que acabou de abrir.'] },
   { v: '3.65.22', data: '02/01/2027', itens: ['Mesa: as pedras ganharam um respiro entre elas e a borda da mesa.', 'Telas: ao trocar de tela, os cartões sobem um a um, como na chegada ao Início.', 'Do Início para o Perfil, o seu avatar vai até o lugar dele.'] },
   { v: '3.65.21', data: '02/01/2027', itens: ['Entrada: a Igreja de São Sebastião aparece inteira, com a torre ao lado das pedras.', 'Início: a pedra ao lado do nome chega sem solavanco.'] },
@@ -9053,22 +9054,22 @@ function entVoa(v, casa) {
   try { acoesNaTela('home'); } catch (e) {}   // o sino e o claro/escuro já no lugar: nada desce depois
   const s = v.cur, D = 620, espera = Math.max(30, 200 - (performance.now() - v.t0)),   // os cartões só sobem com a mesa quase sumida
      suave = 'cubic-bezier(.4,0,.15,1)', fim = (f, ms) => setTimeout(f, ms);
-  const surge = (e, o, atraso, dur) => e && e.animate([o, { opacity: 1, transform: getComputedStyle(e).transform }], { duration: dur || 560, delay: atraso, easing: 'cubic-bezier(.2,.7,.2,1)', fill: 'backwards' }), troca = e => e && e.animate([{ opacity: 0 }, { opacity: 0 }], { duration: D });
+  const surge = (e, o, atraso, dur) => e && e.animate([Object.assign({ opacity: 0 }, o), Object.assign({ opacity: getComputedStyle(e).opacity }, o.translate ? { translate: '0 0' } : {}, o.rotate ? { rotate: '0deg' } : {})], { duration: dur || 560, delay: atraso, easing: 'cubic-bezier(.2,.7,.2,1)', fill: 'backwards' }), troca = e => e && e.animate([{ opacity: 0 }, { opacity: 0 }], { duration: D });
   const b = $('#brandHome'), para = v.de && casa.scrollTop < 4 ? entLinhas(b) : null, face = $('#meChipFace'), al = casa.scrollTop < 4 && face && face.getBoundingClientRect(), cam = document.createElement('div');
   cam.className = 'ent-voo'; cam.setAttribute('aria-hidden', 'true'); document.body.append(cam); fim(() => cam.remove(), D + 30);
   if (para) {   // o nome vai para o lugar dele no Início
     const k = parseFloat(getComputedStyle(b).fontSize) / v.f; cam.innerHTML = '<b>Dominó</b><b>Manauara</b>';
     [0, 1].forEach(i => { const e = cam.children[i]; e.style.fontSize = v.f + 'px'; const r = entCaixa(entTexto(e)); e.animate([{ transform: `translate(${v.de[i].left - r.left}px,${v.de[i].top - r.top}px)` }, { transform: `translate(${para[i].left - k * r.left}px,${para[i].top - k * r.top}px) scale(${k})` }], { duration: D, easing: suave, fill: 'both' }); });
     troca(b); s.classList.add('nomevai');
-  } else { s.classList.add('some'); surge(b, { opacity: 0, transform: 'translateY(10px)' }, espera); }
+  } else { s.classList.add('some'); surge(b, { translate: '0 10px' }, espera); }
   if (v.eu && al && al.width) {   // e o avatar também
     const g = document.createElement('img'); g.src = v.src; g.alt = ''; g.style.cssText = `width:${v.eu.width}px;height:${v.eu.height}px`; cam.append(g); s.classList.add('euvai');
     g.animate([{ transform: `translate(${v.eu.left}px,${v.eu.top}px)` }, { transform: `translate(${al.left}px,${al.top}px) scale(${al.width / v.eu.width})` }], { duration: D, easing: suave, fill: 'both' }); g.animate([{ boxShadow: '0 0 0 3px var(--tile),0 0 0 6px var(--glow)' }, { boxShadow: '0 0 0 3px var(--bg),0 0 0 6px var(--glow)' }], { duration: D, fill: 'both' }); troca($('#meChip'));
     const lapis = $('#meChip .edit'); if (lapis) lapis.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 260, delay: D, fill: 'backwards' });
   }
   fim(() => { entLimpa(); if (screen !== 'who') s.hidden = true; }, 220);
-  surge($('#brandPedra'), { opacity: 0, transform: 'translateY(-8px) rotate(9deg)' }, 200, 640);
-  [...casa.children].filter(x => x.offsetHeight && !x.classList.contains('home-top') && x.getBoundingClientRect().top < innerHeight).forEach((x, i) => surge(x, { opacity: 0, transform: i ? 'translateY(24px)' : 'none' }, espera + i * 45));
+  surge($('#brandPedra'), { translate: '0 -8px', rotate: '-8deg' }, 200, 640);
+  [...casa.children].filter(x => x.offsetHeight && !x.classList.contains('home-top') && x.getBoundingClientRect().top < innerHeight).forEach((x, i) => surge(x, i ? { translate: '0 24px' } : {}, espera + i * 45));
   const nav = $('#abas'); if (nav && !nav.hidden) nav.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 360, delay: espera, fill: 'backwards' });
 }
 // ---- 02/01/2027 (dono: "podemos aplicar nas demais telas?"): as partes da tela nova sobem uma a uma; do Início para o Perfil (e de volta), o avatar voa ----
@@ -9094,7 +9095,7 @@ function euChega(name) {
 }
 // as partes que aparecem, de cima para baixo. abre: entra nelas mesmo pequenas (a janela com tudo dentro de uma caixa só); com: entra no que tiver este elemento dentro
 function surgeLista(raiz, o) {
-  const fim = innerHeight, ps = [], ve = x => { if (!x.offsetHeight || x.classList.contains('rvl')) return null; const r = x.getBoundingClientRect(); return r.top < fim && r.bottom > 0 ? r : null; };
+  const fim = innerHeight - 26, ps = [], ve = x => { if (!x.offsetHeight || x.classList.contains('rvl')) return null; const r = x.getBoundingClientRect(); return r.top < fim && r.bottom > 0 ? r : null; };
   const pega = (el, n) => { const fs = [...el.children].filter(ve); for (const x of fs) {
     const r = x.getBoundingClientRect(), c = getComputedStyle(x), liso = c.backgroundImage === 'none' && /, 0\)$|transparent/.test(c.backgroundColor) && !parseFloat(c.borderTopWidth) && c.boxShadow === 'none';
     const entra = n < 4 && !SURGE_INTEIRO.includes(x.id) && !/^(P|H\d|UL|OL|BUTTON|A|LABEL|TABLE|SVG)$/i.test(x.tagName) && ((o.com && x !== o.com && x.contains(o.com)) || (liso && (r.height > fim * .5 || (o.abre && fs.filter(y => getComputedStyle(y).position !== 'absolute' && getComputedStyle(y).position !== 'sticky').length === 1)))), dentro = entra ? [...x.children].filter(ve).length : 0;
@@ -9102,13 +9103,30 @@ function surgeLista(raiz, o) {
   } };
   pega(raiz, 0); return ps;
 }
-const surgeAnima = (x, c, i, o) => x.animate([{ opacity: 0, transform: `translateY(${i ? o.desl : Math.round(o.desl * .4)}px)` }, { opacity: 1, transform: c.transform }], { duration: o.dur, delay: Math.min(i, o.max) * o.passo, easing: 'cubic-bezier(.2,.7,.2,1)', fill: 'backwards' });
+// a peça pode receber o efeito? Quem já tem um efeito próprio em andamento (ela ou a caixa onde está) fica só com ele. O efeito de antes, se ainda corria, sai
+function surgePode(x, raiz) {
+  for (let e = x; e && e !== raiz; e = e.parentElement) for (const a of e.getAnimations ? e.getAnimations() : []) {
+    if (a.id === 'surge') { if (e === x) a.cancel(); continue; }
+    if (a.playState === 'finished' || a.playState === 'idle') continue;
+    if (/^(campChega|cxVazia)$/.test(a.animationName || '')) { a.cancel(); continue; }   // cartões que só tinham uma chegada própria: agora chegam junto com o resto
+    const k = a.effect && a.effect.getKeyframes ? a.effect.getKeyframes() : [], sempre = a.effect && a.effect.getTiming().iterations === Infinity;
+    if (k.some(q => 'opacity' in q || 'translate' in q || !sempre && 'transform' in q)) return false;
+  }
+  return true;
+}
+// sobe com "translate", que se soma à posição da peça sem mexer nela, e termina na opacidade de verdade (um cartão apagado continua apagado)
+function surgeAnima(x, c, i, o) {
+  const op = c.opacity; if (!+op) return null; const de = { opacity: 0 }, ate = { opacity: op };
+  if (o.desl && (!c.translate || c.translate === 'none')) { de.translate = `0 ${i ? o.desl : Math.round(o.desl * .4)}px`; ate.translate = '0 0'; }
+  const a = x.animate([de, ate], { duration: o.dur, delay: Math.min(i, o.max) * o.passo, easing: 'cubic-bezier(.2,.7,.2,1)', fill: 'backwards' }); a.id = 'surge'; return a;
+}
 function surgeTela(tela, name) {
   if (SURGE_FORA.includes(name) || !surgeLigado()) return false;
   try { acoesNaTela(name); } catch (e) {}   // o sino e o claro/escuro já no lugar: nada desce depois
   const ps = surgeLista(tela, {}); if (!ps.length) return false; tela.classList.remove('pre-in'); euChega(name); let i = 0;   // o avatar mede o lugar dele antes de os cartões se mexerem
   for (const [x, c] of ps) {
-    if (x.classList.contains('topo-acoes') || x.classList.contains('backbtn') || c.position === 'sticky' || c.position === 'fixed') x.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 200, fill: 'backwards' });
+    if (!surgePode(x, tela)) continue;
+    if (x.classList.contains('topo-acoes') || x.classList.contains('backbtn') || c.position === 'sticky' || c.position === 'fixed') surgeAnima(x, c, 0, { dur: 200, passo: 0, max: 0, desl: 0 });
     else surgeAnima(x, c, i++, { dur: 460, passo: 34, max: 8, desl: 24 });
   }
   return true;
@@ -9117,14 +9135,16 @@ function surgeTela(tela, name) {
 function surgeFolha(kind) {
   const sh = $('#sheet'); if (sheetKind !== kind || $('#back').hidden || !surgeLigado() || sh.classList.contains('nx-pop') || (screen === 'game' && kind !== 'result')) return;
   const ps = surgeLista(sh, { abre: true }).filter(([x, c]) => !/folha-(alca|x)/.test(x.className) && !/sticky|fixed|absolute/.test(c.position)); if (ps.length < 2) return;
-  if (sh.classList.contains('troca')) { sh.classList.remove('troca'); sh.classList.add('trocou'); } ps.forEach(([x, c], i) => surgeAnima(x, c, i, { dur: 340, passo: 26, max: 7, desl: 16 }));
+  if (sh.classList.contains('troca')) { sh.classList.remove('troca'); sh.classList.add('trocou'); } ps.filter(([x]) => surgePode(x, sh)).forEach(([x, c], i) => surgeAnima(x, c, i, { dur: 340, passo: 26, max: 7, desl: 16 }));
 }
-// uma aba dentro da tela ou da janela (Meu jogo / Meus dados, Semana / Mês, Avatar / Mesa / Pedras…): sobe só o que está abaixo dela
+// uma aba dentro da tela ou da janela (Meu jogo / Meus dados, Semana / Mês, Avatar / Mesa / Pedras…): sobe só o que está abaixo dela e mudou de verdade
 document.addEventListener('click', e => {
   const b = e.target.closest && e.target.closest('button'), bar = b && b.closest('[role="tablist"],#hsFiltros'); if (!bar || bar.id === 'abas' || screen === 'game') return;
   if (b.getAttribute('aria-selected') === 'true' || b.getAttribute('aria-pressed') === 'true' || !surgeLigado()) return;   // já estava nela
-  const de = bar.closest('#sheet') || bar.closest('.screen'), tela = screen;
-  if (de) requestAnimationFrame(() => { try { if (screen !== tela || !bar.isConnected || !bar.offsetHeight) return; const y = bar.getBoundingClientRect().bottom - 2; let i = 0; for (const [x, c, r] of surgeLista(de, { com: bar })) if (r.top >= y && !/sticky|fixed/.test(c.position)) surgeAnima(x, c, i++, { dur: 340, passo: 26, max: 7, desl: 16 }); } catch (x) {} });
+  const de = bar.closest('#sheet') || bar.closest('.screen'), tela = screen; if (!de) return;
+  const baixo = () => { const y = bar.getBoundingClientRect().bottom - 2; return surgeLista(de, { com: bar }).filter(([x, c, r]) => r.top >= y && !/sticky|fixed/.test(c.position)); };
+  const antes = new Map(baixo().map(([x]) => [x, x.innerHTML]));
+  requestAnimationFrame(() => { try { if (screen !== tela || !bar.isConnected || !bar.offsetHeight) return; let i = 0; for (const [x, c] of baixo()) if (antes.get(x) !== x.innerHTML && surgePode(x, de)) surgeAnima(x, c, i++, { dur: 340, passo: 26, max: 7, desl: 16 }); } catch (x) {} });
 }, true);
 function show(name) {
   screen = name;
@@ -12410,7 +12430,7 @@ function renderSala() {
   $('#salaEntrada').hidden = !!naMesa || ON.buscando;
   try { salaLimite(); } catch (e) {}
   const esp = $('#salaEspera'), espAntes = esp.hidden; esp.hidden = !(naMesa && v && v.fase === 'espera');
-  if (espAntes && !esp.hidden && !$('#scrSala').hidden && surgeLigado()) requestAnimationFrame(() => { try { if (screen === 'sala') surgeLista(esp, {}).forEach(([x, c], i) => surgeAnima(x, c, i, { dur: 340, passo: 26, max: 7, desl: 16 })); } catch (e) {} });
+  if (espAntes && !esp.hidden && !$('#scrSala').hidden && surgeLigado()) requestAnimationFrame(() => { try { if (screen === 'sala') surgeLista(esp, {}).filter(([x]) => surgePode(x, esp)).forEach(([x, c], i) => surgeAnima(x, c, i, { dur: 340, passo: 26, max: 7, desl: 16 })); } catch (e) {} });
   $('#salaTitulo').textContent = ON.buscando || pub || (naMesa && !v && ON.rapida) ? 'Procurando jogadores' : naMesa ? 'Esperando a turma' : 'Jogar com os amigos';
   $('#scrSala').classList.toggle('publica', pub);
   statusOnline();
@@ -23897,7 +23917,7 @@ function hfTroca(el, html, modo, depois) {
   el.__anims.push(el.animate([{ opacity: 0, transform: `translateX(${dx}px)` }, { opacity: 1, transform: 'translateX(0px)' }], { duration: 240, easing: ease }));
   if (t0 - t1 > 2) {
     // a janela cresceu: ela sobe macia do tamanho antigo até o novo (a parte de baixo fica escondida embaixo da tela)
-    el.__anims.push(sh.animate([{ transform: `translateY(${(t0 - t1).toFixed(1)}px)` }, { transform: 'translateY(0px)' }], { duration: 280, easing: ease }));
+    el.__anims.push(sh.animate([{ transform: `translateY(${(t0 - t1).toFixed(1)}px)` }, { transform: 'translateY(0px)' }], { duration: 280, easing: ease, composite: 'add' }));
   } else if (Math.abs(h1 - h0) > 2) {
     // diminuiu (ou mudou só por dentro): a altura do conteúdo acompanha, e o que vem embaixo desliza em vez de pular
     el.style.overflow = 'hidden';
@@ -25289,7 +25309,7 @@ try { if ('ResizeObserver' in window && $('#boardWrap')) new ResizeObserver(en =
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && screen === 'game' && G) requestAnimationFrame(() => { try { renderBoard(); } catch (e) {} }); });
 
 // ---- Começo ----
-const APP_BUILD = '3.65.23-b8924186';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
+const APP_BUILD = '3.65.24-325343f1';   // trocado no build: versão-marca (o mesmo nome do cache do sw.js, sem o prefixo)
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') saveGame(); });
 window.addEventListener('pagehide', saveGame);
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
